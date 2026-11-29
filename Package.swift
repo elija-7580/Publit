@@ -32,7 +32,12 @@ let core = [
     "Models/ExitAdvice.swift",
     "Models/TripGuide.swift",
     "Models/GetOffWatch.swift",
+<<<<<<< HEAD
     "Models/RideCheck.swift",
+=======
+    "Models/RideEstimate.swift",
+    "Models/RideDetection.swift",
+>>>>>>> 8179d083bb4fe7701a87e5a8e42bef8ef198ccfa
     "Models/TripTrace.swift",
     "Models/MapLayers.swift",
     "Models/MapTiles.swift",

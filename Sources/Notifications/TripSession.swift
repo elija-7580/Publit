@@ -78,7 +78,11 @@ enum TripSession {
     static func stop(_ trip: SavedTrip, in trips: TripStore) async {
         trips.stop(trip.id)
         GetOffAlerts.forget(trip.id)
+<<<<<<< HEAD
         RideWatch.shared.forget(trip.id)
+=======
+        RideEstimator.shared.forget()
+>>>>>>> 8179d083bb4fe7701a87e5a8e42bef8ef198ccfa
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
         await LiveTripActivity.end(trip.id)

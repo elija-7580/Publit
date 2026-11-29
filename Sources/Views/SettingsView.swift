@@ -7,7 +7,11 @@ struct SettingsView: View {
     @Environment(TicketStore.self) private var tickets
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
+<<<<<<< HEAD
     @AppStorage(RideWatch.enabledKey) private var rideCheck = true
+=======
+    @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
+>>>>>>> 8179d083bb4fe7701a87e5a8e42bef8ef198ccfa
     @AppStorage("mapVehicles") private var mapVehicles = true
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
@@ -245,6 +249,7 @@ struct SettingsView: View {
                 ForEach(GetOffAlert.allCases) { a in Text(verbatim: a.title).tag(a.rawValue) }
             }
             .accessibilityIdentifier("settingGetOffAlert")
+<<<<<<< HEAD
             Toggle(L10n.t("Wrong vehicle and missed stop"), isOn: $rideCheck)
                 .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
                 .accessibilityIdentifier("settingRideCheck")
@@ -255,7 +260,19 @@ struct SettingsView: View {
                 Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
                 Text(L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable."))
             }
+=======
+            Toggle(L10n.t("Estimate the position underground"), isOn: $estimateUnderground)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingEstimateUnderground")
+        } header: {
+            Text(L10n.t("Started trips"))
+        } footer: {
+            Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
+            + Text(verbatim: " ")
+            + Text(L10n.t("Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”."))
+>>>>>>> 8179d083bb4fe7701a87e5a8e42bef8ef198ccfa
         }
+        RideDetectionSettingsSection()
         Section(L10n.t("Travel preferences")) {
             RouteOptionsButton()
             Toggle(L10n.t("Show connection timelines"), isOn: $routeTimelines)
