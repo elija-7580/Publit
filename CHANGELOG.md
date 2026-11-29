@@ -10,6 +10,7 @@
 - **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
 - **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
 - **Ride departure in the route list** (`RideDeparture`, `RideDepartureTime`, wish #34 on publit.eu/wuensche): after a walk of 2 min or more, the boarding fact ends with when the first bus or train itself leaves ("🚶 6 min · Marienplatz · Pl. 2 · 10:58"), live in the live colour, late with "+3", cancelled struck through; the stop name truncates before the time. VoiceOver: "Walk to …, platform 2, 6 min, Departs at 10:58, live, on time". Plan and Go now.
+- **Anywhere within N km** (#223, `AreaPlan`, `AreaRadiusButton`, `AreaMeetingRow`): in Plan, the start or destination can be "within 1/2/5/10 km" of a place (picked up or dropped off by car). One MOTIS search with the last/first street leg by car (budget from the radius) and one on foot, merged; only stops inside the radius count, the drive or walk is cut off, best routes first. Each route says where you get off and how far that is from the place, and shares the stop (with a map link) in one tap.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
