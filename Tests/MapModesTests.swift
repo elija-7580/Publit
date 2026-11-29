@@ -156,6 +156,7 @@ final class MapModesTests: XCTestCase {
         XCTAssertNotEqual(look, MapLook(base: .standard, realistic3D: true, pointsOfInterest: true, traffic: true))
     }
 
+    #if canImport(CoreGraphics)
     /// Every picture draws something inside its canvas, with the white edge and the line colour.
     func testEveryVehiclePictureDraws() throws {
         let scale = 2
@@ -177,4 +178,5 @@ final class MapModesTests: XCTestCase {
             XCTAssertGreaterThan(red, 50, "\(kind.rawValue) has its line colour")
         }
     }
+    #endif
 }
