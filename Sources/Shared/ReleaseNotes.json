@@ -40,7 +40,10 @@
       "sv": "Varje resa visar sina turer med hela linjenamnet, avgången som klockslag och tydliga knappar för tidigare och senare förbindelser.",
       "tr": "Her rota, yolculuklarını tam hat adıyla, çıkış saatini saat olarak ve daha erken ile daha geç bağlantılar için net düğmelerle gösterir.",
       "uk": "Кожен маршрут показує поїздки з повною назвою лінії, час виходу як годину та чіткі кнопки для раніших і пізніших сполучень."
-     }
+     },
+     "platforms": [
+      "ios"
+     ]
     },
     {
      "symbol": "tram",
@@ -77,7 +80,10 @@
       "sv": "Frecciarossa, Italo, ICE, IC och TGV syns på kartan igen, och när du zoomar ut ligger tågen kvar som prickar.",
       "tr": "Frecciarossa, Italo, ICE, IC ve TGV yeniden haritada; uzaklaştırınca trenler nokta olarak görünmeye devam eder.",
       "uk": "Frecciarossa, Italo, ICE, IC і TGV знову на мапі, а під час віддалення поїзди лишаються видимими як точки."
-     }
+     },
+     "platforms": [
+      "ios"
+     ]
     },
     {
      "symbol": "bus",
@@ -114,7 +120,10 @@
       "sv": "Carris Metropolitanas bussar visar nu avgångar i realtid, och i ruttalternativen ställer du in din egen cykelhastighet.",
       "tr": "Carris Metropolitana otobüsleri artık canlı kalkış saatlerini gösteriyor; rota seçeneklerinde kendi bisiklet hızını ayarlayabilirsin.",
       "uk": "Автобуси Carris Metropolitana тепер показують відправлення наживо, а в параметрах маршруту можна задати власну швидкість на велосипеді."
-     }
+     },
+     "platforms": [
+      "ios"
+     ]
     }
    ],
    "notes": {
