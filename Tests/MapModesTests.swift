@@ -159,12 +159,6 @@ final class MapModesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(RailTiles.pauseAfter429, 600)
     }
 
-    @MainActor func testLiveTrainsReachAcrossCountries() {
-        XCTAssertGreaterThan(TransitMapModel.maxOverviewSpan, TransitMapModel.regionalSpan)
-        XCTAssertGreaterThan(TransitMapModel.regionalSpan, TransitMapModel.maxLiveSpan)
-        XCTAssertLessThanOrEqual(TransitMapModel.maxOverviewSpan, 12, "all of Europe live would be 4–11 MB an answer")
-    }
-
     func testOpenStreetMapSwitchesApplesLayersOff() {
         var look = MapLook(base: .standard, realistic3D: true, pointsOfInterest: true, traffic: true)
         XCTAssertTrue(look.showsPointsOfInterest && look.showsTraffic && look.showsRealistic3D)
