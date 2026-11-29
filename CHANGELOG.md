@@ -10,6 +10,7 @@
 - **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
 - **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
 - **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
+- **Ride departure in the route list** (`RideDeparture`, `RideDepartureTime`, wish #34 on publit.eu/wuensche): after a walk of 2 min or more, the boarding fact ends with when the first bus or train itself leaves ("🚶 6 min · Marienplatz · Pl. 2 · 10:58"), live in the live colour, late with "+3", cancelled struck through; the stop name truncates before the time. VoiceOver: "Walk to …, platform 2, 6 min, Departs at 10:58, live, on time". Plan and Go now.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
