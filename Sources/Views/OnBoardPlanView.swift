@@ -8,6 +8,8 @@ struct OnBoardPlanView: View {
     /// The vehicle's whole ride, as loaded by the trip screen.
     let trip: Leg
     let lineName: String
+    /// Where to, already known (riding on past your stop: the trip's destination); nil asks first.
+    var preset: SavedPlace? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var destination: SavedPlace?
@@ -74,7 +76,10 @@ struct OnBoardPlanView: View {
             }
             .task(id: destination?.id) { await search() }
             .refreshable { await search() }
-            .onAppear { if destination == nil { picking = true } }
+            .onAppear {
+                guard destination == nil else { return }
+                if let preset { destination = preset } else { picking = true }
+            }
             .screenTrail("OnBoardPlan")
         }
     }

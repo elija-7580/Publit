@@ -329,7 +329,11 @@ struct RootView: View {
                     Task { await LiveTripActivity.handOver { trips.trip($0) } }
                     return
                 }
-                if getOff { Task { await GetOffAlerts.handle(fix, trip: trip) } }
+                if getOff {
+                    Task { await GetOffAlerts.handle(fix, trip: trip) }
+                    // Wrong vehicle or past the stop (#235, #236): from the same fixes, on the device only.
+                    Task { await RideWatch.shared.handle(fix, trip: trip) }
+                }
                 // With the screen locked nothing else refreshes the trip (learning does it itself below).
                 if getOff, !learn, UIApplication.shared.applicationState != .active {
                     Task { await TripSession.refreshIfDue(trip, in: trips) }
