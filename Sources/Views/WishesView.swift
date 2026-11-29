@@ -177,6 +177,11 @@ struct WishesView: View {
 /// otherwise a short "What's new" (WhatsNew.entries) with the wish list right below,
 /// because Publit is a community project and what comes next is voted on there.
 /// Not on a fresh install (the onboarding introduces the app) and never over the onboarding.
+private struct ShownNote: Identifiable {
+    let id = UUID()
+    let items: [WhatsNewItem]
+}
+
 struct WhatsNewSheet: ViewModifier {
     @Environment(AppState.self) private var app
     /// Old one-time hint about the wish list; still set so it never comes back.
@@ -184,9 +189,13 @@ struct WhatsNewSheet: ViewModifier {
     /// Captured at launch: true when this start shows the onboarding (fresh install).
     let freshInstall: Bool
     let ready: Bool
-    @State private var items: [WhatsNewItem] = []
+    /// The note's items, handed to the sheet as its item: a sheet shown with `isPresented` could
+    /// render before the items arrived and show only the community card (seen on build 115).
+    @State private var shown: ShownNote?
     @State private var story: ReleaseStory?
-    @State private var presented = false
+    private var presented: Binding<Bool> {
+        Binding(get: { shown != nil }, set: { if !$0 { shown = nil } })
+    }
     @State private var openList = false
     @State private var openSupport = false
 
@@ -214,16 +223,15 @@ struct WhatsNewSheet: ViewModifier {
                 }
                 try? await Task.sleep(for: .seconds(1.2))
                 guard !Task.isCancelled else { return }
-                items = new
-                presented = true
+                shown = ShownNote(items: new)
             }
-            .sheet(isPresented: $presented, onDismiss: markSeen) {
+            .sheet(item: $shown, onDismiss: markSeen) { shown in
                 NavigationStack {
                     if openList || openSupport {
                         Group { if openSupport { SupportView() } else { WishesView() } }
-                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { presented = false } } }
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { presented.wrappedValue = false } } }
                     } else {
-                        note
+                        note(shown.items)
                     }
                 }
                 .presentationDetents(openList || openSupport ? [.large] : [.medium, .large])
@@ -237,7 +245,7 @@ struct WhatsNewSheet: ViewModifier {
             }
     }
 
-    private var note: some View {
+    private func note(_ items: [WhatsNewItem]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("What's new in Publit").font(.title2.weight(.bold))
@@ -257,7 +265,7 @@ struct WhatsNewSheet: ViewModifier {
                     .accessibilityElement(children: .combine)
                 }
                 CommunityCard(open: { markSeen(); openList = true }, support: { markSeen(); openSupport = true })
-                Button { presented = false } label: { Text("Continue").frame(maxWidth: .infinity) }
+                Button { presented.wrappedValue = false } label: { Text("Continue").frame(maxWidth: .infinity) }
                     .buttonStyle(.soft)
                     .accessibilityIdentifier("whatsNewContinue")
             }

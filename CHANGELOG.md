@@ -7,6 +7,7 @@
 - **Route note** (`RouteNoteLine`): one tinted line instead of the bold warning row.
 - **Twin routes** (`SmartRouting.withoutTwins`): routes on the same main ride that leave and arrive within a minute show once (fewest changes, then least walking).
 - **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
+- **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
 - **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
