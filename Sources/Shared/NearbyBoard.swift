@@ -22,9 +22,16 @@ struct WidgetDeparture: Identifiable, Hashable, RouteStyled {
     let realTime: Bool
     let cancelled: Bool
     let tz: String?
+    /// The vehicle's trip and the stop it leaves from: a tap on the watch complication opens that trip (#222).
+    let tripId: String
+    let stopId: String?
+    let stopName: String
 
     init(_ st: StopTime) {
         id = st.id
+        tripId = st.tripId
+        stopId = st.place.stopId
+        stopName = st.place.name
         lineName = st.lineName
         mode = st.mode
         background = st.lineColors.background
