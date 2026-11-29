@@ -415,6 +415,7 @@ Sync per WatchConnectivity (`WatchSyncHub`): bis 8 Fahrten, Orte, bis 12 Tickets
 ## 22. iPad / breites Layout (`Wide/WideLayout`)
 
 Ab 680 pt Breite (regular): Karte bildschirmfüllend, Inhalte in einem schwebenden Panel links (340–420 pt) wie Apple Maps auf dem iPad; die Panel-Views sind die iPhone-Views und steuern die große Karte (Routen, Stationen). Die Stationskarte hinter dem Panel (`StationMapView(embedded:)`) reicht auch oben bis an den Bildschirmrand, unter Statusleiste und Tab-Leiste; vorher blieb dort ein Streifen in der Hintergrundfarbe (Issue #120). Filter-Chips und Karten-Knöpfe bleiben im sicheren Bereich.
+Das Panel hat eigene Ränder (`panelSafeArea`, `panelMargins`, Issue #113): Seitliche Safe-Area-Ränder und die Layout-Ränder des Tabs um das Panel herum erreichen seinen Inhalt nicht mehr. Auf dem aufgeklappten iPhone Duo steht die Tab-Leiste senkrecht am rechten Rand; ihr Rand verengte die Liste im Panel um etwa 100 pt (Karten endeten früh, Datums-Chips abgeschnitten, „Routenoptionen“ Buchstabe für Buchstabe umbrochen). Auf dem iPad saß der große Titel nur 8 pt vom Panelrand, bei offener Seitenleiste direkt am Rand; jetzt hat er die normalen Ränder wie auf einem iPhone dieser Breite.
 
 ## 23. Datenquellen, Abdeckung, Offline
 
