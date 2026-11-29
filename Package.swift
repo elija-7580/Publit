@@ -44,6 +44,7 @@ let core = [
     "Models/RideDeparture.swift",
     "Models/StationGuide.swift",
     "Models/CircularLine.swift",
+    "Models/RouteChangePoints.swift",
     "Models/MapLink.swift",
     "Models/SavedPlace.swift",
     "Models/SavedTrip.swift",
