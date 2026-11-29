@@ -12,6 +12,7 @@
 - **Changes on the route map** (`RouteChangePoints`, `RouteChangeMarks`, #221, feedback from Reddit): every boarding is a 16 pt ring in the line's colour with the line badge above and the stop's name; where you get off and walk to another stop, a smaller dark ring with its name. Was a 10 pt white ring without a name. Same on the iPad map and in Google Maps.
 - **Tap a step, see it on the map** (`TimelineLegRow`, `RouteMapScreen`, `RouteStepCard`, #221): a map key under each step's time (a walk also opens from the whole row). iPhone: the trip overview opens framed on that step, the rest faded, with a card to go through the steps ("Step 2 of 5", previous/next, "Whole route"). iPad: the big map moves to the step.
 - **Apple Watch trip map** (`WatchTripMapView`, #221): stop names on the whole-trip map too.
+- **Ride departure in the route list** (`RideDeparture`, `RideDepartureTime`, wish #34 on publit.eu/wuensche): after a walk of 2 min or more, the boarding fact ends with when the first bus or train itself leaves ("🚶 6 min · Marienplatz · Pl. 2 · 10:58"), live in the live colour, late with "+3", cancelled struck through; the stop name truncates before the time. VoiceOver: "Walk to …, platform 2, 6 min, Departs at 10:58, live, on time". Plan and Go now.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay

@@ -38,6 +38,7 @@ let core = [
     "Models/PlaceSearchRanking.swift",
     "Models/CityGuide.swift",
     "Models/Reach.swift",
+    "Models/RideDeparture.swift",
     "Models/StationGuide.swift",
     "Models/CircularLine.swift",
     "Models/RouteChangePoints.swift",
