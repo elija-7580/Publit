@@ -366,6 +366,10 @@ struct StationMapView: View {
     @AppStorage("mapStations") private var showStations = true
     @AppStorage("mapLines") private var showLines = true
     @AppStorage("mapVehicles") private var showVehicles = true
+    /// Publit's own vehicle pictures instead of the line badges (#32); off by default.
+    @AppStorage(VehicleIconKind.defaultsKey) private var vehicleIcons = false
+    /// Apple's map, or OpenStreetMap's (#33).
+    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @AppStorage("mapSharing") private var showSharing = false
     @AppStorage("mapBase") private var storedBase = MapBase.defaultValue
     @AppStorage("map3D") private var realistic3D = false
@@ -381,7 +385,8 @@ struct StationMapView: View {
     }
 
     private var look: MapLook {
-        MapLook(base: MapBase(storageValue: storedBase), realistic3D: realistic3D, pointsOfInterest: pointsOfInterest, traffic: traffic)
+        MapLook(base: MapBase(storageValue: storedBase), realistic3D: realistic3D, pointsOfInterest: pointsOfInterest, traffic: traffic,
+                openStreetMap: MapProvider.usesOpenStreetMap(mapProvider))
     }
 
     /// The safe-area edges the map itself reaches over: all of them behind the panel of the iPad
@@ -393,6 +398,7 @@ struct StationMapView: View {
             TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
                            look: look, coverage: showCoverage, focus: focus,
                            glide: TransitMapModel.glideSeconds,
+                           vehicleIcons: vehicleIcons,
                            onRegion: { model.regionChanged($0); region = $0 },
                            onSelect: { selection = $0 },
                            onPick: { place, refined in pick(place, refined: refined) },
@@ -420,6 +426,10 @@ struct StationMapView: View {
                         .accessibilityIdentifier("mapMyLocation")
                     }
                     .padding(.trailing, 12).padding(.bottom, 28)
+                }
+                // The licence line of OpenStreetMap, below the map controls and never covered.
+                .overlay(alignment: .bottomTrailing) {
+                    if look.openStreetMap { OSMAttribution().padding(.trailing, 6).padding(.bottom, 4) }
                 }
                 // Back to the departures around you (#17): the board comes back up from the bottom.
                 .overlay(alignment: .bottom) {
@@ -492,8 +502,8 @@ struct StationMapView: View {
                 }
                 .sheet(isPresented: $showLayers) {
                     MapLayersSheet(base: $storedBase, realistic3D: $realistic3D, pointsOfInterest: $pointsOfInterest, traffic: $traffic,
-                                   stations: $showStations, lines: $showLines, vehicles: $showVehicles, sharing: $showSharing,
-                                   coverage: $showCoverage)
+                                   stations: $showStations, lines: $showLines, vehicles: $showVehicles, vehicleIcons: $vehicleIcons,
+                                   sharing: $showSharing, coverage: $showCoverage, openStreetMap: look.openStreetMap)
                         .presentationDetents([.medium, .large])
                 }
         }
@@ -798,29 +808,44 @@ struct MapLayersSheet: View {
     @Binding var stations: Bool
     @Binding var lines: Bool
     @Binding var vehicles: Bool
+    @Binding var vehicleIcons: Bool
     @Binding var sharing: Bool
     @Binding var coverage: Bool
+    /// The map is OpenStreetMap's (Settings → Map): Apple's styles, 3D, places and traffic do not apply.
+    var openStreetMap = false
 
     private var current: MapBase { MapBase(storageValue: base) }
 
     var body: some View {
         NavigationStack {
             List {
-                Section("Map") {
+                Section {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         ForEach(MapBase.allCases) { b in tile(b) }
                     }
                     .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
+                    .disabled(openStreetMap)
                     Toggle(isOn: $realistic3D) { Label("3D terrain and buildings", systemImage: "mountain.2") }
+                        .disabled(openStreetMap)
                     Toggle(isOn: $pointsOfInterest) { Label("Places of interest", systemImage: "fork.knife") }
-                        .disabled(!current.hasLabels)
+                        .disabled(!current.hasLabels || openStreetMap)
                     Toggle(isOn: $traffic) { Label("Traffic", systemImage: "car") }
-                        .disabled(!current.hasLabels)
+                        .disabled(!current.hasLabels || openStreetMap)
+                } header: {
+                    Text("Map")
+                } footer: {
+                    if openStreetMap {
+                        Text("The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.")
+                    }
                 }
                 Section {
                     Toggle(isOn: $stations) { Label("Stations", systemImage: "tram.circle") }
                     Toggle(isOn: $lines) { Label("Lines", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
                     Toggle(isOn: $vehicles) { Label("Vehicles", systemImage: "bus.doubledecker") }
+                    Toggle(isOn: $vehicleIcons) { Label("Vehicles as icons", systemImage: "tram") }
+                        .disabled(!vehicles)
+                        .accessibilityIdentifier("mapVehicleIconsToggle")
+                    if vehicleIcons && vehicles { VehicleIconStrip() }
                     Toggle(isOn: $sharing) { Label("Bikes and scooters", systemImage: "bicycle") }
                     Toggle(isOn: $coverage) { Label("Data gaps", systemImage: "exclamationmark.triangle") }
                         .accessibilityIdentifier("mapCoverageToggle")
