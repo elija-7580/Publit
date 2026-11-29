@@ -237,8 +237,6 @@ enum LiveMap {
         return Array(list.sorted { rank($0.mode) > rank($1.mode) }.prefix(maxVehicles))
     }
 
-    /// Simplification for a map showing `spanMeters` across: about a pixel or two.
-    static func tolerance(spanMeters: Double) -> Double { Swift.max(2, Swift.min(40, spanMeters / 800)) }
 
     /// Vehicles are asked for from this long ago: a bus that stands at a stop for a minute or two
     /// keeps the hop it came on and stays on the map, instead of vanishing until it leaves again.
@@ -249,6 +247,7 @@ enum LiveMap {
     /// vehicles move in hops, "like pigeons", Munich, 18.11.2026). Each target is where the vehicle
     /// will be when the glide ends (`now + glide`), so the pin is on time instead of a tick behind.
     static func glide(tick: TimeInterval) -> TimeInterval { tick + Swift.max(0.5, tick * 0.25) }
+    /// Simplification for a map showing `spanMeters` across: about a pixel or two.
     /// Up to a few hundred metres zoomed out over a region, where a pixel is that much.
     static func tolerance(spanMeters: Double) -> Double { Swift.max(2, Swift.min(500, spanMeters / 800)) }
 }
