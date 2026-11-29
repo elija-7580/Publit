@@ -7,6 +7,8 @@ import SwiftUI
 /// "Route options" with a menu of radii for each end.
 struct AreaRadiusButton: View {
     @Bindable var plan: PlanModel
+    /// A tile in the Plan form's options row (`PlanOptionsTiles`).
+    var tile = false
 
     private static func title(_ km: Int?) -> String {
         km.map { L10n.f("Within %lld km", $0) } ?? L10n.t("Exact place")
@@ -39,6 +41,10 @@ struct AreaRadiusButton: View {
             }
             .pickerStyle(.menu)
         } label: {
+            if tile {
+                PlanOptionTile(symbol: plan.isAreaSearch ? "scope" : "circle.dashed", title: L10n.t("Anywhere nearby"),
+                               value: summary, active: plan.isAreaSearch)
+            } else {
             HStack(spacing: 8) {
                 Image(systemName: plan.isAreaSearch ? "scope" : "circle.dashed")
                     .font(.subheadline.weight(.semibold))
@@ -56,6 +62,7 @@ struct AreaRadiusButton: View {
             .frame(minHeight: 40)
             .background(Color.inkFill, in: Capsule())
             .contentShape(Capsule())
+            }
         }
         .accessibilityValue(Text(verbatim: summary))
         .accessibilityIdentifier("areaRadius")

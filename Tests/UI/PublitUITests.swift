@@ -447,7 +447,8 @@ final class PublitUITests: XCTestCase {
             snap("story-\(page)")
             page += 1
         }
-        XCTAssertGreaterThanOrEqual(page, 8, "intro, six cards, fixes and community")
+        // From build 65 the newest story is shown: 1.2 with five cards.
+        XCTAssertGreaterThanOrEqual(page, 8, "intro, five cards, fixes and community")
         XCTAssertTrue(app.buttons["storyDone"].waitForExistence(timeout: 5))
         app.buttons["storyDone"].tap()
         sleep(2)

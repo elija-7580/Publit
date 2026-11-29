@@ -26,7 +26,7 @@ enum OSMTiles {
         return URL(string: "https://\(host)/\(z)/\(x)/\(y).png")
     }
 
-    /// The app's own User-Agent ("Publit/0.1.3 (iOS; +contact)"), never a library default.
+    /// The app's own User-Agent ("Publit/1.2 (iOS; +contact)"), never a library default.
     static var userAgent: String { AppInfo.userAgent }
 }
 
