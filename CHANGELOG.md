@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Road traffic for buses** (#238, `RoadTraffic`, `RoadTrafficProvider`): optional (Settings → Smart routing, off by default). For bus legs without live times before a change, Apple Maps car ETAs on the same stretch (at departure and at 3 am) give the congestion; only the part beyond a 15 % timetable allowance and, with measured delays, beyond their median counts, at most 15 min. It only lowers the change chance (marked as estimate, with a line under the change) and can make `TransferRisk` say "may be tight"; times are never changed and operator real-time always wins. Tests for the combination logic (`RoadTrafficTests`).
+
 ## 0.1.3 (build 115) – a clearer connection list, release notes from one file
 
 - **Apple Watch complication** (#222, idea from Reddit user Far-Communication307): "Next departure" can show a saved stop instead of the nearest one, optionally one line and direction (ready-made choices on the watch face, `NextDepartureIntent`); a tap opens that departure's whole trip (`publit://departure/…`, `WatchDepartureTripView`), and while a trip is under way it counts down to the next ride. Departure rows in Nearby and on a saved stop open the trip too. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch` (`ComplicationStore`); without it only the nearest stop works.
