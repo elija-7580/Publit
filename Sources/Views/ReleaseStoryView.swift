@@ -263,6 +263,7 @@ private struct StoryDemo: View {
         case .getOff: GetOffDemo(active: active)
         case .places(let names): PlacesDemo(names: names, active: active)
         case .sections(let stops, let rides): SectionsDemo(stops: stops, rides: rides, active: active)
+        case .europe(let trains): EuropeDemo(trains: trains, active: active)
         case .lastConnection(let line, let times, let destination):
             LastConnectionDemo(line: line, times: times, destination: destination, active: active)
         }
@@ -746,6 +747,48 @@ private struct SectionsDemo: View {
                 shown += 1
             }
             try? await Task.sleep(for: .milliseconds(2600))
+        }
+    }
+}
+
+/// The Europe map: long-distance trains, each moving along its line at its own pace.
+private struct EuropeDemo: View {
+    let trains: [String]
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var progress: CGFloat = 0.15
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(trains.indices, id: \.self) { i in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: trains[i]).font(.subheadline.weight(.semibold))
+                    GeometryReader { geo in
+                        let share = (progress + CGFloat(i) * 0.27).truncatingRemainder(dividingBy: 1)
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.routeAhead.opacity(0.35)).frame(height: 4)
+                            Circle().fill(Color.signature)
+                                .overlay(Circle().stroke(Color(white: 0.07), lineWidth: 2))
+                                .frame(width: 14, height: 14)
+                                .offset(x: max(0, share * (geo.size.width - 14)))
+                        }
+                        .frame(maxHeight: .infinity)
+                    }
+                    .frame(height: 14)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(trains.joined(separator: ", "))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(60))
+            guard !Task.isCancelled else { return }
+            progress = (progress + 0.006).truncatingRemainder(dividingBy: 1)
         }
     }
 }

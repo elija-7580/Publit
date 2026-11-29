@@ -31,6 +31,8 @@ struct ReleaseStory: Sendable, Identifiable {
         case places([String])
         /// Stops in between appear one after the other, each section with its own ride.
         case sections(stops: [String], rides: [String])
+        /// Long-distance trains move along their lines across borders.
+        case europe(trains: [String])
         /// Three departures tonight; the last one is marked as the last connection.
         case lastConnection(line: String, times: [String], destination: String)
     }
@@ -90,6 +92,11 @@ struct ReleaseStory: Sendable, Identifiable {
                      text: "Plan in sections and choose for each one how you travel and which departure you take.",
                      demo: .sections(stops: ["Wien", "Salzburg", "München"], rides: ["RJX 762", "FLX 1520"]),
                      target: .plan),
+                Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
+                     title: "All of Europe on one map.",
+                     text: "Zoom out to see the rail network, with long-distance trains moving live across borders.",
+                     demo: .europe(trains: ["RJX 162 · Wien → Zürich", "ICE 29 · München → Wien", "FR 9541 · Milano → Paris"]),
+                     target: .nearby),
                 Card(id: "on-board", symbol: "lock.iphone", credit: .testers,
                      title: "Live on your lock screen.",
                      text: "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
