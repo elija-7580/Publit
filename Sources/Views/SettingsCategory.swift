@@ -51,7 +51,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
                               "Smart routing", "Changes", "Calendar", "Appointments as destinations"]
         case .map: return ["Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
-        case .stations: return ["Platform map", "Departures by platform", "Change guide"]
+        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos"]
         case .search: return ["Place search", "Google API key"]
         case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
             + (Features.passes ? ["Tickets on Apple Watch"] : [])
