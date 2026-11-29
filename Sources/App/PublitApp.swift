@@ -17,6 +17,9 @@ struct PublitApp: App {
         CrashReports.shared.start()
         // Renewals of monthly support and purchases from other devices are finished here.
         Task { @MainActor in SupportStore.shared.start() }
+        // Opt-in ride detection (#239): iOS relaunches Publit in the background for a visit without
+        // showing a window, so the location delegate must be there before any view appears.
+        Task { @MainActor in AutoRideDetector.shared.resume() }
         // Offline copies older than a week are no use for departures or routes.
         DispatchQueue.global(qos: .utility).async { TransitousClient.shared.cache.prune(olderThan: 7 * 24 * 3600) }
     }
@@ -85,6 +88,10 @@ struct PublitApp: App {
                     PublitShortcuts.updateAppShortcutParameters()
                     // The paired Apple Watch shows saved trips, stops and tickets from here.
                     WatchSyncHub.shared.attach(trips: trips, favorites: favorites, passes: passes)
+                    // On board without GPS (underground): stops counted with the motion sensors (#237).
+                    RideEstimator.shared.attach(trips: trips)
+                    // Opt-in ride detection (#239): off unless turned on in Settings → Travel preferences.
+                    AutoRideDetector.shared.attach(trips: trips)
                 }
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
@@ -200,6 +207,8 @@ struct RootView: View {
         .sheet(item: $app.sharedTicketFile) { file in
             PassImportView(sharedURL: file.url)
         }
+        // Optional automatic ride detection (#239): "On the U3 to …?" with the likely rides.
+        .sheet(item: detectedRide) { DetectedRideView(suggestion: $0) }
         .sheet(item: $app.sharedTimetableFile) { file in
             NavigationStack {
                 OwnTimetablesView(sharedFile: file.url)
@@ -316,6 +325,10 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             location.start()
             Task.detached(priority: .utility) { await PartnerLinks.refresh() }
+            // Opt-in ride detection (#239): opening Publit in a vehicle is a good moment to ask.
+            if RideDetection.isEnabled {
+                Task { await AutoRideDetector.shared.check { await location.freshCoordinate(maxAge: 120, wait: 4) } }
+            }
             // Each fix on board: the get-off alert by location (#69); off again after the ride.
             location.onFix = { [trips, location] fix in
                 // The following ends (trip over or ended): in the background its Live Activity is handed over now.
@@ -351,6 +364,15 @@ struct RootView: View {
     }
 
     private struct ID: Identifiable { let value: String; var id: String { value } }
+
+    /// Shown only while the app is in front and no trip is running (a sheet over the trip would be in the way).
+    private var detectedRide: Binding<AutoRideDetector.Suggestion?> {
+        Binding(get: {
+            guard scenePhase == .active, trips.activeTrip == nil,
+                  let s = AutoRideDetector.shared.suggestion, s.isCurrent(at: .now) else { return nil }
+            return s
+        }, set: { if $0 == nil, AutoRideDetector.shared.suggestion != nil { AutoRideDetector.shared.dismiss() } })
+    }
 
     private struct StopRef: Identifiable {
         let id: String, name: String, coordinate: LatLon

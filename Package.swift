@@ -32,6 +32,8 @@ let core = [
     "Models/ExitAdvice.swift",
     "Models/TripGuide.swift",
     "Models/GetOffWatch.swift",
+    "Models/RideEstimate.swift",
+    "Models/RideDetection.swift",
     "Models/TripTrace.swift",
     "Models/MapLayers.swift",
     "Models/MapTiles.swift",
