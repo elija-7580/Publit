@@ -154,6 +154,7 @@ targets:
       - Sources/Models/DeepLink.swift
       - Sources/Models/PlaceRole.swift
       - Sources/Models/TransitFilter.swift
+      - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
       - Sources/Models/DelayHistory.swift
@@ -219,6 +220,7 @@ targets:
       - Sources/Models/DeepLink.swift
       - Sources/Models/PlaceRole.swift
       - Sources/Models/TransitFilter.swift
+      - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
       - Sources/Models/DelayHistory.swift
@@ -316,6 +318,7 @@ targets:
       - Sources/Models/DeepLink.swift
       - Sources/Models/PlaceRole.swift
       - Sources/Models/TransitFilter.swift
+      - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
       - Sources/Models/DelayHistory.swift
