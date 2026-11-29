@@ -164,6 +164,7 @@ targets:
       - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
+      - Sources/Models/RoadTraffic.swift
       - Sources/Models/DelayHistory.swift
       - Sources/Models/TransferWalk.swift
       - Sources/Models/TripLearning.swift
@@ -230,6 +231,7 @@ targets:
       - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
+      - Sources/Models/RoadTraffic.swift
       - Sources/Models/DelayHistory.swift
       - Sources/Models/TransferWalk.swift
       - Sources/Models/TripLearning.swift
@@ -338,6 +340,7 @@ targets:
       - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
+      - Sources/Models/RoadTraffic.swift
       - Sources/Models/DelayHistory.swift
       - Sources/Models/TransferWalk.swift
       - Sources/Models/TripLearning.swift

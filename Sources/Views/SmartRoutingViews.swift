@@ -48,10 +48,12 @@ struct RouteTagLine: View {
 struct SmartChangesSection: View {
     let itinerary: Itinerary
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
+    /// Bumped when road traffic for a bus arrives (`RoadTrafficStore.changed`), so the chances are computed again.
+    @State private var trafficReadings = 0
 
     var body: some View {
         if !itinerary.isDirect {
-            let changes = SmartRouting.changes(itinerary)
+            let changes = trafficReadings >= 0 ? SmartRouting.changes(itinerary) : []
             let lastRide = itinerary.legs.lastIndex(where: \.isTransit)
             Section {
                 if changes.isEmpty {
@@ -70,6 +72,7 @@ struct SmartChangesSection: View {
                                 Fmt.duration(seconds: Int(SmartRouting.feltMinutes(itinerary) * 60))))
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: RoadTrafficStore.changed)) { _ in trafficReadings += 1 }
         }
     }
 }
@@ -124,6 +127,10 @@ struct ChangeChanceRow: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Text(Self.sourceText(change.source))
                 .font(.footnote).foregroundStyle(.secondary)
+            if let minutes = change.trafficMinutes {
+                Label(L10n.f("Traffic on the road: the bus may be up to %lld min late (estimate)", minutes), systemImage: "car.side")
+                    .font(.footnote).foregroundStyle(Color.delay)
+            }
             if let backup = SmartRouting.backup(for: change.outgoing) {
                 let then = isLastRide ? L10n.f("Arrive %@", Fmt.time(backup.arrival, tz: change.outgoing.to.tz))
                     : L10n.t("still makes the next change")
@@ -152,6 +159,7 @@ struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.measuredCyclingSpeedKey) private var measuredCyclingSpeed = 0.0
     @State private var measuringBike = false
     @AppStorage(SmartRouting.flatWalksKey) private var flatWalks = false
+    @AppStorage(RoadTraffic.enabledKey) private var roadTraffic = false
     @AppStorage(SmartRouting.learnKey) private var learn = true
     @AppStorage(SmartRouting.learnTripsKey) private var learnTrips = false
     @AppStorage(ChangeWatch.enabledKey) private var changeAlerts = true
@@ -244,6 +252,14 @@ struct SmartRoutingSettingsSection: View {
                     }
                 }
                 Toggle(L10n.t("Avoid steep walks"), isOn: $flatWalks)
+                Toggle(isOn: $roadTraffic) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.t("Road traffic for buses"))
+                        Text(L10n.t("For buses without live times, Apple Maps' car traffic on the same road counts as an extra risk for the next change. Only an estimate; asks Apple Maps twice per bus."))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("roadTraffic")
                 Toggle(L10n.t("Learn from my choices"), isOn: $learn)
                 Toggle(isOn: $learnTrips) {
                     VStack(alignment: .leading, spacing: 2) {
