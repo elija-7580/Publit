@@ -61,10 +61,12 @@ struct WatchTripMapView: View {
                 Annotation(stop.name, coordinate: stop.coordinate, anchor: .center) {
                     Circle()
                         .fill(Color.white)
-                        .frame(width: 12, height: 12)
-                        .overlay(Circle().strokeBorder(stop.color, lineWidth: 3))
+                        .frame(width: 14, height: 14)
+                        .overlay(Circle().strokeBorder(stop.color, lineWidth: 3.5))
                 }
-                .annotationTitles(shown.count == 1 ? .automatic : .hidden)
+                // Named on the whole trip too (#221): where you change is what the map is for.
+                // watchOS drops the names that would overlap.
+                .annotationTitles(.automatic)
             }
         }
         .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))

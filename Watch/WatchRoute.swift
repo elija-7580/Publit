@@ -12,6 +12,8 @@ enum WatchRoute: Hashable {
     case map(OpenedRoute, WatchTripPage)
     /// The vehicle's whole trip behind one ride (index of the leg in the trip).
     case vehicle(OpenedRoute, Int)
+    /// The vehicle's whole trip behind one departure from a stop (complication, departure boards; #222).
+    case departure(DepartureRef)
     case nearby
     case plan
     /// The planner with the destination already set.
@@ -48,6 +50,8 @@ struct WatchRouteView: View {
             } else {
                 WatchMessage(symbol: "tram", text: "Trip not found")
             }
+        case .departure(let departure):
+            WatchDepartureTripView(departure: departure)
         case .nearby:
             WatchNearbyView(model: nearby)
         case .plan:

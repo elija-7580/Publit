@@ -23,6 +23,11 @@ def profile(name):
 def entitlements(prof, extra):
     e = prof["Entitlements"]
     ent = {k: e[k] for k in ("application-identifier", "com.apple.developer.team-identifier", "beta-reports-active") if k in e}
+    # The watch app and its complications share an App Group (#222), when the profile has it. Without it
+    # they are signed as before and the complication offers the nearest stop only.
+    groups = [g for g in e.get("com.apple.security.application-groups", []) if g == "group.io.github.elija7580.publit.watch"]
+    if groups:
+        ent["com.apple.security.application-groups"] = groups
     ent["get-task-allow"] = False
     ent.update(extra)
     return ent

@@ -63,6 +63,8 @@ struct TransitMapView: UIViewRepresentable {
     var focus: MapFocus?
     /// Seconds a vehicle takes to glide to its next position (a little longer than the refresh tick).
     let glide: TimeInterval
+    /// Vehicles as Publit's own pictures with the line name beside them, instead of line badges (#32).
+    var vehicleIcons = false
     let onRegion: (MKCoordinateRegion) -> Void
     let onSelect: (MapSelection) -> Void
     /// A place picked on the map: a tapped Apple Maps point of interest (museum, shop, beach …)
@@ -121,6 +123,7 @@ struct TransitMapView: UIViewRepresentable {
         context.coordinator.parent = self
         context.coordinator.apply(content, to: map)
         context.coordinator.applyLook(look, to: map, animated: true)
+        context.coordinator.applyVehicleIcons(vehicleIcons, to: map)
         context.coordinator.applyCoverage(coverage, to: map)
         context.coordinator.applyFocus(focus, to: map)
         context.coordinator.applyPlaces(places, version: placesVersion, to: map)
@@ -133,7 +136,13 @@ struct TransitMapView: UIViewRepresentable {
 
     /// Apple's map configuration for a look. Public transport POIs stay off: the stations are our own pins.
     static func configuration(_ look: MapLook) -> MKMapConfiguration {
-        let elevation: MKMapConfiguration.ElevationStyle = look.realistic3D ? .realistic : .flat
+        // Under OpenStreetMap's tiles Apple's map is not drawn: plain, flat, nothing to tap.
+        if look.openStreetMap {
+            let c = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .default)
+            c.pointOfInterestFilter = .excludingAll
+            return c
+        }
+        let elevation: MKMapConfiguration.ElevationStyle = look.showsRealistic3D ? .realistic : .flat
         let poi: MKPointOfInterestFilter = look.showsPointsOfInterest ? MKPointOfInterestFilter(excluding: [.publicTransport]) : .excludingAll
         switch look.base {
         case .standard, .muted:
@@ -163,6 +172,8 @@ struct TransitMapView: UIViewRepresentable {
         private var coverageVersion = -1
         private var reportedRegion = false
         private var appliedLook: MapLook?
+        private var tileOverlay: OSMTileOverlay?
+        private var vehicleIcons = false
         private var focusVersion = 0
         private var searchPin: SearchPin?
         private var placePins: [String: PlacePin] = [:]
@@ -185,12 +196,38 @@ struct TransitMapView: UIViewRepresentable {
             // Apple's points of interest can be tapped when they are shown; transit stays our own pins.
             map.selectableMapFeatures = look.showsPointsOfInterest ? [.pointsOfInterest] : []
             // Names and pins stay readable on aerial imagery: dark style there, like Apple Maps.
-            map.overrideUserInterfaceStyle = look.base.isSatellite ? .dark : .unspecified
+            // OpenStreetMap's standard tiles only come in light: pins and lines stay in their light look there.
+            map.overrideUserInterfaceStyle = look.openStreetMap ? .light : look.base.isSatellite ? .dark : .unspecified
+            applyTiles(look.openStreetMap, to: map)
             // Switching 3D on tilts the map so it shows; off lays it flat again.
-            if let before, before.realistic3D != look.realistic3D, animated {
+            if let before, before.showsRealistic3D != look.showsRealistic3D, animated {
                 let camera = map.camera.copy() as! MKMapCamera
-                camera.pitch = look.realistic3D ? 55 : 0
+                camera.pitch = look.showsRealistic3D ? 55 : 0
                 map.setCamera(camera, animated: true)
+            }
+        }
+
+        /// OpenStreetMap's tiles in place of Apple's map, under everything Publit draws (lines and
+        /// data gaps are added later on the same level, so they stay on top).
+        private func applyTiles(_ on: Bool, to map: MKMapView) {
+            if on, tileOverlay == nil {
+                let tiles = OSMTileOverlay()
+                tileOverlay = tiles
+                map.insertOverlay(tiles, at: 0, level: .aboveRoads)
+            } else if !on, let tiles = tileOverlay {
+                map.removeOverlay(tiles)
+                tileOverlay = nil
+            }
+        }
+
+        /// Pictures or badges for the vehicles: the pins on the map are restyled at once.
+        func applyVehicleIcons(_ on: Bool, to map: MKMapView) {
+            guard on != vehicleIcons else { return }
+            vehicleIcons = on
+            for pin in vehiclePins.values {
+                guard let view = map.view(for: pin) as? VehiclePinView else { continue }
+                view.iconStyle = on
+                view.show(pin.vehicle, restyle: true)
             }
         }
 
@@ -265,7 +302,10 @@ struct TransitMapView: UIViewRepresentable {
                             pin.coordinate = target
                         }
                     }
-                    if let view = map.view(for: pin) as? VehiclePinView { view.show(v, restyle: changedLook) }
+                    if let view = map.view(for: pin) as? VehiclePinView {
+                        view.iconStyle = self.vehicleIcons
+                        view.show(v, restyle: changedLook)
+                    }
                 }
             }
             if versions.rentals != c.rentalsVersion {
@@ -370,6 +410,7 @@ struct TransitMapView: UIViewRepresentable {
                 CoverageOverlays.style(r, level: circle.level)
                 return r
             }
+            if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }
             let r = MKMultiPolylineRenderer(multiPolyline: line)
             // Near-black lines are lifted on dark maps (satellite maps are dark too), pale ones darkened on light maps.
@@ -398,6 +439,7 @@ struct TransitMapView: UIViewRepresentable {
                 return v
             case let pin as VehiclePin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: VehiclePinView.reuseId, for: pin) as! VehiclePinView
+                v.iconStyle = vehicleIcons
                 v.show(pin.vehicle, restyle: true)
                 return v
             case let pin as RentalPin:
@@ -723,86 +765,6 @@ final class StationPinView: MKAnnotationView {
         }
         cache[key] = img
         return img
-    }
-}
-
-/// Line name on the line colour, with a small arrow for the direction of travel.
-final class VehiclePinView: MKAnnotationView {
-    static let reuseId = "vehicle"
-    private let badge = UILabel()
-    private let arrow = CAShapeLayer()
-
-    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
-        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        displayPriority = .required
-        zPriority = .max
-        collisionMode = .none
-        badge.font = .systemFont(ofSize: 13, weight: .bold)
-        badge.adjustsFontSizeToFitWidth = true
-        badge.minimumScaleFactor = 0.85
-        isAccessibilityElement = true
-        accessibilityTraits = .button
-        badge.textAlignment = .center
-        badge.layer.cornerRadius = 5
-        badge.layer.masksToBounds = true
-        badge.layer.borderColor = UIColor.white.cgColor
-        badge.layer.borderWidth = 1.5
-        addSubview(badge)
-        let path = UIBezierPath()
-        path.move(to: CGPoint(x: 0, y: -5)); path.addLine(to: CGPoint(x: 4, y: 2)); path.addLine(to: CGPoint(x: -4, y: 2)); path.close()
-        arrow.path = path.cgPath
-        layer.addSublayer(arrow)
-        updateColors()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: VehiclePinView, _: UITraitCollection) in view.updateColors() }
-    }
-
-    private func updateColors() {
-        arrow.fillColor = UIColor.label.resolvedColor(with: traitCollection).cgColor
-    }
-
-    required init?(coder: NSCoder) { fatalError("not used") }
-
-    func show(_ v: LiveVehicle, restyle: Bool) {
-        if restyle, v.compact {
-            // Zoomed out: a dot in the line's colour on a white ring, no name, no arrow. Hundreds of
-            // them stay readable (and cheap to draw); tapping one still opens the train.
-            let d: CGFloat = 12
-            badge.text = nil
-            badge.backgroundColor = UIColor(hex: LiveMap.colorHex(v.colorHex, mode: v.mode))
-            badge.layer.cornerRadius = d / 2
-            frame.size = CGSize(width: 28, height: 28)
-            badge.frame = CGRect(x: (bounds.width - d) / 2, y: (bounds.height - d) / 2, width: d, height: d)
-            centerOffset = .zero
-            arrow.isHidden = true
-            accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
-            return
-        }
-        if v.compact { return }
-        if restyle {
-            badge.layer.cornerRadius = 5
-            let colors = v.lineColors
-            badge.text = v.lineName
-            badge.backgroundColor = UIColor(hex: colors.background)
-            badge.textColor = UIColor(hex: colors.text)
-            let w = min(140, max(32, badge.intrinsicContentSize.width + 12))
-            frame.size = CGSize(width: max(44, w), height: 44)
-            badge.frame = CGRect(x: (bounds.width - w) / 2, y: 10, width: w, height: 24)
-            centerOffset = .zero
-            accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
-        }
-        // The arrow sits on the badge's edge in the direction of travel.
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        if let h = v.heading, h.isFinite {
-            arrow.isHidden = false
-            let rad = h * .pi / 180
-            let r = max(bounds.width, bounds.height) / 2 + 4
-            arrow.position = CGPoint(x: bounds.midX + CGFloat(sin(rad)) * r, y: bounds.midY - CGFloat(cos(rad)) * r)
-            arrow.setAffineTransform(CGAffineTransform(rotationAngle: CGFloat(rad)))
-        } else {
-            arrow.isHidden = true
-        }
-        CATransaction.commit()
     }
 }
 

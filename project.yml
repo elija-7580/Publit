@@ -74,6 +74,11 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [com.apple.pkpass]
+          # Own GTFS timetables (#171): a .zip shared from Files, Mail or Safari.
+          - CFBundleTypeName: GTFS timetable
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.zip-archive]
         ITSAppUsesNonExemptEncryption: false
         # Contact sent in the User-Agent, required by the Transitous usage policy.
         PublitContact: https://github.com/elija-7580/Publit
@@ -154,6 +159,7 @@ targets:
       - Sources/Models/DeepLink.swift
       - Sources/Models/PlaceRole.swift
       - Sources/Models/TransitFilter.swift
+      - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
       - Sources/Models/DelayHistory.swift
@@ -219,6 +225,7 @@ targets:
       - Sources/Models/DeepLink.swift
       - Sources/Models/PlaceRole.swift
       - Sources/Models/TransitFilter.swift
+      - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
       - Sources/Models/DelayHistory.swift
@@ -234,6 +241,8 @@ targets:
       - Sources/Models/SavedPlace.swift
       - Sources/Models/WatchTrip.swift
       - Sources/Models/WatchSync.swift
+      # What the "Next departure" complication reads (App Group) and its departure links (#222).
+      - Sources/Models/WatchComplication.swift
       - Sources/Models/TripStatus.swift
       - Sources/Models/TripProgress.swift
       - Sources/Models/CityGuide.swift
@@ -272,6 +281,12 @@ targets:
         NSLocationWhenInUseUsageDescription: Publit uses your location to show departures near you.
         PublitContact: https://github.com/elija-7580/Publit
         PublitRouterURL: $(ROUTER_URL)
+    # Shared with the complications (#222): the saved stops and the trip under way (ComplicationStore).
+    entitlements:
+      path: Config/PublitWatch.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.io.github.elija7580.publit.watch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.elija7580.publit.watchkitapp
@@ -296,8 +311,10 @@ targets:
     type: app-extension
     platform: watchOS
     sources:
-      # Complications (#18): the next departures at the stop nearest to the watch.
+      # Complications (#18, #222): the next departure at the nearest or a saved stop, the trip under way.
       - WatchWidgets
+      # Saved stops and the trip under way from the watch app (App Group), departure links (#222).
+      - Sources/Models/WatchComplication.swift
       - Sources/Shared/DirectionLabel.swift
       - Sources/Shared/Localizable.xcstrings
       - Sources/Shared/NearbyBoard.swift
@@ -316,6 +333,7 @@ targets:
       - Sources/Models/DeepLink.swift
       - Sources/Models/PlaceRole.swift
       - Sources/Models/TransitFilter.swift
+      - Sources/Models/AreaPlan.swift
       - Sources/Models/OwnTicket.swift
       - Sources/Models/SmartRouting.swift
       - Sources/Models/DelayHistory.swift
@@ -348,6 +366,12 @@ targets:
         NSLocationWhenInUseUsageDescription: Publit uses your location to show departures near you.
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    # Reads what the watch app leaves for it (#222). Without the group the nearest stop still works.
+    entitlements:
+      path: Config/PublitWatchWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.io.github.elija7580.publit.watch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.elija7580.publit.watchkitapp.widgets

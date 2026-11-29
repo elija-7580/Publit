@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
     @AppStorage("mapVehicles") private var mapVehicles = true
+    @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
@@ -268,18 +269,19 @@ struct SettingsView: View {
             Text(L10n.t("The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list."))
         }
         Section {
-            if MapProvider.googleAvailable {
-                Picker(L10n.t("Map provider"), selection: $mapProvider) {
-                    ForEach(MapProvider.allCases) { Text($0.title).tag($0.rawValue) }
-                }
-                .accessibilityIdentifier("mapProvider")
+            Picker(L10n.t("Map provider"), selection: $mapProvider) {
+                ForEach(MapProvider.available) { Text($0.title).tag($0.rawValue) }
             }
+            .accessibilityIdentifier("mapProvider")
             Picker(L10n.t("Map style"), selection: $mapBase) {
                 ForEach(MapBase.allCases) { Text($0.title).tag($0.rawValue) }
             }
             Toggle(L10n.t("Points of interest"), isOn: $mapPOI)
             Toggle(L10n.t("Lines"), isOn: $mapLines)
             Toggle(L10n.t("Vehicles"), isOn: $mapVehicles)
+            Toggle(L10n.t("Vehicles as icons"), isOn: $mapVehicleIcons)
+                .disabled(!mapVehicles)
+                .accessibilityIdentifier("settingVehicleIcons")
             Toggle(L10n.t("Bikes and scooters"), isOn: $mapSharing)
             Picker(L10n.t("Open directions in"), selection: $directionsApp) {
                 ForEach(DirectionsApp.allCases) { Text($0.title).tag($0.rawValue) }
@@ -290,6 +292,8 @@ struct SettingsView: View {
         } footer: {
             if mapProvider == MapProvider.google.rawValue {
                 Text(L10n.t("Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown."))
+            } else if MapProvider.usesOpenStreetMap(mapProvider) {
+                Text(L10n.t("OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at."))
             }
         }
     }
@@ -402,6 +406,10 @@ struct SettingsView: View {
                 Label("Live data sources", systemImage: "antenna.radiowaves.left.and.right")
             }
             .accessibilityIdentifier("liveSources")
+            NavigationLink { OwnTimetablesView() } label: {
+                Label("Own timetables", systemImage: "calendar.badge.plus")
+            }
+            .accessibilityIdentifier("ownTimetables")
             if let exportURL {
                 ShareLink(item: exportURL) {
                     Label("Export my data", systemImage: "square.and.arrow.up.on.square")

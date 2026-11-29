@@ -46,13 +46,14 @@ final class ModelCodingTests: XCTestCase {
 }
 
 final class TicketLinkTests: XCTestCase {
-    func testOperatorWebsiteFromFeed() throws {
+    /// #90: the feed only has Atac's home page; the ticket page from `TicketShopDirectory` comes first.
+    func testOperatorTicketPageBeatsTheFeedWebsite() throws {
         let it = try plan("plan_roma").itineraries[0]
         let links = TicketLinks.links(for: it)
         XCTAssertEqual(links.count, 1, "two Atac legs, one link")
         XCTAssertEqual(links.first?.operatorName, "Atac")
-        XCTAssertEqual(links.first?.url.host, "www.atac.roma.it")
-        XCTAssertEqual(links.first?.source, .website)
+        XCTAssertEqual(links.first?.url.absoluteString, "https://www.atac.roma.it/en/tickets")
+        XCTAssertEqual(links.first?.source, .shop)
     }
 
     func testUserLinkedAppWins() throws {
