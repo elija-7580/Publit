@@ -29,14 +29,14 @@ enum WideMapScene {
     case explore
     /// Several routes at once; the selected one strong, the others pale.
     case routes([Itinerary], selected: String?)
-    /// One route with where it starts, changes and ends.
-    case route(Itinerary)
+    /// One route with where it starts, changes and ends; `focus` is the step tapped in the panel (#221).
+    case route(Itinerary, focus: Int? = nil)
 
     var key: String {
         switch self {
         case .explore: return "explore"
         case .routes(let its, let selected): return "routes|\(selected ?? "")|" + its.map(\.routeKey).joined(separator: ",")
-        case .route(let it): return "route|\(it.routeKey)"
+        case .route(let it, let focus): return "route|\(it.routeKey)|\(focus.map(String.init) ?? "")"
         }
     }
 }
@@ -125,9 +125,10 @@ struct WideMapCanvas: View {
                 WideRoutesMap(itineraries: its, selectedId: selected ?? its.first?.routeKey, leadingInset: leadingInset)
                     .id(scene.key)
                     .transition(.opacity)
-            case .route(let it):
-                WideRoutesMap(itineraries: [it], selectedId: it.routeKey, leadingInset: leadingInset)
-                    .id(scene.key)
+            case .route(let it, let focus):
+                WideRoutesMap(itineraries: [it], selectedId: it.routeKey, leadingInset: leadingInset, focusedLeg: focus)
+                    // The same map while steps are tapped: it moves to them instead of starting over.
+                    .id("route|\(it.routeKey)")
                     .transition(.opacity)
             }
         }
@@ -141,6 +142,8 @@ struct WideRoutesMap: View {
     let itineraries: [Itinerary]
     let selectedId: String?
     let leadingInset: CGFloat
+    /// The step tapped in the panel (one route only): framed, the other legs faded.
+    var focusedLeg: Int? = nil
 
     private var selected: Itinerary? { itineraries.first { $0.routeKey == selectedId } ?? itineraries.first }
 
@@ -157,32 +160,33 @@ struct WideRoutesMap: View {
         return all
     }
 
+    /// The focused step with a margin, or all routes.
+    private var camera: MapCameraPosition {
+        if let focusedLeg, let it = selected,
+           let rect = RouteMap.frame(RouteChangePoints.framePoints(it, leg: focusedLeg), margin: 0.25) {
+            return .rect(rect)
+        }
+        return frame.map { MapCameraPosition.rect($0) } ?? .automatic
+    }
+
     @Environment(LocationManager.self) private var location
     @State private var mapHeading = 0.0
+    @State private var position: MapCameraPosition = .automatic
 
     var body: some View {
-        Map(initialPosition: frame.map { MapCameraPosition.rect($0) } ?? .automatic) {
+        Map(position: $position) {
             ForEach(ordered, id: \.routeKey) { it in
                 let isSelected = it.routeKey == selected?.routeKey
-                ForEach(Array(it.legs.enumerated()), id: \.offset) { _, leg in
+                ForEach(Array(it.legs.enumerated()), id: \.offset) { index, leg in
+                    let faded = isSelected && focusedLeg != nil && focusedLeg != index
                     MapPolyline(coordinates: leg.overviewPath.map(\.clCoordinate))
-                        .stroke(isSelected ? (leg.isTransit ? leg.lineStroke : Color.routeAhead) : Color.gray.opacity(0.45),
-                                style: .leg(leg.isTransit, width: isSelected ? 6 : 4))
+                        .stroke(isSelected ? (leg.isTransit ? leg.lineStroke : Color.routeAhead).opacity(faded ? 0.3 : 1) : Color.gray.opacity(0.45),
+                                style: .leg(leg.isTransit, width: isSelected ? (focusedLeg == index ? 8 : 6) : 4))
                 }
             }
             if let it = selected {
-                let rides = it.legs.filter(\.isTransit)
-                ForEach(Array(rides.dropFirst().enumerated()), id: \.offset) { _, leg in
-                    Annotation("", coordinate: leg.from.coordinate.clCoordinate, anchor: .center) { RouteMark(kind: .change) }
-                }
-                // Each ride's line where you board it: the map reads like the route's line chain.
-                ForEach(Array(rides.enumerated()), id: \.offset) { _, leg in
-                    Annotation(leg.from.name, coordinate: leg.from.coordinate.clCoordinate, anchor: .bottom) {
-                        LineBadge(leg, compact: true)
-                            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-                            .padding(.bottom, 8)
-                    }
-                }
+                // Where you get on and off, named, with the line boarded there (#221).
+                RouteChangeMarks(itinerary: it, focusedLeg: focusedLeg)
                 if let first = it.legs.first {
                     Annotation("", coordinate: first.from.coordinate.clCoordinate, anchor: .center) { RouteMark(kind: .start) }
                 }
@@ -197,6 +201,8 @@ struct WideRoutesMap: View {
         .publitMapStyle()
         .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
         .onMapCameraChange(frequency: .onEnd) { mapHeading = $0.camera.heading }
+        .onAppear { position = camera }
+        .onChange(of: focusedLeg) { _, _ in withAnimation(.easeInOut(duration: 0.45)) { position = camera } }
         .compassWhileShown("wideRoutes")
         // Frame the routes beside the panel, not under it.
         .safeAreaPadding(.leading, leadingInset)

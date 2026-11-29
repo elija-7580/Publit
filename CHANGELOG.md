@@ -9,6 +9,9 @@
 - **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
 - **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
 - **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
+- **Changes on the route map** (`RouteChangePoints`, `RouteChangeMarks`, #221, feedback from Reddit): every boarding is a 16 pt ring in the line's colour with the line badge above and the stop's name; where you get off and walk to another stop, a smaller dark ring with its name. Was a 10 pt white ring without a name. Same on the iPad map and in Google Maps.
+- **Tap a step, see it on the map** (`TimelineLegRow`, `RouteMapScreen`, `RouteStepCard`, #221): a map key under each step's time (a walk also opens from the whole row). iPhone: the trip overview opens framed on that step, the rest faded, with a card to go through the steps ("Step 2 of 5", previous/next, "Whole route"). iPad: the big map moves to the step.
+- **Apple Watch trip map** (`WatchTripMapView`, #221): stop names on the whole-trip map too.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
