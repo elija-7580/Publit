@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
+import CoreGraphics
+import Foundation
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
+#endif
 
 /// Publit's vehicle pictures (#32): small, friendly side views drawn as vector paths, so they stay
 /// crisp at any size. The body takes the line's colour, windows its text colour (the readable one
@@ -20,38 +24,30 @@ enum VehicleIconArt {
         var lineWidth: CGFloat = 0
     }
 
-    private static var cache: [String: UIImage] = [:]
-    private static let ink = UIColor(hex: Palette.ink.light)
-    private static let lamp = UIColor(hex: Palette.signature.light)
+    private static let ink = color(Palette.ink.light)
+    private static let lamp = color(Palette.signature.light)
+    private static let white = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
     /// The white edge around the picture, as around the line badges.
-    private static let casingWidth: CGFloat = 3
+    private static let casingWidth: CGFloat = 2.5
 
-    /// The picture at `height` points, in the line's colours, facing left or right.
-    static func image(_ kind: VehicleIconKind, body: String, glass: String, height: CGFloat, facesLeft: Bool = false) -> UIImage {
-        let key = "\(kind.rawValue)|\(body)|\(glass)|\(height)|\(facesLeft)"
-        if let hit = cache[key] { return hit }
-        let scale = height / canvas.height
-        let size = CGSize(width: ceil(canvas.width * scale), height: ceil(height))
-        let img = UIGraphicsImageRenderer(size: size).image { r in
-            let ctx = r.cgContext
-            if facesLeft {
-                ctx.translateBy(x: size.width, y: 0)
-                ctx.scaleBy(x: -1, y: 1)
-            }
-            ctx.scaleBy(x: scale, y: scale)
-            draw(parts(kind), in: ctx, body: UIColor(hex: body), glass: UIColor(hex: glass))
-        }
-        // Many lines share a colour; the cache stays small enough for a whole city.
-        if cache.count > 400 { cache.removeAll() }
-        cache[key] = img
-        return img
+    /// "FFC531" → colour (sRGB); grey for anything unreadable.
+    static func color(_ hex: String) -> CGColor {
+        let h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+        guard h.count == 6, let v = UInt32(h, radix: 16) else { return CGColor(gray: 0.3, alpha: 1) }
+        return CGColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
+                       blue: CGFloat(v & 0xFF) / 255, alpha: 1)
     }
 
-    private static func draw(_ parts: [Part], in ctx: CGContext, body: UIColor, glass: UIColor) {
+    /// Draws the picture on the 40 × 28 canvas of `ctx` (y down, as in UIKit), facing right.
+    static func draw(_ kind: VehicleIconKind, in ctx: CGContext, body: CGColor, glass: CGColor) {
+        draw(parts(kind), in: ctx, body: body, glass: glass)
+    }
+
+    private static func draw(_ parts: [Part], in ctx: CGContext, body: CGColor, glass: CGColor) {
         // 1. The white edge: every solid part stroked wide, under everything.
         ctx.setLineJoin(.round)
         ctx.setLineCap(.round)
-        ctx.setStrokeColor(UIColor.white.cgColor)
+        ctx.setStrokeColor(white)
         for p in parts where p.role != .glass && p.role != .lamp {
             ctx.addPath(p.path)
             ctx.setLineWidth(p.lineWidth > 0 ? p.lineWidth + casingWidth : casingWidth * 2)
@@ -60,7 +56,7 @@ enum VehicleIconArt {
         // 2. The parts in order: body, then wheels and details, windows and the lamp on top.
         for role in [Role.body, .ink, .glass, .lamp] {
             for p in parts where p.role == role {
-                let color: UIColor
+                let color: CGColor
                 switch role {
                 case .body: color = body
                 case .glass: color = glass
@@ -69,11 +65,11 @@ enum VehicleIconArt {
                 }
                 ctx.addPath(p.path)
                 if p.lineWidth > 0 {
-                    ctx.setStrokeColor(color.cgColor)
+                    ctx.setStrokeColor(color)
                     ctx.setLineWidth(p.lineWidth)
                     ctx.strokePath()
                 } else {
-                    ctx.setFillColor(color.cgColor)
+                    ctx.setFillColor(color)
                     ctx.fillPath()
                 }
             }
@@ -257,7 +253,8 @@ enum VehicleIconArt {
         // A stepped car on a steep track: the whole car tilted up the slope (to the right).
         let tilt = CGAffineTransform(translationX: 20, y: 15).rotated(by: -0.42).translatedBy(x: -20, y: -15)
         func tilted(_ p: CGPath) -> CGPath { p.copy(using: [tilt]) ?? p }
-        return [Part(path: polyline([CGPoint(x: 0.5, y: 27), CGPoint(x: 39.5, y: 10.5)]), role: .ink, lineWidth: 1.4),
+        // The rails run under the wheels, tilted with the car.
+        return [Part(path: tilted(polyline([CGPoint(x: 3, y: 23.6), CGPoint(x: 38, y: 23.6)])), role: .ink, lineWidth: 1.4),
                 Part(path: tilted(rect(6, 8, 28, 12, r: 3.2)), role: .body)]
             + [9, 15.5, 22].map { Part(path: tilted(rect($0, 10.5, 5, 4.8, r: 1.3)), role: .glass) }
             + [Part(path: tilted(rect(28, 10.5, 4, 4.8, r: 1.3)), role: .glass),
@@ -267,6 +264,32 @@ enum VehicleIconArt {
                 return [Part(path: circle(c.x, c.y, r: 2.2), role: .ink), Part(path: circle(c.x, c.y, r: 0.8), role: .glass)]
             }
             + [Part(path: tilted(circle(32.6, 17.5, r: 1)), role: .lamp)]
+    }
+}
+
+#if canImport(UIKit)
+extension VehicleIconArt {
+    private static var cache: [String: UIImage] = [:]
+
+    /// The picture at `height` points, in the line's colours, facing left or right.
+    static func image(_ kind: VehicleIconKind, body: String, glass: String, height: CGFloat, facesLeft: Bool = false) -> UIImage {
+        let key = "\(kind.rawValue)|\(body)|\(glass)|\(height)|\(facesLeft)"
+        if let hit = cache[key] { return hit }
+        let scale = height / canvas.height
+        let size = CGSize(width: ceil(canvas.width * scale), height: ceil(height))
+        let img = UIGraphicsImageRenderer(size: size).image { r in
+            let ctx = r.cgContext
+            if facesLeft {
+                ctx.translateBy(x: size.width, y: 0)
+                ctx.scaleBy(x: -1, y: 1)
+            }
+            ctx.scaleBy(x: scale, y: scale)
+            draw(kind, in: ctx, body: color(body), glass: color(glass))
+        }
+        // Many lines share a colour; the cache stays small enough for a whole city.
+        if cache.count > 400 { cache.removeAll() }
+        cache[key] = img
+        return img
     }
 }
 
@@ -288,3 +311,4 @@ struct VehicleIconStrip: View {
         .accessibilityHidden(true)
     }
 }
+#endif

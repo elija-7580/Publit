@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**250 Views, 8 App Intents, 5 Widgets in 96 Dateien.**
+**251 Views, 8 App Intents, 5 Widgets in 96 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -81,7 +81,7 @@
 - Sichtbare Texte: Original ticket
 
 ## `Sources/Views/BoardingViews.swift`
-- Views: `BoardingLine`, `RouteFacts`, `BoardingSteps`
+- Views: `BoardingLine`, `RouteFacts`, `RideDepartureTime`, `BoardingSteps`
 - Sichtbare Texte: Walk to %@ · Board at %@ · Pl. %@ · → %@ · Get off at %@
 
 ## `Sources/Views/CalendarSuggestionViews.swift`
