@@ -402,6 +402,10 @@ struct SettingsView: View {
                 Label("Live data sources", systemImage: "antenna.radiowaves.left.and.right")
             }
             .accessibilityIdentifier("liveSources")
+            NavigationLink { OwnTimetablesView() } label: {
+                Label("Own timetables", systemImage: "calendar.badge.plus")
+            }
+            .accessibilityIdentifier("ownTimetables")
             if let exportURL {
                 ShareLink(item: exportURL) {
                     Label("Export my data", systemImage: "square.and.arrow.up.on.square")

@@ -9,6 +9,8 @@
 - **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
 - **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
 - **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
+- **Own timetables** (#171, wish #12): Settings → Data → "Own timetables" (`OwnTimetablesView`) adds a GTFS timetable from an https address or a .zip file (Files, or "Copy to Publit"), up to 50 MB. It is read on the device in the background (`GTFSImport`, `GTFSCSV`: agency, stops, routes, trips, stop_times, calendar, calendar_dates; quoted CSV, BOM, CRLF, times past 24:00, calendar exceptions) and kept as a compact JSON index per timetable in Application Support (`OwnTimetableStore`). The list shows operator, stops/lines/trips and validity; delete by swipe.
+- **Own timetables on the boards**: their scheduled departures appear in Nearby (same radius) and on stop boards, marked "Own timetable", without live data and without a trip page. Route planning, widgets, the watch and the map do not use them yet. `ZipReader.read` takes a size limit and no longer copies the whole archive per file.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
