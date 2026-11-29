@@ -9,6 +9,7 @@
 - **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
 - **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
 - **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
+- **Place search in your town first** (#112): hits more than 40 km from where the search is anchored (`SearchBias.farDistance`) come after everything near you and after Apple's suggestions, so "Torstr" in Berlin no longer starts with the stops in Ulm, Lübeck and Merzig. Without location access Home, Work or a saved place anchors the search (`SearchBias.anchor`). "Straße", "Strasse" and "Str." match each other, and a query with "…straße" also asks Transitous for stops spelt "…str." ("Friedrichstraße" now finds "S+U Friedrichstr. Bhf (Berlin)" instead of the stop in Munich). Tests with recorded Transitous answers for Berlin (`BerlinPlaceSearchTests`).
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
