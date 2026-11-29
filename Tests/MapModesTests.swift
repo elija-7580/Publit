@@ -146,6 +146,25 @@ final class MapModesTests: XCTestCase {
         XCTAssertLessThanOrEqual(OSMTiles.maxConnections, 2)
     }
 
+    func testRailNetworkTilesOnlyZoomedOut() {
+        XCTAssertEqual(RailTiles.url(z: 6, x: 34, y: 22)?.absoluteString, "https://tiles.openrailwaymap.org/standard/6/34/22.png")
+        XCTAssertNil(RailTiles.url(z: 11, x: 0, y: 0), "closer in, the live lines are drawn instead")
+        XCTAssertNil(RailTiles.url(z: 2, x: 0, y: 0))
+        XCTAssertNil(RailTiles.url(z: 5, x: 32, y: 0), "outside the world")
+        XCTAssertTrue(RailTiles.shows(span: 12))
+        XCTAssertTrue(RailTiles.shows(span: 0.5))
+        XCTAssertFalse(RailTiles.shows(span: 0.05), "a city: stations and live lines")
+        XCTAssertFalse(RailTiles.shows(span: .nan))
+        XCTAssertLessThanOrEqual(RailTiles.maxConnections, 2)
+        XCTAssertGreaterThanOrEqual(RailTiles.pauseAfter429, 600)
+    }
+
+    @MainActor func testLiveTrainsReachAcrossCountries() {
+        XCTAssertGreaterThan(TransitMapModel.maxOverviewSpan, TransitMapModel.regionalSpan)
+        XCTAssertGreaterThan(TransitMapModel.regionalSpan, TransitMapModel.maxLiveSpan)
+        XCTAssertLessThanOrEqual(TransitMapModel.maxOverviewSpan, 12, "all of Europe live would be 4–11 MB an answer")
+    }
+
     func testOpenStreetMapSwitchesApplesLayersOff() {
         var look = MapLook(base: .standard, realistic3D: true, pointsOfInterest: true, traffic: true)
         XCTAssertTrue(look.showsPointsOfInterest && look.showsTraffic && look.showsRealistic3D)
