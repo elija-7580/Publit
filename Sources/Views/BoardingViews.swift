@@ -24,7 +24,7 @@ struct BoardingLine: View {
 
     /// From this walk on the line says "Walk to …"; a minute inside the station or across the
     /// square is boarding there, not a walk worth a line.
-    static let walkWorthSaying = 120
+    static let walkWorthSaying = RideDeparture.minimumWalkSeconds
 
     /// "Walk to Hauptbahnhof · Pl. 3 · 4 min" or "Board at Hauptbahnhof · Pl. 3".
     static func text(leg: Leg, walkSeconds: Int) -> String {
@@ -37,7 +37,8 @@ struct BoardingLine: View {
 }
 
 /// The two facts under a route's bar, each with its own symbol: where you get on, with the walk
-/// there ("🚶 6 min  Unter-Meisling Ort · Pl. 3"), and on the right how often you change.
+/// there and when the ride itself leaves ("🚶 6 min  Unter-Meisling Ort · Pl. 3 · 10:58", wish #34),
+/// and on the right how often you change.
 /// Replaces one run of text joined by dots ("2 changes · Walk to … · 6 min", feedback on build 113).
 struct RouteFacts: View {
     let itinerary: Itinerary
@@ -45,17 +46,25 @@ struct RouteFacts: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             if let leg = itinerary.firstTransitLeg {
-                let walk = itinerary.legs.prefix { !$0.isTransit }.reduce(0) { $0 + $1.duration }
+                let walk = RideDeparture.walkSeconds(before: itinerary)
                 let walks = walk >= BoardingLine.walkWorthSaying
+                let live = !Connectivity.shared.isOffline
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Image(systemName: walks ? "figure.walk" : "mappin.and.ellipse").imageScale(.small)
                     if walks {
                         Text(verbatim: Fmt.duration(seconds: walk)).fontWeight(.semibold).monospacedDigit()
+                            .fixedSize()
                     }
+                    // The stop name gives way first on a narrow phone; the departure time stays whole.
                     Text(verbatim: Self.stop(leg)).lineLimit(1).truncationMode(.tail)
+                    if let departure = RideDeparture.make(itinerary, live: live) {
+                        RideDepartureTime(departure: departure)
+                            .fixedSize()
+                            .layoutPriority(1)
+                    }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(BoardingLine.text(leg: leg, walkSeconds: walk))
+                .accessibilityLabel(RideDeparture.boardingSpoken(itinerary, live: live) ?? "")
                 .accessibilityIdentifier("boardingLine")
             } else {
                 let meters = itinerary.legs.compactMap(\.distance).reduce(0, +)
@@ -87,6 +96,36 @@ struct RouteFacts: View {
         var parts = [leg.from.name]
         if let track = TransitLabels.clean(leg.from.track) { parts.append(L10n.f("Pl. %@", track)) }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// "· 10:58" after the boarding stop: the first ride's own departure. Live and on time in the live
+/// colour, late in the delay colour with "+3" after it (as in the live trip bar), cancelled struck
+/// through in red (as on the departure board); timetable times stay grey.
+struct RideDepartureTime: View {
+    let departure: RideDeparture
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text(verbatim: "· ")
+            Text(verbatim: departure.time)
+                .fontWeight(.semibold).monospacedDigit()
+                .strikethrough(departure.isCancelled, color: Color.danger)
+                .foregroundStyle(tint)
+            if let mark = departure.delayMark {
+                Text(verbatim: mark)
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(Color.delay)
+            }
+        }
+        .lineLimit(1)
+        .accessibilityIdentifier("rideDeparture")
+    }
+
+    private var tint: Color {
+        if departure.isCancelled { return .danger }
+        if departure.delayMinutes > 0 { return .delay }
+        return departure.isLive ? .live : .secondary
     }
 }
 
