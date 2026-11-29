@@ -170,21 +170,24 @@ enum LiveMap {
         var shapes: [String: LineShape] = [:]
         var pieces: [String: [VehicleTrack.Piece]] = [:]
         var info: [String: (name: String, mode: String, color: String, realTime: Bool)] = [:]
+        let wanted = segments.filter { !excludedModes.contains($0.mode) && filter.allows($0.mode) && (!overview || isRail($0.mode)) }
+        // Each segment's way, decoded once; a shape that wanders far off is replaced by the straight hop.
+        let ways = wanted.map { trackPoints($0, raw: Polyline.decode($0.polyline, precision: precision)) }
         // Trips whose feed has real shapes: there a long straight hop is a gap, not the route.
-        let shapedTrips = Set(segments.compactMap { s -> String? in
-            guard let id = s.trips.first?.tripId, Polyline.decode(s.polyline, precision: precision).count > 2 else { return nil }
+        let shapedTrips = Set(zip(wanted, ways).compactMap { s, way -> String? in
+            guard let id = s.trips.first?.tripId, way.followsTracks else { return nil }
             return id
         })
-        for s in segments where !excludedModes.contains(s.mode) && filter.allows(s.mode) && (!overview || isRail(s.mode)) {
+        for (s, way) in zip(wanted, ways) {
             guard s.from.coordinate.isValidCoordinate,
                   s.to.coordinate.isValidCoordinate, s.arrival >= s.departure,
                   let trip = s.trips.first else { continue }
             let color = colorHex(s.routeColor, mode: s.mode)
-            let raw = Polyline.decode(s.polyline, precision: precision)
+            let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
             let points = Polyline.simplify(raw, toleranceMeters: tolerance)
             guard points.count > 1 else { continue }
-            let shapeKey = "\(s.from.stopId ?? s.from.name)>\(s.to.stopId ?? s.to.name)|\(color)"
+            let shapeKey = shapeKey(s, color: color, straight: !way.followsTracks)
             let drawn = !isTerminusJump(s, raw: raw.count, shaped: shapedTrips.contains(trip.tripId))
             // No vehicle gliding across the city along that straight line either.
             guard drawn else { continue }
@@ -206,6 +209,31 @@ enum LiveMap {
         }
         let orderedShapes = shapes.values.sorted { rank($0.mode) != rank($1.mode) ? rank($0.mode) < rank($1.mode) : $0.id < $1.id }
         return Snapshot(shapes: Array(orderedShapes.prefix(maxShapes)), tracks: tracks)
+    }
+
+    /// A shape this many times longer than the straight line between its two stops (and at least
+    /// `minDetourMeters` longer) does not follow the tracks: Metrovalencia's shapes run back and
+    /// forth across the city between two stations 500 m apart (#224), and Paris and Munich have a
+    /// few such pieces too. Real shapes between consecutive stops stay well below that.
+    static let maxDetourRatio = 2.5
+    static let minDetourMeters = 1_000.0
+
+    /// The way a segment is drawn and travelled: its shape, or the straight hop between its stops
+    /// when the shape wanders far off (`followsTracks` false then, as for feeds without shapes).
+    static func trackPoints(_ s: TripSegment, raw: [LatLon]) -> (points: [LatLon], followsTracks: Bool) {
+        guard raw.count > 2 else { return (raw, false) }
+        let direct = s.from.coordinate.distance(to: s.to.coordinate)
+        let length = zip(raw, raw.dropFirst()).reduce(0) { $0 + $1.0.distance(to: $1.1) }
+        guard length > direct * maxDetourRatio, length - direct > minDetourMeters else { return (raw, true) }
+        return ([s.from.coordinate, s.to.coordinate], false)
+    }
+
+    /// One drawing per hop and colour. A straight hop is the same line both ways, so it is drawn once
+    /// for A to B and B to A (lines without shapes are otherwise doubled on top of each other).
+    static func shapeKey(_ s: TripSegment, color: String, straight: Bool) -> String {
+        let a = s.from.stopId ?? s.from.name, b = s.to.stopId ?? s.to.name
+        guard straight else { return "\(a)>\(b)|\(color)" }
+        return a <= b ? "\(a)-\(b)|\(color)" : "\(b)-\(a)|\(color)"
     }
 
     /// Trains of every kind: what the zoomed-out map still shows.
