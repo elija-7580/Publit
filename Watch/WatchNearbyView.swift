@@ -53,7 +53,9 @@ struct WatchNearbyView: View {
                     ForEach(model.groups) { group in
                         Section {
                             ForEach(group.departures.prefix(WatchNearbyModel.perStop)) { st in
-                                WatchDepartureRow(stopTime: st, now: context.date)
+                                NavigationLink(value: WatchRoute.departure(DepartureRef(st))) {
+                                    WatchDepartureRow(stopTime: st, now: context.date)
+                                }
                             }
                         } header: {
                             HStack(alignment: .firstTextBaseline) {

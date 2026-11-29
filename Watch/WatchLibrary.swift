@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import WatchConnectivity
 import WatchKit
+import WidgetKit
 
 /// What the watch holds of the iPhone: saved trips, saved stops and places, and the tickets with a
 /// picture of each code. It arrives over WatchConnectivity (the two devices only, no server) and is kept
@@ -22,6 +23,9 @@ final class WatchLibrary: NSObject, WCSessionDelegate {
     @ObservationIgnored private var checkingCodes = false
     @ObservationIgnored private var askedForCodes = false
     @ObservationIgnored private let writer = DispatchQueue(label: "eu.publit.watch.library", qos: .utility)
+    /// Lines seen lately at the saved stops, by stop ID, for the complication's presets (#222).
+    @ObservationIgnored private var complicationLines: [String: [ComplicationLine]] = [:]
+    @ObservationIgnored private var askedLines: Set<String> = []
 
     static let screenKey = "publit.watch.screenSent"
 
@@ -34,6 +38,8 @@ final class WatchLibrary: NSObject, WCSessionDelegate {
         super.init()
         try? FileManager.default.createDirectory(at: codesDirectory, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: stateURL), let saved = try? WatchCodec.state(from: data) { state = saved }
+        complicationLines = Dictionary(ComplicationStore.read().stops.map { ($0.stopId, $0.lines) }, uniquingKeysWith: { a, _ in a })
+        publishComplications()
         guard WCSession.isSupported() else { return }
         let s = WCSession.default
         s.delegate = self
@@ -203,7 +209,46 @@ final class WatchLibrary: NSObject, WCSessionDelegate {
         }
     }
 
+    // MARK: Complications (#222)
+
+    /// Leaves the saved stops and the trips for the "Next departure" complication in the App Group, and has it
+    /// redrawn when that changed. Without the App Group (a build signed without it) nothing happens.
+    private func publishComplications() {
+        guard persistent, let defaults = ComplicationStore.shared() else { return }
+        let old = ComplicationStore.read(from: defaults)
+        let new = snapshot.complicationData(lines: complicationLines, now: .now)
+        if ComplicationStore.write(new, to: defaults) {
+            WidgetCenter.shared.reloadTimelines(ofKind: "nextDeparture")
+            if old.stops != new.stops { WidgetCenter.shared.invalidateConfigurationRecommendations() }
+        }
+        fillComplicationLines()
+    }
+
+    /// The lines that run most at a saved stop, from its board on the watch: they become ready-made complications.
+    func noteLines(stopId: String, times: [StopTime]) {
+        guard snapshot.stops.contains(where: { $0.stopId == stopId }) else { return }
+        let lines = ComplicationLine.top(times.map { ($0.lineName, $0.shownDirection) }, limit: ComplicationData.lineLimit)
+        guard !lines.isEmpty, complicationLines[stopId] != lines else { return }
+        complicationLines[stopId] = lines
+        publishComplications()
+    }
+
+    /// Saved stops whose lines the watch has not seen yet: their next departures, once per launch each.
+    private func fillComplicationLines() {
+        let missing = snapshot.stops.prefix(ComplicationData.stopLimit).compactMap(\.stopId)
+            .filter { complicationLines[$0] == nil && !askedLines.contains($0) }
+        guard !missing.isEmpty else { return }
+        askedLines.formUnion(missing)
+        Task { [weak self] in
+            for id in missing {
+                guard let res = try? await TransitousClient.shared.departures(stopId: id, count: 30) else { continue }
+                self?.noteLines(stopId: id, times: StopTime.upcoming(res.stopTimes))
+            }
+        }
+    }
+
     private func persist() {
+        publishComplications()
         guard persistent, let data = try? WatchCodec.encode(state) else { return }
         let url = stateURL
         let directory = directory
