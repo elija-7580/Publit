@@ -47,13 +47,25 @@ enum GetOffAlerts {
         guard let leg = trip.itinerary.transitLegs.first(where: { $0.startTime.addingTimeInterval(-60) <= now && $0.endTime.addingTimeInterval(10 * 60) >= now }) else { return }
         let ride = TripGuide.ridePosition(leg, at: now, location: here)
         guard ride.fromGPS else { return }
-        let stops = leg.allStops
+        // The last confirmed place on the line: counting stops underground starts here (#237).
+        RideEstimator.shared.noteFix(ride.progress, leg: leg, at: now)
+        await follow(ride.progress, leg: leg, trip: trip, now: now, estimated: false,
+                     metresToExit: here.distance(to: leg.to.coordinate))
+    }
 
-        // The Live Activity: next stop and stops still to go, from where you really are.
-        if let next = TripProgress.nextStopIndex(ride.progress, count: stops.count) {
-            let left = TripGuide.stopsLeft(ride.progress, count: stops.count)
-            let note = left <= 1 ? L10n.f("Next stop: %@. Get off there.", stops[next].name)
-                : L10n.f("Next stop: %@ · %lld stops to go", stops[next].name, left)
+    /// Without GPS: the position counted with the motion sensors (`RideEstimator`). The Live Activity
+    /// says it is an estimate; the get-off alert comes at the same milestones.
+    static func follow(estimate progress: TripProgress, leg: Leg, trip: SavedTrip, now: Date = .now) async {
+        await follow(progress, leg: leg, trip: trip, now: now, estimated: true, metresToExit: nil)
+    }
+
+    private static func follow(_ progress: TripProgress, leg: Leg, trip: SavedTrip, now: Date, estimated: Bool,
+                               metresToExit: Double?) async {
+        let stops = leg.allStops
+        // The Live Activity: next stop and stops still to go, from where you really are (or are counted to be).
+        if let next = TripProgress.nextStopIndex(progress, count: stops.count) {
+            let note = rideNoteText(next: stops[next].name, left: TripGuide.stopsLeft(progress, count: stops.count),
+                                    estimated: estimated)
             if lastRideNote[trip.id] != note {
                 lastRideNote[trip.id] = note
                 await LiveTripActivity.update(trip, now: now)
@@ -61,28 +73,56 @@ enum GetOffAlerts {
         }
 
         let alert = GetOffAlert.current
-        guard !wasDelivered(leg),
-              GetOffWatch.isDue(alert, progress: ride.progress, stopCount: stops.count,
-                                metresToExit: here.distance(to: leg.to.coordinate)) else { return }
+        let due = estimated
+            ? GetOffWatch.isDueEstimated(alert, progress: progress, stopCount: stops.count)
+            : GetOffWatch.isDue(alert, progress: progress, stopCount: stops.count, metresToExit: metresToExit)
+        guard !wasDelivered(leg), due else { return }
         // The clock-based reminder may already have fired: then this would be a second one.
         let id = GetOffReminder.identifier(for: leg)
+        if estimated {
+            // A counted stop may be one too early (a long stand at a signal): this alert goes out on
+            // its own, once, and leaves the clock reminder and a later one by GPS in place.
+            guard estimatedDelivered.insert(id).inserted else { return }
+            let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
+            if delivered.contains(where: { $0.request.identifier == id }) { return }
+            await post(leg, stopsLeft: TripGuide.stopsLeft(progress, count: stops.count), estimated: true)
+            return
+        }
         // Marked before waiting: the next fix arrives a second later and must not post the alert again.
         markDelivered(leg)
         let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
         if delivered.contains(where: { $0.request.identifier == id }) { return }
-        await post(leg, stopsLeft: TripGuide.stopsLeft(ride.progress, count: stops.count))
+        await post(leg, stopsLeft: TripGuide.stopsLeft(progress, count: stops.count), estimated: estimated)
     }
 
-    /// Goes out now, under the same identifier as the time-based reminder: that one is replaced.
-    private static func post(_ leg: Leg, stopsLeft: Int) async {
+    /// "Next stop: Odeonsplatz · 2 stops to go"; "(estimated)" in front without GPS.
+    static func rideNoteText(next: String, left: Int, estimated: Bool) -> String {
+        let note = left <= 1 ? L10n.f("Next stop: %@. Get off there.", next)
+            : L10n.f("Next stop: %@ · %lld stops to go", next, left)
+        return estimated ? L10n.f("Estimated · %@", note) : note
+    }
+
+    /// Rides whose estimated alert (no GPS) has gone out, this session.
+    private static var estimatedDelivered: Set<String> = []
+
+    /// Goes out now. By GPS: under the same identifier as the time-based reminder, which it replaces.
+    /// Estimated: under its own identifier, and the time-based reminder stays.
+    private static func post(_ leg: Leg, stopsLeft: Int, estimated: Bool) async {
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
         content.title = L10n.t("Get off soon")
-        content.body = GetOffWatch.message(exit: leg.to.name, stopsLeft: stopsLeft)
+        let message = GetOffWatch.message(exit: leg.to.name, stopsLeft: stopsLeft)
+        // Without GPS the stop is counted, not seen: said so, so nobody gets off one stop early blindly.
+        content.body = estimated ? L10n.f("%@ (Estimated position, no GPS.)", message) : message
         content.sound = .default
         content.interruptionLevel = .active
-        center.removePendingNotificationRequests(withIdentifiers: [GetOffReminder.identifier(for: leg)])
-        try? await center.add(UNNotificationRequest(identifier: GetOffReminder.identifier(for: leg), content: content, trigger: nil))
+        let id = GetOffReminder.identifier(for: leg)
+        if estimated {
+            try? await center.add(UNNotificationRequest(identifier: id + ".estimated", content: content, trigger: nil))
+            return
+        }
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 
     static func forget(_ tripId: String) { lastRideNote[tripId] = nil }

@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(TicketStore.self) private var tickets
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
+    @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
     @AppStorage("mapVehicles") private var mapVehicles = true
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
@@ -244,11 +245,17 @@ struct SettingsView: View {
                 ForEach(GetOffAlert.allCases) { a in Text(verbatim: a.title).tag(a.rawValue) }
             }
             .accessibilityIdentifier("settingGetOffAlert")
+            Toggle(L10n.t("Estimate the position underground"), isOn: $estimateUnderground)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingEstimateUnderground")
         } header: {
             Text(L10n.t("Started trips"))
         } footer: {
             Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
+            + Text(verbatim: " ")
+            + Text(L10n.t("Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”."))
         }
+        RideDetectionSettingsSection()
         Section(L10n.t("Travel preferences")) {
             RouteOptionsButton()
             Toggle(L10n.t("Show connection timelines"), isOn: $routeTimelines)
