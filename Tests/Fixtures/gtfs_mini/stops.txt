@@ -1,0 +1,5 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code
+STA,Hauptplatz,48.1000,11.5000,1,,
+P1,,48.1001,11.5001,0,STA,2
+S2,Kirche,48.1050,11.5050,0,,
+S3,"Endstation, Süd",48.1100,11.5100,0,,
