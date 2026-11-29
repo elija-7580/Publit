@@ -117,6 +117,8 @@ struct ItineraryDetailView: View {
     @State private var showsAll = false
     /// Counts exit numbers arriving and exits picked: the advice under the rides is worked out again.
     @State private var exitsChanged = 0
+    /// Bumped when road traffic for a bus on this route arrives (`RoadTrafficProvider`), so warnings are computed again.
+    @State private var trafficReadings = 0
     @State private var addingTicket = false
     /// A change no longer works: leaving earlier still catches the same connection (`CatchEarlier`).
     @State private var earlier: CatchEarlier.Rescue?
@@ -150,7 +152,7 @@ struct ItineraryDetailView: View {
     }
 
     var body: some View {
-        let warnings = TransferRisk.warnings(for: itinerary)
+        let warnings = trafficReadings >= 0 ? TransferRisk.warnings(for: itinerary) : []
         List {
             // 1. What matters first: the way at a glance, when, how long, which lines, live state and warnings.
             // The route as the picture at the top (iPad: it is on the big map next to this panel already).
@@ -285,6 +287,12 @@ struct ItineraryDetailView: View {
             if await StationExits.shared.load(itinerary) { exitsChanged += 1 }
         }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in exitsChanged += 1 }
+        // Road traffic on bus legs without live times (Settings → Smart routing, off by default).
+        .task(id: itinerary.id) {
+            guard !isBikeOrCar else { return }
+            await RoadTrafficProvider.load(itinerary)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: RoadTrafficStore.changed)) { _ in trafficReadings += 1 }
         .task {
             guard !mapReady || !showsAll else { return }
             try? await Task.sleep(for: .milliseconds(60))
