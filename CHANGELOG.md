@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Wrong vehicle?** (#235, `RideCheck`, `RideWatch`): on a started trip, the location fixes already used for the get-off alert are laid onto the ride's line. Clearly away from it while moving like a vehicle, going back along it, or 1.5 km from where the planned run should be by its live times: a notice on the live trip with "I'm on this vehicle" or other routes from here, and one notification per ride. Quiet with inaccurate or missing fixes (tunnels), standing or walking, and for a line running one street over. Nothing leaves the iPhone.
+- **Missed your stop?** (#236): riding on more than 400 m past the stop to get off at, along the vehicle's further stops, gives one notification (also on a paired Apple Watch, like all iPhone notifications) and a notice with routes from here and "Plan from this vehicle", with the trip's destination filled in. Settings → Started trips → "Wrong vehicle and missed stop" turns both off.
+
 ## 0.1.3 (build 115) – a clearer connection list, release notes from one file
 
 - **Apple Watch complication** (#222, idea from Reddit user Far-Communication307): "Next departure" can show a saved stop instead of the nearest one, optionally one line and direction (ready-made choices on the watch face, `NextDepartureIntent`); a tap opens that departure's whole trip (`publit://departure/…`, `WatchDepartureTripView`), and while a trip is under way it counts down to the next ride. Departure rows in Nearby and on a saved stop open the trip too. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch` (`ComplicationStore`); without it only the nearest stop works.

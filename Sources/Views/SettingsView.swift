@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(TicketStore.self) private var tickets
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
+    @AppStorage(RideWatch.enabledKey) private var rideCheck = true
     @AppStorage("mapVehicles") private var mapVehicles = true
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
@@ -244,10 +245,16 @@ struct SettingsView: View {
                 ForEach(GetOffAlert.allCases) { a in Text(verbatim: a.title).tag(a.rawValue) }
             }
             .accessibilityIdentifier("settingGetOffAlert")
+            Toggle(L10n.t("Wrong vehicle and missed stop"), isOn: $rideCheck)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingRideCheck")
         } header: {
             Text(L10n.t("Started trips"))
         } footer: {
-            Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
+                Text(L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable."))
+            }
         }
         Section(L10n.t("Travel preferences")) {
             RouteOptionsButton()

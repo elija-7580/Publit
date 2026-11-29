@@ -59,7 +59,9 @@ struct LiveTripView: View {
         let needed = index == live && TripAlternative.needed(check, it, at: now)
         // Smart routing: a change ahead that is unlikely to work is a reason to look for another way now.
         let risk = index == live && !needed && SmartRouting.isEnabled ? SmartRouting.changeAtRisk(it, at: now) : nil
-        let wrong = needed || risk != nil
+        // Wrong vehicle or past the stop (#235, #236), from the fixes on board: replaces the general notice.
+        let rideNotice = index == live ? RideWatch.shared.notice(for: trip.id) : nil
+        let wrong = rideNotice == nil && (needed || risk != nil)
         let riskMessage: String? = risk.map { r -> String in Self.riskMessage(r) }
         let wrongMessage: String = check == .offRoute ? L10n.t("You seem to be off the route.")
             : check == .missed ? L10n.t("Missed it?")
@@ -138,7 +140,7 @@ struct LiveTripView: View {
         .padding(.horizontal, 12)
         let panelDetails = details(it: it, steps: steps, step: step, leg: leg, index: index, live: live, here: here, walk: walk,
                 walkPos: walkPos, detour: detourRoute, ride: ride, check: check, wrong: wrong, wrongMessage: wrongMessage,
-                searchFrom: searchFrom, fasterWays: fasterWays)
+                searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice)
         Group {
             if WideLayout.isWide(width: screenWidth, sizeClass: sizeClass) {
                 // iPad and iPhone Duo unfolded: the map over the whole screen, the stages and details
@@ -240,9 +242,16 @@ struct LiveTripView: View {
                          walk: WalkRoute?, walkPos: WalkRoute.Position?, detour: WalkDetour.Route?,
                          ride: (progress: TripProgress, fromGPS: Bool)?,
                          check: TripGuide.Check, wrong: Bool, wrongMessage: String,
-                         searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = []) -> some View {
+                         searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = [],
+                         rideNotice: RideWatch.Notice? = nil) -> some View {
         List {
-            if wrong {
+            if let rideNotice {
+                Section {
+                    RideCheckRow(trip: trip, notice: rideNotice, here: here)
+                        .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
+                        .accessibilityIdentifier("rideCheckNotice")
+                }
+            } else if wrong {
                 Section {
                     AlternativeRow(trip: trip, from: searchFrom?.point ?? here, time: searchFrom?.time, message: wrongMessage)
                         .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
@@ -1171,7 +1180,7 @@ private struct PlatformChangeLabel: View {
 /// trip as planned, to switch to in one tap (the guide goes on with it). "Other connections"
 /// lists more choices in place: the old way of opening the planner closed the trip and often
 /// did not open anything (a screen cannot show over another one).
-private struct AlternativeRow: View {
+struct AlternativeRow: View {
     let trip: SavedTrip
     let from: LatLon?
     /// When to leave `from`; nil = now.
