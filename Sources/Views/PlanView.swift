@@ -13,6 +13,8 @@ struct PlanView: View {
     @State private var visibleRows: Set<String> = []
     /// iPhone: all routes on one map (iPad has them on the big map next to the list).
     @State private var comparing = false
+    /// "Plan in sections" opened from its tile.
+    @State private var planningSections = false
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// Live refresh interval while planning for "now".
@@ -50,15 +52,12 @@ struct PlanView: View {
                 .buttonStyle(.borderless)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
-                // "Anywhere within N km" of the start or destination (#223).
-                AreaRadiusButton(plan: plan)
-                    .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
                     BevelSegmented(selection: $plan.timeMode,
                                    options: [(TimeMode.departAt, L10n.t("Depart")), (TimeMode.arriveBy, L10n.t("Arrive")),
                                              (TimeMode.lastConnection, L10n.t("Last"))],
-                                   large: true)
+                                   large: false)
                         .accessibilityLabel(Text("When"))
                     HStack(spacing: 10) {
                         // Last connection: only the day counts, the time is the end of its service.
@@ -99,30 +98,10 @@ struct PlanView: View {
                         .listRowSeparator(.hidden)
                         .accessibilityIdentifier("lastConnectionHint")
                 }
-                RouteOptionsButton(compact: true)
+                // Route options, "Anywhere nearby" (#223) and "Plan in sections" (#144) as one row of
+                // three tiles instead of three full-width rows (feedback on build 116: "a bit much").
+                PlanOptionsTiles(plan: plan) { planningSections = true }
                     .listRowSeparator(.hidden)
-                // Stops in between, each section its own way to travel (#144).
-                NavigationLink {
-                    SectionPlanView(from: plan.from, to: plan.to, date: plan.timeMode == .arriveBy ? .now : plan.date)
-                } label: {
-                    // The same soft capsule row as "Route options" above (docs/design: one row type).
-                    HStack(spacing: 8) {
-                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.secondary)
-                            .accessibilityHidden(true)
-                        Text("Plan in sections").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 40)
-                    .background(Color.inkFill, in: Capsule())
-                    .contentShape(Capsule())
-                }
-                .linkIndicatorHidden()
-                .accessibilityIdentifier("planInSections")
-                .listRowSeparator(.hidden)
                 // One wide search key under the whole form (as in the ÖBB app), instead of a small
                 // round icon squeezed next to the destination.
                 Button { startSearch() } label: {
@@ -208,6 +187,10 @@ struct PlanView: View {
             }
         }
         .navigationDestination(item: $opened) { route in detail(route.itinerary) }
+        // Stops in between, each section its own way to travel (#144).
+        .navigationDestination(isPresented: $planningSections) {
+            SectionPlanView(from: plan.from, to: plan.to, date: plan.timeMode == .arriveBy ? .now : plan.date)
+        }
         .toolbar {
             // Save this connection (#28): both ends are places, not "here".
             if case .place(let from) = plan.from, case .place(let to)? = plan.to, from.id != to.id {
@@ -384,6 +367,20 @@ struct PlanView: View {
         // Said once where the day changes, not on every row of tomorrow's trains.
         let dayNotes = Self.dayNotes(its, reference: reference)
 
+        // Earlier connections: their own key above the card, apart from the routes (feedback on build 116).
+        if plan.canLoadEarlier, !its.isEmpty {
+            Section {
+                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                 loading: plan.isLoadingMore) { Task { await plan.loadEarlier() } }
+                    .moreRoutesRow()
+                    .accessibilityIdentifier("earlierConnections")
+            } header: {
+                // The heading stays on top of the list, above this key.
+                routesHeading(plan, its: its)
+            }
+        }
+
         Section {
             OfflineNote()
             if plan.isLoading && its.isEmpty {
@@ -395,14 +392,6 @@ struct PlanView: View {
                 // Found only with a longer walk: say so, the walk is part of the decision.
                 InlineNotice(text: note, systemImage: "figure.walk")
                     .accessibilityIdentifier("longWalkNote")
-            }
-
-            if plan.canLoadEarlier {
-                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
-                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
-                                 loading: plan.isLoadingMore) { Task { await plan.loadEarlier() } }
-                    .listRowSeparator(.hidden)
-                    .accessibilityIdentifier("earlierConnections")
             }
 
             ForEach(its, id: \.routeKey) { it in
@@ -428,33 +417,52 @@ struct PlanView: View {
                 }
             }
 
-            if plan.canLoadMore {
-                let backwards = plan.timeMode.searchesBackwards
+        } header: {
+            if !plan.canLoadEarlier || its.isEmpty { routesHeading(plan, its: its) }
+        } footer: {
+            if !its.isEmpty, let zoneNote {
+                Label(zoneNote, systemImage: "clock").padding(.top, 8)
+            }
+        }
+
+        // Later (or, for "Arrive by", earlier) connections: their own key under the card, apart from the routes.
+        if plan.canLoadMore, !its.isEmpty {
+            let backwards = plan.timeMode.searchesBackwards
+            Section {
                 MoreRoutesButton(direction: backwards ? .earlier : .later,
                                  title: backwards ? L10n.t("Earlier connections") : L10n.t("Later connections"),
                                  detail: backwards
                                     ? its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) }
                                     : its.last.map { L10n.f("After %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
                                  loading: plan.isLoadingMore) { Task { await plan.loadMore() } }
-                    .listRowSeparator(.hidden)
+                    .moreRoutesRow()
                     .accessibilityIdentifier("laterConnections")
             }
-        } header: {
-            // "Venice · ACTV" above the routes when they all start in one network.
-            if let region = its.first.flatMap({ TransitRegion.along($0).first }),
-               its.allSatisfy({ TransitRegion.along($0).first == region }) {
-                Text(verbatim: region.title).accessibilityIdentifier("resultsRegion")
-            }
-        } footer: {
-            if !its.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let zoneNote { Label(zoneNote, systemImage: "clock") }
-                    if let updated = plan.updatedAt {
-                        Label(L10n.f("Updated %@", Fmt.time(updated)), systemImage: plan.isLive ? "dot.radiowaves.left.and.right" : "arrow.clockwise")
-                            .accessibilityIdentifier("routesUpdated")
-                    }
+        }
+    }
+
+    /// "Venice · ACTV" on the left when all routes start in one network, and when the list was fetched
+    /// on the right: part of the list's heading, not a stray line under the card (feedback on build 116).
+    @ViewBuilder
+    private func routesHeading(_ plan: PlanModel, its: [Itinerary]) -> some View {
+        let region = its.first.flatMap({ TransitRegion.along($0).first })
+            .flatMap { r in its.allSatisfy({ TransitRegion.along($0).first == r }) ? r : nil }
+        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let region {
+                    Text(verbatim: region.title).lineLimit(1).accessibilityIdentifier("resultsRegion")
                 }
-                .padding(.top, 8)
+                Spacer(minLength: 8)
+                if !its.isEmpty, let updated = plan.updatedAt {
+                    Label(L10n.f("Updated %@", Fmt.time(updated)),
+                          systemImage: plan.isLive ? "dot.radiowaves.left.and.right" : "arrow.clockwise")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption)
+                        .foregroundStyle(plan.isLive ? AnyShapeStyle(Color.live) : AnyShapeStyle(.secondary))
+                        .lineLimit(1)
+                        .textCase(nil)
+                        .accessibilityIdentifier("routesUpdated")
+                }
             }
         }
     }
@@ -527,7 +535,7 @@ struct ItineraryRow: View {
             return nil
         }()
         let leaveText = showLeave && !itinerary.isCancelled ? Self.leave(itinerary, now: Ticker.minute.now, always: leaveAlways) : nil
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             // When to set off: the first thing to read, above the times.
             if let leaveText {
                 Text(verbatim: leaveText)
@@ -566,7 +574,7 @@ struct ItineraryRow: View {
                 RouteNoteLine(text: note.text, tint: note.tint)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 8)
         // The suggested route stands out by a mark at its edge, not by moving it to the top.
         .overlay(alignment: .leading) {
             if badges.contains(.recommended) {

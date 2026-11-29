@@ -1,6 +1,149 @@
 {
  "entries": [
   {
+   "build": 117,
+   "version": "1.2",
+   "date": "2026-11-29",
+   "items": [
+    {
+     "symbol": "list.bullet.rectangle",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "More room in the route list",
+      "de": "Mehr Luft in der Verbindungsliste",
+      "cs": "Víc místa v seznamu spojení",
+      "el": "Περισσότερος χώρος στη λίστα διαδρομών",
+      "es": "Más espacio en la lista de rutas",
+      "fr": "Plus d'air dans la liste des trajets",
+      "hu": "Több hely az útvonallistában",
+      "it": "Più spazio nell'elenco dei percorsi",
+      "nl": "Meer ruimte in de routelijst",
+      "pl": "Więcej miejsca na liście tras",
+      "pt-PT": "Mais espaço na lista de percursos",
+      "ro": "Mai mult spațiu în lista de rute",
+      "sv": "Mer luft i resultatlistan",
+      "tr": "Rota listesinde daha fazla boşluk",
+      "uk": "Більше простору в списку маршрутів"
+     },
+     "text": {
+      "en": "Lines and the time strip have more space, earlier and later connections sit apart from the routes, and the update time moved to the top.",
+      "de": "Linien und Zeitleiste haben mehr Platz, frühere und spätere Verbindungen stehen abgesetzt, und die Aktualisierungszeit steht jetzt oben.",
+      "cs": "Linky a časový pruh mají víc místa, dřívější a pozdější spojení stojí zvlášť a čas aktualizace je teď nahoře.",
+      "el": "Οι γραμμές και η χρονική λωρίδα έχουν περισσότερο χώρο, οι νωρίτερες και αργότερες συνδέσεις είναι χωριστά, και η ώρα ενημέρωσης είναι πλέον επάνω.",
+      "es": "Las líneas y la franja de tiempo tienen más espacio, las conexiones anteriores y posteriores van aparte, y la hora de actualización está ahora arriba.",
+      "fr": "Les lignes et la barre de temps ont plus de place, les trajets plus tôt et plus tard sont à part, et l'heure de mise à jour est désormais en haut.",
+      "hu": "A járatok és az idősáv több helyet kapnak, a korábbi és későbbi kapcsolatok külön állnak, a frissítés ideje pedig most felül van.",
+      "it": "Linee e barra del tempo hanno più spazio, le soluzioni precedenti e successive sono separate e l'ora di aggiornamento ora è in alto.",
+      "nl": "Lijnen en de tijdbalk hebben meer ruimte, eerdere en latere verbindingen staan apart, en de updatetijd staat nu bovenaan.",
+      "pl": "Linie i pasek czasu mają więcej miejsca, wcześniejsze i późniejsze połączenia są osobno, a czas aktualizacji jest teraz na górze.",
+      "pt-PT": "As linhas e a barra de tempo têm mais espaço, as ligações anteriores e posteriores ficam à parte, e a hora de atualização está agora em cima.",
+      "ro": "Liniile și bara de timp au mai mult spațiu, legăturile mai devreme și mai târziu stau separat, iar ora actualizării e acum sus.",
+      "sv": "Linjer och tidsremsan får mer plats, tidigare och senare resor står för sig, och uppdateringstiden finns nu överst.",
+      "tr": "Hatlar ve zaman şeridi daha fazla yer kaplıyor, önceki ve sonraki bağlantılar ayrı duruyor, güncelleme saati artık üstte.",
+      "uk": "Лінії та часова смуга мають більше місця, раніші й пізніші сполучення стоять окремо, а час оновлення тепер угорі."
+     }
+    },
+    {
+     "symbol": "square.grid.2x2",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "A tidier Plan form",
+      "de": "Ein aufgeräumtes Planen-Formular",
+      "cs": "Přehlednější plánování",
+      "el": "Πιο τακτοποιημένη φόρμα σχεδιασμού",
+      "es": "Un formulario de planificación más ordenado",
+      "fr": "Un formulaire de planification plus clair",
+      "hu": "Rendezettebb tervező űrlap",
+      "it": "Un modulo di pianificazione più ordinato",
+      "nl": "Een rustiger planformulier",
+      "pl": "Bardziej uporządkowany formularz planowania",
+      "pt-PT": "Um formulário de planeamento mais arrumado",
+      "ro": "Un formular de planificare mai ordonat",
+      "sv": "Ett luftigare planeringsformulär",
+      "tr": "Daha düzenli bir plan formu",
+      "uk": "Охайніша форма планування"
+     },
+     "text": {
+      "en": "Route options, Anywhere nearby and Plan in sections now sit side by side as three tiles.",
+      "de": "Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen jetzt als drei Kacheln nebeneinander.",
+      "cs": "Možnosti trasy, Kdekoli poblíž a Plánování po úsecích jsou teď vedle sebe jako tři dlaždice.",
+      "el": "Οι επιλογές διαδρομής, το «Οπουδήποτε κοντά» και ο σχεδιασμός σε τμήματα είναι τώρα δίπλα δίπλα ως τρία πλακίδια.",
+      "es": "Las opciones de ruta, Cualquier lugar cerca y Planificar por tramos están ahora juntas en tres mosaicos.",
+      "fr": "Les options de trajet, N'importe où à proximité et Planifier par étapes sont désormais côte à côte en trois tuiles.",
+      "hu": "Az útvonal-beállítások, a Bárhol a közelben és a Szakaszos tervezés most három csempeként egymás mellett állnak.",
+      "it": "Opzioni del percorso, Ovunque nei dintorni e Pianifica a tratte ora sono affiancate in tre riquadri.",
+      "nl": "Route-opties, Overal in de buurt en Plannen in delen staan nu naast elkaar als drie tegels.",
+      "pl": "Opcje trasy, Gdziekolwiek w pobliżu i Planowanie odcinkami są teraz obok siebie jako trzy kafelki.",
+      "pt-PT": "As opções de percurso, Qualquer lugar perto e Planear por troços estão agora lado a lado em três mosaicos.",
+      "ro": "Opțiunile de rută, Oriunde în apropiere și Planificarea pe secțiuni stau acum una lângă alta, ca trei plăci.",
+      "sv": "Resealternativ, Var som helst i närheten och Planera i delar står nu bredvid varandra som tre rutor.",
+      "tr": "Rota seçenekleri, Yakında herhangi bir yer ve Bölümler halinde planla artık yan yana üç kutucuk olarak duruyor.",
+      "uk": "Параметри маршруту, «Будь-де поблизу» і планування частинами тепер стоять поруч як три плитки."
+     }
+    },
+    {
+     "symbol": "sparkles",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Version 1.2",
+      "de": "Version 1.2",
+      "cs": "Verze 1.2",
+      "el": "Έκδοση 1.2",
+      "es": "Versión 1.2",
+      "fr": "Version 1.2",
+      "hu": "1.2-es verzió",
+      "it": "Versione 1.2",
+      "nl": "Versie 1.2",
+      "pl": "Wersja 1.2",
+      "pt-PT": "Versão 1.2",
+      "ro": "Versiunea 1.2",
+      "sv": "Version 1.2",
+      "tr": "Sürüm 1.2",
+      "uk": "Версія 1.2"
+     },
+     "text": {
+      "en": "A short story shows the biggest new things since the last version, and you can open it again in Settings.",
+      "de": "Eine kurze Story zeigt das Wichtigste seit der letzten Version, und du kannst sie in den Einstellungen wieder öffnen.",
+      "cs": "Krátký příběh ukáže to nejdůležitější od poslední verze a v Nastavení ho můžeš otevřít znovu.",
+      "el": "Μια σύντομη ιστορία δείχνει τα σημαντικότερα νέα από την προηγούμενη έκδοση, και μπορείς να την ανοίξεις ξανά στις Ρυθμίσεις.",
+      "es": "Una breve historia muestra lo más importante desde la última versión, y puedes volver a abrirla en Ajustes.",
+      "fr": "Une courte story présente les principales nouveautés depuis la dernière version, et tu peux la rouvrir dans les Réglages.",
+      "hu": "Egy rövid történet bemutatja a legfontosabb újdonságokat a legutóbbi verzió óta, és a Beállításokban újra megnyithatod.",
+      "it": "Una breve storia mostra le novità principali dall'ultima versione, e puoi riaprirla nelle Impostazioni.",
+      "nl": "Een kort verhaal toont het belangrijkste sinds de vorige versie, en je kunt het opnieuw openen in Instellingen.",
+      "pl": "Krótka historia pokazuje najważniejsze nowości od ostatniej wersji, a w Ustawieniach możesz ją otworzyć ponownie.",
+      "pt-PT": "Uma pequena história mostra as maiores novidades desde a última versão, e podes voltar a abri-la nas Definições.",
+      "ro": "O scurtă poveste arată cele mai importante noutăți de la ultima versiune, iar o poți redeschide din Setări.",
+      "sv": "En kort berättelse visar det viktigaste sedan förra versionen, och du kan öppna den igen i Inställningar.",
+      "tr": "Kısa bir hikâye son sürümden bu yana en önemli yenilikleri gösteriyor; Ayarlar'dan yeniden açabilirsin.",
+      "uk": "Коротка історія показує найважливіше з минулої версії, і її можна знову відкрити в Налаштуваннях."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.",
+     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
+     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
+     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
+     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows."
+    ],
+    "de": [
+     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.",
+     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
+     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
+     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
+     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen."
+    ]
+   }
+  },
+  {
    "build": 116,
    "version": "0.1.3",
    "date": "2026-11-29",
