@@ -30,6 +30,7 @@ struct WatchHomeView: View {
                 NavigationLink(value: WatchRoute.saved) {
                     Label("Saved", systemImage: "star.fill")
                 }
+                WatchWhatsNewRow()
             }
         }
         .navigationTitle(Text(verbatim: "Publit"))

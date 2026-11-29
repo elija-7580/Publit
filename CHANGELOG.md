@@ -1,9 +1,29 @@
 # Changelog
 
+## 0.1.3 (build 115) – a clearer connection list, release notes from one file
+
+- **Connection list** (`RouteStrip`, `RouteLineChips`, `RouteTimeStrip`): each ride is a `LineBadge` chip with its full line name; when the row is too narrow, walks go first, then rides under 15 min shrink to their mode symbol, then the rest is counted ("+2"). A 5 pt strip on the route's own duration shows riding, walking and waiting. Replaces the shared-axis `TimelineBar` in the list, which cut names ("Flix…") and left slivers (feedback 29 Nov 2026, Vienna → Bolzano overnight). `TimelineBar` stays for saved trips.
+- **Earlier / later connections** (`MoreRoutesButton`): a centred capsule with a yellow arrow and the time it continues from ("Before 10:56 AM", "After 11:17 AM").
+- **Route note** (`RouteNoteLine`): one tinted line instead of the bold warning row.
+- **Twin routes** (`SmartRouting.withoutTwins`): routes on the same main ride that leave and arrive within a minute show once (fewest changes, then least walking).
+- **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
+- **What's new sheet** (`WhatsNewSheet`): shown with `sheet(item:)`, so the items are always there; with `isPresented` the sheet could render before them and show only the community card.
+- **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
+- Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
+
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
 
 - **Vehicles on the map** (`LiveMap.glide`, `TransitMapModel.tick`, #210): pins glide a little longer than the 2 s tick, toward where the vehicle will be when the glide ends, so they no longer stop before every tick and are no longer a tick behind. The tick keeps a fixed beat. Reported by a user in Munich (lines 187 to 189, iPad Split View next to MVGO).
 - **Buses standing at a stop** (`LiveMap.lookBack`): live trips are asked for from 3 min ago instead of 1 min, so a bus that stands at a stop does not vanish until it leaves.
+
+## 0.1.2 (build 114) – a calmer, clearer route list
+
+Feedback from a user on build 113 (Go now, Krems, 28 Nov 2026): the route cards read as a jumble of text.
+
+- **When to leave** (`Reach.leaveText`, `ItineraryRow.leave`): more than an hour ahead the card says the clock time ("Leave at 18:02", "Departs at 18:02") instead of "Leave in 320 min". Go now uses the same line in the card as Plan (`leaveAlways`), "Walk all the way" included.
+- **Facts under the bar** (`RouteFacts`): instead of one run of text ("2 changes · Walk to Unter-Meisling Ort · 6 min") two facts with their own symbol: on the left the walk to the first stop and the stop with its platform ("🚶 6 min  Unter-Meisling Ort"), on the right the changes. VoiceOver reads the full sentence as before.
+- **Short rides in the bar** (`TimelineBar`): a ride of a minute or two keeps a block wide enough for its mode symbol instead of a blank sliver, so the number of changes matches what the bar shows.
+- **Look-alike routes** (`SmartRouting.pruned`): of two routes leaving together, one that arrives at least 10 min later with no fewer changes goes when the faster one walks no longer than it saves (the same buses at 19:41 twice: walk 23 min and arrive 22:06, or change again and arrive 22:32).
 
 ## 0.1.2 (build 113) – the line on the map follows the ride, iPad map up to the top
 

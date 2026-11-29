@@ -10,8 +10,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.2"
-    CURRENT_PROJECT_VERSION: "114"
+    MARKETING_VERSION: "0.1.3"
+    CURRENT_PROJECT_VERSION: "115"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
 packages:
@@ -47,7 +47,7 @@ targets:
         NSMotionUsageDescription: Publit reads your walking speed from the step counter, only if you turn on “Use my walking speed”. It stays on your iPhone.
         # Required by App Store validation because the HealthKit entitlement is present; Publit only reads.
         NSHealthUpdateUsageDescription: Publit does not write to Apple Health. It only reads your walking speed, if you turn on “Use my walking speed”.
-        NSHealthShareUsageDescription: Publit reads your walking speed from Apple Health, only if you turn on “Use my walking speed”, so routes plan walks and changes at your pace. It stays on your iPhone.
+        NSHealthShareUsageDescription: Publit reads your walking and cycling speed from Apple Health, only if you turn on “Use my walking speed” or “Use my cycling speed”, so routes plan walks, bike rides and changes at your pace. It stays on your iPhone.
         NSCameraUsageDescription: Publit uses the camera only when you choose to scan a paper ticket. The scan stays on your iPhone.
         NSCalendarsWriteOnlyAccessUsageDescription: Publit adds the trips you choose to your calendar.
         NSCalendarsFullAccessUsageDescription: Publit reads upcoming events that have a place to suggest routes there, only if you turn on calendar suggestions. Your calendar stays on your iPhone.
@@ -201,6 +201,9 @@ targets:
       - Watch
       # Shared with the app: API client, models, formatting, line badge and direction label.
       - Sources/Shared/DirectionLabel.swift
+      # "What's new" from the same release notes file as the iPhone (#139).
+      - Sources/Shared/WhatsNew.swift
+      - Sources/Shared/ReleaseNotes.json
       - Sources/Shared/Localizable.xcstrings
       - Sources/API
       - Sources/App/AppInfo.swift
