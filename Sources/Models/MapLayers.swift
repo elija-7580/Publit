@@ -51,9 +51,13 @@ struct MapLook: Equatable, Sendable {
     /// Shops, sights and the like from Apple Maps (public transport stays off: those are our pins).
     var pointsOfInterest = false
     var traffic = false
+    /// OpenStreetMap tiles instead of Apple's map (Settings → Map → Map provider, #33). Apple's
+    /// own layers (style, 3D, places, traffic) are not drawn under the tiles then.
+    var openStreetMap = false
 
-    var showsPointsOfInterest: Bool { pointsOfInterest && base.hasLabels }
-    var showsTraffic: Bool { traffic && base.hasLabels }
+    var showsPointsOfInterest: Bool { pointsOfInterest && base.hasLabels && !openStreetMap }
+    var showsTraffic: Bool { traffic && base.hasLabels && !openStreetMap }
+    var showsRealistic3D: Bool { realistic3D && !openStreetMap }
 }
 
 /// Searching places and towns on the map.

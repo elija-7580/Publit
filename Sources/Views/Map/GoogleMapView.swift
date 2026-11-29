@@ -6,8 +6,11 @@ import GoogleMaps
 
 /// Which map the route and trip maps draw on (Settings → Map). Google needs the API key
 /// (the same as for the place search, with "Maps SDK for iOS" enabled); without it Apple's map stays.
+/// OpenStreetMap (#33) draws the station map (`OSMTileOverlay`); route and trip maps are SwiftUI maps,
+/// which cannot show other tiles, and stay on Apple's map.
 enum MapProvider: String, CaseIterable, Identifiable {
     case apple, google
+    case openStreetMap = "osm"
 
     static let defaultsKey = "mapProvider"
 
@@ -16,8 +19,15 @@ enum MapProvider: String, CaseIterable, Identifiable {
         switch self {
         case .apple: return L10n.t("Apple Maps")
         case .google: return "Google Maps"
+        case .openStreetMap: return "OpenStreetMap"
         }
     }
+
+    /// The choices of this build: Google only with its SDK.
+    static var available: [MapProvider] { allCases.filter { $0 != .google || googleAvailable } }
+
+    /// OpenStreetMap is chosen (stored value from `@AppStorage`).
+    static func usesOpenStreetMap(_ stored: String) -> Bool { stored == MapProvider.openStreetMap.rawValue }
 
     /// The SDK is in this build.
     static var googleAvailable: Bool {

@@ -6,7 +6,7 @@ final class ModeFilterTests: XCTestCase {
         XCTAssertEqual(ModeGroup.of("HIGHSPEED_RAIL"), .train)
         XCTAssertEqual(ModeGroup.of("REGIONAL_RAIL"), .train)
         XCTAssertEqual(ModeGroup.of("SUBURBAN"), .suburban)
-        XCTAssertEqual(ModeGroup.of("METRO"), .subway)
+        XCTAssertEqual(ModeGroup.of("METRO"), .suburban, "MOTIS: METRO is the old name of SUBURBAN")
         XCTAssertEqual(ModeGroup.of("COACH"), .bus)
         XCTAssertEqual(ModeGroup.of("AERIAL_LIFT"), .other)
         for group in ModeGroup.allCases {
@@ -96,7 +96,7 @@ final class RouteOptionsTests: XCTestCase {
         o.wheelchair = true
         o.compareStreetModes = false
         let d = query(o)
-        XCTAssertEqual(d["transitModes"], "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_FAST_RAIL,REGIONAL_RAIL,RAIL,SUBURBAN")
+        XCTAssertEqual(d["transitModes"], "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_FAST_RAIL,REGIONAL_RAIL,SUBURBAN")
         XCTAssertEqual(d["maxTransfers"], "1")
         XCTAssertEqual(d["maxPreTransitTime"], "600")
         XCTAssertEqual(d["maxPostTransitTime"], "600")

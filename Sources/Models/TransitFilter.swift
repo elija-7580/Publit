@@ -7,12 +7,14 @@ enum ModeGroup: String, CaseIterable, Codable, Identifiable, Hashable, Sendable 
 
     var id: String { rawValue }
 
-    /// MOTIS modes for `transitModes` (routes) and `mode` (departures).
+    /// MOTIS modes for `transitModes` (routes) and `mode` (departures). Not "RAIL": MOTIS reads it as
+    /// every train *and* S-Bahn and metro, so "Train" alone brought those back. Not "METRO" either: in
+    /// MOTIS that is the old name of SUBURBAN (S-Bahn), so "Metro" alone brought the S-Bahn back.
     var apiModes: [String] {
         switch self {
-        case .train: return ["HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL", "RAIL"]
+        case .train: return ["HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL"]
         case .suburban: return ["SUBURBAN"]
-        case .subway: return ["SUBWAY", "METRO"]
+        case .subway: return ["SUBWAY"]
         case .tram: return ["TRAM"]
         case .bus: return ["BUS", "COACH"]
         case .ferry: return ["FERRY"]
@@ -20,10 +22,12 @@ enum ModeGroup: String, CaseIterable, Codable, Identifiable, Hashable, Sendable 
         }
     }
 
+    /// The group of a mode as MOTIS sends it. "METRO" is what API versions before 5 (still `/api/v1`,
+    /// e.g. the geocoder) call the S-Bahn (`clasz::kSuburban`), not the metro.
     static func of(_ mode: String) -> ModeGroup {
         switch mode {
-        case "SUBURBAN": return .suburban
-        case "SUBWAY", "METRO": return .subway
+        case "SUBURBAN", "METRO": return .suburban
+        case "SUBWAY": return .subway
         case "TRAM": return .tram
         case "BUS", "COACH", "FLEX": return .bus
         case "FERRY": return .ferry
