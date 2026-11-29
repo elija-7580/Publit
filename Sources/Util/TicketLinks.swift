@@ -5,10 +5,12 @@ import FoundationNetworking
 
 /// Where to buy a ticket for each operator of a route.
 ///
-/// Order: the app or page the user linked for this operator, the feed's booking link
-/// (iOS, then web), the operator's fare page, the operator's website.
+/// Order: the app or page the user linked for this operator, a prefilled shop search (DB, FlixBus), the feed's
+/// booking link (iOS, then web), the operator's fare page from the feed, the operator's shop from
+/// `TicketShopDirectory`, the city network's ticket page (`TransitRegion`), the operator's website, and for
+/// trains the national railway. Without any of these the route says so and offers a web search (#90).
 struct TicketLink: Hashable, Identifiable, Sendable {
-    enum Source: String, Sendable { case userLinked, booking, fares, website }
+    enum Source: String, Sendable { case userLinked, booking, fares, shop, network, nationalRail, website }
     let operatorName: String
     let url: URL
     let source: Source
@@ -16,14 +18,17 @@ struct TicketLink: Hashable, Identifiable, Sendable {
     var isPartner = false
     /// A shop search with start, destination and date; `url` is the shop's start page until it is resolved.
     var search: ShopSearch? = nil
+    /// Who sells the ticket when it is not the operator itself ("MVV" for "DB Regio AG S-Bahn München").
+    var seller: String? = nil
 
     var id: String { operatorName + "|" + url.absoluteString }
     var title: String {
+        let name = seller ?? operatorName
         switch source {
         case .userLinked: return L10n.f("Open your %@ app", operatorName)
-        case .booking: return L10n.f("Buy ticket: %@", operatorName)
-        case .fares: return L10n.f("Fares and tickets: %@", operatorName)
-        case .website: return L10n.f("%@ website", operatorName)
+        case .booking: return L10n.f("Buy ticket: %@", name)
+        case .fares, .shop, .network, .nationalRail: return L10n.f("Fares and tickets: %@", name)
+        case .website: return L10n.f("%@ website", name)
         }
     }
 }
@@ -34,19 +39,6 @@ enum TicketLinks {
         name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
     }
-
-    /// Ticket shops of large operators whose feeds publish no URL (keys are operatorKey word sets).
-    static let knownShops: [String: String] = [
-        "u-bahn munchen": "https://www.mvg.de/tickets-tarife.html",
-        "mvg": "https://www.mvg.de/tickets-tarife.html",
-        "s-bahn munchen": "https://www.mvv-muenchen.de/",
-        "db": "https://int.bahn.de",
-        "deutsche bahn": "https://int.bahn.de",
-        "obb": "https://tickets.oebb.at",
-        "wiener linien": "https://shop.wienerlinien.at",
-        "trenitalia": "https://www.trenitalia.com",
-        "sbb": "https://www.sbb.ch",
-    ]
 
     /// A link saved for "DB" also applies to "DB Regio AG Bayern"; the most specific entry wins.
     static func userLink(for operatorName: String, in linked: [String: String]) -> String? {
@@ -75,34 +67,46 @@ enum TicketLinks {
     /// `to`: where the user leaves this operator (the last stop of its last ride), for a search over several rides.
     static func link(for leg: Leg, userLinked: [String: String] = [:], to: Place? = nil) -> TicketLink? {
         guard leg.isTransit else { return nil }
-        let name = leg.agencyName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? leg.lineName
+        let name = operatorName(leg)
         if let u = url(userLink(for: name, in: userLinked)) { return TicketLink(operatorName: name, url: u, source: .userLinked) }
+        let known = TicketShopDirectory.shop(forOperator: name)
         // A local network's own shop (e.g. MVV for "DB Regio AG S-Bahn München") beats a DB search.
-        let local = userLink(for: name, in: knownShops).map { $0 != knownShops["db"] } ?? false
+        let local = known.map { $0.name != "DB" && $0.name != "FlixBus" } ?? false
         if !local, let search = ShopSearch(operatorName: name, from: leg.from, to: to ?? leg.to, departure: leg.scheduledStartTime) {
             var link = shop(name, search.dbURL ?? search.startPage, .booking)
             link.search = search
             return link
         }
-        if let u = webURL(leg.ticketUrls?.ios) ?? webURL(leg.ticketUrls?.web) {
-            return shop(name, u, .booking)
+        if let u = webURL(leg.ticketUrls?.ios) ?? webURL(leg.ticketUrls?.web) { return shop(name, u, .booking) }
+        if let u = webURL(leg.agencyFareUrl) { return shop(name, u, .fares) }
+        if let known, let u = webURL(known.url) { return shop(name, u, .shop, seller: known.name) }
+        if let region = network(for: leg), let u = region.link { return shop(name, u, .network, seller: region.network) }
+        if let u = webURL(leg.agencyUrl) { return shop(name, u, .website) }
+        if let rail = TicketShopDirectory.nationalRail(for: leg), let u = webURL(rail.url) {
+            return shop(name, u, .nationalRail, seller: rail.name)
         }
-        if let u = url(leg.agencyFareUrl) { return shop(name, u, .fares) }
-        if let u = url(leg.agencyUrl) { return shop(name, u, .website) }
-        if let u = url(userLink(for: name, in: knownShops)) { return shop(name, u, .fares) }
         return nil
+    }
+
+    /// The city network a ride belongs to, unless it is a long-distance train or the operator says it is not
+    /// part of the network ("Nicht in MVV integriert").
+    static func network(for leg: Leg) -> TransitRegion? {
+        guard !OwnTicket.isLongDistance(leg), !TicketShopDirectory.isOutsideNetwork(operatorName(leg)) else { return nil }
+        return TransitRegion.at(leg.from.coordinate) ?? TransitRegion.at(leg.to.coordinate)
     }
 
     /// A shop link, sent through the shop's partner program when Publit has one.
     /// The user's own linked apps are never changed.
-    private static func shop(_ name: String, _ u: URL, _ source: TicketLink.Source) -> TicketLink {
-        if let p = PartnerLinks.wrap(u) { return TicketLink(operatorName: name, url: p, source: source, isPartner: true) }
-        return TicketLink(operatorName: name, url: u, source: source)
+    private static func shop(_ name: String, _ u: URL, _ source: TicketLink.Source, seller: String? = nil) -> TicketLink {
+        if let p = PartnerLinks.wrap(u) { return TicketLink(operatorName: name, url: p, source: source, isPartner: true, seller: seller) }
+        return TicketLink(operatorName: name, url: u, source: source, seller: seller)
     }
 
-    /// One link per operator, in the order the operators are used.
+    /// One link per operator, in the order the operators are used; operators that share a shop (all of a
+    /// city's network) get it once.
     static func links(for itinerary: Itinerary, userLinked: [String: String] = [:]) -> [TicketLink] {
         var seen = Set<String>()
+        var urls = Set<URL>()
         let legs = itinerary.transitLegs
         return legs.compactMap { leg -> TicketLink? in
             let key = operatorKey(operatorName(leg))
@@ -110,11 +114,23 @@ enum TicketLinks {
             let last = legs.last { operatorKey(operatorName($0)) == key }
             guard let l = link(for: leg, userLinked: userLinked, to: last?.to) else { return nil }
             seen.insert(operatorKey(l.operatorName))
-            return l
+            return urls.insert(l.url).inserted ? l : nil
         }
     }
 
-    private static func operatorName(_ leg: Leg) -> String {
+    /// Operators of a route Publit knows no shop for, each once; the route offers a web search for them.
+    static func operatorsWithoutShop(_ itinerary: Itinerary, userLinked: [String: String] = [:]) -> [String] {
+        var seen = Set<String>()
+        return itinerary.transitLegs.compactMap { leg -> String? in
+            guard link(for: leg, userLinked: userLinked) == nil else { return nil }
+            let name = operatorName(leg)
+            guard !name.isEmpty else { return nil }
+            return seen.insert(operatorKey(name)).inserted ? name : nil
+        }
+    }
+
+    /// The operator a ride's ticket is bought from: the agency, else the line.
+    static func operatorName(_ leg: Leg) -> String {
         leg.agencyName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? leg.lineName
     }
 
@@ -124,15 +140,6 @@ enum TicketLinks {
         guard let search = link.search, search.shop != .db else { return link.url }
         guard let u = await search.resolve(session: session) else { return link.url }
         return PartnerLinks.wrap(u) ?? u
-    }
-
-    /// Operators of a route that have no link at all (shown so the user can link an app).
-    static func operatorsWithoutLink(_ itinerary: Itinerary) -> [String] {
-        var seen = Set<String>()
-        return itinerary.transitLegs.compactMap { leg -> String? in
-            guard link(for: leg) == nil, let n = leg.agencyName?.nilIfEmpty else { return nil }
-            return seen.insert(operatorKey(n)).inserted ? n : nil
-        }
     }
 }
 

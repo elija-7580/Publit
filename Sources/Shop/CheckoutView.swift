@@ -171,34 +171,22 @@ struct CheckoutView: View {
     }
 }
 
-/// Buying tickets for a route inside Publit, and the shops' partner links. Shown when either exists.
+/// Buying tickets for a route inside Publit (TestFlight and development builds with a shop address only).
+/// The operators' own shops, partner links included, are in `TripTicketSections`.
 struct TicketShopSection: View {
     let itinerary: Itinerary
     let tripId: () -> String?
     @State private var buying = false
-    @Environment(TicketStore.self) private var tickets
 
     var body: some View {
-        let partnerLinks = TicketLinks.links(for: itinerary, userLinked: tickets.linkedApps).filter(\.isPartner)
-        if !itinerary.isDirect && (TicketShop.isAvailable || !partnerLinks.isEmpty) {
+        if !itinerary.isDirect, let url = TicketShop.baseURL {
             Section {
-                if let url = TicketShop.baseURL {
-                    Button { buying = true } label: {
-                        Label(L10n.t("Buy tickets in Publit"), systemImage: "cart.fill")
-                    }
-                    .accessibilityIdentifier("buyTickets")
-                    .sheet(isPresented: $buying) {
-                        CheckoutView(itinerary: itinerary, client: TicketShopClient(baseURL: url), tripId: tripId)
-                    }
+                Button { buying = true } label: {
+                    Label(L10n.t("Buy tickets in Publit"), systemImage: "cart.fill")
                 }
-                ForEach(partnerLinks) { link in
-                    TicketLinkButton(link: link) { Label(link.title, systemImage: "cart") }
-                }
-            } header: {
-                Text("Tickets")
-            } footer: {
-                if !partnerLinks.isEmpty {
-                    Text("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you.")
+                .accessibilityIdentifier("buyTickets")
+                .sheet(isPresented: $buying) {
+                    CheckoutView(itinerary: itinerary, client: TicketShopClient(baseURL: url), tripId: tripId)
                 }
             }
         }
