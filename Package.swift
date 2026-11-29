@@ -36,6 +36,7 @@ let core = [
     "Models/MapLayers.swift",
     "Models/MapTiles.swift",
     "Models/VehicleIcons.swift",
+    "Views/Map/VehicleIconArt.swift",
     "Models/PlaceCategories.swift",
     "Models/PlaceSearchRanking.swift",
     "Models/CityGuide.swift",
