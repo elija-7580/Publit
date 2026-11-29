@@ -7,6 +7,7 @@
 
 **250 Views, 8 App Intents, 5 Widgets in 95 Dateien.**
 
+
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
 
@@ -81,6 +82,10 @@
 ## `Sources/Tickets/Views/ZoomableDocumentView.swift`
 - Views: `ZoomableDocumentView`
 - Sichtbare Texte: Original ticket
+
+## `Sources/Views/AreaPlanViews.swift`
+- Views: `AreaRadiusButton`, `AreaMeetingRow`
+- Sichtbare Texte: Within %lld km · Exact place · Start: %lld km · Destination: %lld km · Destination · Start · Anywhere nearby
 
 ## `Sources/Views/BoardingViews.swift`
 - Views: `BoardingLine`, `RouteFacts`, `RideDepartureTime`, `BoardingSteps`

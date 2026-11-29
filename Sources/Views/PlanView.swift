@@ -50,6 +50,9 @@ struct PlanView: View {
                 .buttonStyle(.borderless)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
+                // "Anywhere within N km" of the start or destination (#223).
+                AreaRadiusButton(plan: plan)
+                    .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
                     BevelSegmented(selection: $plan.timeMode,
@@ -359,7 +362,11 @@ struct PlanView: View {
     }
 
     private func detail(_ it: Itinerary) -> some View {
-        ItineraryDetailView(itinerary: it, fromName: app.plan.from.title, toName: app.plan.to?.title ?? "")
+        // Area routes start or end at a stop near the place, named after the stop (#223).
+        let meeting = app.plan.meeting(for: it)
+        return ItineraryDetailView(itinerary: it,
+                                   fromName: meeting?.side == .start ? meeting?.stopName ?? "" : app.plan.from.title,
+                                   toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "")
     }
 
     @ViewBuilder
@@ -413,6 +420,12 @@ struct PlanView: View {
                 .id(it.routeKey)
                 .onAppear { visibleRows.insert(it.routeKey) }
                 .onDisappear { visibleRows.remove(it.routeKey) }
+                // Area search (#223): the stop to be picked up at, shared in one tap.
+                if let meeting = plan.meeting(for: it) {
+                    AreaMeetingRow(meeting: meeting,
+                                   placeName: (meeting.side == .start ? plan.from.title : plan.to?.title) ?? "")
+                        .listRowSeparator(.hidden, edges: .top)
+                }
             }
 
             if plan.canLoadMore {
