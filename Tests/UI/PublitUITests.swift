@@ -790,13 +790,23 @@ final class PublitUITests: XCTestCase {
         // the chips at the top appear as soon as a board with several modes has loaded.
         if !app.buttons["modeChip-all"].waitForExistence(timeout: timeout) { snap("nearby-filter-fail") }
         XCTAssertTrue(app.buttons["modeChip-all"].exists, "no mode chips on Nearby")
-        let chip = ["modeChip-subway", "modeChip-suburban", "modeChip-tram", "modeChip-bus"].map { app.buttons[$0] }.first { $0.exists }
-        XCTAssertNotNil(chip, "no mode chips on Nearby")
-        chip?.tap()
-        XCTAssertTrue(reveal(app.buttons["All departures"].firstMatch, in: app), "filtered board empty")
-        for _ in 0..<2 { app.swipeDown() } // back to the top for the screenshot
-        sleep(2)
-        snap("nearby-filter")
+        let chips = ["modeChip-subway", "modeChip-suburban", "modeChip-tram", "modeChip-bus"].map { app.buttons[$0] }.filter(\.exists)
+        XCTAssertFalse(chips.isEmpty, "no mode chips on Nearby")
+        // Try each mode until one has a board: at night a mode can have no departures at all, which
+        // is the timetable, not a bug (#136: "filtered board empty" when no line of that kind runs).
+        var filtered = false
+        for chip in chips where !filtered {
+            chip.tap()
+            filtered = app.buttons["All departures"].firstMatch.waitForExistence(timeout: 15)
+                && reveal(app.buttons["All departures"].firstMatch, in: app)
+        }
+        if filtered {
+            for _ in 0..<2 { app.swipeDown() } // back to the top for the screenshot
+            sleep(2)
+            snap("nearby-filter")
+        } else {
+            snap("nearby-filter-nothing-runs")
+        }
         app.buttons["modeChip-all"].tap()
 
         let all = app.buttons["All departures"].firstMatch

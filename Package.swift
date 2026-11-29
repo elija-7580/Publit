@@ -80,7 +80,7 @@ let core = [
     "Models/LiveMap.swift",
     "Models/StationExits.swift",
     "Models/Wishes.swift",
-    "Models/WhatsNew.swift",
+    "Shared/WhatsNew.swift",
     "Models/CalendarTrips.swift",
     "Models/ReleaseStory.swift",
     "Models/Support.swift",
@@ -108,7 +108,7 @@ let package = Package(
     name: "Publit",
     platforms: [.macOS(.v14), .iOS(.v17)],
     targets: [
-        .target(name: "Publit", path: "Sources", sources: core),
+        .target(name: "Publit", path: "Sources", sources: core, resources: [.copy("Shared/ReleaseNotes.json")]),
         .testTarget(
             name: "PublitTests",
             dependencies: ["Publit"],
