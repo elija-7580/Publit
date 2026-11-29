@@ -2,6 +2,7 @@
 
 ## 0.1.3 (build 115) – a clearer connection list, release notes from one file
 
+- **Apple Watch complication** (#222, idea from Reddit user Far-Communication307): "Next departure" can show a saved stop instead of the nearest one, optionally one line and direction (ready-made choices on the watch face, `NextDepartureIntent`); a tap opens that departure's whole trip (`publit://departure/…`, `WatchDepartureTripView`), and while a trip is under way it counts down to the next ride. Departure rows in Nearby and on a saved stop open the trip too. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch` (`ComplicationStore`); without it only the nearest stop works.
 - **Connection list** (`RouteStrip`, `RouteLineChips`, `RouteTimeStrip`): each ride is a `LineBadge` chip with its full line name; when the row is too narrow, walks go first, then rides under 15 min shrink to their mode symbol, then the rest is counted ("+2"). A 5 pt strip on the route's own duration shows riding, walking and waiting. Replaces the shared-axis `TimelineBar` in the list, which cut names ("Flix…") and left slivers (feedback 29 Nov 2026, Vienna → Bolzano overnight). `TimelineBar` stays for saved trips.
 - **Earlier / later connections** (`MoreRoutesButton`): a centred capsule with a yellow arrow and the time it continues from ("Before 10:56 AM", "After 11:17 AM").
 - **Route note** (`RouteNoteLine`): one tinted line instead of the bold warning row.
