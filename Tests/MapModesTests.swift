@@ -155,4 +155,26 @@ final class MapModesTests: XCTestCase {
         XCTAssertFalse(look.showsRealistic3D)
         XCTAssertNotEqual(look, MapLook(base: .standard, realistic3D: true, pointsOfInterest: true, traffic: true))
     }
+
+    /// Every picture draws something inside its canvas, with the white edge and the line colour.
+    func testEveryVehiclePictureDraws() throws {
+        let scale = 2
+        for kind in VehicleIconKind.allCases {
+            let w = Int(VehicleIconArt.canvas.width) * scale, h = Int(VehicleIconArt.canvas.height) * scale
+            let ctx = try XCTUnwrap(CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                              space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            ctx.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
+            VehicleIconArt.draw(kind, in: ctx, body: VehicleIconArt.color("CC2633"), glass: VehicleIconArt.color("FFFFFF"))
+            let pixels = try XCTUnwrap(ctx.data).bindMemory(to: UInt8.self, capacity: w * h * 4)
+            var covered = 0, red = 0
+            for i in 0..<(w * h) {
+                let r = pixels[i * 4], g = pixels[i * 4 + 1], a = pixels[i * 4 + 3]
+                if a > 0 { covered += 1 }
+                if a == 255, r > 180, g < 80 { red += 1 }
+            }
+            XCTAssertGreaterThan(Double(covered) / Double(w * h), 0.3, kind.rawValue)
+            XCTAssertGreaterThan(red, 50, "\(kind.rawValue) has its line colour")
+        }
+    }
 }
