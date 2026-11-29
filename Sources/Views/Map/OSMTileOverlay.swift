@@ -68,3 +68,73 @@ struct OSMAttribution: View {
         .accessibilityIdentifier("osmAttribution")
     }
 }
+
+/// OpenRailwayMap's rail network over the map, zoomed out (see `RailTiles`): transparent tiles with
+/// the railway lines, drawn above the base map and below Publit's own lines and vehicles.
+final class RailNetworkOverlay: MKTileOverlay {
+    private static let session: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.httpAdditionalHeaders = ["User-Agent": OSMTiles.userAgent]
+        config.httpMaximumConnectionsPerHost = RailTiles.maxConnections
+        config.timeoutIntervalForRequest = 8
+        config.requestCachePolicy = .useProtocolCachePolicy
+        config.urlCache = URLCache(memoryCapacity: 8 << 20, diskCapacity: 100 << 20,
+                                   directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+                                       .appendingPathComponent("RailTiles", isDirectory: true))
+        return URLSession(configuration: config)
+    }()
+    /// Set by a 429 answer: until then no tile is requested at all.
+    private static let pause = TilePause()
+
+    init() {
+        super.init(urlTemplate: nil)
+        canReplaceMapContent = false
+        minimumZ = RailTiles.minimumZ
+        maximumZ = RailTiles.maximumZ
+        tileSize = CGSize(width: 256, height: 256)
+    }
+
+    override func url(forTilePath path: MKTileOverlayPath) -> URL {
+        RailTiles.url(z: path.z, x: path.x, y: path.y) ?? URL(string: "about:blank")!
+    }
+
+    override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, Error?) -> Void) {
+        guard !Self.pause.isActive, let url = RailTiles.url(z: path.z, x: path.x, y: path.y) else {
+            result(nil, URLError(.cancelled))
+            return
+        }
+        Self.session.dataTask(with: url) { data, response, error in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if status == 429 { Self.pause.start(RailTiles.pauseAfter429) }
+            guard error == nil, (200..<300).contains(status), let data else {
+                result(nil, error ?? URLError(.badServerResponse))
+                return
+            }
+            result(data, nil)
+        }.resume()
+    }
+}
+
+/// A pause shared by all tile loads (they come in on URLSession's threads).
+final class TilePause: @unchecked Sendable {
+    private let lock = NSLock()
+    private var until = Date.distantPast
+    var isActive: Bool { lock.lock(); defer { lock.unlock() }; return Date() < until }
+    func start(_ seconds: TimeInterval) { lock.lock(); until = Date().addingTimeInterval(seconds); lock.unlock() }
+}
+
+/// "© OpenRailwayMap" while the rail network is on the map (CC BY-SA, their attribution rule).
+struct RailNetworkAttribution: View {
+    var body: some View {
+        Link(destination: RailTiles.copyrightURL) {
+            Text(L10n.t("Rail network © OpenRailwayMap (CC BY-SA), © OpenStreetMap contributors"))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(Color(white: 0.15))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 6).padding(.vertical, 2)
+                .background(Color.white.opacity(0.85), in: Capsule())
+        }
+        .accessibilityIdentifier("railAttribution")
+    }
+}

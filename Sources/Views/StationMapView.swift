@@ -57,7 +57,12 @@ final class TransitMapModel {
     static let maxLiveSpan = 0.06
     /// Up to this span (about a region, 300 km) trains stay on the map, as dots on thin lines.
     /// The server sends only rail at that zoom: one answer of a few hundred KB a minute.
-    static let maxOverviewSpan = 3.0
+    static let regionalSpan = 3.0
+    /// Up to this span (a large country or several, about 1000 km) long-distance trains stay on the
+    /// map. Asked for at zoom 6, the server sends only high-speed, long-distance and night trains
+    /// (and coaches, dropped here): about 1 MB every two minutes. All of Europe would be 4–11 MB
+    /// an answer (measured 29.11.2026); wider than this the rail network alone is shown.
+    static let maxOverviewSpan = 10.0
     static let maxRentalSpan = 0.03
     /// Vehicles are asked for this far ahead; the first request also draws the lines.
     static let firstWindow: TimeInterval = 5 * 60
@@ -65,7 +70,12 @@ final class TransitMapModel {
     static var refreshEvery: TimeInterval { Energy.interval(30) }
     /// Zoomed out a dot moves a pixel in minutes: fetch less often, it saves battery and data.
     static var overviewRefreshEvery: TimeInterval { Energy.interval(60) }
-    private var liveRefreshEvery: TimeInterval { liveOverview ? Self.overviewRefreshEvery : Self.refreshEvery }
+    /// Long-distance trains across countries: a dot moves a pixel in several minutes.
+    static var wideRefreshEvery: TimeInterval { Energy.interval(120) }
+    private var liveRefreshEvery: TimeInterval {
+        guard liveOverview else { return Self.refreshEvery }
+        return (region?.span.latitudeDelta ?? 0) > Self.regionalSpan ? Self.wideRefreshEvery : Self.overviewRefreshEvery
+    }
     static var tickSeconds: TimeInterval { Energy.interval(2) }
     static var glideSeconds: TimeInterval { LiveMap.glide(tick: tickSeconds) }
 
@@ -230,7 +240,8 @@ final class TransitMapModel {
         // The server leaves buses, trams and ferries out below zoom 14 (only trains): at the widest
         // view that still shows lines, ask as if zoomed in, so every line that runs there is drawn.
         // Zoomed out, a low zoom keeps the answer to trains (and coaches, dropped here).
-        let zoom = overview ? min(8, Self.zoom(r)) : max(14, Self.zoom(r))
+        // Wider than a region, zoom 6 keeps the answer to long-distance trains (regional ones come from zoom 7).
+        let zoom = !overview ? max(14, Self.zoom(r)) : r.span.latitudeDelta > Self.regionalSpan ? min(6, Self.zoom(r)) : min(8, Self.zoom(r))
         let now = Date()
         liveBox = (lo, hi, now)
         isLoadingLive = true
@@ -378,6 +389,8 @@ struct StationMapView: View {
     @AppStorage("mapTraffic") private var traffic = false
     /// On by default: a map must not look complete where the timetable data is not.
     @AppStorage("mapCoverage") private var showCoverage = true
+    /// On by default: zoomed out to a country or Europe, the railway lines (OpenRailwayMap).
+    @AppStorage("mapRailNetwork") private var showRailNetwork = true
 
     init(embedded: Bool = false, leadingInset: CGFloat = 0) {
         self.embedded = embedded
@@ -396,7 +409,7 @@ struct StationMapView: View {
     var body: some View {
         NavigationStack {
             TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
-                           look: look, coverage: showCoverage, focus: focus,
+                           look: look, coverage: showCoverage, railNetwork: railNetworkShown, focus: focus,
                            glide: TransitMapModel.glideSeconds,
                            vehicleIcons: vehicleIcons,
                            onRegion: { model.regionChanged($0); region = $0 },
@@ -429,7 +442,11 @@ struct StationMapView: View {
                 }
                 // The licence line of OpenStreetMap, below the map controls and never covered.
                 .overlay(alignment: .bottomTrailing) {
-                    if look.openStreetMap { OSMAttribution().padding(.trailing, 6).padding(.bottom, 4) }
+                    VStack(alignment: .trailing, spacing: 3) {
+                        if railNetworkShown { RailNetworkAttribution() }
+                        if look.openStreetMap { OSMAttribution() }
+                    }
+                    .padding(.trailing, 6).padding(.bottom, 4)
                 }
                 // Back to the departures around you (#17): the board comes back up from the bottom.
                 .overlay(alignment: .bottom) {
@@ -503,7 +520,8 @@ struct StationMapView: View {
                 .sheet(isPresented: $showLayers) {
                     MapLayersSheet(base: $storedBase, realistic3D: $realistic3D, pointsOfInterest: $pointsOfInterest, traffic: $traffic,
                                    stations: $showStations, lines: $showLines, vehicles: $showVehicles, vehicleIcons: $vehicleIcons,
-                                   sharing: $showSharing, coverage: $showCoverage, openStreetMap: look.openStreetMap)
+                                   sharing: $showSharing, coverage: $showCoverage, railNetwork: $showRailNetwork,
+                                   openStreetMap: look.openStreetMap)
                         .presentationDetents([.medium, .large])
                 }
         }
@@ -619,9 +637,14 @@ struct StationMapView: View {
 
     private var hint: String? {
         if model.stationsHidden && showStations { return L10n.t("Zoom in to see stations") }
-        if model.liveHidden && (showLines || showVehicles) { return L10n.t("Zoom in to see lines and vehicles") }
+        if model.liveHidden && (showLines || showVehicles) {
+            return L10n.t(railNetworkShown ? "Zoom in to see trains live" : "Zoom in to see lines and vehicles")
+        }
         return nil
     }
+
+    /// The rail network is drawn: switched on and the map zoomed out to a country or more.
+    private var railNetworkShown: Bool { showRailNetwork && RailTiles.shows(span: region?.span.latitudeDelta ?? 0) }
 
     private var layersButton: some View {
         Button {
@@ -811,6 +834,7 @@ struct MapLayersSheet: View {
     @Binding var vehicleIcons: Bool
     @Binding var sharing: Bool
     @Binding var coverage: Bool
+    @Binding var railNetwork: Bool
     /// The map is OpenStreetMap's (Settings → Map): Apple's styles, 3D, places and traffic do not apply.
     var openStreetMap = false
 
@@ -849,10 +873,14 @@ struct MapLayersSheet: View {
                     Toggle(isOn: $sharing) { Label("Bikes and scooters", systemImage: "bicycle") }
                     Toggle(isOn: $coverage) { Label("Data gaps", systemImage: "exclamationmark.triangle") }
                         .accessibilityIdentifier("mapCoverageToggle")
+                    Toggle(isOn: $railNetwork) { Label("Rail network", systemImage: "point.3.connected.trianglepath.dotted") }
+                        .accessibilityIdentifier("mapRailNetworkToggle")
                 } header: {
                     Text("On the map")
                 } footer: {
                     Text("Satellite maps load more data. In 3D, tilt the map with two fingers.")
+                    + Text(verbatim: " ")
+                    + Text("Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it.")
                 }
             }
             .inkList()
