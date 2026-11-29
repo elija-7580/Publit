@@ -81,7 +81,10 @@ enum ModeStyle {
         case "CAR", "CAR_PARKING", "CAR_DROPOFF", "ODM", "RIDE_SHARING", "HGV": return "car.fill"
         case "BUS", "COACH", "FLEX": return "bus.fill"
         case "TRAM": return "tram.fill"
-        case "SUBWAY", "METRO": return "tram.fill.tunnel"
+        case "SUBWAY": return "tram.fill.tunnel"
+        // The S-Bahn as in the mode chips (`ModeGroup.suburban`); it was drawn as a mainline train.
+        // "METRO" is the S-Bahn's old MOTIS name (API before v5).
+        case "SUBURBAN", "METRO": return "lightrail.fill"
         case "FERRY": return "ferry.fill"
         case "AIRPLANE": return "airplane"
         case "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR": return "cablecar.fill"
@@ -97,11 +100,14 @@ enum ModeStyle {
         case "CAR": return L10n.t("Car")
         case "BUS": return L10n.t("Bus")
         case "COACH": return L10n.t("Coach")
+        case "FLEX": return L10n.t("Bus")
         case "TRAM": return L10n.t("Tram")
-        case "SUBWAY", "METRO": return L10n.t("Metro")
+        case "SUBWAY": return L10n.t("Metro")
         case "FERRY": return L10n.t("Ferry")
         case "AIRPLANE": return L10n.t("Flight")
-        case "SUBURBAN": return L10n.t("S-Bahn")
+        case "SUBURBAN", "METRO": return L10n.t("S-Bahn")
+        // On-demand rides and whatever a feed files as "other" (monorails, lifts) are no trains.
+        case "ODM", "RIDE_SHARING", "OTHER": return L10n.t("Other")
         case "HIGHSPEED_RAIL": return L10n.t("High-speed")
         case "NIGHT_RAIL": return L10n.t("Night train")
         case "FUNICULAR": return L10n.t("Funicular")
@@ -115,9 +121,9 @@ enum ModeStyle {
         switch mode {
         case "BUS", "COACH", "FLEX": return "2973CC"
         case "TRAM": return "CC2633"
-        case "SUBWAY", "METRO": return "5940B3"
+        case "SUBWAY": return "5940B3"
         case "FERRY": return "0D8CA6"
-        case "SUBURBAN": return "1A8C4D"
+        case "SUBURBAN", "METRO": return "1A8C4D"
         case "HIGHSPEED_RAIL", "LONG_DISTANCE": return "9E1B32"
         case "NIGHT_RAIL": return "33308C"
         case "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR": return "A15C0F"

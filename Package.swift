@@ -34,6 +34,8 @@ let core = [
     "Models/GetOffWatch.swift",
     "Models/TripTrace.swift",
     "Models/MapLayers.swift",
+    "Models/MapTiles.swift",
+    "Models/VehicleIcons.swift",
     "Models/PlaceCategories.swift",
     "Models/PlaceSearchRanking.swift",
     "Models/CityGuide.swift",
