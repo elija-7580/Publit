@@ -29,6 +29,7 @@ let core = [
     "Models/TripProgress.swift",
     "Models/WalkGuide.swift",
     "Models/StationExits.swift",
+    "Models/StopPhotos.swift",
     "Models/ExitAdvice.swift",
     "Models/TripGuide.swift",
     "Models/GetOffWatch.swift",
