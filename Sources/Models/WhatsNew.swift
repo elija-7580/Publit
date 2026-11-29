@@ -25,6 +25,10 @@ enum WhatsNew {
                          text: "Buses and trams on the map now glide without stopping and keep up with their estimated position."),
             WhatsNewItem(symbol: "mappin.and.ellipse", title: "Waiting buses stay visible",
                          text: "A bus standing at a stop for a minute or two no longer vanishes from the map."),
+            WhatsNewItem(symbol: "list.bullet.rectangle", title: "Clearer route list",
+                         text: "Each route now shows when to leave as a clock time, where to get on with the walk there, and how often you change, each in its own place."),
+            WhatsNewItem(symbol: "square.on.square", title: "Fewer look-alike routes",
+                         text: "A route on the same rides that arrives much later no longer shows up next to the faster one."),
         ]),
         WhatsNewEntry(build: 113, items: [
             WhatsNewItem(symbol: "map", title: "Map line follows your ride",
