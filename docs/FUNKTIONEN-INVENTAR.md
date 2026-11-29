@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**262 Views, 8 App Intents, 5 Widgets in 101 Dateien.**
+**263 Views, 8 App Intents, 5 Widgets in 101 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -202,8 +202,8 @@
 - Sichtbare Texte: Apple Maps
 
 ## `Sources/Views/Map/OSMTileOverlay.swift`
-- Views: `OSMAttribution`
-- Sichtbare Texte: Map data © OpenStreetMap contributors
+- Views: `OSMAttribution`, `RailNetworkAttribution`
+- Sichtbare Texte: Map data © OpenStreetMap contributors · Rail network © OpenRailwayMap (CC BY-SA), © OpenStreetMap contributors
 
 ## `Sources/Views/Map/TransitMapView.swift`
 - Sichtbare Texte: Dropped pin · Available now: %lld · Available now · Show rental details
@@ -288,7 +288,7 @@
 
 ## `Sources/Views/StationMapView.swift`
 - Views: `StationMapView`, `MapLayersSheet`, `MapPlaceView`, `MapSelectionView`, `RentalDetailView`, `VehicleTripView`
-- Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · Search this area · Zoom in to see stations · Zoom in to see lines and vehicles · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Data gaps · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Live position · Position from the timetable · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable
+- Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · Search this area · Zoom in to see stations · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Data gaps · Rail network · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it. · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Live position · Position from the timetable · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable
 
 ## `Sources/Views/StationViews.swift`
 - Views: `PlatformMapSection`, `PlatformPin`, `PlatformSummaryRow`, `FlowLines`, `PlatformHeaderRow`, `ChangeGuideCard`
