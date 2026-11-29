@@ -2,6 +2,36 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 0.1.3 (build 116) – 2026-11-29
+
+### Deutsch
+
+- Routenkarte: Jeder Umstieg ist mit Linie und Haltestellennamen markiert; ein Tipp auf einen Schritt zeigt ihn auf der Karte (danke an AlwaysDreamerO auf Reddit).
+- Eigene Fahrpläne: GTFS-Fahrplan per Link oder .zip in Einstellungen → Daten hinzufügen; die Abfahrten erscheinen in der Nähe und an den Haltestellen (Wunsch #12).
+- Tickets: Jede Verbindung und Fahrt führt zum offiziellen Shop des Betreibers oder Verbunds, in 30 Ländern.
+- Planen in einen Umkreis: 1–10 km um Ziel oder Start wählen, etwa wenn dich jemand mit dem Auto abholt, und die Haltestelle mit einem Tipp teilen.
+- Karte: OpenStreetMap als Kartenanbieter für die Stationskarte und optional eigene Fahrzeugbilder, die sich mit den Live-Positionen bewegen.
+- Verkehrsmittelfilter repariert: „Zug“ und „Metro“ liefern keine S-Bahn- oder U-Bahn-Fahrten mehr.
+- Verbindungsliste: Die Abfahrtszeit des ersten Busses oder Zuges steht neben der Einstiegshaltestelle (Wunsch #34).
+- Ortssuche: Treffer in deinem Ort kommen zuerst (Berliner Straßennamen repariert).
+- Apple Watch: Die Komplikation „Nächste Abfahrt“ kann eine gespeicherte Haltestelle zeigen und öffnet die ganze Fahrt.
+- Stationskarte: Fehlerhafte Streckenverläufe (z. B. Metrovalencia) werden als gerade Verbindung gezeichnet.
+- iPad und iPhone Duo: Das schwebende Panel behält seine eigene Breite.
+
+### English
+
+- Route map: every change is marked with the line you board and the stop name; tap a step to see it on the map (thanks to AlwaysDreamerO on Reddit).
+- Own timetables: add a GTFS feed by link or .zip in Settings → Data; its departures show in Nearby and on stop boards (wish #12).
+- Tickets: each route and ride links to the official shop of its operator or network, in 30 countries.
+- Plan to anywhere within a radius: pick 1–10 km around the destination or start, e.g. when someone picks you up by car, and share the stop in one tap.
+- Map: OpenStreetMap as a map provider for the station map, and optional own vehicle icons that move with the live positions.
+- Mode filter fixed: "Train" and "Metro" no longer bring back S-Bahn or U-Bahn rides.
+- Route list: the first bus or train's departure time is shown next to the stop where you get on (wish #34).
+- Place search: results in your own town come first (Berlin street names fixed).
+- Apple Watch: the Next departure complication can show a saved stop and opens the whole trip.
+- Station map: broken track shapes (e.g. Metrovalencia) are drawn as straight hops.
+- iPad and iPhone Duo: the floating panel keeps its own width.
+
 ## Publit 0.1.3 (build 115) – 2026-11-29
 
 ### Deutsch

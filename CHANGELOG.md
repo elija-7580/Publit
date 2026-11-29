@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (build 116) – issue fixes and wishes from the community
+
+Everything merged with #225 and #243; the bullets for it are under build 115 below. "What's new" and the release notes for this build are in `Sources/Shared/ReleaseNotes.json`.
+
 ## 0.1.3 (build 115) – a clearer connection list, release notes from one file
 
 - **Apple Watch complication** (#222, idea from Reddit user Far-Communication307): "Next departure" can show a saved stop instead of the nearest one, optionally one line and direction (ready-made choices on the watch face, `NextDepartureIntent`); a tap opens that departure's whole trip (`publit://departure/…`, `WatchDepartureTripView`), and while a trip is under way it counts down to the next ride. Departure rows in Nearby and on a saved stop open the trip too. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch` (`ComplicationStore`); without it only the nearest stop works.
