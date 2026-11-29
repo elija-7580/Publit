@@ -40,9 +40,8 @@ enum GTFSImport {
         guard entry("stops.txt") != nil || entry("stop_times.txt") != nil else { throw Failure.notZip }
         func file(_ name: String) throws -> Data? {
             guard let entry = entry(name) else { return nil }
-            do { return try ZipReader.read(entry, in: zip, maxBytes: maxFileBytes) } catch ZipReader.Failure.unsupported {
-                throw Failure.fileTooLarge
-            } catch { throw Failure.notZip }
+            guard entry.size <= maxFileBytes, entry.compressedSize <= maxFileBytes else { throw Failure.fileTooLarge }
+            do { return try ZipReader.read(entry, in: zip, maxBytes: maxFileBytes) } catch { throw Failure.notZip }
         }
         return try index(id: id, source: source, now: now, file: file)
     }
