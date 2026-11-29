@@ -500,6 +500,8 @@ struct StopTime: Decodable, Identifiable, Sendable, RouteStyled {
     var nextStops: UpcomingStops? = nil
     /// Extra real-time source that corrected this departure ("Wiener Linien"), see `LiveOverlay`.
     var liveSource: String? = nil
+    /// From a timetable the user added (Settings → Own timetables, #171): its name. Scheduled times only.
+    var ownTimetable: String? = nil
 
     /// By the timetable time where known: a new delay must not turn a row into a different row
     /// (in a list that would close a screen opened from it).

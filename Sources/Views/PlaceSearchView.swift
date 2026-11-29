@@ -134,7 +134,10 @@ struct PlaceSearchView: View {
             fieldActive = true
         }
         .task(id: "\(scope.rawValue)|\(query)") {
-            await search.search(query, scope: scope, near: location.coordinate)
+            // Without location access (setting Home in onboarding) Home, Work or a saved place
+            // anchors the search, so your own town comes first (#112).
+            let saved = PlaceRole.allCases.compactMap { favorites.place(for: $0)?.coordinate } + favorites.places.map(\.coordinate)
+            await search.search(query, scope: scope, near: SearchBias.anchor(location: location.coordinate, saved: saved))
         }
     }
 

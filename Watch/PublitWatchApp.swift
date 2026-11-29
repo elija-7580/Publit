@@ -44,7 +44,14 @@ struct PublitWatchApp: App {
                 }
             }
             .onOpenURL { url in
-                // The Live Activity's link: publit://trip/<id>; a complication's: publit://stop/<id>.
+                // The complication's next departure (#222): the vehicle's whole trip, with the stop's board one step back.
+                if let departure = DepartureRef(url: url) {
+                    let stop = SavedPlace(id: departure.stopId ?? departure.stopName, name: departure.stopName, subtitle: nil,
+                                          lat: departure.lat, lon: departure.lon, stopId: departure.stopId)
+                    path = [.stop(stop), .departure(departure)]
+                    return
+                }
+                // The Live Activity's and the complication's trip under way: publit://trip/<id>; a stop: publit://stop/<id>.
                 switch DeepLink(url: url) {
                 case .trip(let id)? where library.snapshot.trip(id) != nil:
                     path = [.trip(id)]

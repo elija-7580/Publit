@@ -40,7 +40,7 @@ The same atlas and the same words as on the iPhone (`Sources/Models/Coverage.swi
 
 ## Testing
 
-* `swift test` (Linux CI): `WatchSyncTests` (snapshot, trimming, requests, acks, sync policy, trip pages, map box, route lists) and `CoverageTests`.
+* `swift test` (Linux CI): `WatchComplicationTests` (complication stops, line filter, trip countdown, departure links), `WatchSyncTests` (snapshot, trimming, requests, acks, sync policy, trip pages, map box, route lists) and `CoverageTests`.
 * `Tests/WatchCodeImageTests.swift` (iOS): the plate has the width the watch asks for and the code can be read back by the system's code detector.
 * CI workflow `watch.yml` (branches `feature/watch**` and `watch/**`, or by hand): type-checks the watch and iPhone targets, builds the `PublitWatch` target for the watchOS simulator and runs the demo screens there (screenshots on the branch `watch-results`), and builds the iPhone app (which embeds the watch app) and takes screenshots of the coverage warnings on iPhone and iPad (branch `iphone-results`).
 * Demo screens, debug builds only: start the watch app with `PUBLIT_WATCH_DEMO=<screen>` (`home`, `trip`, `leg`, `leg-s8`, `tripmap`, `legmap`, `tickets`, `ticket`, `saved`, `plan`, `plan-gap`, `nearby`, `gap`). They use made-up trips and a made-up ticket (`Watch/WatchDemo.swift`, `Sources/App/DesignSampleTrip.swift`); nothing is saved or sent.
@@ -49,5 +49,6 @@ The same atlas and the same words as on the iPhone (`Sources/Models/Coverage.swi
 
 * The connection itself (WatchConnectivity) cannot be tested on a simulator that is not paired to an iPhone simulator; it needs a real pair. Please check on your devices: ticket arrives, code shows, a trip saved on the watch appears on the iPhone, "Start trip" on the watch starts the Live Activity.
 * Whether scanners read a code from the watch screen depends on the watch (brightness, glass). The plate and whole-pixel modules are made for it; it has to be tried at a real gate. Rotating codes (operator apps) cannot be copied, as on the iPhone.
-* No complication and no Smart Stack widget yet; no notifications on the watch itself (iPhone notifications are mirrored by the system when the iPhone is locked).
+* Complications (#18, #222): "Next departure" at the nearest or a saved stop (optionally one line and direction), counting down to the next ride of the trip under way; a tap opens the departure's whole trip. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch`, which has to be registered once in the developer portal and enabled for both watch App IDs; without it only "Nearest stop" works. The trip under way also shows in the Smart Stack as the iPhone's Live Activity. Complications and the App Group cannot be tried on an unsigned simulator build.
+* No notifications on the watch itself (iPhone notifications are mirrored by the system when the iPhone is locked).
 * Trips saved on the watch while the iPhone is out of reach reach the iPhone when it is back (the system queues the transfer).

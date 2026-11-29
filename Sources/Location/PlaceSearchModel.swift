@@ -163,7 +163,7 @@ final class PlaceSearchModel {
         let early = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled, let self, self.token == mine, !suggestions.isEmpty else { return }
-            self.hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope)
+            self.hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
             self.errorMessage = nil
         }
         let transit = await withTaskCancellationHandler { await transitTask.result } onCancel: { transitTask.cancel() }
@@ -179,14 +179,14 @@ final class PlaceSearchModel {
                 guard !Task.isCancelled, token == mine else { return }
             }
             hits = PlaceSearchRanking.order(transit: SearchBias.combine(found, fallback, query: query, limit: 40),
-                                            suggestions: suggestions, query: query, scope: scope)
+                                            suggestions: suggestions, query: query, scope: scope, near: near)
             errorMessage = nil
             searched = key
         case .failure(let error):
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
             // Transitous failed: Apple's or Google's addresses and places still help (not the stops).
             if !suggestions.isEmpty {
-                hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope)
+                hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
                 errorMessage = nil
                 searched = key
             } else {
@@ -200,7 +200,22 @@ final class PlaceSearchModel {
     /// search when nothing near you carries every word (a big street across town).
     private static func transit(_ text: String, near: LatLon?, scope: PlaceSearchScope) async throws -> [GeocodeMatch] {
         let type = scope.apiType
-        var r = try await TransitousClient.shared.geocode(text, near: near, type: type)
+        // Timetables often write "Friedrichstr.": that spelling finds the stops a full "Friedrichstraße"
+        // misses (Berlin, #112). Asked at the same time, for stops only.
+        let short: Task<[GeocodeMatch], Never>? = scope == .addresses || scope == .places ? nil
+            : SearchBias.abbreviated(text).map { short in
+                Task { (try? await TransitousClient.shared.geocode(short, near: near, type: "STOP")) ?? [] }
+            }
+        var r: [GeocodeMatch]
+        do {
+            r = try await withTaskCancellationHandler {
+                try await TransitousClient.shared.geocode(text, near: near, type: type)
+            } onCancel: { short?.cancel() }
+        } catch {
+            short?.cancel()
+            throw error
+        }
+        if let short { r = SearchBias.adding(await short.value, to: r) }
         if near != nil, SearchBias.needsWiderSearch(text, results: r),
            let wide = try? await TransitousClient.shared.geocode(text, near: nil, type: type) {
             r = SearchBias.merge(r, wide.filter { !SearchBias.needsWiderSearch(text, results: [$0]) })

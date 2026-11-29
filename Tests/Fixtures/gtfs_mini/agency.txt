@@ -1,0 +1,2 @@
+﻿agency_id,agency_name,agency_url,agency_timezone
+MINI,"Mini ""Bus"" Lines, Test",https://example.org,Europe/Berlin

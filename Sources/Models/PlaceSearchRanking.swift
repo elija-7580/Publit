@@ -74,20 +74,25 @@ enum PlaceSearchScope: String, CaseIterable, Identifiable, Sendable {
 /// Stops come from Transitous (they route best by their ID), addresses and places from Apple's
 /// autocomplete, which finds every street and house number as you type. Stops that carry every
 /// word of the query head the list; an address query with a house number puts the addresses first.
+/// Hits in another town (farther than `SearchBias.farDistance` from `near`) come after everything
+/// near you and after Apple's suggestions, which Apple already picks around you (#112).
 enum PlaceSearchRanking {
     static let limit = 25
 
     static func order(transit: [GeocodeMatch], suggestions: [PlaceSuggestion], query: String,
-                      scope: PlaceSearchScope) -> [PlaceHit] {
+                      scope: PlaceSearchScope, near: LatLon? = nil) -> [PlaceHit] {
         let words = SearchBias.words(query)
         let number = SearchBias.houseNumber(in: query)
         func rank(_ m: GeocodeMatch) -> Int { SearchBias.rank(m, words: words, number: number) }
         func sorted(_ list: [GeocodeMatch]) -> [GeocodeMatch] {
             list.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
         }
+        let isFar = { (m: GeocodeMatch) in SearchBias.isFar(m, from: near) }
 
-        let stops = sorted(transit.filter(\.isStop))
-        if scope == .stops { return Array(stops.prefix(limit)).map(PlaceHit.match) }
+        let allStops = sorted(transit.filter(\.isStop))
+        let farStops = allStops.filter(isFar)
+        let stops = allStops.filter { !isFar($0) }
+        if scope == .stops { return Array((stops + farStops).prefix(limit)).map(PlaceHit.match) }
 
         // A suggestion that is a stop already listed (same name) only once: the stop routes better.
         // A street stays next to the stop named after it: it is another place to go to
@@ -96,7 +101,9 @@ enum PlaceSearchRanking {
         let kept = suggestions.filter { $0.isAddress || !stopNames.contains(StopGrouping.normalizedName($0.title)) }
         let keptNames = Set(kept.map { StopGrouping.normalizedName($0.title) })
         // Transitous' own addresses and places only when Apple has none of that name.
-        let others = sorted(transit.filter { !$0.isStop && !keptNames.contains(StopGrouping.normalizedName($0.name)) })
+        let allOthers = sorted(transit.filter { !$0.isStop && !keptNames.contains(StopGrouping.normalizedName($0.name)) })
+        let others = allOthers.filter { !isFar($0) }
+        let farOthers = allOthers.filter(isFar)
 
         let strongStops = stops.filter { rank($0) == 0 }
         let weakStops = stops.filter { rank($0) != 0 }
@@ -106,7 +113,7 @@ enum PlaceSearchRanking {
             break
         case .addresses, .places:
             out = kept.map(PlaceHit.suggestion)
-            if kept.isEmpty { out += others.map(PlaceHit.match) }
+            if kept.isEmpty { out += (others + farOthers).map(PlaceHit.match) }
         case .all:
             if number != nil {
                 // "Hauptstraße 12": the address is what is meant.
@@ -118,6 +125,9 @@ enum PlaceSearchRanking {
             // Without any suggestion (offline, Apple has nothing) Transitous' hits are all there is.
             let rest = kept.isEmpty ? others : others.filter { rank($0) == 0 }
             out += rest.map(PlaceHit.match) + weakStops.map(PlaceHit.match)
+            // Other towns last: the stop "Ulm Torstraße" after Berlin's Torstraße.
+            let farRest = kept.isEmpty ? farOthers : farOthers.filter { rank($0) == 0 }
+            out += sorted(farStops + farRest).map(PlaceHit.match)
         }
         var seen = Set<String>()
         return Array(out.filter { seen.insert($0.id).inserted }.prefix(limit))
