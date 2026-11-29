@@ -59,7 +59,16 @@ struct ReleaseNotes: Decodable, Sendable {
 
     static let fileName = "ReleaseNotes"
 
-    static func load(bundle: Bundle = .main) -> ReleaseNotes {
+    /// The app's bundle; the file sits in the package's own bundle when the core is built with SwiftPM (Linux CI).
+    static var defaultBundle: Bundle {
+        #if SWIFT_PACKAGE
+        return .module
+        #else
+        return .main
+        #endif
+    }
+
+    static func load(bundle: Bundle = defaultBundle) -> ReleaseNotes {
         guard let url = bundle.url(forResource: fileName, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let notes = try? JSONDecoder().decode(ReleaseNotes.self, from: data) else {
