@@ -1,6 +1,161 @@
 {
  "entries": [
   {
+   "build": 116,
+   "version": "0.1.3",
+   "date": "2026-11-29",
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "See every change on the map",
+      "de": "Jeder Umstieg auf der Karte",
+      "cs": "Každý přestup na mapě",
+      "el": "Κάθε αλλαγή στον χάρτη",
+      "es": "Cada transbordo en el mapa",
+      "fr": "Chaque correspondance sur la carte",
+      "hu": "Minden átszállás a térképen",
+      "it": "Ogni cambio sulla mappa",
+      "nl": "Elke overstap op de kaart",
+      "pl": "Każda przesiadka na mapie",
+      "pt-PT": "Cada transbordo no mapa",
+      "ro": "Fiecare schimbare pe hartă",
+      "sv": "Varje byte på kartan",
+      "tr": "Her aktarma haritada",
+      "uk": "Кожна пересадка на мапі"
+     },
+     "text": {
+      "en": "The route map names each stop where you change and the line you board, and tapping a step shows it on the map.",
+      "de": "Die Routenkarte zeigt jede Umstiegshaltestelle mit der Linie, in die du einsteigst, und ein Tipp auf einen Schritt zeigt ihn auf der Karte.",
+      "cs": "Mapa trasy ukazuje každou přestupní zastávku s linkou, do které nastupujete, a klepnutí na krok ho ukáže na mapě.",
+      "el": "Ο χάρτης της διαδρομής δείχνει κάθε στάση αλλαγής με τη γραμμή που παίρνετε, και ένα πάτημα σε ένα βήμα το δείχνει στον χάρτη.",
+      "es": "El mapa de la ruta muestra cada parada de transbordo con la línea que tomas, y al tocar un paso se ve en el mapa.",
+      "fr": "La carte du trajet indique chaque arrêt de correspondance avec la ligne à prendre, et toucher une étape la montre sur la carte.",
+      "hu": "Az útvonaltérkép minden átszállási megállót megmutat a járattal, amelyre felszállsz, és egy lépésre koppintva a térképen is látod.",
+      "it": "La mappa del percorso mostra ogni fermata di cambio con la linea da prendere, e toccando un passaggio lo vedi sulla mappa.",
+      "nl": "De routekaart toont elke overstaphalte met de lijn waarop je instapt, en een tik op een stap laat hem op de kaart zien.",
+      "pl": "Mapa trasy pokazuje każdy przystanek przesiadkowy z linią, do której wsiadasz, a dotknięcie kroku pokazuje go na mapie.",
+      "pt-PT": "O mapa do percurso mostra cada paragem de transbordo com a linha em que entras, e tocar num passo mostra-o no mapa.",
+      "ro": "Harta rutei arată fiecare stație de schimbare cu linia în care urci, iar o atingere pe un pas îl arată pe hartă.",
+      "sv": "Ruttkartan visar varje bytespunkt med linjen du kliver på, och ett tryck på ett steg visar det på kartan.",
+      "tr": "Rota haritası, bindiğin hatla birlikte her aktarma durağını gösterir; bir adıma dokununca haritada görünür.",
+      "uk": "Мапа маршруту показує кожну зупинку пересадки з лінією, на яку ви сідаєте, а дотик до кроку показує його на мапі."
+     }
+    },
+    {
+     "symbol": "tram",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Your own timetables",
+      "de": "Eigene Fahrpläne",
+      "cs": "Vlastní jízdní řády",
+      "el": "Δικά σας δρομολόγια",
+      "es": "Tus propios horarios",
+      "fr": "Vos propres horaires",
+      "hu": "Saját menetrendek",
+      "it": "I tuoi orari",
+      "nl": "Je eigen dienstregelingen",
+      "pl": "Własne rozkłady jazdy",
+      "pt-PT": "Os teus próprios horários",
+      "ro": "Propriile orare",
+      "sv": "Egna tidtabeller",
+      "tr": "Kendi tarifelerin",
+      "uk": "Власні розклади"
+     },
+     "text": {
+      "en": "Add a GTFS timetable by link or file in Settings, and its departures show up in Nearby and on stop boards.",
+      "de": "Füge in den Einstellungen einen GTFS-Fahrplan per Link oder Datei hinzu, dann erscheinen seine Abfahrten in der Nähe und an den Haltestellen.",
+      "cs": "V nastavení přidejte jízdní řád GTFS odkazem nebo souborem a jeho odjezdy se objeví v okolí a na tabulích zastávek.",
+      "el": "Προσθέστε ένα δρομολόγιο GTFS με σύνδεσμο ή αρχείο στις Ρυθμίσεις και οι αναχωρήσεις του εμφανίζονται κοντά σας και στους πίνακες στάσεων.",
+      "es": "Añade un horario GTFS con un enlace o un archivo en Ajustes y sus salidas aparecen en Cerca y en los paneles de las paradas.",
+      "fr": "Ajoutez un horaire GTFS par lien ou fichier dans les Réglages : ses départs apparaissent à proximité et sur les tableaux des arrêts.",
+      "hu": "A Beállításokban adj hozzá egy GTFS-menetrendet hivatkozással vagy fájlként, és az indulásai megjelennek a közelben és a megállók tábláin.",
+      "it": "Aggiungi un orario GTFS con un link o un file nelle Impostazioni e le sue partenze compaiono nelle vicinanze e sui tabelloni delle fermate.",
+      "nl": "Voeg in Instellingen een GTFS-dienstregeling toe via een link of bestand, dan verschijnen de vertrektijden in de buurt en op haltetabellen.",
+      "pl": "Dodaj w Ustawieniach rozkład GTFS linkiem lub plikiem, a jego odjazdy pojawią się w pobliżu i na tablicach przystanków.",
+      "pt-PT": "Adiciona um horário GTFS por ligação ou ficheiro nas Definições e as partidas aparecem nas proximidades e nos painéis das paragens.",
+      "ro": "Adaugă un orar GTFS prin link sau fișier în Setări, iar plecările lui apar în apropiere și pe panourile stațiilor.",
+      "sv": "Lägg till en GTFS-tidtabell via länk eller fil i Inställningar, så visas avgångarna i närheten och på hållplatstavlorna.",
+      "tr": "Ayarlar'da bağlantı ya da dosyayla bir GTFS tarifesi ekle; kalkışları yakındakilerde ve durak panolarında görünür.",
+      "uk": "Додайте розклад GTFS за посиланням або файлом у Параметрах, і його відправлення з’являться поруч і на табло зупинок."
+     }
+    },
+    {
+     "symbol": "ticket",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Tickets for every ride",
+      "de": "Tickets für jede Fahrt",
+      "cs": "Jízdenky pro každou jízdu",
+      "el": "Εισιτήρια για κάθε διαδρομή",
+      "es": "Billetes para cada trayecto",
+      "fr": "Des billets pour chaque trajet",
+      "hu": "Jegyek minden útra",
+      "it": "Biglietti per ogni corsa",
+      "nl": "Kaartjes voor elke rit",
+      "pl": "Bilety na każdy przejazd",
+      "pt-PT": "Bilhetes para cada viagem",
+      "ro": "Bilete pentru fiecare călătorie",
+      "sv": "Biljetter för varje resa",
+      "tr": "Her yolculuk için bilet",
+      "uk": "Квитки на кожну поїздку"
+     },
+     "text": {
+      "en": "Each route links to the official ticket shop of every operator on it, in 30 countries.",
+      "de": "Jede Verbindung führt zum offiziellen Ticketshop jedes Betreibers darauf, in 30 Ländern.",
+      "cs": "Každé spojení vede do oficiálního e-shopu s jízdenkami každého dopravce na trase, ve 30 zemích.",
+      "el": "Κάθε διαδρομή οδηγεί στο επίσημο κατάστημα εισιτηρίων κάθε φορέα της, σε 30 χώρες.",
+      "es": "Cada ruta enlaza con la tienda oficial de billetes de cada operador, en 30 países.",
+      "fr": "Chaque trajet renvoie vers la billetterie officielle de chaque opérateur concerné, dans 30 pays.",
+      "hu": "Minden útvonal az érintett szolgáltatók hivatalos jegyboltjára mutat, 30 országban.",
+      "it": "Ogni percorso porta al negozio ufficiale di biglietti di ciascun operatore, in 30 paesi.",
+      "nl": "Elke route linkt naar de officiële kaartjeswinkel van elke vervoerder, in 30 landen.",
+      "pl": "Każda trasa prowadzi do oficjalnego sklepu z biletami każdego przewoźnika, w 30 krajach.",
+      "pt-PT": "Cada percurso liga à loja oficial de bilhetes de cada operador, em 30 países.",
+      "ro": "Fiecare rută duce la magazinul oficial de bilete al fiecărui operator, în 30 de țări.",
+      "sv": "Varje resa länkar till den officiella biljettbutiken för varje operatör, i 30 länder.",
+      "tr": "Her rota, üzerindeki her işletmecinin resmi bilet mağazasına bağlanır; 30 ülkede.",
+      "uk": "Кожен маршрут веде до офіційної каси кожного перевізника, у 30 країнах."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route map: every change is marked with the line you board and the stop name; tap a step to see it on the map (thanks to AlwaysDreamerO on Reddit).",
+     "Own timetables: add a GTFS feed by link or .zip in Settings → Data; its departures show in Nearby and on stop boards (wish #12).",
+     "Tickets: each route and ride links to the official shop of its operator or network, in 30 countries.",
+     "Plan to anywhere within a radius: pick 1–10 km around the destination or start, e.g. when someone picks you up by car, and share the stop in one tap.",
+     "Map: OpenStreetMap as a map provider for the station map, and optional own vehicle icons that move with the live positions.",
+     "Mode filter fixed: \"Train\" and \"Metro\" no longer bring back S-Bahn or U-Bahn rides.",
+     "Route list: the first bus or train's departure time is shown next to the stop where you get on (wish #34).",
+     "Place search: results in your own town come first (Berlin street names fixed).",
+     "Apple Watch: the Next departure complication can show a saved stop and opens the whole trip.",
+     "Station map: broken track shapes (e.g. Metrovalencia) are drawn as straight hops.",
+     "iPad and iPhone Duo: the floating panel keeps its own width."
+    ],
+    "de": [
+     "Routenkarte: Jeder Umstieg ist mit Linie und Haltestellennamen markiert; ein Tipp auf einen Schritt zeigt ihn auf der Karte (danke an AlwaysDreamerO auf Reddit).",
+     "Eigene Fahrpläne: GTFS-Fahrplan per Link oder .zip in Einstellungen → Daten hinzufügen; die Abfahrten erscheinen in der Nähe und an den Haltestellen (Wunsch #12).",
+     "Tickets: Jede Verbindung und Fahrt führt zum offiziellen Shop des Betreibers oder Verbunds, in 30 Ländern.",
+     "Planen in einen Umkreis: 1–10 km um Ziel oder Start wählen, etwa wenn dich jemand mit dem Auto abholt, und die Haltestelle mit einem Tipp teilen.",
+     "Karte: OpenStreetMap als Kartenanbieter für die Stationskarte und optional eigene Fahrzeugbilder, die sich mit den Live-Positionen bewegen.",
+     "Verkehrsmittelfilter repariert: „Zug“ und „Metro“ liefern keine S-Bahn- oder U-Bahn-Fahrten mehr.",
+     "Verbindungsliste: Die Abfahrtszeit des ersten Busses oder Zuges steht neben der Einstiegshaltestelle (Wunsch #34).",
+     "Ortssuche: Treffer in deinem Ort kommen zuerst (Berliner Straßennamen repariert).",
+     "Apple Watch: Die Komplikation „Nächste Abfahrt“ kann eine gespeicherte Haltestelle zeigen und öffnet die ganze Fahrt.",
+     "Stationskarte: Fehlerhafte Streckenverläufe (z. B. Metrovalencia) werden als gerade Verbindung gezeichnet.",
+     "iPad und iPhone Duo: Das schwebende Panel behält seine eigene Breite."
+    ]
+   }
+  },
+  {
    "build": 115,
    "version": "0.1.3",
    "date": "2026-11-29",
