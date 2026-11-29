@@ -205,13 +205,18 @@ struct NearbyView: View {
                     // The station sits right on its first departure, without an empty band between.
                     .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 16))
                     ForEach(group.departures.prefix(5)) { st in
-                        // By value: the trip stays open when the board refreshes and this row
-                        // changes or leaves (the departure has gone).
-                        NavigationLink(value: TripTarget(stopTime: st, stationId: group.id, stationName: group.name,
-                                                         coordinate: group.coordinate)) {
+                        if st.ownTimetable != nil {
+                            // An own timetable has no trip page (the server does not know the trip).
                             DepartureRow(stopTime: st)
+                        } else {
+                            // By value: the trip stays open when the board refreshes and this row
+                            // changes or leaves (the departure has gone).
+                            NavigationLink(value: TripTarget(stopTime: st, stationId: group.id, stationName: group.name,
+                                                             coordinate: group.coordinate)) {
+                                DepartureRow(stopTime: st)
+                            }
+                            .linkIndicatorHidden()
                         }
-                        .linkIndicatorHidden()
                     }
                     NavigationLink {
                         StopDeparturesView(stopId: group.id, name: group.name, coordinate: group.coordinate, exact: group.isPole)
@@ -326,7 +331,7 @@ struct NearbyView: View {
 
     private func regroup(_ stopTimes: [StopTime], around here: LatLon) {
         let filter = filter
-        groups = StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) }, around: here)
+        groups = OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) }, around: here))
         farDistance = Self.far(groups)
     }
 
@@ -362,9 +367,11 @@ struct NearbyView: View {
                 res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40, modes: filter.apiValue)
                 try Task.checkCancellation()
             }
+            // Own timetables (#171) within the same radius: scheduled times, marked on their rows.
+            let own = await OwnTimetableStore.shared.departures(near: here, radius: Double(radius))
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
-            let stopTimes = res.stopTimes
+            let stopTimes = res.stopTimes + own
             let present = Set(ModeGroup.present(in: stopTimes.map(\.mode)))
             // A full board says what runs here; a filtered one can only add to it.
             if filter.isActive { seenGroups.formUnion(present) } else { seenGroups = present }
@@ -373,7 +380,7 @@ struct NearbyView: View {
             // The filter may have changed while the request ran: keep to the current one.
             let current = self.filter
             let regrouped = await Task.detached(priority: .userInitiated) {
-                StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) }, around: here)
+                OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) }, around: here))
             }.value
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
@@ -549,12 +556,15 @@ struct StopDeparturesView: View {
                 }
                 .buttonStyle(.borderless)
                 // The departure board as a link anyone can open (live on their phone, or on the map).
-                ShareLink(item: ShareLinks.web(.stop(id: stopId, name: name, lat: coordinate.lat, lon: coordinate.lon)),
-                          subject: Text(verbatim: name), message: Text(verbatim: name)) {
-                    Label("Share departures", systemImage: "square.and.arrow.up")
+                // Not for a stop only the user's own timetable knows: others cannot open it.
+                if !OwnTimetables.isOwn(stopId: stopId) {
+                    ShareLink(item: ShareLinks.web(.stop(id: stopId, name: name, lat: coordinate.lat, lon: coordinate.lon)),
+                              subject: Text(verbatim: name), message: Text(verbatim: name)) {
+                        Label("Share departures", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("shareDepartures")
                 }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("shareDepartures")
                 Picker("View", selection: $mode) {
                     Text("Departures").tag(Mode.departures)
                     Text("Lines").tag(Mode.lines)
@@ -593,22 +603,31 @@ struct StopDeparturesView: View {
                 switch mode {
                 case .departures:
                     ForEach(shown) { st in
-                        NavigationLink {
-                            TripView(stopTime: st, stationId: stopId, stationName: name, stationCoordinate: coordinate)
-                        } label: { DepartureRow(stopTime: st) }
-                        .linkIndicatorHidden()
+                        if st.ownTimetable != nil {
+                            // Own timetable (#171): no trip page, the server does not know the trip.
+                            DepartureRow(stopTime: st)
+                        } else {
+                            NavigationLink {
+                                TripView(stopTime: st, stationId: stopId, stationName: name, stationCoordinate: coordinate)
+                            } label: { DepartureRow(stopTime: st) }
+                            .linkIndicatorHidden()
+                        }
                     }
                 case .platforms:
                     ForEach(groups) { g in
                         PlatformHeaderRow(group: g)
                         ForEach(g.departures) { st in
-                            NavigationLink {
-                                TripView(stopTime: st, stationId: stopId, stationName: name, stationCoordinate: coordinate)
-                            } label: { DepartureRow(stopTime: st) }
+                            if st.ownTimetable != nil {
+                                DepartureRow(stopTime: st)
+                            } else {
+                                NavigationLink {
+                                    TripView(stopTime: st, stationId: stopId, stationName: name, stationCoordinate: coordinate)
+                                } label: { DepartureRow(stopTime: st) }
+                            }
                         }
                     }
                 case .lines:
-                    ForEach(LineGrouping.lines(shown)) { line in
+                    ForEach(LineGrouping.lines(shown.filter { $0.ownTimetable == nil })) { line in
                         let savedLine = SavedLine(stopTime: line.first, stopId: stopId, stopName: name, at: coordinate, direction: false)
                         NavigationLink {
                             LineDetailView(line: LineRef(saved: savedLine), initialDepartures: shown)
@@ -620,6 +639,10 @@ struct StopDeparturesView: View {
                             }
                             .tint(Color.inkAction)
                         }
+                    }
+                    // Own timetables (#171): shown, but no line page (the server does not know the line).
+                    ForEach(LineGrouping.lines(shown.filter { $0.ownTimetable != nil })) { line in
+                        LineAtStopRow(line: line)
                     }
                 }
             }
@@ -655,8 +678,24 @@ struct StopDeparturesView: View {
         }
     }
 
+    /// Own timetables (#171): only this street stop, or the station's platforms close by.
+    static let ownStopRadius = 30.0
+
     private func load() async {
         let filter = filter
+        // Departures from the user's own timetables at this stop, scheduled times only.
+        let mine = OwnTimetables.atStation(
+            await OwnTimetableStore.shared.departures(near: coordinate, radius: exact ? Self.ownStopRadius : Double(Self.stationRadius)),
+            stopId: stopId, name: name).filter { filter.allows($0.mode) }
+        // A stop that only an own timetable knows: nothing to ask the server.
+        guard !OwnTimetables.isOwn(stopId: stopId) else {
+            departures = StopTime.upcoming(mine)
+            if !filter.isActive { available = ModeGroup.present(in: mine.map(\.mode)) }
+            errorMessage = nil
+            lastUpdated = Date()
+            loaded = true
+            return
+        }
         do {
             // More departures for the lines view: every line of a big station should appear.
             let res = try await TransitousClient.shared.departures(stopId: stopId, count: 60, radius: exact ? nil : Self.stationRadius,
@@ -665,14 +704,17 @@ struct StopDeparturesView: View {
             // The radius catches the station's other platforms, but also a different stop next door:
             // only platforms of this station (same name or parent) count, so two nearby stops are not fused.
             let own = exact ? res.stopTimes : Self.sameStation(res.stopTimes, stopId: stopId, name: name)
-            departures = StopTime.upcoming(own)
-            if !filter.isActive { available = ModeGroup.present(in: own.map(\.mode)) }
+            let all = (own + mine).sorted { $0.departureTime < $1.departureTime }
+            departures = StopTime.upcoming(all)
+            if !filter.isActive { available = ModeGroup.present(in: all.map(\.mode)) }
             alerts = Alert.relevant((res.place?.alertsList ?? []) + res.stopTimes.flatMap { $0.place.alertsList })
             errorMessage = nil
             lastUpdated = Date()
         } catch {
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
                 errorMessage = error.localizedDescription
+                // Offline: the own timetable still has its times.
+                if departures.isEmpty, !mine.isEmpty { departures = StopTime.upcoming(mine) }
             }
         }
         loaded = true

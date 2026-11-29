@@ -57,14 +57,18 @@ enum ZipReader {
         return try read(entry, in: data)
     }
 
-    static func read(_ entry: Entry, in data: Data) throws -> Data {
-        guard entry.size <= maxEntryBytes, entry.compressedSize <= maxEntryBytes else { throw Failure.unsupported }
-        let bytes = [UInt8](data)
+    /// - Parameter maxBytes: the largest entry accepted, packed or unpacked (own GTFS timetables, #171, allow more than a pass).
+    static func read(_ entry: Entry, in data: Data, maxBytes: Int = maxEntryBytes) throws -> Data {
+        guard entry.size <= maxBytes, entry.compressedSize <= maxBytes else { throw Failure.unsupported }
+        // Only the local header is copied out, not the whole archive (a timetable can be 50 MB).
+        let base = data.startIndex
         let h = entry.offset
-        guard h + 30 <= bytes.count, u32(bytes, h) == 0x04034b50 else { throw Failure.damaged }
-        let start = h + 30 + Int(u16(bytes, h + 26)) + Int(u16(bytes, h + 28))
-        guard start + entry.compressedSize <= bytes.count else { throw Failure.damaged }
-        let raw = Data(bytes[start..<(start + entry.compressedSize)])
+        guard h >= 0, h + 30 <= data.count else { throw Failure.damaged }
+        let header = [UInt8](data[(base + h)..<(base + h + 30)])
+        guard u32(header, 0) == 0x04034b50 else { throw Failure.damaged }
+        let start = h + 30 + Int(u16(header, 26)) + Int(u16(header, 28))
+        guard start + entry.compressedSize <= data.count else { throw Failure.damaged }
+        let raw = Data(data[(base + start)..<(base + start + entry.compressedSize)])
         switch entry.method {
         case 0: return raw
         case 8: return try inflate(raw, size: entry.size)
