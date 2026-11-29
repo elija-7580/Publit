@@ -759,10 +759,45 @@ enum SearchBias {
         return Array(ranked.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.map(\.2).prefix(limit))
     }
 
+    /// Lowercased words without accents; "Straße", "Strasse" and "Str." all become "str", so the
+    /// query "Friedrichstraße" matches the Berlin stop "S+U Friedrichstr. Bhf" (#112).
     static func words(_ s: String) -> [String] {
         s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacingOccurrences(of: "ß", with: "ss")
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .map { $0.hasSuffix("strasse") ? String($0.dropLast(4)) : $0 }
             .filter { $0.count >= 3 }
+    }
+
+    /// Farther than this from where the search is anchored, a hit is in another town (#112: "Torstr"
+    /// in Berlin listed the stops in Ulm, Lübeck and Merzig first).
+    static let farDistance: Double = 40_000
+
+    /// The hit lies far from `near` (never when there is no anchor).
+    static func isFar(_ m: GeocodeMatch, from near: LatLon?) -> Bool {
+        guard let near, near.isValidCoordinate else { return false }
+        return near.distance(to: LatLon(lat: m.lat, lon: m.lon)) > farDistance
+    }
+
+    /// Where the search is anchored: the position, else Home, Work or another saved place, so a
+    /// search without location access (setting Home in onboarding) still prefers your town.
+    static func anchor(location: LatLon?, saved: [LatLon]) -> LatLon? {
+        if let location, location.isValidCoordinate { return location }
+        return saved.first { $0.isValidCoordinate }
+    }
+
+    /// The query with "straße"/"strasse" written "str." as many timetables name their stops
+    /// ("Friedrichstraße" → "Friedrichstr."); nil when there is nothing to shorten.
+    static func abbreviated(_ text: String) -> String? {
+        let pattern = "(?i)(stra(ß|ss)e)(?=$|[^\\p{L}])"
+        let short = text.replacingOccurrences(of: pattern, with: "str.", options: .regularExpression)
+        return short == text ? nil : short
+    }
+
+    /// The stops found under the short spelling after the first answer, without repeating a place.
+    static func adding(_ extra: [GeocodeMatch], to list: [GeocodeMatch]) -> [GeocodeMatch] {
+        var seen = Set(list.map(\.id))
+        return list + extra.filter { seen.insert($0.id).inserted }
     }
 }
 
