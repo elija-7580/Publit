@@ -94,10 +94,13 @@ struct WideMapScreen<Panel: View>: View {
             ZStack(alignment: .topLeading) {
                 WideMapCanvas(leadingInset: width + WideLayout.margin * 2)
                     .ignoresSafeArea()
-                NavigationStack { panel }
+                NavigationStack { panel.panelMargins() }
                     .liveTripBar()
                     // The panel is a phone-sized column: its screens lay out as on iPhone.
                     .environment(\.horizontalSizeClass, .compact)
+                    // Only the panel's own edges count: no screen insets or margins from outside it
+                    // (iPhone Duo's upright tab bar narrowed the list, #113; see PanelMargins.swift).
+                    .panelSafeArea()
                     .frame(width: width)
                     .frame(maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))

@@ -28,6 +28,8 @@
 - **Own timetables on the boards**: their scheduled departures appear in Nearby (same radius) and on stop boards, marked "Own timetable", without live data and without a trip page. Route planning, widgets, the watch and the map do not use them yet. `ZipReader.read` takes a size limit and no longer copies the whole archive per file.
 
 - **Anywhere within N km** (#223, `AreaPlan`, `AreaRadiusButton`, `AreaMeetingRow`): in Plan, the start or destination can be "within 1/2/5/10 km" of a place (picked up or dropped off by car). One MOTIS search with the last/first street leg by car (budget from the radius) and one on foot, merged; only stops inside the radius count, the drive or walk is cut off, best routes first. Each route says where you get off and how far that is from the place, and shares the stop (with a map link) in one tap.
+
+- **Wide layout panel** (`panelSafeArea`, `panelMargins` in `PanelMargins.swift`, #113): the floating Plan/Nearby panel ignores horizontal safe-area insets and stops its navigation controller from taking over the tab's layout margins. On the unfolded iPhone Duo the upright tab bar's trailing inset narrowed the list by about 100 pt (cards ending early, date chips cut, "Route options" wrapping letter by letter); on iPad the large title sat 8 pt from the panel edge, flush with it when the sidebar was open.
 - Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
 
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
