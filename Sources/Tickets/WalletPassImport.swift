@@ -29,16 +29,21 @@ enum WalletPassImport {
         }
         /// A field value: text, number or date (as an ISO 8601 string).
         enum Value: Decodable {
-            case text(String), number(Double)
+            case text(String), whole(String), number(Double)
             init(from decoder: Decoder) throws {
                 let c = try decoder.singleValueContainer()
                 if let s = try? c.decode(String.self) { self = .text(s) }
+                // A whole number is read as one, digit for digit: a ticket or booking number written
+                // without quotes has up to 20 digits, and a Double keeps only the first 15 to 17
+                // (1234567890123456789 came out as 1234567890123456768).
+                else if let i = try? c.decode(Int64.self) { self = .whole(String(i)) }
+                else if let u = try? c.decode(UInt64.self) { self = .whole(String(u)) }
                 else { self = .number(try c.decode(Double.self)) }
             }
             var text: String {
                 switch self {
-                case .text(let s): return s
-                // `Int(exactly:)`: a 20-digit ticket number is a whole number no Int holds (the app closed on opening such a pass).
+                case .text(let s), .whole(let s): return s
+                // `Int(exactly:)`: a whole number no Int holds must not close the app (build 112).
                 case .number(let n): return Int(exactly: n).map { String($0) } ?? String(n)
                 }
             }
