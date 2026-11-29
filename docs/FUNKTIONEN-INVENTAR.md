@@ -8,6 +8,8 @@
 **250 Views, 8 App Intents, 5 Widgets in 95 Dateien.**
 
 
+**251 Views, 8 App Intents, 5 Widgets in 94 Dateien.**
+
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
 
@@ -30,7 +32,7 @@
 
 ## `Sources/Shop/CheckoutView.swift`
 - Views: `CheckoutView`, `TicketShopSection`
-- Sichtbare Texte: Buy tickets · Close · Checking prices … · Your journey · Publit cannot sell every part of this route yet. Buy the rest from the operator. · Adults: %@ · First name · Last name · E-mail · Ticket holder · I accept the conditions of carriage and the ticket conditions of the sellers. · Total · Pay %@ · You pay on a secure payment page (card, Apple Pay and more). You are only charged for tickets that are booked. · Try again · Not in Publit · Your tickets are in the Tickets tab. · No ticket could be booked. You were not charged. · Some parts could not be booked. You were only charged for the booked tickets. · A ticket is not ready yet. The seller also sends it by e-mail. · Done · Buy tickets in Publit · Tickets
+- Sichtbare Texte: Buy tickets · Close · Checking prices … · Your journey · Publit cannot sell every part of this route yet. Buy the rest from the operator. · Adults: %@ · First name · Last name · E-mail · Ticket holder · I accept the conditions of carriage and the ticket conditions of the sellers. · Total · Pay %@ · You pay on a secure payment page (card, Apple Pay and more). You are only charged for tickets that are booked. · Try again · Not in Publit · Your tickets are in the Tickets tab. · No ticket could be booked. You were not charged. · Some parts could not be booked. You were only charged for the booked tickets. · A ticket is not ready yet. The seller also sends it by e-mail. · Done · Buy tickets in Publit
 
 ## `Sources/Tickets/PassSamples.swift`
 - Views: `PassSampleView`
@@ -303,8 +305,8 @@
 - Sichtbare Texte: Change at %@ · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Platform %@ · %@ walk · Live · Platform changed (was %@)
 
 ## `Sources/Views/TripActions.swift`
-- Views: `TripActionsSection`, `TripActionBar`, `TripTicketSections`, `TicketSection`, `TicketCardButton`
-- Sichtbare Texte: End trip · Saved · Save trip · Add to Calendar · The calendar entry links back to this trip with its live status. · Share arrival · Share trip · Reminder on · Leave reminder · Trip ended · Allow notifications for Publit in Settings. · This trip starts now. · We'll remind you at %@. · Follow it on the lock screen. · Live updates on the lock screen start 8 hours before. · Turn on Live Activities for Publit in Settings to follow it on the lock screen. · Tickets · Add ticket for this trip · The operator publishes no ticket link. Link your ticket app in Settings → Ticket apps.
+- Views: `TripActionsSection`, `TripActionBar`, `TripTicketSections`, `TicketSection`, `UnknownTicketShopRow`, `RideTicketButton`, `TicketCardButton`
+- Sichtbare Texte: End trip · Saved · Save trip · Add to Calendar · The calendar entry links back to this trip with its live status. · Share arrival · Share trip · Reminder on · Leave reminder · Trip ended · Allow notifications for Publit in Settings. · This trip starts now. · We'll remind you at %@. · Follow it on the lock screen. · Live updates on the lock screen start 8 hours before. · Turn on Live Activities for Publit in Settings to follow it on the lock screen. · Tickets · Ticket links open the official shop of each operator or network. · Add ticket for this trip · My tickets · Publit does not know the ticket shop for %@ yet. · Search the web for %@ tickets · Tickets for this ride
 
 ## `Sources/Views/TripView.swift`
 - Views: `TripView`, `TripMap`, `StopTimeRow`, `LineDeparturesView`

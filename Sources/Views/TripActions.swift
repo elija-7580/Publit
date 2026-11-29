@@ -226,16 +226,34 @@ struct TripTicketSections: View {
     let onAddTicket: () -> Void
 
     @Environment(TripStore.self) private var trips
+    @Environment(TicketStore.self) private var tickets
 
     private var saved: SavedTrip? { trips.saved(itinerary) }
 
     var body: some View {
         let regions = TransitRegion.along(itinerary)
-        if !regions.isEmpty {
+        let regionLinks = Set(regions.compactMap(\.link))
+        // The network rows already link their ticket page; the operator links add the rest (#90).
+        let links = TicketLinks.links(for: itinerary, userLinked: tickets.linkedApps).filter { !regionLinks.contains($0.url) }
+        let unknown = TicketLinks.operatorsWithoutShop(itinerary, userLinked: tickets.linkedApps)
+        if !itinerary.isDirect, !regions.isEmpty || !links.isEmpty || !unknown.isEmpty {
             Section {
                 ForEach(regions, id: \.network) { RegionTicketRow(region: $0) }
+                ForEach(links) { l in
+                    TicketLinkButton(link: l) {
+                        Label(l.title, systemImage: l.source == .userLinked ? "arrow.up.forward.app" : "cart")
+                    }
+                    .accessibilityIdentifier("operatorTicketLink")
+                }
+                ForEach(unknown, id: \.self) { UnknownTicketShopRow(operatorName: $0) }
             } header: {
                 Text("Tickets")
+            } footer: {
+                if links.contains(where: \.isPartner) {
+                    Text("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you.")
+                } else {
+                    Text("Ticket links open the official shop of each operator or network.")
+                }
             }
         }
         FareSection(itinerary: itinerary)
@@ -284,7 +302,7 @@ struct EndTripButtonStyle: ButtonStyle {
 }
 
 
-/// "Buy ticket" per operator and the user's own tickets.
+/// The user's own tickets for a trip (older ticket feature); where to buy is in `TripTicketSections`.
 struct TicketSection: View {
     let itinerary: Itinerary
     let tripId: String?
@@ -293,29 +311,63 @@ struct TicketSection: View {
     @Environment(TicketStore.self) private var tickets
 
     var body: some View {
-        let links = TicketLinks.links(for: itinerary, userLinked: tickets.linkedApps)
         let mine = tickets.tickets(forTrip: tripId)
         if !itinerary.isDirect {
             Section {
                 ForEach(mine.prefix(2)) { ticket in
                     TicketCardButton(ticket: ticket)
                 }
-                ForEach(links) { l in
-                    TicketLinkButton(link: l) {
-                        Label(l.title, systemImage: l.source == .userLinked ? "arrow.up.forward.app" : "cart")
-                    }
-                }
                 Button(action: onAddTicket) {
                     Label("Add ticket for this trip", systemImage: "plus.rectangle.on.rectangle")
                 }
             } header: {
-                Text("Tickets")
-            } footer: {
-                if links.isEmpty {
-                    Text("The operator publishes no ticket link. Link your ticket app in Settings → Ticket apps.")
+                Text("My tickets")
+            }
+        }
+    }
+}
+
+/// An operator Publit knows no ticket shop for: says so, and searches the web for its tickets on tap.
+struct UnknownTicketShopRow: View {
+    let operatorName: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.f("Publit does not know the ticket shop for %@ yet.", operatorName))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let url = TicketShopDirectory.searchURL(forOperator: operatorName) {
+                Link(destination: url) {
+                    Label { Text(L10n.f("Search the web for %@ tickets", operatorName)) } icon: { Image(systemName: "magnifyingglass") }
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.ink)
                 }
             }
         }
+        .padding(.vertical, 2)
+        .accessibilityIdentifier("unknownTicketShop")
+    }
+}
+
+/// "Tickets for this ride" in an opened ride of the route timeline: the operator's or network's shop,
+/// or a web search when Publit knows none.
+struct RideTicketButton: View {
+    let leg: Leg
+    @Environment(TicketStore.self) private var tickets
+
+    var body: some View {
+        if let link = TicketLinks.link(for: leg, userLinked: tickets.linkedApps) {
+            TicketLinkButton(link: link) { label(L10n.t("Tickets for this ride")) }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("rideTicketLink")
+        } else if let url = TicketShopDirectory.searchURL(forOperator: TicketLinks.operatorName(leg)) {
+            Link(destination: url) { label(L10n.f("Search the web for %@ tickets", TicketLinks.operatorName(leg))) }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("rideTicketSearch")
+        }
+    }
+
+    private func label(_ text: String) -> some View {
+        Label(text, systemImage: "ticket").font(.subheadline.weight(.semibold))
     }
 }
 
