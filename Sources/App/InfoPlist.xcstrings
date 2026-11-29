@@ -476,6 +476,101 @@
     }
    }
   },
+  "NSLocationAlwaysAndWhenInUseUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Jen pokud zapnete „Rozpoznávat jízdy automaticky“: Publit pozná, když opustíte místo a vyrazíte autobusem nebo vlakem, i když je Publit zavřený, a nabídne sledování této jízdy. Používá jen návštěvy a velké přesuny, žádné GPS na pozadí. Poloha zůstává ve vašem iPhonu."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nur wenn du „Fahrten automatisch erkennen“ einschaltest: Publit merkt, wenn du einen Ort verlässt und in einen Bus oder Zug steigst, auch wenn Publit geschlossen ist, und schlägt vor, diese Fahrt zu begleiten. Dafür dienen nur Besuche und größere Ortswechsel, kein GPS im Hintergrund. Der Standort bleibt auf deinem iPhone."
+     }
+    },
+    "el": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Μόνο αν ενεργοποιήσεις «Αυτόματη αναγνώριση διαδρομών»: το Publit καταλαβαίνει πότε φεύγεις από ένα μέρος και ξεκινάς με λεωφορείο ή τρένο, ακόμη και με το Publit κλειστό, και προτείνει να ακολουθήσει αυτή τη διαδρομή. Χρησιμοποιεί μόνο επισκέψεις και μεγάλες μετακινήσεις, χωρίς GPS στο παρασκήνιο. Η τοποθεσία μένει στο iPhone σου."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Only if you turn on “Detect rides automatically”: Publit notices when you leave a place and set off in a bus or train, also with Publit closed, and suggests following that ride. It uses visits and large moves only, no GPS in the background. The location stays on your iPhone."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo si activas «Detectar viajes automáticamente»: Publit nota cuando sales de un lugar y partes en autobús o tren, también con Publit cerrado, y propone seguir ese viaje. Solo usa visitas y cambios grandes de lugar, sin GPS en segundo plano. La ubicación se queda en tu iPhone."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seulement si vous activez « Détecter les trajets automatiquement » : Publit remarque quand vous quittez un lieu et partez en bus ou en train, même Publit fermé, et propose de suivre ce trajet. Seuls les visites et les grands déplacements servent, pas de GPS en arrière-plan. La position reste sur votre iPhone."
+     }
+    },
+    "hu": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Csak ha bekapcsolod az „Utak automatikus felismerése” beállítást: a Publit észreveszi, ha elhagysz egy helyet és busszal vagy vonattal indulsz, akkor is, ha a Publit be van zárva, és felajánlja az út követését. Csak látogatásokat és nagyobb helyváltoztatásokat használ, háttérben nincs GPS. A helyadat az iPhone-odon marad."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo se attivi «Rileva i viaggi automaticamente»: Publit si accorge quando lasci un luogo e parti in bus o treno, anche con Publit chiuso, e propone di seguire quel viaggio. Usa solo visite e grandi spostamenti, nessun GPS in background. La posizione resta sul tuo iPhone."
+     }
+    },
+    "nl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alleen als je ‘Ritten automatisch herkennen’ aanzet: Publit merkt wanneer je een plek verlaat en met een bus of trein vertrekt, ook als Publit gesloten is, en stelt voor die rit te volgen. Alleen bezoeken en grote verplaatsingen worden gebruikt, geen gps op de achtergrond. De locatie blijft op je iPhone."
+     }
+    },
+    "pl": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tylko jeśli włączysz „Wykrywaj przejazdy automatycznie”: Publit zauważa, gdy opuszczasz miejsce i ruszasz autobusem lub pociągiem, także przy zamkniętym Publit, i proponuje śledzenie tego przejazdu. Używa tylko wizyt i dużych zmian miejsca, bez GPS w tle. Lokalizacja zostaje na Twoim iPhonie."
+     }
+    },
+    "pt-PT": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Só se ativares «Detetar viagens automaticamente»: o Publit nota quando sais de um local e partes de autocarro ou comboio, mesmo com o Publit fechado, e sugere acompanhar essa viagem. Usa apenas visitas e grandes deslocações, sem GPS em segundo plano. A localização fica no teu iPhone."
+     }
+    },
+    "ro": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Doar dacă activezi „Detectează călătoriile automat”: Publit observă când pleci dintr-un loc și pornești cu autobuzul sau trenul, chiar cu Publit închis, și propune să urmărească acea călătorie. Folosește doar vizite și deplasări mari, fără GPS în fundal. Locația rămâne pe iPhone-ul tău."
+     }
+    },
+    "sv": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bara om du slår på ”Känn igen resor automatiskt”: Publit märker när du lämnar en plats och åker iväg med buss eller tåg, även när Publit är stängt, och föreslår att följa den resan. Bara besök och större förflyttningar används, ingen GPS i bakgrunden. Platsen stannar på din iPhone."
+     }
+    },
+    "tr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yalnızca “Yolculukları otomatik algıla”yı açarsan: Publit bir yerden ayrılıp otobüse veya trene bindiğini, Publit kapalıyken de fark eder ve o yolculuğu takip etmeyi önerir. Yalnızca ziyaretler ve büyük yer değişiklikleri kullanılır, arka planda GPS yok. Konum iPhone’unda kalır."
+     }
+    },
+    "uk": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Лише якщо увімкнути «Розпізнавати поїздки автоматично»: Publit помічає, коли ви залишаєте місце й вирушаєте автобусом чи потягом, навіть коли Publit закрито, і пропонує супроводжувати цю поїздку. Використовуються лише відвідування й великі переміщення, без GPS у фоні. Геопозиція лишається на вашому iPhone."
+     }
+    }
+   }
+  },
   "NSLocationWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {
@@ -577,91 +672,91 @@
     "cs": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit čte vaši rychlost chůze z krokoměru, jen pokud zapnete „Použít mou rychlost chůze“. Zůstává ve vašem iPhonu."
+      "value": "Publit čte vaši rychlost chůze z krokoměru, pokud zapnete „Použít mou rychlost chůze“, počítá zastávky jízdy, když není GPS (v podzemí), a pozná, že jste vyrazili autobusem nebo vlakem, pokud zapnete „Rozpoznávat jízdy automaticky“. Vše zůstává ve vašem iPhonu."
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit liest dein Gehtempo aus dem Schrittzähler, nur wenn du „Mein Gehtempo verwenden“ einschaltest. Es bleibt auf deinem iPhone."
+      "value": "Publit liest dein Gehtempo aus dem Schrittzähler, wenn du „Mein Gehtempo verwenden“ einschaltest, zählt die Halte deiner Fahrt, wenn es kein GPS gibt (im Untergrund), und merkt, dass du in einen Bus oder Zug eingestiegen bist, wenn du „Fahrten automatisch erkennen“ einschaltest. Es bleibt auf deinem iPhone."
      }
     },
     "el": {
      "stringUnit": {
       "state": "translated",
-      "value": "Το Publit διαβάζει την ταχύτητα βαδίσματός σου από τον μετρητή βημάτων, μόνο αν ενεργοποιήσεις «Χρήση της ταχύτητας βαδίσματός μου». Μένει στο iPhone σου."
+      "value": "Το Publit διαβάζει την ταχύτητα βαδίσματός σου από τον μετρητή βημάτων αν ενεργοποιήσεις «Χρήση της ταχύτητας βαδίσματός μου», μετράει τις στάσεις της διαδρομής όταν δεν υπάρχει GPS (υπόγεια) και καταλαβαίνει ότι ξεκίνησες με λεωφορείο ή τρένο αν ενεργοποιήσεις «Αυτόματη αναγνώριση διαδρομών». Όλα μένουν στο iPhone σου."
      }
     },
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit reads your walking speed from the step counter, only if you turn on “Use my walking speed”. It stays on your iPhone."
+      "value": "Publit reads your walking speed from the step counter if you turn on “Use my walking speed”, counts the stops of your ride when there is no GPS (underground), and notices that you set off in a bus or train if you turn on “Detect rides automatically”. It stays on your iPhone."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit lee tu velocidad al caminar del podómetro solo si activas «Usar mi velocidad al caminar». Se queda en tu iPhone."
+      "value": "Publit lee tu velocidad al caminar del podómetro si activas «Usar mi velocidad al caminar», cuenta las paradas de tu viaje cuando no hay GPS (bajo tierra) y nota que has salido en autobús o tren si activas «Detectar viajes automáticamente». Todo se queda en tu iPhone."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit lit votre vitesse de marche dans le podomètre, uniquement si vous activez « Utiliser ma vitesse de marche ». Elle reste sur votre iPhone."
+      "value": "Publit lit votre vitesse de marche depuis le podomètre si vous activez « Utiliser ma vitesse de marche », compte les arrêts de votre trajet sans GPS (en souterrain) et remarque que vous êtes parti en bus ou en train si vous activez « Détecter les trajets automatiquement ». Tout reste sur votre iPhone."
      }
     },
     "hu": {
      "stringUnit": {
       "state": "translated",
-      "value": "A Publit csak akkor olvassa ki a gyaloglási tempódat a lépésszámlálóból, ha bekapcsolod a „Saját gyaloglási tempóm használata” opciót. Az iPhone-odon marad."
+      "value": "A Publit a lépésszámlálóból olvassa ki a gyaloglási sebességedet, ha bekapcsolod a „Saját gyaloglási sebességem” beállítást, megszámolja az út megállóit, ha nincs GPS (a föld alatt), és észreveszi, hogy busszal vagy vonattal indultál, ha bekapcsolod az „Utak automatikus felismerése” beállítást. Minden az iPhone-odon marad."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit legge la tua velocità a piedi dal contapassi solo se attivi «Usa la mia velocità a piedi». Resta sul tuo iPhone."
+      "value": "Publit legge la tua velocità a piedi dal contapassi se attivi «Usa la mia velocità a piedi», conta le fermate del viaggio quando non c’è GPS (sottoterra) e si accorge che sei partito in bus o treno se attivi «Rileva i viaggi automaticamente». Tutto resta sul tuo iPhone."
      }
     },
     "nl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit leest je looptempo uit de stappenteller, alleen als je „Mijn looptempo gebruiken” aanzet. Het blijft op je iPhone."
+      "value": "Publit leest je wandelsnelheid uit de stappenteller als je ‘Mijn wandelsnelheid gebruiken’ aanzet, telt de haltes van je rit als er geen gps is (ondergronds) en merkt dat je met een bus of trein vertrekt als je ‘Ritten automatisch herkennen’ aanzet. Alles blijft op je iPhone."
      }
     },
     "pl": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit odczytuje Twoje tempo chodu z krokomierza tylko wtedy, gdy włączysz „Użyj mojego tempa chodu”. Zostaje na Twoim iPhonie."
+      "value": "Publit odczytuje Twoje tempo chodu z krokomierza, jeśli włączysz „Używaj mojego tempa chodu”, liczy przystanki przejazdu, gdy nie ma GPS (pod ziemią), i zauważa, że ruszasz autobusem lub pociągiem, jeśli włączysz „Wykrywaj przejazdy automatycznie”. Wszystko zostaje na Twoim iPhonie."
      }
     },
     "pt-PT": {
      "stringUnit": {
       "state": "translated",
-      "value": "O Publit lê a sua velocidade a pé a partir do contador de passos, só se ativar «Usar a minha velocidade a pé». Fica no seu iPhone."
+      "value": "O Publit lê a tua velocidade a andar a partir do pedómetro se ativares «Usar a minha velocidade a andar», conta as paragens da viagem quando não há GPS (no subsolo) e nota que partiste de autocarro ou comboio se ativares «Detetar viagens automaticamente». Tudo fica no teu iPhone."
      }
     },
     "ro": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit citește viteza ta de mers din pedometru doar dacă activezi „Folosește viteza mea de mers”. Rămâne pe iPhone."
+      "value": "Publit citește viteza ta de mers din pedometru dacă activezi „Folosește viteza mea de mers”, numără stațiile călătoriei când nu există GPS (în subteran) și observă că ai pornit cu autobuzul sau trenul dacă activezi „Detectează călătoriile automat”. Totul rămâne pe iPhone-ul tău."
      }
     },
     "sv": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit läser din gånghastighet från stegräknaren, bara om du slår på ”Använd min gånghastighet”. Den stannar på din iPhone."
+      "value": "Publit läser din gånghastighet från stegräknaren om du slår på ”Använd min gånghastighet”, räknar hållplatserna på resan när det inte finns GPS (under jord) och märker att du åker iväg med buss eller tåg om du slår på ”Känn igen resor automatiskt”. Allt stannar på din iPhone."
      }
     },
     "tr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit, yürüme hızını adım sayardan yalnızca “Yürüme hızımı kullan” seçeneğini açarsan okur. iPhone'unda kalır."
+      "value": "Publit, “Yürüme hızımı kullan”ı açarsan yürüme hızını adımsayardan okur, GPS olmadığında (yer altında) yolculuğun duraklarını sayar ve “Yolculukları otomatik algıla”yı açarsan otobüse veya trene bindiğini fark eder. Her şey iPhone’unda kalır."
      }
     },
     "uk": {
      "stringUnit": {
       "state": "translated",
-      "value": "Publit зчитує вашу швидкість ходьби з крокоміра, лише якщо ви ввімкнете «Використовувати мою швидкість ходьби». Вона залишається на вашому iPhone."
+      "value": "Publit зчитує вашу швидкість ходьби з крокоміра, якщо увімкнути «Моя швидкість ходьби», рахує зупинки поїздки, коли немає GPS (під землею), і помічає, що ви їдете автобусом чи потягом, якщо увімкнути «Розпізнавати поїздки автоматично». Усе лишається на вашому iPhone."
      }
     }
    }
