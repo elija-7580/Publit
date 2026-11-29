@@ -195,6 +195,29 @@ struct WatchSnapshot: Codable, Sendable {
     /// the first ones in the order chosen on the iPhone.
     var homeStops: [SavedPlace] { Array(stops.prefix(Self.homeStopLimit)) }
 
+    /// What the "Next departure" complication may read (#222): the saved stops in their order, with the lines
+    /// seen there lately (`lines`, by stop ID), and the started trip plus the next ones with their rides.
+    func complicationData(lines: [String: [ComplicationLine]], now: Date) -> ComplicationData {
+        var seen = Set<String>()
+        let stops = stops.compactMap { place -> ComplicationStop? in
+            guard let id = place.stopId, !id.isEmpty, seen.insert(id).inserted else { return nil }
+            return ComplicationStop(stopId: id, name: place.name, lat: place.lat, lon: place.lon,
+                                    lines: Array((lines[id] ?? []).prefix(ComplicationData.lineLimit)))
+        }
+        let started = activeTrip.map { [$0] } ?? []
+        let next = upcoming(now: now).filter { $0.id != activeTripId }
+        let trips = (started + next).prefix(ComplicationData.tripLimit).map { trip in
+            ComplicationTrip(id: trip.id, toName: trip.toName, start: trip.startTime, end: trip.endTime,
+                             legs: trip.itinerary.legs.filter(\.isTransit).map { leg in
+                                 ComplicationLeg(line: leg.lineName, mode: leg.mode, headsign: leg.shownDirection,
+                                                 fromName: leg.from.name, departure: leg.startTime, arrival: leg.endTime,
+                                                 tz: leg.from.tz)
+                             })
+        }
+        return ComplicationData(stops: Array(stops.prefix(ComplicationData.stopLimit)), trips: Array(trips),
+                                activeTripId: activeTrip?.id)
+    }
+
     // MARK: Changes made on the watch
 
     /// The snapshot with requests the iPhone has not confirmed yet, so the watch answers at once.

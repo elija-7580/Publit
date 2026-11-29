@@ -117,7 +117,9 @@ struct WatchStopView: View {
                     }
                 }
                 ForEach(times.prefix(12)) { stopTime in
-                    WatchDepartureRow(stopTime: stopTime, now: context.date)
+                    NavigationLink(value: WatchRoute.departure(DepartureRef(stopTime))) {
+                        WatchDepartureRow(stopTime: stopTime, now: context.date)
+                    }
                 }
                 NavigationLink(value: WatchRoute.planTo(place)) {
                     Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
@@ -156,6 +158,7 @@ struct WatchStopView: View {
         do {
             let res = try await TransitousClient.shared.departures(stopId: id, count: 30)
             times = StopTime.upcoming(res.stopTimes)
+            library.noteLines(stopId: id, times: times)
             failed = false
             updated = Date()
         } catch {
