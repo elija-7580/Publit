@@ -148,13 +148,19 @@ struct RouteOptionsView: View {
 struct RouteOptionsButton: View {
     /// One small line (Plan): the options are there, but not in the way.
     var compact = false
+    /// A tile in the Plan form's options row (`PlanOptionsTiles`).
+    var tile = false
     @Environment(AppState.self) private var app
     @State private var showing = false
 
     var body: some View {
         let options = app.routeOptions
         Button { showing = true } label: {
-            if compact {
+            if tile {
+                PlanOptionTile(symbol: options.isDefault ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill",
+                               title: L10n.t("Route options"), value: options.summary ?? L10n.t("All modes"),
+                               active: !options.isDefault)
+            } else if compact {
                 // A soft chip row, like the time chips above it.
                 HStack(spacing: 8) {
                     Image(systemName: options.isDefault ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill")
