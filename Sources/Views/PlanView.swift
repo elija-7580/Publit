@@ -391,15 +391,11 @@ struct PlanView: View {
             }
 
             if plan.canLoadEarlier {
-                Button {
-                    Task { await plan.loadEarlier() }
-                } label: {
-                    HStack {
-                        Label(L10n.t("Earlier connections"), systemImage: "chevron.up")
-                        if plan.isLoadingMore { Spacer(); LogoLoader(size: 24).frame(width: 48) }
-                    }
-                }
-                .accessibilityIdentifier("earlierConnections")
+                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                 loading: plan.isLoadingMore) { Task { await plan.loadEarlier() } }
+                    .listRowSeparator(.hidden)
+                    .accessibilityIdentifier("earlierConnections")
             }
 
             ForEach(its, id: \.routeKey) { it in
@@ -420,14 +416,15 @@ struct PlanView: View {
             }
 
             if plan.canLoadMore {
-                Button {
-                    Task { await plan.loadMore() }
-                } label: {
-                    HStack {
-                        Text(plan.timeMode.searchesBackwards ? L10n.t("Earlier connections") : L10n.t("Later connections"))
-                        if plan.isLoadingMore { Spacer(); LogoLoader(size: 24).frame(width: 48) }
-                    }
-                }
+                let backwards = plan.timeMode.searchesBackwards
+                MoreRoutesButton(direction: backwards ? .earlier : .later,
+                                 title: backwards ? L10n.t("Earlier connections") : L10n.t("Later connections"),
+                                 detail: backwards
+                                    ? its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) }
+                                    : its.last.map { L10n.f("After %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                 loading: plan.isLoadingMore) { Task { await plan.loadMore() } }
+                    .listRowSeparator(.hidden)
+                    .accessibilityIdentifier("laterConnections")
             }
         } header: {
             // "Venice · ACTV" above the routes when they all start in one network.
@@ -467,7 +464,7 @@ struct EndpointConnector: View {
     }
 }
 
-/// One route in the comparison list. All rows share one time axis so routes can be compared at a glance.
+/// One route in the comparison list: when to leave, the times, the rides as chips, where to get on, at most one note.
 struct ItineraryRow: View {
     @AppStorage("routeTimelines") private var showTimeline = true
     let itinerary: Itinerary
@@ -547,15 +544,13 @@ struct ItineraryRow: View {
                 Spacer(minLength: 8)
                 DurationFigure(seconds: itinerary.duration, size: 22)
             }
-            if showTimeline {
-                TimelineBar(itinerary: itinerary, windowStart: windowStart, windowEnd: windowEnd).frame(height: 42)
-            }
+            // The rides as chips with their full names, and a thin strip of how the time is split.
+            RouteStrip(itinerary: itinerary, showsTime: showTimeline)
             // Where to get on (and how long the walk there is) on the left, the changes on the right:
             // two facts with their own symbol instead of one run of text joined by dots.
             RouteFacts(itinerary: itinerary)
             if let note {
-                InlineNotice(text: note.text, tint: note.tint)
-                    .lineLimit(1)
+                RouteNoteLine(text: note.text, tint: note.tint)
             }
         }
         .padding(.vertical, 4)

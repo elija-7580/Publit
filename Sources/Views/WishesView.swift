@@ -249,8 +249,8 @@ struct WhatsNewSheet: ViewModifier {
                             .frame(width: 30)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(L10n.t(item.title)).font(.headline)
-                            Text(L10n.t(item.text)).font(.subheadline).foregroundStyle(.secondary)
+                            Text(verbatim: item.title).font(.headline)
+                            Text(verbatim: item.text).font(.subheadline).foregroundStyle(.secondary)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                     }
