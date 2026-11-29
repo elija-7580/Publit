@@ -93,12 +93,12 @@ enum AreaPlan {
     /// the same stop, the ones another beats on both times and changes are left out; another stop stays,
     /// even when it is reached later: it may be nearer to the place (a shorter drive for the one picking up).
     static func merge(_ lists: [[Itinerary]], from: Area?, to: Area?, arriveBy: Bool) -> [Itinerary] {
-        let trimmed = lists.flatMap { $0 }.compactMap { trimmed($0, from: from, to: to) }.uniqueRides
+        let routes = lists.flatMap { $0 }.compactMap { Self.trimmed($0, from: from, to: to) }.uniqueRides
         func stops(_ it: Itinerary) -> String {
             [from.flatMap { _ in stop(of: it, side: .start)?.stationId },
              to.flatMap { _ in stop(of: it, side: .destination)?.stationId }].map { $0 ?? "-" }.joined(separator: "|")
         }
-        let kept = trimmed.filter { a in !trimmed.contains { stops($0) == stops(a) && dominates($0, a) } }
+        let kept = routes.filter { a in !routes.contains { stops($0) == stops(a) && dominates($0, a) } }
         return Array(ranked(kept, arriveBy: arriveBy, from: from, to: to).prefix(maxResults))
     }
 
