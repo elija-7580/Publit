@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Station photos** (#240, `StopPhotos`, `StopPhotosSection`): the stop board ends with up to six freely licensed photos of the stop, its platforms and entrances from Wikimedia Commons (one `geosearch` request around the stop, 150 m for a station, 60 m for a street stop). Only CC0, public domain, CC BY and CC BY-SA; only photos whose title or description names the stop or shows public transport. Author and licence always under each photo, a tap opens the file page. Cached for a week, thumbnails in the URL cache, nothing in Low Data Mode; Settings → Stations → "Station photos" turns it off. Tests with recorded Commons answers (Munich Hbf, U Hallesches Tor).
+
 ## 0.1.3 (build 115) – a clearer connection list, release notes from one file
 
 - **Apple Watch complication** (#222, idea from Reddit user Far-Communication307): "Next departure" can show a saved stop instead of the nearest one, optionally one line and direction (ready-made choices on the watch face, `NextDepartureIntent`); a tap opens that departure's whole trip (`publit://departure/…`, `WatchDepartureTripView`), and while a trip is under way it counts down to the next ride. Departure rows in Nearby and on a saved stop open the trip too. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch` (`ComplicationStore`); without it only the nearest stop works.
