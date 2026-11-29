@@ -75,6 +75,7 @@ let core = [
     "Models/TransitFilter.swift",
     "Models/OwnTicket.swift",
     "Models/TransitRegions.swift",
+    "Models/TicketShopDirectory.swift",
     "Stores/LineGrouping.swift",
     "Models/TransitExtras.swift",
     "Models/LiveMap.swift",

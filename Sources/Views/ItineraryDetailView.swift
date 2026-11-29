@@ -976,6 +976,7 @@ struct TimelineLegRow: View {
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLegAt")
                 }
+                RideTicketButton(leg: leg)
                 GetOffButton(leg: leg)
             }
         }
