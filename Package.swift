@@ -101,6 +101,10 @@ let core = [
     "Util/Energy.swift",
     "Shared/NearbyBoard.swift",
     "Util/ZipReader.swift",
+    "Models/GTFSCSV.swift",
+    "Models/GTFSImport.swift",
+    "Models/OwnTimetable.swift",
+    "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
 ]
 

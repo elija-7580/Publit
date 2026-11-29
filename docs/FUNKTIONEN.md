@@ -91,6 +91,7 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 - **Umschalter** „Departures“ / „Lines“ (Picker „View“).
 - **Abfahrten**: nächste Haltestellen/Stationen, gruppiert pro Station bzw. pro Straßen-Haltestelle (Seite der Straße), mit `StopGroupHeader` (Name, Entfernung, Hauptziele). Suchradius stufenweise **500 m → 1,5 km → 5 km**, bis Abfahrten gefunden werden; weit entfernte Stopps werden mit Distanz und Gehzeit angezeigt statt „keine Abfahrten“.
 - Pro Zeile (`DepartureRow`), zwei Zeilen: oben Linien-Badge (Betreiberfarbe, Verkehrsmittel-Symbol) und Ziel (einzeilig, ohne „Towards“; bei Ringlinien Ziel + „Circle line“), rechts die Minuten („now“, „x min“, ab 60 min die Uhrzeit; orange bei Verspätung) mit kleinem Symbol davor (grüne Funkwellen = Live, graues Kalender-Symbol = Fahrplan); darunter eine graue Zeile „Pl. x · Uhrzeit · +x min · Next: …“ bzw. „Cancelled“ – **nächster Halt** zuletzt, damit ein schmaler Bildschirm ihn kürzt und nicht die Uhrzeit (Abfrage mit `fetchStops=true`, nur die ersten 3 Halte werden behalten, `UpcomingStops`; ist der nächste Halt das Ziel, entfällt er); Hinweise („Rail replacement bus“, Störungen) nur wenn vorhanden. Kein Pfeil am Zeilenende (ab iOS 26). Steht man an der Haltestelle (≤ 50 m), zeigt der Stationskopf „Here“ statt der Entfernung.
+- **Eigene Fahrpläne** (#171, §16c): Abfahrten aus vom Nutzer importierten GTFS-Fahrplänen im selben Suchradius werden mit den Abfahrten des Servers gemischt und zusammen gruppiert (gleicher Name, ≤ 300 m = eine Station; eine Gruppe mit Server-Abfahrten öffnet mit der Server-ID, `OwnTimetables.networkFirst`). Ihre Zeilen tragen das kleine Etikett „Own timetable“ (Kalender-Symbol, nur Fahrplanzeiten, nie live) und öffnen keine Fahrt-Seite.
 - **Linien-Gruppierung** (`LineAtStopRow`): pro Linie die nächsten Abfahrten je Richtung („U3 → Moosach: 3, 13, 23 min“), darunter je Richtung nächster Halt und Steig („Next: … · Platform …“).
 - **Verkehrsmittel-Filter** (`ModeFilterBar`): All, Train, S-Bahn, Metro, Tram, Bus, Ferry, Other. Leerer Filter = alle. Bei leerem Ergebnis: „No departures for these modes“ + „Show all modes“.
 - **„Where to now? Route from your location“** – Sprung in den Planer ab aktuellem Standort; **„Next trip: …“** wenn eine gespeicherte Fahrt ansteht; **„Next appointment: …“** (Uhrzeit · Ort) für den nächsten Kalendertermin mit Ort in den nächsten 4 Stunden, wenn Kalendervorschläge an sind (§8a), Tipp → Planen mit Ankunft 5 min vor Beginn; Abschnitt **„Active trip“** bei laufender Fahrt.
@@ -106,6 +107,7 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 - Alle Abfahrten der Station oder einer einzelnen Straßen-Haltestelle, mit Filter, Störungen, Abdeckungshinweis, „No upcoming departures.“
 - Aktionen: **„Route here“**, **„Route from here“**, **„Save“** (Haltestelle speichern), **„Share departures“**, Linie speichern („Save line“ / „Saved line“).
 - Tippen auf Abfahrt → Fahrt des Fahrzeugs (§6).
+- **Eigene Fahrpläne** (#171, §16c): Abfahrten aus eigenen GTFS-Fahrplänen an dieser Station (gleicher Name oder Name als Anfang des anderen, Umkreis 150 m; einzelne Straßen-Haltestelle 30 m) stehen zwischen den übrigen, mit „Own timetable“, ohne Fahrt- und Linien-Seite (in „Lines“ unter den übrigen Linien). Eine Haltestelle, die nur ein eigener Fahrplan kennt (ID `own:…`), fragt den Server nicht und hat kein „Share departures“; offline bleiben die eigenen Zeiten sichtbar.
 - **Gleisplan** (`PlatformMapSection`, Einstellungen → Stations → „Platform map“, Standard an): bei Stationen mit mehr als einem Gleis/Steig eine Karte mit jedem Gleis als Marke (Name „A“, „3“, Rand in der Farbe der ersten Linie), darunter eine Zeile mit Gleis-Knöpfen; ein getipptes Gleis (Marke oder Knopf) zentriert die Karte und zeigt `PlatformSummaryRow`: „Platform A“, Linien-Badges (max. 8, „+n“), „Next: Karlovy lázně → Národní divadlo → …“ (bis 2 Richtungen). Ohne Gleisnamen tragen Marke/Knopf die erste Linie. Kompakt, damit die Abfahrten gleich folgen; nicht in der Ansicht „Lines“ und nicht bei einzelnen Straßen-Haltestellen.
 - **Ansicht „Platforms“** (Einstellungen → Stations → „Departures by platform“, Standard aus): dritter Reiter neben Departures/Lines, öffnet dann zuerst; Abfahrten je Gleis mit Kopfzeile (`PlatformHeaderRow`: „Platform A“ und die nächsten Halte). Gruppierung `PlatformGrouping`: gleicher Gleisname = ein Gleis, ohne Gleisnamen je Haltestellen-ID; natürliche Reihenfolge („2“ vor „10“).
 
@@ -339,7 +341,7 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 | Search | Place search („OpenStreetMap and Apple Maps“ / Google), Google API key |
 | Tickets bzw. Apple Watch | My tickets, Ticket apps per operator (wenn alte Ticketfunktion aktiv); „Tickets on Apple Watch“ (Standard an). Seite nur, wenn eins davon im Build ist |
 | Notifications | „Disruptions on saved lines“ |
-| Data | Quellen-Links, „Live data from more operators“, „Exit numbers from OpenStreetMap“ (Standard an), „Live data sources“ (`LiveSourcesView`, Liste der Quellen pro Region), „Export my data“, Hinweise zu Live-/Fahrplanzeiten und Haftung |
+| Data | Quellen-Links, „Live data from more operators“, „Exit numbers from OpenStreetMap“ (Standard an), „Live data sources“ (`LiveSourcesView`, Liste der Quellen pro Region), „Own timetables“ (`OwnTimetablesView`, §16c), „Export my data“, Hinweise zu Live-/Fahrplanzeiten und Haftung |
 | Diagnostics | Zähler Freezes / Failed requests / Crashes, „Share diagnostics“, „Report a problem“, „Delete diagnostics“ |
 | About | Kopf mit Logo und „Public transport, without the noise.“, Quellcode, Datenschutz, Version, Open-Source-Text |
 
@@ -356,6 +358,14 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 - Nach dem Kauf / mit laufendem Abo: „Thank you! You support Publit with x a month.“ bzw. „Thank you for supporting Publit!“, „Manage subscription“ (System-Blatt).
 - „Restore purchases“ (`AppStore.sync`), „Terms of use“ (Apple-Standard-EULA), „Privacy policy“; Hinweis „Support unlocks nothing: every feature stays free for everyone.“ Keine Produkte → „Support is not available right now.“ + „Try again“.
 - Produkt-IDs (gleich auf Android): `io.github.elija7580.publit.support.monthly.<Cent>` (150, 300, 500, 1000, 2000, 5000) und `io.github.elija7580.publit.support.tip.<Cent>` (300, 500, 1000, 2000, 5000). `SupportStore.start()` beim App-Start schließt Verlängerungen und Käufe von anderen Geräten ab.
+
+### 16c. Eigene Fahrpläne – `OwnTimetablesView`, `OwnTimetableStore`, `GTFSImport` (#171, Wunsch #12)
+
+- Einstellungen → Data → „Own timetables“. Abschnitt „Add a timetable“: Adressfeld (nur `https://`; ohne Schema wird `https://` ergänzt, `http://` und andere werden mit „Only https:// addresses can be added.“ abgelehnt) mit „Add from address“, und „Import a .zip file“ (Dateien-Auswahl). Eine .zip-Datei, die mit „Öffnen in“/„Kopieren nach Publit“ ankommt, öffnet denselben Screen als Blatt und wird sofort importiert („Done“ schließt).
+- Grenze: die .zip höchstens **50 MB** (Download bricht ab, sobald mehr kommt: „This timetable is larger than 50 MB, the most Publit can import.“); jede entpackte Datei höchstens 300 MB („A part of this timetable is too large to unpack on this device.“). Weitere Meldungen: kein GTFS („This is not a GTFS timetable …“), fehlende Datei („The timetable has no trips.txt.“), keine lesbaren Abfahrten, HTTP-Fehler („The download failed (HTTP 404).“). Während des Lesens „Reading timetable…“.
+- Gelesen wird auf dem Gerät im Hintergrund (`GTFSImport`, `GTFSCSV`): agency, stops, routes, trips, stop_times, calendar, calendar_dates; CSV mit Anführungszeichen, BOM, CRLF; Zeiten über 24:00 gehören zum Vortag (gerechnet ab „Mittag minus 12 h“ in `agency_timezone`); Ausnahmen aus calendar_dates (hinzugefügt/entfallen). ZIP über `ZipReader` (gespeichert und Deflate). Die letzte Haltestelle einer Fahrt und Halte ohne Einstieg (`pickup_type` 1) sind keine Abfahrten. Gespeichert wird ein kompakter Index je Fahrplan als JSON in Application Support (`Publit/OwnTimetables`), nicht in UserDefaults; nichts wird gesendet.
+- Liste „Your timetables“: Name (`agency_name`), „Stops: … · Lines: … · Trips: …“, „Valid … – …“ (aus calendar/calendar_dates; abgelaufen rot mit „This timetable has run out.“), Herkunft (Host bzw. Dateiname); löschen per Wischen oder Kontextmenü. Leer: „No own timetables yet.“
+- Fußnote: Abfahrten erscheinen in Nearby (§3) und auf Abfahrtstafeln (§4) mit „Own timetable“, nur Fahrplanzeiten ohne Live-Daten; **die Routenplanung nutzt sie noch nicht**. Nicht in Widgets, Watch und Karte.
 
 ## 17. Benachrichtigungen (alle lokal, kein Push-Server)
 
@@ -391,7 +401,7 @@ Beispielphrasen: „Nächste Abfahrten in Publit“, „Bring mich nach Hause mi
 - **Share-Extension** (`Share/ShareViewController`): Ort/Pin/Link aus Google Maps (inkl. Kurzlinks), Apple Maps, OpenStreetMap, `geo:` oder Koordinaten teilen → „Opening in Publit…“ → Route dorthin. Fehler: „No place found in what was shared.“
 - **Deep Links** (`DeepLink`): `publit://trip/<id>`, `publit://route?…` (ganze Route, auch auf fremden Geräten; via `ShareLinks.web` als https-Link teilbar), `publit://ticket[/<id>]`, `publit://tickets/<tripId>`, `publit://stop/…`, `publit://go/home|work`, `publit://place?name&lat&lon`.
 - **Geteilte Route** (`SharedRouteView`): wird mit aktuellem Live-Status neu geladen; sonst „This route could not be loaded.“ + „Search this route“.
-- Dokument-Handler: PDFs/Bilder „Öffnen in Publit“ → Ticket-Import.
+- Dokument-Handler: PDFs/Bilder „Öffnen in Publit“ → Ticket-Import; .zip-Dateien (GTFS) → „Own timetables“ mit sofortigem Import (§16c).
 
 ## 21. Apple Watch (`Watch/`, Details in [watch.md](watch.md))
 
@@ -513,6 +523,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `NextDepartureView`, `NextDepartureComplication`, `OpenPublitComplication` | Komplikationen der Apple Watch (§21) |
 | `TicketRoutePlanView` | Ticket-Detail → „Plan around this ticket“ (§14) |
 | `DesignSampleView`, `PassSampleView` | nur DEBUG-Demos (§26) |
+| `OwnTimetablesView`, `OwnFeedRow` | Einstellungen → Data → „Own timetables“: eigene GTFS-Fahrpläne hinzufügen, Liste mit Umfang und Gültigkeit, löschen (§16c, #171) |
 
 ## 27. Aktualisierung dieser Datei
 
