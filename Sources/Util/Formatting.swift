@@ -70,6 +70,32 @@ enum Fmt {
 
     private static var dayFormatters: [String: DateFormatter] = [:]
 
+    /// Always the date itself, never "Yesterday"/"Tomorrow": "Sun 29 Nov" in the app language (route
+    /// lists, where relative words next to departed and coming routes were hard to tell apart; feedback on build 116).
+    static func dayLabel(_ date: Date, tz: String? = nil) -> String {
+        lock.lock(); defer { lock.unlock() }
+        let locale = Locale.current
+        let zone = timeZone(tz)
+        let key = "label|\(locale.identifier)|\(zone.identifier)"
+        let f: DateFormatter
+        if let cached = dayFormatters[key] { f = cached } else {
+            f = DateFormatter()
+            f.locale = locale
+            f.timeZone = zone
+            f.setLocalizedDateFormatFromTemplate("EEEdMMM")
+            if dayFormatters.count >= 16 { dayFormatters.removeAll() }
+            dayFormatters[key] = f
+        }
+        return f.string(from: date)
+    }
+
+    /// Weekday of `date` where the route starts, 1 = Sunday … 7 = Saturday (Gregorian).
+    static func weekday(_ date: Date, tz: String? = nil) -> Int {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone(tz)
+        return cal.component(.weekday, from: date)
+    }
+
     /// "Tomorrow" / "Yesterday" (system wording in every language) or a short date such as "Thu 5 Nov"
     /// when `date` falls on another calendar day than `reference`; nil on the same day.
     static func dayNote(_ date: Date, reference: Date, tz: String? = nil) -> String? {

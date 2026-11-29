@@ -302,17 +302,22 @@ struct PlanView: View {
         return Pick(list: its, badges: badges, key: key, reason: reason)
     }
 
-    /// "Tomorrow" (or a date) for the first route of each day other than the searched one; the
-    /// routes after it on the same day go without, the list reads like a timetable with day breaks.
-    nonisolated static func dayNotes(_ list: [Itinerary], reference: Date) -> [String: String] {
-        var notes: [String: String] = [:]
-        var previous: String?
-        for it in list {
-            let note = Fmt.dayNote(it.startTime, reference: reference, tz: it.legs.first?.from.tz)
-            if let note, note != previous { notes[it.routeKey] = note }
-            previous = note
+    /// The day of each route when the list spans more than one day, or when its routes are on another day than
+    /// the one searched for: the date itself ("Sun 29 Nov", never "Yesterday"/"Tomorrow") and the day's colour.
+    /// `label` is set on the first route of each day only, so the list reads like a timetable with day breaks;
+    /// the colour is on every route of the list, so the days stay apart while scrolling (feedback on build 116).
+    nonisolated static func dayMarks(_ list: [Itinerary], reference: Date) -> [String: RouteDayMark] {
+        let offsets = list.map { Fmt.dayOffset(from: reference, to: $0.startTime, tz: $0.legs.first?.from.tz) }
+        guard Set(offsets).count > 1 || offsets.contains(where: { $0 != 0 }) else { return [:] }
+        var marks: [String: RouteDayMark] = [:]
+        var previous: Int?
+        for (it, offset) in zip(list, offsets) {
+            let tz = it.legs.first?.from.tz
+            marks[it.routeKey] = RouteDayMark(label: offset != previous ? Fmt.dayLabel(it.startTime, tz: tz) : nil,
+                                         weekday: Fmt.weekday(it.startTime, tz: tz))
+            previous = offset
         }
-        return notes
+        return marks
     }
 
     /// Same weekday and time, next time it comes round.
@@ -364,8 +369,8 @@ struct PlanView: View {
         // Routes on another day than the one searched for are marked ("Tomorrow"), so a night
         // search does not mix up tonight's and tomorrow morning's trains.
         let reference = plan.isLive ? Date() : plan.date
-        // Said once where the day changes, not on every row of tomorrow's trains.
-        let dayNotes = Self.dayNotes(its, reference: reference)
+        // The date said once where the day changes, the day's colour on every row.
+        let dayMarks = Self.dayMarks(its, reference: reference)
 
         // Earlier connections: their own key above the card, apart from the routes (feedback on build 116).
         if plan.canLoadEarlier, !its.isEmpty {
@@ -399,7 +404,7 @@ struct PlanView: View {
                     HStack(spacing: 8) {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
-                                     dayNote: dayNotes[it.routeKey])
+                                     dayMark: dayMarks[it.routeKey])
                     }
                     .contentShape(Rectangle())
                 }
@@ -468,6 +473,44 @@ struct PlanView: View {
     }
 }
 
+/// A route's day in a list that spans days (`PlanView.dayMarks`): the date on the first route of each day,
+/// the weekday for its colour on every route.
+struct RouteDayMark: Equatable, Sendable {
+    var label: String?
+    let weekday: Int
+}
+
+/// One colour per weekday, the same in every list: Monday blue … Sunday red-pink, so "Fri" and "Sat" are told
+/// apart at a glance (feedback on build 116).
+enum DayTint {
+    static func color(weekday: Int) -> Color {
+        switch weekday {
+        case 2: return .blue
+        case 3: return .teal
+        case 4: return .green
+        case 5: return .orange
+        case 6: return .purple
+        case 7: return .pink
+        default: return .red
+        }
+    }
+}
+
+/// The date above the first route of a day: "Sun 29 Nov" in the day's colour.
+struct DayChip: View {
+    let label: String
+    let tint: Color
+
+    var body: some View {
+        Label(label, systemImage: "calendar")
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(tint.opacity(0.18), in: Capsule())
+            .accessibilityIdentifier("dayChip")
+    }
+}
+
 /// Set when a pulled refresh has finished its search.
 @MainActor private final class RefreshFlag { var value = false }
 
@@ -494,8 +537,8 @@ struct ItineraryRow: View {
     /// Smart routing labels ("Recommended", "Fastest", …) and why the route is suggested.
     var badges: [SmartRouting.Badge] = []
     var reason: String? = nil
-    /// "Tomorrow" or a date when the route leaves on another day than the one searched for.
-    var dayNote: String? = nil
+    /// The route's day ("Sun 29 Nov" on the first route of each day, its colour on all) when the list spans days.
+    var dayMark: RouteDayMark? = nil
     /// "Leave in 6 min" at the top of the card.
     var showLeave = true
     /// Also for routes more than an hour ahead ("Leave at 18:02"), and "Walk all the way" for a walk
@@ -535,7 +578,15 @@ struct ItineraryRow: View {
             return nil
         }()
         let leaveText = showLeave && !itinerary.isCancelled ? Self.leave(itinerary, now: Ticker.minute.now, always: leaveAlways) : nil
+        // Already gone (loaded with "Earlier connections"): said, and the card steps back.
+        let departed = itinerary.startTime < Ticker.minute.now.addingTimeInterval(-60)
         VStack(alignment: .leading, spacing: 10) {
+            if departed {
+                Label(L10n.t("Departed"), systemImage: "clock.arrow.circlepath")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("departedLine")
+            }
             // When to set off: the first thing to read, above the times.
             if let leaveText {
                 Text(verbatim: leaveText)
@@ -543,10 +594,20 @@ struct ItineraryRow: View {
                     .foregroundStyle(itinerary.startTime < Ticker.minute.now.addingTimeInterval(120) && !itinerary.isDirect ? Color.delay : .secondary)
                     .accessibilityIdentifier("leaveLine")
             }
-            if dayNote != nil || !badges.isEmpty {
-                RouteTagLine(dayNote: dayNote, badges: badges, reason: reason)
+            if let mark = dayMark, let label = mark.label {
+                DayChip(label: label, tint: DayTint.color(weekday: mark.weekday))
+            }
+            if !badges.isEmpty {
+                RouteTagLine(badges: badges, reason: reason)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // The day's colour before the times, so routes of different days stay apart while scrolling.
+                if let mark = dayMark {
+                    Circle().fill(DayTint.color(weekday: mark.weekday))
+                        .frame(width: 8, height: 8)
+                        .alignmentGuide(.firstTextBaseline) { d in d[.bottom] + 1 }
+                        .accessibilityHidden(true)
+                }
                 Text("\(Fmt.time(itinerary.startTime, tz: tz)) – \(Fmt.time(itinerary.endTime, tz: itinerary.legs.last?.to.tz))")
                     .font(.headline.monospacedDigit())
                     .lineLimit(1).minimumScaleFactor(0.8)
@@ -575,6 +636,7 @@ struct ItineraryRow: View {
             }
         }
         .padding(.vertical, 8)
+        .opacity(departed ? 0.55 : 1)
         // The suggested route stands out by a mark at its edge, not by moving it to the top.
         .overlay(alignment: .leading) {
             if badges.contains(.recommended) {
