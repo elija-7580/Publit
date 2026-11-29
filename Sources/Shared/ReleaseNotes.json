@@ -85,7 +85,21 @@
       "uk": "Рядок над поїздкою наживо показує, наскільки свіжий час, він оновлюється кожні 30 секунд, а дотик завантажує його знову."
      }
     }
-   ]
+   ],
+   "notes": {
+    "en": [
+     "Live trip: the card for what to do now also shows the platform (orange when it changed).",
+     "Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.",
+     "Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.",
+     "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same."
+    ],
+    "de": [
+     "Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).",
+     "Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.",
+     "Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.",
+     "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe."
+    ]
+   }
   },
   {
    "build": 116,
