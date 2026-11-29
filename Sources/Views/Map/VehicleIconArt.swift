@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
+// CoreGraphics only: on Linux (SwiftPM core tests) there is nothing to draw with.
+#if canImport(CoreGraphics)
 import CoreGraphics
 import Foundation
 #if canImport(UIKit)
@@ -311,4 +313,5 @@ struct VehicleIconStrip: View {
         .accessibilityHidden(true)
     }
 }
+#endif
 #endif
