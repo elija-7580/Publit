@@ -29,6 +29,12 @@ struct ReleaseStory: Sendable, Identifiable {
         case getOff
         /// Place names change, the app stays the same.
         case places([String])
+        /// Stops in between appear one after the other, each section with its own ride.
+        case sections(stops: [String], rides: [String])
+        /// Long-distance trains move along their lines across borders.
+        case europe(trains: [String])
+        /// Three departures tonight; the last one is marked as the last connection.
+        case lastConnection(line: String, times: [String], destination: String)
     }
 
     /// Where "Try it" leads.
@@ -47,6 +53,8 @@ struct ReleaseStory: Sendable, Identifiable {
     }
 
     let version: String
+    /// The chip on the intro ("The first update").
+    let badge: String
     /// The story belongs to the builds `firstBuild...lastBuild`.
     let firstBuild: Int
     let lastBuild: Int
@@ -74,7 +82,51 @@ struct ReleaseStory: Sendable, Identifiable {
     /// Newest first.
     static let all: [ReleaseStory] = [
         ReleaseStory(
-            version: "0.1.1", firstBuild: 66, lastBuild: 85,
+            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 117,
+            headline: "The whole trip.",
+            thanks: "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+            fixCount: 12,
+            cards: [
+                Card(id: "sections", symbol: "point.topleft.down.to.point.bottomright.curvepath", credit: .community,
+                     title: "Stops in between.",
+                     text: "Plan in sections and choose for each one how you travel and which departure you take.",
+                     demo: .sections(stops: ["Wien", "Salzburg", "München"], rides: ["RJX 762", "FLX 1520"]),
+                     target: .plan),
+                Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
+                     title: "All of Europe on one map.",
+                     text: "Zoom out to see the rail network, with long-distance trains moving live across borders.",
+                     demo: .europe(trains: ["RJX 162 · Wien → Zürich", "ICE 29 · München → Wien", "FR 9541 · Milano → Paris"]),
+                     target: .nearby),
+                Card(id: "on-board", symbol: "lock.iphone", credit: .testers,
+                     title: "Live on your lock screen.",
+                     text: "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+                     demo: .getOff, target: nil),
+                Card(id: "last-connection", symbol: "moon.stars", credit: .community,
+                     title: "Home tonight.",
+                     text: "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+                     demo: .lastConnection(line: "S 50", times: ["22:58", "23:28", "23:58"], destination: "Hütteldorf"),
+                     target: .plan),
+                Card(id: "own-tickets", symbol: "wallet.pass", credit: .new,
+                     title: "Your tickets, built in.",
+                     text: "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+                     demo: .tickets, target: .plan),
+            ],
+            fixes: [
+                "\"Arrive by\" no longer lists routes the wrong way round.",
+                "A ride's line on the map follows the real tracks.",
+                "The Dynamic Island opens again on a long press.",
+                "The station map opens again when you let go.",
+                "No crash on the first launch on a Mac.",
+                "No crash on older Apple Watches.",
+                "Saved addresses no longer replace each other.",
+                "Walking navigation works again.",
+                "Deleted tickets stay deleted.",
+                "Your own town comes first in the place search.",
+                "Waiting buses stay visible on the map.",
+                "Live times come from the right direction.",
+            ]),
+        ReleaseStory(
+            version: "0.1.1", badge: "The first update", firstBuild: 66, lastBuild: 85,
             headline: "Built by you.",
             thanks: "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
             fixCount: 32,
