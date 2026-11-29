@@ -2,6 +2,26 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 117) – 2026-11-29
+
+### Deutsch
+
+- Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (ganz Europa auf einer Karte, Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.
+- Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.
+- Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.
+- Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.
+- Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.
+- Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.
+
+### English
+
+- What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (all of Europe on one map, stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.
+- Route list: line chips and the time strip have more space, and each route card has more room inside.
+- Route list: "Earlier connections" and "Later connections" sit apart from the routes, above and below the card.
+- Route list: "Updated …" moved into the heading of the routes, next to the network name.
+- Route list: days are shown as dates ("Sun 29 Nov" instead of "Yesterday") with one colour per weekday, and routes that have already left say "Departed" and step back.
+- Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.
+
 ## Publit 0.1.3 (build 116) – 2026-11-29
 
 ### Deutsch
