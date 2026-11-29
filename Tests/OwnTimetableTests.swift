@@ -4,15 +4,22 @@
 import XCTest
 @testable import Publit
 
-/// Own GTFS timetables (#171): CSV reading, import of the tiny fixture (Tests/Fixtures/gtfs_mini,
-/// zipped with deflate as gtfs_mini.zip), and departures with times past midnight and calendar exceptions.
+/// Own GTFS timetables (#171): CSV reading, import of the tiny fixture (Tests/Fixtures/gtfs_mini;
+/// also zipped with deflate as gtfs_mini.zip), and departures with times past midnight and calendar exceptions.
 final class OwnTimetableTests: XCTestCase {
     private var fixtures: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures")
     }
     private let berlin = TimeZone(identifier: "Europe/Berlin")!
 
-    private func zip() throws -> Data { try Data(contentsOf: fixtures.appendingPathComponent("gtfs_mini.zip")) }
+    private static let files = ["agency.txt", "stops.txt", "routes.txt", "calendar.txt", "calendar_dates.txt", "trips.txt", "stop_times.txt"]
+
+    /// The fixture as a stored (uncompressed) archive: Linux has no Compression framework for deflate.
+    private func zip(leaving out: String? = nil) throws -> Data {
+        try ZipWriter.archive(Self.files.filter { $0 != out }.map {
+            ZipWriter.Entry(name: "gtfs/" + $0, data: try Data(contentsOf: fixtures.appendingPathComponent("gtfs_mini/" + $0)))
+        })
+    }
 
     private func index() throws -> OwnFeedIndex {
         try GTFSImport.index(zip: zip(), id: "mini", source: "https://example.org/gtfs_mini.zip",
@@ -63,7 +70,16 @@ final class OwnTimetableTests: XCTestCase {
 
     // MARK: Import
 
-    func testImportsTheDeflatedFixture() throws {
+    #if canImport(Compression)
+    func testReadsTheDeflatedZip() throws {
+        let deflated = try Data(contentsOf: fixtures.appendingPathComponent("gtfs_mini.zip"))
+        let index = try GTFSImport.index(zip: deflated, id: "mini", source: "gtfs_mini.zip")
+        XCTAssertEqual(index.feed.tripCount, 3)
+        XCTAssertEqual(index.feed.validUntil, 20261231)
+    }
+    #endif
+
+    func testImportsTheFixture() throws {
         let index = try index()
         let feed = index.feed
         XCTAssertEqual(feed.name, "Mini \"Bus\" Lines, Test")
@@ -146,9 +162,7 @@ final class OwnTimetableTests: XCTestCase {
         XCTAssertThrowsError(try GTFSImport.index(zip: Data("hello".utf8), id: "x", source: "x.zip")) {
             XCTAssertEqual($0 as? GTFSImport.Failure, .notZip)
         }
-        let noTrips = ZipWriter.archive(["agency.txt", "stops.txt", "routes.txt", "calendar.txt", "stop_times.txt"].map {
-            ZipWriter.Entry(name: "gtfs/" + $0, data: (try? Data(contentsOf: fixtures.appendingPathComponent("gtfs_mini/" + $0))) ?? Data())
-        })
+        let noTrips = try zip(leaving: "trips.txt")
         XCTAssertThrowsError(try GTFSImport.index(zip: noTrips, id: "x", source: "x.zip")) {
             XCTAssertEqual($0 as? GTFSImport.Failure, .missing("trips.txt"))
         }
@@ -191,19 +205,22 @@ final class OwnTimetableTests: XCTestCase {
     func testStoreImportsKeepsAndRemovesAFile() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("own-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
-        let store = OwnTimetableStore(directory: dir)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("gtfs_mini.zip")
+        try zip().write(to: file)
+        let store = OwnTimetableStore(directory: dir.appendingPathComponent("store"))
         XCTAssertTrue(store.feeds.isEmpty)
-        let feed = try await store.add(file: fixtures.appendingPathComponent("gtfs_mini.zip"))
+        let feed = try await store.add(file: file)
         XCTAssertEqual(feed.source, "gtfs_mini.zip")
         XCTAssertEqual(store.feeds.map(\.id), [feed.id])
         // A fresh start reads the list and, on the first query, the index.
-        let again = OwnTimetableStore(directory: dir)
+        let again = OwnTimetableStore(directory: dir.appendingPathComponent("store"))
         XCTAssertEqual(again.feeds, [feed])
         let list = await again.departures(near: LatLon(lat: 48.1001, lon: 11.5001), radius: 300, from: date(2026, 12, 1, 7))
         XCTAssertEqual(list.map(\.departureTime), [date(2026, 12, 1, 8)])
         again.remove(feed)
         XCTAssertTrue(again.feeds.isEmpty)
-        XCTAssertTrue(OwnTimetableStore(directory: dir).feeds.isEmpty)
+        XCTAssertTrue(OwnTimetableStore(directory: dir.appendingPathComponent("store")).feeds.isEmpty)
         let none = await again.departures(near: LatLon(lat: 48.1001, lon: 11.5001), radius: 300, from: date(2026, 12, 1, 7))
         XCTAssertTrue(none.isEmpty)
     }

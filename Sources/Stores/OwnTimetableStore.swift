@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Observation
 
 /// The user's own GTFS timetables (#171): imported from an https address or a .zip file, read on
@@ -66,8 +69,10 @@ final class OwnTimetableStore {
         isImporting = true
         defer { isImporting = false }
         let data = try await Task.detached(priority: .userInitiated) { () throws -> Data in
+            #if os(iOS) || os(macOS)
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
+            #endif
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             guard size <= GTFSImport.maxZipBytes else { throw GTFSImport.Failure.tooLarge }
             let handle = try FileHandle(forReadingFrom: url)
