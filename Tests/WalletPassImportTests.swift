@@ -49,6 +49,25 @@ final class WalletPassImportTests: XCTestCase {
         XCTAssertEqual(r.pass.barcode?.payload, Data([0x23, 0x55, 0x54, 0x01, 0xFF]))
     }
 
+    /// A ticket number written as a number keeps every digit. Read as a Double, a number above 2^53
+    /// came out with other digits at the end, and one above 2^63 as "1.2345678901234567e+19".
+    func testLongNumbersKeepEveryDigit() throws {
+        func reference(_ literal: String) throws -> String? {
+            let json = #"{"organizationName":"X","barcode":{"format":"PKBarcodeFormatQR","message":"A"},"#
+                + #""generic":{"secondaryFields":[{"key":"ticket","label":"Ticket","value":\#(literal)}]}}"#
+            return try WalletPassImport.read(passJSON: Data(json.utf8)).pass.reference
+        }
+        XCTAssertEqual(try reference("1234567890123456789"), "1234567890123456789")
+        XCTAssertEqual(try reference("9007199254740993"), "9007199254740993")          // 2^53 + 1
+        XCTAssertEqual(try reference("12345678901234567890"), "12345678901234567890")  // above Int64
+        XCTAssertEqual(try reference("42"), "42")
+        XCTAssertEqual(try reference("42.0"), "42")
+        XCTAssertEqual(try reference("12.5"), "12.5")
+        XCTAssertEqual(try reference("\"00123\""), "00123")
+        // No whole number type holds it: still a ticket, not a crash.
+        XCTAssertNotNil(try reference("123456789012345678901234567890"))
+    }
+
     func testColours() {
         XCTAssertEqual(WalletPassImport.hex("rgb(0, 102, 214)"), "0066D6")
         XCTAssertEqual(WalletPassImport.hex("#ffc531"), "FFC531")
