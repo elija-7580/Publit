@@ -46,6 +46,7 @@ let core = [
     "Models/WatchTrip.swift",
     "Models/WatchSync.swift",
     "Models/Coverage.swift",
+    "Models/AreaPlan.swift",
     "Models/LastConnection.swift",
     "Models/CoverageAtlasData.swift",
     "Util/Polyline.swift",

@@ -49,14 +49,23 @@ enum TimeMode: String, Codable, CaseIterable, Identifiable, Sendable {
 @MainActor
 @Observable
 final class PlanModel {
-    var from: Endpoint = .currentLocation
+    var from: Endpoint = .currentLocation { didSet { if oldValue.key != from.key { fromRadiusKm = nil } } }
     var to: Endpoint? {
         didSet {
             if to == nil { searchStarted = false }
+            if oldValue?.key != to?.key { toRadiusKm = nil }
             // Another destination: the calendar event no longer belongs to the search.
             if let a = appointment, to?.key != CalendarTrips.placePrefix + a.id { appointment = nil }
         }
     }
+    /// "Anywhere within N km" of the start or the destination (#223); nil = the place itself. Another place
+    /// starts exact again.
+    var fromRadiusKm: Int?
+    var toRadiusKm: Int?
+    /// The areas the routes on screen were found for: they end (or start) at a stop in it, not at the place.
+    private(set) var fromArea: AreaPlan.Area?
+    private(set) var toArea: AreaPlan.Area?
+    var isAreaSearch: Bool { fromRadiusKm != nil || toRadiusKm != nil }
     /// The calendar event the destination came from: the routes say when to leave to be there on time.
     var appointment: CalendarAppointment?
     /// Plan tab: routes load after "Search routes"; from then on, changes search again by themselves.
@@ -115,6 +124,8 @@ final class PlanModel {
     /// What fits best (recommended, fastest, fewest changes, least walking) is marked, not sorted
     /// to the top. Smart routing drops routes another one beats on everything.
     var sortedItineraries: [Itinerary] {
+        // Area routes come best first (`AreaPlan.ranked`): the point is which stop works best.
+        if fromArea != nil || toArea != nil { return itineraries }
         let list = SmartRouting.isEnabled ? SmartRouting.pruned(itineraries) : itineraries
         return Self.timetableOrder(list, arriveBy: timeMode == .arriveBy)
     }
@@ -141,7 +152,8 @@ final class PlanModel {
     var queryKey: String {
         let t = timeMode == .lastConnection ? LastConnection.dayKey(for: date)
             : isLive ? "now" : String(Int(date.timeIntervalSince1970 / 60))
-        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)"
+        let area = isAreaSearch ? "|area\(fromRadiusKm ?? 0)-\(toRadiusKm ?? 0)" : ""
+        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)"
     }
 
     /// What was offered, to learn from the route that gets saved (smart routing).
@@ -154,8 +166,10 @@ final class PlanModel {
 
     func swap() {
         guard let t = to else { return }
+        let (fromRadius, toRadius) = (fromRadiusKm, toRadiusKm)
         to = from
         from = t
+        (fromRadiusKm, toRadiusKm) = (toRadius, fromRadius)
     }
 
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
@@ -192,6 +206,12 @@ final class PlanModel {
         let arriveBy = timeMode.searchesBackwards
         let options = options
         let stops = PlanStops(from: from.stopId, to: to.stopId)
+        if isAreaSearch {
+            await areaSearch(from: f, to: t, time: time, arriveBy: arriveBy, token: myToken) {
+                if !silent { self.history.record(from: searchedFrom, to: to, mode: searchedMode, date: searchedDate, source: self.source) }
+            }
+            return
+        }
         do {
             var maxWalk = options.maxWalkMinutes * 60
             var res: PlanResponse
@@ -267,6 +287,7 @@ final class PlanModel {
             transit += laterPages
             // Last connection: only what has not left yet; walking the whole way is not a connection.
             itineraries = lastMode ? LastConnection.upcoming(transit) : Self.merge(transit: transit, direct: res.direct)
+            (fromArea, toArea) = (nil, nil)
             offerForLearning()
             walkNote = parkAndRide && options.firstMile != .car ? ParkAndRide.fallbackNote
                 : maxWalk > RouteOptions.defaultWalkMinutes * 60 ? Reach.longWalkNote(res.itineraries) : nil
@@ -317,6 +338,33 @@ final class PlanModel {
                     errorMessage = error.localizedDescription
                 }
             }
+        }
+    }
+
+    /// "Anywhere within N km" (#223): routes to (or from) any stop in the area, best first, ending (or starting)
+    /// at the stop. No paging, live overlays or street comparison: the routes stop short of the place.
+    private func areaSearch(from f: LatLon, to t: LatLon, time: Date?, arriveBy: Bool, token myToken: UUID,
+                            record: () -> Void) async {
+        let start = fromRadiusKm.map { AreaPlan.Area(center: f, radiusKm: $0) }
+        let end = toRadiusKm.map { AreaPlan.Area(center: t, radiusKm: $0) }
+        do {
+            let lists = try await AreaPlan.search(from: f, to: t, time: time, arriveBy: arriveBy, start: start, end: end,
+                                                  options: options)
+            guard token == myToken else { return }
+            itineraries = AreaPlan.merge(lists, from: start, to: end, arriveBy: arriveBy)
+            (fromArea, toArea) = (start, end)
+            comparisons = []; streetRoutes = []; nextCursor = nil; earlierCursor = nil; walkNote = nil; lastRequest = nil
+            resultsKey = queryKey
+            completedAt = Date()
+            updatedAt = completedAt
+            offerForLearning()
+            record()
+            errorMessage = itineraries.isEmpty ? L10n.t("No stop in this area has a connection. Try a larger radius.") : nil
+        } catch {
+            guard token == myToken, !Self.isCancellation(error) else { return }
+            itineraries = []
+            comparisons = []
+            errorMessage = error.localizedDescription
         }
     }
 

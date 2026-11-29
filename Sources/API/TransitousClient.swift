@@ -187,6 +187,15 @@ final class TransitousClient: @unchecked Sendable {
         return q
     }
 
+    /// "Anywhere within N km" (#223): the usual plan search with the area ends' street legs (`AreaPlan.query`).
+    func planArea(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, legs: AreaPlan.StreetLegs,
+                  options: RouteOptions = RouteOptions()) async throws -> PlanResponse {
+        let base = Self.planQuery(from: from, to: to, time: time, arriveBy: arriveBy, options: options)
+        let res: PlanResponse = try await get("/api/v6/plan", AreaPlan.query(base, legs: legs),
+                                              cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true), timeout: 45)
+        return Self.usable(res, from: from, to: to, options: options)
+    }
+
     /// Cycling or driving the whole way, for the comparison under the routes. Without transit
     /// (`transitModes` empty), so the server only routes on the streets. Street routes do not
     /// follow the timetable: they are reused for a quarter of an hour.
