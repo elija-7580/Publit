@@ -6,7 +6,7 @@
 
 ## „What's new“ bei jedem Update
 
-Jedes Update mit für Nutzer sichtbaren Änderungen bekommt beim Hochzählen von `CURRENT_PROJECT_VERSION` (project.yml) **im selben PR** einen Eintrag in `Sources/Models/WhatsNew.swift` (`WhatsNew.entries`, neuester zuerst): höchstens drei Punkte, je SF-Symbol, kurzer Titel und **ein** Satz, in Nutzer-Sprache (keine Interna). Alle Titel/Sätze in `Sources/Shared/Localizable.xcstrings` in allen App-Sprachen übersetzen. Das Blatt zeigt danach automatisch die Community-Karte (Wunschliste) – Publit ist ein Community-Projekt, Wünsche bleiben in Einstellungen ganz oben. Reine Interna-Builds brauchen keinen Eintrag (dann erscheint nichts).
+Jedes Update mit für Nutzer sichtbaren Änderungen bekommt beim Hochzählen von `CURRENT_PROJECT_VERSION` (project.yml) **im selben PR** einen Eintrag in `Sources/Shared/ReleaseNotes.json` (neuester zuerst, #138): höchstens drei Punkte, je SF-Symbol, kurzer Titel und **ein** Satz, in Nutzer-Sprache (keine Interna), jeweils in allen 15 App-Sprachen direkt in der Datei. Bei einem Release zusätzlich `version`, `date` und `notes` (`en` und `de`: alle Änderungen, gleich viele Zeilen). Danach `python3 scripts/release_notes.py --check` und `python3 scripts/release_notes.py` (schreibt `docs/RELEASE_NOTES.md`). Dieselbe Datei nutzen Apple Watch und Android (`android-native`, Kopie als Asset). Das Blatt zeigt danach automatisch die Community-Karte (Wunschliste) – Publit ist ein Community-Projekt, Wünsche bleiben in Einstellungen ganz oben. Reine Interna-Builds brauchen keinen Eintrag (dann erscheint nichts).
 
 ## Lizenz und Herkunft (Schutz des Codes)
 

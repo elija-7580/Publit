@@ -23,3 +23,45 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertEqual(Set(builds).count, builds.count)
     }
 }
+
+/// `ReleaseNotes.json` (#138): one file for the update screen, Android, the watch and the store text.
+final class ReleaseNotesFileTests: XCTestCase {
+    static let languages = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk"]
+
+    func testFileIsValidAndEveryItemHasEveryLanguage() {
+        let notes = ReleaseNotes.load()
+        XCTAssertFalse(notes.entries.isEmpty, "ReleaseNotes.json is bundled and decodes")
+        for entry in notes.entries {
+            for item in entry.items {
+                XCTAssertFalse(item.symbol.isEmpty)
+                for language in Self.languages {
+                    XCTAssertFalse((item.title[language] ?? "").isEmpty, "build \(entry.build) title: \(language) missing")
+                    XCTAssertFalse((item.text[language] ?? "").isEmpty, "build \(entry.build) text: \(language) missing")
+                }
+            }
+            if let notes = entry.notes {
+                XCTAssertEqual(notes["en"]?.count, notes["de"]?.count, "build \(entry.build): English and German notes match")
+            }
+        }
+    }
+
+    func testTheCurrentBuildHasAnEntryWithReleaseNotes() throws {
+        let current = try XCTUnwrap(Int(AppInfo.build))
+        let entry = try XCTUnwrap(ReleaseNotes.load().entries.first { $0.build == current }, "an entry for build \(current)")
+        XCTAssertFalse(entry.notes?["en"]?.isEmpty ?? true)
+        XCTAssertFalse(entry.notes?["de"]?.isEmpty ?? true)
+    }
+
+    func testPicksTheAppLanguageWithFallbacks() {
+        let texts = ["en": "Hello", "de": "Hallo", "pt-PT": "Olá"]
+        XCTAssertEqual(ReleaseNotes.pick(texts, languages: ["de"]), "Hallo")
+        XCTAssertEqual(ReleaseNotes.pick(texts, languages: ["de-AT"]), "Hallo")
+        XCTAssertEqual(ReleaseNotes.pick(texts, languages: ["pt-BR"]), "Olá")
+        XCTAssertEqual(ReleaseNotes.pick(texts, languages: ["ja"]), "Hello")
+    }
+
+    func testEarlierEntriesWereCarriedOver() {
+        let builds = Set(WhatsNew.entries.map(\.build))
+        XCTAssertTrue([81, 85, 111, 113].allSatisfy(builds.contains), "the entries written in Swift before #138 are all there")
+    }
+}

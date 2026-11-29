@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**240 Views, 8 App Intents, 5 Widgets in 92 Dateien.**
+**248 Views, 8 App Intents, 5 Widgets in 94 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -140,6 +140,9 @@
 ## `Sources/Views/Components/OfflineNote.swift`
 - Views: `OfflineNote`
 
+## `Sources/Views/Components/RouteStrip.swift`
+- Views: `RouteStrip`, `RouteLineChips`, `ModeChip`, `RouteTimeStrip`, `RouteNoteLine`, `MoreRoutesButton`
+
 ## `Sources/Views/ConnectionGuideView.swift`
 - Views: `ConnectionGuideView`, `ConnectionSymbols`, `ConnectionLegendRow`
 - Sichtbare Texte: All rows use the same clock. Later departures start farther right. · The coloured blocks are rides. Thin grey sections are walking; dotted gaps are waiting between legs. · This is a comparison, not live progress. Check the departure times, line names and change warnings. · How to read connections · Ride · Walk · Wait · Time axis · Done
@@ -217,7 +220,7 @@
 
 ## `Sources/Views/PlanView.swift`
 - Views: `PlanView`, `EndpointConnector`, `ItineraryRow`, `TimelineBar`
-- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Plan in sections · Search routes · Last connection: %@ · Recommended: %@ · Map · Routes · Plan · Where to? · not set · Earlier connections · Later connections · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Live data
+- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Plan in sections · Search routes · Last connection: %@ · Recommended: %@ · Map · Routes · Plan · Where to? · not set · Earlier connections · Before %@ · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Live data
 
 ## `Sources/Views/PublitLogo.swift`
 - Views: `PublitLogo`, `PublitAppIcon`
@@ -346,6 +349,10 @@
 ## `Watch/WatchVehicleTripView.swift`
 - Views: `WatchVehicleTripView`
 - Sichtbare Texte: Try again · Stops · Map · Pl. %@ · Not departed yet · Arrived at %@ · At %@ · Between %@ and %@
+
+## `Watch/WatchWhatsNew.swift`
+- Views: `WatchWhatsNewRow`, `WatchWhatsNewList`
+- Sichtbare Texte: What's new in Publit
 
 ## `Widgets/DeparturesWidget.swift`
 - Views: `DeparturesWidgetView`

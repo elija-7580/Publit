@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3 (build 115) – a clearer connection list, release notes from one file
+
+- **Connection list** (`RouteStrip`, `RouteLineChips`, `RouteTimeStrip`): each ride is a `LineBadge` chip with its full line name; when the row is too narrow, walks go first, then rides under 15 min shrink to their mode symbol, then the rest is counted ("+2"). A 5 pt strip on the route's own duration shows riding, walking and waiting. Replaces the shared-axis `TimelineBar` in the list, which cut names ("Flix…") and left slivers (feedback 29 Nov 2026, Vienna → Bolzano overnight). `TimelineBar` stays for saved trips.
+- **Earlier / later connections** (`MoreRoutesButton`): a centred capsule with a yellow arrow and the time it continues from ("Before 10:56 AM", "After 11:17 AM").
+- **Route note** (`RouteNoteLine`): one tinted line instead of the bold warning row.
+- **Twin routes** (`SmartRouting.withoutTwins`): routes on the same main ride that leave and arrive within a minute show once (fewest changes, then least walking).
+- **What's new from one file** (#138): `Sources/Shared/ReleaseNotes.json` holds every build's items in all 15 languages and the release notes (en, de); `WhatsNew.entries` reads it, `scripts/release_notes.py` writes `docs/RELEASE_NOTES.md` and the store text. All earlier entries carried over.
+- **Apple Watch** (#139): "What's new in Publit" row on Home after an update, short list without demos.
+- Merged and released here: #213 (calmer route list), #212 (long-distance trains on the map), #209 (Lisbon live buses, own cycling speed), #217 (long Wallet ticket numbers).
+
 ## 0.1.2 (build 114) – vehicles on the map glide and stay
 
 - **Vehicles on the map** (`LiveMap.glide`, `TransitMapModel.tick`, #210): pins glide a little longer than the 2 s tick, toward where the vehicle will be when the glide ends, so they no longer stop before every tick and are no longer a tick behind. The tick keeps a fixed beat. Reported by a user in Munich (lines 187 to 189, iPad Split View next to MVGO).

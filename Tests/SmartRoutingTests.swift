@@ -72,6 +72,24 @@ final class SmartRoutingTests: XCTestCase {
         XCTAssertEqual(kept.map(\.routeKey), [later.routeKey, walk.routeKey])
     }
 
+    func testTwinsOnTheSameMainRideKeepTheOneWithFewerChanges() throws {
+        // Vienna → Bolzano, 29 Nov 2026: one night train, the same times, listed twice with an extra change.
+        let fewer = itinerary([try leg("BUS", "Home", "A", start: 0, end: 20),
+                               try leg("REGIONAL_RAIL", "A", "B", start: 30, end: 600),
+                               try leg("BUS", "B", "C", start: 610, end: 700)])
+        let more = itinerary([try leg("BUS", "Home", "A", start: 0, end: 20),
+                              try leg("REGIONAL_RAIL", "A", "B", start: 30, end: 600),
+                              try leg("BUS", "B", "X", start: 610, end: 650),
+                              try leg("BUS", "X", "C", start: 655, end: 700)])
+        XCTAssertEqual(SmartRouting.withoutTwins([more, fewer]).map(\.routeKey), [fewer.routeKey])
+        // Another main ride is not a twin, even with the same times.
+        let other = itinerary([try leg("BUS", "Home", "A", start: 0, end: 20),
+                               try leg("REGIONAL_RAIL", "A", "B", start: 31, end: 600),
+                               try leg("BUS", "B", "X", start: 610, end: 650),
+                               try leg("BUS", "X", "C", start: 655, end: 700)])
+        XCTAssertEqual(SmartRouting.withoutTwins([fewer, other]).count, 2)
+    }
+
     func testALaterArrivalWithAnExtraChangeGoesWhenTheWalkSavesMoreThanItCosts() throws {
         // Krems, 2026-11-28: the same two buses, then 23 min on foot (arrive 145) or another bus (arrive 171).
         let walkOn = itinerary([try leg("WALK", "Home", "A", start: 0, end: 6),
