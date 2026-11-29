@@ -102,6 +102,8 @@ struct ItineraryDetailView: View {
     /// plan through to the destination and drop the places in between.
     var allowsLegChange = true
     @State private var showsMap = false
+    /// The step the map shows (#221): the full-screen map opens on it (iPhone), the big map frames it (iPad).
+    @State private var mapFocus: Int?
     @State private var mapReady = false
     /// Ride whose vehicle trip is open (all stops, map, line), by its index in the trip.
     @State private var openedLeg: Int?
@@ -236,7 +238,9 @@ struct ItineraryDetailView: View {
                                    onOpenTrip: leg.tripId == nil ? nil : { openedLeg = index },
                                    onChange: canChange(leg) ? { changedLeg = LegIndex(id: index) } : nil,
                                    onChangeAt: canChange(leg) ? { changePoint = LegIndex(id: index) } : nil,
-                                   exitAdvice: advice[index], exitWalk: exitWalk(after: index))
+                                   exitAdvice: advice[index], exitWalk: exitWalk(after: index),
+                                   isOnMap: wideMap != nil && mapFocus == index,
+                                   onShowOnMap: { showOnMap(index) })
                 }
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
             }
@@ -256,7 +260,7 @@ struct ItineraryDetailView: View {
         }
         .readableWidth()
         .sheet(isPresented: $addingTicket) { AddTicketView(tripId: trips.saved(itinerary)?.id) }
-        .inkList(hero: wideMap == nil, onExpand: { showsMap = true }) { insets in
+        .inkList(hero: wideMap == nil, onExpand: { mapFocus = nil; showsMap = true }) { insets in
             ZStack {
                 Color.surface
                 // Drawn a moment after the screen opens: building a map with a long route made the push wait.
@@ -289,15 +293,7 @@ struct ItineraryDetailView: View {
             withAnimation(.easeOut(duration: 0.2)) { mapReady = true }
         }
         .fullScreenCover(isPresented: $showsMap) {
-            NavigationStack {
-                RouteMap(itinerary: itinerary)
-                    .ignoresSafeArea(edges: .bottom)
-                    .navigationTitle(Text("Trip overview"))
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button("Done") { showsMap = false } }
-                    }
-            }
+            RouteMapScreen(itinerary: itinerary, focusedLeg: mapFocus) { showsMap = false }
         }
         .navigationDestination(item: $openedLeg) { i in
             if let leg = itinerary.legs[safe: i], let trip = TripView(leg: leg) { trip }
@@ -317,7 +313,7 @@ struct ItineraryDetailView: View {
             ItineraryDetailView(itinerary: route.itinerary, fromName: fromName, toName: toName)
         }
         .navigationTitle("Route")
-        .wideMapScene(.route(itinerary))
+        .wideMapScene(.route(itinerary, focus: mapFocus))
         .screenTrail("Route")
         .navigationBarTitleDisplayMode(.inline)
         // Tickets only for a saved trip: looking at a route shows none.
@@ -330,6 +326,17 @@ struct ItineraryDetailView: View {
 }
 
 extension ItineraryDetailView {
+    /// A step tapped in the list: on iPhone the full map opens framed on it; on iPad the big map
+    /// next to the panel frames it, and a second tap shows the whole route again.
+    func showOnMap(_ index: Int) {
+        if wideMap != nil {
+            mapFocus = mapFocus == index ? nil : index
+        } else {
+            mapFocus = index
+            showsMap = true
+        }
+    }
+
     /// The walk out of a station after the ride at `index`, where its exit can be picked.
     func exitWalk(after index: Int) -> Leg? {
         StationExits.leavesStation(itinerary.legs, at: index + 1) ? itinerary.legs[index + 1] : nil
@@ -473,15 +480,12 @@ struct RouteMap: View {
     /// As the picture at the top of the route (`MapHero`): the covered edges of the map, so the
     /// route fills the part that shows.
     var previewInsets: EdgeInsets? = nil
+    /// The step tapped in the list (#221): framed, drawn on top, the other legs faded.
+    var focusedLeg: Int? = nil
     @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @Environment(LocationManager.self) private var location
     @State private var mapHeading = 0.0
-
-    /// Where the route changes vehicle: a small mark, so the stops read at a glance.
-    private var changePoints: [LatLon] {
-        let rides = itinerary.legs.filter(\.isTransit)
-        return rides.dropFirst().map(\.from.coordinate)
-    }
+    @State private var position: MapCameraPosition = .automatic
 
     var body: some View {
         #if canImport(GoogleMaps)
@@ -504,7 +508,12 @@ struct RouteMap: View {
     /// `aspect` (width / height of the map view) widens the short side, so the whole route fits
     /// instead of being cropped: a north–south drive in the wide preview lost both ends.
     static func frame(_ it: Itinerary, margin: Double = 0.18, aspect: Double? = nil) -> MKMapRect? {
-        let points = framePoints(it).map { MKMapPoint($0.clCoordinate) }
+        frame(framePoints(it), margin: margin, aspect: aspect)
+    }
+
+    /// `frame` for any points: a whole route or one step of it.
+    static func frame(_ latLons: [LatLon], margin: Double = 0.18, aspect: Double? = nil) -> MKMapRect? {
+        let points = latLons.filter(\.isValidCoordinate).map { MKMapPoint($0.clCoordinate) }
         guard let first = points.first else { return nil }
         var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
         for p in points { minX = min(minX, p.x); maxX = max(maxX, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y) }
@@ -547,8 +556,9 @@ struct RouteMap: View {
             GoogleMapContent.Line(points: $0.overviewPath, color: $0.isTransit ? $0.lineStroke : Color.routeAhead,
                                   width: $0.isTransit ? 5 : 4)
         })
-        for p in changePoints {
-            content.pins.append(.init(coordinate: p, kind: .dot(color: .white, border: Color.inkAction, size: 10, borderWidth: 2)))
+        for p in RouteChangePoints.of(itinerary) {
+            let border = p.role == .board ? itinerary.legs[p.legIndex].lineStroke : Color.inkAction
+            content.pins.append(.init(coordinate: p.coordinate, kind: .dot(color: .white, border: border, size: 16, borderWidth: 4)))
         }
         if let first = itinerary.legs.first {
             content.pins.append(.init(coordinate: first.from.coordinate,
@@ -561,28 +571,46 @@ struct RouteMap: View {
         return content
     }
 
+    /// What the camera shows: the whole route, or the focused step with room around it.
+    private func camera(size: CGSize) -> MapCameraPosition {
+        let points = focusedLeg.map { RouteChangePoints.framePoints(itinerary, leg: $0) } ?? Self.framePoints(itinerary)
+        let rect: MKMapRect?
+        if let previewInsets {
+            rect = Self.fit(points, size: size, insets: previewInsets)
+        } else {
+            rect = Self.frame(points, aspect: size.height > 0 ? Double(size.width / size.height) : nil)
+        }
+        return rect.map { MapCameraPosition.rect($0) } ?? .automatic
+    }
+
+    /// The legs in drawing order: the focused one last, on top of the others.
+    private var drawnLegs: [(offset: Int, element: Leg)] {
+        let all = Array(itinerary.legs.enumerated()).map { (offset: $0.offset, element: $0.element) }
+        guard let focusedLeg else { return all }
+        return all.filter { $0.offset != focusedLeg } + all.filter { $0.offset == focusedLeg }
+    }
+
     private var appleMap: some View {
         GeometryReader { geo in
-            if let previewInsets {
-                appleMap(start: Self.fit(Self.framePoints(itinerary), size: geo.size, insets: previewInsets)
-                    .map { MapCameraPosition.rect($0) } ?? .automatic)
-            } else {
-                appleMap(start: Self.frame(itinerary, aspect: geo.size.height > 0 ? Double(geo.size.width / geo.size.height) : nil)
-                    .map { MapCameraPosition.rect($0) } ?? .automatic)
-            }
+            appleMapContent
+                .onAppear { position = camera(size: geo.size) }
+                .onChange(of: focusedLeg) { _, _ in
+                    withAnimation(.easeInOut(duration: 0.45)) { position = camera(size: geo.size) }
+                }
         }
     }
 
-    private func appleMap(start: MapCameraPosition) -> some View {
+    private var appleMapContent: some View {
         // The preview moves and zooms too; it only hides its controls and labels.
-        return Map(initialPosition: start, interactionModes: .all) {
-            ForEach(Array(itinerary.legs.enumerated()), id: \.offset) { _, leg in
+        Map(position: $position, interactionModes: .all) {
+            ForEach(drawnLegs, id: \.offset) { index, leg in
+                let faded = focusedLeg != nil && focusedLeg != index
+                let width: CGFloat = (isPreview ? 4 : 5) + (focusedLeg == index ? 2 : 0)
                 MapPolyline(coordinates: leg.overviewPath.map(\.clCoordinate))
-                    .stroke(leg.isTransit ? leg.lineStroke : Color.routeAhead, style: .leg(leg.isTransit, width: isPreview ? 4 : 5))
+                    .stroke((leg.isTransit ? leg.lineStroke : Color.routeAhead).opacity(faded ? 0.3 : 1),
+                            style: .leg(leg.isTransit, width: width))
             }
-            ForEach(Array(changePoints.enumerated()), id: \.offset) { _, p in
-                Annotation("", coordinate: p.clCoordinate, anchor: .center) { RouteMark(kind: .change) }
-            }
+            RouteChangeMarks(itinerary: itinerary, focusedLeg: focusedLeg, showsNames: !isPreview)
             if let first = itinerary.legs.first {
                 Annotation("", coordinate: first.from.coordinate.clCoordinate, anchor: .center) { RouteMark(kind: .start) }
             }
@@ -603,7 +631,7 @@ struct RouteMap: View {
 }
 
 /// The logo's marks on a map: a ring where the trip starts, the ink dot where it ends,
-/// small rings where you change.
+/// small rings where you change (route maps use `ChangePointMark` for changes, #221).
 struct RouteMark: View {
     enum Kind { case start, change, destination }
     let kind: Kind
@@ -838,23 +866,40 @@ struct TimelineLegRow: View {
     var exitAdvice: ExitAdvice? = nil
     /// The walk out of the station after this ride: its exit can be picked here.
     var exitWalk: Leg? = nil
+    /// This step is the one the map shows (iPad, where the map is beside the list).
+    var isOnMap = false
+    /// Shows this step on the map, framed and highlighted (#221); nil where there is no map.
+    var onShowOnMap: (() -> Void)? = nil
     /// Rides open to their stops, notes and the get-off alarm; closed they say where to get on and off.
     @State private var expanded = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Text(Fmt.time(leg.startTime, tz: leg.from.tz))
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(width: TimelineTime.width, alignment: .trailing)
-                .padding(.top, 10)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(Fmt.time(leg.startTime, tz: leg.from.tz))
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if let onShowOnMap { mapButton(onShowOnMap) }
+            }
+            .frame(width: TimelineTime.width, alignment: .trailing)
+            .padding(.top, 10)
             TimelineRail(color: leg.isTransit ? leg.lineStroke : Color.secondary, dotted: !leg.isTransit)
             VStack(alignment: .leading, spacing: 6) {
                 if let startName {
                     Text(verbatim: startName).font(.headline).padding(.top, 6)
                 }
-                if leg.isTransit { ride } else { LegRow(leg: leg, bar: false) }
+                if leg.isTransit {
+                    ride
+                } else if let onShowOnMap, leg.rental == nil {
+                    // A walk has nothing to open: the whole step shows it on the map, both its ends.
+                    Button(action: onShowOnMap) { LegRow(leg: leg, bar: false).contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Show on map"))
+                        .accessibilityIdentifier("walkLegOnMap")
+                } else {
+                    LegRow(leg: leg, bar: false)
+                }
             }
             .padding(.vertical, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -984,6 +1029,22 @@ struct TimelineLegRow: View {
 
     private func toggle() {
         withAnimation(.snappy(duration: 0.25)) { expanded.toggle() }
+    }
+
+    /// Under the time: this step on the map (filled while the map beside the list shows it).
+    private func mapButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: isOnMap ? "map.fill" : "map")
+                .font(.footnote.weight(.semibold))
+                .frame(width: 34, height: 28)
+                .background(Color.inkAction.opacity(isOnMap ? 0.16 : 0.08), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.inkAction)
+        .accessibilityLabel(Text("Show on map"))
+        .accessibilityAddTraits(isOnMap ? .isSelected : [])
+        .accessibilityIdentifier("showLegOnMap")
     }
 
     private func stop(_ title: String, track: String?, time: Date?, delay: Int) -> some View {

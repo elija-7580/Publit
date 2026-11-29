@@ -216,6 +216,8 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 - **LeaveHero**: „Leave now“ / „Leave in x min“ und Ankunftszeit – die entscheidende Zahl; beginnt die Route mit der Fahrt (man steht an der Haltestelle), „Departs in x min“ / „Board here“.
 - Statusbanner (Live / Timetable, „This trip is cancelled.“, „Service changes on this route“), „Updated HH:MM“.
 - **Karte** der Route (`RouteMap`, Linien in Betreiberfarbe, Fußwege gepunktet; Ausschnitt an das Seitenverhältnis der Karte angepasst, damit Start und Ziel immer sichtbar sind); Vergleichskarte (`CompareMapView`).
+- **Umstiege auf der Karte** (`RouteChangePoints`, `RouteChangeMarks`, `ChangePointMark`, Issue #221, Rückmeldung von Reddit „die Karte zeigt die Umstiege gar nicht“): jeder Einstieg als 16-pt-Ring in der Farbe der Linie mit dem Linien-Badge darüber und dem Haltestellennamen darunter; wo man aussteigt und zu einem anderen Halt geht, ein kleinerer dunkler Ring mit Namen. Aus- und Einstieg näher als 60 m sind ein Umstieg (nur der Einstieg), Sitzenbleiben (Linie fährt weiter) ist keiner, das Ziel hat seine eigene Marke. Namen blendet MapKit bei Platzmangel aus; im kleinen Bild oben nur Ringe und Badges. Gleich auf der iPad-Karte (`WideRoutesMap`) und in Google Maps (größere Punkte in Linienfarbe).
+- **Schritt auf der Karte zeigen** (`TimelineLegRow` → `RouteMapScreen`, `RouteStepCard`): unter der Uhrzeit jedes Schritts eine Karten-Taste („Show on map“); bei einem Fußweg reicht ein Tipp auf den ganzen Schritt (Leihfahrzeug: nur die Taste). iPhone: die Vollbildkarte „Trip overview“ öffnet sich auf diesen Schritt gerahmt (Weg, Anfang und Ende), der Schritt dicker obenauf, die anderen Abschnitte und Marken blass; unten die Karte des Schritts („Step 2 of 5“, Linie, Richtung, „Board at …“/„Get off at …“ mit Zeiten bzw. Fußweg mit Dauer, „From …“, „Walk to …“), mit „Previous step“/„Next step“ (‹ ›) und „Whole route“. Über die Karte oben geöffnet zeigt sie die ganze Route mit Linienkette. iPad: die große Karte neben dem Panel fährt zum Schritt (Taste gefüllt), ein zweiter Tipp zeigt wieder die ganze Route.
 - **Rad/Auto die ganze Strecke**: ohne Linienkette und „Direct“ unter der Zeitkarte; die Schritte nennen den Start (wie das Ziel), dazu „Driving times are without traffic and parking.“ und „Open in …“.
 - **„Trip overview“**/„Steps“: Zeitleiste (`TimelineLegRow`, `TimelineRail`): je Abschnitt „Board at …“, „Get off at …“, Linie, Richtung, **Zugart und Rollstuhl-Eignung des Fahrzeugs** (`VehicleKindLine`/`VehicleKind`: z. B. „Railjet Xpress · High-speed train · Wheelchair accessible“, „Regional train · Not wheelchair accessible“; Kategorie aus der Zugnummer, Eignung aus GTFS `wheelchair_accessible`, ohne Angabe nichts), Gleis („Platform x“, Gleiswechsel), Zwischenhalte, Verspätung, SEV, Fußweg mit Anweisungen (Treppen, Ebenen, Ausgang „Exit towards …“), Leihfahrzeug („Pick up at …“, „Return at …“, „Rent in the provider's app“), Umstiegskarten. Tipp auf das Linien-Symbol einer Fahrt (oder aufgeklappt „Line …: all stops and map“) öffnet die ganze Fahrt des Fahrzeugs (`TripView`, §6).
 - **„Remind me to get off“** (`GetOffButton`): „Reminder set – We'll notify you at …“, „This stop is less than two minutes away.“, Hinweis falls Mitteilungen aus.
@@ -404,7 +406,7 @@ Beispielphrasen: „Nächste Abfahrten in Publit“, „Bring mich nach Hause mi
 | Tickets (`WatchTicketsView`) | gruppiert wie iPhone; Code auf weißer Fläche in voller Breite, danach Details |
 | Fahrt (`WatchTripView`) | Seiten per Digital Crown: Übersicht (Abdeckungshinweis, Zeiten, Status, Tickets, Map, Start/End trip, Save trip/Remove), dann je Fahrt/Fußweg eine Seite (Linie, Richtung, Zeiten, Gleis/„Platform changed“, Halte, Störungen, Map) |
 | Ganze Fahrt einer Linie (`WatchVehicleTripView`) | Aus einer Fahrt-Etappe (Linien-Symbol oder „Line …: all stops and map“): alle Halte des Fahrzeugs mit Zeiten, Verspätung, Gleis, auch vor dem Einstieg; Ein-/Ausstieg fett, passierte Halte grau, Status („At …“, „Between … and …“), Map |
-| Karte (`WatchTripMapView`) | Abschnitt oder ganze Fahrt, Linienfarben, Fußwege gepunktet, Standort |
+| Karte (`WatchTripMapView`) | Abschnitt oder ganze Fahrt, Linienfarben, Fußwege gepunktet, Standort; Ein- und Ausstiege als Ringe mit Haltestellennamen, auch auf der ganzen Fahrt (#221, überlappende Namen blendet watchOS aus) |
 | Where to? (`WatchPlanView`) | Von/Nach (Standort, gespeichert, Diktat), bis 8 Routen, spätere Verbindungen |
 | Nearby (`WatchNearbyView`) | nächste Haltestellen mit Abfahrten |
 | Saved (`WatchSavedView`) | kommende Fahrten, Home/Work, Haltestellen (Abfahrten, Route here), Orte, vergangene Fahrten |
@@ -414,7 +416,7 @@ Sync per WatchConnectivity (`WatchSyncHub`): bis 8 Fahrten, Orte, bis 12 Tickets
 
 ## 22. iPad / breites Layout (`Wide/WideLayout`)
 
-Ab 680 pt Breite (regular): Karte bildschirmfüllend, Inhalte in einem schwebenden Panel links (340–420 pt) wie Apple Maps auf dem iPad; die Panel-Views sind die iPhone-Views und steuern die große Karte (Routen, Stationen). Die Stationskarte hinter dem Panel (`StationMapView(embedded:)`) reicht auch oben bis an den Bildschirmrand, unter Statusleiste und Tab-Leiste; vorher blieb dort ein Streifen in der Hintergrundfarbe (Issue #120). Filter-Chips und Karten-Knöpfe bleiben im sicheren Bereich.
+Ab 680 pt Breite (regular): Karte bildschirmfüllend, Inhalte in einem schwebenden Panel links (340–420 pt) wie Apple Maps auf dem iPad; die Panel-Views sind die iPhone-Views und steuern die große Karte (Routen, Stationen). Die Stationskarte hinter dem Panel (`StationMapView(embedded:)`) reicht auch oben bis an den Bildschirmrand, unter Statusleiste und Tab-Leiste; vorher blieb dort ein Streifen in der Hintergrundfarbe (Issue #120). Filter-Chips und Karten-Knöpfe bleiben im sicheren Bereich. Im Routendetail zeigt die große Karte Umstiege mit Namen und Linien-Badge und fährt zu einem Schritt, dessen Karten-Taste im Panel getippt wird (§12, #221).
 
 ## 23. Datenquellen, Abdeckung, Offline
 
@@ -498,6 +500,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `StopTimeRow` | Haltzeile einer Fahrzeug-Fahrt (§6) |
 | `WalkThereRow` | „6 min walk · 450 m“ zu genau dieser Haltestelle (richtige Straßenseite), öffnet die Karten-App zu Fuß; ausgeblendet, solange man an der Haltestelle steht (≤ 50 m) (§3, §4) |
 | `WideMapCanvas`, `WideRoutesMap` | große Karte und Routenkarte im iPad-Layout (§22) |
+| `RouteChangeMarks`, `ChangePointMark`, `RouteMapScreen`, `RouteStepCard` | Umstiege auf der Routenkarte und Schritt-für-Schritt-Karte „Trip overview“ (§12, #221) |
 | `WatchLiveTile` | Live-Kachel auf dem Watch-Home (§21) |
 | `WatchDepartureRow` | Abfahrtszeile auf der Watch (§21) |
 | `WatchRouteRow`, `WatchPlaceChooser`, `WatchPlaceRow`, `WatchRouteView` | Routenliste, Ortswahl und Routenansicht in „Where to?“ (§21) |
