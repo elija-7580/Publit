@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// First launch: what Publit is, why it asks for your location, Home and Work, and where the
-/// live trip and widgets are. Three short steps, each can be skipped; no account.
+/// First launch: what Publit is, then the offer of a guided tour through the app (`TourGuide`). The
+/// tour asks for the location on Nearby, with the reason, and sets Home and Work on Saved. Dark with
+/// yellow story bars, like "What's new". Skipping asks for the location straight away; no account.
 struct OnboardingView: View {
     static let doneKey = "onboardingDone"
 
@@ -11,137 +12,180 @@ struct OnboardingView: View {
         return !UserDefaults.standard.bool(forKey: doneKey) && env["PUBLIT_UI_SAMPLE"] == nil && env["PUBLIT_DEMO"] == nil
     }
 
+    /// Called before the cover closes when the person wants the tour.
+    var onTour: () -> Void = {}
+
     @Environment(LocationManager.self) private var location
-    @Environment(FavoritesStore.self) private var favorites
     @AppStorage(OnboardingView.doneKey) private var done = false
+    @Environment(\.dismiss) private var dismiss
     @State private var step = 0
-    @State private var picking: PlaceRole?
+    private let pages = 2
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                if step < 3 {
-                    Button("Skip") { finish() }
-                        .font(.subheadline.weight(.semibold))
-                        .accessibilityIdentifier("onboardingSkip")
-                }
-            }
-            .frame(height: 44)
-            .padding(.horizontal, 20)
-
+            header
             TabView(selection: $step) {
-                page(symbol: nil, title: L10n.t("Public transport, without the noise."),
-                     text: L10n.t("Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking."))
-                    .tag(0)
-                page(symbol: "location.circle", title: L10n.t("Departures where you are"),
-                     text: L10n.t("Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared."))
-                    .tag(1)
-                homeWork.tag(2)
-                page(symbol: "dot.radiowaves.left.and.right", title: L10n.t("On the way"),
-                     text: L10n.t("Start a route and Publit guides you: live times, changes, where to get off, also on the Lock Screen. Add the Publit widget for your next departures."))
-                    .tag(3)
+                welcome.tag(0)
+                tour.tag(1)
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
-            // Leaving the location step (button or swipe) always leads to the system permission request.
-            .onChange(of: step) { old, _ in
-                if old == 1 { location.start() }
-            }
-
-            VStack(spacing: 10) {
-                Button { primary() } label: {
-                    Text(primaryTitle).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.ink)
-                .accessibilityIdentifier("onboardingNext")
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 24)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .animation(.easeInOut(duration: 0.25), value: step)
+            footer
         }
         .background(Color.ground.ignoresSafeArea())
-        .sheet(item: $picking) { role in
-            PlaceSearchView(title: role == .home ? "Home" : "Work", allowCurrentLocation: false) { endpoint in
-                if case .place(let p) = endpoint { favorites.set(p, as: role) }
-            }
-        }
+        .environment(\.colorScheme, .dark)
     }
 
-    private var primaryTitle: String {
-        switch step {
-        case 3: return L10n.t("Get started")
-        default: return L10n.t("Continue")
-        }
-    }
-
-    private func primary() {
-        switch step {
-        case 3: finish()
-        default: withAnimation { step += 1 }
-        }
-    }
-
-    private func finish() {
-        done = true
-        location.start()
-    }
-
-    private func page(symbol: String?, title: String, text: String) -> some View {
-        VStack(spacing: 20) {
-            Spacer()
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(.system(size: 56, weight: .semibold))
-                    .foregroundStyle(Color.ink)
-                    .accessibilityHidden(true)
-            } else {
-                PublitAppIcon(size: 96)
-            }
-            Text(verbatim: title).font(.title.bold()).multilineTextAlignment(.center)
-            Text(verbatim: text).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            Spacer()
-        }
-        .padding(.horizontal, 32)
-    }
-
-    private var homeWork: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Image(systemName: "house")
-                .font(.system(size: 56, weight: .semibold))
-                .foregroundStyle(Color.ink)
-                .accessibilityHidden(true)
-            Text("Home and Work").font(.title.bold())
-            Text("One tap to get home or to work, from anywhere. You can change them any time in Saved.")
-                .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 10) {
-                ForEach(PlaceRole.allCases) { role in
-                    Button { picking = role } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: role.symbol).frame(width: 24)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: role.title).font(.subheadline.weight(.semibold))
-                                Text(verbatim: favorites.place(for: role)?.name ?? L10n.t("Not set"))
-                                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            Spacer()
-                            Image(systemName: favorites.place(for: role) == nil ? "plus.circle" : "checkmark.circle.fill")
-                                .foregroundStyle(favorites.place(for: role) == nil ? Color.secondary : Color.live)
-                        }
-                        .foregroundStyle(Color.ink)
-                        .padding(14)
-                        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("onboarding-\(role.rawValue)")
+    private var header: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 4) {
+                ForEach(0..<pages, id: \.self) { i in
+                    Capsule()
+                        .fill(i <= step ? Color.signature : Color.white.opacity(0.18))
+                        .frame(height: 3)
                 }
             }
-            Spacer()
-            Spacer()
+            .accessibilityElement()
+            .accessibilityLabel(L10n.f("Page %lld of %lld", step + 1, pages))
+            HStack {
+                Circle().fill(Color.signature).frame(width: 9, height: 9).accessibilityHidden(true)
+                Text("Welcome to Publit").font(.subheadline.weight(.semibold))
+                Spacer()
+                Button("Skip") { finish(tour: false) }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                    .accessibilityIdentifier("onboardingSkip")
+            }
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 10) {
+            if step == 0 {
+                Button { withAnimation { step = 1 } } label: { Text("Continue").frame(maxWidth: .infinity) }
+                    .buttonStyle(OnboardingPrimaryStyle())
+                    .accessibilityIdentifier("onboardingNext")
+            } else {
+                Button { finish(tour: false) } label: { Text("Skip").frame(maxWidth: .infinity) }
+                    .buttonStyle(.soft)
+                    .accessibilityIdentifier("onboardingNoTour")
+                Button { finish(tour: true) } label: { Text("Show me around").frame(maxWidth: .infinity) }
+                    .buttonStyle(OnboardingPrimaryStyle())
+                    .accessibilityIdentifier("onboardingTour")
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
+    }
+
+    private var welcome: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                PublitAppIcon(size: 72)
+                Text("Public transport, without the noise.")
+                    .font(.system(size: 44, weight: .heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking.")
+                    .font(.title3).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 10) {
+                    promise("nosign", "No ads")
+                    promise("person.crop.circle.badge.xmark", "No account")
+                    promise("eye.slash", "No tracking")
+                }
+                .padding(.top, 4)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func promise(_ symbol: String, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.signature)
+                .frame(width: 32, height: 32)
+                .background(Color.inkFill, in: Circle())
+                .accessibilityHidden(true)
+            Text(title).font(.headline)
+        }
+    }
+
+    private var tour: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                StoryChip(text: L10n.t("Tour"), highlighted: true)
+                Text("A quick tour")
+                    .font(.system(size: 44, weight: .heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text("One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.")
+                    .font(.title3).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    ForEach(Array(tourStops.enumerated()), id: \.offset) { i, stop in
+                        HStack(spacing: 12) {
+                            Image(systemName: stop.symbol)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(i == 0 ? Color(white: 0.07) : Color.ink)
+                                .frame(width: 32, height: 32)
+                                .background(i == 0 ? Color.signature : Color.inkFill, in: Circle())
+                                .accessibilityHidden(true)
+                            Text(LocalizedStringKey(stop.title)).font(.headline)
+                            Spacer()
+                        }
+                        .padding(.vertical, 8)
+                    }
+                }
+                .padding(14)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var tourStops: [(symbol: String, title: String)] {
+        [("location.circle", "Nearby"), ("map", "Map"), ("calendar", "Plan"),
+         ("dot.radiowaves.left.and.right", "On the way"), ("ticket", "Tickets"), ("star", "Saved")]
+    }
+
+    private func finish(tour: Bool) {
+        if tour {
+            onTour()
+        } else {
+            // No tour: the system asks for the location now (the tour asks on Nearby, with the reason).
+            location.start()
+        }
+        done = true
+        // Closes the cover itself, not only through `done` (a launch argument can pin that value).
+        dismiss()
+    }
+}
+
+/// Yellow with dark text, the same main key as the tour.
+private struct OnboardingPrimaryStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(Color(white: 0.07))
+            .padding(.horizontal, 18)
+            .padding(.vertical, 11)
+            .frame(minHeight: 44)
+            .background(Color.signature, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

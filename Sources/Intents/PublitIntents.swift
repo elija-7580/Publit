@@ -1,4 +1,5 @@
 import AppIntents
+import CoreLocation
 import SwiftUI
 
 /// Passes Siri/Shortcuts actions to the running app (or holds them until it has launched).
@@ -80,6 +81,86 @@ private struct DeparturesSnippet: View {
     }
 }
 
+/// "Stops near me" for Shortcuts: the stations within a radius the user picks, nearest first, as
+/// stops a shortcut can pass on (to "Next departures", a map, a message). Without a location it
+/// looks where the device is.
+struct StopsNearbyIntent: AppIntent {
+    static var title: LocalizedStringResource = "Stops nearby"
+    static var description = IntentDescription("Finds the stops within a radius you choose, nearest first. Pass them on to “Next departures” or use their name, distance and coordinates in your shortcut.")
+
+    @Parameter(title: "Radius (m)", default: 500, inclusiveRange: (50, 3000))
+    var radius: Int
+
+    @Parameter(title: "Maximum number of stops", default: 10, inclusiveRange: (1, 50))
+    var limit: Int
+
+    @Parameter(title: "Location", description: "Leave empty to use where you are.")
+    var location: CLPlacemark?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Stops within \(\.$radius) m") {
+            \.$limit
+            \.$location
+        }
+    }
+
+    func perform() async throws -> some IntentResult & ReturnsValue<[StopEntity]> & ProvidesDialog & ShowsSnippetView {
+        let here: LatLon
+        if let c = location?.location?.coordinate {
+            here = LatLon(lat: c.latitude, lon: c.longitude)
+        } else if let p = await OneShotLocator.locate(timeout: 10) {
+            here = p
+        } else {
+            throw StopsNearbyError.noLocation
+        }
+        let stops = try await NearbyStops.load(at: here, radius: radius, limit: limit)
+        let entities = stops.map {
+            StopEntity(stopId: $0.stopId, name: $0.name, lat: $0.coordinate.lat, lon: $0.coordinate.lon,
+                       distance: Int($0.distance.rounded()))
+        }
+        let text: String
+        if let first = stops.first {
+            text = L10n.f("Nearest stop: %@, %@ away.", first.name, Fmt.distance(meters: first.distance))
+        } else {
+            text = L10n.f("No stops within %@.", Fmt.distance(meters: Double(NearbyStops.clampedRadius(radius))))
+        }
+        return .result(value: entities, dialog: "\(text)", view: StopsNearbySnippet(stops: stops))
+    }
+}
+
+enum StopsNearbyError: Error, CustomLocalizedStringResourceConvertible {
+    case noLocation
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .noLocation: return "Publit does not know where you are. Allow location in Settings or pass a location to the action."
+        }
+    }
+}
+
+private struct StopsNearbySnippet: View {
+    let stops: [NearbyStop]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(stops.prefix(6), id: \.stopId) { s in
+                HStack(spacing: 8) {
+                    Image(systemName: ModeStyle.symbol(s.mainMode))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 20)
+                    Text(verbatim: s.name).lineLimit(1)
+                    Spacer()
+                    Text(verbatim: Fmt.distance(meters: s.distance))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+            }
+        }
+        .padding()
+    }
+}
+
 /// "Take me home": opens Nearby with the best ways home, leaving now.
 struct GoHomeIntent: AppIntent {
     static var title: LocalizedStringResource = "Route home"
@@ -145,6 +226,10 @@ struct PublitShortcuts: AppShortcutsProvider {
             "Next departures at \(\.$stop) in \(.applicationName)",
             "Departures at \(\.$stop) in \(.applicationName)",
         ], shortTitle: "Next departures", systemImageName: "tram")
+        AppShortcut(intent: StopsNearbyIntent(), phrases: [
+            "Stops near me in \(.applicationName)",
+            "Stops nearby in \(.applicationName)",
+        ], shortTitle: "Stops nearby", systemImageName: "mappin.and.ellipse")
         AppShortcut(intent: GoHomeIntent(), phrases: [
             "Take me home with \(.applicationName)",
             "Route home in \(.applicationName)",

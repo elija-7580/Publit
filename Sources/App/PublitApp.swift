@@ -146,9 +146,13 @@ struct RootView: View {
     /// A fresh install gets the onboarding, not the "What's new" note.
     @State private var freshInstall = OnboardingView.needed
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
+    /// "Show me around" in the onboarding: the guided tour starts once the cover is gone.
+    @State private var tourAfterOnboarding = false
 
     var body: some View {
         tabs
+            // The guided tour (onboarding, or again from Settings) over the tabs, under the splash.
+            .overlay { TourOverlay() }
             .overlay {
                 if splash {
                     LaunchSplash()
@@ -156,15 +160,24 @@ struct RootView: View {
                         .transition(.opacity)
                 }
             }
-            .onAppear { if OnboardingView.needed && !onboardingDone { onboarding = true } }
+            .onAppear {
+                TourGuide.shared.showTab = { [app] tab in app.tab = tab }
+                if OnboardingView.needed && !onboardingDone { onboarding = true }
+            }
             .task { await endSplash() }
-            .fullScreenCover(isPresented: $onboarding) {
+            .fullScreenCover(isPresented: $onboarding, onDismiss: {
+                guard tourAfterOnboarding else { return }
+                tourAfterOnboarding = false
+                TourGuide.shared.start()
+            }) {
                 // Passed on explicitly: presentations don't always inherit the scene's @Observable objects.
-                OnboardingView()
+                OnboardingView(onTour: { tourAfterOnboarding = true })
                     .environment(location)
                     .environment(favorites)
             }
             .onChange(of: onboardingDone) { _, done in if done { onboarding = false } }
+            // The tour ended (also before its location step): the location runs as on every start.
+            .onChange(of: TourGuide.shared.isActive) { _, active in if !active { location.start() } }
             // After each update: what's new and the wish list (after onboarding, never over it).
             .whatsNew(freshInstall: freshInstall, ready: onboardingDone && !onboarding && !splash)
     }
@@ -323,7 +336,8 @@ struct RootView: View {
             }
             // Keep running Live Activities current while the app is open.
             guard scenePhase == .active else { return }
-            location.start()
+            // On a first start the onboarding or the tour asks for the location, with the reason first.
+            if onboardingDone, TourGuide.shared.step?.kind != .location { location.start() }
             Task.detached(priority: .utility) { await PartnerLinks.refresh() }
             // Opt-in ride detection (#239): opening Publit in a vehicle is a good moment to ask.
             if RideDetection.isEnabled {

@@ -216,7 +216,7 @@ struct ReleaseStoryView: View {
     }
 }
 
-private struct StoryChip: View {
+struct StoryChip: View {
     let text: String
     let highlighted: Bool
 
@@ -250,7 +250,7 @@ private struct StoryStat: View {
 
 /// The live demo of one card. `active` is true while its page is on screen; demos that move
 /// start then and stop when the page is left. With Reduce Motion they show their end state.
-private struct StoryDemo: View {
+struct StoryDemo: View {
     let demo: ReleaseStory.Demo
     let active: Bool
 
