@@ -100,7 +100,7 @@ struct ReleaseStory: Sendable, Identifiable {
             cards: [
                 Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
                      title: "All of Europe on one map.",
-                     text: "Zoom out to see the rail network, with long-distance trains moving live across borders.",
+                     text: "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
                      demo: .europe(trains: ["RJX 162 · Wien → Zürich", "ICE 29 · München → Wien", "FR 9541 · Milano → Paris"]),
                      target: .nearby),
                 Card(id: "live-glance", symbol: "tram.fill", credit: .testers,

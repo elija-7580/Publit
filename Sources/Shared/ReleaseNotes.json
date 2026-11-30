@@ -84,6 +84,46 @@
       "hu": "A „Korábbi járatok” egy sorban áll a frissítés idejével, a későbbi útvonalak pedig már nem mutatják kétszer az időt.",
       "tr": "“Daha erken bağlantılar” listenin güncellenme saatiyle aynı satırda duruyor ve daha geç rotalar saatlerini artık iki kez göstermiyor."
      }
+    },
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Your map, your way",
+      "de": "Deine Karte, wie du willst",
+      "fr": "Ta carte, à ta façon",
+      "it": "La tua mappa, a modo tuo",
+      "es": "Tu mapa, a tu manera",
+      "pt-PT": "O teu mapa, à tua maneira",
+      "nl": "Jouw kaart, jouw manier",
+      "pl": "Twoja mapa, po Twojemu",
+      "uk": "Ваша мапа, по-вашому",
+      "ro": "Harta ta, cum vrei tu",
+      "cs": "Tvoje mapa po tvém",
+      "sv": "Din karta, ditt sätt",
+      "el": "Ο χάρτης σου, όπως θες",
+      "hu": "A térképed, ahogy szeretnéd",
+      "tr": "Haritan, senin tarzın"
+     },
+     "text": {
+      "en": "In Settings → Map you choose whether lines and vehicles stay on the map when you zoom out.",
+      "de": "Unter Einstellungen → Karte wählst du, ob Linien und Fahrzeuge beim Rauszoomen auf der Karte bleiben.",
+      "fr": "Dans Réglages → Carte, tu choisis si les lignes et les véhicules restent affichés quand tu dézoomes.",
+      "it": "In Impostazioni → Mappa scegli se linee e veicoli restano visibili quando allontani la mappa.",
+      "es": "En Ajustes → Mapa eliges si las líneas y los vehículos siguen en el mapa al alejarlo.",
+      "pt-PT": "Em Definições → Mapa escolhes se as linhas e os veículos ficam no mapa quando o afastas.",
+      "nl": "In Instellingen → Kaart kies je of lijnen en voertuigen zichtbaar blijven als je uitzoomt.",
+      "pl": "W Ustawienia → Mapa wybierasz, czy linie i pojazdy zostają na mapie po oddaleniu.",
+      "uk": "У Налаштування → Мапа ви вибираєте, чи лишаються лінії й транспорт на мапі під час віддалення.",
+      "ro": "În Setări → Hartă alegi dacă liniile și vehiculele rămân pe hartă când micșorezi.",
+      "cs": "V Nastavení → Mapa zvolíš, zda linky a vozidla zůstanou na mapě při oddálení.",
+      "sv": "I Inställningar → Karta väljer du om linjer och fordon syns när du zoomar ut.",
+      "el": "Στις Ρυθμίσεις → Χάρτης επιλέγεις αν οι γραμμές και τα οχήματα μένουν στον χάρτη όταν κάνεις σμίκρυνση.",
+      "hu": "A Beállítások → Térkép menüben eldöntöd, hogy a vonalak és járművek kicsinyítéskor is látszanak-e.",
+      "tr": "Ayarlar → Harita'da uzaklaştırınca hatların ve araçların haritada kalıp kalmayacağını seçersin."
+     }
     }
    ],
    "notes": {
@@ -100,7 +140,8 @@
      "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same.",
      "Plan: \"Anywhere nearby\" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.",
      "Route list: \"Earlier connections\" sits on one line with the network and \"Updated …\" instead of below a lone status line.",
-     "Go now: routes more than an hour ahead no longer repeat their departure time above the times."
+     "Go now: routes more than an hour ahead no longer repeat their departure time above the times.",
+     "Map: two switches in Settings → Map, \"Lines when zoomed out\" and \"Vehicles when zoomed out\", hide the rail network or the moving trains on the zoomed-out map."
     ],
     "de": [
      "Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.",
@@ -115,7 +156,8 @@
      "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.",
      "Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.",
      "Verbindungsliste: „Frühere Verbindungen“ steht in einer Zeile mit Netz und „Aktualisiert …“ statt unter einer einzelnen Statuszeile.",
-     "Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten."
+     "Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.",
+     "Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus."
     ]
    }
   },

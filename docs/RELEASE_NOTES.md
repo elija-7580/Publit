@@ -19,6 +19,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.
 - Verbindungsliste: „Frühere Verbindungen“ steht in einer Zeile mit Netz und „Aktualisiert …“ statt unter einer einzelnen Statuszeile.
 - Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.
+- Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.
 
 ### English
 
@@ -35,6 +36,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Plan: "Anywhere nearby" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.
 - Route list: "Earlier connections" sits on one line with the network and "Updated …" instead of below a lone status line.
 - Go now: routes more than an hour ahead no longer repeat their departure time above the times.
+- Map: two switches in Settings → Map, "Lines when zoomed out" and "Vehicles when zoomed out", hide the rail network or the moving trains on the zoomed-out map.
 
 ## Publit 0.1.3 (build 116) – 2026-11-29
 
