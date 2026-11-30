@@ -11,10 +11,10 @@ final class StopsNearbyTests: XCTestCase {
     /// A platform `north` metres north and `east` metres east of `here`.
     private func stop(_ name: String, _ id: String, north: Double, east: Double = 0, parent: String? = nil,
                       importance: Double = 0, modes: [String] = ["BUS"]) -> MapStop {
-        MapStop(name: name, stopId: id, parentId: parent,
-                lat: here.lat + north / 110_540,
-                lon: here.lon + east / (111_320 * cos(here.lat * .pi / 180)),
-                importance: importance, modes: modes)
+        let metresPerLon: Double = 111_320 * cos(here.lat * Double.pi / 180)
+        let lat: Double = here.lat + north / 110_540
+        let lon: Double = here.lon + east / metresPerLon
+        return MapStop(name: name, stopId: id, parentId: parent, lat: lat, lon: lon, importance: importance, modes: modes)
     }
 
     func testOnlyStationsInsideTheRadiusNearestFirst() {
@@ -43,7 +43,11 @@ final class StopsNearbyTests: XCTestCase {
     }
 
     func testLimitKeepsTheNearest() {
-        let stops = (1...30).map { stop("Stop \($0)", "s\($0)", north: Double($0) * 15, east: Double($0 % 2) * 400) }
+        let stops: [MapStop] = (1...30).map { i in
+            let north: Double = Double(i) * 15
+            let east: Double = Double(i % 2) * 400
+            return stop("Stop \(i)", "s\(i)", north: north, east: east)
+        }
         let result = NearbyStops.within(stops, of: here, radius: 1000, limit: 3)
         XCTAssertEqual(result.count, 3)
         XCTAssertEqual(result.map(\.distance), result.map(\.distance).sorted())
@@ -51,8 +55,10 @@ final class StopsNearbyTests: XCTestCase {
 
     func testNearStopsAreNotLostInABusyCity() {
         // Many important stations further out must not push the small stop next door out of the answer.
-        var stops = (0..<400).map { i in
-            stop("Station \(i)", "x\(i)", north: 1500 + Double(i), east: Double(i % 20) * 50, importance: 10)
+        var stops: [MapStop] = (0..<400).map { i in
+            let north: Double = 1500 + Double(i)
+            let east: Double = Double(i % 20) * 50
+            return stop("Station \(i)", "x\(i)", north: north, east: east, importance: 10)
         }
         stops.append(stop("Next Door", "n", north: 40, importance: 0))
         let result = NearbyStops.within(stops, of: here, radius: 3000, limit: 5)

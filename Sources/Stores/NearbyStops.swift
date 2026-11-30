@@ -30,8 +30,9 @@ enum NearbyStops {
 
     /// The square around `center` that holds the circle of `radius` metres.
     static func box(around center: LatLon, radius: Double) -> (min: LatLon, max: LatLon) {
-        let dLat = radius / 110_540
-        let dLon = radius / (111_320 * max(0.01, cos(center.lat * .pi / 180)))
+        let dLat: Double = radius / 110_540
+        let cosLat: Double = max(0.01, cos(center.lat * Double.pi / 180))
+        let dLon: Double = radius / (111_320 * cosLat)
         return (LatLon(lat: max(-90, center.lat - dLat), lon: max(-180, center.lon - dLon)),
                 LatLon(lat: min(90, center.lat + dLat), lon: min(180, center.lon + dLon)))
     }
@@ -39,18 +40,26 @@ enum NearbyStops {
     /// Platforms grouped into stations, only those within `radius`, nearest first.
     static func within(_ stops: [MapStop], of here: LatLon, radius: Double, limit: Int) -> [NearbyStop] {
         // Platforms a little outside still belong to a station whose main platform is inside.
-        let candidates = stops.filter { $0.coordinate.isValidCoordinate && $0.coordinate.distance(to: here) <= radius + StopGrouping.mergeRadius }
-            .sorted { $0.coordinate.distance(to: here) < $1.coordinate.distance(to: here) }
+        let reach: Double = radius + StopGrouping.mergeRadius
+        var candidates: [(stop: MapStop, distance: Double)] = []
+        for s in stops where s.coordinate.isValidCoordinate {
+            let d: Double = s.coordinate.distance(to: here)
+            if d <= reach { candidates.append((s, d)) }
+        }
+        candidates.sort { $0.distance < $1.distance }
         // Grouping keeps at most `maxStations`, the most important first: only the nearest platforms go in,
         // so a small stop next door is never dropped for a big station further away.
-        let stations = MapStation.group(Array(candidates.prefix(MapStation.maxStations)), separation: .none)
-        return stations
-            .map { NearbyStop(stopId: $0.id, name: $0.name, coordinate: $0.coordinate,
-                              distance: $0.coordinate.distance(to: here), mainMode: $0.mainMode) }
-            .filter { $0.distance <= radius }
-            .sorted { $0.distance != $1.distance ? $0.distance < $1.distance : $0.name < $1.name }
-            .prefix(limit)
-            .map { $0 }
+        let nearest: [MapStop] = candidates.prefix(MapStation.maxStations).map { $0.stop }
+        let stations: [MapStation] = MapStation.group(nearest, separation: .none)
+        var result: [NearbyStop] = []
+        for station in stations {
+            let d: Double = station.coordinate.distance(to: here)
+            guard d <= radius else { continue }
+            result.append(NearbyStop(stopId: station.id, name: station.name, coordinate: station.coordinate,
+                                     distance: d, mainMode: station.mainMode))
+        }
+        result.sort { a, b in a.distance != b.distance ? a.distance < b.distance : a.name < b.name }
+        return Array(result.prefix(limit))
     }
 
     static func load(at here: LatLon, radius: Int, limit: Int) async throws -> [NearbyStop] {
