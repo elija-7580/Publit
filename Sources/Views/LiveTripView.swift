@@ -55,13 +55,15 @@ struct LiveTripView: View {
         // strip (a later change, the last metres) or one starting somewhere else shows its own length,
         // not the way from where you stand.
         let walkPos = walk?.livePosition(of: here, isActive: index == live)
-        let ride = step.kind == .ride || step.kind == .wait ? TripGuide.ridePosition(leg, at: now, location: here) : nil
+        let ride = step.kind == .ride || step.kind == .wait ? Self.ride(leg, at: now, location: here) : nil
         let check = index == live ? TripGuide.check(step, it, at: now, location: here, accuracy: location.accuracy, walk: walk) : .fine
         let cue = index == live ? GuideCues.current(step, it, at: now, walk: walk, position: walkPos, progress: ride?.progress) : nil
         let needed = index == live && TripAlternative.needed(check, it, at: now)
         // Smart routing: a change ahead that is unlikely to work is a reason to look for another way now.
         let risk = index == live && !needed && SmartRouting.isEnabled ? SmartRouting.changeAtRisk(it, at: now) : nil
-        let wrong = needed || risk != nil
+        // Wrong vehicle or past the stop (#235, #236), from the fixes on board: replaces the general notice.
+        let rideNotice = index == live ? RideWatch.shared.notice(for: trip.id) : nil
+        let wrong = rideNotice == nil && (needed || risk != nil)
         let riskMessage: String? = risk.map { r -> String in Self.riskMessage(r) }
         let wrongMessage: String = check == .offRoute ? L10n.t("You seem to be off the route.")
             : check == .missed ? L10n.t("Missed it?")
@@ -76,7 +78,7 @@ struct LiveTripView: View {
         let fasterWays = !fasterKey.isEmpty && faster.key == fasterKey ? TripAlternative.faster(faster.options, than: it, at: now) : []
         // On board (your fix lies on the line): your own dot is the vehicle. A second, estimated
         // marker beside it (straight between stops, or from the timetable) only looks like another bus.
-        let vehicle = step.kind == .ride && ride?.fromGPS != true
+        let vehicle = step.kind == .ride && ride?.basis.isConfirmed != true
             ? ride.flatMap { TripProgress.position($0.progress, stops: leg.allStops, path: leg.overviewPath) } : nil
         // Away from the planned walk (it started where the trip was planned): walk from where you are now.
         let detourTarget: LatLon? = index == live && step.kind == .walk && walkPos == nil && here != nil ? leg.to.coordinate : nil
@@ -151,7 +153,7 @@ struct LiveTripView: View {
         .padding(.horizontal, 12)
         let panelDetails = details(it: it, steps: steps, step: step, leg: leg, index: index, live: live, here: here, walk: walk,
                 walkPos: walkPos, detour: detourRoute, ride: ride, check: check, wrong: wrong, wrongMessage: wrongMessage,
-                searchFrom: searchFrom, fasterWays: fasterWays)
+                searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice)
         Group {
             if WideLayout.isWide(width: screenWidth, sizeClass: sizeClass) {
                 // iPad and iPhone Duo unfolded: the map over the whole screen, the stages and details
@@ -256,11 +258,18 @@ struct LiveTripView: View {
     @ViewBuilder
     private func details(it: Itinerary, steps: [GuideStep], step: GuideStep, leg: Leg, index: Int, live: Int, here: LatLon?,
                          walk: WalkRoute?, walkPos: WalkRoute.Position?, detour: WalkDetour.Route?,
-                         ride: (progress: TripProgress, fromGPS: Bool)?,
+                         ride: (progress: TripProgress, basis: RideEstimate.Basis)?,
                          check: TripGuide.Check, wrong: Bool, wrongMessage: String,
-                         searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = []) -> some View {
+                         searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = [],
+                         rideNotice: RideWatch.Notice? = nil) -> some View {
         List {
-            if wrong {
+            if let rideNotice {
+                Section {
+                    RideCheckRow(trip: trip, notice: rideNotice, here: here)
+                        .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
+                        .accessibilityIdentifier("rideCheckNotice")
+                }
+            } else if wrong {
                 Section {
                     AlternativeRow(trip: trip, from: searchFrom?.point ?? here, time: searchFrom?.time, message: wrongMessage)
                         .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
@@ -279,7 +288,7 @@ struct LiveTripView: View {
                 switch step.kind {
                 case .walk: walkSections(leg, index: step.legIndex, in: it, route: walk!, position: walkPos, detour: detour, check: check, isLive: index == live)
                 case .wait: waitSection(leg, index: step.legIndex, in: it)
-                case .ride: rideSections(leg, index: step.legIndex, in: it, progress: ride?.progress ?? .notStarted, fromGPS: ride?.fromGPS ?? false, check: check)
+                case .ride: rideSections(leg, index: step.legIndex, in: it, progress: ride?.progress ?? .notStarted, basis: ride?.basis ?? .timetable, check: check)
                 case .arrive: arriveSection(it, here: here)
                 }
             }
@@ -512,8 +521,17 @@ struct LiveTripView: View {
 
     // MARK: Ride
 
+    /// Where you are on the ride: your location on the line (confirmed), else the stops counted with
+    /// the motion sensors while GPS is gone (#237), else the (live) timetable. Always says which.
+    static func ride(_ leg: Leg, at now: Date, location: LatLon?) -> (progress: TripProgress, basis: RideEstimate.Basis) {
+        let ride = TripGuide.ridePosition(leg, at: now, location: location)
+        if ride.fromGPS { return (ride.progress, .gps) }
+        if let estimate = RideEstimator.shared.estimate(for: leg) { return (estimate.progress, estimate.basis) }
+        return (ride.progress, leg.realTime ? .liveTimes : .timetable)
+    }
+
     @ViewBuilder
-    private func rideSections(_ leg: Leg, index: Int, in it: Itinerary, progress: TripProgress, fromGPS: Bool, check: TripGuide.Check) -> some View {
+    private func rideSections(_ leg: Leg, index: Int, in it: Itinerary, progress: TripProgress, basis: RideEstimate.Basis, check: TripGuide.Check) -> some View {
         let stops = leg.allStops
         let left = TripGuide.stopsLeft(progress, count: stops.count)
         let arrivalDelay = Int((leg.endTime.timeIntervalSince(leg.scheduledEndTime) / 60).rounded())
@@ -540,9 +558,7 @@ struct LiveTripView: View {
                 // Which end of the train to be at when the doors open, and the exit.
                 if let advice = ExitAdvice.forRide(index, in: it.legs) { ExitAdviceLine(advice: advice) }
                 InkProgress(value: value, tint: leg.lineStroke).padding(.top, 2)
-                Text(fromGPS ? L10n.t("Position from your location.") : leg.realTime
-                     ? L10n.t("Position estimated from live stop times.") : L10n.t("Position estimated from the timetable."))
-                    .font(.footnote).foregroundStyle(.secondary)
+                RideBasisLine(basis: basis)
             }
             .padding(.vertical, 4)
             // The vehicle's whole trip: also the stops before boarding, its map and the line.
@@ -1166,7 +1182,7 @@ private struct PlatformChangeLabel: View {
 /// trip as planned, to switch to in one tap (the guide goes on with it). "Other connections"
 /// lists more choices in place: the old way of opening the planner closed the trip and often
 /// did not open anything (a screen cannot show over another one).
-private struct AlternativeRow: View {
+struct AlternativeRow: View {
     let trip: SavedTrip
     let from: LatLon?
     /// When to leave `from`; nil = now.

@@ -422,6 +422,33 @@ final class PublitUITests: XCTestCase {
         app.terminate()
     }
 
+    /// App Store screenshot 2 (Plan with results) in German and English for docs/appstore/raw/iphone.
+    /// Only runs from the "App Store plan screenshot" workflow on an iPhone Pro Max simulator.
+    /// Waits for real route rows and starts again after a pause when the server refuses
+    /// (HTTP 429), so an error message never ends up in the App Store.
+    func testF40AppStorePlanShots() {
+        for (lang, locale) in [("de", "de_AT"), ("en", "en_GB")] {
+            var done = false
+            for attempt in 0..<4 where !done {
+                if attempt > 0 { sleep(30) }
+                let app = XCUIApplication()
+                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                       "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+                app.launchEnvironment = ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
+                app.launch()
+                allowLocation()
+                let row = app.descendants(matching: .any).matching(identifier: "routeRow").firstMatch
+                if row.waitForExistence(timeout: 30) {
+                    sleep(3) // live times and line badges
+                    snap("as-02-plan-\(lang)")
+                    done = true
+                }
+                app.terminate()
+            }
+            XCTAssertTrue(done, "no routes for the \(lang) plan screenshot")
+        }
+    }
+
     func testF24WebsiteTripLight() { websiteTripShots(dark: false) }
     func testF25WebsiteTripDark() { websiteTripShots(dark: true) }
     func testF26WebsiteStartLight() { websiteStartShots(dark: false) }

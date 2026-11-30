@@ -72,4 +72,26 @@ final class ArriveByDirectionTests: XCTestCase {
         XCTAssertEqual(res.itineraries.facing(from: from, to: near).count, 9)
         XCTAssertFalse(try XCTUnwrap(res.itineraries.last).runsBackwards(from: from, to: from))
     }
+
+    /// The cause itself: "Arrive by" does not ask for the slower direct rides, so the server has no
+    /// reason to plan from the destination back to the start (boarding and getting off swapped,
+    /// stops in between in reverse; user report 30.11.2026). "Depart at" keeps them.
+    func testArriveByDoesNotAskForSlowDirectRides() {
+        let smart = SmartRouting.Request(enabled: true, pedestrianSpeed: 1.2)
+        func names(arriveBy: Bool) -> Set<String> {
+            Set(TransitousClient.planQuery(from: from, to: to, time: nil, arriveBy: arriveBy, smart: smart).map(\.name))
+        }
+        let arrive = names(arriveBy: true), depart = names(arriveBy: false)
+        XCTAssertFalse(arrive.contains("slowDirect"))
+        XCTAssertFalse(arrive.contains("fastestSlowDirectFactor"))
+        XCTAssertTrue(depart.contains("slowDirect"))
+        XCTAssertTrue(depart.contains("fastestSlowDirectFactor"))
+        // The rest of smart routing stays in both.
+        for name in ["numLegAlternatives", "pedestrianSpeed"] {
+            XCTAssertTrue(arrive.contains(name), name)
+            XCTAssertTrue(depart.contains(name), name)
+        }
+        let q = TransitousClient.planQuery(from: from, to: to, time: nil, arriveBy: true, smart: smart)
+        XCTAssertEqual(q.first { $0.name == "arriveBy" }?.value, "true")
+    }
 }

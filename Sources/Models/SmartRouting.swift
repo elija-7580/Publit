@@ -224,6 +224,8 @@ enum SmartRouting {
         let chance: Double
         var source: Source = .estimate
         var walk: TransferWalk? = nil
+        /// Minutes the bus before the change may lose in road traffic (`RoadTraffic`), counted in `chance`; an estimate.
+        var trafficMinutes: Int? = nil
 
         enum Level: Sendable { case safe, likely, risky }
         /// Where the number comes from: measured delays (with how many observations), the old rule of
@@ -242,7 +244,8 @@ enum SmartRouting {
 
     static func changes(_ it: Itinerary, at now: Date = .now, history: (String?) -> DelayHistory.Table? = { DelayHistoryStore.shared.table(country: $0) },
                         walkModel: WalkModel = .current, extraSeconds: Double = Double(Request.current.extraTransferMinutes) * 60,
-                        learned: [TripLearning.Observation]? = TripLearning.isEnabled ? TripLearning.observations : nil) -> [Change] {
+                        learned: [TripLearning.Observation]? = TripLearning.isEnabled ? TripLearning.observations : nil,
+                        traffic: (Leg) -> Double? = { RoadTrafficStore.shared.extraSeconds(for: $0, at: .now) }) -> [Change] {
         var out: [Change] = []
         let legs = it.legs
         var i = 0
@@ -254,14 +257,18 @@ enum SmartRouting {
             guard j < legs.count else { break }
             let spare = (legs[j].startTime.timeIntervalSince(legs[i].endTime) - Double(walk)) / 60
             let tw = TransferWalk(incoming: legs[i], walks: Array(legs[(i + 1)..<j]), outgoing: legs[j])
-            let est = chance(incoming: legs[i], outgoing: legs[j], walk: tw, at: now, history: history,
-                             walkModel: walkModel, extraSeconds: extraSeconds)
+            // Road traffic only for a bus without live times (the operator's forecast already has it).
+            let jam = legs[i].realTime ? nil : traffic(legs[i])
+            let est = chanceWithTraffic(incoming: legs[i], outgoing: legs[j], walk: tw, at: now, history: history,
+                                        walkModel: walkModel, extraSeconds: extraSeconds, trafficSeconds: jam ?? 0)
+            let trafficMinutes = est.traffic >= 60 ? Int((est.traffic / 60).rounded()) : nil
             var c = Change(stopName: legs[i].to.name, incoming: legs[i], outgoing: legs[j], outgoingIndex: j, walkSeconds: walk,
-                           spareMinutes: spare, chance: est.chance, source: est.source, walk: tw)
+                           spareMinutes: spare, chance: est.chance, source: est.source, walk: tw, trafficMinutes: trafficMinutes)
             // Made this change several times before: the own success rate counts too.
             if let learned, est.source != .throughRun {
                 c = Change(stopName: c.stopName, incoming: c.incoming, outgoing: c.outgoing, outgoingIndex: j, walkSeconds: walk, spareMinutes: spare,
-                           chance: TripLearning.adjusted(est.chance, key: TripLearning.key(c), observations: learned), source: est.source, walk: tw)
+                           chance: TripLearning.adjusted(est.chance, key: TripLearning.key(c), observations: learned), source: est.source, walk: tw,
+                           trafficMinutes: trafficMinutes)
             }
             out.append(c)
             i = j
@@ -279,11 +286,24 @@ enum SmartRouting {
     /// Chance a change works: P(feeder arrival + walk ≤ connection departure), with both delays from
     /// measured history (or the live forecast and how far such forecasts are usually off), the walk
     /// from `WalkModel`, and cancellations. Without history: the old rule of thumb, marked as estimate.
+    /// `trafficSeconds`: how late road traffic may make the feeder bus (`RoadTraffic`, never with live
+    /// times). Without history it shortens the time left; with measured delays only the part above
+    /// their median counts, since those delays already contain the usual traffic. `traffic` is what was used.
     static func chance(incoming: Leg, outgoing: Leg, walk: TransferWalk, at now: Date,
                        history: (String?) -> DelayHistory.Table?, walkModel: WalkModel = .prior,
-                       extraSeconds: Double = 0) -> (chance: Double, source: Change.Source) {
-        if isThroughRun(incoming, outgoing) { return (1, .throughRun) }
-        if incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true { return (0.01, .estimate) }
+                       extraSeconds: Double = 0, trafficSeconds: Double = 0) -> (chance: Double, source: Change.Source) {
+        let r = chanceWithTraffic(incoming: incoming, outgoing: outgoing, walk: walk, at: now, history: history,
+                                  walkModel: walkModel, extraSeconds: extraSeconds, trafficSeconds: trafficSeconds)
+        return (r.chance, r.source)
+    }
+
+    static func chanceWithTraffic(incoming: Leg, outgoing: Leg, walk: TransferWalk, at now: Date,
+                                  history: (String?) -> DelayHistory.Table?, walkModel: WalkModel = .prior,
+                                  extraSeconds: Double = 0, trafficSeconds: Double = 0) -> (chance: Double, source: Change.Source, traffic: Double) {
+        if isThroughRun(incoming, outgoing) { return (1, .throughRun, 0) }
+        if incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true { return (0.01, .estimate, 0) }
+        // Live times win: the operator's forecast already has the traffic.
+        let jam = incoming.realTime ? 0 : max(0, trafficSeconds)
         let table = history(DelayHistory.country(ofId: incoming.routeId ?? outgoing.routeId))
         let tz = incoming.to.tz.flatMap(TimeZone.init(identifier:)) ?? .current
         func side(_ leg: Leg, arrival: Bool) -> (dist: DelayHistory.Dist, cancel: Double, n: Int)? {
@@ -293,15 +313,17 @@ enum SmartRouting {
         guard let a = side(incoming, arrival: true) else {
             // What the model adds beyond the router's walk (lifts, platform change, …) and the user's extra time.
             let extras = walkModel.expectedSeconds(walk) - walkModel.factor * walk.plannedSeconds
-            let spare = (outgoing.startTime.timeIntervalSince(incoming.endTime) - walk.plannedSeconds - extras - extraSeconds) / 60
-            return (chance(spareMinutes: spare, walkSeconds: Int(walk.plannedSeconds), incoming: incoming), .estimate)
+            let spare = (outgoing.startTime.timeIntervalSince(incoming.endTime) - walk.plannedSeconds - extras - extraSeconds - jam) / 60
+            return (chance(spareMinutes: spare, walkSeconds: Int(walk.plannedSeconds), incoming: incoming), .estimate, jam)
         }
+        let extra = RoadTraffic.beyondHistory(jam, medianDelay: a.dist.quantile(0.5))
         let d = side(outgoing, arrival: false)
-        let p = onTime(gap: gap, arrival: a.dist, departure: d?.dist ?? .punctual,
+        let p = onTime(gap: gap, arrival: extra > 0 ? a.dist.shifted(by: extra) : a.dist, departure: d?.dist ?? .punctual,
                        walk: walkModel.samples(walk, extraSeconds: extraSeconds))
         let n = min(a.n, d?.n ?? a.n)
         let value = cap((1 - a.cancel) * (1 - (d?.cancel ?? 0)) * p, observations: n)
-        return (value, d == nil ? .estimate : .history(observations: n))
+        // Traffic is a guess: a chance it lowered is no longer a measured one.
+        return (value, d == nil || extra > 0 ? .estimate : .history(observations: n), extra)
     }
 
     /// The delay of a leg at its end (arrival) or start (departure): with live data the current forecast
@@ -416,12 +438,20 @@ enum SmartRouting {
             return r
         }
 
-        var queryItems: [URLQueryItem] {
+        var queryItems: [URLQueryItem] { queryItems(arriveBy: false) }
+
+        /// - Parameter arriveBy: "Arrive by" asks without the slower direct rides. With them Transitous
+        ///   also plans routes from the destination back to the start: boarding and getting off swapped,
+        ///   the stops in between and their times in reverse (#188; reported again 30.11.2026). In
+        ///   "Arrive by" they add no other route (checked 30.11.2026 in eight cities), so nothing is lost.
+        func queryItems(arriveBy: Bool) -> [URLQueryItem] {
             guard enabled else { return [] }
-            var q = [URLQueryItem(name: "numLegAlternatives", value: "2"),
-                     // Direct rides that a faster route with changes overtakes; `pruned` drops the useless ones.
-                     URLQueryItem(name: "slowDirect", value: "true"),
-                     URLQueryItem(name: "fastestSlowDirectFactor", value: "1.5")]
+            var q = [URLQueryItem(name: "numLegAlternatives", value: "2")]
+            if !arriveBy {
+                // Direct rides that a faster route with changes overtakes; `pruned` drops the useless ones.
+                q += [URLQueryItem(name: "slowDirect", value: "true"),
+                      URLQueryItem(name: "fastestSlowDirectFactor", value: "1.5")]
+            }
             if let pedestrianSpeed { q.append(URLQueryItem(name: "pedestrianSpeed", value: String(pedestrianSpeed))) }
             if let cyclingSpeed { q.append(URLQueryItem(name: "cyclingSpeed", value: String(cyclingSpeed))) }
             if extraTransferMinutes > 0 { q.append(URLQueryItem(name: "additionalTransferTime", value: String(extraTransferMinutes))) }

@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: App Store plan screenshot
+
+# Retakes App Store screenshot 2 (Plan with results, German and English) on an iPhone Pro Max
+# simulator (1320x2868) with the UI test testF40AppStorePlanShots, which only saves a shot once real
+# routes are on screen. Commits docs/appstore/raw/iphone/<lang>/as-02-plan.png to this branch;
+# then run "App Store mockups" by hand to compose them (uploading stays a separate step).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shot:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: brew install xcodegen && xcodegen generate
+      - name: Simulator (iPhone Pro Max)
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; p=[x for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro Max' in x['name']]; c=[x for w in ('iPhone 18 Pro Max','iPhone 17 Pro Max','iPhone 16 Pro Max') for x in p if x['name'].startswith(w)]+p; print(c[0]['udid'])")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl location "$UDID" set 48.15000,11.58030
+          xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
+      - name: Build and screenshot
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E ": error:|BUILD" || true
+          grep -q "TEST BUILD SUCCEEDED" build.log
+          xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            -only-testing:PublitUITests/PublitUITests/testF40AppStorePlanShots 2>&1 | grep -E "Test Case|error:" || true
+          mkdir -p shots && cp ~/publit-shots/*.png shots/ 2>/dev/null || true
+          ls -la shots
+      - name: Into docs/appstore/raw
+        run: |
+          for l in de en; do
+            f="shots/as-02-plan-$l.png"
+            test -f "$f" || { echo "::error::no $l plan screenshot"; exit 1; }
+            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
+            echo "$l ${W}x${H}"; test "${W}x${H}" = "1320x2868" || { echo "::error::$l is ${W}x${H}"; exit 1; }
+            cp "$f" "docs/appstore/raw/iphone/$l/as-02-plan.png"
+          done
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-plan-shots
+          path: shots
+          if-no-files-found: ignore
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/appstore/raw/iphone
+          git commit -qm "App Store plan screenshot retaken (DE, EN)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1

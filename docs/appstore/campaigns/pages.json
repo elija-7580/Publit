@@ -1,0 +1,79 @@
+{
+  "_comment": "SPDX-License-Identifier: AGPL-3.0-only · SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich · App Store Custom Product Pages (see README.md). promo: max 170 characters. slides: raw iPhone screenshot (docs/appstore/raw/iphone/<lang>/<shot>.png) or 'europe' (the finished coverage slide), then title and subtitle per language. Rendered to art/pages/<id>/iphone/<lang>/.",
+  "pages": [
+    {
+      "id": "pendeln",
+      "name": "Pendeln / Commuters",
+      "use": "Ads and links for daily commuters in a city (e.g. Vienna, Munich)",
+      "de": {"promo": "Abfahrten um dich herum, Live-Zeiten und dein Ticket immer dabei. Für den täglichen Weg zur Arbeit oder Uni, ohne Konto und ohne Werbung."},
+      "en": {"promo": "Departures around you, live times and your ticket always with you. For the daily trip to work or uni, without an account and without ads."},
+      "slides": [
+        ["as-01-nearby", "Deine Haltestelle, live.", "Abfahrten mit Steig und Live-Zeit, sobald du die App öffnest.", "Your stop, live.", "Departures with platform and live time as soon as you open the app."],
+        ["as-04-live", "Weißt, wann du aussteigst.", "Die Minuten bis zum Ziel, auch als Live-Aktivität am Sperrbildschirm.", "Know when to get off.", "The minutes to your stop, also as a Live Activity on the Lock Screen."],
+        ["as-03-route", "Umstieg mit Puffer.", "Sieh vorher, ob der Anschluss sicher ist und wie viele Minuten bleiben.", "Changes with time to spare.", "See beforehand whether a connection is safe and how many minutes you have."],
+        ["as-08-passes", "Dein Jahresticket immer dabei.", "Aus PDF, Foto oder Screenshot. Gelesen auf dem Gerät, nichts wird hochgeladen.", "Your season ticket, always there.", "From a PDF, photo or screenshot. Read on the device, nothing is uploaded."],
+        ["as-05-map", "Unterwegs noch schnell was holen.", "Cafés, Apotheken und Supermärkte in der Nähe, mit einem Tipp hin.", "Grab something on the way.", "Cafés, pharmacies and supermarkets nearby, one tap to get there."],
+        ["as-06-dark", "Auch für die Heimfahrt spät.", "Jeder Bildschirm hell und dunkel gestaltet, auch um Mitternacht gut lesbar.", "For the late ride home too.", "Every screen is designed light and dark, easy to read even at midnight."]
+      ]
+    },
+    {
+      "id": "europa-reisen",
+      "name": "Europa reisen / Interrail",
+      "use": "Interrail, backpacking and city trips across Europe",
+      "de": {"promo": "Eine App für Nah- und Fernverkehr in ganz Europa: Zug zwischen den Städten, U-Bahn, Tram und Bus vor Ort. Ohne für jedes Land eine neue App."},
+      "en": {"promo": "One app for local and long-distance transit across Europe: trains between cities, metro, tram and bus once you are there. No new app for every country."},
+      "slides": [
+        ["europe", "", "", "", ""],
+        ["as-03-route", "Von Stadt zu Stadt.", "Zug, Anschluss und Bus in einer Route, mit Gleis und Umstiegszeit.", "From city to city.", "Train, connection and bus in one route, with platform and change time."],
+        ["as-01-nearby", "Angekommen? Einfach losfahren.", "Abfahrten um dich herum, auch in Städten, deren Öffi-App du nicht hast.", "Arrived? Just go.", "Departures around you, even in cities whose transit app you don't have."],
+        ["as-04-live", "Deine Fahrt, live.", "Die Minuten bis zum Ziel und wo du aussteigst, in jeder Stadt gleich.", "Your trip, live.", "The minutes left and where to get off, the same in every city."],
+        ["as-08-passes", "Pässe und Tickets in einer App.", "Aus PDF, Foto oder Screenshot. Gelesen auf dem Gerät, nichts wird hochgeladen.", "Passes and tickets in one app.", "From a PDF, photo or screenshot. Read on the device, nothing is uploaded."],
+        ["as-05-map", "Cafés, Apotheken, Supermärkte.", "Finde auf der Karte, was in der Nähe ist, und komm mit einem Tipp hin.", "Cafés, pharmacies, supermarkets.", "Find what is nearby on the map and get there with one tap."]
+      ]
+    },
+    {
+      "id": "fernzug",
+      "name": "Fernzug / Long-distance train",
+      "use": "People who take the train instead of flying or driving",
+      "de": {"promo": "Fernzug bis vor die Tür: Bahn, Anschluss und Bus in einer Verbindung, über Grenzen hinweg, mit Gleis, Zugart und Live-Verspätung."},
+      "en": {"promo": "Long-distance train to your door: rail, connection and bus in one journey, across borders, with platform, train type and live delays."},
+      "slides": [
+        ["as-03-route", "Mit dem Zug bis vor die Tür.", "Fernzug, Anschluss und Bus in einer Verbindung, über Grenzen hinweg.", "By train, right to your door.", "Long-distance train, connection and bus in one journey, across borders."],
+        ["as-04-live", "Verspätungen live.", "Deine Fahrt mit den Minuten bis zum Ziel, auch als Live-Aktivität.", "Delays, live.", "Your trip with the minutes left, also as a Live Activity."],
+        ["as-08-passes", "Deine Bahntickets dabei.", "Aus PDF, Foto oder Screenshot, mit Code für die Kontrolle.", "Your rail tickets, with you.", "From a PDF, photo or screenshot, with the code ready for inspection."],
+        ["europe", "", "", "", ""],
+        ["as-01-nearby", "Am Ziel gleich weiter.", "Abfahrten am Bahnhof und um dich herum, sobald du ankommst.", "Keep going when you arrive.", "Departures at the station and around you as soon as you arrive."],
+        ["as-06-dark", "Für Tag und Nacht.", "Jeder Bildschirm hell und dunkel gestaltet, auch im Nachtzug gut lesbar.", "For day and night.", "Every screen is designed light and dark, easy to read even on a night train."]
+      ]
+    },
+    {
+      "id": "barrierefrei",
+      "name": "Barrierefrei / Accessible",
+      "use": "Wheelchair users, people with prams, VoiceOver and large text users",
+      "de": {"promo": "Stufenfreie Routen, rollstuhlgerechte Fahrzeuge auf einen Blick, VoiceOver und große Schrift. Öffi-Planung, die für alle funktioniert."},
+      "en": {"promo": "Step-free routes, wheelchair-accessible vehicles at a glance, VoiceOver and large text. Transit planning that works for everyone."},
+      "slides": [
+        ["as-03-route", "Stufenfrei ans Ziel.", "Plane Routen ohne Stufen und sieh, welche Fahrzeuge rollstuhlgerecht sind.", "Step-free to your destination.", "Plan routes without stairs and see which vehicles are wheelchair accessible."],
+        ["as-01-nearby", "Mit VoiceOver und großer Schrift.", "Abfahrten werden vorgelesen, das Layout passt sich jeder Schriftgröße an.", "With VoiceOver and large text.", "Departures are read aloud, and the layout adapts to every text size."],
+        ["as-04-live", "Weißt immer, wo du aussteigst.", "Die Minuten bis zum Ziel und deine Haltestelle, auch am Sperrbildschirm.", "Always know where to get off.", "The minutes left and your stop, also on the Lock Screen."],
+        ["as-05-map", "Was in der Nähe ist.", "Apotheken, Cafés und Supermärkte auf der Karte, mit einem Tipp hin.", "What is nearby.", "Pharmacies, cafés and supermarkets on the map, one tap to get there."],
+        ["as-06-dark", "Klar lesbar, Tag und Nacht.", "Jeder Bildschirm hell und dunkel gestaltet, mit starkem Kontrast.", "Clear to read, day and night.", "Every screen is designed light and dark, with strong contrast."]
+      ]
+    },
+    {
+      "id": "privat",
+      "name": "Privat & Open Source / Private",
+      "use": "Privacy-minded people, open-source and Fediverse communities",
+      "de": {"promo": "Kein Konto, keine Werbung, kein Tracking. Publit ist Open Source und plant Nah- und Fernverkehr in ganz Europa."},
+      "en": {"promo": "No account, no ads, no tracking. Publit is open source and plans local and long-distance transit across Europe."},
+      "slides": [
+        ["as-01-nearby", "Ohne Konto. Einfach los.", "App öffnen und Abfahrten sehen. Keine Anmeldung, keine Werbung.", "No account. Just go.", "Open the app and see departures. No sign-up, no ads."],
+        ["as-08-passes", "Tickets bleiben bei dir.", "Gelesen auf dem Gerät, nichts wird hochgeladen.", "Your tickets stay with you.", "Read on the device, nothing is uploaded."],
+        ["as-03-route", "Offener Code.", "Publit ist Open Source. Jeder kann nachsehen, was die App tut.", "Open code.", "Publit is open source. Anyone can check what the app does."],
+        ["as-04-live", "Deine Fahrt, live.", "Live-Zeiten aus offenen Daten. Publit sammelt keine Nutzungsdaten.", "Your trip, live.", "Live times from open data. Publit collects no usage data."],
+        ["europe", "", "", "", ""],
+        ["as-06-dark", "Für Tag und Nacht.", "Jeder Bildschirm hell und dunkel gestaltet und gut lesbar.", "For day and night.", "Every screen is designed light and dark and easy to read."]
+      ]
+    }
+  ]
+}
