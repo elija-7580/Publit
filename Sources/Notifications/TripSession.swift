@@ -68,6 +68,7 @@ enum TripSession {
     static func reroute(_ trip: SavedTrip, to itinerary: Itinerary, in trips: TripStore) async {
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
+        RideWatch.shared.forget(trip.id)
         trips.reroute(trip.id, with: itinerary, from: L10n.t("Current location"))
         guard let updated = trips.trip(trip.id) else { return }
         await LiveTripActivity.update(updated)
@@ -77,6 +78,8 @@ enum TripSession {
     static func stop(_ trip: SavedTrip, in trips: TripStore) async {
         trips.stop(trip.id)
         GetOffAlerts.forget(trip.id)
+        RideWatch.shared.forget(trip.id)
+        RideEstimator.shared.forget()
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
         await LiveTripActivity.end(trip.id)

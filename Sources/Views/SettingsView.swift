@@ -7,6 +7,8 @@ struct SettingsView: View {
     @Environment(TicketStore.self) private var tickets
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
+    @AppStorage(RideWatch.enabledKey) private var rideCheck = true
+    @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
     @AppStorage("mapVehicles") private var mapVehicles = true
     @AppStorage("mapOverviewLines") private var mapOverviewLines = true
     @AppStorage("mapOverviewVehicles") private var mapOverviewVehicles = true
@@ -29,6 +31,7 @@ struct SettingsView: View {
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
     @AppStorage(StationViews.byPlatformKey) private var byPlatform = false
     @AppStorage(StationViews.changeGuideKey) private var changeGuide = true
+    @AppStorage(StopPhotos.enabledKey) private var stationPhotos = true
     @AppStorage(NearbyMap.defaultsKey) private var nearbyMap = true
     @State private var exportURL: URL?
     @State private var summary: HangLog.Summary?
@@ -246,11 +249,22 @@ struct SettingsView: View {
                 ForEach(GetOffAlert.allCases) { a in Text(verbatim: a.title).tag(a.rawValue) }
             }
             .accessibilityIdentifier("settingGetOffAlert")
+            Toggle(L10n.t("Wrong vehicle and missed stop"), isOn: $rideCheck)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingRideCheck")
+            Toggle(L10n.t("Estimate the position underground"), isOn: $estimateUnderground)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingEstimateUnderground")
         } header: {
             Text(L10n.t("Started trips"))
         } footer: {
-            Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
+                Text(L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable."))
+                Text(L10n.t("Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”."))
+            }
         }
+        RideDetectionSettingsSection()
         Section(L10n.t("Travel preferences")) {
             RouteOptionsButton()
             Toggle(L10n.t("Show connection timelines"), isOn: $routeTimelines)
@@ -319,6 +333,14 @@ struct SettingsView: View {
             Text(L10n.t("Stations"))
         } footer: {
             Text(L10n.t("Platform map: where each platform of a station is, with its lines and next stops. Departures by platform: the stop board grouped by platform, with where the vehicles go next. Change guide: during a trip, a map from platform to platform with stairs, lifts and exits."))
+        }
+        Section {
+            Toggle(isOn: $stationPhotos) {
+                Label(L10n.t("Station photos"), systemImage: "photo.on.rectangle")
+            }
+            .accessibilityIdentifier("settingStationPhotos")
+        } footer: {
+            Text(L10n.t("Freely licensed photos of the stop from Wikimedia Commons, with author and licence, at the end of the stop board. Wikimedia sees your IP address and the stop you open. Turn off to save data; in Low Data Mode no photos are loaded."))
         }
     }
 

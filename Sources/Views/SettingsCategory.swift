@@ -47,11 +47,11 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var settings: [String] {
         switch self {
         case .general: return ["Start screen", "Stop"]
-        case .travel: return ["Started trips", "Get-off alert", "Route options", "Show connection timelines", "How to read connections",
-                              "Smart routing", "Changes", "Calendar", "Appointments as destinations"]
+        case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
+                              "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations"]
         case .map: return ["Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
-        case .stations: return ["Platform map", "Departures by platform", "Change guide"]
+        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos"]
         case .search: return ["Place search", "Google API key"]
         case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
             + (Features.passes ? ["Tickets on Apple Watch"] : [])
