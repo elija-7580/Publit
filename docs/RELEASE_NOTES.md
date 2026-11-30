@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 120) – 2026-11-30
+## Publit 1.2 (build 121) – 2026-11-30
 
 ### Deutsch
 
@@ -20,6 +20,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Verbindungsliste: „Earlier connections“ steht mittig über den Verbindungen, darunter in einer Zeile das Netz und „Updated …“.
 - Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.
 - Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.
+- Karte: herausgezoomt ist das Bahnnetz grau, damit nur die Live-Züge Farbe tragen, Datenlücken sind grau statt orange, und das Herunterziehen der Nearby-Karte und das Verschieben laufen flüssiger.
 
 ### English
 
@@ -37,6 +38,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Route list: "Earlier connections" sits in the middle above the routes, with the network and "Updated …" in one line below it.
 - Go now: routes more than an hour ahead no longer repeat their departure time above the times.
 - Map: two switches in Settings → Map, "Lines when zoomed out" and "Vehicles when zoomed out", hide the rail network or the moving trains on the zoomed-out map.
+- Map: zoomed out, the rail network is grey so only the live trains carry colour, data gaps are grey instead of orange, and pulling down the Nearby map and panning are smoother.
 
 ## Publit 0.1.3 (build 116) – 2026-11-29
 
