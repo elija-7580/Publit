@@ -89,6 +89,30 @@ struct SettingsView: View {
                             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                             .accessibilityIdentifier("settingsWhatsNew")
                         }
+                        // The guided tour of the first start, again: Settings closes and the tour begins.
+                        Button {
+                            dismiss()
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(450))
+                                TourGuide.shared.start()
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "hand.tap")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Color.signature)
+                                    .frame(width: 28, height: 28)
+                                    .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .accessibilityHidden(true)
+                                Text(L10n.t("Take the tour")).foregroundStyle(Color.ink)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                        .accessibilityIdentifier("settingsTour")
                     } header: {
                         Text(L10n.t("Community"))
                     }

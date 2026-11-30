@@ -427,6 +427,46 @@ final class PublitUITests: XCTestCase {
     func testF26WebsiteStartLight() { websiteStartShots(dark: false) }
     func testF27WebsiteStartDark() { websiteStartShots(dark: true) }
 
+    /// First start: the onboarding offers the guided tour; it walks through Nearby, the map, Plan,
+    /// the live trip, Tickets and Saved with a card per step, and ends on "Start exploring".
+    func testF32GuidedTour() {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.1372, longitude: 11.5755))
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "NO", "-tourDone", "NO", "-wishesHintShown", "YES",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launch()
+        XCTAssertTrue(app.buttons["onboardingNext"].waitForExistence(timeout: 20), "onboarding on the first start")
+        snap("tour-0-welcome")
+        app.buttons["onboardingNext"].tap()
+        XCTAssertTrue(app.buttons["onboardingTour"].waitForExistence(timeout: 5))
+        snap("tour-1-offer")
+        app.buttons["onboardingTour"].tap()
+        // The location step: the permission is asked here, with the reason.
+        XCTAssertTrue(app.otherElements["tourCard-location"].waitForExistence(timeout: 10)
+                      || app.buttons["tourAllowLocation"].waitForExistence(timeout: 5)
+                      || app.buttons["tourNext"].waitForExistence(timeout: 5), "tour starts on Nearby")
+        snap("tour-2-location")
+        if app.buttons["tourAllowLocation"].exists {
+            app.buttons["tourAllowLocation"].tap()
+            allowLocation()
+        } else if app.buttons["tourNext"].exists {
+            app.buttons["tourNext"].tap()
+        }
+        var shot = 3
+        while app.buttons["tourNext"].waitForExistence(timeout: 8), shot < 14 {
+            sleep(2)
+            snap("tour-\(shot)")
+            app.buttons["tourNext"].tap()
+            shot += 1
+        }
+        XCTAssertGreaterThanOrEqual(shot, 9, "whereTo, departures, map, plan, live, tickets, saved")
+        XCTAssertTrue(app.buttons["tourDone"].waitForExistence(timeout: 5), "the last card")
+        snap("tour-\(shot)-done")
+        app.buttons["tourDone"].tap()
+        sleep(1)
+        XCTAssertFalse(app.buttons["tourNext"].exists, "the tour is over")
+    }
+
     /// The interactive "What's new" after updating from the App Store version (build 65): every
     /// page once, then "Continue" closes it and it does not come back on the next start.
     func testF30WhatsNewStory() {

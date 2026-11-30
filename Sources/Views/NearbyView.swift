@@ -62,6 +62,7 @@ struct NearbyView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showMap = true } label: { Label("Station map", systemImage: "map") }
+                    .tourTarget(.stationMap)
             }
         }
         // The search opens as a page of its own, not as a window over the board.
@@ -193,6 +194,7 @@ struct NearbyView: View {
                     }
                     .buttonStyle(.borderless)
                     .tint(.primary)
+                    .tourTarget(group.id == groups.first?.id ? .departures : nil)
                     .contextMenu {
                         Button { go(.place(StopTarget(group).place)) } label: {
                             Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond")
@@ -283,6 +285,7 @@ struct NearbyView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Where to now? Route from your location")
         .accessibilityIdentifier("whereToNow")
+        .tourTarget(.whereTo)
     }
 
     @ViewBuilder
