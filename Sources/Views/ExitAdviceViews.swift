@@ -10,10 +10,10 @@ struct ExitAdviceRow: View {
     let advice: ExitAdvice
     /// The exits of the station to choose from (signed ones); empty: no choice offered.
     var choices: [StationEntrance] = []
-    /// Picks an exit (nil: back to the automatic one).
-    var onPick: ((StationEntrance?) -> Void)? = nil
     /// "Not right?": the part the user says is right (nil: back to Publit's suggestion).
     var onCorrect: ((ExitAdvice.Part?) -> Void)? = nil
+    /// Picks an exit (nil: back to the automatic one).
+    var onPick: ((StationEntrance?) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
