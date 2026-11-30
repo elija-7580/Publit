@@ -787,6 +787,29 @@ final class PublitUITests: XCTestCase {
         XCTAssertEqual(mapMoved, cardMoved, accuracy: 12, "the map did not go up with the list (map \(mapMoved), card \(cardMoved))")
     }
 
+    /// F41 The station map opens from the map at the top: its expand key, and again after the list
+    /// was scrolled up (feedback 2026-11-30: "the map does not open" in build 122). Scrolled up,
+    /// "Where to now?" under the map must still take its tap.
+    func testF41HeroMapOpensStationMap() {
+        let app = launch()
+        let expand = app.buttons["mapHeroExpand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 15), "no map at the top of Nearby")
+        sleep(2)
+        expand.tap()
+        XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "the expand key did not open the station map")
+        snap("hero-expanded")
+        app.navigationBars["Stations"].buttons["Done"].tap()
+        let whereTo = app.buttons["whereToNow"]
+        XCTAssertTrue(whereTo.waitForExistence(timeout: 10), "the station map did not close")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
+        sleep(1)
+        XCTAssertTrue(expand.isHittable, "the expand key is covered after scrolling")
+        expand.tap()
+        XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "scrolled up, the expand key did not open the station map")
+    }
+
     /// F05 Nearby "Where to now?": routes from the current location, leaving now.
     func testF05GoNowFromNearby() {
         let app = launch()

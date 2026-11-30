@@ -190,7 +190,10 @@ struct TransitMapView: UIViewRepresentable {
         var recentered = 0
         /// The map is moving (finger or animation): new lines and vehicle glides wait until it stops.
         /// Swapping every line overlay and animating hundreds of pins mid-gesture made panning stutter.
-        private var moving = false
+        /// A "will change" without its "did change" (MapKit skips it at times, e.g. while the map is laid
+        /// out during the zoom transition) must not hold the lines back for good: it counts for a moment only.
+        private var movingSince: Date?
+        private var moving: Bool { movingSince.map { Date().timeIntervalSince($0) < 1.5 } ?? false }
 
         init(_ parent: TransitMapView) { self.parent = parent }
 
@@ -388,7 +391,9 @@ struct TransitMapView: UIViewRepresentable {
                 multi.isThin = thin
                 return (casing, multi)
             }
-            let fresh: [MKOverlay] = made.map(\.casing) + made.map(\.line)
+            // Zoomed out the trains' lines lie on the grey rail network: a white edge round a 2 pt line
+            // drew every railway twice there (feedback 2026-11-30). Thin lines go without it.
+            let fresh: [MKOverlay] = (thin ? [] : made.map(\.casing)) + made.map(\.line)
             map.removeOverlays(overlays)
             map.addOverlays(fresh, level: .aboveRoads)
             overlays = fresh
@@ -397,11 +402,11 @@ struct TransitMapView: UIViewRepresentable {
         // MARK: MKMapViewDelegate
 
         func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
-            moving = true
+            movingSince = Date()
         }
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
-            moving = false
+            movingSince = nil
             // What arrived while the map moved is drawn now.
             apply(parent.content, to: mapView)
             reportedRegion = true
@@ -429,12 +434,12 @@ struct TransitMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let polygon = overlay as? CoveragePolygon {
-                let r = MKPolygonRenderer(polygon: polygon)
+                let r = HatchedPolygonRenderer(polygon: polygon)
                 CoverageOverlays.style(r, level: polygon.level)
                 return r
             }
             if let circle = overlay as? CoverageCircle {
-                let r = MKCircleRenderer(circle: circle)
+                let r = HatchedCircleRenderer(circle: circle)
                 CoverageOverlays.style(r, level: circle.level)
                 return r
             }
@@ -443,7 +448,7 @@ struct TransitMapView: UIViewRepresentable {
                 let r = MKTileOverlayRenderer(tileOverlay: rail)
                 // Grey (see `RailNetworkOverlay.muted`) and lighter than the live lines on top,
                 // so trains and their own lines stand out.
-                r.alpha = 0.6
+                r.alpha = 0.45
                 return r
             }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }
@@ -455,7 +460,7 @@ struct TransitMapView: UIViewRepresentable {
                 r.lineWidth = line.isThin ? 3 : LineOverlay.width(line.mode) + 3
             } else {
                 r.strokeColor = UIColor(hex: LineColors.strokeHex(line.colorHex, dark: dark))
-                r.lineWidth = line.isThin ? 2 : LineOverlay.width(line.mode)
+                r.lineWidth = line.isThin ? 2.5 : LineOverlay.width(line.mode)
             }
             r.lineCap = .round
             r.lineJoin = .round
