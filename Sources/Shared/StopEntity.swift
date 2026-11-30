@@ -9,15 +9,29 @@ struct StopEntity: AppEntity {
 
     let id: String
     let stopId: String
-    let name: String
-    let lat: Double
-    let lon: Double
+    // Properties a shortcut can read ("Stops nearby" passes them on, e.g. to a map or a message).
+    @Property(title: "Name")
+    var name: String
+    @Property(title: "Latitude")
+    var lat: Double
+    @Property(title: "Longitude")
+    var lon: Double
+    /// Metres from where "Stops nearby" looked; not part of the identifier.
+    @Property(title: "Distance (m)")
+    var distance: Int?
 
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
+    var displayRepresentation: DisplayRepresentation {
+        guard let distance else { return DisplayRepresentation(title: "\(name)") }
+        return DisplayRepresentation(title: "\(name)", subtitle: "\(Fmt.distance(meters: Double(distance)))")
+    }
 
-    init(stopId: String, name: String, lat: Double, lon: Double) {
-        self.stopId = stopId; self.name = name; self.lat = lat; self.lon = lon
+    init(stopId: String, name: String, lat: Double, lon: Double, distance: Int? = nil) {
         id = "\(lat),\(lon)|\(stopId)|\(name)"
+        self.stopId = stopId
+        self.name = name
+        self.lat = lat
+        self.lon = lon
+        self.distance = distance
     }
 
     init?(id: String) {
