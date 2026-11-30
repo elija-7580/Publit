@@ -1,9 +1,122 @@
 {
  "entries": [
   {
-   "build": 117,
+   "build": 118,
    "version": "1.2",
    "date": "2026-11-29",
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Live trip at a glance",
+      "de": "Live-Fahrt auf einen Blick",
+      "cs": "Živá jízda na první pohled",
+      "el": "Ζωντανή διαδρομή με μια ματιά",
+      "es": "El viaje en directo de un vistazo",
+      "fr": "Le trajet en direct d’un coup d’œil",
+      "hu": "Élő utazás egy pillantással",
+      "it": "Il viaggio live a colpo d’occhio",
+      "nl": "Live rit in één oogopslag",
+      "pl": "Podróż na żywo w skrócie",
+      "pt-PT": "A viagem em direto num relance",
+      "ro": "Călătoria live dintr-o privire",
+      "sv": "Liveresan i en blick",
+      "tr": "Canlı yolculuk tek bakışta",
+      "uk": "Поїздка наживо з першого погляду"
+     },
+     "text": {
+      "en": "The card for what to do now also shows the platform, and fewer buttons get in the way.",
+      "de": "Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis, und weniger Knöpfe stehen im Weg.",
+      "cs": "Karta s dalším krokem teď ukazuje i nástupiště a překáží méně tlačítek.",
+      "el": "Η κάρτα με το επόμενο βήμα δείχνει τώρα και την αποβάθρα, με λιγότερα κουμπιά στη μέση.",
+      "es": "La tarjeta con el siguiente paso muestra ahora también el andén, con menos botones por medio.",
+      "fr": "La carte de l’étape en cours affiche aussi le quai, avec moins de boutons inutiles.",
+      "hu": "A következő lépés kártyája már a vágányt is mutatja, és kevesebb gomb van útban.",
+      "it": "La scheda con il prossimo passo mostra ora anche il binario, con meno pulsanti di mezzo.",
+      "nl": "De kaart met de volgende stap toont nu ook het perron, met minder knoppen in de weg.",
+      "pl": "Karta z następnym krokiem pokazuje teraz też peron, a mniej przycisków przeszkadza.",
+      "pt-PT": "O cartão do próximo passo mostra agora também a plataforma, com menos botões pelo meio.",
+      "ro": "Cardul cu pasul următor arată acum și peronul, cu mai puține butoane în cale.",
+      "sv": "Kortet med nästa steg visar nu också spåret, med färre knappar i vägen.",
+      "tr": "Sıradaki adım kartı artık peronu da gösteriyor ve araya daha az düğme giriyor.",
+      "uk": "Картка з наступним кроком тепер показує й платформу, а зайвих кнопок менше."
+     }
+    },
+    {
+     "symbol": "arrow.clockwise",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Always know if times are current",
+      "de": "Immer sehen, ob die Zeiten aktuell sind",
+      "cs": "Vždy víte, zda jsou časy aktuální",
+      "el": "Πάντα ξέρετε αν οι ώρες είναι επίκαιρες",
+      "es": "Sabes siempre si los horarios están al día",
+      "fr": "Toujours savoir si les horaires sont à jour",
+      "hu": "Mindig látod, frissek-e az idők",
+      "it": "Sai sempre se gli orari sono aggiornati",
+      "nl": "Altijd zien of de tijden actueel zijn",
+      "pl": "Zawsze wiesz, czy czasy są aktualne",
+      "pt-PT": "Sabe sempre se os horários estão atualizados",
+      "ro": "Știi mereu dacă orele sunt la zi",
+      "sv": "Se alltid om tiderna är aktuella",
+      "tr": "Saatlerin güncel olup olmadığını hep bilin",
+      "uk": "Завжди видно, чи час актуальний"
+     },
+     "text": {
+      "en": "A line above the live trip says how fresh the times are, they update every 30 seconds, and a tap loads them again.",
+      "de": "Eine Zeile über der Live-Fahrt zeigt, wie frisch die Zeiten sind, sie werden alle 30 Sekunden aktualisiert, und ein Tipp lädt sie neu.",
+      "cs": "Řádek nad živou jízdou ukazuje, jak čerstvé jsou časy, aktualizují se každých 30 sekund a klepnutím je načtete znovu.",
+      "el": "Μια γραμμή πάνω από τη ζωντανή διαδρομή δείχνει πόσο πρόσφατες είναι οι ώρες, ενημερώνονται κάθε 30 δευτερόλεπτα και ένα πάτημα τις φορτώνει ξανά.",
+      "es": "Una línea sobre el viaje en directo indica lo recientes que son los horarios, se actualizan cada 30 segundos y un toque los vuelve a cargar.",
+      "fr": "Une ligne au-dessus du trajet en direct indique la fraîcheur des horaires, mis à jour toutes les 30 secondes, et un toucher les recharge.",
+      "hu": "Az élő utazás fölötti sor mutatja, mennyire frissek az idők, 30 másodpercenként frissülnek, és egy koppintás újratölti őket.",
+      "it": "Una riga sopra il viaggio live dice quanto sono recenti gli orari, si aggiornano ogni 30 secondi e un tocco li ricarica.",
+      "nl": "Een regel boven de live rit laat zien hoe vers de tijden zijn, ze worden elke 30 seconden bijgewerkt en een tik laadt ze opnieuw.",
+      "pl": "Wiersz nad podróżą na żywo mówi, jak świeże są czasy, odświeżają się co 30 sekund, a stuknięcie wczytuje je ponownie.",
+      "pt-PT": "Uma linha por cima da viagem em direto diz quão recentes são os horários, atualizam a cada 30 segundos e um toque volta a carregá-los.",
+      "ro": "Un rând deasupra călătoriei live arată cât de proaspete sunt orele, se actualizează la 30 de secunde, iar o atingere le reîncarcă.",
+      "sv": "En rad ovanför liveresan visar hur färska tiderna är, de uppdateras var 30:e sekund och ett tryck laddar om dem.",
+      "tr": "Canlı yolculuğun üstündeki bir satır saatlerin ne kadar yeni olduğunu gösterir, her 30 saniyede güncellenir ve bir dokunuş yeniden yükler.",
+      "uk": "Рядок над поїздкою наживо показує, наскільки свіжий час, він оновлюється кожні 30 секунд, а дотик завантажує його знову."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (all of Europe on one map, stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.",
+     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
+     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
+     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
+     "Route list: days are shown as dates (\"Sun 29 Nov\" instead of \"Yesterday\") with one colour per weekday, and routes that have already left say \"Departed\" and step back.",
+     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.",
+     "Live trip: the card for what to do now also shows the platform (orange when it changed).",
+     "Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.",
+     "Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.",
+     "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same."
+    ],
+    "de": [
+     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (ganz Europa auf einer Karte, Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.",
+     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
+     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
+     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
+     "Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.",
+     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.",
+     "Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).",
+     "Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.",
+     "Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.",
+     "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe."
+    ]
+   }
+  },
+  {
+   "build": 117,
    "items": [
     {
      "symbol": "list.bullet.rectangle",
@@ -125,25 +238,7 @@
       "uk": "Коротка історія показує найважливіше з минулої версії, і її можна знову відкрити в Налаштуваннях."
      }
     }
-   ],
-   "notes": {
-    "en": [
-     "What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (all of Europe on one map, stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.",
-     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
-     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
-     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
-     "Route list: days are shown as dates (\"Sun 29 Nov\" instead of \"Yesterday\") with one colour per weekday, and routes that have already left say \"Departed\" and step back.",
-     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows."
-    ],
-    "de": [
-     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (ganz Europa auf einer Karte, Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.",
-     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
-     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
-     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
-     "Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.",
-     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen."
-    ]
-   }
+   ]
   },
   {
    "build": 116,
