@@ -1,6 +1,51 @@
 {
  "entries": [
   {
+   "build": 123,
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "A clearer map",
+      "de": "Klarere Karte",
+      "fr": "Une carte plus claire",
+      "it": "Una mappa più chiara",
+      "es": "Un mapa más claro",
+      "pt-PT": "Um mapa mais claro",
+      "nl": "Een duidelijkere kaart",
+      "pl": "Czytelniejsza mapa",
+      "uk": "Зрозуміліша мапа",
+      "ro": "O hartă mai clară",
+      "cs": "Přehlednější mapa",
+      "sv": "En tydligare karta",
+      "el": "Πιο καθαρός χάρτης",
+      "hu": "Áttekinthetőbb térkép",
+      "tr": "Daha net bir harita"
+     },
+     "text": {
+      "en": "The station map opens reliably again, areas without timetable data are hatched instead of shaded, and zoomed out each train line is drawn once.",
+      "de": "Die Stationskarte öffnet sich wieder zuverlässig, Gebiete ohne Fahrplandaten sind schraffiert statt grau gefüllt, und herausgezoomt wird jede Zuglinie nur einmal gezeichnet.",
+      "fr": "La carte des stations s’ouvre de nouveau de façon fiable, les zones sans horaires sont hachurées au lieu d’être grisées et, en vue éloignée, chaque ligne de train n’est dessinée qu’une fois.",
+      "it": "La mappa delle stazioni si apre di nuovo in modo affidabile, le zone senza orari sono tratteggiate invece che ombreggiate e, da lontano, ogni linea ferroviaria è disegnata una sola volta.",
+      "es": "El mapa de estaciones vuelve a abrirse sin fallos, las zonas sin horarios aparecen rayadas en lugar de sombreadas y, con el mapa alejado, cada línea de tren se dibuja una sola vez.",
+      "pt-PT": "O mapa de estações volta a abrir sem falhas, as zonas sem horários aparecem tracejadas em vez de sombreadas e, com o mapa afastado, cada linha de comboio é desenhada uma só vez.",
+      "nl": "De stationskaart opent weer betrouwbaar, gebieden zonder dienstregeling zijn gearceerd in plaats van grijs, en uitgezoomd wordt elke treinlijn maar één keer getekend.",
+      "pl": "Mapa stacji znów otwiera się niezawodnie, obszary bez rozkładów są zakreskowane zamiast zacienione, a po oddaleniu każda linia kolejowa jest rysowana tylko raz.",
+      "uk": "Мапа станцій знову надійно відкривається, райони без розкладів заштриховані замість затінення, а при віддаленні кожна залізнична лінія малюється лише один раз.",
+      "ro": "Harta stațiilor se deschide din nou fără probleme, zonele fără orare sunt hașurate în loc de umbrite, iar de la distanță fiecare linie de tren este desenată o singură dată.",
+      "cs": "Mapa stanic se opět spolehlivě otevírá, oblasti bez jízdních řádů jsou šrafované místo šedé výplně a při oddálení se každá železniční trať kreslí jen jednou.",
+      "sv": "Stationskartan öppnas pålitligt igen, områden utan tidtabeller är streckade i stället för skuggade, och utzoomat ritas varje tåglinje bara en gång.",
+      "el": "Ο χάρτης σταθμών ανοίγει ξανά αξιόπιστα, οι περιοχές χωρίς δρομολόγια είναι διαγραμμισμένες αντί για σκιασμένες και, από μακριά, κάθε σιδηροδρομική γραμμή σχεδιάζεται μόνο μία φορά.",
+      "hu": "Az állomástérkép ismét megbízhatóan megnyílik, a menetrend nélküli területek szürke kitöltés helyett vonalkázottak, és kicsinyítve minden vasútvonal csak egyszer látszik.",
+      "tr": "İstasyon haritası yeniden sorunsuz açılıyor, tarife verisi olmayan alanlar gölgeli yerine taralı gösteriliyor ve uzaklaştırınca her tren hattı yalnızca bir kez çiziliyor."
+     }
+    }
+   ]
+  },
+  {
    "build": 122,
    "version": "1.2",
    "date": "2026-11-30",
