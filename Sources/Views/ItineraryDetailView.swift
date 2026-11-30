@@ -241,6 +241,7 @@ struct ItineraryDetailView: View {
                                    onChange: canChange(leg) ? { changedLeg = LegIndex(id: index) } : nil,
                                    onChangeAt: canChange(leg) ? { changePoint = LegIndex(id: index) } : nil,
                                    exitAdvice: advice[index], exitWalk: exitWalk(after: index),
+                                   onCorrectPart: { ExitAdvice.correctAndReport(index, in: itinerary.legs, to: $0) },
                                    isOnMap: wideMap != nil && mapFocus == index,
                                    onShowOnMap: { showOnMap(index) })
                 }
@@ -874,6 +875,8 @@ struct TimelineLegRow: View {
     var exitAdvice: ExitAdvice? = nil
     /// The walk out of the station after this ride: its exit can be picked here.
     var exitWalk: Leg? = nil
+    /// "Not right?" under the part of the train to board.
+    var onCorrectPart: ((ExitAdvice.Part?) -> Void)? = nil
     /// This step is the one the map shows (iPad, where the map is beside the list).
     var isOnMap = false
     /// Shows this step on the map, framed and highlighted (#221); nil where there is no map.
@@ -978,7 +981,7 @@ struct TimelineLegRow: View {
             if let exitAdvice {
                 let choices = exitWalk.map { StationExits.shared.choices(for: $0) } ?? []
                 let walk = exitWalk
-                ExitAdviceRow(advice: exitAdvice, choices: choices,
+                ExitAdviceRow(advice: exitAdvice, choices: choices, onCorrect: onCorrectPart,
                               onPick: walk == nil ? nil : { (e: StationEntrance?) in
                                   if let walk { StationExits.shared.setPreferred(e, for: walk) }
                               })

@@ -146,3 +146,25 @@ struct WishesClient: Sendable {
         }
     }
 }
+
+// MARK: "Not right?" reports of the boarding hint (ExitAdvice); here, not in ExitAdvice.swift, which the watch builds too.
+
+extension ExitAdvice {
+    /// "Not right?" in the route or the live trip: remember it, and tell publit.eu in the background.
+    static func correctAndReport(_ index: Int, in legs: [Leg], to part: Part?) {
+        if let report = correct(index, in: legs, to: part) {
+            Task.detached { await WishesClient().report(report) }
+        }
+    }
+}
+
+extension WishesClient {
+    /// Sends a "Not right?" report; fails quietly (the correction itself stays on the device).
+    func report(_ r: TrainPartReport) async {
+        var req = URLRequest(url: base.appendingPathComponent("exit-report"), timeoutInterval: 15)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONEncoder().encode(r)
+        _ = try? await session.data(for: req)
+    }
+}

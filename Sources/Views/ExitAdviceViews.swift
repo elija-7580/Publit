@@ -10,6 +10,8 @@ struct ExitAdviceRow: View {
     let advice: ExitAdvice
     /// The exits of the station to choose from (signed ones); empty: no choice offered.
     var choices: [StationEntrance] = []
+    /// "Not right?": the part the user says is right (nil: back to Publit's suggestion).
+    var onCorrect: ((ExitAdvice.Part?) -> Void)? = nil
     /// Picks an exit (nil: back to the automatic one).
     var onPick: ((StationEntrance?) -> Void)? = nil
 
@@ -19,7 +21,14 @@ struct ExitAdviceRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     TrainPartGlyph(part: part)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: board).font(.subheadline.weight(.semibold))
+                        HStack(spacing: 6) {
+                            Text(verbatim: board).font(.subheadline.weight(.semibold))
+                            if advice.partSaved {
+                                Text("Your choice").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(Color.inkFill, in: Capsule())
+                            }
+                        }
                         if let reason = advice.reason {
                             Text(verbatim: reason).font(.footnote).foregroundStyle(.secondary)
                         }
@@ -41,6 +50,30 @@ struct ExitAdviceRow: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("stationExit")
+            }
+            if let onCorrect, advice.part != nil {
+                Menu {
+                    Section("Publit remembers this here and sends it anonymously, so the hint gets better.") {
+                        ForEach([ExitAdvice.Part.front, .middle, .back], id: \.self) { p in
+                            Button {
+                                onCorrect(p)
+                            } label: {
+                                if p == advice.part {
+                                    Label(Self.partName(p), systemImage: "checkmark")
+                                } else {
+                                    Text(verbatim: Self.partName(p))
+                                }
+                            }
+                        }
+                        if advice.partSaved {
+                            Button("Use Publit's suggestion") { onCorrect(nil) }
+                        }
+                    }
+                } label: {
+                    Label("Not right?", systemImage: "hand.raised")
+                        .font(.footnote.weight(.semibold))
+                }
+                .accessibilityIdentifier("correctTrainPart")
             }
             if let onPick, !choices.isEmpty {
                 Menu {
@@ -66,6 +99,12 @@ struct ExitAdviceRow: View {
                 .accessibilityIdentifier("chooseStationExit")
             }
         }
+    }
+}
+
+extension ExitAdviceRow {
+    static func partName(_ p: ExitAdvice.Part) -> String {
+        ExitAdvice(part: p).partText ?? ""
     }
 }
 

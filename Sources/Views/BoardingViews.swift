@@ -77,10 +77,14 @@ struct RouteFacts: View {
             }
             Spacer(minLength: 0)
             if !itinerary.isDirect {
+                let changeAdvice = ExitAdvice.firstChange(itinerary.legs)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: itinerary.transfers == 0 ? "arrow.right" : "arrow.triangle.swap").imageScale(.small)
                     Text(verbatim: Fmt.changes(itinerary.transfers))
+                    // Where to board for the first change (front, middle, back), as in the route's steps.
+                    if let part = changeAdvice?.part { TrainPartGlyph(part: part) }
                 }
+                .accessibilityValue(Text(verbatim: changeAdvice?.boardText ?? ""))
                 .fixedSize()
                 .layoutPriority(1)
                 .accessibilityElement(children: .combine)

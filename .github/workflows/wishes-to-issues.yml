@@ -4,6 +4,8 @@
 # token: no personal token, nothing secret on the wish server. Spam rules in
 # tools/wishes/wishes_to_issues.py (24 h old, 2 votes, at most 5 per run). publit-site's wishes sync
 # then links each issue to its wish, so the status on publit.eu follows the issue's labels.
+# It also keeps one issue with the apps' "Not right?" reports on "Board at the front/middle/back"
+# (tools/wishes/exit_reports_to_issue.py).
 # Optional repository variables: WISHES_ISSUE_MIN_VOTES, WISHES_ISSUE_MIN_HOURS.
 name: Wishes to issues
 on:
@@ -29,3 +31,7 @@ jobs:
           WISHES_ISSUE_MIN_VOTES: ${{ vars.WISHES_ISSUE_MIN_VOTES }}
           WISHES_ISSUE_MIN_HOURS: ${{ vars.WISHES_ISSUE_MIN_HOURS }}
         run: python3 tools/wishes/wishes_to_issues.py
+      - name: "\"Not right?\" reports of the boarding hint into one issue"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/wishes/exit_reports_to_issue.py

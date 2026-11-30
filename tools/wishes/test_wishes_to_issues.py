@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wishes_to_issues as wi
+import exit_reports_to_issue as er
 
 NOW = 1_800_000_000
 DAY = 24 * 3600
@@ -34,6 +35,18 @@ class Body(unittest.TestCase):
         b = wi.issue_body(wish(7, body="line one\n\n@someone"))
         self.assertIn("> line one\n>\n> @​someone", b)
         self.assertEqual(wi.MARKER.search(b).group(1), "7")
+
+
+class ExitReports(unittest.TestCase):
+    def test_table(self):
+        b = er.body([{"station": "Karlsplatz | @x", "line": "U1", "headsign": "Leopoldau", "change": True,
+                      "said": "front", "right": "back", "reports": 2, "last": "2026-11-30", "lat": 48.201, "lon": 16.369}])
+        self.assertIn("| 2 | Karlsplatz / @​x | U1 → Leopoldau | change | front | back | 2026-11-30 |", b)
+        self.assertIn("mlat=48.201&mlon=16.369", b)
+        self.assertTrue(b.rstrip().endswith(er.MARKER))
+
+    def test_empty(self):
+        self.assertIn("No reports yet", er.body([]))
 
 
 if __name__ == "__main__":
