@@ -33,7 +33,6 @@ struct OnboardingView: View {
         }
         .background(Color.ground.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .accessibilityIdentifier("onboarding")
     }
 
     private var header: some View {

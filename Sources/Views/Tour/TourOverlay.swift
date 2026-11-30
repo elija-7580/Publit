@@ -44,7 +44,6 @@ struct TourOverlay: View {
             }
             .environment(\.colorScheme, .dark)
             .transition(.opacity)
-            .accessibilityIdentifier("tour")
             // The permission comes from the system: once answered, on to the next step.
             .onChange(of: location.status) { old, new in
                 if step.kind == .location, old == .notDetermined, new != .notDetermined { guide.next() }
@@ -182,6 +181,7 @@ struct TourOverlay: View {
         .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
         .padding(.bottom, 64) // Above the tab bar.
         .transition(.move(edge: .bottom).combined(with: .opacity))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tourCompact")
     }
 }
