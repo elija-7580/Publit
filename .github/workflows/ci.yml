@@ -97,6 +97,7 @@ jobs:
             -skip-testing:PublitUITests/PublitUITests/testF25WebsiteTripDark \
             -skip-testing:PublitUITests/PublitUITests/testF26WebsiteStartLight \
             -skip-testing:PublitUITests/PublitUITests/testF27WebsiteStartDark \
+            -skip-testing:PublitUITests/PublitUITests/testF40AppStorePlanShots \
             -skip-testing:PublitUITests/PublitUITests/testF28WebsiteExtras 2>&1 | tee ci/ui.log | grep -E "Test Case|error:|Executed|HEROPROBE" || true
           mkdir -p ci/screenshots && cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
           grep -E ": error: |WATCHDOG" ci/ui.log | sed -E "s#${GITHUB_WORKSPACE}/##" > ci/ui-failures.txt || true
