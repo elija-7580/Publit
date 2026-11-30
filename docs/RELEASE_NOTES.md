@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 119) – 2026-11-30
+## Publit 1.2 (build 120) – 2026-11-30
 
 ### Deutsch
 
@@ -17,7 +17,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.
 - Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.
 - Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.
-- Verbindungsliste: „Frühere Verbindungen“ steht in einer Zeile mit Netz und „Aktualisiert …“ statt unter einer einzelnen Statuszeile.
+- Verbindungsliste: „Earlier connections“ steht mittig über den Verbindungen, darunter in einer Zeile das Netz und „Updated …“.
 - Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.
 - Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.
 
@@ -34,7 +34,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.
 - Live trip: the "Back to now" and "Trip overview" buttons in the panel are gone; the map key and the first card do the same.
 - Plan: "Anywhere nearby" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.
-- Route list: "Earlier connections" sits on one line with the network and "Updated …" instead of below a lone status line.
+- Route list: "Earlier connections" sits in the middle above the routes, with the network and "Updated …" in one line below it.
 - Go now: routes more than an hour ahead no longer repeat their departure time above the times.
 - Map: two switches in Settings → Map, "Lines when zoomed out" and "Vehicles when zoomed out", hide the rail network or the moving trains on the zoomed-out map.
 

@@ -184,7 +184,7 @@ struct MoreRoutesButton: View {
     /// "Before 7:41 PM" / "After 9:13 AM".
     let detail: String?
     let loading: Bool
-    /// Centred across the list (false: only as wide as its text, next to the list's status).
+    /// Stretched across the list (false: only as wide as its text, e.g. above the list's status).
     var fill = true
     let action: () -> Void
 
