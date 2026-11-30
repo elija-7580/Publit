@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**282 Views, 8 App Intents, 5 Widgets in 108 Dateien.**
+**283 Views, 9 App Intents, 5 Widgets in 108 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -17,9 +17,9 @@
 - Sichtbare Texte: Nearby · Plan · Tickets · Saved · Done · Minimize
 
 ## `Sources/Intents/PublitIntents.swift`
-- Views: `DeparturesSnippet`
-- App Intents: `NextDeparturesIntent`, `GoHomeIntent`, `GoToWorkIntent`, `GoToPlaceIntent`, `ShowTicketIntent`
-- Sichtbare Texte: Offline. Showing data from %@. · No departures from %@ in the next hour. · %@ to %@ · %@ is cancelled · %@ now · %@ in %lld min · At %@: %@.
+- Views: `DeparturesSnippet`, `StopsNearbySnippet`
+- App Intents: `NextDeparturesIntent`, `StopsNearbyIntent`, `GoHomeIntent`, `GoToWorkIntent`, `GoToPlaceIntent`, `ShowTicketIntent`
+- Sichtbare Texte: Offline. Showing data from %@. · No departures from %@ in the next hour. · %@ to %@ · %@ is cancelled · %@ now · %@ in %lld min · At %@: %@. · Nearest stop: %@, %@ away. · No stops within %@.
 
 ## `Sources/Shared/DirectionLabel.swift`
 - Views: `DirectionLabel`

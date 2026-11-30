@@ -1,6 +1,63 @@
 {
  "entries": [
   {
+   "build": 123,
+   "version": "1.2",
+   "date": "2026-11-30",
+   "items": [
+    {
+     "symbol": "mappin.and.ellipse",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Stops nearby in Shortcuts",
+      "de": "Haltestellen in der Nähe als Kurzbefehl",
+      "fr": "Arrêts à proximité dans Raccourcis",
+      "it": "Fermate vicine in Comandi Rapidi",
+      "es": "Paradas cercanas en Atajos",
+      "pt-PT": "Paragens próximas em Atalhos",
+      "nl": "Haltes in de buurt in Opdrachten",
+      "pl": "Przystanki w pobliżu w Skrótach",
+      "uk": "Зупинки поблизу в Швидких командах",
+      "ro": "Stații din apropiere în Comenzi rapide",
+      "cs": "Zastávky v okolí ve Zkratkách",
+      "sv": "Hållplatser i närheten i Genvägar",
+      "el": "Στάσεις κοντά στις Συντομεύσεις",
+      "hu": "Közeli megállók a Parancsokban",
+      "tr": "Kestirmeler’de yakındaki duraklar"
+     },
+     "text": {
+      "en": "A new Shortcuts action lists the stops within a radius you choose, with name, distance and coordinates for your own shortcuts.",
+      "de": "Eine neue Kurzbefehle-Aktion listet die Haltestellen im gewählten Umkreis auf, mit Name, Entfernung und Koordinaten für deine eigenen Kurzbefehle.",
+      "fr": "Une nouvelle action Raccourcis liste les arrêts dans le rayon choisi, avec nom, distance et coordonnées pour vos propres raccourcis.",
+      "it": "Una nuova azione di Comandi Rapidi elenca le fermate entro il raggio scelto, con nome, distanza e coordinate per le tue scorciatoie.",
+      "es": "Una nueva acción de Atajos muestra las paradas dentro del radio que elijas, con nombre, distancia y coordenadas para tus propios atajos.",
+      "pt-PT": "Uma nova ação de Atalhos lista as paragens dentro do raio que escolher, com nome, distância e coordenadas para os seus atalhos.",
+      "nl": "Een nieuwe actie in Opdrachten toont de haltes binnen de straal die je kiest, met naam, afstand en coördinaten voor je eigen opdrachten.",
+      "pl": "Nowa akcja w Skrótach pokazuje przystanki w wybranym promieniu, z nazwą, odległością i współrzędnymi do własnych skrótów.",
+      "uk": "Нова дія у Швидких командах показує зупинки у вибраному радіусі з назвою, відстанню й координатами для ваших власних команд.",
+      "ro": "O nouă acțiune din Comenzi rapide arată stațiile din raza aleasă, cu nume, distanță și coordonate pentru propriile scurtături.",
+      "cs": "Nová akce ve Zkratkách vypíše zastávky ve zvoleném okruhu s názvem, vzdáleností a souřadnicemi pro vaše vlastní zkratky.",
+      "sv": "En ny åtgärd i Genvägar visar hållplatserna inom den radie du väljer, med namn, avstånd och koordinater för dina egna genvägar.",
+      "el": "Μια νέα ενέργεια στις Συντομεύσεις δείχνει τις στάσεις στην ακτίνα που επιλέγετε, με όνομα, απόσταση και συντεταγμένες για τις δικές σας συντομεύσεις.",
+      "hu": "Egy új Parancsok-művelet felsorolja a megállókat a választott sugáron belül, névvel, távolsággal és koordinátákkal a saját parancsaidhoz.",
+      "tr": "Yeni bir Kestirmeler eylemi, seçtiğiniz yarıçaptaki durakları ad, mesafe ve koordinatlarıyla kendi kestirmeleriniz için listeler."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Shortcuts: new action \"Stops nearby\" lists the stops within a radius you choose (50 m to 3 km), nearest first, with name, distance and coordinates; pass them on to \"Next departures\" or give it any location. Siri: \"Stops near me in Publit\".",
+     "New users get a short guided tour of the app; everyone can take it again in Settings."
+    ],
+    "de": [
+     "Kurzbefehle: neue Aktion „Haltestellen in der Nähe“ listet die Haltestellen im gewählten Umkreis (50 m bis 3 km) auf, die nächste zuerst, mit Name, Entfernung und Koordinaten; weiterreichen an „Nächste Abfahrten“ oder einen beliebigen Ort übergeben. Siri: „Haltestellen in meiner Nähe in Publit“.",
+     "Neue Nutzer bekommen eine kurze Tour durch die App; alle können sie in den Einstellungen erneut starten."
+    ]
+   }
+  },
+  {
    "build": 122,
    "version": "1.2",
    "date": "2026-11-30",
