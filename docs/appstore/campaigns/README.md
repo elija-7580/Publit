@@ -8,7 +8,7 @@ screenshots and promotional text per audience, each with its own link).
 
 | File | What |
 | --- | --- |
-| `events.json` | 8 events Dec 2026 – Feb 2027, texts DE/EN, dates (UTC), badge, screenshot, background |
+| `events.json` | 8 events Dec 2026 – Feb 2027, texts DE/EN, dates (UTC), badge, screenshot, background, deep link (required by App Review; `publit://open` just opens the app) |
 | `pages.json` | 5 Custom Product Pages, promotional text DE/EN, 5–6 iPhone slides with captions each |
 | `art/events/` | `<id>-<lang>-card.png` 1920×1080 and `<id>-<lang>-details.png` 1080×1920 (no text, the App Store overlays it) |
 | `art/pages/<id>/iphone/<lang>/` | 1320×2868 screenshots inside Apple's iPhone 18 Pro Max bezel |

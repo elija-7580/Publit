@@ -13,7 +13,9 @@ import campaign_upload as cu  # noqa: E402  (shares the API helpers)
 ids = [x.strip() for x in os.environ.get("SUBMIT", "").split(",") if x.strip()]
 out = []
 try:
-    evs = {e["id"]: e["reference"] for e in json.load(open(f"{cu.CAMP}/events.json"))["events"]}
+    data = {e["id"]: e for e in json.load(open(f"{cu.CAMP}/events.json"))["events"]}
+    evs = {i: e["reference"] for i, e in data.items()}
+    links = {e["reference"]: e.get("deepLink") for e in data.values()}
     app = cu.call("GET", "/v1/apps?filter[bundleId]=io.github.elija7580.publit").json()["data"][0]["id"]
     have = {e["attributes"]["referenceName"]: e for e in cu.call("GET", f"/v1/apps/{app}/appEvents?limit=200").json().get("data", [])}
     items = []
@@ -22,7 +24,11 @@ try:
         e = have.get(ref)
         if not e: cu.log("not found", i, ref); continue
         cu.log("event", ref, e["attributes"].get("eventState"))
-        if e["attributes"].get("eventState") in ("DRAFT", "READY_FOR_REVIEW", "REJECTED"): items.append(e)
+        if e["attributes"].get("eventState") in ("DRAFT", "READY_FOR_REVIEW", "REJECTED"):
+            # App Review needs a deep link; the app ignores unknown publit:// links and simply opens.
+            if links.get(ref) and e["attributes"].get("deepLink") != links[ref]:
+                cu.call("PATCH", f"/v1/appEvents/{e['id']}", {"data": {"type": "appEvents", "id": e["id"], "attributes": {"deepLink": links[ref]}}})
+            items.append(e)
     if items:
         for e in items:  # what App Store Connect has, to see a missing attribute in the log
             cu.log("attrs", json.dumps(cu.call("GET", f"/v1/appEvents/{e['id']}").json().get("data", {}).get("attributes", {}))[:1500])

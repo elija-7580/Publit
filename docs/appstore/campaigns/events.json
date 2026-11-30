@@ -10,7 +10,7 @@
       "publish": "2026-12-02T08:00:00Z",
       "start": "2026-12-02T08:00:00Z",
       "end": "2026-12-16T22:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-05-map", "bg": [244, 244, 242], "motif": "rails",
       "de": {"name": "Publit 1.2: Ruhigere Karte", "short": "Live-Züge in Farbe, die Karte läuft flüssiger", "long": "Herausgezoomt sind nur die Live-Züge farbig, und die Karte folgt deinem Finger flüssiger. Jetzt aktualisieren."},
       "en": {"name": "Publit 1.2: A calmer map", "short": "Live trains in colour, smoother to move around", "long": "Zoomed out, only the live trains are in colour, and the map follows your finger more smoothly. Update now."}
@@ -24,7 +24,7 @@
       "publish": "2026-12-03T08:00:00Z",
       "start": "2026-12-05T08:00:00Z",
       "end": "2026-12-24T16:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-03-route", "bg": [24, 58, 44], "motif": "lights",
       "de": {"name": "Mit Öffis zum Weihnachtsmarkt", "short": "Kein Parkplatz nötig, die Route steht sofort", "long": "Gib den Markt als Ziel ein, und Publit zeigt dir die Verbindungen mit Bus, Tram und U-Bahn, live und ohne Konto."},
       "en": {"name": "Christmas markets by transit", "short": "No parking needed, your route in seconds", "long": "Enter the market as your destination and Publit shows you the way by bus, tram and metro, live and without an account."}
@@ -38,7 +38,7 @@
       "publish": "2026-12-08T08:00:00Z",
       "start": "2026-12-13T05:00:00Z",
       "end": "2026-12-20T22:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-01-nearby", "bg": [17, 17, 17], "motif": "rails",
       "de": {"name": "Fahrplanwechsel am 13.12.", "short": "Neue Fahrpläne in ganz Europa, direkt in Publit", "long": "Am 13. Dezember ändern sich viele Fahrpläne. Publit plant mit den neuen Daten, sobald die Betriebe sie veröffentlichen."},
       "en": {"name": "Timetable change on 13 Dec", "short": "New timetables across Europe, right in Publit", "long": "Many timetables change on 13 December. Publit plans with the new data as soon as operators publish it."}
@@ -52,7 +52,7 @@
       "publish": "2026-12-10T08:00:00Z",
       "start": "2026-12-17T06:00:00Z",
       "end": "2027-01-06T22:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-04-live", "bg": [22, 34, 64], "motif": "snow",
       "de": {"name": "Zu Weihnachten mit dem Zug", "short": "Fernzug, Anschluss und Bus bis vor die Tür", "long": "Plan die Fahrt nach Hause über Grenzen hinweg und sieh unterwegs live, ob dein Anschluss klappt."},
       "en": {"name": "Home for the holidays by train", "short": "Train, connection and bus to your door", "long": "Plan the trip home across borders and see live on the way whether your connection will work."}
@@ -66,7 +66,7 @@
       "publish": "2026-12-24T08:00:00Z",
       "start": "2026-12-31T15:00:00Z",
       "end": "2027-01-01T08:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-06-dark", "bg": [12, 12, 14], "motif": "sparkle",
       "de": {"name": "Silvester: sicher heim", "short": "Nachtverkehr und Live-Zeiten in der Silvesternacht", "long": "In der Silvesternacht fahren viele Linien öfter oder länger. Publit zeigt dir live, was jetzt noch fährt."},
       "en": {"name": "New Year's Eve: get home safe", "short": "Night services and live times on New Year's Eve", "long": "Many lines run more often or later on New Year's Eve. Publit shows you live what is still running."}
@@ -80,7 +80,7 @@
       "publish": "2026-12-27T08:00:00Z",
       "start": "2027-01-02T06:00:00Z",
       "end": "2027-02-01T22:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-03-route", "bg": [214, 230, 240], "motif": "snow",
       "de": {"name": "Mit dem Zug in den Skiurlaub", "short": "Vom Bahnhof bis zum Skibus in einer Route", "long": "Plan die Anreise in die Berge mit Zug und Bus und hab deine Tickets gleich in der App dabei."},
       "en": {"name": "Ski trip by train", "short": "From the station to the ski bus in one route", "long": "Plan your trip to the mountains by train and bus, with your tickets right there in the app."}
@@ -94,7 +94,7 @@
       "publish": "2027-01-04T08:00:00Z",
       "start": "2027-01-07T05:00:00Z",
       "end": "2027-01-24T22:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-09-widgets", "bg": [244, 244, 242], "motif": "rails",
       "de": {"name": "Zurück im Alltag", "short": "Deine Abfahrten direkt am Home-Bildschirm", "long": "Leg dir das Publit-Widget für deine Haltestelle an und sieh die nächsten Abfahrten, ohne die App zu öffnen."},
       "en": {"name": "Back to the daily commute", "short": "Your departures right on the Home Screen", "long": "Add the Publit widget for your stop and see the next departures without opening the app."}
@@ -108,7 +108,7 @@
       "publish": "2027-01-25T08:00:00Z",
       "start": "2027-02-01T06:00:00Z",
       "end": "2027-02-28T22:00:00Z",
-      "deepLink": "",
+      "deepLink": "publit://open",
       "shot": "as-08-passes", "bg": [255, 197, 49], "motif": "rails",
       "de": {"name": "Semesterferien in Europa", "short": "Zug zwischen Städten, Öffis vor Ort", "long": "Fernzug zwischen den Städten, U-Bahn und Bus vor Ort: Publit plant beides in einer App, in ganz Europa."},
       "en": {"name": "Semester break across Europe", "short": "Trains between cities, transit in each one", "long": "Trains between cities, metro and bus once you are there: Publit plans both in one app, across Europe."}
