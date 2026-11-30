@@ -2,9 +2,6 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 /// "Board at the front · Take exit B2": worked out per trip from where the walk after the ride leaves
 /// the platform (stairs, lift, the station door it uses) or, at a change, where the next train leaves.
@@ -129,15 +126,6 @@ extension ExitAdvice {
     }
 }
 
-extension ExitAdvice {
-    /// "Not right?" in the route or the live trip: remember it, and tell publit.eu in the background.
-    static func correctAndReport(_ index: Int, in legs: [Leg], to part: Part?) {
-        if let report = correct(index, in: legs, to: part) {
-            Task.detached { await WishesClient().report(report) }
-        }
-    }
-}
-
 /// "Board at the back" was right, not "at the front": sent to publit.eu without anything about the
 /// person or the device (station, line, direction, what was said and what is right, rounded position).
 struct TrainPartReport: Codable, Equatable, Sendable {
@@ -167,17 +155,6 @@ extension StationExits {
         all[key] = part?.rawValue
         defaults.set(all, forKey: Self.correctedPartKey)
         NotificationCenter.default.post(name: Self.preferenceChanged, object: self)
-    }
-}
-
-extension WishesClient {
-    /// Sends a "Not right?" report; fails quietly (the correction itself stays on the device).
-    func report(_ r: TrainPartReport) async {
-        var req = URLRequest(url: base.appendingPathComponent("exit-report"), timeoutInterval: 15)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try? JSONEncoder().encode(r)
-        _ = try? await session.data(for: req)
     }
 }
 
