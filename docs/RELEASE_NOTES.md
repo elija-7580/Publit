@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 123) – 2026-11-30
+
+### Deutsch
+
+- Karte: Die Stationskarte öffnet sich wieder zuverlässig; hochgescrollt reicht die Karte oben nicht mehr über die Karten darunter.
+- Karte: Gebiete ohne Fahrplandaten sind schraffiert statt grau gefüllt; herausgezoomt haben Zuglinien keinen weißen Rand, und das Bahnnetz ist heller.
+
+### English
+
+- Map: the station map opens reliably again; scrolled up, the map at the top no longer reaches over the cards below it.
+- Map: areas without timetable data are hatched instead of filled grey; zoomed out, train lines have no white edge and the rail network is lighter.
+
 ## Publit 1.2 (build 122) – 2026-11-30
 
 ### Deutsch
