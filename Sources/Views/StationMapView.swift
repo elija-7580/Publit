@@ -27,6 +27,11 @@ final class TransitMapModel {
     var showStations = true { didSet { if showStations != oldValue { bumpStations() } } }
     var showLines = true { didSet { if showLines != oldValue { publishShapes() } } }
     var showVehicles = true { didSet { if showVehicles != oldValue { tick() } } }
+    /// Settings → Map: lines and vehicles also when zoomed out past the detail view (trains only).
+    var overviewLines = true { didSet { if overviewLines != oldValue { publishShapes() } } }
+    var overviewVehicles = true { didSet { if overviewVehicles != oldValue { tick() } } }
+    private var linesShown: Bool { showLines && (!liveOverview || overviewLines) }
+    private var vehiclesShown: Bool { showVehicles && (!liveOverview || overviewVehicles) }
     var showSharing = false { didSet { if showSharing != oldValue { Task { await loadRentals(force: true) } } } }
 
     @ObservationIgnored private var region: MKCoordinateRegion?
@@ -123,7 +128,7 @@ final class TransitMapModel {
         guard active, let r = region else { return }
         let (lo, hi) = Self.box(r, grow: 0.1)
         let at = now.addingTimeInterval(Self.glideSeconds)
-        let list = showVehicles && !liveHidden ? LiveMap.vehicles(tracks, at: at, min: lo, max: hi) : []
+        let list = vehiclesShown && !liveHidden ? LiveMap.vehicles(tracks, at: at, min: lo, max: hi) : []
         if list.isEmpty && content.vehicles.isEmpty { return }
         content.vehicles = list
         content.vehiclesVersion += 1
@@ -226,11 +231,13 @@ final class TransitMapModel {
             tracks = []
             shapes = [:]
             publishShapes()
+            tick()
         }
         let wasHidden = liveHidden
         liveHidden = false
         if wasHidden, !segments.isEmpty { rebuildLive() }
-        guard showLines || showVehicles else { return }
+        // Zoomed out with both switched off in Settings: nothing to download.
+        guard linesShown || vehiclesShown else { return }
         let (vlo, vhi) = Self.box(r, grow: 0)
         // Small pans stay inside the last (larger) box: no new request.
         if !force, let b = liveBox, vlo.lat >= b.min.lat, vlo.lon >= b.min.lon, vhi.lat <= b.max.lat, vhi.lon <= b.max.lon,
@@ -296,7 +303,7 @@ final class TransitMapModel {
     @ObservationIgnored private var lastShapeFilter = ModeFilter()
 
     private func publishShapes() {
-        content.shapes = showLines && !liveHidden
+        content.shapes = linesShown && !liveHidden
             ? shapes.values.sorted { LiveMap.rank($0.mode) != LiveMap.rank($1.mode) ? LiveMap.rank($0.mode) < LiveMap.rank($1.mode) : $0.id < $1.id }
             : []
         content.overview = liveOverview
@@ -377,6 +384,8 @@ struct StationMapView: View {
     @AppStorage("mapStations") private var showStations = true
     @AppStorage("mapLines") private var showLines = true
     @AppStorage("mapVehicles") private var showVehicles = true
+    @AppStorage("mapOverviewLines") private var overviewLines = true
+    @AppStorage("mapOverviewVehicles") private var overviewVehicles = true
     /// Publit's own vehicle pictures instead of the line badges (#32); off by default.
     @AppStorage(VehicleIconKind.defaultsKey) private var vehicleIcons = false
     /// Apple's map, or OpenStreetMap's (#33).
@@ -409,7 +418,7 @@ struct StationMapView: View {
     var body: some View {
         NavigationStack {
             TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
-                           look: look, coverage: showCoverage, railNetwork: railNetworkShown, focus: focus,
+                           look: look, coverage: coverageShown, railNetwork: railNetworkShown, focus: focus,
                            glide: TransitMapModel.glideSeconds,
                            vehicleIcons: vehicleIcons,
                            onRegion: { model.regionChanged($0); region = $0 },
@@ -534,12 +543,16 @@ struct StationMapView: View {
             model.showStations = showStations
             model.showLines = showLines
             model.showVehicles = showVehicles
+            model.overviewLines = overviewLines
+            model.overviewVehicles = overviewVehicles
             model.showSharing = showSharing
         }
         .onChange(of: storedModes) { model.filter = ModeFilter(storageValue: storedModes) }
         .onChange(of: showStations) { model.showStations = showStations }
         .onChange(of: showLines) { model.showLines = showLines }
         .onChange(of: showVehicles) { model.showVehicles = showVehicles }
+        .onChange(of: overviewLines) { model.overviewLines = overviewLines }
+        .onChange(of: overviewVehicles) { model.overviewVehicles = overviewVehicles }
         .onChange(of: showSharing) { model.showSharing = showSharing }
         .onDisappear { model.pause() }
         .task(id: scenePhase) {
@@ -645,6 +658,9 @@ struct StationMapView: View {
 
     /// The rail network is drawn: switched on and the map zoomed out to a country or more.
     private var railNetworkShown: Bool { showRailNetwork && RailTiles.shows(span: region?.span.latitudeDelta ?? 0) }
+    /// Data gaps only up to a country's size: zoomed out further, whole countries of shading drown out
+    /// the rail network and the trains (and read like closed areas, not like missing timetables).
+    private var coverageShown: Bool { showCoverage && (region?.span.latitudeDelta ?? 0) <= TransitMapModel.regionalSpan }
 
     private var layersButton: some View {
         Button {

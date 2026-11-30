@@ -1,9 +1,260 @@
 {
  "entries": [
   {
-   "build": 118,
+   "build": 121,
    "version": "1.2",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "A calmer map",
+      "de": "Ruhigere Karte",
+      "fr": "Une carte plus calme",
+      "it": "Una mappa più tranquilla",
+      "es": "Un mapa más tranquilo",
+      "pt-PT": "Um mapa mais calmo",
+      "nl": "Een rustigere kaart",
+      "pl": "Spokojniejsza mapa",
+      "uk": "Спокійніша мапа",
+      "ro": "O hartă mai liniștită",
+      "cs": "Klidnější mapa",
+      "sv": "En lugnare karta",
+      "el": "Πιο ήρεμος χάρτης",
+      "hu": "Nyugodtabb térkép",
+      "tr": "Daha sade harita"
+     },
+     "text": {
+      "en": "Zoomed out, only the live trains are in colour, and the map follows your finger more smoothly.",
+      "de": "Herausgezoomt sind nur die Live-Züge farbig, und die Karte folgt deinem Finger flüssiger.",
+      "fr": "En vue éloignée, seuls les trains en direct sont en couleur, et la carte suit votre doigt plus en douceur.",
+      "it": "Da lontano solo i treni in tempo reale sono a colori, e la mappa segue il dito in modo più fluido.",
+      "es": "Con el zoom alejado, solo los trenes en directo tienen color, y el mapa sigue tu dedo con más suavidad.",
+      "pt-PT": "Com o mapa afastado, só os comboios em direto têm cor, e o mapa segue o teu dedo com mais suavidade.",
+      "nl": "Uitgezoomd zijn alleen de live treinen gekleurd, en de kaart volgt je vinger soepeler.",
+      "pl": "Po oddaleniu kolorowe są tylko pociągi na żywo, a mapa płynniej podąża za palcem.",
+      "uk": "У віддаленому масштабі кольорові лише потяги наживо, а мапа плавніше рухається за пальцем.",
+      "ro": "De departe, doar trenurile în timp real sunt colorate, iar harta îți urmează degetul mai lin.",
+      "cs": "Při oddálení jsou barevné jen živé vlaky a mapa plynuleji sleduje prst.",
+      "sv": "Utzoomat är bara tågen i realtid färgade, och kartan följer fingret mjukare.",
+      "el": "Σε μακρινή προβολή μόνο τα ζωντανά τρένα έχουν χρώμα και ο χάρτης ακολουθεί το δάχτυλό σου πιο ομαλά.",
+      "hu": "Kicsinyítve csak az élő vonatok színesek, és a térkép simábban követi az ujjadat.",
+      "tr": "Uzaklaştırınca yalnızca canlı trenler renkli ve harita parmağını daha akıcı izliyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "What's new: version 1.2 opens with a short story of what is new since the last test builds (all of Europe on one map, the live trip at a glance, dates with a colour per weekday, the lighter Plan form, Anywhere nearby) and the fixes people noticed.",
+     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
+     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
+     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
+     "Route list: days are shown as dates (\"Sun 29 Nov\" instead of \"Yesterday\") with one colour per weekday, and routes that have already left say \"Departed\" and step back.",
+     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.",
+     "Live trip: the card for what to do now also shows the platform (orange when it changed).",
+     "Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.",
+     "Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.",
+     "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same.",
+     "Plan: \"Anywhere nearby\" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.",
+     "Route list: \"Earlier connections\" sits in the middle above the routes, with the network and \"Updated …\" in one line below it.",
+     "Go now: routes more than an hour ahead no longer repeat their departure time above the times.",
+     "Map: two switches in Settings → Map, \"Lines when zoomed out\" and \"Vehicles when zoomed out\", hide the rail network or the moving trains on the zoomed-out map.",
+     "Map: zoomed out, the rail network is grey so only the live trains carry colour, data gaps are grey instead of orange, and pulling down the Nearby map and panning are smoother."
+    ],
+    "de": [
+     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.",
+     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
+     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
+     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
+     "Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.",
+     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.",
+     "Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).",
+     "Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.",
+     "Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.",
+     "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.",
+     "Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.",
+     "Verbindungsliste: „Earlier connections“ steht mittig über den Verbindungen, darunter in einer Zeile das Netz und „Updated …“.",
+     "Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.",
+     "Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.",
+     "Karte: herausgezoomt ist das Bahnnetz grau, damit nur die Live-Züge Farbe tragen, Datenlücken sind grau statt orange, und das Herunterziehen der Nearby-Karte und das Verschieben laufen flüssiger."
+    ]
+   }
+  },
+  {
+   "build": 120,
+   "items": [
+    {
+     "symbol": "list.bullet.rectangle",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Earlier connections, centred",
+      "de": "Frühere Verbindungen mittig",
+      "fr": "Correspondances plus tôt, centrées",
+      "it": "Collegamenti precedenti al centro",
+      "es": "Conexiones anteriores, centradas",
+      "pt-PT": "Ligações anteriores ao centro",
+      "nl": "Eerdere verbindingen in het midden",
+      "pl": "Wcześniejsze połączenia na środku",
+      "uk": "Раніші сполучення по центру",
+      "ro": "Legături mai devreme, centrate",
+      "cs": "Dřívější spojení uprostřed",
+      "sv": "Tidigare förbindelser i mitten",
+      "el": "Προηγούμενες συνδέσεις στο κέντρο",
+      "hu": "Korábbi járatok középen",
+      "tr": "Daha erken bağlantılar ortada"
+     },
+     "text": {
+      "en": "The button sits in the middle above your routes, with the network and the update time just below it.",
+      "de": "Der Knopf steht mittig über deinen Verbindungen, darunter das Netz und der Stand der Liste.",
+      "fr": "Le bouton est centré au-dessus de vos trajets, avec le réseau et l’heure de mise à jour juste en dessous.",
+      "it": "Il pulsante sta al centro sopra i tuoi percorsi, con la rete e l’ora di aggiornamento subito sotto.",
+      "es": "El botón está centrado sobre tus rutas, con la red y la hora de actualización justo debajo.",
+      "pt-PT": "O botão fica ao centro por cima dos teus percursos, com a rede e a hora de atualização logo abaixo.",
+      "nl": "De knop staat in het midden boven je routes, met het netwerk en het tijdstip van bijwerken eronder.",
+      "pl": "Przycisk jest na środku nad trasami, a pod nim sieć i godzina aktualizacji.",
+      "uk": "Кнопка стоїть по центру над маршрутами, а під нею мережа й час оновлення.",
+      "ro": "Butonul stă la mijloc deasupra rutelor, cu rețeaua și ora actualizării chiar dedesubt.",
+      "cs": "Tlačítko je uprostřed nad spojeními, pod ním síť a čas aktualizace.",
+      "sv": "Knappen står i mitten ovanför dina resor, med nätet och uppdateringstiden strax under.",
+      "el": "Το κουμπί βρίσκεται στο κέντρο πάνω από τις διαδρομές σου, με το δίκτυο και την ώρα ενημέρωσης ακριβώς από κάτω.",
+      "hu": "A gomb középen áll az útvonalak felett, alatta a hálózat és a frissítés ideje.",
+      "tr": "Düğme rotalarının üstünde ortada duruyor, hemen altında ağ ve güncellenme saati var."
+     }
+    }
+   ]
+  },
+  {
+   "build": 119,
+   "items": [
+    {
+     "symbol": "scope",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Anywhere nearby, fixed",
+      "de": "Irgendwo in der Nähe repariert",
+      "fr": "« À proximité » réparé",
+      "it": "«Nei dintorni» riparato",
+      "es": "«Cerca de aquí» arreglado",
+      "pt-PT": "«Perto daqui» corrigido",
+      "nl": "‘Ergens in de buurt’ hersteld",
+      "pl": "„Gdziekolwiek w pobliżu” naprawione",
+      "uk": "«Будь-де поблизу» виправлено",
+      "ro": "„Oriunde în apropiere” reparat",
+      "cs": "„Kdekoli poblíž“ opraveno",
+      "sv": "”Var som helst i närheten” fixat",
+      "el": "Το «Οπουδήποτε κοντά» διορθώθηκε",
+      "hu": "„Bárhol a közelben” javítva",
+      "tr": "“Yakında herhangi bir yer” düzeltildi"
+     },
+     "text": {
+      "en": "Tap the tile to choose how far from your start or destination a stop may be.",
+      "de": "Tippe auf die Kachel und wähle, wie weit eine Haltestelle von Start oder Ziel entfernt sein darf.",
+      "fr": "Touche la tuile pour choisir à quelle distance du départ ou de l’arrivée un arrêt peut se trouver.",
+      "it": "Tocca il riquadro per scegliere quanto può distare una fermata dalla partenza o dalla destinazione.",
+      "es": "Toca la casilla para elegir a qué distancia del origen o del destino puede estar una parada.",
+      "pt-PT": "Toca no mosaico para escolher a que distância da partida ou do destino pode ficar uma paragem.",
+      "nl": "Tik op de tegel om te kiezen hoe ver een halte van je vertrek of bestemming mag liggen.",
+      "pl": "Stuknij kafelek, aby wybrać, jak daleko od startu lub celu może być przystanek.",
+      "uk": "Торкніться плитки, щоб вибрати, наскільки далеко від початку чи мети може бути зупинка.",
+      "ro": "Atinge dala ca să alegi cât de departe de plecare sau destinație poate fi o stație.",
+      "cs": "Klepnutím na dlaždici zvolíš, jak daleko od startu nebo cíle smí zastávka být.",
+      "sv": "Tryck på rutan för att välja hur långt från start eller mål en hållplats får ligga.",
+      "el": "Πάτησε το πλακίδιο για να επιλέξεις πόσο μακριά από την αφετηρία ή τον προορισμό μπορεί να είναι μια στάση.",
+      "hu": "Koppints a csempére, és válaszd ki, milyen messze lehet egy megálló az indulástól vagy a céltól.",
+      "tr": "Bir durağın başlangıç ya da varış noktasından ne kadar uzakta olabileceğini seçmek için kutucuğa dokun."
+     }
+    },
+    {
+     "symbol": "list.bullet.rectangle",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "A calmer route list",
+      "de": "Ruhigere Verbindungsliste",
+      "fr": "Une liste d’itinéraires plus calme",
+      "it": "Un elenco percorsi più ordinato",
+      "es": "Una lista de rutas más tranquila",
+      "pt-PT": "Uma lista de percursos mais calma",
+      "nl": "Een rustigere routelijst",
+      "pl": "Spokojniejsza lista połączeń",
+      "uk": "Спокійніший список маршрутів",
+      "ro": "O listă de rute mai liniștită",
+      "cs": "Klidnější seznam spojení",
+      "sv": "En lugnare reselista",
+      "el": "Πιο ήρεμη λίστα διαδρομών",
+      "hu": "Nyugodtabb útvonallista",
+      "tr": "Daha sade rota listesi"
+     },
+     "text": {
+      "en": "Earlier connections sits on one line with the time the list was updated, and routes later in the day no longer show their time twice.",
+      "de": "„Frühere Verbindungen“ steht in einer Zeile mit dem Stand der Liste, und spätere Verbindungen zeigen ihre Uhrzeit nicht mehr doppelt.",
+      "fr": "« Correspondances plus tôt » partage une ligne avec l’heure de mise à jour, et les trajets plus tardifs n’affichent plus leur heure deux fois.",
+      "it": "«Collegamenti precedenti» sta su una riga con l’ora di aggiornamento, e i percorsi più tardi non mostrano più l’orario due volte.",
+      "es": "«Conexiones anteriores» comparte línea con la hora de actualización, y las rutas más tardías ya no muestran su hora dos veces.",
+      "pt-PT": "«Ligações anteriores» fica numa linha com a hora de atualização, e os percursos mais tarde já não mostram a hora duas vezes.",
+      "nl": "‘Eerdere verbindingen’ staat op één regel met het tijdstip van bijwerken, en latere routes tonen hun tijd niet meer dubbel.",
+      "pl": "„Wcześniejsze połączenia” są w jednym wierszu z godziną aktualizacji, a późniejsze trasy nie pokazują już godziny dwa razy.",
+      "uk": "«Раніші сполучення» стоять в одному рядку з часом оновлення, а пізніші маршрути більше не показують час двічі.",
+      "ro": "„Legături mai devreme” stă pe un rând cu ora actualizării, iar rutele mai târzii nu își mai arată ora de două ori.",
+      "cs": "„Dřívější spojení“ je na jednom řádku s časem aktualizace a pozdější spojení už neukazují čas dvakrát.",
+      "sv": "”Tidigare förbindelser” står på en rad med när listan uppdaterades, och senare resor visar inte längre tiden två gånger.",
+      "el": "Οι «Προηγούμενες συνδέσεις» βρίσκονται σε μία γραμμή με την ώρα ενημέρωσης και οι μεταγενέστερες διαδρομές δεν δείχνουν πια την ώρα δύο φορές.",
+      "hu": "A „Korábbi járatok” egy sorban áll a frissítés idejével, a későbbi útvonalak pedig már nem mutatják kétszer az időt.",
+      "tr": "“Daha erken bağlantılar” listenin güncellenme saatiyle aynı satırda duruyor ve daha geç rotalar saatlerini artık iki kez göstermiyor."
+     }
+    },
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Your map, your way",
+      "de": "Deine Karte, wie du willst",
+      "fr": "Ta carte, à ta façon",
+      "it": "La tua mappa, a modo tuo",
+      "es": "Tu mapa, a tu manera",
+      "pt-PT": "O teu mapa, à tua maneira",
+      "nl": "Jouw kaart, jouw manier",
+      "pl": "Twoja mapa, po Twojemu",
+      "uk": "Ваша мапа, по-вашому",
+      "ro": "Harta ta, cum vrei tu",
+      "cs": "Tvoje mapa po tvém",
+      "sv": "Din karta, ditt sätt",
+      "el": "Ο χάρτης σου, όπως θες",
+      "hu": "A térképed, ahogy szeretnéd",
+      "tr": "Haritan, senin tarzın"
+     },
+     "text": {
+      "en": "In Settings → Map you choose whether lines and vehicles stay on the map when you zoom out.",
+      "de": "Unter Einstellungen → Karte wählst du, ob Linien und Fahrzeuge beim Rauszoomen auf der Karte bleiben.",
+      "fr": "Dans Réglages → Carte, tu choisis si les lignes et les véhicules restent affichés quand tu dézoomes.",
+      "it": "In Impostazioni → Mappa scegli se linee e veicoli restano visibili quando allontani la mappa.",
+      "es": "En Ajustes → Mapa eliges si las líneas y los vehículos siguen en el mapa al alejarlo.",
+      "pt-PT": "Em Definições → Mapa escolhes se as linhas e os veículos ficam no mapa quando o afastas.",
+      "nl": "In Instellingen → Kaart kies je of lijnen en voertuigen zichtbaar blijven als je uitzoomt.",
+      "pl": "W Ustawienia → Mapa wybierasz, czy linie i pojazdy zostają na mapie po oddaleniu.",
+      "uk": "У Налаштування → Мапа ви вибираєте, чи лишаються лінії й транспорт на мапі під час віддалення.",
+      "ro": "În Setări → Hartă alegi dacă liniile și vehiculele rămân pe hartă când micșorezi.",
+      "cs": "V Nastavení → Mapa zvolíš, zda linky a vozidla zůstanou na mapě při oddálení.",
+      "sv": "I Inställningar → Karta väljer du om linjer och fordon syns när du zoomar ut.",
+      "el": "Στις Ρυθμίσεις → Χάρτης επιλέγεις αν οι γραμμές και τα οχήματα μένουν στον χάρτη όταν κάνεις σμίκρυνση.",
+      "hu": "A Beállítások → Térkép menüben eldöntöd, hogy a vonalak és járművek kicsinyítéskor is látszanak-e.",
+      "tr": "Ayarlar → Harita'da uzaklaştırınca hatların ve araçların haritada kalıp kalmayacağını seçersin."
+     }
+    }
+   ]
+  },
+  {
+   "build": 118,
    "items": [
     {
      "symbol": "tram.fill",
@@ -87,33 +338,7 @@
       "uk": "Рядок над поїздкою наживо показує, наскільки свіжий час, він оновлюється кожні 30 секунд, а дотик завантажує його знову."
      }
     }
-   ],
-   "notes": {
-    "en": [
-     "What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (all of Europe on one map, stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.",
-     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
-     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
-     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
-     "Route list: days are shown as dates (\"Sun 29 Nov\" instead of \"Yesterday\") with one colour per weekday, and routes that have already left say \"Departed\" and step back.",
-     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.",
-     "Live trip: the card for what to do now also shows the platform (orange when it changed).",
-     "Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.",
-     "Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.",
-     "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same."
-    ],
-    "de": [
-     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (ganz Europa auf einer Karte, Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.",
-     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
-     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
-     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
-     "Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.",
-     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.",
-     "Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).",
-     "Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.",
-     "Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.",
-     "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe."
-    ]
-   }
+   ]
   },
   {
    "build": 117,
