@@ -1,9 +1,90 @@
 {
  "entries": [
   {
-   "build": 120,
+   "build": 121,
    "version": "1.2",
    "date": "2026-11-30",
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "A calmer map",
+      "de": "Ruhigere Karte",
+      "fr": "Une carte plus calme",
+      "it": "Una mappa più tranquilla",
+      "es": "Un mapa más tranquilo",
+      "pt-PT": "Um mapa mais calmo",
+      "nl": "Een rustigere kaart",
+      "pl": "Spokojniejsza mapa",
+      "uk": "Спокійніша мапа",
+      "ro": "O hartă mai liniștită",
+      "cs": "Klidnější mapa",
+      "sv": "En lugnare karta",
+      "el": "Πιο ήρεμος χάρτης",
+      "hu": "Nyugodtabb térkép",
+      "tr": "Daha sade harita"
+     },
+     "text": {
+      "en": "Zoomed out, only the live trains are in colour, and the map follows your finger more smoothly.",
+      "de": "Herausgezoomt sind nur die Live-Züge farbig, und die Karte folgt deinem Finger flüssiger.",
+      "fr": "En vue éloignée, seuls les trains en direct sont en couleur, et la carte suit votre doigt plus en douceur.",
+      "it": "Da lontano solo i treni in tempo reale sono a colori, e la mappa segue il dito in modo più fluido.",
+      "es": "Con el zoom alejado, solo los trenes en directo tienen color, y el mapa sigue tu dedo con más suavidad.",
+      "pt-PT": "Com o mapa afastado, só os comboios em direto têm cor, e o mapa segue o teu dedo com mais suavidade.",
+      "nl": "Uitgezoomd zijn alleen de live treinen gekleurd, en de kaart volgt je vinger soepeler.",
+      "pl": "Po oddaleniu kolorowe są tylko pociągi na żywo, a mapa płynniej podąża za palcem.",
+      "uk": "У віддаленому масштабі кольорові лише потяги наживо, а мапа плавніше рухається за пальцем.",
+      "ro": "De departe, doar trenurile în timp real sunt colorate, iar harta îți urmează degetul mai lin.",
+      "cs": "Při oddálení jsou barevné jen živé vlaky a mapa plynuleji sleduje prst.",
+      "sv": "Utzoomat är bara tågen i realtid färgade, och kartan följer fingret mjukare.",
+      "el": "Σε μακρινή προβολή μόνο τα ζωντανά τρένα έχουν χρώμα και ο χάρτης ακολουθεί το δάχτυλό σου πιο ομαλά.",
+      "hu": "Kicsinyítve csak az élő vonatok színesek, és a térkép simábban követi az ujjadat.",
+      "tr": "Uzaklaştırınca yalnızca canlı trenler renkli ve harita parmağını daha akıcı izliyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "What's new: version 1.2 opens with a short story of what is new since the last test builds (all of Europe on one map, the live trip at a glance, dates with a colour per weekday, the lighter Plan form, Anywhere nearby) and the fixes people noticed.",
+     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
+     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
+     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
+     "Route list: days are shown as dates (\"Sun 29 Nov\" instead of \"Yesterday\") with one colour per weekday, and routes that have already left say \"Departed\" and step back.",
+     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.",
+     "Live trip: the card for what to do now also shows the platform (orange when it changed).",
+     "Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.",
+     "Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.",
+     "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same.",
+     "Plan: \"Anywhere nearby\" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.",
+     "Route list: \"Earlier connections\" sits in the middle above the routes, with the network and \"Updated …\" in one line below it.",
+     "Go now: routes more than an hour ahead no longer repeat their departure time above the times.",
+     "Map: two switches in Settings → Map, \"Lines when zoomed out\" and \"Vehicles when zoomed out\", hide the rail network or the moving trains on the zoomed-out map.",
+     "Map: zoomed out, the rail network is grey so only the live trains carry colour, data gaps are grey instead of orange, and pulling down the Nearby map and panning are smoother."
+    ],
+    "de": [
+     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.",
+     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
+     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
+     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
+     "Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.",
+     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.",
+     "Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).",
+     "Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.",
+     "Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.",
+     "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.",
+     "Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.",
+     "Verbindungsliste: „Earlier connections“ steht mittig über den Verbindungen, darunter in einer Zeile das Netz und „Updated …“.",
+     "Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.",
+     "Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.",
+     "Karte: herausgezoomt ist das Bahnnetz grau, damit nur die Live-Züge Farbe tragen, Datenlücken sind grau statt orange, und das Herunterziehen der Nearby-Karte und das Verschieben laufen flüssiger."
+    ]
+   }
+  },
+  {
+   "build": 120,
    "items": [
     {
      "symbol": "list.bullet.rectangle",
@@ -45,41 +126,7 @@
       "tr": "Düğme rotalarının üstünde ortada duruyor, hemen altında ağ ve güncellenme saati var."
      }
     }
-   ],
-   "notes": {
-    "en": [
-     "What's new: version 1.2 opens with a short story of what is new since the last test builds (all of Europe on one map, the live trip at a glance, dates with a colour per weekday, the lighter Plan form, Anywhere nearby) and the fixes people noticed.",
-     "Route list: line chips and the time strip have more space, and each route card has more room inside.",
-     "Route list: \"Earlier connections\" and \"Later connections\" sit apart from the routes, above and below the card.",
-     "Route list: \"Updated …\" moved into the heading of the routes, next to the network name.",
-     "Route list: days are shown as dates (\"Sun 29 Nov\" instead of \"Yesterday\") with one colour per weekday, and routes that have already left say \"Departed\" and step back.",
-     "Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.",
-     "Live trip: the card for what to do now also shows the platform (orange when it changed).",
-     "Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.",
-     "Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.",
-     "Live trip: the \"Back to now\" and \"Trip overview\" buttons in the panel are gone; the map key and the first card do the same.",
-     "Plan: \"Anywhere nearby\" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.",
-     "Route list: \"Earlier connections\" sits in the middle above the routes, with the network and \"Updated …\" in one line below it.",
-     "Go now: routes more than an hour ahead no longer repeat their departure time above the times.",
-     "Map: two switches in Settings → Map, \"Lines when zoomed out\" and \"Vehicles when zoomed out\", hide the rail network or the moving trains on the zoomed-out map."
-    ],
-    "de": [
-     "Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.",
-     "Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.",
-     "Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.",
-     "Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.",
-     "Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.",
-     "Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.",
-     "Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).",
-     "Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.",
-     "Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.",
-     "Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.",
-     "Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.",
-     "Verbindungsliste: „Earlier connections“ steht mittig über den Verbindungen, darunter in einer Zeile das Netz und „Updated …“.",
-     "Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.",
-     "Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus."
-    ]
-   }
+   ]
   },
   {
    "build": 119,
