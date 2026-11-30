@@ -193,13 +193,14 @@ def pages(app, primary):
         log("page url id", name, pid)
 
 
-try:
-    a = call("GET", "/v1/apps?filter[bundleId]=io.github.elija7580.publit").json()["data"][0]
-    app, primary = a["id"], a["attributes"].get("primaryLocale", "en-US")
-    log("app", app, "primary locale", primary)
-    if ONLY in ("", "events"): events(app, primary)
-    if ONLY in ("", "pages"): pages(app, primary)
-    log("done: drafts only, nothing was submitted for review")
-except Exception as e:
-    log("ERROR", repr(e))
-open("report.txt", "w").write("\n".join(out) + "\n")
+if __name__ == "__main__":
+    try:
+        a = call("GET", "/v1/apps?filter[bundleId]=io.github.elija7580.publit").json()["data"][0]
+        app, primary = a["id"], a["attributes"].get("primaryLocale", "en-US")
+        log("app", app, "primary locale", primary)
+        if ONLY in ("", "events"): events(app, primary)
+        if ONLY in ("", "pages"): pages(app, primary)
+        log("done: drafts only, nothing was submitted for review")
+    except Exception as e:
+        log("ERROR", repr(e))
+    open("report.txt", "w").write("\n".join(out) + "\n")
