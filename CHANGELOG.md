@@ -12,6 +12,17 @@
 
 - **Road traffic for buses** (#238, `RoadTraffic`, `RoadTrafficProvider`): optional (Settings → Smart routing, off by default). For bus legs without live times before a change, Apple Maps car ETAs on the same stretch (at departure and at 3 am) give the congestion; only the part beyond a 15 % timetable allowance and, with measured delays, beyond their median counts, at most 15 min. It only lowers the change chance (marked as estimate, with a line under the change) and can make `TransferRisk` say "may be tight"; times are never changed and operator real-time always wins. Tests for the combination logic (`RoadTrafficTests`).
 
+## 0.1.3 (build 118) – live trip at a glance
+
+- **Platform on the stage card** (`LiveGlance.platform`): next to the times, the platform that matters now: where the next ride leaves while walking to it or waiting, where the ride arrives while on board; orange on a platform change.
+- **How fresh the times are** (`LiveFreshnessLine`, `LiveGlance.freshness`): one line over the stage card, always in view: green "Live · updated just now", grey "Timetable times · no live data", orange "Not current · as of 21:14" (older than 2.5 min) or "No connection · as of 21:14" (a load failed). A tap loads at once. Before, "Updated 21:14" was only at the very bottom of the pulled-up panel and a failed load said nothing there.
+- **The open live trip loads every 30 s** (`LiveTripRefresher`): at once when it opens or the app comes back, then every 30 s (60 s in Low Power Mode), skipped when the app's own loop loaded it in the last 25 s. While riding the app loop loaded only every 1 to 2 minutes. `SavedTripView` no longer runs its own minute loop under the guide.
+- **Fewer buttons**: the "Back to now" / "Trip overview" row in the panel is gone; the round map key and the first card do the same.
+
+## 0.1.3 (build 116) – issue fixes and wishes from the community
+
+Everything merged with #225 and #243; the bullets for it are under build 115 below. "What's new" and the release notes for this build are in `Sources/Shared/ReleaseNotes.json`.
+
 ## 0.1.3 (build 115) – a clearer connection list, release notes from one file
 
 - **Apple Watch complication** (#222, idea from Reddit user Far-Communication307): "Next departure" can show a saved stop instead of the nearest one, optionally one line and direction (ready-made choices on the watch face, `NextDepartureIntent`); a tap opens that departure's whole trip (`publit://departure/…`, `WatchDepartureTripView`), and while a trip is under way it counts down to the next ride. Departure rows in Nearby and on a saved stop open the trip too. Saved stops and trips reach the complication through the App Group `group.io.github.elija7580.publit.watch` (`ComplicationStore`); without it only the nearest stop works.

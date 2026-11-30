@@ -4,9 +4,11 @@
 import SwiftUI
 
 /// Plan form: "Anywhere within N km" of the start or the destination (#223), a soft capsule row like
-/// "Route options" with a menu of radii for each end.
+/// "Route options" (or a tile in the options row) that opens a small sheet with the radii for each end.
 struct AreaRadiusButton: View {
     @Bindable var plan: PlanModel
+    /// A tile in the Plan form's options row (`PlanOptionsTiles`).
+    var tile = false
 
     private static func title(_ km: Int?) -> String {
         km.map { L10n.f("Within %lld km", $0) } ?? L10n.t("Exact place")
@@ -21,24 +23,17 @@ struct AreaRadiusButton: View {
         }
     }
 
+    @State private var choosing = false
+
     var body: some View {
-        Menu {
-            Picker(selection: $plan.toRadiusKm) {
-                Text(Self.title(nil)).tag(Int?.none)
-                ForEach(AreaPlan.radiusChoices, id: \.self) { Text(Self.title($0)).tag(Int?.some($0)) }
-            } label: {
-                Text("Destination")
-            }
-            .pickerStyle(.menu)
-            .disabled(plan.to == nil)
-            Picker(selection: $plan.fromRadiusKm) {
-                Text(Self.title(nil)).tag(Int?.none)
-                ForEach(AreaPlan.radiusChoices, id: \.self) { Text(Self.title($0)).tag(Int?.some($0)) }
-            } label: {
-                Text("Start")
-            }
-            .pickerStyle(.menu)
-        } label: {
+        // A key and a small sheet instead of a menu with two sub-menus: in the options row the menu did not
+        // open reliably, and its sub-menus were easy to miss (feedback on build 118: "Anywhere nearby does
+        // not work").
+        Button { choosing = true } label: {
+            if tile {
+                PlanOptionTile(symbol: plan.isAreaSearch ? "scope" : "circle.dashed", title: L10n.t("Anywhere nearby"),
+                               value: summary, active: plan.isAreaSearch)
+            } else {
             HStack(spacing: 8) {
                 Image(systemName: plan.isAreaSearch ? "scope" : "circle.dashed")
                     .font(.subheadline.weight(.semibold))
@@ -49,16 +44,70 @@ struct AreaRadiusButton: View {
                 Text(verbatim: summary)
                     .font(.subheadline).foregroundStyle(plan.isAreaSearch ? Color.ink : Color.secondary)
                     .lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 40)
             .background(Color.inkFill, in: Capsule())
             .contentShape(Capsule())
+            }
+        }
+        .sheet(isPresented: $choosing) {
+            AreaRadiusSheet(plan: plan, title: Self.title)
+                .presentationDetents([.medium, .large])
         }
         .accessibilityValue(Text(verbatim: summary))
         .accessibilityIdentifier("areaRadius")
+    }
+}
+
+/// Choose how far from the destination (and the start) a stop may be: "Exact place" or 1 to 10 km.
+/// Each choice is applied at once; with routes on screen the search runs again by itself.
+struct AreaRadiusSheet: View {
+    @Bindable var plan: PlanModel
+    let title: (Int?) -> String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                section(L10n.t("Destination"), selection: $plan.toRadiusKm, id: "areaRadiusDestination")
+                    .disabled(plan.to == nil)
+                section(L10n.t("Start"), selection: $plan.fromRadiusKm, id: "areaRadiusStart")
+            }
+            .navigationTitle(Text("Anywhere nearby"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.accessibilityIdentifier("areaRadiusDone")
+                }
+            }
+        }
+    }
+
+    private func section(_ header: String, selection: Binding<Int?>, id: String) -> some View {
+        Section {
+            ForEach([Int?.none] + AreaPlan.radiusChoices.map { Int?.some($0) }, id: \.self) { km in
+                Button {
+                    selection.wrappedValue = km
+                } label: {
+                    HStack {
+                        Text(verbatim: title(km)).foregroundStyle(.primary)
+                        Spacer()
+                        if selection.wrappedValue == km {
+                            Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Color.ink)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .accessibilityAddTraits(selection.wrappedValue == km ? .isSelected : [])
+                .accessibilityIdentifier("\(id)-\(km ?? 0)")
+            }
+        } header: {
+            Text(verbatim: header)
+        }
     }
 }
 

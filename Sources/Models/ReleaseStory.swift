@@ -29,6 +29,20 @@ struct ReleaseStory: Sendable, Identifiable {
         case getOff
         /// Place names change, the app stays the same.
         case places([String])
+        /// Stops in between appear one after the other, each section with its own ride.
+        case sections(stops: [String], rides: [String])
+        /// Long-distance trains move along their lines across borders.
+        case europe(trains: [String])
+        /// Three departures tonight; the last one is marked as the last connection.
+        case lastConnection(line: String, times: [String], destination: String)
+        /// The live trip's stage card: the platform that counts now and a line saying how fresh the times are.
+        case liveGlance(line: String, platform: String, stop: String)
+        /// Routes on two days: the date on the first of each day and the weekday's colour on every row.
+        case days(times: [String])
+        /// The Plan form's three option tiles; "Anywhere nearby" lights up.
+        case tiles
+        /// A radius around the destination and the stop to be picked up at.
+        case radius(stop: String, distance: String, place: String)
     }
 
     /// Where "Try it" leads.
@@ -47,6 +61,8 @@ struct ReleaseStory: Sendable, Identifiable {
     }
 
     let version: String
+    /// The chip on the intro ("The first update").
+    let badge: String
     /// The story belongs to the builds `firstBuild...lastBuild`.
     let firstBuild: Int
     let lastBuild: Int
@@ -74,7 +90,45 @@ struct ReleaseStory: Sendable, Identifiable {
     /// Newest first.
     static let all: [ReleaseStory] = [
         ReleaseStory(
-            version: "0.1.1", firstBuild: 66, lastBuild: 85,
+            // Only what is new since the last TestFlight builds (feedback on build 118: "not everything in
+            // the update screen is new"); stops in between, the lock screen, last connection and own
+            // tickets are in the release notes.
+            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 119,
+            headline: "Europe, at a glance.",
+            thanks: "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+            fixCount: 5,
+            cards: [
+                Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
+                     title: "All of Europe on one map.",
+                     text: "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+                     demo: .europe(trains: ["RJX 162 · Wien → Zürich", "ICE 29 · München → Wien", "FR 9541 · Milano → Paris"]),
+                     target: .nearby),
+                Card(id: "live-glance", symbol: "tram.fill", credit: .testers,
+                     title: "Your trip at a glance.",
+                     text: "The live trip shows your platform, and a line tells you how fresh the times are.",
+                     demo: .liveGlance(line: "RJX 162", platform: "4", stop: "Salzburg Hbf"), target: nil),
+                Card(id: "day-colours", symbol: "calendar", credit: .testers,
+                     title: "Dates, not \"Yesterday\".",
+                     text: "Routes on another day show their date, and every weekday has its own colour.",
+                     demo: .days(times: ["20:10", "08:07", "08:37"]), target: .plan),
+                Card(id: "plan-tiles", symbol: "square.grid.3x1.below.line.grid.1x2", credit: .testers,
+                     title: "A lighter Plan form.",
+                     text: "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+                     demo: .tiles, target: .plan),
+                Card(id: "anywhere-nearby", symbol: "scope", credit: .community,
+                     title: "Picked up nearby.",
+                     text: "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+                     demo: .radius(stop: "Aying", distance: "3.1 km", place: "Hofolding"), target: .plan),
+            ],
+            fixes: [
+                "Live times update every 30 seconds while you ride.",
+                "You can see when live times are out of date.",
+                "Routes that have already left are marked.",
+                "A route's time is no longer shown twice.",
+                "Anywhere nearby opens reliably.",
+            ]),
+        ReleaseStory(
+            version: "0.1.1", badge: "The first update", firstBuild: 66, lastBuild: 85,
             headline: "Built by you.",
             thanks: "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
             fixCount: 32,

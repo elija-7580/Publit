@@ -2,6 +2,74 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 121) – 2026-11-30
+
+### Deutsch
+
+- Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.
+- Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.
+- Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.
+- Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.
+- Verbindungsliste: Tage stehen als Datum („So., 29. Nov.“ statt „Gestern“) mit einer Farbe pro Wochentag, und schon abgefahrene Verbindungen zeigen „Abgefahren“ und sind blasser.
+- Planen: Routenoptionen, Überall in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander; bei sehr großer Schrift bleiben es Zeilen.
+- Live-Fahrt: Die Karte mit dem nächsten Schritt zeigt jetzt auch das Gleis (orange bei Gleiswechsel).
+- Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.
+- Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.
+- Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.
+- Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.
+- Verbindungsliste: „Earlier connections“ steht mittig über den Verbindungen, darunter in einer Zeile das Netz und „Updated …“.
+- Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.
+- Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.
+- Karte: herausgezoomt ist das Bahnnetz grau, damit nur die Live-Züge Farbe tragen, Datenlücken sind grau statt orange, und das Herunterziehen der Nearby-Karte und das Verschieben laufen flüssiger.
+
+### English
+
+- What's new: version 1.2 opens with a short story of what is new since the last test builds (all of Europe on one map, the live trip at a glance, dates with a colour per weekday, the lighter Plan form, Anywhere nearby) and the fixes people noticed.
+- Route list: line chips and the time strip have more space, and each route card has more room inside.
+- Route list: "Earlier connections" and "Later connections" sit apart from the routes, above and below the card.
+- Route list: "Updated …" moved into the heading of the routes, next to the network name.
+- Route list: days are shown as dates ("Sun 29 Nov" instead of "Yesterday") with one colour per weekday, and routes that have already left say "Departed" and step back.
+- Plan: route options, Anywhere nearby and Plan in sections sit side by side as three tiles; with very large text they stay rows.
+- Live trip: the card for what to do now also shows the platform (orange when it changed).
+- Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.
+- Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.
+- Live trip: the "Back to now" and "Trip overview" buttons in the panel are gone; the map key and the first card do the same.
+- Plan: "Anywhere nearby" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.
+- Route list: "Earlier connections" sits in the middle above the routes, with the network and "Updated …" in one line below it.
+- Go now: routes more than an hour ahead no longer repeat their departure time above the times.
+- Map: two switches in Settings → Map, "Lines when zoomed out" and "Vehicles when zoomed out", hide the rail network or the moving trains on the zoomed-out map.
+- Map: zoomed out, the rail network is grey so only the live trains carry colour, data gaps are grey instead of orange, and pulling down the Nearby map and panning are smoother.
+
+## Publit 0.1.3 (build 116) – 2026-11-29
+
+### Deutsch
+
+- Routenkarte: Jeder Umstieg ist mit Linie und Haltestellennamen markiert; ein Tipp auf einen Schritt zeigt ihn auf der Karte (danke an AlwaysDreamerO auf Reddit).
+- Eigene Fahrpläne: GTFS-Fahrplan per Link oder .zip in Einstellungen → Daten hinzufügen; die Abfahrten erscheinen in der Nähe und an den Haltestellen (Wunsch #12).
+- Tickets: Jede Verbindung und Fahrt führt zum offiziellen Shop des Betreibers oder Verbunds, in 30 Ländern.
+- Planen in einen Umkreis: 1–10 km um Ziel oder Start wählen, etwa wenn dich jemand mit dem Auto abholt, und die Haltestelle mit einem Tipp teilen.
+- Karte: OpenStreetMap als Kartenanbieter für die Stationskarte und optional eigene Fahrzeugbilder, die sich mit den Live-Positionen bewegen.
+- Verkehrsmittelfilter repariert: „Zug“ und „Metro“ liefern keine S-Bahn- oder U-Bahn-Fahrten mehr.
+- Verbindungsliste: Die Abfahrtszeit des ersten Busses oder Zuges steht neben der Einstiegshaltestelle (Wunsch #34).
+- Ortssuche: Treffer in deinem Ort kommen zuerst (Berliner Straßennamen repariert).
+- Apple Watch: Die Komplikation „Nächste Abfahrt“ kann eine gespeicherte Haltestelle zeigen und öffnet die ganze Fahrt.
+- Stationskarte: Fehlerhafte Streckenverläufe (z. B. Metrovalencia) werden als gerade Verbindung gezeichnet.
+- iPad und iPhone Duo: Das schwebende Panel behält seine eigene Breite.
+
+### English
+
+- Route map: every change is marked with the line you board and the stop name; tap a step to see it on the map (thanks to AlwaysDreamerO on Reddit).
+- Own timetables: add a GTFS feed by link or .zip in Settings → Data; its departures show in Nearby and on stop boards (wish #12).
+- Tickets: each route and ride links to the official shop of its operator or network, in 30 countries.
+- Plan to anywhere within a radius: pick 1–10 km around the destination or start, e.g. when someone picks you up by car, and share the stop in one tap.
+- Map: OpenStreetMap as a map provider for the station map, and optional own vehicle icons that move with the live positions.
+- Mode filter fixed: "Train" and "Metro" no longer bring back S-Bahn or U-Bahn rides.
+- Route list: the first bus or train's departure time is shown next to the stop where you get on (wish #34).
+- Place search: results in your own town come first (Berlin street names fixed).
+- Apple Watch: the Next departure complication can show a saved stop and opens the whole trip.
+- Station map: broken track shapes (e.g. Metrovalencia) are drawn as straight hops.
+- iPad and iPhone Duo: the floating panel keeps its own width.
+
 ## Publit 0.1.3 (build 115) – 2026-11-29
 
 ### Deutsch

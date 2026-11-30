@@ -59,6 +59,8 @@ struct TransitMapView: UIViewRepresentable {
     var look = MapLook()
     /// Draws the areas with missing timetable data ("Data gaps" layer).
     var coverage = false
+    /// OpenRailwayMap's rail network under the lines, zoomed out (see `RailTiles`).
+    var railNetwork = false
     /// Search hit to show with a marker; nil removes the marker.
     var focus: MapFocus?
     /// Seconds a vehicle takes to glide to its next position (a little longer than the refresh tick).
@@ -125,6 +127,7 @@ struct TransitMapView: UIViewRepresentable {
         context.coordinator.applyLook(look, to: map, animated: true)
         context.coordinator.applyVehicleIcons(vehicleIcons, to: map)
         context.coordinator.applyCoverage(coverage, to: map)
+        context.coordinator.applyRailNetwork(railNetwork, to: map)
         context.coordinator.applyFocus(focus, to: map)
         context.coordinator.applyPlaces(places, version: placesVersion, to: map)
         context.coordinator.showHeading(on: map)
@@ -173,6 +176,7 @@ struct TransitMapView: UIViewRepresentable {
         private var reportedRegion = false
         private var appliedLook: MapLook?
         private var tileOverlay: OSMTileOverlay?
+        private var railOverlay: RailNetworkOverlay?
         private var vehicleIcons = false
         private var focusVersion = 0
         private var searchPin: SearchPin?
@@ -184,6 +188,9 @@ struct TransitMapView: UIViewRepresentable {
         /// tap closed the sheet of the pin it had just dropped, so the pin flashed and was gone.
         private var lastLongPress = Date.distantPast
         var recentered = 0
+        /// The map is moving (finger or animation): new lines and vehicle glides wait until it stops.
+        /// Swapping every line overlay and animating hundreds of pins mid-gesture made panning stutter.
+        private var moving = false
 
         init(_ parent: TransitMapView) { self.parent = parent }
 
@@ -217,6 +224,20 @@ struct TransitMapView: UIViewRepresentable {
             } else if !on, let tiles = tileOverlay {
                 map.removeOverlay(tiles)
                 tileOverlay = nil
+            }
+        }
+
+        /// The rail network right above the base map (OpenStreetMap's tiles, when shown), below the
+        /// data gaps, lines and vehicles. Its tiles only exist zoomed out (`RailTiles.maximumZ`).
+        func applyRailNetwork(_ on: Bool, to map: MKMapView) {
+            if on, railOverlay == nil {
+                let rail = RailNetworkOverlay()
+                railOverlay = rail
+                if let tiles = tileOverlay { map.insertOverlay(rail, above: tiles) }
+                else { map.insertOverlay(rail, at: 0, level: .aboveRoads) }
+            } else if !on, let rail = railOverlay {
+                map.removeOverlay(rail)
+                railOverlay = nil
             }
         }
 
@@ -286,11 +307,11 @@ struct TransitMapView: UIViewRepresentable {
                     if let view = map.view(for: pin) as? StationPinView { view.show(station) }
                 })
             }
-            if versions.shapes != c.shapesVersion {
+            if !moving, versions.shapes != c.shapesVersion {
                 versions.shapes = c.shapesVersion
                 setShapes(c.shapes, thin: c.overview, on: map)
             }
-            if versions.vehicles != c.vehiclesVersion {
+            if !moving, versions.vehicles != c.vehiclesVersion {
                 versions.vehicles = c.vehiclesVersion
                 let glide = parent.glide
                 diff(c.vehicles.filter { $0.coordinate.isValidCoordinate }.map { ($0.id, $0) }, into: &vehiclePins, map: map, make: VehiclePin.init) { pin, v in
@@ -375,7 +396,14 @@ struct TransitMapView: UIViewRepresentable {
 
         // MARK: MKMapViewDelegate
 
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            moving = true
+        }
+
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            moving = false
+            // What arrived while the map moved is drawn now.
+            apply(parent.content, to: mapView)
             reportedRegion = true
             parent.onRegion(mapView.region)
             showHeading(on: mapView)
@@ -411,6 +439,13 @@ struct TransitMapView: UIViewRepresentable {
                 return r
             }
             if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
+            if let rail = overlay as? RailNetworkOverlay {
+                let r = MKTileOverlayRenderer(tileOverlay: rail)
+                // Grey (see `RailNetworkOverlay.muted`) and lighter than the live lines on top,
+                // so trains and their own lines stand out.
+                r.alpha = 0.6
+                return r
+            }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }
             let r = MKMultiPolylineRenderer(multiPolyline: line)
             // Near-black lines are lifted on dark maps (satellite maps are dark too), pale ones darkened on light maps.

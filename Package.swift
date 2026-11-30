@@ -45,6 +45,7 @@ let core = [
     "Models/PlaceCategories.swift",
     "Models/PlaceSearchRanking.swift",
     "Models/CityGuide.swift",
+    "Models/LiveGlance.swift",
     "Models/Reach.swift",
     "Models/RideDeparture.swift",
     "Models/StationGuide.swift",

@@ -260,7 +260,7 @@ final class StopPhotoLoader: @unchecked Sendable {
             cfg.allowsConstrainedNetworkAccess = false
             #endif
             cfg.httpAdditionalHeaders = ["User-Agent": AppInfo.userAgent]
-            cfg.urlCache = URLCache(memoryCapacity: 8 * 1024 * 1024, diskCapacity: 40 * 1024 * 1024)
+            cfg.urlCache = URLCache(memoryCapacity: 8 * 1024 * 1024, diskCapacity: 40 * 1024 * 1024, diskPath: "StopPhotos")
             cfg.requestCachePolicy = .returnCacheDataElseLoad
             self.session = URLSession(configuration: cfg)
         }
