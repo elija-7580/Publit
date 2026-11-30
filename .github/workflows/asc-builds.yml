@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: TestFlight status
+
+# Shows the newest TestFlight builds (processing, beta state, groups); with "fix", a processed build
+# missing from the groups of the build before it is added to them. Secrets as in testflight.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      fix:
+        description: "Add the newest build to the groups of the build before it"
+        type: boolean
+        default: true
+  push:
+    branches: ['claude/project-thread-qvqyhm']
+    paths: ['.github/workflows/asc-builds.yml', 'scripts/asc-builds.py']
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Builds
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          FIX: ${{ github.event_name == 'push' || inputs.fix }}
+        run: |
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/key.p8"
+          python3 scripts/asc-builds.py "$KEY_ID" "$ISSUER_ID" "$RUNNER_TEMP/key.p8" $([ "$FIX" = true ] && echo --fix)
