@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
 import XCTest
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @testable import Publit
 
 /// Stop photos from Wikimedia Commons (#240), with answers recorded from the Commons API.
