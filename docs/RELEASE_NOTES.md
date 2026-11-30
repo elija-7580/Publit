@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 123) – 2026-11-30
+
+### Deutsch
+
+- Kurzbefehle: neue Aktion „Haltestellen in der Nähe“ listet die Haltestellen im gewählten Umkreis (50 m bis 3 km) auf, die nächste zuerst, mit Name, Entfernung und Koordinaten; weiterreichen an „Nächste Abfahrten“ oder einen beliebigen Ort übergeben. Siri: „Haltestellen in meiner Nähe in Publit“.
+- Neue Nutzer bekommen eine kurze Tour durch die App; alle können sie in den Einstellungen erneut starten.
+
+### English
+
+- Shortcuts: new action "Stops nearby" lists the stops within a radius you choose (50 m to 3 km), nearest first, with name, distance and coordinates; pass them on to "Next departures" or give it any location. Siri: "Stops near me in Publit".
+- New users get a short guided tour of the app; everyone can take it again in Settings.
+
 ## Publit 1.2 (build 122) – 2026-11-30
 
 ### Deutsch

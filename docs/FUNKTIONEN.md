@@ -1,6 +1,6 @@
 # Publit iOS – Funktionen und Screens (vollständige Übersicht)
 
-> Stand: Version 1.2 (Build 122). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
+> Stand: Version 1.2 (Build 123). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
 > **Pflege:** Jede Änderung an `Sources/`, `Watch/`, `Widgets/` oder `Share/` muss diese Datei im selben Commit/PR mitändern (siehe Abschnitt „Aktualisierung“ ganz unten). Die maschinell erzeugte Liste aller Views steht in [`FUNKTIONEN-INVENTAR.md`](FUNKTIONEN-INVENTAR.md) und wird von der CI automatisch aktualisiert.
 
 ## Inhalt
@@ -443,10 +443,11 @@ Fragt nie selbst nach Erlaubnis außer bei „Remind me to get off“/Erinnerung
 | Aktion | Verhalten |
 |---|---|
 | „Route to a place“ (`GoToPlaceIntent`, #22, „Route to … in Publit“, „Take me to … with Publit“) | Routen von hier zu Home, Work, einem eigenen Kurzbefehl oder einem gesuchten Ort, Abfahrt jetzt (öffnet Plan). |
+| „Stops nearby“ (`StopsNearbyIntent`, Reddit-Wunsch 30.11.2026, „Stops near me in Publit“, „Stops nearby in Publit“) | Haltestellen im gewählten Umkreis „Radius (m)“ (50–3000 m, Standard 500) um den aktuellen Ort oder einen übergebenen Ort („Location“, z. B. aus „Aktuellen Ort abrufen“), höchstens „Maximum number of stops“ (1–50, Standard 10). Quelle sind alle Haltestellen der Karte (`NearbyStops`, `/map/stops` Zoom 16), auch ohne Abfahrt in der nächsten Stunde; Steige einer Station zu einer zusammengefasst (`MapStation.group`), die nächste zuerst. Spricht „Nearest stop: …, … away.“ (bzw. „No stops within …“), zeigt eine Liste mit Verkehrsmittel-Symbol und Entfernung (`StopsNearbySnippet`, bis 6) und gibt die Haltestellen als `StopEntity` zurück (Eigenschaften Name, Latitude, Longitude, Distance (m)), weiterreichbar an „Next departures“. Ohne Standort-Erlaubnis und ohne übergebenen Ort: Fehlermeldung „Publit does not know where you are …“. |
 | Next departures (Haltestelle wählen) | spricht kurze Antwort („U6 in 4 min“, „… is cancelled“) und zeigt Tafel (`DeparturesSnippet`); offline mit Zeitstempel |
 | Route home / Route to work | öffnet Planer (ohne gesetzten Ort → Gespeichert) |
 | Show ticket | öffnet das Standard-Ticket |
-Beispielphrasen: „Nächste Abfahrten in Publit“, „Bring mich nach Hause mit Publit“, „Route zur Arbeit in Publit“, „Zeige mein Ticket in Publit“.
+Beispielphrasen: „Nächste Abfahrten in Publit“, „Haltestellen in meiner Nähe in Publit“, „Bring mich nach Hause mit Publit“, „Route zur Arbeit in Publit“, „Zeige mein Ticket in Publit“.
 
 ## 20. Share-Extension und Deep Links
 
