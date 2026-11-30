@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 122) – 2026-11-30
+
+### Deutsch
+
+- Planen: „Ankunft“ zeigt keine Routen mehr, die vom Ziel zurück zum Start geplant sind (Ein- und Ausstieg vertauscht, Halte rückwärts); die Suche fragt die langsameren Direktfahrten, die sie auslösten, nicht mehr an.
+- Karte: Ein Bus, der einen Fluss umfährt, behält seine echte Straße.
+
+### English
+
+- Plan: "Arrive by" no longer shows routes planned from the destination back to the start (boarding and getting off swapped, stops in reverse); the search no longer asks for the slower direct rides that caused them.
+- Map: a bus that detours round a river keeps its real road.
+
 ## Publit 1.2 (build 121) – 2026-11-30
 
 ### Deutsch
