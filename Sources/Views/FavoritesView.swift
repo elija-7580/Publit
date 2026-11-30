@@ -24,11 +24,13 @@ struct FavoritesView: View {
                         .swipeActions(edge: .leading) { lastConnectionButton(p) }
                         .contextMenu { lastConnectionButton(p) }
                         .accessibilityHint("Plans a route to \(role.title)")
+                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
                     } else {
                         Button { settingRole = role } label: {
                             PlaceKeyRow(symbol: "plus", title: L10n.f("Set %@", role.title))
                         }
                         .buttonStyle(.plain)
+                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
                     }
                 }
                 // Own shortcuts next to Home and Work (#22): a gym, a school, someone's flat.
