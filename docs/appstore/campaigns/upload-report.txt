@@ -60,3 +60,45 @@ page Privat & Open Source / Private en-US APP_IPHONE_67 6 / 6
 page Privat & Open Source / Private en-US APP_IPAD_PRO_3GEN_129 5 / 5
 page url id Privat & Open Source / Private 0fe8f26f-5dc3-4248-bb9b-6030b38c1725
 done: drafts only, nothing was submitted for review
+event 2026-12 Publit 1.2 calmer map DRAFT
+event 2026-12 Christmas markets by transit DRAFT
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "8db3c2d2-9a0c-4fd1-84ea-8ed3aa515912",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents with id '6840984788' is not in valid state.",
+    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
+    "meta" : {
+      "associatedErrors" : {
+        "/appEvents/6840984788" : [ {
+          "id" : "cfd94460-3ae3-4619-b199-f7bde742c8eb",
+          "status" : "409",
+          "code" : "ENTITY_ERROR.ATTRIBUTE.REQUIRED",
+          "title" : "The provided entity is missing a required attribute
+added 2026-12 Publit 1.2 calmer map 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "a031e265-f6f4-494e-bae3-31f5c45cfe2c",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents with id '6840984871' is not in valid state.",
+    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
+    "meta" : {
+      "associatedErrors" : {
+        "/appEvents/6840984871" : [ {
+          "id" : "22148c05-6375-419d-8602-5f7183d00ada",
+          "status" : "409",
+          "code" : "ENTITY_ERROR.ATTRIBUTE.REQUIRED",
+          "title" : "The provided entity is missing a required attribute
+added 2026-12 Christmas markets by transit 409
+!! PATCH /v1/reviewSubmissions/b9d39ca2-7523-4189-9b6f-25e974bcde5f 409 {
+  "errors" : [ {
+    "id" : "496c54c8-959d-4ae7-a2a8-fdbca19ac8d0",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "Resource state invalid",
+    "detail" : "reviewSubmissions with id b9d39ca2-7523-4189-9b6f-25e974bcde5f does not have any items."
+  } ]
+}
+submitted for review 409 b9d39ca2-7523-4189-9b6f-25e974bcde5f
