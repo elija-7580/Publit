@@ -95,7 +95,7 @@ struct ReleaseStory: Sendable, Identifiable {
             // tickets are in the release notes.
             version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 119,
             headline: "Europe, at a glance.",
-            thanks: "A map of all of Europe, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+            thanks: "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
             fixCount: 5,
             cards: [
                 Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
