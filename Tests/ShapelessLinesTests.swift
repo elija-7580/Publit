@@ -48,6 +48,18 @@ final class ShapelessLinesTests: XCTestCase {
         XCTAssertEqual(way.points, raw)
     }
 
+    /// Bus 486 from Krems station to Mautern (recorded 30 Nov 2026): the stops are 2.6 km apart across
+    /// the Danube, the road goes over the bridge 2 km east, 7.5 km in all. Drawn straight, the line
+    /// ran across the river and the fields (feedback 2026-11-30).
+    func testRoadRoundARiverIsKept() throws {
+        let s = try XCTUnwrap(try decoder.decode([TripSegment].self, from: Fixtures.data("map_trips_krems")).first)
+        let raw = Polyline.decode(s.polyline, precision: 5)
+        XCTAssertGreaterThan(length(raw), s.from.coordinate.distance(to: s.to.coordinate) * LiveMap.maxDetourRatio)
+        let way = LiveMap.trackPoints(s, raw: raw)
+        XCTAssertTrue(way.followsTracks)
+        XCTAssertEqual(way.points, raw)
+    }
+
     func testMunichShapesAreUntouched() throws {
         let segs = try decoder.decode([TripSegment].self, from: Fixtures.data("map_trips"))
         for s in segs {
