@@ -17,6 +17,7 @@ struct OnboardingView: View {
 
     @Environment(LocationManager.self) private var location
     @AppStorage(OnboardingView.doneKey) private var done = false
+    @Environment(\.dismiss) private var dismiss
     @State private var step = 0
     private let pages = 2
 
@@ -169,6 +170,8 @@ struct OnboardingView: View {
             location.start()
         }
         done = true
+        // Closes the cover itself, not only through `done` (a launch argument can pin that value).
+        dismiss()
     }
 }
 
