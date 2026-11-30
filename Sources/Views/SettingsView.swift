@@ -8,6 +8,8 @@ struct SettingsView: View {
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
     @AppStorage("mapVehicles") private var mapVehicles = true
+    @AppStorage("mapOverviewLines") private var mapOverviewLines = true
+    @AppStorage("mapOverviewVehicles") private var mapOverviewVehicles = true
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
@@ -282,6 +284,12 @@ struct SettingsView: View {
             Toggle(L10n.t("Vehicles as icons"), isOn: $mapVehicleIcons)
                 .disabled(!mapVehicles)
                 .accessibilityIdentifier("settingVehicleIcons")
+            Toggle(L10n.t("Lines when zoomed out"), isOn: $mapOverviewLines)
+                .disabled(!mapLines)
+                .accessibilityIdentifier("settingOverviewLines")
+            Toggle(L10n.t("Vehicles when zoomed out"), isOn: $mapOverviewVehicles)
+                .disabled(!mapVehicles)
+                .accessibilityIdentifier("settingOverviewVehicles")
             Toggle(L10n.t("Bikes and scooters"), isOn: $mapSharing)
             Picker(L10n.t("Open directions in"), selection: $directionsApp) {
                 ForEach(DirectionsApp.allCases) { Text($0.title).tag($0.rawValue) }
