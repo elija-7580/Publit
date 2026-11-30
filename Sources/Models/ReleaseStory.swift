@@ -35,6 +35,14 @@ struct ReleaseStory: Sendable, Identifiable {
         case europe(trains: [String])
         /// Three departures tonight; the last one is marked as the last connection.
         case lastConnection(line: String, times: [String], destination: String)
+        /// The live trip's stage card: the platform that counts now and a line saying how fresh the times are.
+        case liveGlance(line: String, platform: String, stop: String)
+        /// Routes on two days: the date on the first of each day and the weekday's colour on every row.
+        case days(times: [String])
+        /// The Plan form's three option tiles; "Anywhere nearby" lights up.
+        case tiles
+        /// A radius around the destination and the stop to be picked up at.
+        case radius(stop: String, distance: String, place: String)
     }
 
     /// Where "Try it" leads.
@@ -82,48 +90,42 @@ struct ReleaseStory: Sendable, Identifiable {
     /// Newest first.
     static let all: [ReleaseStory] = [
         ReleaseStory(
+            // Only what is new since the last TestFlight builds (feedback on build 118: "not everything in
+            // the update screen is new"); stops in between, the lock screen, last connection and own
+            // tickets are in the release notes.
             version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 119,
-            headline: "The whole trip.",
-            thanks: "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
-            fixCount: 12,
+            headline: "Europe, at a glance.",
+            thanks: "A map of all of Europe, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+            fixCount: 5,
             cards: [
-                Card(id: "sections", symbol: "point.topleft.down.to.point.bottomright.curvepath", credit: .community,
-                     title: "Stops in between.",
-                     text: "Plan in sections and choose for each one how you travel and which departure you take.",
-                     demo: .sections(stops: ["Wien", "Salzburg", "München"], rides: ["RJX 762", "FLX 1520"]),
-                     target: .plan),
                 Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
                      title: "All of Europe on one map.",
                      text: "Zoom out to see the rail network, with long-distance trains moving live across borders.",
                      demo: .europe(trains: ["RJX 162 · Wien → Zürich", "ICE 29 · München → Wien", "FR 9541 · Milano → Paris"]),
                      target: .nearby),
-                Card(id: "on-board", symbol: "lock.iphone", credit: .testers,
-                     title: "Live on your lock screen.",
-                     text: "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
-                     demo: .getOff, target: nil),
-                Card(id: "last-connection", symbol: "moon.stars", credit: .community,
-                     title: "Home tonight.",
-                     text: "Last shows the latest you can leave and still get there, and a late train stays in the list.",
-                     demo: .lastConnection(line: "S 50", times: ["22:58", "23:28", "23:58"], destination: "Hütteldorf"),
-                     target: .plan),
-                Card(id: "own-tickets", symbol: "wallet.pass", credit: .new,
-                     title: "Your tickets, built in.",
-                     text: "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
-                     demo: .tickets, target: .plan),
+                Card(id: "live-glance", symbol: "tram.fill", credit: .testers,
+                     title: "Your trip at a glance.",
+                     text: "The live trip shows your platform, and a line tells you how fresh the times are.",
+                     demo: .liveGlance(line: "RJX 162", platform: "4", stop: "Salzburg Hbf"), target: nil),
+                Card(id: "day-colours", symbol: "calendar", credit: .testers,
+                     title: "Dates, not \"Yesterday\".",
+                     text: "Routes on another day show their date, and every weekday has its own colour.",
+                     demo: .days(times: ["20:10", "08:07", "08:37"]), target: .plan),
+                Card(id: "plan-tiles", symbol: "square.grid.3x1.below.line.grid.1x2", credit: .testers,
+                     title: "A lighter Plan form.",
+                     text: "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+                     demo: .tiles, target: .plan),
+                Card(id: "anywhere-nearby", symbol: "scope", credit: .community,
+                     title: "Picked up nearby.",
+                     text: "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+                     demo: .radius(stop: "Aying", distance: "3.1 km", place: "Hofolding"), target: .plan),
             ],
             fixes: [
-                "\"Arrive by\" no longer lists routes the wrong way round.",
-                "A ride's line on the map follows the real tracks.",
-                "The Dynamic Island opens again on a long press.",
-                "The station map opens again when you let go.",
-                "No crash on the first launch on a Mac.",
-                "No crash on older Apple Watches.",
-                "Saved addresses no longer replace each other.",
-                "Walking navigation works again.",
-                "Deleted tickets stay deleted.",
-                "Your own town comes first in the place search.",
-                "Waiting buses stay visible on the map.",
-                "Live times come from the right direction.",
+                "Live times update every 30 seconds while you ride.",
+                "You can see when live times are out of date.",
+                "Routes that have already left are marked.",
+                "A route's time is no longer shown twice.",
+                "Anywhere nearby opens reliably.",
             ]),
         ReleaseStory(
             version: "0.1.1", badge: "The first update", firstBuild: 66, lastBuild: 85,

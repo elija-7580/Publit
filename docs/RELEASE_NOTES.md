@@ -6,7 +6,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 ### Deutsch
 
-- Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (ganz Europa auf einer Karte, Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.
+- Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.
 - Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.
 - Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.
 - Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.
@@ -22,7 +22,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 ### English
 
-- What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (all of Europe on one map, stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.
+- What's new: version 1.2 opens with a short story of what is new since the last test builds (all of Europe on one map, the live trip at a glance, dates with a colour per weekday, the lighter Plan form, Anywhere nearby) and the fixes people noticed.
 - Route list: line chips and the time strip have more space, and each route card has more room inside.
 - Route list: "Earlier connections" and "Later connections" sit apart from the routes, above and below the card.
 - Route list: "Updated …" moved into the heading of the routes, next to the network name.
