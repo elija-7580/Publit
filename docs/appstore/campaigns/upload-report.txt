@@ -138,3 +138,10 @@ added 2026-12 Publit 1.2 calmer map 409
   } ]
 }
 submitted for review 409 b9d39ca2-7523-4189-9b6f-25e974bcde5f
+event 2026-12 Publit 1.2 calmer map DRAFT
+event 2026-12 Christmas markets by transit DRAFT
+attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-03T08:00:00Z", "eventStart": "2026-12-05T08:00:00Z", "eventEnd": "2026-12-24T16:00:00Z"}], "archivedTerritorySchedules": []}
+added 2026-12 Publit 1.2 calmer map 201
+added 2026-12 Christmas markets by transit 201
+submitted for review 200 b9d39ca2-7523-4189-9b6f-25e974bcde5f
