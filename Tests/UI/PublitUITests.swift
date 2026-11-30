@@ -698,7 +698,6 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 5))
     }
 
-    /// F05 Nearby "Where to now?": routes from the current location, leaving now.
     /// F31 The map at the top goes up with the list: after scrolling, the expand key (on the map) has
     /// moved up by as much as "Where to now?" (the first card), so the cards never slide under the map.
     func testF31HeroMapScrollsWithList() {
@@ -721,6 +720,7 @@ final class PublitUITests: XCTestCase {
         XCTAssertEqual(mapMoved, cardMoved, accuracy: 12, "the map did not go up with the list (map \(mapMoved), card \(cardMoved))")
     }
 
+    /// F05 Nearby "Where to now?": routes from the current location, leaving now.
     func testF05GoNowFromNearby() {
         let app = launch()
         nudge(app)
@@ -734,8 +734,13 @@ final class PublitUITests: XCTestCase {
         let hit = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sendlinger Tor'")).firstMatch
         XCTAssertTrue(hit.waitForExistence(timeout: timeout))
         hit.tap()
-        let leave = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Leave' OR label == 'Walk all the way'")).firstMatch
-        XCTAssertTrue(leave.waitForExistence(timeout: timeout), "no routes from here")
+        // Any route counts. The line above the times is no proof of a loaded list: it reads
+        // "Departs in 1 min" or "Board here" when the route starts with the ride at this stop, and
+        // a route more than an hour ahead has none (build 119). On CI at 01:36 in Munich the list
+        // held one route, "Departs in 1 min", and this test failed twice looking for "Leave…"
+        // (main, run 591, 2026-11-30). Every card has its line chips (`RouteStrip`).
+        let route = app.descendants(matching: .any).matching(identifier: "routeStrip").firstMatch
+        XCTAssertTrue(route.waitForExistence(timeout: timeout), "no routes from here")
         sleep(2)
         snap("gonow")
     }
