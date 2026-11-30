@@ -13,6 +13,8 @@ struct PlanView: View {
     @State private var visibleRows: Set<String> = []
     /// iPhone: all routes on one map (iPad has them on the big map next to the list).
     @State private var comparing = false
+    /// "Plan in sections" opened from its tile.
+    @State private var planningSections = false
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// Live refresh interval while planning for "now".
@@ -50,15 +52,12 @@ struct PlanView: View {
                 .buttonStyle(.borderless)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
-                // "Anywhere within N km" of the start or destination (#223).
-                AreaRadiusButton(plan: plan)
-                    .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
                     BevelSegmented(selection: $plan.timeMode,
                                    options: [(TimeMode.departAt, L10n.t("Depart")), (TimeMode.arriveBy, L10n.t("Arrive")),
                                              (TimeMode.lastConnection, L10n.t("Last"))],
-                                   large: true)
+                                   large: false)
                         .accessibilityLabel(Text("When"))
                     HStack(spacing: 10) {
                         // Last connection: only the day counts, the time is the end of its service.
@@ -99,30 +98,10 @@ struct PlanView: View {
                         .listRowSeparator(.hidden)
                         .accessibilityIdentifier("lastConnectionHint")
                 }
-                RouteOptionsButton(compact: true)
+                // Route options, "Anywhere nearby" (#223) and "Plan in sections" (#144) as one row of
+                // three tiles instead of three full-width rows (feedback on build 116: "a bit much").
+                PlanOptionsTiles(plan: plan) { planningSections = true }
                     .listRowSeparator(.hidden)
-                // Stops in between, each section its own way to travel (#144).
-                NavigationLink {
-                    SectionPlanView(from: plan.from, to: plan.to, date: plan.timeMode == .arriveBy ? .now : plan.date)
-                } label: {
-                    // The same soft capsule row as "Route options" above (docs/design: one row type).
-                    HStack(spacing: 8) {
-                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.secondary)
-                            .accessibilityHidden(true)
-                        Text("Plan in sections").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 40)
-                    .background(Color.inkFill, in: Capsule())
-                    .contentShape(Capsule())
-                }
-                .linkIndicatorHidden()
-                .accessibilityIdentifier("planInSections")
-                .listRowSeparator(.hidden)
                 // One wide search key under the whole form (as in the ÖBB app), instead of a small
                 // round icon squeezed next to the destination.
                 Button { startSearch() } label: {
@@ -208,6 +187,10 @@ struct PlanView: View {
             }
         }
         .navigationDestination(item: $opened) { route in detail(route.itinerary) }
+        // Stops in between, each section its own way to travel (#144).
+        .navigationDestination(isPresented: $planningSections) {
+            SectionPlanView(from: plan.from, to: plan.to, date: plan.timeMode == .arriveBy ? .now : plan.date)
+        }
         .toolbar {
             // Save this connection (#28): both ends are places, not "here".
             if case .place(let from) = plan.from, case .place(let to)? = plan.to, from.id != to.id {
@@ -319,17 +302,22 @@ struct PlanView: View {
         return Pick(list: its, badges: badges, key: key, reason: reason)
     }
 
-    /// "Tomorrow" (or a date) for the first route of each day other than the searched one; the
-    /// routes after it on the same day go without, the list reads like a timetable with day breaks.
-    nonisolated static func dayNotes(_ list: [Itinerary], reference: Date) -> [String: String] {
-        var notes: [String: String] = [:]
-        var previous: String?
-        for it in list {
-            let note = Fmt.dayNote(it.startTime, reference: reference, tz: it.legs.first?.from.tz)
-            if let note, note != previous { notes[it.routeKey] = note }
-            previous = note
+    /// The day of each route when the list spans more than one day, or when its routes are on another day than
+    /// the one searched for: the date itself ("Sun 29 Nov", never "Yesterday"/"Tomorrow") and the day's colour.
+    /// `label` is set on the first route of each day only, so the list reads like a timetable with day breaks;
+    /// the colour is on every route of the list, so the days stay apart while scrolling (feedback on build 116).
+    nonisolated static func dayMarks(_ list: [Itinerary], reference: Date) -> [String: RouteDayMark] {
+        let offsets = list.map { Fmt.dayOffset(from: reference, to: $0.startTime, tz: $0.legs.first?.from.tz) }
+        guard Set(offsets).count > 1 || offsets.contains(where: { $0 != 0 }) else { return [:] }
+        var marks: [String: RouteDayMark] = [:]
+        var previous: Int?
+        for (it, offset) in zip(list, offsets) {
+            let tz = it.legs.first?.from.tz
+            marks[it.routeKey] = RouteDayMark(label: offset != previous ? Fmt.dayLabel(it.startTime, tz: tz) : nil,
+                                         weekday: Fmt.weekday(it.startTime, tz: tz))
+            previous = offset
         }
-        return notes
+        return marks
     }
 
     /// Same weekday and time, next time it comes round.
@@ -381,8 +369,27 @@ struct PlanView: View {
         // Routes on another day than the one searched for are marked ("Tomorrow"), so a night
         // search does not mix up tonight's and tomorrow morning's trains.
         let reference = plan.isLive ? Date() : plan.date
-        // Said once where the day changes, not on every row of tomorrow's trains.
-        let dayNotes = Self.dayNotes(its, reference: reference)
+        // The date said once where the day changes, the day's colour on every row.
+        let dayMarks = Self.dayMarks(its, reference: reference)
+
+        // Earlier connections: their own key above the card, apart from the routes (feedback on build 116),
+        // on one line with the list's status (network, "Updated …") instead of a lone status line over a
+        // centred key (feedback on build 118).
+        if plan.canLoadEarlier, !its.isEmpty {
+            Section {
+                // Centred like "Later connections", with the list's status centred in one line under it
+                // (feedback on build 119: the key must sit in the middle).
+                VStack(spacing: 6) {
+                    MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                     detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                     loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
+                        .accessibilityIdentifier("earlierConnections")
+                    routesStatus(plan, its: its)
+                }
+                .frame(maxWidth: .infinity)
+                .moreRoutesRow()
+            }
+        }
 
         Section {
             OfflineNote()
@@ -397,20 +404,12 @@ struct PlanView: View {
                     .accessibilityIdentifier("longWalkNote")
             }
 
-            if plan.canLoadEarlier {
-                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
-                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
-                                 loading: plan.isLoadingMore) { Task { await plan.loadEarlier() } }
-                    .listRowSeparator(.hidden)
-                    .accessibilityIdentifier("earlierConnections")
-            }
-
             ForEach(its, id: \.routeKey) { it in
                 Button { opened = OpenedRoute(itinerary: it) } label: {
                     HStack(spacing: 8) {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
-                                     dayNote: dayNotes[it.routeKey])
+                                     dayMark: dayMarks[it.routeKey])
                     }
                     .contentShape(Rectangle())
                 }
@@ -428,35 +427,124 @@ struct PlanView: View {
                 }
             }
 
-            if plan.canLoadMore {
-                let backwards = plan.timeMode.searchesBackwards
+        } header: {
+            if !plan.canLoadEarlier || its.isEmpty { routesHeading(plan, its: its) }
+        } footer: {
+            if !its.isEmpty, let zoneNote {
+                Label(zoneNote, systemImage: "clock").padding(.top, 8)
+            }
+        }
+
+        // Later (or, for "Arrive by", earlier) connections: their own key under the card, apart from the routes.
+        if plan.canLoadMore, !its.isEmpty {
+            let backwards = plan.timeMode.searchesBackwards
+            Section {
                 MoreRoutesButton(direction: backwards ? .earlier : .later,
                                  title: backwards ? L10n.t("Earlier connections") : L10n.t("Later connections"),
                                  detail: backwards
                                     ? its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) }
                                     : its.last.map { L10n.f("After %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
                                  loading: plan.isLoadingMore) { Task { await plan.loadMore() } }
-                    .listRowSeparator(.hidden)
+                    .moreRoutesRow()
                     .accessibilityIdentifier("laterConnections")
             }
-        } header: {
-            // "Venice · ACTV" above the routes when they all start in one network.
-            if let region = its.first.flatMap({ TransitRegion.along($0).first }),
-               its.allSatisfy({ TransitRegion.along($0).first == region }) {
-                Text(verbatim: region.title).accessibilityIdentifier("resultsRegion")
-            }
-        } footer: {
-            if !its.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let zoneNote { Label(zoneNote, systemImage: "clock") }
-                    if let updated = plan.updatedAt {
-                        Label(L10n.f("Updated %@", Fmt.time(updated)), systemImage: plan.isLive ? "dot.radiowaves.left.and.right" : "arrow.clockwise")
-                            .accessibilityIdentifier("routesUpdated")
-                    }
+        }
+    }
+
+    /// "Venice · ACTV" on the left when all routes start in one network, and when the list was fetched
+    /// on the right: part of the list's heading, not a stray line under the card (feedback on build 116).
+    @ViewBuilder
+    private func routesHeading(_ plan: PlanModel, its: [Itinerary]) -> some View {
+        let region = Self.commonRegion(its)
+        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let region {
+                    Text(verbatim: region.title).lineLimit(1).accessibilityIdentifier("resultsRegion")
                 }
-                .padding(.top, 8)
+                Spacer(minLength: 8)
+                updatedLabel(plan, its: its)
             }
         }
+    }
+
+    /// The same facts under "Earlier connections", centred in one line: "Venice · ACTV · Updated 9:12".
+    @ViewBuilder
+    private func routesStatus(_ plan: PlanModel, its: [Itinerary]) -> some View {
+        let region = Self.commonRegion(its)
+        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
+            HStack(spacing: 6) {
+                if let region {
+                    Text(verbatim: region.title)
+                        .font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("resultsRegion")
+                    if !its.isEmpty, plan.updatedAt != nil {
+                        Text(verbatim: "·").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                    }
+                }
+                updatedLabel(plan, its: its)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private func updatedLabel(_ plan: PlanModel, its: [Itinerary]) -> some View {
+        if !its.isEmpty, let updated = plan.updatedAt {
+            Label(L10n.f("Updated %@", Fmt.time(updated)),
+                  systemImage: plan.isLive ? "dot.radiowaves.left.and.right" : "arrow.clockwise")
+                .labelStyle(.titleAndIcon)
+                .font(.caption)
+                .foregroundStyle(plan.isLive ? AnyShapeStyle(Color.live) : AnyShapeStyle(.secondary))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .textCase(nil)
+                .accessibilityIdentifier("routesUpdated")
+        }
+    }
+
+    /// "Venice · ACTV" when all routes start in one network.
+    private static func commonRegion(_ its: [Itinerary]) -> TransitRegion? {
+        its.first.flatMap({ TransitRegion.along($0).first })
+            .flatMap { r in its.allSatisfy({ TransitRegion.along($0).first == r }) ? r : nil }
+    }
+}
+
+/// A route's day in a list that spans days (`PlanView.dayMarks`): the date on the first route of each day,
+/// the weekday for its colour on every route.
+struct RouteDayMark: Equatable, Sendable {
+    var label: String?
+    let weekday: Int
+}
+
+/// One colour per weekday, the same in every list: Monday blue … Sunday red-pink, so "Fri" and "Sat" are told
+/// apart at a glance (feedback on build 116).
+enum DayTint {
+    static func color(weekday: Int) -> Color {
+        switch weekday {
+        case 2: return .blue
+        case 3: return .teal
+        case 4: return .green
+        case 5: return .orange
+        case 6: return .purple
+        case 7: return .pink
+        default: return .red
+        }
+    }
+}
+
+/// The date above the first route of a day: "Sun 29 Nov" in the day's colour.
+struct DayChip: View {
+    let label: String
+    let tint: Color
+
+    var body: some View {
+        Label(label, systemImage: "calendar")
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(tint.opacity(0.18), in: Capsule())
+            .accessibilityIdentifier("dayChip")
     }
 }
 
@@ -486,8 +574,8 @@ struct ItineraryRow: View {
     /// Smart routing labels ("Recommended", "Fastest", …) and why the route is suggested.
     var badges: [SmartRouting.Badge] = []
     var reason: String? = nil
-    /// "Tomorrow" or a date when the route leaves on another day than the one searched for.
-    var dayNote: String? = nil
+    /// The route's day ("Sun 29 Nov" on the first route of each day, its colour on all) when the list spans days.
+    var dayMark: RouteDayMark? = nil
     /// "Leave in 6 min" at the top of the card.
     var showLeave = true
     /// Also for routes more than an hour ahead ("Leave at 18:02"), and "Walk all the way" for a walk
@@ -500,7 +588,9 @@ struct ItineraryRow: View {
     static func leave(_ it: Itinerary, now: Date, always: Bool = false) -> String? {
         if always, it.isDirect { return L10n.t("Walk all the way") }
         let minutes = Int(ceil(it.startTime.timeIntervalSince(now) / 60))
-        guard always || (0...Reach.countdownMinutes).contains(minutes) else { return nil }
+        // Beyond the countdown the card's own times line already says when ("4:38 AM – 5:30 AM"):
+        // "Leave at 4:38 AM" above it said the same twice (feedback on build 118).
+        guard minutes <= Reach.countdownMinutes, always || minutes >= 0 else { return nil }
         return Reach.leaveText(it, minutes: max(0, minutes))
     }
 
@@ -527,7 +617,15 @@ struct ItineraryRow: View {
             return nil
         }()
         let leaveText = showLeave && !itinerary.isCancelled ? Self.leave(itinerary, now: Ticker.minute.now, always: leaveAlways) : nil
-        VStack(alignment: .leading, spacing: 8) {
+        // Already gone (loaded with "Earlier connections"): said, and the card steps back.
+        let departed = itinerary.startTime < Ticker.minute.now.addingTimeInterval(-60)
+        VStack(alignment: .leading, spacing: 10) {
+            if departed {
+                Label(L10n.t("Departed"), systemImage: "clock.arrow.circlepath")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("departedLine")
+            }
             // When to set off: the first thing to read, above the times.
             if let leaveText {
                 Text(verbatim: leaveText)
@@ -535,10 +633,20 @@ struct ItineraryRow: View {
                     .foregroundStyle(itinerary.startTime < Ticker.minute.now.addingTimeInterval(120) && !itinerary.isDirect ? Color.delay : .secondary)
                     .accessibilityIdentifier("leaveLine")
             }
-            if dayNote != nil || !badges.isEmpty {
-                RouteTagLine(dayNote: dayNote, badges: badges, reason: reason)
+            if let mark = dayMark, let label = mark.label {
+                DayChip(label: label, tint: DayTint.color(weekday: mark.weekday))
+            }
+            if !badges.isEmpty {
+                RouteTagLine(badges: badges, reason: reason)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // The day's colour before the times, so routes of different days stay apart while scrolling.
+                if let mark = dayMark {
+                    Circle().fill(DayTint.color(weekday: mark.weekday))
+                        .frame(width: 8, height: 8)
+                        .alignmentGuide(.firstTextBaseline) { d in d[.bottom] + 1 }
+                        .accessibilityHidden(true)
+                }
                 Text("\(Fmt.time(itinerary.startTime, tz: tz)) – \(Fmt.time(itinerary.endTime, tz: itinerary.legs.last?.to.tz))")
                     .font(.headline.monospacedDigit())
                     .lineLimit(1).minimumScaleFactor(0.8)
@@ -566,7 +674,8 @@ struct ItineraryRow: View {
                 RouteNoteLine(text: note.text, tint: note.tint)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 8)
+        .opacity(departed ? 0.55 : 1)
         // The suggested route stands out by a mark at its edge, not by moving it to the top.
         .overlay(alignment: .leading) {
             if badges.contains(.recommended) {

@@ -29,6 +29,8 @@ struct LiveTripView: View {
     @State private var detour = WalkDetour()
     /// Routes from where you are, looked up once per walk to a ride, to offer a clearly faster one (#110).
     @State private var faster = FasterWay()
+    /// Loads the live times while this screen is open (every 30 s) and says when that fails.
+    @State private var refresher = LiveTripRefresher()
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var screenWidth: CGFloat = 0
 
@@ -117,8 +119,19 @@ struct LiveTripView: View {
         // the timeline below shows every stage, change and exit.
         let changeTarget = overview ? LiveChanges.target(for: steps[live], in: it) : LiveChanges.target(for: step, in: it)
         let nextChange = changeTarget.flatMap { t in TransferInfo(before: t, in: it).map { (index: t, info: $0) } }
-        let peek = TripPanelMetrics.peek - 48 + (nextChange != nil ? NextChangeCard.height + 8 : 0)
+        // How current the times are, always in view over the stage card (a tap loads them again).
+        let freshness: LiveGlance.Freshness? = it.transitLegs.isEmpty ? nil
+            : LiveGlance.freshness(refreshedAt: trip.refreshedAt, savedAt: trip.savedAt, failedAt: refresher.failedAt,
+                                   hasLiveTimes: LiveGlance.hasLiveTimes(it), now: now)
+        let changeHeight: CGFloat = nextChange != nil ? NextChangeCard.height + 8 : 0
+        let freshnessHeight: CGFloat = freshness != nil ? LiveFreshnessLine.height + 8 : 0
+        let peek = TripPanelMetrics.peek - 48 + changeHeight + freshnessHeight
         let stages = VStack(spacing: 8) {
+            if let freshness {
+                LiveFreshnessLine(freshness: freshness, isLoading: refresher.isLoading) {
+                    Task { await refresher.refresh(trips.trip(trip.id) ?? trip, in: trips) }
+                }
+            }
             StagePager(steps: steps, itinerary: it, destination: trip.toName, live: live, now: now, shown: overview ? nil : index) { shown in
                 if let shown {
                     overview = false
@@ -195,6 +208,11 @@ struct LiveTripView: View {
             ToolbarItem(placement: .topBarTrailing) { tripMenu }
         }
         .task(id: detourKey) { await detour.update(from: here, to: detourTarget) }
+        // Fresh live times at once and every 30 s while the screen is open and the app in front.
+        .task(id: scenePhase == .active ? trip.id : "") {
+            guard scenePhase == .active else { return }
+            await refresher.run(tripId: trip.id, trips: trips)
+        }
         .task(id: fasterKey) { await faster.look(key: fasterKey, from: here, trip: trip, options: app.routeOptions) }
         // Exit numbers of the underground stations on the way ("Take exit B2"), from OpenStreetMap.
         .task(id: it.id) { if await StationExits.shared.load(it) { now = Date() } }
@@ -263,29 +281,6 @@ struct LiveTripView: View {
                         .listRowBackground(NoticeBackground(tint: .live, tinted: true))
                         .accessibilityIdentifier("guideFasterWay")
                 }
-            }
-
-            // Back to the stage you are on, and the whole trip: the overview is its own place
-            // (the first card), not a list under every stage.
-            Section {
-                HStack(spacing: 8) {
-                    if picked != nil || overview {
-                        Button { withAnimation(.snappy) { picked = nil; overview = false } } label: {
-                            Label("Back to now", systemImage: "location.fill")
-                        }
-                        .accessibilityIdentifier("liveBackToNow")
-                    }
-                    if !overview {
-                        Button { withAnimation(.snappy) { overview = true } } label: {
-                            Label("Trip overview", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-                        }
-                        .accessibilityIdentifier("liveTripOverview")
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .buttonStyle(.soft)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
 
             if !overview {
@@ -1399,9 +1394,18 @@ private struct StagePager: View {
                 Text(StageStrip.label(step, in: itinerary, destination: destination))
                     .font(isNow ? .title3.weight(.heavy) : .headline)
                     .lineLimit(2).minimumScaleFactor(0.8)
-                Text(verbatim: step.kind == .arrive ? Fmt.time(leg.endTime, tz: leg.to.tz)
-                     : "\(Fmt.time(leg.startTime, tz: leg.from.tz)) – \(Fmt.time(leg.endTime, tz: leg.to.tz))")
-                    .font(.footnote).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(verbatim: step.kind == .arrive ? Fmt.time(leg.endTime, tz: leg.to.tz)
+                         : "\(Fmt.time(leg.startTime, tz: leg.from.tz)) – \(Fmt.time(leg.endTime, tz: leg.to.tz))")
+                        .foregroundStyle(.secondary)
+                    // Where to go, in a hurry: the platform the next ride leaves from (or this one arrives at).
+                    if let platform = LiveGlance.platform(step, in: itinerary) {
+                        Text(verbatim: L10n.f("Platform %@", platform.text))
+                            .fontWeight(.bold)
+                            .foregroundStyle(platform.changed ? Color.delay : Color.ink)
+                    }
+                }
+                .font(.footnote).monospacedDigit().lineLimit(1)
             }
             Spacer(minLength: 8)
             if isNow, step.kind != .arrive {

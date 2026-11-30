@@ -13,10 +13,12 @@ struct RouteStrip: View {
     var showsTime = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        // Room between the chips and the strip, and between the pieces of each (feedback on build 116:
+        // "good, but a bit looser").
+        VStack(alignment: .leading, spacing: 11) {
             RouteLineChips(itinerary: itinerary)
             if showsTime {
-                RouteTimeStrip(itinerary: itinerary).frame(height: 5)
+                RouteTimeStrip(itinerary: itinerary).frame(height: 4)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -62,7 +64,7 @@ struct RouteLineChips: View {
     }
 
     private func row(_ pieces: [Piece], shrinkShort: Bool, more: Int = 0) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             ForEach(Array(pieces.enumerated()), id: \.offset) { index, piece in
                 if index > 0 {
                     Image(systemName: "chevron.compact.right")
@@ -124,6 +126,8 @@ struct RouteTimeStrip: View {
     let itinerary: Itinerary
     /// A ride never gets thinner than this, so a 2 min bus still shows.
     static let minimumRideWidth: CGFloat = 4
+    /// Air between two pieces that touch, so each ride reads as its own piece.
+    static let gap: CGFloat = 3
 
     var body: some View {
         GeometryReader { geo in
@@ -136,10 +140,14 @@ struct RouteTimeStrip: View {
                     let x = max(0, min(width, leg.startTime.timeIntervalSince(start) / span * width))
                     let end = max(x, min(width, leg.endTime.timeIntervalSince(start) / span * width))
                     let w = min(width - x, max(end - x, leg.isTransit ? Self.minimumRideWidth : 1))
+                    // Half the gap off each inner end; never below the minimum width of a ride.
+                    let lead = x > 0 ? Self.gap / 2 : 0
+                    let trail = x + w < width ? Self.gap / 2 : 0
+                    let inner = max(leg.isTransit ? Self.minimumRideWidth : 1, w - lead - trail)
                     Capsule()
                         .fill(leg.isTransit ? AnyShapeStyle(leg.lineStroke) : AnyShapeStyle(Color.secondary.opacity(0.45)))
-                        .frame(width: max(0, w))
-                        .offset(x: x)
+                        .frame(width: max(0, min(inner, width - x - lead)))
+                        .offset(x: x + lead)
                 }
             }
         }
@@ -176,6 +184,8 @@ struct MoreRoutesButton: View {
     /// "Before 7:41 PM" / "After 9:13 AM".
     let detail: String?
     let loading: Bool
+    /// Stretched across the list (false: only as wide as its text, e.g. above the list's status).
+    var fill = true
     let action: () -> Void
 
     var body: some View {
@@ -199,11 +209,20 @@ struct MoreRoutesButton: View {
             }
             .padding(.leading, 8).padding(.trailing, 18).padding(.vertical, 7)
             .background(Color.secondary.opacity(0.12), in: Capsule())
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: fill ? .infinity : nil)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(loading)
         .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+    }
+}
+
+extension View {
+    /// "Earlier/Later connections" as a row of its own between the cards: no card behind it, no lines.
+    func moreRoutesRow() -> some View {
+        listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }

@@ -17,7 +17,7 @@ struct SavedTripView: View {
         if let trip = trips.trip(tripId) {
             Group {
                 // Started by hand: the trip screen becomes the step-by-step guide until it is ended.
-                if trips.activeTrip?.id == tripId, !(detailsFirst && runningWhenOpened != false) {
+                if showsGuide {
                     LiveTripView(trip: trip)
                 } else {
                     ItineraryDetailView(itinerary: trip.itinerary, fromName: trip.fromName, toName: trip.toName,
@@ -29,7 +29,8 @@ struct SavedTripView: View {
             .environment(\.liveBarInset, errorMessage == nil ? liveInset : 0)
             // On the live trip the panel covers the bottom: the note sits at the top there.
             .safeAreaInset(edge: .top, spacing: 0) {
-                if let errorMessage, trips.activeTrip?.id == tripId {
+                // The guide says it itself, in its line over the stage card (`LiveFreshnessLine`).
+                if let errorMessage, trips.activeTrip?.id == tripId, !showsGuide {
                     Text(errorMessage).font(.footnote).padding(8)
                         .matteSurface(in: RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal, 12).padding(.top, 4)
@@ -47,8 +48,10 @@ struct SavedTripView: View {
                 if runningWhenOpened == nil { runningWhenOpened = trips.activeTrip?.id == tripId }
             }
             .onDisappear { isVisible = false }
-            .task(id: "\(tripId)|\(scenePhase)|\(isVisible)") {
-                guard isVisible, scenePhase == .active else { return }
+            .task(id: "\(tripId)|\(scenePhase)|\(isVisible)|\(showsGuide)") {
+                // The guide loads the live times itself, every 30 s (`LiveTripRefresher`).
+                if showsGuide { errorMessage = nil }
+                guard isVisible, scenePhase == .active, !showsGuide else { return }
                 // Live status: refresh now and every minute until the trip is over.
                 while !Task.isCancelled {
                     guard let t = trips.trip(tripId), t.endTime.addingTimeInterval(15 * 60) > .now else { break }
@@ -60,6 +63,10 @@ struct SavedTripView: View {
             ContentUnavailableView("Trip not found", systemImage: "bookmark.slash",
                                    description: Text("It was removed from this device."))
         }
+    }
+
+    private var showsGuide: Bool {
+        trips.activeTrip?.id == tripId && !(detailsFirst && runningWhenOpened != false)
     }
 
     private func refresh(_ t: SavedTrip) async {

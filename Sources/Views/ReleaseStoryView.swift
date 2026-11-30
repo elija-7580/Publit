@@ -137,7 +137,7 @@ struct ReleaseStoryView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 18) {
-            StoryChip(text: L10n.t("The first update"), highlighted: true)
+            StoryChip(text: L10n.t(story.badge), highlighted: true)
             Text(L10n.t(story.headline))
                 .font(.system(size: 54, weight: .heavy))
                 .fixedSize(horizontal: false, vertical: true)
@@ -262,6 +262,14 @@ private struct StoryDemo: View {
         case .tickets: TicketsDemo()
         case .getOff: GetOffDemo(active: active)
         case .places(let names): PlacesDemo(names: names, active: active)
+        case .sections(let stops, let rides): SectionsDemo(stops: stops, rides: rides, active: active)
+        case .europe(let trains): EuropeDemo(trains: trains, active: active)
+        case .lastConnection(let line, let times, let destination):
+            LastConnectionDemo(line: line, times: times, destination: destination, active: active)
+        case .liveGlance(let line, let platform, let stop): LiveGlanceDemo(line: line, platform: platform, stop: stop, active: active)
+        case .days(let times): DaysDemo(times: times)
+        case .tiles: TilesDemo(active: active)
+        case .radius(let stop, let distance, let place): RadiusDemo(stop: stop, distance: distance, place: place, active: active)
         }
     }
 }
@@ -670,6 +678,342 @@ private struct GetOffDemo: View {
             try? await Task.sleep(for: .milliseconds(1300))
             guard !Task.isCancelled else { return }
             step = (step + 1) % stops.count
+        }
+    }
+}
+
+/// Plan in sections: the stops appear one after the other, joined by the ride of each section,
+/// then the row to add another stop.
+private struct SectionsDemo: View {
+    let stops: [String]
+    let rides: [String]
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(stops.indices, id: \.self) { i in
+                if i > 0 {
+                    HStack(spacing: 12) {
+                        Capsule().fill(Color.routeAhead).frame(width: 4, height: 30).frame(width: 20)
+                        if i - 1 < rides.count {
+                            Text(verbatim: rides[i - 1])
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Color.inkFill, in: Capsule())
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .opacity(i < shown ? 1 : 0)
+                }
+                HStack(spacing: 12) {
+                    Circle().stroke(Color.routeAhead, lineWidth: 3).frame(width: 14, height: 14).frame(width: 20)
+                    Text(verbatim: stops[i])
+                        .font(i == 0 || i == stops.count - 1 ? .subheadline.weight(.heavy) : .subheadline.weight(.semibold))
+                    if i > 0 && i < stops.count - 1 {
+                        Text(L10n.t("Stop in between"))
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color(white: 0.07))
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Color.signature, in: Capsule())
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(height: 30)
+                .opacity(i < shown ? 1 : 0)
+            }
+            Label(L10n.t("Add a stop in between"), systemImage: "plus")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+                .padding(.top, 12)
+                .opacity(shown >= stops.count ? 1 : 0)
+        }
+        .animation(.easeOut(duration: 0.35), value: shown)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(stops.joined(separator: ", "))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            shown = stops.count
+            return
+        }
+        while !Task.isCancelled {
+            shown = 1
+            for _ in 1..<max(stops.count, 1) {
+                try? await Task.sleep(for: .milliseconds(800))
+                guard !Task.isCancelled else { return }
+                shown += 1
+            }
+            try? await Task.sleep(for: .milliseconds(2600))
+        }
+    }
+}
+
+/// The Europe map: long-distance trains, each moving along its line at its own pace.
+private struct EuropeDemo: View {
+    let trains: [String]
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var progress: CGFloat = 0.15
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(trains.indices, id: \.self) { i in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: trains[i]).font(.subheadline.weight(.semibold))
+                    GeometryReader { geo in
+                        let share = (progress + CGFloat(i) * 0.27).truncatingRemainder(dividingBy: 1)
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.routeAhead.opacity(0.35)).frame(height: 4)
+                            Circle().fill(Color.signature)
+                                .overlay(Circle().stroke(Color(white: 0.07), lineWidth: 2))
+                                .frame(width: 14, height: 14)
+                                .offset(x: max(0, share * (geo.size.width - 14)))
+                        }
+                        .frame(maxHeight: .infinity)
+                    }
+                    .frame(height: 14)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(trains.joined(separator: ", "))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(60))
+            guard !Task.isCancelled else { return }
+            progress = (progress + 0.006).truncatingRemainder(dividingBy: 1)
+        }
+    }
+}
+
+/// The live trip at a glance: how fresh the times are over the stage card, the platform on it.
+private struct LiveGlanceDemo: View {
+    let line: String
+    let platform: String
+    let stop: String
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Circle().fill(Color.live).frame(width: 8, height: 8)
+                    .scaleEffect(pulse ? 1.35 : 1)
+                Text("Live · updated just now").font(.footnote.weight(.semibold)).foregroundStyle(Color.live)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text(verbatim: line)
+                        .font(.caption.weight(.bold))
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    Text(verbatim: stop).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Text(verbatim: L10n.f("Platform %@", platform))
+                    .font(.title3.weight(.bold))
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .animation(.easeInOut(duration: 0.6), value: pulse)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("Live · updated just now") + ", " + L10n.f("Platform %@", platform))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else { return }
+        while !Task.isCancelled {
+            pulse.toggle()
+            try? await Task.sleep(for: .milliseconds(700))
+        }
+    }
+}
+
+/// Routes on two days: the date chip where the day changes, the day's dot on every row.
+private struct DaysDemo: View {
+    let times: [String]
+
+    var body: some View {
+        let today = Date()
+        let tomorrow = today.addingTimeInterval(86_400)
+        let days = [today] + Array(repeating: tomorrow, count: max(0, times.count - 1))
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(times.indices, id: \.self) { i in
+                let tint = DayTint.color(weekday: Fmt.weekday(days[i]))
+                if i == 0 || Fmt.weekday(days[i]) != Fmt.weekday(days[i - 1]) {
+                    DayChip(label: Fmt.dayLabel(days[i]), tint: tint)
+                }
+                HStack(spacing: 10) {
+                    Circle().fill(tint).frame(width: 8, height: 8)
+                    Text(verbatim: times[i]).font(.headline.monospacedDigit())
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12).padding(.vertical, 9)
+                .background(Color.inkFill.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([Fmt.dayLabel(today), Fmt.dayLabel(tomorrow)].joined(separator: ", "))
+    }
+}
+
+/// The Plan form's options as three tiles; "Anywhere nearby" lights up as if a radius was chosen.
+private struct TilesDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var on = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            PlanOptionTile(symbol: "slider.horizontal.3", title: L10n.t("Route options"), value: L10n.t("All modes"), active: false)
+            PlanOptionTile(symbol: on ? "scope" : "circle.dashed", title: L10n.t("Anywhere nearby"),
+                           value: on ? L10n.f("Destination: %lld km", 5) : L10n.t("Exact place"), active: on)
+            PlanOptionTile(symbol: "point.topleft.down.to.point.bottomright.curvepath", title: L10n.t("Plan in sections"),
+                           value: L10n.t("Stop in between"), active: false)
+        }
+        .animation(.easeInOut(duration: 0.35), value: on)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([L10n.t("Route options"), L10n.t("Anywhere nearby"), L10n.t("Plan in sections")].joined(separator: ", "))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            on = true
+            return
+        }
+        while !Task.isCancelled {
+            on = false
+            try? await Task.sleep(for: .milliseconds(1000))
+            guard !Task.isCancelled else { return }
+            on = true
+            try? await Task.sleep(for: .milliseconds(2400))
+        }
+    }
+}
+
+/// Anywhere nearby: the radius grows around the place, then the stop to be picked up at appears.
+private struct RadiusDemo: View {
+    let stop: String
+    let distance: String
+    let place: String
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var found = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ZStack {
+                Circle().fill(Color.signature.opacity(found ? 0.16 : 0.05))
+                    .overlay(Circle().strokeBorder(Color.signature, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
+                    .frame(width: found ? 150 : 60, height: found ? 150 : 60)
+                Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(Color.ink)
+                Circle().fill(Color.live).frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(Color(white: 0.07), lineWidth: 2))
+                    .offset(x: 48, y: -30)
+                    .opacity(found ? 1 : 0)
+            }
+            .frame(height: 156)
+            Label(L10n.f("Get off at %@ · %@ from %@", stop, distance, place), systemImage: "car.side.arrowtriangle.up")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(2).minimumScaleFactor(0.8)
+                .opacity(found ? 1 : 0)
+        }
+        .frame(maxWidth: .infinity)
+        .animation(.easeInOut(duration: 0.6), value: found)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.f("Get off at %@ · %@ from %@", stop, distance, place))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            found = true
+            return
+        }
+        while !Task.isCancelled {
+            found = false
+            try? await Task.sleep(for: .milliseconds(900))
+            guard !Task.isCancelled else { return }
+            found = true
+            try? await Task.sleep(for: .milliseconds(2800))
+        }
+    }
+}
+
+/// Last connection: tonight's departures one after the other, the last one marked.
+private struct LastConnectionDemo: View {
+    let line: String
+    let times: [String]
+    let destination: String
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var marked = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(times.indices, id: \.self) { i in
+                let last = i == times.count - 1
+                HStack(spacing: 10) {
+                    Text(verbatim: times[i]).font(.headline.monospacedDigit())
+                    Text(verbatim: line)
+                        .font(.caption.weight(.bold))
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    Text(verbatim: destination).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Spacer(minLength: 4)
+                    if last {
+                        Image(systemName: "moon.stars.fill")
+                            .foregroundStyle(marked ? Color.signature : Color.secondary.opacity(0.4))
+                    }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .background(Color.inkFill.opacity(last && marked ? 1 : 0.5),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay {
+                    if last && marked {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.signature, lineWidth: 2)
+                    }
+                }
+            }
+            Label(L10n.t("Last connection"), systemImage: "moon.stars.fill")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Color(white: 0.07))
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(Color.signature, in: Capsule())
+                .opacity(marked ? 1 : 0)
+        }
+        .animation(.easeInOut(duration: 0.35), value: marked)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("Last connection") + ": " + (times.last ?? "") + ", " + line)
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            marked = true
+            return
+        }
+        while !Task.isCancelled {
+            marked = false
+            try? await Task.sleep(for: .milliseconds(900))
+            guard !Task.isCancelled else { return }
+            marked = true
+            try? await Task.sleep(for: .milliseconds(2600))
         }
     }
 }
