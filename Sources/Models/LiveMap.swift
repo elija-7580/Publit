@@ -217,6 +217,11 @@ enum LiveMap {
     /// few such pieces too. Real shapes between consecutive stops stay well below that.
     static let maxDetourRatio = 2.5
     static let minDetourMeters = 1_000.0
+    /// ... and only when it also strays far from both stops: farther than they are apart, and more
+    /// than 1.5 km. A bus that has to go round a river keeps its road: Krems to Mautern (bus 486,
+    /// 2.6 km apart) takes the bridge 2 km east, 7.5 km in all, and was drawn straight across the
+    /// Danube (feedback 2026-11-30). Every broken Valencia piece runs out much farther.
+    static let minStrayMeters = 1_500.0
 
     /// The way a segment is drawn and travelled: its shape, or the straight hop between its stops
     /// when the shape wanders far off (`followsTracks` false then, as for feeds without shapes).
@@ -225,6 +230,8 @@ enum LiveMap {
         let direct = s.from.coordinate.distance(to: s.to.coordinate)
         let length = zip(raw, raw.dropFirst()).reduce(0) { $0 + $1.0.distance(to: $1.1) }
         guard length > direct * maxDetourRatio, length - direct > minDetourMeters else { return (raw, true) }
+        let stray = raw.reduce(0) { Swift.max($0, Swift.min($1.distance(to: s.from.coordinate), $1.distance(to: s.to.coordinate))) }
+        guard stray > Swift.max(direct, minStrayMeters) else { return (raw, true) }
         return ([s.from.coordinate, s.to.coordinate], false)
     }
 
