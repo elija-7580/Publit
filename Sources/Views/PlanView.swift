@@ -50,6 +50,7 @@ struct PlanView: View {
                     .accessibilityIdentifier("swapEndpoints")
                 }
                 .buttonStyle(.borderless)
+                .tourTarget(.planEndpoints)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.

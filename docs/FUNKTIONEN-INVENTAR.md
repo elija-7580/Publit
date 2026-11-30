@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**280 Views, 8 App Intents, 5 Widgets in 107 Dateien.**
+**282 Views, 8 App Intents, 5 Widgets in 108 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -238,7 +238,7 @@
 
 ## `Sources/Views/OnboardingView.swift`
 - Views: `OnboardingView`
-- Sichtbare Texte: Skip · Public transport, without the noise. · Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking. · Departures where you are · On the way · Get started · Continue · Home and Work · One tap to get home or to work, from anywhere. You can change them any time in Saved. · Not set
+- Sichtbare Texte: Page %lld of %lld · Welcome to Publit · Skip · Continue · Show me around · Public transport, without the noise. · Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking. · Tour · A quick tour · One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.
 
 ## `Sources/Views/OwnTimetablesView.swift`
 - Views: `OwnTimetablesView`, `OwnFeedRow`
@@ -295,7 +295,7 @@
 
 ## `Sources/Views/SettingsView.swift`
 - Views: `SettingsView`, `SettingsButton`
-- Sichtbare Texte: What's new in Publit · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · General · Save a stop with the star on its departures first. · Publit opens with this stop's departures; Done goes on to Nearby. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Started trips · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Stations · Station photos · Place search · Google API key · Search · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Data · Times marked live come from the operator's real-time feed; all others are timetable times. · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Report a problem · Delete diagnostics · Diagnostics · Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
+- Sichtbare Texte: What's new in Publit · Take the tour · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · General · Save a stop with the star on its departures first. · Publit opens with this stop's departures; Done goes on to Nearby. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Started trips · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Stations · Station photos · Place search · Google API key · Search · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Data · Times marked live come from the operator's real-time feed; all others are timetable times. · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Report a problem · Delete diagnostics · Diagnostics · Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
 
 ## `Sources/Views/SharedRouteView.swift`
 - Views: `SharedRouteView`
@@ -332,6 +332,10 @@
 ## `Sources/Views/TicketsView.swift`
 - Views: `TicketsView`, `AddTicketView`, `TicketDisplayView`, `LinkedTicketAppsView`, `ShowTicketButton`
 - Sichtbare Texte: No tickets yet · Passes · Single trips · My tickets · Add ticket · Type · Choose screenshot · Replace screenshot · Screenshot · This is not a valid link. · Open app · A web address (many ticket apps open from their website link) or the app's own link, e.g. appname://. · Expires · Valid until · Done · Cancel · Save · Couldn't save ticket. Please try again. · No ticket · Add tickets in Settings → My tickets. · Tickets · Stored copy · Ticket %@ · Show original · Open ticket app · This ticket has no screenshot or link. · A stored screenshot may not be accepted. Use the operator's live ticket when required. · Add · Link · Suggestions · Ticket apps · Show ticket
+
+## `Sources/Views/Tour/TourOverlay.swift`
+- Views: `TourOverlay`, `Spotlight`
+- Sichtbare Texte: End tour · Step %lld of %lld · Back · Continue · Start exploring · Next · Tour
 
 ## `Sources/Views/TransferCard.swift`
 - Views: `TransferCard`, `TrainDivisionNotice`

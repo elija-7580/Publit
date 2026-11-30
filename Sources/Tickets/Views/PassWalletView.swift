@@ -30,6 +30,7 @@ struct PassWalletView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
                     .accessibilityIdentifier("addPass")
+                    .tourTarget(.addTicket)
             }
         }
         .sheet(isPresented: $importing) { PassImportView() }
