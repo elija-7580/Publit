@@ -9,6 +9,7 @@ final class ReleaseStoryTests: XCTestCase {
         XCTAssertEqual(ReleaseStory.story(seen: 85, current: 117)?.version, "1.2", "from the App Store version 0.1.1")
         XCTAssertEqual(ReleaseStory.story(seen: 116, current: 117)?.version, "1.2", "testers on build 116")
         XCTAssertEqual(ReleaseStory.story(seen: 117, current: 118)?.version, "1.2", "testers on build 117")
+        XCTAssertEqual(ReleaseStory.story(seen: 118, current: 119)?.version, "1.2", "testers on build 118")
         XCTAssertEqual(ReleaseStory.story(seen: 30, current: 117)?.version, "1.2", "the newest story wins")
     }
 
