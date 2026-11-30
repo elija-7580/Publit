@@ -82,7 +82,7 @@ struct ReleaseStory: Sendable, Identifiable {
     /// Newest first.
     static let all: [ReleaseStory] = [
         ReleaseStory(
-            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 118,
+            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 119,
             headline: "The whole trip.",
             thanks: "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
             fixCount: 12,

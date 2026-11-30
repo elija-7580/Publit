@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 118) – 2026-11-29
+## Publit 1.2 (build 119) – 2026-11-30
 
 ### Deutsch
 
@@ -16,6 +16,9 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.
 - Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.
 - Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.
+- Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.
+- Verbindungsliste: „Frühere Verbindungen“ steht in einer Zeile mit Netz und „Aktualisiert …“ statt unter einer einzelnen Statuszeile.
+- Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.
 
 ### English
 
@@ -29,6 +32,9 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.
 - Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.
 - Live trip: the "Back to now" and "Trip overview" buttons in the panel are gone; the map key and the first card do the same.
+- Plan: "Anywhere nearby" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.
+- Route list: "Earlier connections" sits on one line with the network and "Updated …" instead of below a lone status line.
+- Go now: routes more than an hour ahead no longer repeat their departure time above the times.
 
 ## Publit 0.1.3 (build 116) – 2026-11-29
 

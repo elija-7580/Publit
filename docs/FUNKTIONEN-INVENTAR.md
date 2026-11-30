@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**269 Views, 8 App Intents, 5 Widgets in 102 Dateien.**
+**270 Views, 8 App Intents, 5 Widgets in 102 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -81,8 +81,8 @@
 - Sichtbare Texte: Original ticket
 
 ## `Sources/Views/AreaPlanViews.swift`
-- Views: `AreaRadiusButton`, `AreaMeetingRow`
-- Sichtbare Texte: Within %lld km · Exact place · Start: %lld km · Destination: %lld km · Destination · Start · Anywhere nearby
+- Views: `AreaRadiusButton`, `AreaRadiusSheet`, `AreaMeetingRow`
+- Sichtbare Texte: Within %lld km · Exact place · Start: %lld km · Destination: %lld km · Anywhere nearby · Destination · Start · Done
 
 ## `Sources/Views/BoardingViews.swift`
 - Views: `BoardingLine`, `RouteFacts`, `RideDepartureTime`, `BoardingSteps`

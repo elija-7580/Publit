@@ -372,17 +372,28 @@ struct PlanView: View {
         // The date said once where the day changes, the day's colour on every row.
         let dayMarks = Self.dayMarks(its, reference: reference)
 
-        // Earlier connections: their own key above the card, apart from the routes (feedback on build 116).
+        // Earlier connections: their own key above the card, apart from the routes (feedback on build 116),
+        // on one line with the list's status (network, "Updated …") instead of a lone status line over a
+        // centred key (feedback on build 118).
         if plan.canLoadEarlier, !its.isEmpty {
             Section {
-                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
-                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
-                                 loading: plan.isLoadingMore) { Task { await plan.loadEarlier() } }
-                    .moreRoutesRow()
+                let earlier = MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                               detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                               loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
                     .accessibilityIdentifier("earlierConnections")
-            } header: {
-                // The heading stays on top of the list, above this key.
-                routesHeading(plan, its: its)
+                // Side by side; with very large text the status goes under the key.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 12) {
+                        earlier.fixedSize()
+                        Spacer(minLength: 0)
+                        routesStatus(plan, its: its)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        earlier
+                        routesStatus(plan, its: its)
+                    }
+                }
+                .moreRoutesRow()
             }
         }
 
@@ -450,26 +461,51 @@ struct PlanView: View {
     /// on the right: part of the list's heading, not a stray line under the card (feedback on build 116).
     @ViewBuilder
     private func routesHeading(_ plan: PlanModel, its: [Itinerary]) -> some View {
-        let region = its.first.flatMap({ TransitRegion.along($0).first })
-            .flatMap { r in its.allSatisfy({ TransitRegion.along($0).first == r }) ? r : nil }
+        let region = Self.commonRegion(its)
         if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if let region {
                     Text(verbatim: region.title).lineLimit(1).accessibilityIdentifier("resultsRegion")
                 }
                 Spacer(minLength: 8)
-                if !its.isEmpty, let updated = plan.updatedAt {
-                    Label(L10n.f("Updated %@", Fmt.time(updated)),
-                          systemImage: plan.isLive ? "dot.radiowaves.left.and.right" : "arrow.clockwise")
-                        .labelStyle(.titleAndIcon)
-                        .font(.caption)
-                        .foregroundStyle(plan.isLive ? AnyShapeStyle(Color.live) : AnyShapeStyle(.secondary))
-                        .lineLimit(1)
-                        .textCase(nil)
-                        .accessibilityIdentifier("routesUpdated")
-                }
+                updatedLabel(plan, its: its)
             }
         }
+    }
+
+    /// The same facts beside "Earlier connections": the network over "Updated …", right-aligned.
+    private func routesStatus(_ plan: PlanModel, its: [Itinerary]) -> some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            if let region = Self.commonRegion(its) {
+                Text(verbatim: region.title)
+                    .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("resultsRegion")
+            }
+            updatedLabel(plan, its: its)
+        }
+        .multilineTextAlignment(.trailing)
+    }
+
+    @ViewBuilder
+    private func updatedLabel(_ plan: PlanModel, its: [Itinerary]) -> some View {
+        if !its.isEmpty, let updated = plan.updatedAt {
+            Label(L10n.f("Updated %@", Fmt.time(updated)),
+                  systemImage: plan.isLive ? "dot.radiowaves.left.and.right" : "arrow.clockwise")
+                .labelStyle(.titleAndIcon)
+                .font(.caption)
+                .foregroundStyle(plan.isLive ? AnyShapeStyle(Color.live) : AnyShapeStyle(.secondary))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .textCase(nil)
+                .accessibilityIdentifier("routesUpdated")
+        }
+    }
+
+    /// "Venice · ACTV" when all routes start in one network.
+    private static func commonRegion(_ its: [Itinerary]) -> TransitRegion? {
+        its.first.flatMap({ TransitRegion.along($0).first })
+            .flatMap { r in its.allSatisfy({ TransitRegion.along($0).first == r }) ? r : nil }
     }
 }
 
@@ -551,7 +587,9 @@ struct ItineraryRow: View {
     static func leave(_ it: Itinerary, now: Date, always: Bool = false) -> String? {
         if always, it.isDirect { return L10n.t("Walk all the way") }
         let minutes = Int(ceil(it.startTime.timeIntervalSince(now) / 60))
-        guard always || (0...Reach.countdownMinutes).contains(minutes) else { return nil }
+        // Beyond the countdown the card's own times line already says when ("4:38 AM – 5:30 AM"):
+        // "Leave at 4:38 AM" above it said the same twice (feedback on build 118).
+        guard minutes <= Reach.countdownMinutes, always || minutes >= 0 else { return nil }
         return Reach.leaveText(it, minutes: max(0, minutes))
     }
 
