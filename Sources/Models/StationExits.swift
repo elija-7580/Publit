@@ -49,7 +49,7 @@ final class StationExits: @unchecked Sendable {
     private var loading: Set<String> = []
     private var failed: [String: Date] = [:]
     private let session: URLSession
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
 
     init(session: URLSession? = nil, defaults: UserDefaults = .standard) {
         self.defaults = defaults

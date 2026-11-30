@@ -507,7 +507,9 @@ struct LiveTripView: View {
                     .foregroundStyle(w.level == .missed ? Color.danger : Color.delay)
             }
             // Where to stand on the platform: the part of the train nearest the way out or the next train.
-            if let advice = ExitAdvice.forRide(legIndex, in: it.legs) { ExitAdviceRow(advice: advice) }
+            if let advice = ExitAdvice.forRide(legIndex, in: it.legs) {
+                ExitAdviceRow(advice: advice, onCorrect: { ExitAdvice.correctAndReport(legIndex, in: it.legs, to: $0) })
+            }
             if let transfer = TransferInfo(before: legIndex, in: it) { TransferCard(info: transfer) }
             if changeGuide, let guide = ChangeGuideCard(before: legIndex, in: it) { guide }
             TrainDivisionNotice(leg: leg)
