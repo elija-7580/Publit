@@ -3,6 +3,9 @@
 
 import XCTest
 @testable import Publit
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Stop photos from Wikimedia Commons (#240), with answers recorded from the Commons API.
 final class StopPhotosTests: XCTestCase {
