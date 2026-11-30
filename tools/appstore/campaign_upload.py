@@ -38,7 +38,7 @@ def tok():
 
 def call(m, p, b=None):
     r = requests.request(m, API + p, json=b, headers={"Authorization": "Bearer " + tok()}, timeout=60)
-    if r.status_code >= 300: log("!!", m, p, r.status_code, r.text[:600])
+    if r.status_code >= 300: log("!!", m, p, r.status_code, r.text[:3000])
     return r
 
 

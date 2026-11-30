@@ -24,9 +24,16 @@ try:
         cu.log("event", ref, e["attributes"].get("eventState"))
         if e["attributes"].get("eventState") in ("DRAFT", "READY_FOR_REVIEW", "REJECTED"): items.append(e)
     if items:
-        r = cu.call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
-                                                               "relationships": {"app": cu.rel("apps", app)}}})
-        sid = r.json()["data"]["id"]
+        for e in items:  # what App Store Connect has, to see a missing attribute in the log
+            cu.log("attrs", json.dumps(cu.call("GET", f"/v1/appEvents/{e['id']}").json().get("data", {}).get("attributes", {}))[:1500])
+        # Reuse an open (not yet submitted) review submission: there can only be one per platform.
+        open_ = cu.call("GET", f"/v1/apps/{app}/reviewSubmissions?filter[state]=READY_FOR_REVIEW&filter[platform]=IOS").json().get("data", [])
+        if open_:
+            sid = open_[0]["id"]
+        else:
+            r = cu.call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                                                                   "relationships": {"app": cu.rel("apps", app)}}})
+            sid = r.json()["data"]["id"]
         for e in items:
             r = cu.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
                 "reviewSubmission": cu.rel("reviewSubmissions", sid), "appEvent": cu.rel("appEvents", e["id"])}}})
