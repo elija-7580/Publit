@@ -438,12 +438,20 @@ enum SmartRouting {
             return r
         }
 
-        var queryItems: [URLQueryItem] {
+        var queryItems: [URLQueryItem] { queryItems(arriveBy: false) }
+
+        /// - Parameter arriveBy: "Arrive by" asks without the slower direct rides. With them Transitous
+        ///   also plans routes from the destination back to the start: boarding and getting off swapped,
+        ///   the stops in between and their times in reverse (#188; reported again 30.11.2026). In
+        ///   "Arrive by" they add no other route (checked 30.11.2026 in eight cities), so nothing is lost.
+        func queryItems(arriveBy: Bool) -> [URLQueryItem] {
             guard enabled else { return [] }
-            var q = [URLQueryItem(name: "numLegAlternatives", value: "2"),
-                     // Direct rides that a faster route with changes overtakes; `pruned` drops the useless ones.
-                     URLQueryItem(name: "slowDirect", value: "true"),
-                     URLQueryItem(name: "fastestSlowDirectFactor", value: "1.5")]
+            var q = [URLQueryItem(name: "numLegAlternatives", value: "2")]
+            if !arriveBy {
+                // Direct rides that a faster route with changes overtakes; `pruned` drops the useless ones.
+                q += [URLQueryItem(name: "slowDirect", value: "true"),
+                      URLQueryItem(name: "fastestSlowDirectFactor", value: "1.5")]
+            }
             if let pedestrianSpeed { q.append(URLQueryItem(name: "pedestrianSpeed", value: String(pedestrianSpeed))) }
             if let cyclingSpeed { q.append(URLQueryItem(name: "cyclingSpeed", value: String(cyclingSpeed))) }
             if extraTransferMinutes > 0 { q.append(URLQueryItem(name: "additionalTransferTime", value: String(extraTransferMinutes))) }
