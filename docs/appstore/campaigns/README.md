@@ -16,7 +16,8 @@ screenshots and promotional text per audience, each with its own link).
 
 Build: workflow **App Store campaigns** (`.github/workflows/appstore-campaigns.yml`), by hand or with
 `[campaigns]` in a commit message on main; `drafts` (or `[drafts]`) also creates everything as **drafts**
-in App Store Connect (`tools/appstore/campaign_upload.py`). Nothing is submitted for review by a script:
+in App Store Connect (`tools/appstore/campaign_upload.py`). Only events Elija approved by name are submitted,
+with the input `submit_events` (`tools/appstore/campaign_submit.py`); everything else stays a draft:
 check each draft in App Store Connect and press "Submit for Review" yourself.
 
 ## Event calendar (one new event about every week)
