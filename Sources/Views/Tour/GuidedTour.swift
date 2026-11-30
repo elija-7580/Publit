@@ -52,7 +52,7 @@ struct TourStep: Identifiable, Hashable, Sendable {
                  hint: "Tap a station to open it."),
         TourStep(id: "map", tab: .nearby, kind: .spotlight(.stationMap), chip: "Map",
                  title: "The map",
-                 text: "Stations, lines and vehicles moving live, from your street to all of Europe.",
+                 text: "Stations, lines and vehicles moving live, from your street to trains across borders.",
                  hint: "Tap the map key to open it."),
         TourStep(id: "plan", tab: .plan, kind: .spotlight(.planEndpoints), chip: "Plan",
                  title: "Plan for later",
