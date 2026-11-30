@@ -184,6 +184,8 @@ struct MoreRoutesButton: View {
     /// "Before 7:41 PM" / "After 9:13 AM".
     let detail: String?
     let loading: Bool
+    /// Centred across the list (false: only as wide as its text, next to the list's status).
+    var fill = true
     let action: () -> Void
 
     var body: some View {
@@ -207,7 +209,7 @@ struct MoreRoutesButton: View {
             }
             .padding(.leading, 8).padding(.trailing, 18).padding(.vertical, 7)
             .background(Color.secondary.opacity(0.12), in: Capsule())
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: fill ? .infinity : nil)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

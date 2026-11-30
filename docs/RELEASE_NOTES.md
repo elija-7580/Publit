@@ -2,11 +2,11 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 118) – 2026-11-29
+## Publit 1.2 (build 119) – 2026-11-30
 
 ### Deutsch
 
-- Was ist neu: Version 1.2 beginnt mit einer kurzen Story der wichtigsten Änderungen seit 0.1.1 (ganz Europa auf einer Karte, Zwischenstopps, live am Sperrbildschirm, letzte Verbindung, eigene Tickets) und den zwölf auffälligsten Fehlerbehebungen.
+- Was ist neu: Version 1.2 beginnt mit einer kurzen Story dessen, was seit den letzten Testversionen neu ist (ganz Europa auf einer Karte, die Live-Fahrt auf einen Blick, Datum mit einer Farbe pro Wochentag, das leichtere Planen, Irgendwo in der Nähe) und den bemerkten Fehlerbehebungen.
 - Verbindungsliste: Linien-Chips und Zeitleiste haben mehr Platz, und jede Routenkarte hat innen mehr Luft.
 - Verbindungsliste: „Frühere Verbindungen“ und „Spätere Verbindungen“ stehen abgesetzt über und unter der Karte.
 - Verbindungsliste: „Aktualisiert …“ steht jetzt in der Überschrift der Routen, neben dem Netznamen.
@@ -16,10 +16,14 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live-Fahrt: Eine Zeile über der Karte zeigt, wie frisch die Zeiten sind; orange, wenn sie alt sind oder nicht geladen werden konnten, ein Tipp lädt neu.
 - Live-Fahrt: Die Zeiten werden alle 30 Sekunden aktualisiert, solange sie offen ist, und sofort, wenn du zur App zurückkehrst.
 - Live-Fahrt: Die Knöpfe „Zurück zu jetzt“ und „Fahrtübersicht“ im Panel sind weg; Kartentaste und erste Karte können dasselbe.
+- Planen: „Anywhere nearby“ öffnet ein kleines Blatt, in dem man den Umkreis um Ziel und Start wählt; das Menü in der Kachel ging nicht zuverlässig auf.
+- Verbindungsliste: „Frühere Verbindungen“ steht in einer Zeile mit Netz und „Aktualisiert …“ statt unter einer einzelnen Statuszeile.
+- Go now: Verbindungen in mehr als einer Stunde wiederholen ihre Abfahrtszeit nicht mehr über den Zeiten.
+- Karte: Zwei Schalter unter Einstellungen → Karte, „Linien beim Rauszoomen“ und „Fahrzeuge beim Rauszoomen“, blenden auf der herausgezoomten Karte das Bahnnetz oder die fahrenden Züge aus.
 
 ### English
 
-- What's new: version 1.2 opens with a short story of the biggest changes since 0.1.1 (all of Europe on one map, stops in between, live on the lock screen, last connection, your own tickets) and the twelve most noticed fixes.
+- What's new: version 1.2 opens with a short story of what is new since the last test builds (all of Europe on one map, the live trip at a glance, dates with a colour per weekday, the lighter Plan form, Anywhere nearby) and the fixes people noticed.
 - Route list: line chips and the time strip have more space, and each route card has more room inside.
 - Route list: "Earlier connections" and "Later connections" sit apart from the routes, above and below the card.
 - Route list: "Updated …" moved into the heading of the routes, next to the network name.
@@ -29,6 +33,10 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live trip: a line above the card says how fresh the times are; orange when they are old or could not be loaded, a tap loads them again.
 - Live trip: times update every 30 seconds while it is open, and at once when you come back to the app.
 - Live trip: the "Back to now" and "Trip overview" buttons in the panel are gone; the map key and the first card do the same.
+- Plan: "Anywhere nearby" opens a small sheet to choose the radius around the destination and the start; the menu in the tile did not open reliably.
+- Route list: "Earlier connections" sits on one line with the network and "Updated …" instead of below a lone status line.
+- Go now: routes more than an hour ahead no longer repeat their departure time above the times.
+- Map: two switches in Settings → Map, "Lines when zoomed out" and "Vehicles when zoomed out", hide the rail network or the moving trains on the zoomed-out map.
 
 ## Publit 0.1.3 (build 116) – 2026-11-29
 
