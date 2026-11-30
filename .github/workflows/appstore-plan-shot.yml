@@ -44,11 +44,11 @@ jobs:
           ls -la shots
       - name: Into docs/appstore/raw
         run: |
-          python3 -m pip install -q pillow
           for l in de en; do
             f="shots/as-02-plan-$l.png"
             test -f "$f" || { echo "::error::no $l plan screenshot"; exit 1; }
-            python3 -c "from PIL import Image; im=Image.open('$f'); print('$l', im.size); assert im.size==(1320,2868), im.size"
+            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
+            echo "$l ${W}x${H}"; test "${W}x${H}" = "1320x2868" || { echo "::error::$l is ${W}x${H}"; exit 1; }
             cp "$f" "docs/appstore/raw/iphone/$l/as-02-plan.png"
           done
       - name: Upload shots
