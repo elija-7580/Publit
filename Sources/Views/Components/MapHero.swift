@@ -105,19 +105,26 @@ private struct MapHeroLayer<M: View>: View {
             // edge with the cards under it stood still).
             let cardTop = bar + MapHero.height + moved
             let height = max(1, cardTop - top)
+            // The map itself keeps its size at rest; pulled down it is scaled up from the top edge
+            // instead of made taller. A map resized on every frame of the pull lays out its tiles,
+            // pins and region again each time, and the pull stuttered (feedback 2026-11-30).
+            let rest = max(1, bar + MapHero.height)
+            let stretch = max(1, height / rest)
 
             // Read in the safe area, drawn from the top of the screen (like build 87's map).
             ZStack(alignment: .top) {
                 // The insets keep the content in the part that shows: not under the bar, not in the fade.
                 map(EdgeInsets(top: bar, leading: 0, bottom: MapHero.fade, trailing: 0))
-                    .frame(width: g.size.width, height: height)
+                    .frame(width: g.size.width, height: rest)
                     .mask {
                         LinearGradient(stops: [
                             .init(color: .black, location: 0),
-                            .init(color: .black, location: max(0, (height - MapHero.fade) / height)),
+                            .init(color: .black, location: max(0, (rest - MapHero.fade) / rest)),
                             .init(color: .clear, location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                     }
+                    .scaleEffect(stretch, anchor: .top)
+                    .frame(width: g.size.width, height: height, alignment: .top)
                     .overlay(alignment: .bottomTrailing) {
                         Button(action: onExpand) {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")

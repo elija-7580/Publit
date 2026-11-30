@@ -418,7 +418,7 @@ struct StationMapView: View {
     var body: some View {
         NavigationStack {
             TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
-                           look: look, coverage: showCoverage, railNetwork: railNetworkShown, focus: focus,
+                           look: look, coverage: coverageShown, railNetwork: railNetworkShown, focus: focus,
                            glide: TransitMapModel.glideSeconds,
                            vehicleIcons: vehicleIcons,
                            onRegion: { model.regionChanged($0); region = $0 },
@@ -658,6 +658,9 @@ struct StationMapView: View {
 
     /// The rail network is drawn: switched on and the map zoomed out to a country or more.
     private var railNetworkShown: Bool { showRailNetwork && RailTiles.shows(span: region?.span.latitudeDelta ?? 0) }
+    /// Data gaps only up to a country's size: zoomed out further, whole countries of shading drown out
+    /// the rail network and the trains (and read like closed areas, not like missing timetables).
+    private var coverageShown: Bool { showCoverage && (region?.span.latitudeDelta ?? 0) <= TransitMapModel.regionalSpan }
 
     private var layersButton: some View {
         Button {
