@@ -183,7 +183,7 @@ final class TransitousClient: @unchecked Sendable {
         if options.wheelchair { q.append(URLQueryItem(name: "pedestrianProfile", value: "WHEELCHAIR")) }
         if let time { q.append(URLQueryItem(name: "time", value: DateParsing.format(time))) }
         if let pageCursor { q.append(URLQueryItem(name: "pageCursor", value: pageCursor)) }
-        q += smart.queryItems
+        q += smart.queryItems(arriveBy: arriveBy)
         return q
     }
 
