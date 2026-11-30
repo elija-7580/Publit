@@ -8,7 +8,7 @@ that group. Same JWT code as asc-profile.py, no packages needed.
 
 Usage: asc-builds.py <key id> <issuer id> <key.p8> [--fix]
 """
-import base64, json, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import base64, json, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 key_id, issuer, key_path = sys.argv[1:4]
 fix = "--fix" in sys.argv
@@ -50,8 +50,11 @@ def call(method, path, body=None, query=None):
     url = API + path + ("?" + urllib.parse.urlencode(query) if query else "")
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read() or b"{}")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        sys.exit(f"{method} {path}: HTTP {e.code} {e.read()[:500]!r}")
 
 
 app = call("GET", "/apps", query={"filter[bundleId]": BUNDLE})["data"][0]
@@ -62,19 +65,25 @@ rows = []
 for b in builds["data"]:
     a = b["attributes"]
     det = details.get(b["relationships"]["buildBetaDetail"]["data"]["id"], {})
-    groups = call("GET", f"/builds/{b['id']}/relationships/betaGroups").get("data", [])
-    rows.append((b, groups))
+    rows.append(b)
     print(f"build {a['version']}: uploaded {a['uploadedDate']} processing={a['processingState']} "
           f"expired={a['expired']} encryption={a.get('usesNonExemptEncryption')} "
-          f"internal={det.get('internalBuildState')} external={det.get('externalBuildState')} groups={len(groups)}")
+          f"internal={det.get('internalBuildState')} external={det.get('externalBuildState')}")
 
-all_groups = {g["id"]: g["attributes"] for g in call("GET", "/betaGroups", query={"filter[app]": app["id"]})["data"]}
-for gid, g in all_groups.items():
-    print(f"group {g['name']}: internal={g.get('isInternalGroup')} hasAccessToAllBuilds={g.get('hasAccessToAllBuilds')}")
+groups = call("GET", "/betaGroups", query={"filter[app]": app["id"]})["data"]
+member = {}
+for g in groups:
+    ga = g["attributes"]
+    ids = {d["id"] for d in call("GET", f"/betaGroups/{g['id']}/relationships/builds", query={"limit": "200"}).get("data", [])}
+    member[g["id"]] = ids
+    have = [b["attributes"]["version"] for b in rows if b["id"] in ids]
+    print(f"group {ga['name']}: internal={ga.get('isInternalGroup')} allBuilds={ga.get('hasAccessToAllBuilds')} "
+          f"has builds {have}")
 
 if fix and len(rows) >= 2:
-    (newest, have), (_, before) = rows[0], rows[1]
-    missing = [g for g in before if g["id"] not in {h["id"] for h in have}]
+    newest, before = rows[0], rows[1]
+    missing = [g for g in groups if before["id"] in member[g["id"]] and newest["id"] not in member[g["id"]]]
     if newest["attributes"]["processingState"] == "VALID" and missing:
-        call("POST", f"/builds/{newest['id']}/relationships/betaGroups", body={"data": missing})
-        print("added build", newest["attributes"]["version"], "to", [all_groups[g["id"]]["name"] for g in missing])
+        for g in missing:
+            call("POST", f"/betaGroups/{g['id']}/relationships/builds", body={"data": [{"type": "builds", "id": newest["id"]}]})
+            print("added build", newest["attributes"]["version"], "to", g["attributes"]["name"])
