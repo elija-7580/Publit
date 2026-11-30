@@ -377,22 +377,16 @@ struct PlanView: View {
         // centred key (feedback on build 118).
         if plan.canLoadEarlier, !its.isEmpty {
             Section {
-                let earlier = MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
-                                               detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
-                                               loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
-                    .accessibilityIdentifier("earlierConnections")
-                // Side by side; with very large text the status goes under the key.
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 12) {
-                        earlier.fixedSize()
-                        Spacer(minLength: 0)
-                        routesStatus(plan, its: its)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        earlier
-                        routesStatus(plan, its: its)
-                    }
+                // Centred like "Later connections", with the list's status centred in one line under it
+                // (feedback on build 119: the key must sit in the middle).
+                VStack(spacing: 6) {
+                    MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                     detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                     loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
+                        .accessibilityIdentifier("earlierConnections")
+                    routesStatus(plan, its: its)
                 }
+                .frame(maxWidth: .infinity)
                 .moreRoutesRow()
             }
         }
@@ -473,18 +467,25 @@ struct PlanView: View {
         }
     }
 
-    /// The same facts beside "Earlier connections": the network over "Updated …", right-aligned.
+    /// The same facts under "Earlier connections", centred in one line: "Venice · ACTV · Updated 9:12".
+    @ViewBuilder
     private func routesStatus(_ plan: PlanModel, its: [Itinerary]) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            if let region = Self.commonRegion(its) {
-                Text(verbatim: region.title)
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("resultsRegion")
+        let region = Self.commonRegion(its)
+        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
+            HStack(spacing: 6) {
+                if let region {
+                    Text(verbatim: region.title)
+                        .font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("resultsRegion")
+                    if !its.isEmpty, plan.updatedAt != nil {
+                        Text(verbatim: "·").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                    }
+                }
+                updatedLabel(plan, its: its)
             }
-            updatedLabel(plan, its: its)
+            .frame(maxWidth: .infinity)
         }
-        .multilineTextAlignment(.trailing)
     }
 
     @ViewBuilder
