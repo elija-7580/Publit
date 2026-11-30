@@ -123,4 +123,44 @@ final class ExitAdviceTests: XCTestCase {
         let it = try XCTUnwrap(TransitousClient.makeDecoder().decode(PlanResponse.self, from: JSONSerialization.data(withJSONObject: root)).itineraries.first)
         XCTAssertTrue(ExitAdvice.all(it.legs, exits: StationExits(defaults: defaults())).isEmpty)
     }
+
+    func testNotRightIsRememberedForStationLineAndDirectionAndReportedWithoutPersonalData() throws {
+        let it = try munich()
+        let store = defaults()
+        let exits = StationExits(defaults: store)
+        let said = try XCTUnwrap(ExitAdvice.forRide(1, in: it.legs, exits: exits)?.part)
+        let right: ExitAdvice.Part = said == .back ? .front : .back
+        let report = try XCTUnwrap(ExitAdvice.correct(1, in: it.legs, to: right, exits: exits))
+        XCTAssertEqual(report.said, said.rawValue)
+        XCTAssertEqual(report.right, right.rawValue)
+        XCTAssertTrue(report.change)
+        XCTAssertEqual(report.station, it.legs[1].to.name)
+        XCTAssertEqual(report.line, it.legs[1].lineName)
+        XCTAssertEqual(report.lat, (report.lat * 1000).rounded() / 1000, "position rounded to about 100 m")
+        let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(report)) as? [String: Any])
+        XCTAssertEqual(Set(sent.keys), ["station", "line", "headsign", "mode", "said", "right", "change", "lat", "lon", "platform", "app"])
+        // Shown from now on, also by another instance (next launch), and only for this ride.
+        let a = try XCTUnwrap(ExitAdvice.forRide(1, in: it.legs, exits: StationExits(defaults: store)))
+        XCTAssertEqual(a.part, right)
+        XCTAssertTrue(a.partSaved)
+        XCTAssertTrue(a.forChange)
+        XCTAssertFalse(ExitAdvice.forRide(3, in: it.legs, exits: exits)?.partSaved ?? false)
+        XCTAssertEqual(ExitAdvice.forRide(1, in: it.legs, exits: exits, corrected: false)?.part, said)
+        // Agreeing with Publit sends nothing; going back to Publit's suggestion forgets it.
+        XCTAssertNil(ExitAdvice.correct(1, in: it.legs, to: said, exits: exits))
+        XCTAssertNil(ExitAdvice.correct(1, in: it.legs, to: nil, exits: exits))
+        XCTAssertEqual(ExitAdvice.forRide(1, in: it.legs, exits: exits)?.partSaved, false)
+    }
+
+    func testTheRouteListShowsThePartForTheFirstChange() throws {
+        let it = try munich()
+        let exits = StationExits(defaults: defaults())
+        XCTAssertEqual(ExitAdvice.firstChange(it.legs, exits: exits), ExitAdvice.forRide(1, in: it.legs, exits: exits))
+        XCTAssertNil(ExitAdvice.firstChange(Array(it.legs.prefix(2)), exits: exits), "no change, nothing to say")
+    }
+
+    func testOlderAdviceFromThePhoneStillDecodes() throws {
+        let old = try JSONDecoder().decode(ExitAdvice.self, from: Data(#"{"part":"back","doorSaved":false,"forChange":true}"#.utf8))
+        XCTAssertEqual(old, ExitAdvice(part: .back, forChange: true))
+    }
 }

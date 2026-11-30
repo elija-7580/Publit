@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// "Board at the front · Take exit B2": worked out per trip from where the walk after the ride leaves
 /// the platform (stairs, lift, the station door it uses) or, at a change, where the next train leaves.
@@ -55,8 +58,9 @@ extension ExitAdvice {
     /// The walk leaves the platform within this distance, else it is not the platform's stairs.
     static let platformReach = 250.0
 
-    /// The advice for the ride at `index`, or nil when there is nothing to say.
-    static func forRide(_ index: Int, in legs: [Leg], exits: StationExits = .shared) -> ExitAdvice? {
+    /// The advice for the ride at `index`, or nil when there is nothing to say. `corrected`: with the
+    /// user's own "Not right?" correction for this station, line and direction (false: what Publit works out).
+    static func forRide(_ index: Int, in legs: [Leg], exits: StationExits = .shared, corrected: Bool = true) -> ExitAdvice? {
         guard let ride = legs[safe: index], applies(to: ride) else { return nil }
         // Worked out on the iPhone and sent along (the watch gets no walking directions).
         if let sent = ride.exitAdvice { return sent.isEmpty ? nil : sent }
@@ -80,7 +84,111 @@ extension ExitAdvice {
             target = next.from.coordinate
         }
         if let target { advice.part = part(arriving: ride, towards: target) }
+        if corrected, let key = correctionKey(index, in: legs), let own = exits.correctedPart(key) {
+            advice.part = own
+            advice.partSaved = true
+        }
         return advice.isEmpty ? nil : advice
+    }
+
+    // MARK: "Not right?"
+
+    /// What a correction is remembered for: the station (about 100 m), the line and its direction, and
+    /// where you go from there (the next line at a change, else the walk's destination, about 1 km).
+    static func correctionKey(_ index: Int, in legs: [Leg]) -> String? {
+        guard let ride = legs[safe: index], applies(to: ride) else { return nil }
+        var target = ""
+        if let next = legs[safe: index + 1], next.isTransit {
+            target = "change:" + next.lineName
+        } else if let walk = legs[safe: index + 1] {
+            if let next = legs[safe: index + 2], next.isTransit, !StationExits.leavesStation(legs, at: index + 1) {
+                target = "change:" + next.lineName
+            } else {
+                target = String(format: "%.2f,%.2f", walk.to.coordinate.lat, walk.to.coordinate.lon)
+            }
+        }
+        return [StationExits.areaKey(ride.to.coordinate), ride.lineName, ride.headsign ?? "", target].joined(separator: "|")
+    }
+
+    /// Remembers the part the user says is right for this ride (nil: back to what Publit works out)
+    /// and returns the anonymous report for publit.eu, when Publit had said something else.
+    @discardableResult
+    static func correct(_ index: Int, in legs: [Leg], to part: Part?, exits: StationExits = .shared) -> TrainPartReport? {
+        guard let key = correctionKey(index, in: legs), let ride = legs[safe: index] else { return nil }
+        let said = forRide(index, in: legs, exits: exits, corrected: false)
+        exits.setCorrectedPart(part, for: key)
+        guard let part, part != said?.part else { return nil }
+        var forChange = said?.forChange ?? false
+        if !forChange, let next = legs[safe: index + 1] {
+            forChange = next.isTransit || (legs[safe: index + 2]?.isTransit == true && !StationExits.leavesStation(legs, at: index + 1))
+        }
+        return TrainPartReport(station: ride.to.name, line: ride.lineName, headsign: ride.headsign ?? "", mode: ride.mode,
+                               said: said?.part?.rawValue ?? "", right: part.rawValue, change: forChange,
+                               lat: (ride.to.coordinate.lat * 1000).rounded() / 1000,
+                               lon: (ride.to.coordinate.lon * 1000).rounded() / 1000)
+    }
+}
+
+extension ExitAdvice {
+    /// "Not right?" in the route or the live trip: remember it, and tell publit.eu in the background.
+    static func correctAndReport(_ index: Int, in legs: [Leg], to part: Part?) {
+        if let report = correct(index, in: legs, to: part) {
+            Task.detached { await WishesClient().report(report) }
+        }
+    }
+}
+
+/// "Board at the back" was right, not "at the front": sent to publit.eu without anything about the
+/// person or the device (station, line, direction, what was said and what is right, rounded position).
+struct TrainPartReport: Codable, Equatable, Sendable {
+    let station: String
+    let line: String
+    let headsign: String
+    let mode: String
+    let said: String
+    let right: String
+    let change: Bool
+    let lat: Double
+    let lon: Double
+    var platform = "ios"
+    var app = AppInfo.version
+}
+
+extension StationExits {
+    /// Parts of the train the user said are right ("Not right?"): `ExitAdvice.correctionKey` → part.
+    static let correctedPartKey = "correctedTrainParts"
+
+    func correctedPart(_ key: String) -> ExitAdvice.Part? {
+        ((defaults.dictionary(forKey: Self.correctedPartKey) as? [String: String])?[key]).flatMap(ExitAdvice.Part.init(rawValue:))
+    }
+
+    func setCorrectedPart(_ part: ExitAdvice.Part?, for key: String) {
+        var all = defaults.dictionary(forKey: Self.correctedPartKey) as? [String: String] ?? [:]
+        all[key] = part?.rawValue
+        defaults.set(all, forKey: Self.correctedPartKey)
+        NotificationCenter.default.post(name: Self.preferenceChanged, object: self)
+    }
+}
+
+extension WishesClient {
+    /// Sends a "Not right?" report; fails quietly (the correction itself stays on the device).
+    func report(_ r: TrainPartReport) async {
+        var req = URLRequest(url: base.appendingPathComponent("exit-report"), timeoutInterval: 15)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONEncoder().encode(r)
+        _ = try? await session.data(for: req)
+    }
+}
+
+extension ExitAdvice {
+    /// The advice for the trip's first change, for the route list ("board at the back for your change").
+    static func firstChange(_ legs: [Leg], exits: StationExits = .shared) -> ExitAdvice? {
+        for i in legs.indices where legs[i].isTransit {
+            guard i + 1 < legs.count, legs[(i + 1)...].contains(where: \.isTransit) else { return nil }
+            if let a = forRide(i, in: legs, exits: exits), a.forChange, a.part != nil { return a }
+        }
+        return nil
     }
 
     /// Advice for every ride of the trip, by leg index.

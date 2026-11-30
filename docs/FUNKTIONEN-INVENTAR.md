@@ -168,7 +168,7 @@
 
 ## `Sources/Views/ExitAdviceViews.swift`
 - Views: `ExitAdviceRow`, `ExitAdviceLine`, `TrainPartGlyph`
-- Sichtbare Texte: Take exit %@ · Your exit · Publit remembers this exit for this station and destination. · Choose automatically · Exit %@
+- Sichtbare Texte: Your choice · Take exit %@ · Your exit · Publit remembers this here and sends it anonymously, so the hint gets better. · Use Publit's suggestion · Not right? · Publit remembers this exit for this station and destination. · Choose automatically · Exit %@
 
 ## `Sources/Views/FareSection.swift`
 - Views: `FareSection`, `RegionTicketRow`
