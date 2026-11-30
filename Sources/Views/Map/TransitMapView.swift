@@ -188,6 +188,9 @@ struct TransitMapView: UIViewRepresentable {
         /// tap closed the sheet of the pin it had just dropped, so the pin flashed and was gone.
         private var lastLongPress = Date.distantPast
         var recentered = 0
+        /// The map is moving (finger or animation): new lines and vehicle glides wait until it stops.
+        /// Swapping every line overlay and animating hundreds of pins mid-gesture made panning stutter.
+        private var moving = false
 
         init(_ parent: TransitMapView) { self.parent = parent }
 
@@ -304,11 +307,11 @@ struct TransitMapView: UIViewRepresentable {
                     if let view = map.view(for: pin) as? StationPinView { view.show(station) }
                 })
             }
-            if versions.shapes != c.shapesVersion {
+            if !moving, versions.shapes != c.shapesVersion {
                 versions.shapes = c.shapesVersion
                 setShapes(c.shapes, thin: c.overview, on: map)
             }
-            if versions.vehicles != c.vehiclesVersion {
+            if !moving, versions.vehicles != c.vehiclesVersion {
                 versions.vehicles = c.vehiclesVersion
                 let glide = parent.glide
                 diff(c.vehicles.filter { $0.coordinate.isValidCoordinate }.map { ($0.id, $0) }, into: &vehiclePins, map: map, make: VehiclePin.init) { pin, v in
@@ -393,7 +396,14 @@ struct TransitMapView: UIViewRepresentable {
 
         // MARK: MKMapViewDelegate
 
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            moving = true
+        }
+
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            moving = false
+            // What arrived while the map moved is drawn now.
+            apply(parent.content, to: mapView)
             reportedRegion = true
             parent.onRegion(mapView.region)
             showHeading(on: mapView)
@@ -431,8 +441,9 @@ struct TransitMapView: UIViewRepresentable {
             if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
             if let rail = overlay as? RailNetworkOverlay {
                 let r = MKTileOverlayRenderer(tileOverlay: rail)
-                // Lighter than the live lines on top, so trains and their own lines stand out.
-                r.alpha = 0.85
+                // Grey (see `RailNetworkOverlay.muted`) and lighter than the live lines on top,
+                // so trains and their own lines stand out.
+                r.alpha = 0.6
                 return r
             }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }
