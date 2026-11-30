@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: App Store campaigns
+
+# In-App Events and Custom Product Pages (docs/appstore/campaigns/).
+# Renders the images (tools/appstore/campaign_art.py) and commits them to docs/appstore/campaigns/art/.
+# With "drafts" (input, or [drafts] in the commit message) it also creates them as DRAFTS in
+# App Store Connect (tools/appstore/campaign_upload.py). Nothing is ever submitted for review here.
+# Runs by hand or on a push to main whose message contains [campaigns].
+on:
+  workflow_dispatch:
+    inputs:
+      drafts:
+        description: "Also create the drafts in App Store Connect"
+        type: boolean
+        default: false
+      replace:
+        description: "Refresh texts and images of drafts that already exist"
+        type: boolean
+        default: false
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: write
+
+jobs:
+  campaigns:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[campaigns]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apple's iPhone bezel, 7-Zip, font
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/bz" && cd "$RUNNER_TEMP/bz"
+          curl -sL https://www.7-zip.org/a/7z2301-linux-x64.tar.xz | tar xJ 7zz
+          curl -sfL -o b.dmg "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg"
+          ./7zz x -y b.dmg -ir'!*PNG*' > /dev/null; rm b.dmg
+          curl -sL -o "$RUNNER_TEMP/NotoSans-VF.ttf" "https://github.com/google/fonts/raw/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+          python3 -m pip install -q pillow pyjwt cryptography requests
+      - name: Render event images and page screenshots
+        run: |
+          rm -rf docs/appstore/campaigns/art
+          FONT="$RUNNER_TEMP/NotoSans-VF.ttf" python3 tools/appstore/campaign_art.py "$RUNNER_TEMP/bz"
+          find docs/appstore/campaigns/art -name "*.png" | wc -l
+      - name: Drafts in App Store Connect
+        if: ${{ inputs.drafts || contains(github.event.head_commit.message, '[drafts]') }}
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          REPLACE: ${{ inputs.replace && '1' || '' }}
+        run: python3 tools/appstore/campaign_upload.py; cp report.txt docs/appstore/campaigns/upload-report.txt; cat report.txt
+      - name: Commit images and report
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/appstore/campaigns
+          git commit -qm "App Store campaign images" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1
