@@ -431,8 +431,9 @@ struct TransitMapView: UIViewRepresentable {
             if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
             if let rail = overlay as? RailNetworkOverlay {
                 let r = MKTileOverlayRenderer(tileOverlay: rail)
-                // Lighter than the live lines on top, so trains and their own lines stand out.
-                r.alpha = 0.85
+                // Grey (see `RailNetworkOverlay.muted`) and lighter than the live lines on top,
+                // so trains and their own lines stand out.
+                r.alpha = 0.6
                 return r
             }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }

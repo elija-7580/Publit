@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
+import CoreImage
+import CoreImage.CIFilterBuiltins
 import MapKit
 import SwiftUI
 
@@ -110,8 +112,22 @@ final class RailNetworkOverlay: MKTileOverlay {
                 result(nil, error ?? URLError(.badServerResponse))
                 return
             }
-            result(data, nil)
+            result(Self.muted(data) ?? data, nil)
         }.resume()
+    }
+
+    private static let images = CIContext(options: [.cacheIntermediates: false])
+
+    /// OpenRailwayMap colours main lines orange and red. In grey the network stays a calm
+    /// background, and only the live trains and their lines on top carry colour.
+    static func muted(_ png: Data) -> Data? {
+        guard let image = CIImage(data: png) else { return nil }
+        let filter = CIFilter.colorControls()
+        filter.inputImage = image
+        filter.saturation = 0
+        guard let out = filter.outputImage,
+              let cg = images.createCGImage(out, from: image.extent) else { return nil }
+        return UIImage(cgImage: cg).pngData()
     }
 }
 

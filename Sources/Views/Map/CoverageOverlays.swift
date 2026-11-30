@@ -12,7 +12,7 @@ final class CoverageCircle: MKCircle {
     var level = CoverageLevel.partial
 }
 
-/// The "Data gaps" layer: every area of the coverage atlas as a translucent orange shape,
+/// The "Data gaps" layer: every area of the coverage atlas as a translucent grey shape,
 /// so a map never looks complete where the timetable data is not.
 enum CoverageOverlays {
     /// One overlay per piece of every area, the worst first (lighter shapes end up on top).
@@ -39,12 +39,13 @@ enum CoverageOverlays {
         return out
     }
 
-    /// No data at all is filled stronger and drawn with a solid edge; a part missing has a dashed one.
+    /// No data at all is shaded stronger and drawn with a solid edge; a part missing has a dashed one.
+    /// Neutral grey, not orange: orange is for delays, and orange areas read like closed zones.
     static func style(_ renderer: MKOverlayPathRenderer, level: CoverageLevel) {
-        let orange = UIColor(Color.delay)
-        renderer.fillColor = orange.withAlphaComponent(level == .none ? 0.26 : 0.17)
-        renderer.strokeColor = orange.withAlphaComponent(0.9)
-        renderer.lineWidth = 1.5
-        renderer.lineDashPattern = level == .none ? nil : [6, 4]
+        let grey = UIColor.systemGray
+        renderer.fillColor = grey.withAlphaComponent(level == .none ? 0.22 : 0.12)
+        renderer.strokeColor = grey.withAlphaComponent(0.7)
+        renderer.lineWidth = 1
+        renderer.lineDashPattern = level == .none ? nil : [5, 4]
     }
 }
