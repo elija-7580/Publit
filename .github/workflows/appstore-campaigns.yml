@@ -32,6 +32,10 @@ on:
         type: choice
         options: [none, draft, submit]
         default: none
+      aso_read:
+        description: "Read the current App Store texts into aso-current.json (read only)"
+        type: boolean
+        default: false
       submit_pages:
         description: "Submit these Custom Product Page ids (comma-separated, from pages.json) for review - only with Elija's OK"
         type: string
@@ -96,6 +100,13 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
           PPO_SUBMIT: ${{ inputs.ppo == 'submit' && '1' || '' }}
         run: rm -f report.txt; python3 tools/appstore/campaign_ppo.py; cat report.txt >> docs/appstore/campaigns/upload-report.txt; cat report.txt
+      - name: Read current App Store texts
+        if: ${{ inputs.aso_read }}
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/appstore/aso_read.py
       - name: Commit images and report
         if: always()
         run: |
