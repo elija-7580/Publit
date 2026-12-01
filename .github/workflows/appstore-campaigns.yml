@@ -23,6 +23,10 @@ on:
         description: "Submit these event ids (comma-separated, from events.json) for review - only with Elija's OK"
         type: string
         default: ""
+      submit_pages:
+        description: "Submit these Custom Product Page ids (comma-separated, from pages.json) for review - only with Elija's OK"
+        type: string
+        default: ""
   push:
     branches: ["main"]
 
@@ -59,12 +63,13 @@ jobs:
           REPLACE: ${{ inputs.replace && '1' || '' }}
         run: python3 tools/appstore/campaign_upload.py; cp report.txt docs/appstore/campaigns/upload-report.txt; cat report.txt
       - name: Submit approved events for review
-        if: ${{ inputs.submit_events != '' }}
+        if: ${{ inputs.submit_events != '' || inputs.submit_pages != '' }}
         env:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
           SUBMIT: ${{ inputs.submit_events }}
+          SUBMIT_PAGES: ${{ inputs.submit_pages }}
         run: python3 tools/appstore/campaign_submit.py; cat report.txt >> docs/appstore/campaigns/upload-report.txt; cat report.txt
       - name: Commit images and report
         if: always()
