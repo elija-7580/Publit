@@ -1,21 +1,117 @@
 app 6824481988 primary locale en-GB
 territories 41 ALB AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA LTU LUX LVA MDA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR UKR XKS
-event 2026-12 Publit 1.2 calmer map de-DE images 2 / 2
-event 2026-12 Publit 1.2 calmer map en-GB images 2 / 2
-event 2026-12 Publit 1.2 calmer map en-US images 2 / 2
+!! DELETE /v1/appEventScreenshots/54000019-6c55-84c4-8f2a-b23c80508f28 403 {
+  "errors" : [ {
+    "id" : "5b739d00-2571-4435-b9ea-4b35ccb7aad1",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+!! POST /v1/appEventScreenshots 409 {
+  "errors" : [ {
+    "id" : "721f88ca-6d96-441c-9e87-2c772b7ab0d3",
+    "status" : "409",
+    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
+    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
+    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
+  } ]
+}
+event 2026-12 Publit 1.2 calmer map de-DE images 1 / 2
+!! POST /v1/appEventScreenshots 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+event 2026-12 Publit 1.2 calmer map en-GB images 1 / 2
+!! DELETE /v1/appEventScreenshots/16c00019-6c55-84c4-8f28-23c35d525a11 403 {
+  "errors" : [ {
+    "id" : "c2901a1c-9b10-4903-b3c0-6e264a04e5c7",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+!! POST /v1/appEventScreenshots 409 {
+  "errors" : [ {
+    "id" : "cca2cec7-ee7c-45f8-bc2f-21bc6449e63b",
+    "status" : "409",
+    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
+    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
+    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
+  } ]
+}
+event 2026-12 Publit 1.2 calmer map en-US images 1 / 2
 event 2026-12 Christmas markets by transit de-DE images 2 / 2
-event 2026-12 Christmas markets by transit en-GB images 2 / 2
+!! PATCH /v1/appEventScreenshots/09400019-6c55-84c4-8f20-aa0c5eb46d05 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+event 2026-12 Christmas markets by transit en-GB images 1 / 2
 event 2026-12 Christmas markets by transit en-US images 2 / 2
 event 2026-12 Timetable change 13 Dec de-DE images 2 / 2
 event 2026-12 Timetable change 13 Dec en-GB images 2 / 2
-event 2026-12 Timetable change 13 Dec en-US images 2 / 2
+!! PATCH /v1/appEventScreenshots/1c000019-6c55-84c4-8f3b-fb1deb216364 403 {
+  "errors" : [ {
+    "id" : "08cf555b-5817-4ecb-bc4d-89e4c611a54c",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+event 2026-12 Timetable change 13 Dec en-US images 1 / 2
 event 2026-12 Home for the holidays by train de-DE images 2 / 2
 event 2026-12 Home for the holidays by train en-GB images 2 / 2
 event 2026-12 Home for the holidays by train en-US images 2 / 2
-event 2026-12 New Year's Eve night service de-DE images 2 / 2
-event 2026-12 New Year's Eve night service en-GB images 2 / 2
+!! PATCH /v1/appEventScreenshots/24400019-6c55-84c4-8f3e-b592f57a30bd 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+event 2026-12 New Year's Eve night service de-DE images 1 / 2
+!! PATCH /v1/appEventScreenshots/f5c00019-6c55-84c4-8f12-4886915b5e0d 403 {
+  "errors" : [ {
+    "id" : "f2bbc0e1-ae62-4b83-8e14-0bbb7be3287f",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+event 2026-12 New Year's Eve night service en-GB images 1 / 2
 event 2026-12 New Year's Eve night service en-US images 2 / 2
-event 2027-01 Ski trip by train de-DE images 2 / 2
+!! DELETE /v1/appEventScreenshots/4b800019-6c55-84c4-8f2d-5b7ac700befe 403 {
+  "errors" : [ {
+    "id" : "de19a677-1e45-4484-9480-6890252df69a",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+!! POST /v1/appEventScreenshots 409 {
+  "errors" : [ {
+    "id" : "b7d9d729-2501-4513-b38c-379c63eedf60",
+    "status" : "409",
+    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
+    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
+    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
+  } ]
+}
+event 2027-01 Ski trip by train de-DE images 1 / 2
 event 2027-01 Ski trip by train en-GB images 2 / 2
 event 2027-01 Ski trip by train en-US images 2 / 2
 event 2027-01 Back to the commute widgets de-DE images 2 / 2
@@ -62,22 +158,118 @@ page url id Privat & Open Source / Private 0fe8f26f-5dc3-4248-bb9b-6030b38c1725
 done: drafts only, nothing was submitted for review
 app 6824481988 primary locale en-GB
 territories 41 ALB AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA LTU LUX LVA MDA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR UKR XKS
-event 2026-12 Publit 1.2 calmer map de-DE images 2 / 2
-event 2026-12 Publit 1.2 calmer map en-GB images 2 / 2
-event 2026-12 Publit 1.2 calmer map en-US images 2 / 2
+!! DELETE /v1/appEventScreenshots/54000019-6c55-84c4-8f2a-b23c80508f28 403 {
+  "errors" : [ {
+    "id" : "5b739d00-2571-4435-b9ea-4b35ccb7aad1",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+!! POST /v1/appEventScreenshots 409 {
+  "errors" : [ {
+    "id" : "721f88ca-6d96-441c-9e87-2c772b7ab0d3",
+    "status" : "409",
+    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
+    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
+    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
+  } ]
+}
+event 2026-12 Publit 1.2 calmer map de-DE images 1 / 2
+!! POST /v1/appEventScreenshots 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+event 2026-12 Publit 1.2 calmer map en-GB images 1 / 2
+!! DELETE /v1/appEventScreenshots/16c00019-6c55-84c4-8f28-23c35d525a11 403 {
+  "errors" : [ {
+    "id" : "c2901a1c-9b10-4903-b3c0-6e264a04e5c7",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+!! POST /v1/appEventScreenshots 409 {
+  "errors" : [ {
+    "id" : "cca2cec7-ee7c-45f8-bc2f-21bc6449e63b",
+    "status" : "409",
+    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
+    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
+    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
+  } ]
+}
+event 2026-12 Publit 1.2 calmer map en-US images 1 / 2
 event 2026-12 Christmas markets by transit de-DE images 2 / 2
-event 2026-12 Christmas markets by transit en-GB images 2 / 2
+!! PATCH /v1/appEventScreenshots/09400019-6c55-84c4-8f20-aa0c5eb46d05 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+event 2026-12 Christmas markets by transit en-GB images 1 / 2
 event 2026-12 Christmas markets by transit en-US images 2 / 2
 event 2026-12 Timetable change 13 Dec de-DE images 2 / 2
 event 2026-12 Timetable change 13 Dec en-GB images 2 / 2
-event 2026-12 Timetable change 13 Dec en-US images 2 / 2
+!! PATCH /v1/appEventScreenshots/1c000019-6c55-84c4-8f3b-fb1deb216364 403 {
+  "errors" : [ {
+    "id" : "08cf555b-5817-4ecb-bc4d-89e4c611a54c",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+event 2026-12 Timetable change 13 Dec en-US images 1 / 2
 event 2026-12 Home for the holidays by train de-DE images 2 / 2
 event 2026-12 Home for the holidays by train en-GB images 2 / 2
 event 2026-12 Home for the holidays by train en-US images 2 / 2
-event 2026-12 New Year's Eve night service de-DE images 2 / 2
-event 2026-12 New Year's Eve night service en-GB images 2 / 2
+!! PATCH /v1/appEventScreenshots/24400019-6c55-84c4-8f3e-b592f57a30bd 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+event 2026-12 New Year's Eve night service de-DE images 1 / 2
+!! PATCH /v1/appEventScreenshots/f5c00019-6c55-84c4-8f12-4886915b5e0d 403 {
+  "errors" : [ {
+    "id" : "f2bbc0e1-ae62-4b83-8e14-0bbb7be3287f",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+event 2026-12 New Year's Eve night service en-GB images 1 / 2
 event 2026-12 New Year's Eve night service en-US images 2 / 2
-event 2027-01 Ski trip by train de-DE images 2 / 2
+!! DELETE /v1/appEventScreenshots/4b800019-6c55-84c4-8f2d-5b7ac700befe 403 {
+  "errors" : [ {
+    "id" : "de19a677-1e45-4484-9480-6890252df69a",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+!! POST /v1/appEventScreenshots 409 {
+  "errors" : [ {
+    "id" : "b7d9d729-2501-4513-b38c-379c63eedf60",
+    "status" : "409",
+    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
+    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
+    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
+  } ]
+}
+event 2027-01 Ski trip by train de-DE images 1 / 2
 event 2027-01 Ski trip by train en-GB images 2 / 2
 event 2027-01 Ski trip by train en-US images 2 / 2
 event 2027-01 Back to the commute widgets de-DE images 2 / 2
@@ -145,37 +337,166 @@ page Fernzug / Long-distance train PREPARE_FOR_SUBMISSION
 page Barrierefrei / Accessible PREPARE_FOR_SUBMISSION
 page Privat & Open Source / Private PREPARE_FOR_SUBMISSION
 attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-03T08:00:00Z", "eventStart": "2026-12-05T08:00:00Z", "eventEnd": "2026-12-24T16:00:00Z"}], "archivedTerritorySchedules": []}
+!! GET /v1/appEvents/6840984871 403 {
+  "errors" : [ {
+    "id" : "fd2a2cea-f845-43a6-9d52-4e6a6672c382",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+attrs {}
 attrs {"referenceName": "2026-12 Timetable change 13 Dec", "badge": "NEW_SEASON", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-08T08:00:00Z", "eventStart": "2026-12-13T05:00:00Z", "eventEnd": "2026-12-20T22:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2026-12 Home for the holidays by train", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-10T08:00:00Z", "eventStart": "2026-12-17T06:00:00Z", "eventEnd": "2027-01-06T22:00:00Z"}], "archivedTerritorySchedules": []}
+!! GET /v1/appEvents/6840984868 403 {
+  "errors" : [ {
+    "id" : "817d0d42-f411-40f5-8610-bc4f9f44fad1",
+    "status" : "403",
+    "code" : "FORBIDDEN_ERROR",
+    "title" : "This request is forbidden for security reasons",
+    "detail" : "The API key in use does not allow this request"
+  } ]
+}
+attrs {}
 attrs {"referenceName": "2026-12 New Year's Eve night service", "badge": "LIVE_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-24T08:00:00Z", "eventStart": "2026-12-31T15:00:00Z", "eventEnd": "2027-01-01T08:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-01 Ski trip by train", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-27T08:00:00Z", "eventStart": "2027-01-02T06:00:00Z", "eventEnd": "2027-02-01T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-01 Back to the commute widgets", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "BRING_BACK_LAPSED_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-04T08:00:00Z", "eventStart": "2027-01-07T05:00:00Z", "eventEnd": "2027-01-24T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-02 Semester break across Europe", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-25T08:00:00Z", "eventStart": "2027-02-01T06:00:00Z", "eventEnd": "2027-02-28T22:00:00Z"}], "archivedTerritorySchedules": []}
-added 2026-12 Publit 1.2 calmer map 201
-added 2026-12 Christmas markets by transit 201
-added 2026-12 Timetable change 13 Dec 201
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "cdc3b29e-2ce5-46e3-9510-6c47d63429fb",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents with id '6840984788' is not in valid state.",
+    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
+    "meta" : {
+      "associatedErrors" : {
+        "/appEventLocalizations/91d235fe-30ac-46e8-a61e-297843bb5eed" : [ {
+          "id" : "6efc18a1-932f-4da5-89d6-fd2edb7e7a78",
+          "status" : "409",
+          "code" : "ENTITY_ERROR.INCORRECT_NUMBER_OF_ASSETS",
+          "title" : "Need exactly one EVENT_CARD and one EVENT_DETAILS_PAGE asset for primary localization.",
+          "detail" : "Need exactly one EVENT_CARD and one EVENT_DETAILS_PAGE asset for primary localization."
+        } ]
+      }
+    }
+  } ]
+}
+added 2026-12 Publit 1.2 calmer map 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "92519b01-5f0c-4aa7-9924-dbc615facace",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents with id '6840984871' is not in valid state.",
+    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
+    "meta" : {
+      "associatedErrors" : {
+        "/appEventLocalizations/226287b5-d816-4b9c-90f6-58c25f509e05" : [ {
+          "id" : "0e6f6ae6-3616-4ec5-bceb-68110938a804",
+          "status" : "409",
+          "code" : "STATE_ERROR.ASSET_UPLOAD_IN_PROGRESS.EVENT_DETAILS_PAGE_ASSET",
+          "title" : "This resource cannot be reviewed, please check associated errors to see why.",
+          "detail" : "Asset upload is in progress."
+        } ]
+      }
+    }
+  } ]
+}
+added 2026-12 Christmas markets by transit 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "caa05e32-1bbf-4c3d-aa2e-ae38ab1ed55d",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents with id '6840985051' is not in valid state.",
+    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
+    "meta" : {
+      "associatedErrors" : {
+        "/appEventLocalizations/9ca7c725-b649-43aa-80fa-9a92bd7f5831" : [ {
+          "id" : "3745993b-5e0c-491d-baef-6f1759fdc3d1",
+          "status" : "409",
+          "code" : "STATE_ERROR.ASSET_UPLOAD_IN_PROGRESS.EVENT_CARD_ASSET",
+          "title" : "This resource cannot be reviewed, please check associated errors to see why.",
+          "detail" : "Asset upload is in progress."
+        } ]
+      }
+    }
+  } ]
+}
+added 2026-12 Timetable change 13 Dec 409
 added 2026-12 Home for the holidays by train 201
-added 2026-12 New Year's Eve night service 201
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "a65d8212-bc16-4652-9988-dc2571ae5995",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents with id '6840985404' is not in valid state.",
+    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
+    "meta" : {
+      "associatedErrors" : {
+        "/appEventLocalizations/c8eb9053-2e41-4473-b565-7d6bde178028" : [ {
+          "id" : "95f7bb59-502f-4d2b-afd2-417f7b9192e0",
+          "status" : "409",
+          "code" : "STATE_ERROR.ASSET_UPLOAD_IN_PROGRESS.EVENT_DETAILS_PAGE_ASSET",
+          "title" : "This resource cannot be reviewed, please check associated errors to see why.",
+          "detail" : "Asset upload is in progress."
+        } ],
+        "/appEventLocalizations/727199c0-4758-4758-8826-92dab1805da6" : [ {
+          "id" : "dc39ca94-5696-4b82-8d88-92928ae784c5",
+          "status" : "409",
+          "code" : "STATE_ERROR.ASSET_UPLOAD_IN_PROGRESS.EVENT_DETAILS_PAGE_ASSET",
+          "title" : "This resource cannot be reviewed, please check associated errors to see why.",
+          "detail" : "Asset upload is in progress."
+        } ]
+      }
+    }
+  } ]
+}
+added 2026-12 New Year's Eve night service 409
 added 2027-01 Ski trip by train 201
-added 2027-01 Back to the commute widgets 201
+!! POST /v1/reviewSubmissionItems 500 {
+	"errors": [{
+		"status": "500",
+		"code": "UNEXPECTED_ERROR",
+		"title": "An unexpected error occurred.",
+		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
+	}]
+}
+added 2027-01 Back to the commute widgets 500
 added 2027-02 Semester break across Europe 201
 added page Pendeln / Commuters 201
 added page Europa reisen / Interrail 201
 added page Fernzug / Long-distance train 201
 added page Barrierefrei / Accessible 201
 added page Privat & Open Source / Private 201
-submitted for review 200 51ae3082-78af-4b6c-80d6-1294e8ed90ad
-treatment Europa zuerst de-DE 8 / 8
-treatment Europa zuerst en-GB 8 / 8
-treatment Europa zuerst en-US 8 / 8
-treatment Route zuerst de-DE 8 / 8
-treatment Route zuerst en-GB 8 / 8
-treatment Route zuerst en-US 8 / 8
+!! PATCH /v1/reviewSubmissions/b4b16555-e254-49da-a48e-fc1869ab0506 409 {
+  "errors" : [ {
+    "id" : "441bbfaf-dfd9-4691-ac3e-2ddf7bc0361c",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents is not in a valid state for this operation.",
+    "detail" : "appEvents is not in a valid state for this operation."
+  }, {
+    "id" : "20958016-c93b-4e43-866a-94ad8cb3db27",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents is not in a valid state for this operation.",
+    "detail" : "appEvents is not in a valid state for this operation."
+  }, {
+    "id" : "5eb98b96-543d-4129-a855-899cd67c3a9b",
+    "status" : "409",
+    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
+    "title" : "appEvents is not in a valid state for this operation.",
+    "detail" : "appEvents is not in a valid state for this operation."
+  } ]
+}
+submitted for review 409 b4b16555-e254-49da-a48e-fc1869ab0506
+experiment Screenshots: Europa vs. Route zuerst PREPARE_FOR_SUBMISSION
+treatment Europa zuerst de-DE 9 / 9
+treatment Europa zuerst en-GB 9 / 9
+treatment Europa zuerst en-US 9 / 9
+treatment Route zuerst de-DE 9 / 9
+treatment Route zuerst en-GB 9 / 9
+treatment Route zuerst en-US 9 / 9
 experiment is a draft 7519833e-37f8-42bf-ba31-46a377447cc4
-version 1.2 READY_FOR_SALE
-version 0.1.1 READY_FOR_SALE
-version 0.1.0 READY_FOR_SALE
-appStoreVersionLocalizations de-DE 200 
-appStoreVersionLocalizations en-GB 200 
-appStoreVersionLocalizations en-US 200 
