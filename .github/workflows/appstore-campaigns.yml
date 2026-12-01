@@ -23,6 +23,10 @@ on:
         description: "Submit these event ids (comma-separated, from events.json) for review - only with Elija's OK"
         type: string
         default: ""
+      cancel_submission:
+        description: "Withdraw this review submission id first, to edit its events - only with Elija's OK"
+        type: string
+        default: ""
       submit_pages:
         description: "Submit these Custom Product Page ids (comma-separated, from pages.json) for review - only with Elija's OK"
         type: string
@@ -54,6 +58,14 @@ jobs:
           rm -rf docs/appstore/campaigns/art
           FONT="$RUNNER_TEMP/NotoSans-VF.ttf" python3 tools/appstore/campaign_art.py "$RUNNER_TEMP/bz"
           find docs/appstore/campaigns/art -name "*.png" | wc -l
+      - name: Withdraw a review submission
+        if: ${{ inputs.cancel_submission != '' }}
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          CANCEL: ${{ inputs.cancel_submission }}
+        run: python3 tools/appstore/campaign_cancel.py; cat report.txt; rm -f report.txt
       - name: Drafts in App Store Connect
         if: ${{ inputs.drafts || contains(github.event.head_commit.message, '[drafts]') }}
         env:
