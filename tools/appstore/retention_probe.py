@@ -13,11 +13,13 @@ def call(method, path, body=None):
     print("=====", r.status_code, method, path); print(r.text[:1500]); return r
 H = {"en-GB": ("Your support keeps Publit free for everyone", "Publit has no ads and no tracking. Your support pays for servers and live data, so new cities and features keep coming."),
      "de-DE": ("Deine Unterstützung hält Publit für alle kostenlos", "Publit hat keine Werbung und kein Tracking. Deine Unterstützung zahlt Server und Live-Daten, damit neue Städte und Funktionen kommen.")}
-loc, (h, b) = "en-GB", H["en-GB"]
-for t in ["retentionMessageLocalizations", "retentionMessageVersionLocalizations", "retentionMessageLocalization", "retentionMessagesLocalizations"]:
-    for rel in ["retentionMessageVersion", "version"]:
-        r = call("POST", "/v1/" + t, {"data": {"type": t, "attributes": {"locale": loc, "header": h, "body": b},
-             "relationships": {rel: {"data": {"type": "retentionMessageVersions", "id": VER}}}}})
-        if r.status_code in (201, 409, 422) and r.status_code != 404: break
-    if r.status_code != 404: break
-r = requests.get(asc + f"/v1/retentionMessageVersions/{VER}?include=localizations,placement", headers={"Authorization": f"Bearer {tok()}"}); print(r.text[:1500])
+MSG = "7b56239a-86b0-4e07-809e-02ccb5bdbfb4"; LOC_EN = "fe737b19-f302-481c-bcfa-eba9cddd6f86"
+SUBS = ["6835666404", "6835664877", "6835664464", "6835665915", "6835665377", "6835663821"]
+h, b = H["de-DE"]
+call("POST", "/v1/retentionMessageLocalizations", {"data": {"type": "retentionMessageLocalizations", "attributes": {"locale": "de-DE", "header": h, "body": b},
+     "relationships": {"retentionMessageVersion": {"data": {"type": "retentionMessageVersions", "id": VER}}}}})
+call("GET", f"/v1/retentionMessageLocalizations/{LOC_EN}")
+r = call("POST", f"/v1/retentionMessages/{MSG}/relationships/subscriptions", {"data": [{"type": "subscriptions", "id": i} for i in SUBS]})
+if r.status_code >= 400:
+    call("PATCH", f"/v1/retentionMessages/{MSG}/relationships/subscriptions", {"data": [{"type": "subscriptions", "id": i} for i in SUBS]})
+call("GET", f"/v1/retentionMessages/{MSG}/subscriptions?fields[subscriptions]=productId")
