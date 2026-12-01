@@ -42,10 +42,19 @@ def check(entries):
 
 
 def store_text(entries, language):
-    entry = next(e for e in entries if e.get("notes"))
-    lines = [f"• {line}" for line in entry["notes"][language]]
-    text = "\n".join(lines)
-    return text[:STORE_LIMIT]
+    """All notes of the newest release's version, oldest build first (the store shows the whole
+    version, not only its last build), cut at a whole line to fit the store field."""
+    newest = next(e for e in entries if e.get("notes"))
+    version = newest.get("version")
+    same = [e for e in entries if e.get("notes") and version and e.get("version") == version] or [newest]
+    lines = [f"• {line}" for e in sorted(same, key=lambda e: e["build"]) for line in e["notes"][language]]
+    text = ""
+    for line in lines:
+        candidate = f"{text}\n{line}" if text else line
+        if len(candidate) > STORE_LIMIT:
+            break
+        text = candidate
+    return text
 
 
 def markdown(entries):

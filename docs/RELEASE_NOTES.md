@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 125) – 2026-12-01
+
+### Deutsch
+
+- Einstiegshinweis beim Umsteigen: Mit „Stimmt nicht?“ wählst du den richtigen Zugteil; Publit merkt ihn sich für Station, Linie und Richtung.
+- Rad: Radrouten und Bike & Ride können dein übliches Radtempo aus Apple Health nutzen.
+- Neuigkeiten: Der Rundgang zu 1.2 umfasst jetzt alles bis zu diesem Build, und „In der Nähe abgeholt“ zeigt eine Live-Karte um dich herum.
+
+### English
+
+- Boarding hint at changes: “Not right?” lets you pick the right part of the train; Publit remembers it for that station, line and direction.
+- Cycling: bike routes and Bike & Ride can use your usual cycling speed from Apple Health.
+- What's new: the 1.2 story now covers everything up to this build, and “Picked up nearby” shows a live map around you.
+
 ## Publit 1.2 (build 124) – 2026-11-30
 
 ### Deutsch

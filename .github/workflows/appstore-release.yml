@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: App Store release
+
+# Prepares the App Store version for MARKETING_VERSION with build CURRENT_PROJECT_VERSION (project.yml):
+# waits for the TestFlight upload to be processed, attaches the build and writes "What's New"
+# (scripts/release_notes.py --store). With "submit" it sends the version to App Review
+# (tools/appstore/release_submit.py). Run by hand after the TestFlight workflow; Elija decides on submit.
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: "Submit the version for App Review (otherwise only prepare and report)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: appstore-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q pyjwt cryptography requests
+      - name: Prepare (and submit) the App Store version
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          SUBMIT: ${{ inputs.submit && '1' || '' }}
+        run: python3 tools/appstore/release_submit.py
+      - name: Report
+        if: always()
+        run: |
+          cat report.txt >> "$GITHUB_STEP_SUMMARY" || true
+          grep -q "STOP\|ERROR\|submit failed" report.txt && exit 1 || exit 0

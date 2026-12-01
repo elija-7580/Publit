@@ -145,7 +145,7 @@ struct ReleaseStoryView: View {
                 .font(.title3).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                StoryStat(value: story.cards.count, label: L10n.t("new things"))
+                StoryStat(value: story.newCount, label: L10n.t("new things"))
                 StoryStat(value: story.fixCount, label: L10n.t("bugs fixed"))
                 StoryStat(value: story.requestedCount, label: L10n.t("asked by you"))
             }
@@ -174,25 +174,36 @@ struct ReleaseStoryView: View {
 
     private var fixes: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if !story.alsoNew.isEmpty {
+                Text("Also new")
+                    .font(.largeTitle.weight(.heavy))
+                    .accessibilityAddTraits(.isHeader)
+                bullets(story.alsoNew)
+                    .padding(.bottom, 8)
+            }
             StoryChip(text: L10n.f("%lld bugs fixed", story.fixCount), highlighted: false)
             Text("Also fixed")
                 .font(.largeTitle.weight(.heavy))
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(story.fixes, id: \.self) { fix in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Circle().fill(Color.signature).frame(width: 8, height: 8).accessibilityHidden(true)
-                        Text(L10n.t(fix)).font(.body).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            bullets(story.fixes)
             Text("And many smaller ones. Thanks to everyone who reported them.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .accessibilityIdentifier("storyFixes")
+    }
+
+    private func bullets(_ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(lines, id: \.self) { line in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle().fill(Color.signature).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(L10n.t(line)).font(.body).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var community: some View {
@@ -270,6 +281,9 @@ struct StoryDemo: View {
         case .days(let times): DaysDemo(times: times)
         case .tiles: TilesDemo(active: active)
         case .radius(let stop, let distance, let place): RadiusDemo(stop: stop, distance: distance, place: place, active: active)
+        case .liveRadius(let stop, let distance, let place): LiveRadiusDemo(stop: stop, distance: distance, place: place, active: active)
+        case .boarding: BoardingDemo(active: active)
+        case .cyclingSpeed: CyclingSpeedDemo(active: active)
         }
     }
 }
@@ -950,6 +964,236 @@ private struct RadiusDemo: View {
             try? await Task.sleep(for: .milliseconds(900))
             guard !Task.isCancelled else { return }
             found = true
+            try? await Task.sleep(for: .milliseconds(2800))
+        }
+    }
+}
+
+/// Anywhere nearby on a real map: where you are now stands in for the destination, the radius grows
+/// around it and a real stop nearby is the one to be picked up at. Without a location (or before
+/// the stops arrive) the drawn `RadiusDemo` shows the same idea with sample names.
+private struct LiveRadiusDemo: View {
+    let stop: String
+    let distance: String
+    let place: String
+    let active: Bool
+    @Environment(LocationManager.self) private var location
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pickup: StopGroup?
+    @State private var grown = false
+    @State private var camera: MapCameraPosition = .automatic
+
+    /// Wide enough to hold a few stops in a town, small enough to read the streets.
+    private static let radius: Double = 1200
+
+    var body: some View {
+        if let here = location.coordinate {
+            VStack(alignment: .leading, spacing: 10) {
+                map(here)
+                    .frame(height: 260)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(alignment: .topLeading) {
+                        HStack(spacing: 6) {
+                            Circle().fill(Color.live).frame(width: 8, height: 8)
+                            Text("Live around you").font(.caption.weight(.semibold))
+                        }
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(10)
+                    }
+                if let pickup, let d = pickup.distance {
+                    Label(L10n.f("Get off at %@ · %@ from here", pickup.name, Fmt.distance(meters: d)),
+                          systemImage: "car.side.arrowtriangle.up")
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.6), value: grown)
+            .animation(.easeInOut(duration: 0.4), value: pickup?.id)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(pickup.flatMap { p in p.distance.map { L10n.f("Get off at %@ · %@ from here", p.name, Fmt.distance(meters: $0)) } }
+                                ?? L10n.t("Live around you"))
+            .task(id: active) { await run(here) }
+        } else {
+            RadiusDemo(stop: stop, distance: distance, place: place, active: active)
+        }
+    }
+
+    private func map(_ here: LatLon) -> some View {
+        Map(position: $camera, interactionModes: [.zoom]) {
+            MapCircle(center: here.clCoordinate, radius: grown ? Self.radius : Self.radius * 0.25)
+                .foregroundStyle(Color.signature.opacity(0.18))
+                .stroke(Color.signature, style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+            if let pickup, grown {
+                Annotation(pickup.name, coordinate: pickup.coordinate.clCoordinate, anchor: .center) {
+                    Image(systemName: "car.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color(white: 0.07))
+                        .frame(width: 26, height: 26)
+                        .background(Color.signature, in: Circle())
+                        .overlay(Circle().stroke(Color(white: 0.07), lineWidth: 1.5))
+                }
+            }
+            YouAreHere(here: here, heading: nil)
+        }
+        .mapStyle(.standard(pointsOfInterest: .excludingAll))
+        .onAppear {
+            camera = .region(MKCoordinateRegion(center: here.clCoordinate,
+                                                latitudinalMeters: Self.radius * 2.6, longitudinalMeters: Self.radius * 2.6))
+        }
+    }
+
+    private func run(_ here: LatLon) async {
+        guard active else { return }
+        if pickup == nil { pickup = await Self.pickupStop(near: here) }
+        guard !reduceMotion else {
+            grown = true
+            return
+        }
+        while !Task.isCancelled {
+            grown = false
+            try? await Task.sleep(for: .milliseconds(900))
+            guard !Task.isCancelled else { return }
+            grown = true
+            try? await Task.sleep(for: .milliseconds(3200))
+        }
+    }
+
+    /// The stop with departures closest to the edge of the radius but inside it (a pick-up stop is
+    /// rarely the one at the door), from the last Nearby answer when it is fresh, else asked live.
+    private static func pickupStop(near here: LatLon) async -> StopGroup? {
+        var groups: [StopGroup] = []
+        if let last = await TransitousClient.shared.lastNearby(maxAge: 1800), here.distance(to: last.center) < 400 {
+            groups = StopGrouping.group(StopTime.upcoming(last.response.stopTimes), around: here)
+        }
+        if groups.isEmpty, let res = try? await TransitousClient.shared.departures(near: here, radius: Int(radius), count: 40) {
+            groups = StopGrouping.group(StopTime.upcoming(res.stopTimes), around: here)
+        }
+        let inside = groups.filter { ($0.distance ?? .infinity) <= radius }
+        return inside.max { ($0.distance ?? 0) < ($1.distance ?? 0) }
+    }
+}
+
+/// The boarding hint at a change: the train's three parts, the one to board lit; "Not right?" picks
+/// another part, which is then marked as your choice.
+private struct BoardingDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var corrected = false
+
+    private var part: ExitAdvice.Part { corrected ? .back : .front }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 4) {
+                // Like `TrainPartGlyph`: the front of the train on the right.
+                ForEach([ExitAdvice.Part.back, .middle, .front], id: \.self) { p in
+                    RoundedRectangle(cornerRadius: p == .front ? 12 : 5, style: .continuous)
+                        .fill(p == part ? Color.signature : Color.inkFill)
+                        .frame(height: 34)
+                }
+            }
+            .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                TrainPartGlyph(part: part)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text(verbatim: corrected ? L10n.t("Board at the back") : L10n.t("Board at the front"))
+                            .font(.subheadline.weight(.semibold))
+                        if corrected {
+                            Text("Your choice").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(Color.inkFill, in: Capsule())
+                        }
+                    }
+                    Text("Closest to your next train").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            Text("Not right?")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.inkAction)
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(Color.inkFill.opacity(corrected ? 0.4 : 1), in: Capsule())
+        }
+        .animation(.easeInOut(duration: 0.45), value: corrected)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("Board at the front") + ", " + L10n.t("Not right?"))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            corrected = false
+            return
+        }
+        while !Task.isCancelled {
+            corrected = false
+            try? await Task.sleep(for: .milliseconds(2200))
+            guard !Task.isCancelled else { return }
+            corrected = true
+            try? await Task.sleep(for: .milliseconds(2600))
+        }
+    }
+}
+
+/// Your cycling speed: the bike ride gets shorter once Publit plans at your own pace.
+private struct CyclingSpeedDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var own = false
+
+    private func speed(_ kmh: Double) -> String {
+        Measurement(value: kmh, unit: UnitSpeed.kilometersPerHour)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Your cycling speed", systemImage: "heart.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .symbolRenderingMode(.multicolor)
+                Spacer(minLength: 8)
+                Text(verbatim: speed(own ? 21 : 15))
+                    .font(.headline.monospacedDigit())
+                    .contentTransition(.numericText())
+            }
+            Text("From Apple Health").font(.footnote).foregroundStyle(.secondary)
+                .opacity(own ? 1 : 0)
+            HStack(spacing: 10) {
+                Image(systemName: "bicycle").font(.headline)
+                    .frame(width: 34, height: 34)
+                    .background(Color.inkFill, in: Circle())
+                GeometryReader { geo in
+                    Capsule().fill(Color.inkFill)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(Color.signature)
+                                .frame(width: geo.size.width * (own ? 0.62 : 0.86))
+                        }
+                }
+                .frame(height: 10)
+                Text(L10n.f("%lld min", own ? 13 : 18))
+                    .font(.headline.monospacedDigit())
+                    .contentTransition(.numericText())
+            }
+        }
+        .animation(.easeInOut(duration: 0.6), value: own)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("Your cycling speed") + ", " + speed(21) + ", " + L10n.t("From Apple Health"))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            own = true
+            return
+        }
+        while !Task.isCancelled {
+            own = false
+            try? await Task.sleep(for: .milliseconds(1200))
+            guard !Task.isCancelled else { return }
+            own = true
             try? await Task.sleep(for: .milliseconds(2800))
         }
     }
