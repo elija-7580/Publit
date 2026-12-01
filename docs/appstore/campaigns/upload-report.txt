@@ -60,91 +60,70 @@ page Privat & Open Source / Private en-US APP_IPHONE_67 6 / 6
 page Privat & Open Source / Private en-US APP_IPAD_PRO_3GEN_129 5 / 5
 page url id Privat & Open Source / Private 0fe8f26f-5dc3-4248-bb9b-6030b38c1725
 done: drafts only, nothing was submitted for review
+app 6824481988 primary locale en-GB
+territories 41 ALB AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA LTU LUX LVA MDA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR UKR XKS
+event 2026-12 Publit 1.2 calmer map de-DE images 2 / 2
+event 2026-12 Publit 1.2 calmer map en-GB images 2 / 2
+event 2026-12 Publit 1.2 calmer map en-US images 2 / 2
+event 2026-12 Christmas markets by transit de-DE images 2 / 2
+event 2026-12 Christmas markets by transit en-GB images 2 / 2
+event 2026-12 Christmas markets by transit en-US images 2 / 2
+event 2026-12 Timetable change 13 Dec de-DE images 2 / 2
+event 2026-12 Timetable change 13 Dec en-GB images 2 / 2
+event 2026-12 Timetable change 13 Dec en-US images 2 / 2
+event 2026-12 Home for the holidays by train de-DE images 2 / 2
+event 2026-12 Home for the holidays by train en-GB images 2 / 2
+event 2026-12 Home for the holidays by train en-US images 2 / 2
+event 2026-12 New Year's Eve night service de-DE images 2 / 2
+event 2026-12 New Year's Eve night service en-GB images 2 / 2
+event 2026-12 New Year's Eve night service en-US images 2 / 2
+event 2027-01 Ski trip by train de-DE images 2 / 2
+event 2027-01 Ski trip by train en-GB images 2 / 2
+event 2027-01 Ski trip by train en-US images 2 / 2
+event 2027-01 Back to the commute widgets de-DE images 2 / 2
+event 2027-01 Back to the commute widgets en-GB images 2 / 2
+event 2027-01 Back to the commute widgets en-US images 2 / 2
+event 2027-02 Semester break across Europe de-DE images 2 / 2
+event 2027-02 Semester break across Europe en-GB images 2 / 2
+event 2027-02 Semester break across Europe en-US images 2 / 2
+page Pendeln / Commuters de-DE APP_IPHONE_67 6 / 6
+page Pendeln / Commuters de-DE APP_IPAD_PRO_3GEN_129 5 / 5
+page Pendeln / Commuters en-GB APP_IPHONE_67 6 / 6
+page Pendeln / Commuters en-GB APP_IPAD_PRO_3GEN_129 5 / 5
+page Pendeln / Commuters en-US APP_IPHONE_67 6 / 6
+page Pendeln / Commuters en-US APP_IPAD_PRO_3GEN_129 5 / 5
+page url id Pendeln / Commuters 0bc6a873-0fa8-41fe-949f-cb35f29f4494
+page Europa reisen / Interrail de-DE APP_IPHONE_67 6 / 6
+page Europa reisen / Interrail de-DE APP_IPAD_PRO_3GEN_129 5 / 5
+page Europa reisen / Interrail en-GB APP_IPHONE_67 6 / 6
+page Europa reisen / Interrail en-GB APP_IPAD_PRO_3GEN_129 5 / 5
+page Europa reisen / Interrail en-US APP_IPHONE_67 6 / 6
+page Europa reisen / Interrail en-US APP_IPAD_PRO_3GEN_129 5 / 5
+page url id Europa reisen / Interrail d09c1fea-f782-4167-b1ab-f675e3c02416
+page Fernzug / Long-distance train de-DE APP_IPHONE_67 6 / 6
+page Fernzug / Long-distance train de-DE APP_IPAD_PRO_3GEN_129 5 / 5
+page Fernzug / Long-distance train en-GB APP_IPHONE_67 6 / 6
+page Fernzug / Long-distance train en-GB APP_IPAD_PRO_3GEN_129 5 / 5
+page Fernzug / Long-distance train en-US APP_IPHONE_67 6 / 6
+page Fernzug / Long-distance train en-US APP_IPAD_PRO_3GEN_129 5 / 5
+page url id Fernzug / Long-distance train ff858dae-91a0-4e8d-99db-b5a724fc81a9
+page Barrierefrei / Accessible de-DE APP_IPHONE_67 5 / 5
+page Barrierefrei / Accessible de-DE APP_IPAD_PRO_3GEN_129 5 / 5
+page Barrierefrei / Accessible en-GB APP_IPHONE_67 5 / 5
+page Barrierefrei / Accessible en-GB APP_IPAD_PRO_3GEN_129 5 / 5
+page Barrierefrei / Accessible en-US APP_IPHONE_67 5 / 5
+page Barrierefrei / Accessible en-US APP_IPAD_PRO_3GEN_129 5 / 5
+page url id Barrierefrei / Accessible eb704749-43b2-4d1b-bcb3-82267304c337
+page Privat & Open Source / Private de-DE APP_IPHONE_67 6 / 6
+page Privat & Open Source / Private de-DE APP_IPAD_PRO_3GEN_129 5 / 5
+page Privat & Open Source / Private en-GB APP_IPHONE_67 6 / 6
+page Privat & Open Source / Private en-GB APP_IPAD_PRO_3GEN_129 5 / 5
+page Privat & Open Source / Private en-US APP_IPHONE_67 6 / 6
+page Privat & Open Source / Private en-US APP_IPAD_PRO_3GEN_129 5 / 5
+page url id Privat & Open Source / Private 0fe8f26f-5dc3-4248-bb9b-6030b38c1725
+done: drafts only, nothing was submitted for review
 event 2026-12 Publit 1.2 calmer map DRAFT
 event 2026-12 Christmas markets by transit DRAFT
-!! POST /v1/reviewSubmissionItems 409 {
-  "errors" : [ {
-    "id" : "8db3c2d2-9a0c-4fd1-84ea-8ed3aa515912",
-    "status" : "409",
-    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
-    "title" : "appEvents with id '6840984788' is not in valid state.",
-    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
-    "meta" : {
-      "associatedErrors" : {
-        "/appEvents/6840984788" : [ {
-          "id" : "cfd94460-3ae3-4619-b199-f7bde742c8eb",
-          "status" : "409",
-          "code" : "ENTITY_ERROR.ATTRIBUTE.REQUIRED",
-          "title" : "The provided entity is missing a required attribute
-added 2026-12 Publit 1.2 calmer map 409
-!! POST /v1/reviewSubmissionItems 409 {
-  "errors" : [ {
-    "id" : "a031e265-f6f4-494e-bae3-31f5c45cfe2c",
-    "status" : "409",
-    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
-    "title" : "appEvents with id '6840984871' is not in valid state.",
-    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
-    "meta" : {
-      "associatedErrors" : {
-        "/appEvents/6840984871" : [ {
-          "id" : "22148c05-6375-419d-8602-5f7183d00ada",
-          "status" : "409",
-          "code" : "ENTITY_ERROR.ATTRIBUTE.REQUIRED",
-          "title" : "The provided entity is missing a required attribute
-added 2026-12 Christmas markets by transit 409
-!! PATCH /v1/reviewSubmissions/b9d39ca2-7523-4189-9b6f-25e974bcde5f 409 {
-  "errors" : [ {
-    "id" : "496c54c8-959d-4ae7-a2a8-fdbca19ac8d0",
-    "status" : "409",
-    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
-    "title" : "Resource state invalid",
-    "detail" : "reviewSubmissions with id b9d39ca2-7523-4189-9b6f-25e974bcde5f does not have any items."
-  } ]
-}
-submitted for review 409 b9d39ca2-7523-4189-9b6f-25e974bcde5f
-event 2026-12 Publit 1.2 calmer map DRAFT
-attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "DRAFT", "deepLink": null, "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
-!! POST /v1/reviewSubmissionItems 409 {
-  "errors" : [ {
-    "id" : "fae8ada3-0601-45dd-ae21-e18846e2dec9",
-    "status" : "409",
-    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
-    "title" : "appEvents with id '6840984788' is not in valid state.",
-    "detail" : "This resource cannot be reviewed, please check associated errors to see why.",
-    "meta" : {
-      "associatedErrors" : {
-        "/appEvents/6840984788" : [ {
-          "id" : "104bbdb9-8e9d-43ea-ad2d-bc69f3d885a8",
-          "status" : "409",
-          "code" : "ENTITY_ERROR.ATTRIBUTE.REQUIRED",
-          "title" : "The provided entity is missing a required attribute",
-          "detail" : "You must provide a value for the attribute 'deepLink' with this request",
-          "source" : {
-            "pointer" : "deepLink"
-          }
-        } ]
-      }
-    }
-  } ]
-}
-added 2026-12 Publit 1.2 calmer map 409
-!! PATCH /v1/reviewSubmissions/b9d39ca2-7523-4189-9b6f-25e974bcde5f 409 {
-  "errors" : [ {
-    "id" : "807f0239-5b3b-4714-bcf0-317501c1530b",
-    "status" : "409",
-    "code" : "STATE_ERROR.ENTITY_STATE_INVALID",
-    "title" : "Resource state invalid",
-    "detail" : "reviewSubmissions with id b9d39ca2-7523-4189-9b6f-25e974bcde5f does not have any items."
-  } ]
-}
-submitted for review 409 b9d39ca2-7523-4189-9b6f-25e974bcde5f
-event 2026-12 Publit 1.2 calmer map DRAFT
-event 2026-12 Christmas markets by transit DRAFT
-attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-03T08:00:00Z", "eventStart": "2026-12-05T08:00:00Z", "eventEnd": "2026-12-24T16:00:00Z"}], "archivedTerritorySchedules": []}
-added 2026-12 Publit 1.2 calmer map 201
-added 2026-12 Christmas markets by transit 201
-submitted for review 200 b9d39ca2-7523-4189-9b6f-25e974bcde5f
 event 2026-12 Timetable change 13 Dec DRAFT
 event 2026-12 Home for the holidays by train DRAFT
 event 2026-12 New Year's Eve night service DRAFT
@@ -152,9 +131,9 @@ event 2027-01 Ski trip by train DRAFT
 event 2027-01 Back to the commute widgets DRAFT
 event 2027-02 Semester break across Europe DRAFT
 state Publit 0.1.1 – biggest update PAST
-state 2026-12 Publit 1.2 calmer map WAITING_FOR_REVIEW
+state 2026-12 Publit 1.2 calmer map DRAFT
 state 2026-12 Home for the holidays by train DRAFT
-state 2026-12 Christmas markets by transit WAITING_FOR_REVIEW
+state 2026-12 Christmas markets by transit DRAFT
 state 2026-12 Timetable change 13 Dec DRAFT
 state 2026-12 New Year's Eve night service DRAFT
 state 2027-01 Ski trip by train DRAFT
@@ -165,12 +144,16 @@ page Europa reisen / Interrail PREPARE_FOR_SUBMISSION
 page Fernzug / Long-distance train PREPARE_FOR_SUBMISSION
 page Barrierefrei / Accessible PREPARE_FOR_SUBMISSION
 page Privat & Open Source / Private PREPARE_FOR_SUBMISSION
+attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-03T08:00:00Z", "eventStart": "2026-12-05T08:00:00Z", "eventEnd": "2026-12-24T16:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2026-12 Timetable change 13 Dec", "badge": "NEW_SEASON", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-08T08:00:00Z", "eventStart": "2026-12-13T05:00:00Z", "eventEnd": "2026-12-20T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2026-12 Home for the holidays by train", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-10T08:00:00Z", "eventStart": "2026-12-17T06:00:00Z", "eventEnd": "2027-01-06T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2026-12 New Year's Eve night service", "badge": "LIVE_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-24T08:00:00Z", "eventStart": "2026-12-31T15:00:00Z", "eventEnd": "2027-01-01T08:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-01 Ski trip by train", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-27T08:00:00Z", "eventStart": "2027-01-02T06:00:00Z", "eventEnd": "2027-02-01T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-01 Back to the commute widgets", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "BRING_BACK_LAPSED_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-04T08:00:00Z", "eventStart": "2027-01-07T05:00:00Z", "eventEnd": "2027-01-24T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-02 Semester break across Europe", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-25T08:00:00Z", "eventStart": "2027-02-01T06:00:00Z", "eventEnd": "2027-02-28T22:00:00Z"}], "archivedTerritorySchedules": []}
+added 2026-12 Publit 1.2 calmer map 201
+added 2026-12 Christmas markets by transit 201
 added 2026-12 Timetable change 13 Dec 201
 added 2026-12 Home for the holidays by train 201
 added 2026-12 New Year's Eve night service 201
@@ -182,4 +165,11 @@ added page Europa reisen / Interrail 201
 added page Fernzug / Long-distance train 201
 added page Barrierefrei / Accessible 201
 added page Privat & Open Source / Private 201
-submitted for review 200 33d688a2-7c4a-4da7-88fa-967f862ca5c7
+submitted for review 200 51ae3082-78af-4b6c-80d6-1294e8ed90ad
+treatment Europa zuerst de-DE 8 / 8
+treatment Europa zuerst en-GB 8 / 8
+treatment Europa zuerst en-US 8 / 8
+treatment Route zuerst de-DE 8 / 8
+treatment Route zuerst en-GB 8 / 8
+treatment Route zuerst en-US 8 / 8
+experiment is a draft 7519833e-37f8-42bf-ba31-46a377447cc4
