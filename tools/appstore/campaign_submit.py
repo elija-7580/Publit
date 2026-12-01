@@ -7,7 +7,7 @@ Pages named in SUBMIT_PAGES (ids from pages.json) for App Review.
 Only for what Elija has approved. Everything else stays a draft.
 env: KEY_ID, ISSUER_ID, P8, SUBMIT, SUBMIT_PAGES. Appends to report.txt.
 """
-import json, os, sys
+import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import campaign_upload as cu  # noqa: E402  (shares the API helpers)
 
@@ -55,14 +55,20 @@ try:
                                                                    "relationships": {"app": cu.rel("apps", app)}}})
             sid = r.json()["data"]["id"]
         for e in items:
-            r = cu.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
-                "reviewSubmission": cu.rel("reviewSubmissions", sid), "appEvent": cu.rel("appEvents", e["id"])}}})
+            for k in range(20):  # images still being processed: wait (up to ~10 min) instead of giving up
+                r = cu.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                    "reviewSubmission": cu.rel("reviewSubmissions", sid), "appEvent": cu.rel("appEvents", e["id"])}}})
+                if r.status_code < 300 or "IN_PROGRESS" not in r.text: break
+                time.sleep(30)
             cu.log("added", e["attributes"]["referenceName"], r.status_code)
         for name, vid in pversions:
             r = cu.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
                 "reviewSubmission": cu.rel("reviewSubmissions", sid), "appCustomProductPageVersion": cu.rel("appCustomProductPageVersions", vid)}}})
             cu.log("added page", name, r.status_code)
-        r = cu.call("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}})
+        for k in range(10):
+            r = cu.call("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}})
+            if r.status_code < 300 or r.status_code != 409: break
+            time.sleep(30)
         cu.log("submitted for review", r.status_code, sid)
 except Exception as ex:
     cu.log("ERROR", repr(ex))

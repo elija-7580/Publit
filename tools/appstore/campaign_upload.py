@@ -61,7 +61,10 @@ def put_file(kind, attrs, relation, path, checksum=True):
         requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]], timeout=120).raise_for_status()
     done = {"uploaded": True}
     if checksum: done["sourceFileChecksum"] = hashlib.md5(data).hexdigest()
-    return call("PATCH", f"/v1/{kind}/{a['id']}", {"data": {"type": kind, "id": a["id"], "attributes": done}}).status_code < 300
+    for k in range(5):  # Apple sometimes refuses the commit right after the upload (403/409); it works a little later
+        if call("PATCH", f"/v1/{kind}/{a['id']}", {"data": {"type": kind, "id": a["id"], "attributes": done}}).status_code < 300: return True
+        time.sleep(10 * (k + 1))
+    return False
 
 
 def territories(app):
@@ -114,8 +117,16 @@ def events(app, primary):
                                                                          "relationships": {"appEvent": rel("appEvents", eid)}}})
                 if r.status_code >= 300: continue
                 lid = r.json()["data"]["id"]
-            for s in call("GET", f"/v1/appEventLocalizations/{lid}/appEventScreenshots").json().get("data", []):
-                call("DELETE", f"/v1/appEventScreenshots/{s['id']}")
+            stuck = [s for s in call("GET", f"/v1/appEventLocalizations/{lid}/appEventScreenshots").json().get("data", [])
+                     if call("DELETE", f"/v1/appEventScreenshots/{s['id']}").status_code >= 300]
+            if stuck:  # an image whose upload never finished cannot be deleted: start the language over
+                if call("DELETE", f"/v1/appEventLocalizations/{lid}").status_code < 300:
+                    r = call("POST", "/v1/appEventLocalizations", {"data": {"type": "appEventLocalizations", "attributes": {"locale": loc, **la},
+                                                                             "relationships": {"appEvent": rel("appEvents", eid)}}})
+                    if r.status_code >= 300: continue
+                    lid = r.json()["data"]["id"]; log("event", ref, loc, "language recreated")
+                else:
+                    log("event", ref, loc, "stuck images", len(stuck))
             n = 0
             for asset, suffix in (("EVENT_CARD", "card"), ("EVENT_DETAILS_PAGE", "details")):
                 n += put_file("appEventScreenshots", {"appEventAssetType": asset},
