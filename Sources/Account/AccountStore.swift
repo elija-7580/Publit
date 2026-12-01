@@ -32,6 +32,7 @@ final class AccountStore {
     @ObservationIgnored private weak var favorites: FavoritesStore?
     @ObservationIgnored private weak var trips: TripStore?
     @ObservationIgnored private var pendingSync: Task<Void, Never>?
+    @ObservationIgnored private var syncing = false
 
     private static let userKey = "publit.account.user"
     private static let syncKey = "publit.account.sync"
@@ -256,6 +257,12 @@ final class AccountStore {
         }
     }
 
+    /// Back in the app: what other phones saved meanwhile, at most once a minute.
+    func syncIfDue() async {
+        guard syncOn, isSignedIn, (lastSync ?? .distantPast).timeIntervalSinceNow < -60 else { return }
+        await syncNow()
+    }
+
     /// A change to the saved items: sent a few seconds later, once.
     func syncSoon() {
         guard syncOn, isSignedIn else { return }
@@ -267,13 +274,35 @@ final class AccountStore {
         }
     }
 
+    /// Both ways: first what other phones (or the website) changed, then what changed on this phone.
     func syncNow() async {
-        guard syncOn, let token, let favorites, let trips else { return }
-        let previous = defaults.dictionary(forKey: Self.sentKey) as? [String: String] ?? [:]
-        let made = AccountSyncMapper.upload(places: favorites.items, connections: favorites.connections, trips: trips.trips,
-                                            device: UIDevice.current.model, previous: previous)
+        guard syncOn, !syncing, let token, let favorites, let trips else { return }
+        syncing = true
+        defer { syncing = false }
+        var previous = defaults.dictionary(forKey: Self.sentKey) as? [String: String] ?? [:]
         do {
-            _ = try await client.post("/v1/account/sync", made.upload, token: token, as: SyncAnswer.self)
+            let remote = try await client.get("/v1/account/sync", token: token, as: SyncAnswer.self).sync
+            if !remote.enabled && !previous.isEmpty {
+                // Switched off (and deleted) on publit.eu: off here too, the phone keeps its items.
+                syncOn = false
+                defaults.set(false, forKey: Self.syncKey)
+                defaults.removeObject(forKey: Self.sentKey)
+                lastSync = nil
+                defaults.removeObject(forKey: Self.lastSyncKey)
+                return
+            }
+            let down = AccountSyncMapper.download(remote, places: favorites.items, connections: favorites.connections,
+                                                  trips: trips.trips, previous: previous)
+            if down.changed {
+                favorites.applySync(items: down.places, connections: down.connections)
+                trips.applySync(down.trips)
+            }
+            previous = down.sent
+            let made = AccountSyncMapper.upload(places: favorites.items, connections: favorites.connections, trips: trips.trips,
+                                                device: UIDevice.current.model, previous: previous)
+            if !remote.enabled || !made.upload.places.isEmpty || !made.upload.routes.isEmpty || !made.upload.removed.isEmpty {
+                _ = try await client.post("/v1/account/sync", made.upload, token: token, as: SyncAnswer.self)
+            }
             defaults.set(made.sent, forKey: Self.sentKey)
             lastSync = .now
             defaults.set(lastSync, forKey: Self.lastSyncKey)

@@ -264,7 +264,8 @@ struct AccountSyncSection: View {
             if let problem = account.syncProblem {
                 Text(problem).foregroundStyle(Color.danger)
             } else {
-                Text(L10n.t("Off by default. When on, Home, Work, saved stops, places, connections and trips with all their details are kept in your account and shown on publit.eu. Turning it off deletes them there."))
+                Text(L10n.t("Off by default. When on, Home, Work, saved stops, places, connections and trips with all their details are kept in your account and shown on publit.eu. Turning it off deletes them there.")
+                     + " " + L10n.t("Your other phones with the same account get them too."))
             }
         }
     }

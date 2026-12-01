@@ -239,6 +239,7 @@ struct SyncPlace: Codable, Hashable, Sendable, Identifiable {
     var address: String?
     var lat: Double
     var lon: Double
+    var stopId: String? = nil
     /// "home", "work", "stop" or "place".
     var kind: String
     var updatedAt: Date?
@@ -287,38 +288,51 @@ struct SyncState: Decodable, Sendable {
     let updatedAt: Date?
     let places: [SyncPlace]
     let routes: [SyncRoute]
+    var removed: [SyncRemoval]? = nil
 }
 
 struct SyncAnswer: Decodable, Sendable { let sync: SyncState }
 
-/// Saved places, connections and trips of this phone as the account keeps them. The ids are stable and only
-/// use letters the service accepts, so the same item updates the same entry on every sync.
+/// Saved places, connections and trips as the account keeps them, in both directions. The ids come from what an
+/// item is (a stop, or a place rounded to about 10 m, plus Home or Work), not from how a phone stores it, so the same
+/// place saved on an iPhone and on an Android phone is one entry. `sent` remembers per id a fingerprint of the item
+/// and when it last changed ("fingerprint@seconds"): unchanged items are not sent again, and an edit made on another
+/// phone wins only when it is newer.
 enum AccountSyncMapper {
-    static func placeId(_ p: SavedPlace) -> String { "place-" + SHA1.hex(Data(p.id.utf8)).prefix(20) }
-    static func connectionId(_ c: SavedConnection) -> String { "conn-" + SHA1.hex(Data(c.id.utf8)).prefix(20) }
+    private static func sha(_ s: String) -> String { String(SHA1.hex(Data(s.utf8)).prefix(20)) }
+    static func coordKey(_ lat: Double, _ lon: Double) -> String {
+        String(format: "%.4f,%.4f", locale: Locale(identifier: "en_US_POSIX"), lat, lon)
+    }
+    static func placeId(_ p: SavedPlace) -> String {
+        "place-" + sha((p.role?.rawValue ?? "") + "|" + (p.stopId ?? coordKey(p.lat, p.lon)))
+    }
+    static func connectionId(_ c: SavedConnection) -> String {
+        "conn-" + sha(coordKey(c.from.lat, c.from.lon) + ">" + coordKey(c.to.lat, c.to.lon))
+    }
     static func tripId(_ t: SavedTrip) -> String {
         let clean = t.id.filter { $0.isLetter || $0.isNumber || $0 == "-" }
-        return "trip-" + (clean.isEmpty ? String(SHA1.hex(Data(t.id.utf8)).prefix(20)) : String(clean.prefix(60)))
+        return "trip-" + (clean.isEmpty ? sha(t.id) : String(clean.prefix(60)))
     }
 
-    static func place(_ p: SavedPlace, device: String) -> SyncPlace {
-        let kind: String = switch p.role?.rawValue {
-        case "home": "home"
-        case "work": "work"
-        default: p.isStop ? "stop" : "place"
+    static func place(_ p: SavedPlace, device: String?) -> SyncPlace {
+        let kind: String = switch p.role {
+        case .home: "home"
+        case .work: "work"
+        case nil: p.isStop ? "stop" : "place"
         }
-        return SyncPlace(id: placeId(p), name: p.name, address: p.subtitle, lat: p.lat, lon: p.lon, kind: kind, updatedAt: nil, device: device)
+        return SyncPlace(id: placeId(p), name: p.name, address: p.subtitle, lat: p.lat, lon: p.lon, stopId: p.stopId,
+                         kind: kind, updatedAt: nil, device: device)
     }
 
     static func point(_ p: SavedPlace) -> SyncPoint {
         SyncPoint(name: p.name, address: p.subtitle, stopId: p.stopId, lat: p.lat, lon: p.lon)
     }
 
-    static func connection(_ c: SavedConnection, device: String) -> SyncRoute {
+    static func connection(_ c: SavedConnection, device: String?) -> SyncRoute {
         SyncRoute(id: connectionId(c), name: nil, from: point(c.from), to: point(c.to), device: device)
     }
 
-    static func trip(_ t: SavedTrip, device: String) -> SyncRoute {
+    static func trip(_ t: SavedTrip, device: String?) -> SyncRoute {
         let it = t.itinerary
         let legs = it.legs.map { l in
             SyncLeg(mode: l.mode, line: l.isTransit ? (l.routeShortName ?? l.displayName) : nil, color: l.routeColor,
@@ -336,38 +350,201 @@ enum AccountSyncMapper {
                          legs: Array(legs.prefix(30)), device: device)
     }
 
-    /// Everything this phone keeps now. `previous` are the ids sent last time: what is gone since is deleted.
-    /// `stamps` remember when each item last changed, so an unchanged item does not count as newer than an
-    /// edit made on another phone.
+    // Fingerprints leave out the device and the time, so an item reads the same from every phone.
+    private static let encoder: JSONEncoder = {
+        let e = JSONEncoder()
+        e.outputFormatting = .sortedKeys
+        e.dateEncodingStrategy = .secondsSince1970
+        return e
+    }()
+    static func print(_ p: SyncPlace) -> String {
+        var q = p; q.device = nil; q.updatedAt = nil
+        return SHA1.hex((try? encoder.encode(q)) ?? Data())
+    }
+    static func print(_ r: SyncRoute) -> String {
+        var q = r; q.device = nil; q.updatedAt = nil
+        return SHA1.hex((try? encoder.encode(q)) ?? Data())
+    }
+    static func stamp(_ entry: String?) -> Date? {
+        guard let entry, let at = entry.split(separator: "@").last.flatMap({ Double($0) }) else { return nil }
+        return Date(timeIntervalSince1970: at)
+    }
+    private static func entry(_ print: String, _ at: Date) -> String { "\(print)@\(at.timeIntervalSince1970)" }
+
+    /// What this phone sends: only items that are new or changed since `previous`, and what is gone since then.
     static func upload(places: [SavedPlace], connections: [SavedConnection], trips: [SavedTrip], device: String,
                        previous: [String: String], now: Date = .now) -> (upload: SyncUpload, sent: [String: String]) {
-        var outPlaces = places.map { place($0, device: device) }
-        var outRoutes = connections.map { connection($0, device: device) } + trips.map { trip($0, device: device) }
         var sent: [String: String] = [:]
-        // A fingerprint per item: an item counts as changed only when what is sent differs from last time.
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        encoder.dateEncodingStrategy = .secondsSince1970
-        func stamp(_ id: String, _ print: String) -> Date {
-            if let old = previous[id], old.hasPrefix(print + "@"), let t = Double(old.dropFirst(print.count + 1)) {
-                return Date(timeIntervalSince1970: t)
-            }
+        func at(_ id: String, _ fp: String) -> Date {
+            if let old = previous[id], old.hasPrefix(fp + "@"), let t = stamp(old) { return t }
             return now
         }
-        for i in outPlaces.indices {
-            let print = SHA1.hex((try? encoder.encode(outPlaces[i])) ?? Data())
-            let at = stamp(outPlaces[i].id, print)
-            outPlaces[i].updatedAt = at
-            sent[outPlaces[i].id] = "\(print)@\(at.timeIntervalSince1970)"
+        var outPlaces: [SyncPlace] = []
+        for p in places {
+            var item = place(p, device: device)
+            guard sent[item.id] == nil else { continue } // the same place saved twice is one entry
+            let fp = print(item)
+            item.updatedAt = at(item.id, fp)
+            sent[item.id] = entry(fp, item.updatedAt!)
+            if previous[item.id] != sent[item.id] { outPlaces.append(item) }
         }
-        for i in outRoutes.indices {
-            let print = SHA1.hex((try? encoder.encode(outRoutes[i])) ?? Data())
-            let at = stamp(outRoutes[i].id, print)
-            outRoutes[i].updatedAt = at
-            sent[outRoutes[i].id] = "\(print)@\(at.timeIntervalSince1970)"
+        var outRoutes: [SyncRoute] = []
+        for var item in connections.map({ connection($0, device: device) }) + trips.map({ trip($0, device: device) }) {
+            guard sent[item.id] == nil else { continue }
+            let fp = print(item)
+            item.updatedAt = at(item.id, fp)
+            sent[item.id] = entry(fp, item.updatedAt!)
+            if previous[item.id] != sent[item.id] { outRoutes.append(item) }
         }
         let removed = previous.keys.filter { sent[$0] == nil }.sorted().map { SyncRemoval(id: $0, at: now) }
         return (SyncUpload(places: Array(outPlaces.prefix(500)), routes: Array(outRoutes.prefix(500)), removed: removed), sent)
+    }
+
+    struct Download {
+        var places: [SavedPlace]
+        var connections: [SavedConnection]
+        var trips: [SavedTrip]
+        var sent: [String: String]
+        var changed = false
+    }
+
+    /// What another phone (or the website) changed since the last sync, applied to this phone's lists: new items come
+    /// in, newer edits replace older ones, and what was deleted there goes here too. An item deleted on this phone
+    /// since the last sync is not brought back; that deletion is sent with the next upload.
+    static func download(_ remote: SyncState, places: [SavedPlace], connections: [SavedConnection], trips: [SavedTrip],
+                         previous: [String: String]) -> Download {
+        var out = Download(places: [], connections: [], trips: [], sent: previous)
+        let gone = Dictionary((remote.removed ?? []).map { ($0.id, $0.at) }, uniquingKeysWith: { max($0, $1) })
+        func deletedThere(_ id: String) -> Bool {
+            guard let at = gone[id], let mine = stamp(previous[id]) else { return false }
+            return at >= mine
+        }
+        func newerThere(_ id: String, _ when: Date?) -> Bool {
+            guard let when, let mine = stamp(previous[id]) else { return false }
+            return when > mine
+        }
+
+        // Places
+        let remotePlaces = Dictionary(remote.places.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for p in places {
+            let id = placeId(p)
+            if let r = remotePlaces[id] {
+                if newerThere(id, r.updatedAt), print(r) != print(place(p, device: nil)) {
+                    var q = p
+                    q.name = r.name
+                    q.subtitle = r.address
+                    out.places.append(q)
+                    out.sent[id] = entry(print(place(q, device: nil)), r.updatedAt!)
+                    out.changed = true
+                    continue
+                }
+            } else if deletedThere(id) {
+                out.sent[id] = nil
+                out.changed = true
+                continue
+            }
+            out.places.append(p)
+        }
+        let localPlaceIds = Set(out.places.map(placeId))
+        for r in remote.places where !localPlaceIds.contains(r.id) && previous[r.id] == nil {
+            let role: PlaceRole? = r.kind == "home" ? .home : r.kind == "work" ? .work : nil
+            if let role, let i = out.places.firstIndex(where: { $0.role == role }) {
+                // Home or Work set on two phones: the later one counts.
+                guard let when = r.updatedAt, when > (stamp(previous[placeId(out.places[i])]) ?? .distantFuture) else { continue }
+                out.places[i].role = nil
+            }
+            var q = SavedPlace(id: r.stopId ?? "sync:" + r.id, name: r.name, subtitle: r.address, lat: r.lat, lon: r.lon, stopId: r.stopId)
+            q.role = role
+            if out.places.contains(where: { $0.id == q.id }) { q.id = "sync:" + r.id }
+            guard placeId(q) == r.id else { continue }
+            out.places.append(q)
+            out.sent[r.id] = entry(print(place(q, device: nil)), r.updatedAt ?? .now)
+            out.changed = true
+        }
+
+        // Connections and trips
+        let remoteRoutes = Dictionary(remote.routes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for c in connections {
+            let id = connectionId(c)
+            if let r = remoteRoutes[id] {
+                if newerThere(id, r.updatedAt), print(r) != print(connection(c, device: nil)), let q = connection(from: r) {
+                    out.connections.append(q)
+                    out.sent[id] = entry(print(connection(q, device: nil)), r.updatedAt!)
+                    out.changed = true
+                    continue
+                }
+            } else if deletedThere(id) {
+                out.sent[id] = nil
+                out.changed = true
+                continue
+            }
+            out.connections.append(c)
+        }
+        for t in trips {
+            let id = tripId(t)
+            if remoteRoutes[id] == nil, deletedThere(id) {
+                out.sent[id] = nil
+                out.changed = true
+                continue
+            }
+            out.trips.append(t)
+        }
+        let localRouteIds = Set(out.connections.map(connectionId) + out.trips.map(tripId))
+        for r in remote.routes where !localRouteIds.contains(r.id) && previous[r.id] == nil {
+            if r.id.hasPrefix("conn-"), let c = connection(from: r), connectionId(c) == r.id {
+                out.connections.append(c)
+                out.sent[r.id] = entry(print(connection(c, device: nil)), r.updatedAt ?? .now)
+                out.changed = true
+            } else if r.id.hasPrefix("trip-"), let t = trip(from: r), tripId(t) == r.id {
+                out.trips.append(t)
+                out.sent[r.id] = entry(print(trip(t, device: nil)), r.updatedAt ?? .now)
+                out.changed = true
+            }
+        }
+        return out
+    }
+
+    private static func savedPlace(_ p: SyncPoint) -> SavedPlace? {
+        guard let lat = p.lat, let lon = p.lon else { return nil }
+        let name = p.name ?? coordKey(lat, lon)
+        return SavedPlace(id: p.stopId ?? coordKey(lat, lon), name: name, subtitle: p.address, lat: lat, lon: lon, stopId: p.stopId)
+    }
+
+    static func connection(from r: SyncRoute) -> SavedConnection? {
+        guard let from = savedPlace(r.from), let to = savedPlace(r.to) else { return nil }
+        return SavedConnection(from: from, to: to)
+    }
+
+    /// A trip saved on another phone, rebuilt from its rides and walks (no map line; the trip screen fetches live data).
+    static func trip(from r: SyncRoute) -> SavedTrip? {
+        guard let legs = r.legs, !legs.isEmpty else { return nil }
+        var built: [Leg] = []
+        let decoder = TransitousClient.makeDecoder()
+        for l in legs {
+            guard let dep = l.departure, let arr = l.arrival, let from = l.from, let to = l.to,
+                  let fLat = from.lat, let fLon = from.lon, let tLat = to.lat, let tLon = to.lon else { return nil }
+            var object: [String: Any] = [
+                "mode": l.mode, "duration": max(0, Int(arr.timeIntervalSince(dep))),
+                "startTime": DateParsing.format(dep), "endTime": DateParsing.format(arr),
+                "scheduledStartTime": DateParsing.format(dep), "scheduledEndTime": DateParsing.format(arr), "realTime": false,
+                "from": ["name": from.name ?? "", "lat": fLat, "lon": fLon].merging(from.stopId.map { ["stopId": $0] } ?? [:]) { a, _ in a },
+                "to": ["name": to.name ?? "", "lat": tLat, "lon": tLon].merging(to.stopId.map { ["stopId": $0] } ?? [:]) { a, _ in a },
+                "legGeometry": ["points": "", "precision": 6, "length": 0],
+            ]
+            if let line = l.line { object["routeShortName"] = line }
+            if let color = l.color { object["routeColor"] = color.replacingOccurrences(of: "#", with: "") }
+            if let op = l.operator { object["agencyName"] = op }
+            if let headsign = l.headsign { object["headsign"] = headsign }
+            guard let data = try? JSONSerialization.data(withJSONObject: object),
+                  let leg = try? decoder.decode(Leg.self, from: data) else { return nil }
+            built.append(leg)
+        }
+        let start = r.departure ?? built[0].startTime
+        let end = r.arrival ?? built[built.count - 1].endTime
+        let itinerary = Itinerary(id: r.id, duration: r.duration ?? Int(end.timeIntervalSince(start)), startTime: start, endTime: end,
+                                  transfers: r.transfers ?? max(0, built.filter(\.isTransit).count - 1), legs: built)
+        return SavedTrip(id: String(r.id.dropFirst(5)), itinerary: itinerary, fromName: r.from.name ?? "", toName: r.to.name ?? "",
+                         savedAt: r.updatedAt ?? .now)
     }
 }
 

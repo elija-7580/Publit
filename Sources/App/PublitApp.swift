@@ -320,7 +320,10 @@ struct RootView: View {
         }
         .task(id: scenePhase) {
             switch scenePhase {
-            case .active: HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
+            case .active:
+                HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
+                // Saved places and routes from other phones (Publit account, only with sync on).
+                Task { await AccountStore.shared.syncIfDue() }
             case .inactive: HangLog.shared.note("app inactive")
             case .background:
                 HangLog.shared.note("app background"); HangLog.shared.scene(active: false)

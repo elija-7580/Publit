@@ -85,12 +85,52 @@ final class PublitAccountTests: XCTestCase {
         // Later: nothing changed keeps its time; the removed stop is reported as deleted.
         let t2 = Date(timeIntervalSince1970: t0 + 3600)
         let second = AccountSyncMapper.upload(places: [home], connections: [], trips: [trip], device: "iPhone", previous: first.sent, now: t2)
-        XCTAssertEqual(second.upload.places.first?.updatedAt, t1)
+        XCTAssertTrue(second.upload.places.isEmpty, "an unchanged item is not sent again")
+        XCTAssertEqual(AccountSyncMapper.stamp(second.sent[AccountSyncMapper.placeId(home)]), t1)
         XCTAssertEqual(Set(second.upload.removed.map(\.id)), Set([AccountSyncMapper.placeId(stop), first.upload.routes[0].id]))
         // Renamed: newer.
         var renamed = home
         renamed.name = "Daheim"
         let third = AccountSyncMapper.upload(places: [renamed], connections: [], trips: [trip], device: "iPhone", previous: second.sent, now: t2.addingTimeInterval(5))
         XCTAssertEqual(third.upload.places.first?.updatedAt, t2.addingTimeInterval(5))
+    }
+
+    func testSyncBringsWhatAnotherPhoneSavedAndFollowsItsChanges() throws {
+        var home = SavedPlace(id: "addr:1", name: "Zuhause", subtitle: "Praterstraße 1", lat: 48.2167, lon: 16.3923, stopId: nil)
+        home.role = .home
+        let stop = SavedPlace(id: "at:Karlsplatz", name: "Karlsplatz", subtitle: nil, lat: 48.2006, lon: 16.3699, stopId: "at:Karlsplatz")
+        let trip = SavedTrip(id: "8F1C-22AB", itinerary: try itinerary(), fromName: "Wohnung", toName: "Karlsplatz", savedAt: Date(timeIntervalSince1970: t0))
+        let t1 = Date(timeIntervalSince1970: t0 + 60)
+        let a = AccountSyncMapper.upload(places: [home, stop], connections: [SavedConnection(from: home, to: stop)], trips: [trip],
+                                         device: "iPhone", previous: [:], now: t1)
+        var server = SyncState(enabled: true, updatedAt: t1, places: a.upload.places, routes: a.upload.routes, removed: [])
+
+        // Another phone with nothing saved yet gets everything, and has nothing to send back.
+        let b = AccountSyncMapper.download(server, places: [], connections: [], trips: [], previous: [:])
+        XCTAssertTrue(b.changed)
+        XCTAssertEqual(b.places.first { $0.role == .home }?.name, "Zuhause")
+        XCTAssertEqual(b.places.first { $0.stopId == "at:Karlsplatz" }?.name, "Karlsplatz")
+        XCTAssertEqual(b.connections.count, 1)
+        XCTAssertEqual(b.trips.first?.id, "8F1C-22AB")
+        XCTAssertEqual(b.trips.first?.itinerary.legs.last?.routeShortName, "U1")
+        let back = AccountSyncMapper.upload(places: b.places, connections: b.connections, trips: b.trips, device: "Pixel",
+                                            previous: b.sent, now: t1.addingTimeInterval(30))
+        XCTAssertTrue(back.upload.places.isEmpty && back.upload.routes.isEmpty && back.upload.removed.isEmpty, "\(back.upload)")
+
+        // The first phone renames Home and deletes the stop: the other phone follows.
+        let t2 = t1.addingTimeInterval(600)
+        var renamed = home
+        renamed.name = "Daheim"
+        let a2 = AccountSyncMapper.upload(places: [renamed], connections: [SavedConnection(from: home, to: stop)], trips: [trip],
+                                          device: "iPhone", previous: a.sent, now: t2)
+        server = SyncState(enabled: true, updatedAt: t2, places: a2.upload.places, routes: a.upload.routes,
+                           removed: a2.upload.removed)
+        let b2 = AccountSyncMapper.download(server, places: b.places, connections: b.connections, trips: b.trips, previous: back.sent)
+        XCTAssertEqual(b2.places.map(\.name), ["Daheim"])
+        XCTAssertEqual(b2.places.first?.role, .home)
+
+        // Deleted on this phone since the last sync: not brought back.
+        let b3 = AccountSyncMapper.download(server, places: b2.places, connections: b2.connections, trips: [], previous: b2.sent)
+        XCTAssertTrue(b3.trips.isEmpty)
     }
 }
