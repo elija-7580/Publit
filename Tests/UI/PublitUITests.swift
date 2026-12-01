@@ -463,8 +463,13 @@ final class PublitUITests: XCTestCase {
         return app
     }
 
+    /// Languages for the App Store shots (TEST_RUNNER_SHOT_LANGS in the workflow), default German and English.
+    private var shotLangs: [String] {
+        (ProcessInfo.processInfo.environment["SHOT_LANGS"] ?? "de,en").split(separator: ",").map { String($0) }
+    }
+
     private func appStoreSamples(_ list: [(String, String, Bool, UInt32)]) {
-        for lang in ["de", "en"] {
+        for lang in shotLangs {
             for (kind, name, dark, wait) in list {
                 let app = appStoreApp(lang, ["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": "0"])
                 sleep(wait)
@@ -480,7 +485,7 @@ final class PublitUITests: XCTestCase {
     }
 
     func testF41AppStoreShots() {
-        for lang in ["de", "en"] {
+        for lang in shotLangs {
             let app = appStoreApp(lang, ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"])
             sleep(10) // live departures
             snap("as-01-nearby-\(lang)")
@@ -497,7 +502,7 @@ final class PublitUITests: XCTestCase {
     }
 
     func testF44AppStoreMapShots() {
-        for lang in ["de", "en"] {
+        for lang in shotLangs {
             let app = appStoreApp(lang, ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"])
             sleep(6)
             let map = app.buttons[lang == "de" ? "Haltestellenkarte" : "Station map"]

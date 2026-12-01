@@ -9,6 +9,13 @@ name: App Store screenshots
 # then run "App Store mockups" by hand to compose them (uploading stays a separate step).
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: "UI tests to run (space-separated), default all: F40 F41 F42 F43 F44"
+        default: "F40 F41 F42 F43 F44"
+      langs:
+        description: "Languages (comma-separated): de,en"
+        default: "de,en"
 
 permissions:
   contents: write
@@ -38,14 +45,13 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" build.log
+          declare -A N=([F40]=testF40AppStorePlanShots [F41]=testF41AppStoreShots [F42]=testF42AppStoreRouteShots [F43]=testF43AppStoreMoreShots [F44]=testF44AppStoreMapShots)
+          ONLY=""; for t in ${{ inputs.tests || 'F40 F41 F42 F43 F44' }}; do ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/${N[$t]}"; done
+          export TEST_RUNNER_SHOT_LANGS="${{ inputs.langs || 'de,en' }}"
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
-            -only-testing:PublitUITests/PublitUITests/testF40AppStorePlanShots \
-            -only-testing:PublitUITests/PublitUITests/testF41AppStoreShots \
-            -only-testing:PublitUITests/PublitUITests/testF42AppStoreRouteShots \
-            -only-testing:PublitUITests/PublitUITests/testF43AppStoreMoreShots \
-            -only-testing:PublitUITests/PublitUITests/testF44AppStoreMapShots \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 2>&1 | grep -E "Test Case|error:" || true
+            $ONLY \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | grep -E "Test Case|error:" || true
           mkdir -p shots && cp ~/publit-shots/*.png shots/ 2>/dev/null || true
           ls -la shots
       - name: Into docs/appstore/raw
