@@ -31,8 +31,10 @@ CAP = {  # scene: (de title, de sub, en title, en sub)
             "Your trip, live.", "Your line, the minutes left and where to get off. Also as a Live Activity."),
  "route":  ("Jeder Schritt der Route.", "Karte und Schritte in den Farben der Linien, mit Steigen und Verspätungen.",
             "Every step of the route.", "Map and steps in the colours of the lines, with platforms and delays."),
- "map":    ("Cafés, Apotheken, Supermärkte.", "Finde auf der Karte, was in der Nähe ist, und komm mit einem Tipp hin.",
-            "Cafés, pharmacies, supermarkets.", "Find what is nearby on the map and get there with one tap."),
+ "map":    ("Alle Linien auf einer Karte.", "Haltestellen, Linien und Orte in der Nähe, neu gezeichnet.",
+            "Every line on one map.", "Stops, lines and places nearby, freshly drawn."),
+ "overview": ("Die ganze Fahrt im Blick.", "Die Fahrtübersicht zeigt deinen Weg von Tür zu Tür auf einer Karte, live.",
+            "Your whole trip at a glance.", "The trip overview shows your way door to door on one map, live."),
  "passes": ("Deine Tickets in der App.", "Aus PDF, Foto oder Screenshot. Gelesen auf dem Gerät, nichts wird hochgeladen.",
             "Your tickets in the app.", "From a PDF, photo or screenshot. Read on the device, nothing is uploaded."),
  "dark":   ("Für Tag und Nacht.", "Jeder Bildschirm ist hell und dunkel gestaltet und auch um Mitternacht gut lesbar.",
@@ -50,8 +52,10 @@ CAP = {  # scene: (de title, de sub, en title, en sub)
  "w-gap":   ("Warnt, wo Daten fehlen.", "", "Warns where data is missing.", ""),
 }
 PLANS = {  # device: [(scene, raw file, bezel kind)]
- "iphone": [("nearby", "as-01-nearby"), ("plan", "as-02-plan"), ("live", "as-04-live"), ("route", "as-03-route"),
-            ("map", "as-05-map"), ("passes", "as-08-passes"), ("dark", "as-06-dark")],
+ # iPhone: the store shows the banner (00a-00c, banner.py) and the first seven after it, so 08-europe
+ # (kept by the mockups workflow) stays in the first ten; None leaves slots 07 and 08 to it.
+ "iphone": [("nearby", "as-01-nearby"), ("plan", "as-02-plan"), ("live", "as-04-live"), ("overview", "as-10-overview"),
+            ("map", "as-05-map"), ("route", "as-03-route"), None, None, ("dark", "as-06-dark"), ("passes", "as-08-passes")],
  "ipad":   [("plan", "as-02-plan"), ("live", "as-04-live"), ("route", "as-03-route"),
             ("passes", "as-08-passes"), ("dark", "as-06-dark")],
  "duo":    [("duomap", "outer-nearby", "outer"), ("duomap", "inner-nearby", "innerl"), ("duoplan", "outer-plan", "outer"),
@@ -167,6 +171,7 @@ if __name__ == "__main__":
         for lang in ("en", "de"):
             od = f"{outdir}/{dev}/{lang}"; os.makedirs(od, exist_ok=True)
             for i, item in enumerate(PLANS[dev], 1):
+                if item is None: continue
                 scene, name = item[0], item[1]
                 kind = item[2] if len(item) > 2 else dev
                 p = f"{raw}/{dev}/{lang}/{name}.png"
