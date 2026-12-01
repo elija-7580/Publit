@@ -39,7 +39,7 @@
       "start": "2026-12-13T05:00:00Z",
       "end": "2026-12-20T22:00:00Z",
       "deepLink": "publit://open",
-      "shot": "as-01-nearby", "bg": [17, 17, 17], "motif": "rails",
+      "shot": "as-05-map", "bg": [17, 17, 17], "motif": "rails",
       "de": {"name": "Fahrplanwechsel am 13.12.", "short": "Neue Fahrpläne in ganz Europa, direkt in Publit", "long": "Am 13. Dezember ändern sich viele Fahrpläne. Publit plant mit den neuen Daten, sobald die Betriebe sie veröffentlichen."},
       "en": {"name": "Timetable change on 13 Dec", "short": "New timetables across Europe, right in Publit", "long": "Many timetables change on 13 December. Publit plans with the new data as soon as operators publish it."}
     },
@@ -53,7 +53,7 @@
       "start": "2026-12-17T06:00:00Z",
       "end": "2027-01-06T22:00:00Z",
       "deepLink": "publit://open",
-      "shot": "as-01-nearby", "bg": [22, 34, 64], "motif": "snow",
+      "shot": "as-10-overview", "bg": [22, 34, 64], "motif": "snow",
       "de": {"name": "Zu Weihnachten mit dem Zug", "short": "Fernzug, Anschluss und Bus bis vor die Tür", "long": "Plan die Fahrt nach Hause über Grenzen hinweg und sieh unterwegs live, ob dein Anschluss klappt."},
       "en": {"name": "Home for the holidays by train", "short": "Train, connection and bus to your door", "long": "Plan the trip home across borders and see live on the way whether your connection will work."}
     },
