@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-name: App Store plan screenshot
+name: App Store screenshots
 
-# Retakes App Store screenshot 2 (Plan with results, German and English) on an iPhone Pro Max
-# simulator (1320x2868) with the UI test testF40AppStorePlanShots, which only saves a shot once real
-# routes are on screen. Commits docs/appstore/raw/iphone/<lang>/as-02-plan.png to this branch;
+# Retakes every raw App Store screenshot from the current app (German and English) on an iPhone Pro Max
+# simulator (1320x2868): testF40AppStorePlanShots (plan, only once real routes are on screen) and
+# testF41AppStoreShots (nearby, map, route, live, trip overview, dark, tickets, widgets).
+# Commits docs/appstore/raw/iphone/<lang>/as-*.png to this branch;
 # then run "App Store mockups" by hand to compose them (uploading stays a separate step).
 on:
   workflow_dispatch:
@@ -39,17 +40,20 @@ jobs:
           grep -q "TEST BUILD SUCCEEDED" build.log
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
-            -only-testing:PublitUITests/PublitUITests/testF40AppStorePlanShots 2>&1 | grep -E "Test Case|error:" || true
+            -only-testing:PublitUITests/PublitUITests/testF40AppStorePlanShots \
+            -only-testing:PublitUITests/PublitUITests/testF41AppStoreShots 2>&1 | grep -E "Test Case|error:" || true
           mkdir -p shots && cp ~/publit-shots/*.png shots/ 2>/dev/null || true
           ls -la shots
       - name: Into docs/appstore/raw
         run: |
           for l in de en; do
-            f="shots/as-02-plan-$l.png"
-            test -f "$f" || { echo "::error::no $l plan screenshot"; exit 1; }
-            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
-            echo "$l ${W}x${H}"; test "${W}x${H}" = "1320x2868" || { echo "::error::$l is ${W}x${H}"; exit 1; }
-            cp "$f" "docs/appstore/raw/iphone/$l/as-02-plan.png"
+            for n in as-01-nearby as-02-plan as-03-route as-04-live as-05-map as-06-dark as-08-passes as-09-widgets as-10-overview; do
+              f="shots/$n-$l.png"
+              test -f "$f" || { echo "::warning::no $n $l"; continue; }
+              W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}'); H=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
+              echo "$n $l ${W}x${H}"; test "${W}x${H}" = "1320x2868" || { echo "::error::$n $l is ${W}x${H}"; exit 1; }
+              cp "$f" "docs/appstore/raw/iphone/$l/$n.png"
+            done
           done
       - name: Upload shots
         if: always()
@@ -63,6 +67,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/appstore/raw/iphone
-          git commit -qm "App Store plan screenshot retaken (DE, EN)" || exit 0
+          git commit -qm "App Store screenshots retaken from the current app (DE, EN)" || exit 0
           for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
           exit 1
