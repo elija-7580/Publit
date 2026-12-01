@@ -13,14 +13,10 @@ def call(method, path, body=None):
     print("=====", r.status_code, method, path); print(r.text[:1500]); return r
 H = {"en-GB": ("Your support keeps Publit free for everyone", "Publit has no ads and no tracking. Your support pays for servers and live data, so new cities and features keep coming."),
      "de-DE": ("Deine Unterstützung hält Publit für alle kostenlos", "Publit hat keine Werbung und kein Tracking. Deine Unterstützung zahlt Server und Live-Daten, damit neue Städte und Funktionen kommen.")}
-MSG = "7b56239a-86b0-4e07-809e-02ccb5bdbfb4"
-SUBS = ["6835666404", "6835664877", "6835664464", "6835665915", "6835665377", "6835663821"]
-subs = {"data": [{"type": "subscriptions", "id": i} for i in SUBS]}
-ver = {"data": {"type": "retentionMessageVersions", "id": VER}}
-for t in ["retentionMessagePlacements", "retentionMessageVersionPlacements", "retentionMessagePlacement"]:
-    r = call("POST", "/v1/" + t, {"data": {"type": t, "relationships": {"retentionMessageVersion": ver, "subscriptions": subs}}})
-    if r.status_code != 404: break
-for t in ["retentionMessageImages", "retentionMessageVersionImages", "retentionMessageImage"]:
-    r = call("POST", "/v1/" + t, {"data": {"type": t, "attributes": {"fileName": "retention.png", "fileSize": 69975},
-         "relationships": {"retentionMessageVersion": ver}}})
-    if r.status_code != 404: break
+for path in [f"/v1/retentionMessageVersions/{VER}/relationships/placement", f"/v1/retentionMessageVersions/{VER}/relationships/localizations"]:
+    call("GET", path)
+    call("PATCH", path, {"data": {"type": "zzz", "id": "1"}})
+call("PATCH", f"/v1/retentionMessageVersions/{VER}", {"data": {"type": "retentionMessageVersions", "id": VER, "attributes": {"zzz": 1}}})
+call("PATCH", f"/v1/retentionMessageLocalizations/fe737b19-f302-481c-bcfa-eba9cddd6f86", {"data": {"type": "retentionMessageLocalizations", "id": "fe737b19-f302-481c-bcfa-eba9cddd6f86", "attributes": {"zzz": 1}}})
+for t in ["retentionMessagePlacementSubscriptions", "retentionMessageOffers", "retentionMessageSubscriptions", "retentionMessageAssets", "retentionMessageLocalizationImages", "appAssets", "assetLibraryItems", "retentionMessageVersionSubmissions", "retentionMessageSubmissions"]:
+    call("POST", "/v1/" + t, {"data": {"type": t}})
