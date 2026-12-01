@@ -121,6 +121,10 @@ struct SettingsView: View {
                     } header: {
                         Text(L10n.t("Community"))
                     }
+                    // The optional Publit account: sign in, tickets, saved places and routes online.
+                    Section {
+                        AccountSettingsRow()
+                    }
                     Section {
                         ForEach(SettingsCategory.allCases.filter(\.isShown)) { c in categoryLink(c) }
                     }
