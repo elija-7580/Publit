@@ -3,7 +3,11 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**286 Views, 11 App Intents, 5 Widgets in 109 Dateien.**
+**298 Views, 11 App Intents, 5 Widgets in 110 Dateien.**
+
+## `Sources/Account/AccountViews.swift`
+- Views: `AccountSettingsRow`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
+- Sichtbare Texte: Publit account · Signed in · tickets, saved routes · Sign in (optional) · Manage on publit.eu · Sign out · Delete account · Sign out on this iPhone? · Your tickets stay in your account and come back when you sign in again. · Delete account? · Password · Delete · Cancel · Continue with Apple · Continue with Google · Continue with %@ · Sign in · Name (optional) · E-mail address · Create account · I already have an account · Create a new account · Forgot password? · At least 10 characters. · Code from your authenticator app · Code · If there is an account with this address, a mail with a link is on its way. · Tickets you buy are kept in your Publit account, so they are safe and also on publit.eu. · Keep saved places and routes in my account · See them on publit.eu · Last synced %@ · Saved places and routes · Your other phones with the same account get them too. · No valid ticket right now. You buy tickets at a connection in the route planner. · My Publit tickets · Past tickets · Refunded, no longer valid · Valid for · Ticket number · Price · Print, Wallet or pass on: on publit.eu · Ticket · Show on this iPhone · Ticket code · Live code, renewed every 10 seconds · Buy ticket · %@ · Buy ticket · Tickets from Publit · Bought. The ticket is in your account and on the Tickets tab. · Tickets · Travellers: %d · Full name · Year of birth · Personal ticket · The name is printed on the ticket and checked against an ID. · Pay %@ · Sign in to buy · You pay on Stripe's secure page (card, Apple Pay). The ticket is bound to this iPhone and shows a live code. · Done
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`

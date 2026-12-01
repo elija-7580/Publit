@@ -139,6 +139,15 @@ final class TripStore {
         return ids
     }
 
+    /// Saved trips after a sync with the Publit account. The trip under way stays, whatever another phone did.
+    func applySync(_ newTrips: [SavedTrip]) {
+        var next = newTrips
+        if let active = activeTripId, let trip = trip(active), !next.contains(where: { $0.id == active }) { next.append(trip) }
+        guard next != trips else { return }
+        trips = next
+        persist()
+    }
+
     func remove(_ id: String) {
         if pendingRemoval.contains(id) { pendingRemoval.remove(id) }
         if activeTripId == id { stop(id) }

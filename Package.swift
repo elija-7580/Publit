@@ -121,6 +121,7 @@ let core = [
     "Models/OwnTimetable.swift",
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
+    "Account/PublitAccount.swift",
 ]
 
 let package = Package(

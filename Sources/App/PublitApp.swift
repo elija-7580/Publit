@@ -10,6 +10,8 @@ struct PublitApp: App {
     @State private var tickets = TicketStore()
     @State private var passes = PassStore()
     @State private var history = SearchHistoryStore.shared
+    /// The optional Publit account (same as on tickets.publit.eu).
+    @State private var account = AccountStore.shared
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
@@ -53,6 +55,7 @@ struct PublitApp: App {
                 .environment(tickets)
                 .environment(passes)
                 .environment(history)
+                .environment(account)
                 .tint(Color.ink)
                 .toggleStyle(InkSwitchStyle())
                 .preferredColorScheme(Self.forcedScheme)
@@ -92,7 +95,12 @@ struct PublitApp: App {
                     RideEstimator.shared.attach(trips: trips)
                     // Opt-in ride detection (#239): off unless turned on in Settings → Travel preferences.
                     AutoRideDetector.shared.attach(trips: trips)
+                    // Signed in: tickets again; with sync switched on, saved places and routes to the account.
+                    account.attach(favorites: favorites, trips: trips)
                 }
+                .onChange(of: favorites.items) { account.syncSoon() }
+                .onChange(of: favorites.connections) { account.syncSoon() }
+                .onChange(of: trips.trips.map(\.id)) { account.syncSoon() }
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
                 // Calendar events at "Work", "Zuhause" or a saved place's name route to that place.
@@ -312,7 +320,10 @@ struct RootView: View {
         }
         .task(id: scenePhase) {
             switch scenePhase {
-            case .active: HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
+            case .active:
+                HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
+                // Saved places and routes from other phones (Publit account, only with sync on).
+                Task { await AccountStore.shared.syncIfDue() }
             case .inactive: HangLog.shared.note("app inactive")
             case .background:
                 HangLog.shared.note("app background"); HangLog.shared.scene(active: false)

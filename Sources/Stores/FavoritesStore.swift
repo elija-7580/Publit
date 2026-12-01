@@ -262,6 +262,12 @@ final class FavoritesStore {
         persist()
     }
 
+    /// Saved places and connections after a sync with the Publit account (`AccountSyncMapper.download`).
+    func applySync(items newItems: [SavedPlace], connections newConnections: [SavedConnection]) {
+        if newItems != items { items = newItems; persist() }
+        if newConnections != connections { connections = newConnections; persistConnections() }
+    }
+
     // MARK: Own order (#124)
 
     /// Moves saved stops as a list's drag does (`offsets` and `destination` count within `stops`).

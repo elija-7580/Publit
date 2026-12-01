@@ -256,6 +256,8 @@ struct TripTicketSections: View {
                 }
             }
         }
+        // Tickets Publit sells itself (tickets.publit.eu): only shown when there is one for this route.
+        PublitTicketBuySection(itinerary: itinerary)
         FareSection(itinerary: itinerary)
         if Features.tickets {
             TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {

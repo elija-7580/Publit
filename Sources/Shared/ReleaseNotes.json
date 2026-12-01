@@ -1,6 +1,103 @@
 {
  "entries": [
   {
+   "build": 127,
+   "version": "1.2",
+   "date": "2026-12-01",
+   "items": [
+    {
+     "symbol": "person.crop.circle",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Publit account",
+      "de": "Publit-Konto",
+      "fr": "Compte Publit",
+      "it": "Account Publit",
+      "es": "Cuenta de Publit",
+      "pt-PT": "Conta Publit",
+      "nl": "Publit-account",
+      "pl": "Konto Publit",
+      "uk": "Обліковий запис Publit",
+      "ro": "Cont Publit",
+      "cs": "Účet Publit",
+      "sv": "Publit-konto",
+      "el": "Λογαριασμός Publit",
+      "hu": "Publit-fiók",
+      "tr": "Publit hesabı"
+     },
+     "text": {
+      "en": "Sign in with Apple, Google or e-mail in Settings, the same account as on publit.eu, and Publit works just the same without one.",
+      "de": "Melde dich in den Einstellungen mit Apple, Google oder E-Mail an, mit demselben Konto wie auf publit.eu, und ohne Konto funktioniert Publit genauso.",
+      "fr": "Connectez-vous dans les Réglages avec Apple, Google ou un e-mail, le même compte que sur publit.eu, et Publit fonctionne aussi bien sans compte.",
+      "it": "Accedi nelle Impostazioni con Apple, Google o e-mail, lo stesso account di publit.eu, e Publit funziona allo stesso modo anche senza.",
+      "es": "Inicia sesión en Ajustes con Apple, Google o correo, la misma cuenta que en publit.eu, y Publit funciona igual sin cuenta.",
+      "pt-PT": "Inicie sessão nas Definições com Apple, Google ou e-mail, a mesma conta de publit.eu, e o Publit funciona igual sem conta.",
+      "nl": "Log in bij Instellingen met Apple, Google of e-mail, hetzelfde account als op publit.eu, en Publit werkt zonder account precies hetzelfde.",
+      "pl": "Zaloguj się w Ustawieniach przez Apple, Google lub e-mail, tym samym kontem co na publit.eu, a bez konta Publit działa tak samo.",
+      "uk": "Увійдіть у Налаштуваннях через Apple, Google або e-mail, тим самим обліковим записом, що й на publit.eu, а без нього Publit працює так само.",
+      "ro": "Conectează-te în Setări cu Apple, Google sau e-mail, același cont ca pe publit.eu, iar Publit merge la fel și fără cont.",
+      "cs": "Přihlaste se v Nastavení přes Apple, Google nebo e-mail, stejným účtem jako na publit.eu, a bez účtu Publit funguje stejně.",
+      "sv": "Logga in under Inställningar med Apple, Google eller e-post, samma konto som på publit.eu, och utan konto fungerar Publit precis likadant.",
+      "el": "Συνδεθείτε στις Ρυθμίσεις με Apple, Google ή email, με τον ίδιο λογαριασμό όπως στο publit.eu, και χωρίς λογαριασμό το Publit λειτουργεί το ίδιο.",
+      "hu": "Jelentkezz be a Beállításokban Apple-, Google- vagy e-mail-fiókkal, ugyanazzal, mint a publit.eu-n, és fiók nélkül is ugyanúgy működik a Publit.",
+      "tr": "Ayarlar’da Apple, Google veya e-postayla, publit.eu’dakiyle aynı hesapla giriş yap; Publit hesapsız da aynı şekilde çalışır."
+     }
+    },
+    {
+     "symbol": "arrow.triangle.2.circlepath",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Saved routes online",
+      "de": "Gespeicherte Routen online",
+      "fr": "Trajets enregistrés en ligne",
+      "it": "Percorsi salvati online",
+      "es": "Rutas guardadas en línea",
+      "pt-PT": "Rotas guardadas online",
+      "nl": "Opgeslagen routes online",
+      "pl": "Zapisane trasy online",
+      "uk": "Збережені маршрути онлайн",
+      "ro": "Rute salvate online",
+      "cs": "Uložené trasy online",
+      "sv": "Sparade rutter online",
+      "el": "Αποθηκευμένες διαδρομές online",
+      "hu": "Mentett útvonalak online",
+      "tr": "Kayıtlı rotalar çevrimiçi"
+     },
+     "text": {
+      "en": "If you switch it on, your saved places, connections and trips with all their details are kept in your account and shown on publit.eu.",
+      "de": "Wenn du es einschaltest, liegen deine gespeicherten Orte, Verbindungen und Fahrten mit allen Details in deinem Konto und sind auf publit.eu zu sehen.",
+      "fr": "Si vous l’activez, vos lieux, liaisons et trajets enregistrés sont gardés avec tous leurs détails dans votre compte et visibles sur publit.eu.",
+      "it": "Se lo attivi, luoghi, collegamenti e viaggi salvati restano con tutti i dettagli nel tuo account e si vedono su publit.eu.",
+      "es": "Si lo activas, tus lugares, conexiones y viajes guardados se guardan con todos sus detalles en tu cuenta y se ven en publit.eu.",
+      "pt-PT": "Se o ligar, os locais, ligações e viagens guardados ficam com todos os detalhes na sua conta e aparecem em publit.eu.",
+      "nl": "Als je het aanzet, staan je opgeslagen plaatsen, verbindingen en reizen met alle details in je account en zie je ze op publit.eu.",
+      "pl": "Po włączeniu zapisane miejsca, połączenia i podróże ze wszystkimi szczegółami są na Twoim koncie i widać je na publit.eu.",
+      "uk": "Якщо увімкнути, збережені місця, сполучення й поїздки з усіма деталями зберігаються в обліковому записі й видно на publit.eu.",
+      "ro": "Dacă îl pornești, locurile, legăturile și călătoriile salvate, cu toate detaliile, stau în cont și se văd pe publit.eu.",
+      "cs": "Když to zapnete, uložená místa, spojení a cesty se všemi podrobnostmi budou ve vašem účtu a uvidíte je na publit.eu.",
+      "sv": "Slår du på det sparas dina platser, förbindelser och resor med alla detaljer i ditt konto och syns på publit.eu.",
+      "el": "Αν το ενεργοποιήσετε, τα αποθηκευμένα μέρη, οι συνδέσεις και τα ταξίδια σας με όλες τις λεπτομέρειες μένουν στον λογαριασμό και φαίνονται στο publit.eu.",
+      "hu": "Ha bekapcsolod, a mentett helyeid, kapcsolataid és utaid minden részlettel a fiókodba kerülnek, és a publit.eu-n is látod őket.",
+      "tr": "Açarsan kayıtlı yerlerin, bağlantıların ve yolculukların tüm ayrıntılarıyla hesabında tutulur ve publit.eu’da görünür."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Optional Publit account: sign in with Apple, Google or e-mail in Settings.",
+     "Opt-in: saved places and routes in your account, shown on publit.eu."
+    ],
+    "de": [
+     "Optionales Publit-Konto: Anmelden mit Apple, Google oder E-Mail in den Einstellungen.",
+     "Opt-in: Gespeicherte Orte und Routen im Konto, sichtbar auf publit.eu."
+    ]
+   }
+  },
+  {
    "build": 126,
    "version": "1.2",
    "date": "2026-12-01",
