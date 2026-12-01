@@ -105,7 +105,7 @@ struct ReleaseStory: Sendable, Identifiable {
             // the update screen is new"); stops in between, the lock screen, last connection and own
             // tickets are in the release notes. At most five cards (concept "Update-Screen"); the rest
             // is listed under "Also new".
-            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 125,
+            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 126,
             headline: "Europe, at a glance.",
             thanks: "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
             fixCount: 8,
@@ -144,6 +144,7 @@ struct ReleaseStory: Sendable, Identifiable {
             ],
             alsoNew: [
                 "Stops nearby in Shortcuts and Siri, with a radius you choose.",
+                "Ask Siri for the route home with Publit.",
                 "A guided tour through the app: Settings → Community.",
                 "Routes on another day show their date and the weekday's colour.",
                 "Route options, Anywhere nearby and Plan in sections sit side by side.",
