@@ -70,7 +70,7 @@ struct AccountView: View {
             }
             .padding(.vertical, 4)
         }
-        AccountTicketList()
+        AccountTicketsSection()
         AccountSyncSection()
         Section {
             Link(destination: PublitAccount.webAccountURL) {
@@ -273,7 +273,7 @@ struct AccountSyncSection: View {
 
 // MARK: - Tickets of the account
 
-struct AccountTicketList: View {
+struct AccountTicketsSection: View {
     @Environment(AccountStore.self) private var account
 
     var body: some View {

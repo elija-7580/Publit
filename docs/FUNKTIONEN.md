@@ -603,7 +603,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `WatchDepartureTripView` | Ganze Fahrt hinter einer Abfahrt einer Haltestelle auf der Watch (§21) |
 | `TicketRoutePlanView` | Ticket-Detail → „Plan around this ticket“ (§14) |
 | `DesignSampleView`, `PassSampleView` | nur DEBUG-Demos (§26) |
-| `AccountView`, `AccountSettingsRow`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketList`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet` | Publit-Konto: Anmelden, Konto-Seite, Sync, Tickets, Kaufen aus dem Routendetail (§14) |
+| `AccountView`, `AccountSettingsRow`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet` | Publit-Konto: Anmelden, Konto-Seite, Sync, Tickets, Kaufen aus dem Routendetail (§14) |
 | `OwnTimetablesView`, `OwnFeedRow` | Einstellungen → Data → „Own timetables“: eigene GTFS-Fahrpläne hinzufügen, Liste mit Umfang und Gültigkeit, löschen (§16c, #171) |
 
 ## 27. Aktualisierung dieser Datei
