@@ -145,3 +145,41 @@ attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIA
 added 2026-12 Publit 1.2 calmer map 201
 added 2026-12 Christmas markets by transit 201
 submitted for review 200 b9d39ca2-7523-4189-9b6f-25e974bcde5f
+event 2026-12 Timetable change 13 Dec DRAFT
+event 2026-12 Home for the holidays by train DRAFT
+event 2026-12 New Year's Eve night service DRAFT
+event 2027-01 Ski trip by train DRAFT
+event 2027-01 Back to the commute widgets DRAFT
+event 2027-02 Semester break across Europe DRAFT
+state Publit 0.1.1 – biggest update PAST
+state 2026-12 Publit 1.2 calmer map WAITING_FOR_REVIEW
+state 2026-12 Home for the holidays by train DRAFT
+state 2026-12 Christmas markets by transit WAITING_FOR_REVIEW
+state 2026-12 Timetable change 13 Dec DRAFT
+state 2026-12 New Year's Eve night service DRAFT
+state 2027-01 Ski trip by train DRAFT
+state 2027-01 Back to the commute widgets DRAFT
+state 2027-02 Semester break across Europe DRAFT
+page Pendeln / Commuters PREPARE_FOR_SUBMISSION
+page Europa reisen / Interrail PREPARE_FOR_SUBMISSION
+page Fernzug / Long-distance train PREPARE_FOR_SUBMISSION
+page Barrierefrei / Accessible PREPARE_FOR_SUBMISSION
+page Privat & Open Source / Private PREPARE_FOR_SUBMISSION
+attrs {"referenceName": "2026-12 Timetable change 13 Dec", "badge": "NEW_SEASON", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-08T08:00:00Z", "eventStart": "2026-12-13T05:00:00Z", "eventEnd": "2026-12-20T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 Home for the holidays by train", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-10T08:00:00Z", "eventStart": "2026-12-17T06:00:00Z", "eventEnd": "2027-01-06T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 New Year's Eve night service", "badge": "LIVE_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-24T08:00:00Z", "eventStart": "2026-12-31T15:00:00Z", "eventEnd": "2027-01-01T08:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2027-01 Ski trip by train", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-27T08:00:00Z", "eventStart": "2027-01-02T06:00:00Z", "eventEnd": "2027-02-01T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2027-01 Back to the commute widgets", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "BRING_BACK_LAPSED_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-04T08:00:00Z", "eventStart": "2027-01-07T05:00:00Z", "eventEnd": "2027-01-24T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2027-02 Semester break across Europe", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-25T08:00:00Z", "eventStart": "2027-02-01T06:00:00Z", "eventEnd": "2027-02-28T22:00:00Z"}], "archivedTerritorySchedules": []}
+added 2026-12 Timetable change 13 Dec 201
+added 2026-12 Home for the holidays by train 201
+added 2026-12 New Year's Eve night service 201
+added 2027-01 Ski trip by train 201
+added 2027-01 Back to the commute widgets 201
+added 2027-02 Semester break across Europe 201
+added page Pendeln / Commuters 201
+added page Europa reisen / Interrail 201
+added page Fernzug / Long-distance train 201
+added page Barrierefrei / Accessible 201
+added page Privat & Open Source / Private 201
+submitted for review 200 33d688a2-7c4a-4da7-88fa-967f862ca5c7
