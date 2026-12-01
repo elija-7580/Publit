@@ -20,7 +20,11 @@ struct PlanView: View {
     /// Live refresh interval while planning for "now".
     static var refreshInterval: Duration { Energy.duration(60) }
 
-    enum PickTarget: String, Identifiable { case from, to; var id: String { rawValue } }
+    enum PickTarget: String, Identifiable { case from, to, via; var id: String { rawValue } }
+    /// The via station is being looked up (a place that is not a stop goes via the nearest one).
+    @State private var resolvingVia = false
+    /// Said under "Add via station" when no stop was found near the picked place.
+    @State private var viaMissing: String?
 
     var body: some View {
         @Bindable var plan = app.plan
@@ -53,6 +57,9 @@ struct PlanView: View {
                 .tourTarget(.planEndpoints)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
+                // A station in between, with the time to stay there (wish #35 "Via").
+                viaRow(plan)
+                    .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
                     BevelSegmented(selection: $plan.timeMode,
@@ -236,9 +243,14 @@ struct PlanView: View {
             if phase == .active, isVisible { CalendarSuggestions.shared.refresh(here: location.coordinate) }
         }
         .sheet(item: $picking) { target in
-            PlaceSearchView(title: target == .from ? "From" : "To", allowCurrentLocation: true, chooseOnMap: true,
+            PlaceSearchView(title: target == .from ? "From" : target == .via ? "Via" : "To",
+                            allowCurrentLocation: target != .via, chooseOnMap: true,
                             onAppointment: target == .to ? openAppointment : nil) { endpoint in
-                if target == .from { app.plan.from = endpoint } else { app.plan.to = endpoint; app.plan.source = .search }
+                switch target {
+                case .from: app.plan.from = endpoint
+                case .to: app.plan.to = endpoint; app.plan.source = .search
+                case .via: if case .place(let p) = endpoint { setVia(p) }
+                }
             }
         }
         .onChange(of: app.dismissToken) { picking = nil }
@@ -264,6 +276,86 @@ struct PlanView: View {
             if hasFix, app.plan.searchStarted, app.plan.itineraries.isEmpty, app.plan.to != nil {
                 Task { await app.plan.search(current: location.coordinate) }
             }
+        }
+    }
+
+    /// "Via": an added station, its stay, and the key to remove it; otherwise one quiet "Add via" key.
+    @ViewBuilder
+    private func viaRow(_ plan: PlanModel) -> some View {
+        if let via = plan.via {
+            HStack(spacing: 10) {
+                Image(systemName: "smallcircle.filled.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Button { picking = .via } label: {
+                        Text(verbatim: L10n.f("Via %@", via.place.name))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                    }
+                    .accessibilityIdentifier("viaStation")
+                    Menu {
+                        Picker("Stay", selection: Binding(get: { plan.via?.stayMinutes ?? 0 },
+                                                          set: { app.plan.via?.stayMinutes = $0 })) {
+                            ForEach(PlanVia.stayChoices, id: \.self) { m in
+                                Text(verbatim: PlanVia.stayTitle(m)).tag(m)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(verbatim: PlanVia.stayTitle(via.stayMinutes))
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(Color.ink)
+                    }
+                    .accessibilityIdentifier("viaStay")
+                }
+                Spacer(minLength: 8)
+                Button { app.plan.via = nil } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32)
+                        .background(Color.inkFill, in: Circle())
+                }
+                .accessibilityLabel(Text("Remove via"))
+                .accessibilityIdentifier("viaRemove")
+            }
+            .buttonStyle(.borderless)
+            .padding(.leading, 2)
+        } else {
+            Button { picking = .via } label: {
+                HStack(spacing: 6) {
+                    if resolvingVia { ProgressView().controlSize(.small) } else {
+                        Image(systemName: "plus.circle").accessibilityHidden(true)
+                    }
+                    Text("Add via station")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+            }
+            .buttonStyle(.borderless)
+            .disabled(resolvingVia)
+            .accessibilityIdentifier("viaAdd")
+            if let viaMissing {
+                Text(verbatim: viaMissing).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// A station is used as it is; another place goes via the nearest stop.
+    private func setVia(_ place: SavedPlace) {
+        let stay = app.plan.via?.stayMinutes ?? 0
+        resolvingVia = true
+        Task {
+            let via = await PlanVia.resolve(place, stay: stay)
+            resolvingVia = false
+            viaMissing = via == nil ? L10n.f("No station found near “%@”.", place.name) : nil
+            if let via { app.plan.via = via }
         }
     }
 
