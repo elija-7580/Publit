@@ -2,22 +2,6 @@ import AppIntents
 import CoreLocation
 import SwiftUI
 
-/// Passes Siri/Shortcuts actions to the running app (or holds them until it has launched).
-@MainActor
-enum IntentBridge {
-    private static var handler: ((URL) -> Void)?
-    private static var pending: URL?
-
-    static func connect(_ open: @escaping (URL) -> Void) {
-        handler = open
-        if let url = pending { pending = nil; open(url) }
-    }
-
-    static func open(_ url: URL) {
-        if let handler { handler(url) } else { pending = url }
-    }
-}
-
 /// "Next departures at Marienplatz": spoken answer plus a small board.
 struct NextDeparturesIntent: AppIntent {
     static var title: LocalizedStringResource = "Next departures"
@@ -161,6 +145,29 @@ private struct StopsNearbySnippet: View {
     }
 }
 
+/// "Departures near me": the next departures at the closest stop, spoken, without opening the app.
+/// No stop to pick: Publit looks where you are, like the Nearby tab.
+struct DeparturesNearbyIntent: AppIntent {
+    static var title: LocalizedStringResource = "Departures nearby"
+    static var description = IntentDescription("Tells you the next departures at the stop closest to you.")
+
+    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
+        guard let here = await OneShotLocator.locate(timeout: 10) else { throw StopsNearbyError.noLocation }
+        guard let stop = try await NearbyStops.load(at: here, radius: 800, limit: 1).first else {
+            let text = L10n.f("No stops within %@.", Fmt.distance(meters: 800))
+            return .result(dialog: "\(text)", view: DeparturesSnippet(departures: []))
+        }
+        let res = try await TransitousClient.shared.departures(stopId: stop.stopId, count: 30,
+                                                               radius: StopDeparturesView.stationRadius)
+        let list = Array(StopTime.upcoming(res.stopTimes).prefix(4))
+        var text = DepartureSpeech.sentence(list, stopName: stop.name)
+        if let from = await Connectivity.shared.offlineDataFrom {
+            text = L10n.f("Offline. Showing data from %@.", Fmt.time(from)) + " " + text
+        }
+        return .result(dialog: "\(text)", view: DeparturesSnippet(departures: list))
+    }
+}
+
 /// "Take me home": opens Nearby with the best ways home, leaving now.
 struct GoHomeIntent: AppIntent {
     static var title: LocalizedStringResource = "Route home"
@@ -220,7 +227,37 @@ struct ShowTicketIntent: AppIntent {
 }
 
 struct PublitShortcuts: AppShortcutsProvider {
+    // Siri needs the app's name in every phrase; several wordings each, so "Route home with Publit",
+    // "Take me home with Publit" and "Publit, way home" all work without setting anything up.
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: GoHomeIntent(), phrases: [
+            "Take me home with \(.applicationName)",
+            "Route home in \(.applicationName)",
+            "Route home with \(.applicationName)",
+            "Route to home with \(.applicationName)",
+            "Get me home with \(.applicationName)",
+            "How do I get home with \(.applicationName)",
+            "Way home with \(.applicationName)",
+            "\(.applicationName) home",
+        ], shortTitle: "Route home", systemImageName: "house")
+        AppShortcut(intent: GoToWorkIntent(), phrases: [
+            "Route to work in \(.applicationName)",
+            "Route to work with \(.applicationName)",
+            "Take me to work with \(.applicationName)",
+            "How do I get to work with \(.applicationName)",
+            "\(.applicationName) to work",
+        ], shortTitle: "Route to work", systemImageName: "briefcase")
+        AppShortcut(intent: GoToPlaceIntent(), phrases: [
+            "Route to \(\.$place) in \(.applicationName)",
+            "Take me to \(\.$place) with \(.applicationName)",
+            "Route to \(\.$place) with \(.applicationName)",
+            "How do I get to \(\.$place) with \(.applicationName)",
+        ], shortTitle: "Route to a place", systemImageName: "star")
+        AppShortcut(intent: DeparturesNearbyIntent(), phrases: [
+            "Departures near me in \(.applicationName)",
+            "Departures nearby in \(.applicationName)",
+            "When is my next departure in \(.applicationName)",
+        ], shortTitle: "Departures nearby", systemImageName: "location")
         AppShortcut(intent: NextDeparturesIntent(), phrases: [
             "Next departures in \(.applicationName)",
             "Next departures at \(\.$stop) in \(.applicationName)",
@@ -230,17 +267,6 @@ struct PublitShortcuts: AppShortcutsProvider {
             "Stops near me in \(.applicationName)",
             "Stops nearby in \(.applicationName)",
         ], shortTitle: "Stops nearby", systemImageName: "mappin.and.ellipse")
-        AppShortcut(intent: GoHomeIntent(), phrases: [
-            "Take me home with \(.applicationName)",
-            "Route home in \(.applicationName)",
-        ], shortTitle: "Route home", systemImageName: "house")
-        AppShortcut(intent: GoToWorkIntent(), phrases: [
-            "Route to work in \(.applicationName)",
-        ], shortTitle: "Route to work", systemImageName: "briefcase")
-        AppShortcut(intent: GoToPlaceIntent(), phrases: [
-            "Route to \(\.$place) in \(.applicationName)",
-            "Take me to \(\.$place) with \(.applicationName)",
-        ], shortTitle: "Route to a place", systemImageName: "star")
         // "Show ticket" returns with the ticket feature (Features.tickets).
     }
 }

@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 126) – 2026-12-01
+
+### Deutsch
+
+- Siri: mehr Formulierungen für deine Routen („Route nach Hause mit Publit“, „Wie komme ich mit Publit zur Arbeit“, „Wie komme ich mit Publit nach …“) in allen App-Sprachen; Publit öffnet direkt die Verbindungen ohne Start-Animation.
+- Kontrollzentrum, Sperrbildschirm und Aktionstaste (iOS 18): ein „Route“-Knopf für Zuhause, Arbeit oder einen gespeicherten Ort.
+- Siri und Kurzbefehle: „Abfahrten in der Nähe“ sagt die nächsten Abfahrten an der nächsten Haltestelle.
+
+### English
+
+- Siri: more ways to ask for your routes (“Route home with Publit”, “How do I get to work with Publit”, “How do I get to … with Publit”) in all app languages; Publit opens straight on the routes without the launch animation.
+- Control Center, Lock Screen and Action Button (iOS 18): a “Route” control for Home, Work or a saved place.
+- Siri and Shortcuts: “Departures nearby” speaks the next departures at the closest stop.
+
 ## Publit 1.2 (build 125) – 2026-12-01
 
 ### Deutsch

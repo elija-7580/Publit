@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**286 Views, 9 App Intents, 5 Widgets in 108 Dateien.**
+**286 Views, 11 App Intents, 5 Widgets in 109 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -18,12 +18,15 @@
 
 ## `Sources/Intents/PublitIntents.swift`
 - Views: `DeparturesSnippet`, `StopsNearbySnippet`
-- App Intents: `NextDeparturesIntent`, `StopsNearbyIntent`, `GoHomeIntent`, `GoToWorkIntent`, `GoToPlaceIntent`, `ShowTicketIntent`
+- App Intents: `NextDeparturesIntent`, `StopsNearbyIntent`, `DeparturesNearbyIntent`, `GoHomeIntent`, `GoToWorkIntent`, `GoToPlaceIntent`, `ShowTicketIntent`
 - Sichtbare Texte: Offline. Showing data from %@. · No departures from %@ in the next hour. · %@ to %@ · %@ is cancelled · %@ now · %@ in %lld min · At %@: %@. · Nearest stop: %@, %@ away. · No stops within %@.
 
 ## `Sources/Shared/DirectionLabel.swift`
 - Views: `DirectionLabel`
 - Sichtbare Texte: Towards · Circle line · Direction unavailable
+
+## `Sources/Shared/OpenShortcutIntent.swift`
+- App Intents: `OpenShortcutIntent`
 
 ## `Sources/Shop/CheckoutView.swift`
 - Views: `CheckoutView`, `TicketShopSection`

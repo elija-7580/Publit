@@ -30,6 +30,8 @@ struct PublitWidgetsWithWatch: WidgetBundle {
         NearbyWidget()
         ShortcutsWidget()
         WatchTripLiveActivity()
+        // Control Center, Lock Screen and Action Button (iOS 18).
+        RouteControl()
     }
 }
 
