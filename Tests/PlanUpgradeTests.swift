@@ -6,15 +6,15 @@ import XCTest
 
 /// The bigger Plan (Dec 2026): one-tap filters, bike on board, return trip.
 final class PlanUpgradeTests: XCTestCase {
-    private func ride(start: Date, end: Date) throws -> Itinerary {
+    private func ride(start: Date, end: Date, trip: String = "t") throws -> Itinerary {
         let json = """
         {"mode":"BUS","from":{"name":"A","lat":48,"lon":16},"to":{"name":"B","lat":48.1,"lon":16.1},
          "duration":\(Int(end.timeIntervalSince(start))),"startTime":"\(DateParsing.format(start))","endTime":"\(DateParsing.format(end))",
          "scheduledStartTime":"\(DateParsing.format(start))","scheduledEndTime":"\(DateParsing.format(end))",
-         "realTime":false,"cancelled":false,"tripId":"t","legGeometry":{"points":"","precision":6,"length":0}}
+         "realTime":false,"cancelled":false,"tripId":"\(trip)","legGeometry":{"points":"","precision":6,"length":0}}
         """
         let leg = try TransitousClient.makeDecoder().decode(Leg.self, from: Data(json.utf8))
-        return Itinerary(id: "r", duration: leg.duration, startTime: start, endTime: end, transfers: 0, legs: [leg])
+        return Itinerary(id: "r-\(trip)", duration: leg.duration, startTime: start, endTime: end, transfers: 0, legs: [leg])
     }
 
     // MARK: One-tap filters
@@ -96,5 +96,53 @@ final class PlanUpgradeTests: XCTestCase {
         plan.planReturn(after: try ride(start: start, end: start.addingTimeInterval(600)))
         XCTAssertNil(plan.to)
         XCTAssertFalse(plan.searchStarted)
+    }
+
+    // MARK: Whole day
+
+    func testDayWindowStartsNowTodayAndAtMidnightLater() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 9, minute: 30))!
+        let today = DayOverview.window(day: now, now: now, calendar: cal)
+        XCTAssertEqual(today.start, now)
+        XCTAssertEqual(today.end, cal.date(from: DateComponents(year: 2026, month: 12, day: 3))!)
+        let tomorrow = DayOverview.window(day: now.addingTimeInterval(86_400), now: now, calendar: cal)
+        XCTAssertEqual(tomorrow.start, cal.date(from: DateComponents(year: 2026, month: 12, day: 3))!)
+    }
+
+    func testDayCollectsPagesUntilTheEndOfTheDayOnceEach() async throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let end = start.addingTimeInterval(4 * 3600)
+        func page(_ hours: [Double], next: String?) throws -> PlanResponse {
+            let its = try hours.map { h in try ride(start: start.addingTimeInterval(h * 3600), end: start.addingTimeInterval(h * 3600 + 1800), trip: "t\(h)") }
+            return PlanResponse(direct: [], itineraries: its, previousPageCursor: nil, nextPageCursor: next)
+        }
+        var calls: [String?] = []
+        let list = try await DayOverview.collect(start: start, end: end) { cursor in
+            calls.append(cursor)
+            switch cursor {
+            case nil: return try page([0, 1], next: "p2")
+            case "p2": return try page([1, 2.5], next: "p3")
+            default: return try page([3.5, 5], next: "p4")
+            }
+        }
+        XCTAssertEqual(calls, [nil, "p2", "p3"])
+        // 1 h is listed once, 5 h is after the day.
+        XCTAssertEqual(list.map { $0.startTime.timeIntervalSince(start) / 3600 }, [0, 1, 2.5, 3.5])
+        XCTAssertEqual(DayOverview.perHour(list).reduce(0, +), 4)
+        XCTAssertEqual(DayOverview.byHour(list).map(\.routes.count).reduce(0, +), 4)
+    }
+
+    func testDayStopsAfterTheLastPage() async throws {
+        var calls = 0
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let list = try await DayOverview.collect(start: start, end: start.addingTimeInterval(86_400)) { _ in
+            calls += 1
+            return PlanResponse(direct: [], itineraries: [try self.ride(start: start, end: start.addingTimeInterval(600))],
+                                previousPageCursor: nil, nextPageCursor: nil)
+        }
+        XCTAssertEqual(calls, 1)
+        XCTAssertEqual(list.count, 1)
     }
 }

@@ -221,6 +221,20 @@ final class PlanModel {
         searchStarted = true
     }
 
+    /// Every connection of the searched day (`DayOverview`): from midnight, or from now today, to the end
+    /// of the day, with the same route options and via station as the list.
+    func dayRoutes(current: LatLon?) async throws -> [Itinerary] {
+        guard let to, let f = from.coordinate(current: current), let t = to.coordinate(current: current) else { return [] }
+        let window = DayOverview.window(day: isLive ? .now : date)
+        let stops = PlanStops(from: from.stopId, to: to.stopId, via: via?.stopId, viaStay: via?.stayMinutes ?? 0)
+            .forFirstMile(options.firstMile)
+        let options = options
+        return try await DayOverview.collect(start: window.start, end: window.end) { cursor in
+            try await TransitousClient.shared.plan(from: f, to: t, time: window.start, arriveBy: false, pageCursor: cursor,
+                                                   maxWalk: options.maxWalkMinutes * 60, options: options, stops: stops)
+        }
+    }
+
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
     func search(current: LatLon?, locationDenied: Bool = false, silent: Bool = false) async {
         guard let to else {

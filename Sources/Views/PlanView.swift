@@ -15,6 +15,8 @@ struct PlanView: View {
     @State private var comparing = false
     /// "Plan in sections" opened from its tile.
     @State private var planningSections = false
+    /// Every connection of the day (`DayOverviewView`).
+    @State private var showingDay = false
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// Live refresh interval while planning for "now".
@@ -139,13 +141,20 @@ struct PlanView: View {
                     }
                     .inkCard()
                 }
-                // One-tap filters (direct, less walking, step-free …) right above the routes.
-                Section { PlanQuickFilters().moreRoutesRow() }
+                // Public transport next to walking, cycling and driving the whole way, each with its time,
+                // then one-tap filters (direct, less walking, step-free …) right above the routes.
+                Section {
+                    if !plan.comparisons.isEmpty {
+                        PlanModeTiles(bestTransit: plan.itineraries.filter { !$0.isDirect }.map(\.duration).min(),
+                                      comparisons: plan.comparisons) { opened = OpenedRoute(itinerary: $0) }
+                            .moreRoutesRow()
+                    }
+                    PlanQuickFilters().moreRoutesRow()
+                }
                 resultsSection(plan, pick: pick)
-                StreetComparisonSection(comparisons: plan.comparisons,
-                                        bestTransit: plan.itineraries.filter { !$0.isDirect }.map(\.duration).min(),
-                                        fromName: plan.from.title, toName: plan.to?.title ?? "")
             } else {
+                // Home, Work, shortcuts and saved connections, one tap from their routes.
+                PlanStartSections()
                 // Upcoming events with a place, one tap to routes that arrive on time (when turned on).
                 CalendarPlanSection()
             }
@@ -213,6 +222,14 @@ struct PlanView: View {
                     .accessibilityIdentifier("saveConnection")
                 }
             }
+            // The whole day's connections (not for "Last" or an area search: they ask other questions).
+            if plan.searchStarted, plan.to != nil, !pick.list.isEmpty, plan.timeMode != .lastConnection, !plan.isAreaSearch {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingDay = true } label: { Image(systemName: "calendar.day.timeline.left") }
+                        .accessibilityLabel(Text("Whole day"))
+                        .accessibilityIdentifier("dayOverview")
+                }
+            }
             if wideMap == nil, plan.searchStarted, plan.to != nil, !pick.list.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { comparing = true } label: { Image(systemName: "map") }
@@ -224,6 +241,15 @@ struct PlanView: View {
         .fullScreenCover(isPresented: $comparing) {
             CompareRoutesMapView(itineraries: pick.list, selected: pick.key, title: plan.to?.title ?? L10n.t("Routes")) { it in
                 // After the map has slid away: a push while it is still going is dropped.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(400))
+                    opened = OpenedRoute(itinerary: it)
+                }
+            }
+        }
+        .sheet(isPresented: $showingDay) {
+            DayOverviewView { it in
+                // After the sheet has slid away: a push while it is still going is dropped.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(400))
                     opened = OpenedRoute(itinerary: it)
@@ -765,6 +791,16 @@ struct ItineraryRow: View {
                         .accessibilityLabel("Live data")
                 }
                 Spacer(minLength: 8)
+                // The fare where the operators' data gives one for the whole route ("≈ €4.20"); gives way first.
+                if let fare = itinerary.fareEstimate {
+                    Text(verbatim: "≈ " + fare.formattedAmount)
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .layoutPriority(-1)
+                        .accessibilityLabel(Text(verbatim: L10n.f("Fare estimate: %@", fare.formattedAmount)))
+                        .accessibilityIdentifier("routeFare")
+                }
                 DurationFigure(seconds: itinerary.duration, size: 22)
             }
             // The rides as chips with their full names, and a thin strip of how the time is split.
