@@ -45,8 +45,7 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" build.log
-          declare -A N=([F40]=testF40AppStorePlanShots [F41]=testF41AppStoreShots [F42]=testF42AppStoreRouteShots [F43]=testF43AppStoreMoreShots [F44]=testF44AppStoreMapShots)
-          ONLY=""; for t in ${{ inputs.tests || 'F40 F41 F42 F43 F44' }}; do ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/${N[$t]}"; done
+          ONLY=""; for t in ${{ inputs.tests || 'F40 F41 F42 F43 F44' }}; do case $t in F40) n=testF40AppStorePlanShots;; F41) n=testF41AppStoreShots;; F42) n=testF42AppStoreRouteShots;; F43) n=testF43AppStoreMoreShots;; F44) n=testF44AppStoreMapShots;; *) continue;; esac; ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/$n"; done
           export TEST_RUNNER_SHOT_LANGS="${{ inputs.langs || 'de,en' }}"
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
