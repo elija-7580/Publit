@@ -1,22 +1,25 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-"""Read only: which App Store Connect / Retention Messaging endpoints the team API key reaches."""
-import os, time, jwt, requests
+"""Read only: walk the retention message resources the team API key reaches and print them."""
+import os, time, json, jwt, requests
 KEY_ID, ISSUER, P8 = os.environ["KEY_ID"], os.environ["ISSUER_ID"], os.environ["P8"]
-APP = "6824481988"
-def tok(extra=None):
-    now = int(time.time()); body = {"iss": ISSUER, "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"}
-    body.update(extra or {})
-    return jwt.encode(body, P8, algorithm="ES256", headers={"kid": KEY_ID, "typ": "JWT"})
-def get(url, t=None):
-    r = requests.get(url, headers={"Authorization": f"Bearer {t or tok()}"}, timeout=30)
-    print(r.status_code, url, r.text[:300].replace("\n", " "))
-    return r
+APP, MSG = "6824481988", "7b56239a-86b0-4e07-809e-02ccb5bdbfb4"
+def tok():
+    now = int(time.time())
+    return jwt.encode({"iss": ISSUER, "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"}, P8, algorithm="ES256", headers={"kid": KEY_ID, "typ": "JWT"})
+seen = set()
+def get(url, depth=0):
+    if url in seen or depth > 3: return
+    seen.add(url)
+    r = requests.get(url, headers={"Authorization": f"Bearer {tok()}"}, timeout=30)
+    print("=====", r.status_code, url); print(r.text[:2500])
+    if r.status_code != 200: return
+    data = r.json().get("data"); items = data if isinstance(data, list) else [data] if data else []
+    for it in items:
+        for rel in (it.get("relationships") or {}).values():
+            link = (rel.get("links") or {}).get("related")
+            if link: get(link, depth + 1)
 asc = "https://api.appstoreconnect.apple.com"
-g = get(f"{asc}/v1/apps/{APP}/subscriptionGroups?include=subscriptions&fields[subscriptions]=productId,name")
-bid = get(f"{asc}/v1/apps/{APP}?fields[apps]=bundleId").json().get("data", {}).get("attributes", {}).get("bundleId")
-for path in [f"/v1/apps/{APP}/retentionMessages", f"/v1/retentionMessages?filter[app]={APP}", f"/v1/apps/{APP}/subscriptionRetentionMessages"]:
-    get(asc + path)
-st = tok({"bid": bid})
-for base in ["https://api.storekit.itunes.apple.com", "https://api.storekit-sandbox.itunes.apple.com"]:
-    get(base + "/inApps/v1/messaging/message/list", st)
+r = requests.get(f"{asc}/v1/retentionMessages?filter[app]={APP}", headers={"Authorization": f"Bearer {tok()}"}); print(r.text[:800])
+get(f"{asc}/v1/retentionMessages/{MSG}")
+get(f"{asc}/v1/subscriptionGroups/22587155/subscriptions?fields[subscriptions]=productId,name,state")
