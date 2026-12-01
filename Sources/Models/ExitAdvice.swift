@@ -175,15 +175,15 @@ extension ExitAdvice {
         return out
     }
 
-    /// Where the walk leaves the platform: its first stairs, escalator or lift; failing that, which way
-    /// it heads along the platform (the point 60 m into it).
+    /// Where the walk leaves the platform: its first stairs, escalator or lift. Without one, nothing:
+    /// which way the walk heads mostly says where the destination lies, and that made nearly every
+    /// hint "at the front" (review, Dec 2026). Then only a known exit door or the next train counts.
     static func leavesPlatform(_ route: WalkRoute) -> LatLon? {
         let levelKinds: Set<WalkManeuver.Kind> = [.stairsUp, .stairsDown, .stairs, .elevator, .levelUp, .levelDown]
         if let m = route.maneuvers.first(where: { levelKinds.contains($0.kind) }), m.along <= platformReach {
             return m.coordinate
         }
-        guard route.length >= 30 else { return nil }
-        return PathGeometry.point(at: min(60, route.length), on: route.path)
+        return nil
     }
 
     /// Which part of the train stops nearest `target`: the direction of travel comes from the last
