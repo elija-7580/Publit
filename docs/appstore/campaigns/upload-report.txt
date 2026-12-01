@@ -1,600 +1,13 @@
 app 6824481988 primary locale en-GB
 territories 41 ALB AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA LTU LUX LVA MDA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR UKR XKS
-!! DELETE /v1/appEventScreenshots/1a800019-6c55-84c4-8f19-7ade7488d943 403 {
-  "errors" : [ {
-    "id" : "763528a7-e427-4f7f-b592-5fed667e5ac9",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/7052aff7-9e59-437a-984b-0de99d6d0d23 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 Publit 1.2 calmer map de-DE stuck images 1
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "36a81d0c-4a1c-4d5c-8938-e365507b1841",
-    "status" : "409",
-    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
-    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
-    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
-  } ]
-}
-event 2026-12 Publit 1.2 calmer map de-DE images 1 / 2
-event 2026-12 Publit 1.2 calmer map en-GB images 2 / 2
-event 2026-12 Publit 1.2 calmer map en-US images 2 / 2
-event 2026-12 Christmas markets by transit de-DE images 2 / 2
-event 2026-12 Christmas markets by transit en-GB images 2 / 2
-!! POST /v1/appEventScreenshots 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 Christmas markets by transit en-US images 1 / 2
-event 2026-12 Timetable change 13 Dec de-DE images 2 / 2
-event 2026-12 Timetable change 13 Dec en-GB images 2 / 2
-!! POST /v1/appEventScreenshots 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 Timetable change 13 Dec en-US images 1 / 2
-!! PATCH /v1/appEvents/6840984868 409 {
-  "errors" : [ {
-    "id" : "4b0ecc1e-4230-434a-841d-5633cc934677",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED",
-    "title" : "Only select fields can be updated in current event state",
-    "detail" : "Only updates to 'territorySchedules' and 'priority' are permitted in current event state"
-  } ]
-}
-!! PATCH /v1/appEventLocalizations/1e19cadb-ea3b-4b95-8f8c-81340c15d7a1 409 {
-  "errors" : [ {
-    "id" : "4fae7bfb-89f4-4147-9c32-7d0aaafabcc4",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/e0000019-6c55-84c4-8f1d-6480677f020e 409 {
-  "errors" : [ {
-    "id" : "efc3380f-4d13-4fcf-a6cd-b864cc0feffe",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/95400019-6c55-84c4-8f30-6dc6ba6e60e7 409 {
-  "errors" : [ {
-    "id" : "eebf7a25-fc2e-44f3-bb5e-98057d046f00",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/1e19cadb-ea3b-4b95-8f8c-81340c15d7a1 409 {
-  "errors" : [ {
-    "id" : "bc8e2886-0e20-428f-ba12-fffd9f988d92",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train de-DE stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "a99a68b0-4eca-4ffa-bd8a-92ed88b6b634",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "31c9ae7e-6839-447b-a821-e2ac033e895e",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train de-DE images 0 / 2
-!! PATCH /v1/appEventLocalizations/bdffc663-ef42-4c73-9176-0510ca3c403f 409 {
-  "errors" : [ {
-    "id" : "6afb8ebc-d829-49bb-b67e-36737573a265",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! GET /v1/appEventLocalizations/bdffc663-ef42-4c73-9176-0510ca3c403f/appEventScreenshots 403 {
-  "errors" : [ {
-    "id" : "f8598ed8-e46a-42d9-abc2-16d49823204e",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "2e80fd27-912c-4646-b2e4-ad6d7ee5da7d",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "100f607e-34f2-4cf9-81dd-35077da7feda",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train en-GB images 0 / 2
-!! PATCH /v1/appEventLocalizations/36bf9ff3-1d6c-402f-a96c-aa9930c3a9ad 409 {
-  "errors" : [ {
-    "id" : "9c013816-4f1a-4ab5-b873-7b90c4214d49",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/dd800019-6c55-84c4-8f26-eb0b7b241e0e 409 {
-  "errors" : [ {
-    "id" : "2959b97e-3b22-4139-9924-82dad15d4ccb",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/c6000019-6c55-84c4-8f0f-03fe35d2f166 409 {
-  "errors" : [ {
-    "id" : "f0159432-e343-477f-8435-53bcd092de5c",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/36bf9ff3-1d6c-402f-a96c-aa9930c3a9ad 409 {
-  "errors" : [ {
-    "id" : "1789beea-e09f-4ca0-a8bd-ca2a620b02a4",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train en-US stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "84a359fc-d432-4f26-9f7d-9c242e85a9ad",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "027ab5c3-2bf0-47d4-95e2-c66a78836354",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train en-US images 0 / 2
-event 2026-12 New Year's Eve night service de-DE images 2 / 2
-event 2026-12 New Year's Eve night service en-GB images 2 / 2
-!! DELETE /v1/appEventScreenshots/8ec00019-6c55-84c4-8f02-4dead9b8eeeb 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 New Year's Eve night service en-US language recreated
-event 2026-12 New Year's Eve night service en-US images 2 / 2
-!! PATCH /v1/appEvents/6840985570 409 {
-  "errors" : [ {
-    "id" : "b90a7baf-88f5-498b-bb9c-a720860aeeae",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED",
-    "title" : "Only select fields can be updated in current event state",
-    "detail" : "Only updates to 'territorySchedules' and 'priority' are permitted in current event state"
-  } ]
-}
-!! PATCH /v1/appEventLocalizations/8c257a1d-a1fe-4a82-94ab-7643338a0084 409 {
-  "errors" : [ {
-    "id" : "18c98c48-a5a5-4b9b-a28b-9251b7067403",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/fc000019-6c55-84c4-8f19-6437a163e8ff 409 {
-  "errors" : [ {
-    "id" : "8ba343e2-b247-4607-92aa-2c9c026f1ff3",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/4b800019-6c55-84c4-8f2d-5b7ac700befe 409 {
-  "errors" : [ {
-    "id" : "7f80a0c8-3f7c-4206-9d4d-2864e67ac42a",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/8c257a1d-a1fe-4a82-94ab-7643338a0084 409 {
-  "errors" : [ {
-    "id" : "c0726590-5ec4-4c2b-9441-18dc86897c92",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train de-DE stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "52022a24-75cb-41b9-a42b-e97705e64381",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "e266d38c-1b00-4276-bf6d-73ee40e211d8",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train de-DE images 0 / 2
-!! PATCH /v1/appEventLocalizations/8a08f7af-1728-4fb1-a12b-3b4e5b5ee767 409 {
-  "errors" : [ {
-    "id" : "93fa65a6-6b13-4ce8-a63f-644ae40c120a",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/9ac00019-6c55-84c4-8f34-42c819a5f032 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-!! DELETE /v1/appEventScreenshots/c4000019-6c55-84c4-8f2b-40840de01979 409 {
-  "errors" : [ {
-    "id" : "ac97c60f-268b-4574-9de2-88f658d5ab4e",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/8a08f7af-1728-4fb1-a12b-3b4e5b5ee767 409 {
-  "errors" : [ {
-    "id" : "e40a4b69-0539-4c9a-b91b-452a8950eecf",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-GB stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "38e1508e-7cbb-4718-975b-d3a81b2faa11",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "6644ffb6-83a1-448f-a042-e90fbf43382a",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-GB images 0 / 2
-!! PATCH /v1/appEventLocalizations/a1380eec-3d08-4b9a-960e-8415713da87e 409 {
-  "errors" : [ {
-    "id" : "07aed155-e978-4ae8-9b4f-4ac16343bcd6",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/6b000019-6c55-84c4-8f0d-d2c3e8432c31 409 {
-  "errors" : [ {
-    "id" : "ce99f538-4d14-4b86-8c23-ea614a816ee0",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/41c00019-6c55-84c4-8f3d-8076a1e63dfe 409 {
-  "errors" : [ {
-    "id" : "5d9f3422-9d4d-49eb-a829-d1a270d9e784",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/a1380eec-3d08-4b9a-960e-8415713da87e 409 {
-  "errors" : [ {
-    "id" : "ffe6553d-2d79-457f-a470-dbcf1dcbf671",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-US stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "81fd78ac-1620-48aa-8c6d-2a6279ac4594",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "c48f980d-4c78-4eb1-811e-96772927a527",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-US images 0 / 2
-!! POST /v1/appEventScreenshots 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2027-01 Back to the commute widgets de-DE images 1 / 2
-event 2027-01 Back to the commute widgets en-GB images 2 / 2
-!! PATCH /v1/appEventScreenshots/b8400019-6c55-84c4-8f2f-9b2868056f91 403 {
-  "errors" : [ {
-    "id" : "dfab9bb8-5e45-413a-8456-c419035aedc5",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-event 2027-01 Back to the commute widgets en-US images 2 / 2
-!! PATCH /v1/appEvents/6840985864 409 {
-  "errors" : [ {
-    "id" : "2dbceeb1-9286-4940-9987-28bf8cde19cf",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED",
-    "title" : "Only select fields can be updated in current event state",
-    "detail" : "Only updates to 'territorySchedules' and 'priority' are permitted in current event state"
-  } ]
-}
-!! PATCH /v1/appEventLocalizations/c73d357a-07d0-4229-b3f6-94feb21177e5 409 {
-  "errors" : [ {
-    "id" : "e826c3e4-e5df-4cfe-895a-194b9823bbf2",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/3fc00019-6c55-84c4-8f07-c333721d45f7 409 {
-  "errors" : [ {
-    "id" : "d92add97-e05a-496c-bc58-4ba60a901872",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/93400019-6c55-84c4-8f1f-42ccf78f64ac 403 {
-  "errors" : [ {
-    "id" : "ab60778c-c800-48e6-8cf7-05970bcef74b",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/c73d357a-07d0-4229-b3f6-94feb21177e5 409 {
-  "errors" : [ {
-    "id" : "05f5ba53-f757-4c4d-bac8-2f6930ad656a",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe de-DE stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "70868f05-59ea-4a3f-9001-2a01eacb3b3c",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "8e4799bb-841b-415b-b89a-071661d3f371",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe de-DE images 0 / 2
-!! PATCH /v1/appEventLocalizations/af7bbed8-ebff-40f6-a6ca-eb7b54c854b5 409 {
-  "errors" : [ {
-    "id" : "6961c4c5-4ad1-4217-84b6-8f15a73bdc6c",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/bd000019-6c55-84c4-8f3f-5ef358eafdcd 409 {
-  "errors" : [ {
-    "id" : "dbac4b47-7ad7-4bee-b1bd-c71362ba25f0",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/37c00019-6c55-84c4-8f03-65f29930fcb2 409 {
-  "errors" : [ {
-    "id" : "91bc9bd6-f0c7-477c-8ab3-df0f8ba9dd46",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/af7bbed8-ebff-40f6-a6ca-eb7b54c854b5 409 {
-  "errors" : [ {
-    "id" : "56b0343f-8a6b-4eea-bf91-f445686ab2c9",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-GB stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "6abf0b14-970b-44a9-90db-e02a45724391",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "b138fe8b-f1fb-46c9-af97-aa5f5c4e28b3",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-GB images 0 / 2
-!! PATCH /v1/appEventLocalizations/2901110c-e890-49d5-bb13-39d81f95eb3b 409 {
-  "errors" : [ {
-    "id" : "d42954b0-6aa6-40c7-b006-e2601109e314",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/63c00019-6c55-84c4-8f06-8f4af37c5bca 409 {
-  "errors" : [ {
-    "id" : "a89090e4-6074-4856-8ccb-1b6b0697b679",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/b4800019-6c55-84c4-8f08-67d632ff6341 409 {
-  "errors" : [ {
-    "id" : "65c1f906-3cd3-40c0-8ca5-be836d8bd04e",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/2901110c-e890-49d5-bb13-39d81f95eb3b 409 {
-  "errors" : [ {
-    "id" : "1f323bc0-576c-4d92-abdf-623f44326b3a",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-US stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "a9226850-aa6e-4276-9e7b-7a8fbae6d489",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "f5f1ff69-2d69-410e-8b11-e7dfbaa5daf5",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-US images 0 / 2
+event exists 2026-12 Publit 1.2 calmer map READY_FOR_REVIEW
+event exists 2026-12 Christmas markets by transit READY_FOR_REVIEW
+event exists 2026-12 Timetable change 13 Dec READY_FOR_REVIEW
+event exists 2026-12 Home for the holidays by train READY_FOR_REVIEW
+event exists 2026-12 New Year's Eve night service READY_FOR_REVIEW
+event exists 2027-01 Ski trip by train READY_FOR_REVIEW
+event exists 2027-01 Back to the commute widgets READY_FOR_REVIEW
+event exists 2027-02 Semester break across Europe READY_FOR_REVIEW
 page not a draft, left alone Pendeln / Commuters READY_FOR_REVIEW
 page not a draft, left alone Europa reisen / Interrail READY_FOR_REVIEW
 page not a draft, left alone Fernzug / Long-distance train READY_FOR_REVIEW
@@ -603,643 +16,89 @@ page not a draft, left alone Privat & Open Source / Private READY_FOR_REVIEW
 done: drafts only, nothing was submitted for review
 app 6824481988 primary locale en-GB
 territories 41 ALB AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA LTU LUX LVA MDA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR UKR XKS
-!! DELETE /v1/appEventScreenshots/1a800019-6c55-84c4-8f19-7ade7488d943 403 {
-  "errors" : [ {
-    "id" : "763528a7-e427-4f7f-b592-5fed667e5ac9",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/7052aff7-9e59-437a-984b-0de99d6d0d23 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 Publit 1.2 calmer map de-DE stuck images 1
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "36a81d0c-4a1c-4d5c-8938-e365507b1841",
-    "status" : "409",
-    "code" : "STATE_ERROR.APP_EVENT_ASSET_COMPONENT_ALREADY_EXISTS",
-    "title" : "Cannot create an asset for the given component since an asset for this component already exists",
-    "detail" : "Cannot create an asset for the given component since an asset for this component already exists"
-  } ]
-}
-event 2026-12 Publit 1.2 calmer map de-DE images 1 / 2
-event 2026-12 Publit 1.2 calmer map en-GB images 2 / 2
-event 2026-12 Publit 1.2 calmer map en-US images 2 / 2
-event 2026-12 Christmas markets by transit de-DE images 2 / 2
-event 2026-12 Christmas markets by transit en-GB images 2 / 2
-!! POST /v1/appEventScreenshots 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 Christmas markets by transit en-US images 1 / 2
-event 2026-12 Timetable change 13 Dec de-DE images 2 / 2
-event 2026-12 Timetable change 13 Dec en-GB images 2 / 2
-!! POST /v1/appEventScreenshots 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 Timetable change 13 Dec en-US images 1 / 2
-!! PATCH /v1/appEvents/6840984868 409 {
-  "errors" : [ {
-    "id" : "4b0ecc1e-4230-434a-841d-5633cc934677",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED",
-    "title" : "Only select fields can be updated in current event state",
-    "detail" : "Only updates to 'territorySchedules' and 'priority' are permitted in current event state"
-  } ]
-}
-!! PATCH /v1/appEventLocalizations/1e19cadb-ea3b-4b95-8f8c-81340c15d7a1 409 {
-  "errors" : [ {
-    "id" : "4fae7bfb-89f4-4147-9c32-7d0aaafabcc4",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/e0000019-6c55-84c4-8f1d-6480677f020e 409 {
-  "errors" : [ {
-    "id" : "efc3380f-4d13-4fcf-a6cd-b864cc0feffe",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/95400019-6c55-84c4-8f30-6dc6ba6e60e7 409 {
-  "errors" : [ {
-    "id" : "eebf7a25-fc2e-44f3-bb5e-98057d046f00",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/1e19cadb-ea3b-4b95-8f8c-81340c15d7a1 409 {
-  "errors" : [ {
-    "id" : "bc8e2886-0e20-428f-ba12-fffd9f988d92",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train de-DE stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "a99a68b0-4eca-4ffa-bd8a-92ed88b6b634",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "31c9ae7e-6839-447b-a821-e2ac033e895e",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train de-DE images 0 / 2
-!! PATCH /v1/appEventLocalizations/bdffc663-ef42-4c73-9176-0510ca3c403f 409 {
-  "errors" : [ {
-    "id" : "6afb8ebc-d829-49bb-b67e-36737573a265",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! GET /v1/appEventLocalizations/bdffc663-ef42-4c73-9176-0510ca3c403f/appEventScreenshots 403 {
-  "errors" : [ {
-    "id" : "f8598ed8-e46a-42d9-abc2-16d49823204e",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "2e80fd27-912c-4646-b2e4-ad6d7ee5da7d",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "100f607e-34f2-4cf9-81dd-35077da7feda",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train en-GB images 0 / 2
-!! PATCH /v1/appEventLocalizations/36bf9ff3-1d6c-402f-a96c-aa9930c3a9ad 409 {
-  "errors" : [ {
-    "id" : "9c013816-4f1a-4ab5-b873-7b90c4214d49",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/dd800019-6c55-84c4-8f26-eb0b7b241e0e 409 {
-  "errors" : [ {
-    "id" : "2959b97e-3b22-4139-9924-82dad15d4ccb",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/c6000019-6c55-84c4-8f0f-03fe35d2f166 409 {
-  "errors" : [ {
-    "id" : "f0159432-e343-477f-8435-53bcd092de5c",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/36bf9ff3-1d6c-402f-a96c-aa9930c3a9ad 409 {
-  "errors" : [ {
-    "id" : "1789beea-e09f-4ca0-a8bd-ca2a620b02a4",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train en-US stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "84a359fc-d432-4f26-9f7d-9c242e85a9ad",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "027ab5c3-2bf0-47d4-95e2-c66a78836354",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2026-12 Home for the holidays by train en-US images 0 / 2
-event 2026-12 New Year's Eve night service de-DE images 2 / 2
-event 2026-12 New Year's Eve night service en-GB images 2 / 2
-!! DELETE /v1/appEventScreenshots/8ec00019-6c55-84c4-8f02-4dead9b8eeeb 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2026-12 New Year's Eve night service en-US language recreated
-event 2026-12 New Year's Eve night service en-US images 2 / 2
-!! PATCH /v1/appEvents/6840985570 409 {
-  "errors" : [ {
-    "id" : "b90a7baf-88f5-498b-bb9c-a720860aeeae",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED",
-    "title" : "Only select fields can be updated in current event state",
-    "detail" : "Only updates to 'territorySchedules' and 'priority' are permitted in current event state"
-  } ]
-}
-!! PATCH /v1/appEventLocalizations/8c257a1d-a1fe-4a82-94ab-7643338a0084 409 {
-  "errors" : [ {
-    "id" : "18c98c48-a5a5-4b9b-a28b-9251b7067403",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/fc000019-6c55-84c4-8f19-6437a163e8ff 409 {
-  "errors" : [ {
-    "id" : "8ba343e2-b247-4607-92aa-2c9c026f1ff3",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/4b800019-6c55-84c4-8f2d-5b7ac700befe 409 {
-  "errors" : [ {
-    "id" : "7f80a0c8-3f7c-4206-9d4d-2864e67ac42a",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/8c257a1d-a1fe-4a82-94ab-7643338a0084 409 {
-  "errors" : [ {
-    "id" : "c0726590-5ec4-4c2b-9441-18dc86897c92",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train de-DE stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "52022a24-75cb-41b9-a42b-e97705e64381",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "e266d38c-1b00-4276-bf6d-73ee40e211d8",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train de-DE images 0 / 2
-!! PATCH /v1/appEventLocalizations/8a08f7af-1728-4fb1-a12b-3b4e5b5ee767 409 {
-  "errors" : [ {
-    "id" : "93fa65a6-6b13-4ce8-a63f-644ae40c120a",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/9ac00019-6c55-84c4-8f34-42c819a5f032 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-!! DELETE /v1/appEventScreenshots/c4000019-6c55-84c4-8f2b-40840de01979 409 {
-  "errors" : [ {
-    "id" : "ac97c60f-268b-4574-9de2-88f658d5ab4e",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/8a08f7af-1728-4fb1-a12b-3b4e5b5ee767 409 {
-  "errors" : [ {
-    "id" : "e40a4b69-0539-4c9a-b91b-452a8950eecf",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-GB stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "38e1508e-7cbb-4718-975b-d3a81b2faa11",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "6644ffb6-83a1-448f-a042-e90fbf43382a",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-GB images 0 / 2
-!! PATCH /v1/appEventLocalizations/a1380eec-3d08-4b9a-960e-8415713da87e 409 {
-  "errors" : [ {
-    "id" : "07aed155-e978-4ae8-9b4f-4ac16343bcd6",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/6b000019-6c55-84c4-8f0d-d2c3e8432c31 409 {
-  "errors" : [ {
-    "id" : "ce99f538-4d14-4b86-8c23-ea614a816ee0",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/41c00019-6c55-84c4-8f3d-8076a1e63dfe 409 {
-  "errors" : [ {
-    "id" : "5d9f3422-9d4d-49eb-a829-d1a270d9e784",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/a1380eec-3d08-4b9a-960e-8415713da87e 409 {
-  "errors" : [ {
-    "id" : "ffe6553d-2d79-457f-a470-dbcf1dcbf671",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-US stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "81fd78ac-1620-48aa-8c6d-2a6279ac4594",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "c48f980d-4c78-4eb1-811e-96772927a527",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-01 Ski trip by train en-US images 0 / 2
-!! POST /v1/appEventScreenshots 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
-}
-event 2027-01 Back to the commute widgets de-DE images 1 / 2
-event 2027-01 Back to the commute widgets en-GB images 2 / 2
-!! PATCH /v1/appEventScreenshots/b8400019-6c55-84c4-8f2f-9b2868056f91 403 {
-  "errors" : [ {
-    "id" : "dfab9bb8-5e45-413a-8456-c419035aedc5",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-event 2027-01 Back to the commute widgets en-US images 2 / 2
-!! PATCH /v1/appEvents/6840985864 409 {
-  "errors" : [ {
-    "id" : "2dbceeb1-9286-4940-9987-28bf8cde19cf",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_APP_EVENT_LIMITED_UPDATE_ALLOWED",
-    "title" : "Only select fields can be updated in current event state",
-    "detail" : "Only updates to 'territorySchedules' and 'priority' are permitted in current event state"
-  } ]
-}
-!! PATCH /v1/appEventLocalizations/c73d357a-07d0-4229-b3f6-94feb21177e5 409 {
-  "errors" : [ {
-    "id" : "e826c3e4-e5df-4cfe-895a-194b9823bbf2",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/3fc00019-6c55-84c4-8f07-c333721d45f7 409 {
-  "errors" : [ {
-    "id" : "d92add97-e05a-496c-bc58-4ba60a901872",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/93400019-6c55-84c4-8f1f-42ccf78f64ac 403 {
-  "errors" : [ {
-    "id" : "ab60778c-c800-48e6-8cf7-05970bcef74b",
-    "status" : "403",
-    "code" : "FORBIDDEN_ERROR",
-    "title" : "This request is forbidden for security reasons",
-    "detail" : "The API key in use does not allow this request"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/c73d357a-07d0-4229-b3f6-94feb21177e5 409 {
-  "errors" : [ {
-    "id" : "05f5ba53-f757-4c4d-bac8-2f6930ad656a",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe de-DE stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "70868f05-59ea-4a3f-9001-2a01eacb3b3c",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "8e4799bb-841b-415b-b89a-071661d3f371",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe de-DE images 0 / 2
-!! PATCH /v1/appEventLocalizations/af7bbed8-ebff-40f6-a6ca-eb7b54c854b5 409 {
-  "errors" : [ {
-    "id" : "6961c4c5-4ad1-4217-84b6-8f15a73bdc6c",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/bd000019-6c55-84c4-8f3f-5ef358eafdcd 409 {
-  "errors" : [ {
-    "id" : "dbac4b47-7ad7-4bee-b1bd-c71362ba25f0",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/37c00019-6c55-84c4-8f03-65f29930fcb2 409 {
-  "errors" : [ {
-    "id" : "91bc9bd6-f0c7-477c-8ab3-df0f8ba9dd46",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/af7bbed8-ebff-40f6-a6ca-eb7b54c854b5 409 {
-  "errors" : [ {
-    "id" : "56b0343f-8a6b-4eea-bf91-f445686ab2c9",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-GB stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "6abf0b14-970b-44a9-90db-e02a45724391",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "b138fe8b-f1fb-46c9-af97-aa5f5c4e28b3",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-GB images 0 / 2
-!! PATCH /v1/appEventLocalizations/2901110c-e890-49d5-bb13-39d81f95eb3b 409 {
-  "errors" : [ {
-    "id" : "d42954b0-6aa6-40c7-b006-e2601109e314",
-    "status" : "409",
-    "code" : "STATE_ERROR.UPDATE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Updating an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/63c00019-6c55-84c4-8f06-8f4af37c5bca 409 {
-  "errors" : [ {
-    "id" : "a89090e4-6074-4856-8ccb-1b6b0697b679",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventScreenshots/b4800019-6c55-84c4-8f08-67d632ff6341 409 {
-  "errors" : [ {
-    "id" : "65c1f906-3cd3-40c0-8ca5-be836d8bd04e",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! DELETE /v1/appEventLocalizations/2901110c-e890-49d5-bb13-39d81f95eb3b 409 {
-  "errors" : [ {
-    "id" : "1f323bc0-576c-4d92-abdf-623f44326b3a",
-    "status" : "409",
-    "code" : "STATE_ERROR.DELETE_LOCALIZATION_NOT_ALLOWED",
-    "title" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state",
-    "detail" : "Deleting an AppEventLocalization is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-US stuck images 2
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "a9226850-aa6e-4276-9e7b-7a8fbae6d489",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-!! POST /v1/appEventScreenshots 409 {
-  "errors" : [ {
-    "id" : "f5f1ff69-2d69-410e-8b11-e7dfbaa5daf5",
-    "status" : "409",
-    "code" : "STATE_ERROR.ADD_LOCALIZATION_ASSET_NOT_ALLOWED",
-    "title" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state",
-    "detail" : "Creating an asset (AppEventVideoClip/AppEventScreenshot) is not permitted in AppEvent's current event state"
-  } ]
-}
-event 2027-02 Semester break across Europe en-US images 0 / 2
+event exists 2026-12 Publit 1.2 calmer map READY_FOR_REVIEW
+event exists 2026-12 Christmas markets by transit READY_FOR_REVIEW
+event exists 2026-12 Timetable change 13 Dec READY_FOR_REVIEW
+event exists 2026-12 Home for the holidays by train READY_FOR_REVIEW
+event exists 2026-12 New Year's Eve night service READY_FOR_REVIEW
+event exists 2027-01 Ski trip by train READY_FOR_REVIEW
+event exists 2027-01 Back to the commute widgets READY_FOR_REVIEW
+event exists 2027-02 Semester break across Europe READY_FOR_REVIEW
 page not a draft, left alone Pendeln / Commuters READY_FOR_REVIEW
 page not a draft, left alone Europa reisen / Interrail READY_FOR_REVIEW
 page not a draft, left alone Fernzug / Long-distance train READY_FOR_REVIEW
 page not a draft, left alone Barrierefrei / Accessible READY_FOR_REVIEW
 page not a draft, left alone Privat & Open Source / Private READY_FOR_REVIEW
 done: drafts only, nothing was submitted for review
-event 2026-12 Publit 1.2 calmer map DRAFT
-event 2026-12 Christmas markets by transit DRAFT
-event 2026-12 Timetable change 13 Dec DRAFT
+event 2026-12 Publit 1.2 calmer map READY_FOR_REVIEW
+event 2026-12 Christmas markets by transit READY_FOR_REVIEW
+event 2026-12 Timetable change 13 Dec READY_FOR_REVIEW
 event 2026-12 Home for the holidays by train READY_FOR_REVIEW
-event 2026-12 New Year's Eve night service DRAFT
+event 2026-12 New Year's Eve night service READY_FOR_REVIEW
 event 2027-01 Ski trip by train READY_FOR_REVIEW
-event 2027-01 Back to the commute widgets DRAFT
+event 2027-01 Back to the commute widgets READY_FOR_REVIEW
 event 2027-02 Semester break across Europe READY_FOR_REVIEW
 state Publit 0.1.1 – biggest update PAST
-state 2026-12 Publit 1.2 calmer map DRAFT
+state 2026-12 Publit 1.2 calmer map READY_FOR_REVIEW
 state 2026-12 Home for the holidays by train READY_FOR_REVIEW
-state 2026-12 Christmas markets by transit DRAFT
-state 2026-12 Timetable change 13 Dec DRAFT
-state 2026-12 New Year's Eve night service DRAFT
+state 2026-12 Christmas markets by transit READY_FOR_REVIEW
+state 2026-12 Timetable change 13 Dec READY_FOR_REVIEW
+state 2026-12 New Year's Eve night service READY_FOR_REVIEW
 state 2027-01 Ski trip by train READY_FOR_REVIEW
-state 2027-01 Back to the commute widgets DRAFT
+state 2027-01 Back to the commute widgets READY_FOR_REVIEW
 state 2027-02 Semester break across Europe READY_FOR_REVIEW
 page Pendeln / Commuters READY_FOR_REVIEW
 page Europa reisen / Interrail READY_FOR_REVIEW
 page Fernzug / Long-distance train READY_FOR_REVIEW
 page Barrierefrei / Accessible READY_FOR_REVIEW
 page Privat & Open Source / Private READY_FOR_REVIEW
-attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-03T08:00:00Z", "eventStart": "2026-12-05T08:00:00Z", "eventEnd": "2026-12-24T16:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2026-12 Timetable change 13 Dec", "badge": "NEW_SEASON", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-08T08:00:00Z", "eventStart": "2026-12-13T05:00:00Z", "eventEnd": "2026-12-20T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 Publit 1.2 calmer map", "badge": "MAJOR_UPDATE", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-02T08:00:00Z", "eventStart": "2026-12-02T08:00:00Z", "eventEnd": "2026-12-16T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 Christmas markets by transit", "badge": "SPECIAL_EVENT", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-03T08:00:00Z", "eventStart": "2026-12-05T08:00:00Z", "eventEnd": "2026-12-24T16:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 Timetable change 13 Dec", "badge": "NEW_SEASON", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "APPROPRIATE_FOR_ALL_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-08T08:00:00Z", "eventStart": "2026-12-13T05:00:00Z", "eventEnd": "2026-12-20T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2026-12 Home for the holidays by train", "badge": "SPECIAL_EVENT", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-10T08:00:00Z", "eventStart": "2026-12-17T06:00:00Z", "eventEnd": "2027-01-06T22:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2026-12 New Year's Eve night service", "badge": "LIVE_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-24T08:00:00Z", "eventStart": "2026-12-31T15:00:00Z", "eventEnd": "2027-01-01T08:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2026-12 New Year's Eve night service", "badge": "LIVE_EVENT", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "HIGH", "purpose": "KEEP_ACTIVE_USERS_INFORMED", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-24T08:00:00Z", "eventStart": "2026-12-31T15:00:00Z", "eventEnd": "2027-01-01T08:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-01 Ski trip by train", "badge": "SPECIAL_EVENT", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2026-12-27T08:00:00Z", "eventStart": "2027-01-02T06:00:00Z", "eventEnd": "2027-02-01T22:00:00Z"}], "archivedTerritorySchedules": []}
-attrs {"referenceName": "2027-01 Back to the commute widgets", "badge": "SPECIAL_EVENT", "eventState": "DRAFT", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "BRING_BACK_LAPSED_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-04T08:00:00Z", "eventStart": "2027-01-07T05:00:00Z", "eventEnd": "2027-01-24T22:00:00Z"}], "archivedTerritorySchedules": []}
+attrs {"referenceName": "2027-01 Back to the commute widgets", "badge": "SPECIAL_EVENT", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "BRING_BACK_LAPSED_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-04T08:00:00Z", "eventStart": "2027-01-07T05:00:00Z", "eventEnd": "2027-01-24T22:00:00Z"}], "archivedTerritorySchedules": []}
 attrs {"referenceName": "2027-02 Semester break across Europe", "badge": "SPECIAL_EVENT", "eventState": "READY_FOR_REVIEW", "deepLink": "publit://open", "purchaseRequirement": "NO_COST_ASSOCIATED", "primaryLocale": "en-GB", "priority": "NORMAL", "purpose": "ATTRACT_NEW_USERS", "territorySchedules": [{"territories": ["ALB", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "TUR", "UKR", "XKS"], "publishStart": "2027-01-25T08:00:00Z", "eventStart": "2027-02-01T06:00:00Z", "eventEnd": "2027-02-28T22:00:00Z"}], "archivedTerritorySchedules": []}
-added 2026-12 Publit 1.2 calmer map 201
-added 2026-12 Christmas markets by transit 201
-added 2026-12 Timetable change 13 Dec 201
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "6d2ade2f-0301-4a71-951e-4950c51af5c8",
+    "id" : "6b15c8dd-85b4-4d3c-8939-56b4a8ea28fa",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appEvent with id 6840984788 was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appEvent"
+    }
+  } ]
+}
+added 2026-12 Publit 1.2 calmer map 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "b1ca1958-8fdd-4b61-bb45-9b1322cd31e5",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appEvent with id 6840984871 was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appEvent"
+    }
+  } ]
+}
+added 2026-12 Christmas markets by transit 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "e1d434c4-9fcd-4ff3-afcf-c0ee6f013997",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appEvent with id 6840985051 was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appEvent"
+    }
+  } ]
+}
+added 2026-12 Timetable change 13 Dec 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "34357560-2775-44e2-9019-f47a00d58f89",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appEvent with id 6840984868 was already added to this reviewSubmission.",
@@ -1249,10 +108,21 @@ added 2026-12 Timetable change 13 Dec 201
   } ]
 }
 added 2026-12 Home for the holidays by train 409
-added 2026-12 New Year's Eve night service 201
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "e71488c2-9c8b-46b7-9e5b-6425e126b823",
+    "id" : "a9a68ba1-b182-4936-ac3c-d402049cab1a",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appEvent with id 6840985404 was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appEvent"
+    }
+  } ]
+}
+added 2026-12 New Year's Eve night service 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "71b44997-2617-4672-bb03-6b256692038e",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appEvent with id 6840985570 was already added to this reviewSubmission.",
@@ -1262,10 +132,21 @@ added 2026-12 New Year's Eve night service 201
   } ]
 }
 added 2027-01 Ski trip by train 409
-added 2027-01 Back to the commute widgets 201
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "025a9e1c-15f1-4c38-a0d5-ef8435cb243a",
+    "id" : "6c7f4f6c-1df4-46ad-a988-c026de550104",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appEvent with id 6840985843 was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appEvent"
+    }
+  } ]
+}
+added 2027-01 Back to the commute widgets 409
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "4a4d8ec0-2413-4e6c-a6a6-b5a24ed242fe",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appEvent with id 6840985864 was already added to this reviewSubmission.",
@@ -1277,7 +158,7 @@ added 2027-01 Back to the commute widgets 201
 added 2027-02 Semester break across Europe 409
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "a6227d02-f4e3-48e7-b874-6b320acf525c",
+    "id" : "ebcda04a-3fc6-4124-9555-6ab3d431d407",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appCustomProductPageVersion with id 13ccbbf8-a53c-4e53-9a45-09aeff4c16f0 was already added to this reviewSubmission.",
@@ -1289,7 +170,7 @@ added 2027-02 Semester break across Europe 409
 added page Pendeln / Commuters 409
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "96d188e3-539f-4c60-bc57-7e56ba44fba5",
+    "id" : "7b5a580c-a12a-42ef-b892-9a1f85bbbc30",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appCustomProductPageVersion with id c4cc8fc1-7fb2-4fdc-8cce-a8690fe96d98 was already added to this reviewSubmission.",
@@ -1301,7 +182,7 @@ added page Pendeln / Commuters 409
 added page Europa reisen / Interrail 409
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "844f801e-059c-4fac-b68d-95cd498795c3",
+    "id" : "d2a99cc2-add9-43c6-9958-e598115d77ce",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appCustomProductPageVersion with id 7f411b20-16ce-449c-8098-034e48126039 was already added to this reviewSubmission.",
@@ -1313,7 +194,7 @@ added page Europa reisen / Interrail 409
 added page Fernzug / Long-distance train 409
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "bb89c6a7-0000-4aa9-9b58-5a00fe01428a",
+    "id" : "ecdbf6fe-741a-42c8-a07a-bbce49689a60",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appCustomProductPageVersion with id 9ef93aa3-00d8-48e0-8a77-326487fb0b66 was already added to this reviewSubmission.",
@@ -1325,7 +206,7 @@ added page Fernzug / Long-distance train 409
 added page Barrierefrei / Accessible 409
 !! POST /v1/reviewSubmissionItems 409 {
   "errors" : [ {
-    "id" : "80e1a700-480f-4275-af11-e10eeba32d65",
+    "id" : "11b69e41-bf09-4611-bd6b-a50184ee93f7",
     "status" : "409",
     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
     "title" : "appCustomProductPageVersion with id 3c616762-65a1-48a2-908f-a2dbe67decc3 was already added to this reviewSubmission.",
@@ -1335,20 +216,23 @@ added page Barrierefrei / Accessible 409
   } ]
 }
 added page Privat & Open Source / Private 409
-added experiment Screenshots: Europa vs. Route zuerst 201
-!! PATCH /v1/reviewSubmissions/b4b16555-e254-49da-a48e-fc1869ab0506 500 {
-	"errors": [{
-		"status": "500",
-		"code": "UNEXPECTED_ERROR",
-		"title": "An unexpected error occurred.",
-		"detail": "An unexpected error occurred on the server side. If this issue continues, contact us at https://developer.apple.com/contact/."
-	}]
+!! POST /v1/reviewSubmissionItems 409 {
+  "errors" : [ {
+    "id" : "a85d4354-8741-4724-a999-a738e8eb92b8",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appStoreVersionExperimentV2 with id 7519833e-37f8-42bf-ba31-46a377447cc4 was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appStoreVersionExperimentV2"
+    }
+  } ]
 }
-submitted for review 500 b4b16555-e254-49da-a48e-fc1869ab0506
-experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
+added experiment Screenshots: Europa vs. Route zuerst 409
+submitted for review 200 b4b16555-e254-49da-a48e-fc1869ab0506
+experiment Screenshots: Europa vs. Route zuerst WAITING_FOR_REVIEW
 !! DELETE /v1/appScreenshots/ee000019-6c55-84c4-8026-37e2257aaa60 409 {
   "errors" : [ {
-    "id" : "52557260-308c-4b8a-aef4-8aa54a2ad64f",
+    "id" : "3ff01025-5145-405c-a4f9-731ac775655c",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1357,7 +241,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/a3c00019-6c55-84c4-801b-93e03bd4fb45 409 {
   "errors" : [ {
-    "id" : "bcb3a96c-bff4-4cbb-ab03-989bca3e8381",
+    "id" : "22011ed6-a234-4fe1-acc0-adc9f032e83b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1366,7 +250,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/24000019-6c55-84c4-8011-58d7874b9502 409 {
   "errors" : [ {
-    "id" : "fbb87177-b8f2-4d5c-9c1a-1751045ae5e2",
+    "id" : "ed4a4561-b850-469b-8f8e-6f09fdf8a5ac",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1375,7 +259,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/4b800019-6c55-84c4-8015-6ec73571d51a 409 {
   "errors" : [ {
-    "id" : "57b2f275-ecf2-497e-82f8-97898e084b48",
+    "id" : "fbc618af-3cd6-4948-ba69-2700e0cd643d",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1384,7 +268,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/b1c00019-6c55-84c4-8024-693e60709f54 409 {
   "errors" : [ {
-    "id" : "377a35e9-532d-452e-894f-8ea5c1e7d741",
+    "id" : "92db6eb7-abcc-4e02-bc05-6aed1abc5ff2",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1393,7 +277,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/3e000019-6c55-84c4-802d-37ad1b4f842a 409 {
   "errors" : [ {
-    "id" : "3809faf7-05de-4abf-9a87-892acbd9c160",
+    "id" : "53c0f6b7-cf8c-4907-a1fb-d4dd78774eda",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1402,7 +286,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/e7000019-6c55-84c4-8001-4c6c5f6ebc88 409 {
   "errors" : [ {
-    "id" : "dc892108-6e85-49d6-abbd-d646ee56c903",
+    "id" : "16f9e314-e98c-483c-b11e-7533ed87ad63",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1411,7 +295,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/6f400019-6c55-84c4-800e-e0ac8ed2e5b0 409 {
   "errors" : [ {
-    "id" : "9fff15db-188a-434b-90b5-c22f74bc3775",
+    "id" : "3575aa77-1c5f-45d9-accd-f829d25c798f",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1420,7 +304,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! DELETE /v1/appScreenshots/76400019-6c55-84c4-801c-691d076b79e0 409 {
   "errors" : [ {
-    "id" : "05731933-1bc1-45c2-bf1b-3413cfa2a551",
+    "id" : "df406688-7fe4-429e-b95e-f2c291cb375c",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1429,7 +313,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "eef9d46a-1a43-4b34-981c-076082a9f7a0",
+    "id" : "908d7328-abfb-4790-bdc7-424ae8320f95",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1438,7 +322,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "2969e07e-9f3f-44a1-be0e-84d602cfa7e5",
+    "id" : "5a0763b2-4a55-4b72-8a9f-89a6759ae0e8",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1447,7 +331,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "cb012ffa-bb2e-4434-be4e-c3df1ef01764",
+    "id" : "9540142e-9915-4c79-859f-9ad2a0bbe408",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1456,7 +340,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "c97b258f-ae4c-44ef-b03d-6d734bcd8c85",
+    "id" : "70482d94-d24d-46d4-b0c4-28336e1a1b42",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1465,7 +349,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "83d30c49-5436-443e-8b1a-208d70b639d9",
+    "id" : "10afac5d-8c8e-44d9-9fe8-f6419fc43f54",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1474,7 +358,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "a8bd39be-6be4-4018-b014-356b5da735bd",
+    "id" : "e9216b08-d93e-4546-b08b-162786a2fc09",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1483,7 +367,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "153dc33b-6c1e-48f0-881d-204a7a69ef83",
+    "id" : "f313f49e-9f17-43c7-8234-6cbdf68bbf0d",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1492,7 +376,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "7346818b-a5cd-4dfd-a410-97fc10c78754",
+    "id" : "1bfc751d-473d-4498-a8b3-04b6e8a6aa95",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1501,7 +385,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "7b531297-7f2e-4b5b-bb39-15533aec5bcb",
+    "id" : "0ba76863-8625-4d77-99f6-20fdba94b722",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1511,7 +395,7 @@ experiment Screenshots: Europa vs. Route zuerst READY_FOR_REVIEW
 treatment Europa zuerst de-DE 0 / 9
 !! DELETE /v1/appScreenshots/2f800019-6c55-84c4-8034-8cfcc5fdd4ca 409 {
   "errors" : [ {
-    "id" : "63600531-4ba4-413c-ba82-e6124b36f589",
+    "id" : "6b863d7e-3af7-4406-80fe-5b332497640b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1520,7 +404,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/d5800019-6c55-84c4-8028-64fa83cb9ee8 409 {
   "errors" : [ {
-    "id" : "64ed600c-6b5b-4064-a3f5-87dd667fb722",
+    "id" : "7aa29efe-7fb7-4073-a75d-729c7c9c2ef0",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1529,7 +413,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/33000019-6c55-84c4-8031-788629880091 409 {
   "errors" : [ {
-    "id" : "25322d12-44e8-4fac-ad28-eeb38ef88c37",
+    "id" : "723d4f66-dc30-488d-8db7-f465e79a3a00",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1538,7 +422,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/a8000019-6c55-84c4-8035-ccf2ea87e92a 409 {
   "errors" : [ {
-    "id" : "451ffb6f-7258-477f-b56d-64b1369411ae",
+    "id" : "3be3f427-2298-464d-92cb-c4e9187961c1",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1547,7 +431,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/41000019-6c55-84c4-8036-3f9691ef328d 409 {
   "errors" : [ {
-    "id" : "cacc72ef-34c5-4fb4-a714-e1159982c16b",
+    "id" : "ebed2ea5-f7f3-4a29-b7db-b716458fb910",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1556,7 +440,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/21400019-6c55-84c4-800a-621f044bd018 409 {
   "errors" : [ {
-    "id" : "63b27918-9ef7-4d2b-8c62-9e1eeaa99b76",
+    "id" : "6423d73d-946a-4c79-89a4-c0727a04543e",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1565,7 +449,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/11c00019-6c55-84c4-803b-30f5d6e2e9fc 409 {
   "errors" : [ {
-    "id" : "67a81dd8-6ae3-4647-845a-0572ec4f006c",
+    "id" : "94104d9a-9db4-4721-bd11-711318c6ab98",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1574,7 +458,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/9a400019-6c55-84c4-8007-5397d8705c8b 409 {
   "errors" : [ {
-    "id" : "77c3c603-30cb-498a-9044-72e1890227ff",
+    "id" : "f07ec16b-ac8f-4dbe-b28e-c81eec3591cc",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1583,7 +467,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/91800019-6c55-84c4-8025-b45c9e6ff05b 409 {
   "errors" : [ {
-    "id" : "f24c0a78-afff-4d41-8e94-bfd70fef8e75",
+    "id" : "2c678483-6fe0-4a9f-b722-49156fa6f2a4",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1592,7 +476,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "1858f050-19a6-418e-9e46-5de12d3d6f98",
+    "id" : "977cd027-b3c9-44b2-9074-d05f0adc8e2b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1601,7 +485,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "f456f68f-937e-4f2d-89f7-d185b0ef79ec",
+    "id" : "5c54b0b9-e306-4ccd-b1d9-dd90d690d1ae",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1610,7 +494,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "b4d3b27f-8b84-4d38-8040-d34a53e71670",
+    "id" : "a20fff23-185a-4e35-974b-ea3901cd7f5d",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1619,7 +503,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "ea4066c5-560a-418a-b878-23885a4d19aa",
+    "id" : "c639c074-897b-4c8d-9ed2-2214ab3ee0e0",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1628,7 +512,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "fc2eb5ba-9b8c-41ce-94b6-3332e31f648e",
+    "id" : "3b8f45f4-9531-42ba-b66b-ee5e74b8a0f6",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1637,7 +521,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "be33e184-4a72-4626-962a-3dd2f3e2936e",
+    "id" : "5014933d-4689-4f62-8f5c-f4b5008b3d52",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1646,7 +530,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "a4a04410-4ba5-4055-8445-1cb59bda4b9e",
+    "id" : "b38b72e2-c40d-4773-80f3-f800885a2c41",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1655,7 +539,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "17602e42-a54b-4949-8c01-77c6109ce11a",
+    "id" : "b82be7e0-3702-4ad2-9ae6-e685a9ca4ebf",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1664,7 +548,7 @@ treatment Europa zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "a0fed758-2335-407f-b424-0ed0120e4c25",
+    "id" : "547fba09-26dd-48bc-ae70-6a00811ca9f4",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1674,7 +558,7 @@ treatment Europa zuerst de-DE 0 / 9
 treatment Europa zuerst en-GB 0 / 9
 !! DELETE /v1/appScreenshots/fc800019-6c55-84c4-8014-18b1b093bba2 409 {
   "errors" : [ {
-    "id" : "20c8b6f3-5a9c-4dcd-8e7e-aff9448ef42e",
+    "id" : "9af1c7d8-05fc-49b0-bd9d-e9f22e66c0d0",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1683,7 +567,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/c9400019-6c55-84c4-800d-b2acda722ec1 409 {
   "errors" : [ {
-    "id" : "0b31ddba-eb43-4b64-8401-21aea0f0a707",
+    "id" : "9b25384e-f1cf-46b5-8bbc-394cd360e62f",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1692,7 +576,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/12800019-6c55-84c4-8028-976fd62d36de 409 {
   "errors" : [ {
-    "id" : "6480fb9e-ac64-4bdb-be7b-67a4d9fb53a4",
+    "id" : "0ccfaf1a-c665-43f2-80ea-efe785b9cdae",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1701,7 +585,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/25400019-6c55-84c4-8033-d5bc90322ae1 409 {
   "errors" : [ {
-    "id" : "12138246-24b2-4b44-9b4e-74127827b15d",
+    "id" : "dcb06112-1e99-4a6c-aa75-3b27b79471fd",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1710,7 +594,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/f9000019-6c55-84c4-8030-48c32abe1628 409 {
   "errors" : [ {
-    "id" : "24707aa4-79e6-45ee-b81a-5471d174f463",
+    "id" : "38f0e4bb-2684-4e81-a5cb-06a3b6300974",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1719,7 +603,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/c6400019-6c55-84c4-801b-dec16b32ae30 409 {
   "errors" : [ {
-    "id" : "dd991cf7-434b-4ace-b8f3-806baedebf8a",
+    "id" : "f466e388-150a-4295-93e5-fd18a3ab9789",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1728,7 +612,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/b9400019-6c55-84c4-801d-094daf9a3390 409 {
   "errors" : [ {
-    "id" : "c0e32f01-0396-48c1-a0cb-cb22c32a9f53",
+    "id" : "ddb14115-8c4f-4e6b-87d1-81f17fea430b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1737,7 +621,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/60400019-6c55-84c4-800d-1b0b74b25444 409 {
   "errors" : [ {
-    "id" : "3f904206-c732-4a83-9756-e821b0767c8a",
+    "id" : "833f1af9-bab9-4e1c-bc74-aa2e375d52aa",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1746,7 +630,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/2d000019-6c55-84c4-8019-7286d58f9b0c 409 {
   "errors" : [ {
-    "id" : "0060b002-bb47-4928-a6d9-fc7973ec1ae5",
+    "id" : "6d286bff-8331-4774-b377-6594dada13ad",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1755,7 +639,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "22ac2517-703b-40a2-915b-c21e56580f27",
+    "id" : "e15b02c8-73bc-4242-9d0c-d4a9c2d5bcc8",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1764,7 +648,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "2c232157-f8dd-4338-bd35-87e058c3e68b",
+    "id" : "1474ca06-9adb-4dbd-9697-aceddec83adf",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1773,7 +657,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "2b830f0d-04f3-47b9-9866-5ecd43833149",
+    "id" : "901a5405-10d0-4c90-99a5-8053ca9e6b37",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1782,7 +666,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "c0132dbe-6f70-4d97-bd29-9b2c3a0b4472",
+    "id" : "cc993a5c-5108-40b4-9ffe-d85a24065554",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1791,7 +675,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "2365c666-2d46-4b88-8551-dc8c01cc9411",
+    "id" : "a2087347-9a59-4700-954c-b650172fef4b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1800,7 +684,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "e9f07e09-8526-4671-95cb-9d9860ab0c50",
+    "id" : "d778e1bb-02b1-4c7e-b3ba-0037fbe62080",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1809,7 +693,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "40ebb2db-5fad-4478-a1db-83cca1144eb5",
+    "id" : "fdef834b-244e-4f0a-9800-553bf480f830",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1818,7 +702,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "e517a562-e450-4502-a1a4-b6734370d434",
+    "id" : "b77f3d91-77c0-489f-be80-c833c53b58a7",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1827,7 +711,7 @@ treatment Europa zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "fffb4356-32c4-4ae2-9e1f-109b552f41c8",
+    "id" : "bd06fab9-d0b7-4376-8f11-76d7be25940d",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1837,7 +721,7 @@ treatment Europa zuerst en-GB 0 / 9
 treatment Europa zuerst en-US 0 / 9
 !! DELETE /v1/appScreenshots/ecc00019-6c55-84c4-800b-adc3a28ffcc2 409 {
   "errors" : [ {
-    "id" : "2d7279c4-74b4-4fe6-bfba-530dafa27df9",
+    "id" : "33aad785-697b-4163-a8a4-29ebe7235da0",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1846,7 +730,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/ce800019-6c55-84c4-800d-1061a5fe722c 409 {
   "errors" : [ {
-    "id" : "cea014de-194e-41b6-9854-c1e4684c5d09",
+    "id" : "7ea0811f-6545-4548-9a13-d5148df88e38",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1855,7 +739,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/59800019-6c55-84c4-8038-af2a264e9f02 409 {
   "errors" : [ {
-    "id" : "ad856f49-e32e-4fd0-890a-2801fd73a438",
+    "id" : "e1a4337f-b020-4461-8177-75e8bb30632d",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1864,7 +748,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/b2800019-6c55-84c4-8003-2ea3628cf52b 409 {
   "errors" : [ {
-    "id" : "69abfee3-a8f1-4594-a46f-b1cb1517d7a9",
+    "id" : "114a6d7a-1ec9-4abf-bffd-2bb5d070686b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1873,7 +757,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/63400019-6c55-84c4-803d-189aac7ef20a 409 {
   "errors" : [ {
-    "id" : "ee6f4800-76b0-452a-83da-353989e5aeb3",
+    "id" : "634a5dcf-38c6-45f0-bb84-dead84bf216f",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1882,7 +766,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/e4c00019-6c55-84c4-8008-5e335884e64d 409 {
   "errors" : [ {
-    "id" : "e992fc53-6fdc-4bbd-9b13-5d23db1496f7",
+    "id" : "a03b02d5-fed7-4f88-b928-9d3de051cca4",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1891,7 +775,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/66000019-6c55-84c4-8000-1d1e81fa2b2a 409 {
   "errors" : [ {
-    "id" : "49bad1e7-e01f-4e02-9b87-becc2e0e32a1",
+    "id" : "2b789b24-4bab-4618-be8e-7a7a9314a4c7",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1900,7 +784,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/f0c00019-6c55-84c4-800e-9b969cb57cfb 409 {
   "errors" : [ {
-    "id" : "031b8d32-1996-4884-9af6-75210061d0c0",
+    "id" : "113c1a3a-6bf5-4167-87c3-6ed3f3deeb7f",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1909,7 +793,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! DELETE /v1/appScreenshots/60800019-6c55-84c4-8019-a01574c3348f 409 {
   "errors" : [ {
-    "id" : "227419de-c09d-4342-bae0-6bd8ddd28fc1",
+    "id" : "0f9c478e-8d6b-4832-bb4b-a22fbec559fa",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1918,7 +802,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "e10b09a7-e046-445d-bc67-86576e806aed",
+    "id" : "4f01c09f-1d8f-40e2-97ab-9c69c718222e",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1927,7 +811,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "ef45093e-541d-4f3e-8c07-ecd3e753353f",
+    "id" : "c9061b88-a284-4e4e-a3e3-541b3fe6987f",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1936,7 +820,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "09729a6f-817d-4f25-9a60-be5cf984b406",
+    "id" : "053e796c-9442-4e5e-8301-c5b6cff7a4d0",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1945,7 +829,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "cb24392c-55d7-429c-bb23-7a3967041ae6",
+    "id" : "8622cdb9-02a9-49a0-8a1f-e97b8cec78f5",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1954,7 +838,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "93d76e99-1e54-447f-b91b-9d5b22cef2bf",
+    "id" : "5e675ed5-a209-494a-b5ae-941361c7bf15",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1963,7 +847,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "e621d8a9-cc55-408f-bd1b-d351a6c00a5a",
+    "id" : "f9123875-05bc-4c6e-aa26-54e3314629a4",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1972,7 +856,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "f778aef3-aa51-4925-8b9d-b8596934e603",
+    "id" : "c4bdbe42-7ff5-4657-92d1-fb4d81877383",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1981,7 +865,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "c9427782-f45b-4d82-9e08-a37a14c0a2ff",
+    "id" : "3be4b77e-c843-4cdf-955f-84ab6cc71787",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -1990,7 +874,7 @@ treatment Europa zuerst en-US 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "f706ebe8-d97a-48b2-afb0-5f76c086282e",
+    "id" : "fcc3c6c0-547e-472e-a8e1-9cd73e2ccb10",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2000,7 +884,7 @@ treatment Europa zuerst en-US 0 / 9
 treatment Route zuerst de-DE 0 / 9
 !! DELETE /v1/appScreenshots/acc00019-6c55-84c4-8014-2ab06f62bafa 409 {
   "errors" : [ {
-    "id" : "4a725b26-a52a-4b9e-8e51-cf366cb9e7ae",
+    "id" : "43a27fef-36b5-48ab-a0ef-c8513d08d2d9",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2009,7 +893,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/11400019-6c55-84c4-8010-0cf3c1a88b80 409 {
   "errors" : [ {
-    "id" : "0e019728-ec40-4d43-84d1-ab6b791c1c86",
+    "id" : "ba678252-a371-4c43-9b8e-56127d1abe05",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2018,7 +902,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/70c00019-6c55-84c4-8011-7bb9b316975b 409 {
   "errors" : [ {
-    "id" : "0e163498-23ec-4614-92b7-f894b3cbbc39",
+    "id" : "2bb92b0e-7156-4037-bc3b-a78f37e88a8d",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2027,7 +911,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/40400019-6c55-84c4-8005-8421eca81084 409 {
   "errors" : [ {
-    "id" : "f8dfaa24-a097-4149-8f5a-3c934091a2ac",
+    "id" : "df0b2a97-dde4-47d3-b6f2-e455c467affd",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2036,7 +920,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/a8800019-6c55-84c4-8005-714f46084b3f 409 {
   "errors" : [ {
-    "id" : "ebf38e52-a2e5-4880-b32c-67a2205e5f1e",
+    "id" : "c01f9ac6-9259-4cf3-ae5d-b935a94e7ef2",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2045,7 +929,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/a3400019-6c55-84c4-800c-089c88274e17 409 {
   "errors" : [ {
-    "id" : "5d6f62a6-8153-4c02-9838-584d0dd56c2b",
+    "id" : "ca5f5cbe-9a0d-43dc-836c-19438a9d9465",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2054,7 +938,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/f7c00019-6c55-84c4-800b-bde95acfbd9f 409 {
   "errors" : [ {
-    "id" : "2878ce36-fbcd-4b7f-8db7-202446195434",
+    "id" : "1aed92db-2435-4526-ac26-424ce60c08dd",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2063,7 +947,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/42000019-6c55-84c4-8036-041580ce8fb8 409 {
   "errors" : [ {
-    "id" : "338a114e-a728-48e1-888a-7f82961ee801",
+    "id" : "a06a12d3-cfaa-4803-9864-f6dfce012f8a",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2072,7 +956,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! DELETE /v1/appScreenshots/80000019-6c55-84c4-800e-88d78fa7bb80 409 {
   "errors" : [ {
-    "id" : "d793c5d4-8448-44d2-af76-94563917eeee",
+    "id" : "4ab72bed-e027-499f-9d8e-431ac6c46400",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2081,7 +965,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "b961bc0b-e30e-400d-a0e2-78e46f936b99",
+    "id" : "65669ebc-1011-4111-8b04-88c93ddd18ee",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2090,7 +974,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "ae4ff4e3-7d26-4001-b93f-45a9029751c5",
+    "id" : "608a7d12-5c12-4c0e-9184-b07b5f6d3e75",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2099,7 +983,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "d4a954be-c454-42cc-8a11-96d096fd56f7",
+    "id" : "5cad8798-1a23-4be2-87ea-54b15d591ca8",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2108,7 +992,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "20a08a32-b6d6-49b4-b95f-9fe9580cf50c",
+    "id" : "98e5c39a-d8d8-403a-9a7c-9382569e3ef7",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2117,7 +1001,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "aea51e20-e4ee-480e-b450-8f48e7172723",
+    "id" : "ab36cda3-bf6b-40c0-97c5-9cd864261da4",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2126,7 +1010,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "1b5f970d-cb9c-48f6-8f14-409737b0832a",
+    "id" : "0e235953-ff62-4355-95c9-fabc78c9a393",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2135,7 +1019,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "ddc08e8d-fb32-4681-8b79-8d64ae97a7b6",
+    "id" : "73828a46-9b41-4df3-abef-1903cbf0c552",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2144,7 +1028,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "0f31105d-9476-46f8-b523-e8ba60a4929c",
+    "id" : "24bdbbc2-f504-4f08-860d-ac62a4eb2435",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2153,7 +1037,7 @@ treatment Route zuerst de-DE 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "faa34403-888f-4a89-b24a-1ca175091099",
+    "id" : "f94ab0b9-c91f-44b6-8a38-e1d3b6a56782",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2163,7 +1047,7 @@ treatment Route zuerst de-DE 0 / 9
 treatment Route zuerst en-GB 0 / 9
 !! DELETE /v1/appScreenshots/a7800019-6c55-84c4-8004-399ba33846c8 409 {
   "errors" : [ {
-    "id" : "7fdb5c6e-9821-4c15-93fe-e80581d0e6a4",
+    "id" : "5634cfaf-10dc-4b90-867c-7000c4a44d34",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2172,7 +1056,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/3c800019-6c55-84c4-8037-ecf3477351a3 409 {
   "errors" : [ {
-    "id" : "6d445010-406e-47ca-8255-9131e626b03e",
+    "id" : "16e076b2-4d00-4035-84a3-1f6c5ce23472",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2181,7 +1065,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/1cc00019-6c55-84c4-8031-44a43c27ca88 409 {
   "errors" : [ {
-    "id" : "f9bcc9f0-ea0c-4d69-bddd-9a4b98548e00",
+    "id" : "d5f6ad85-4c6c-4a4a-b4f7-f35cff8dc2f3",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2190,7 +1074,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/74800019-6c55-84c4-801b-e81dd64b157e 409 {
   "errors" : [ {
-    "id" : "d5676004-acff-4dd5-bebf-eb7da30b0bee",
+    "id" : "897c226f-b617-4e0d-80df-a6bc25a28f3c",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2199,7 +1083,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/ebc00019-6c55-84c4-8036-7d3ed1539c76 409 {
   "errors" : [ {
-    "id" : "db335df9-0b3e-4f80-93a3-aba47c6b7226",
+    "id" : "ec2c2076-9805-437d-95d0-a18dfd43f198",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2208,7 +1092,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/48c00019-6c55-84c4-801e-b0ec8a157b10 409 {
   "errors" : [ {
-    "id" : "677055fb-62b6-40ac-805a-690ed51d5e8b",
+    "id" : "110aebfc-39cb-4ef9-9fac-ad84b42c387a",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2217,7 +1101,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/5f400019-6c55-84c4-8035-243041194daf 409 {
   "errors" : [ {
-    "id" : "826feb19-ca30-4615-a49a-803a487d266d",
+    "id" : "8d462298-456c-474c-8f99-ab74dcfa9714",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2226,7 +1110,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/d6c00019-6c55-84c4-801d-c9442fc55aa3 409 {
   "errors" : [ {
-    "id" : "3e49d4ef-58bd-45e3-b4e9-cc20384084e7",
+    "id" : "384904bd-e081-440b-9dd2-c34a6d869294",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2235,7 +1119,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! DELETE /v1/appScreenshots/5f800019-6c55-84c4-8011-c618070e2ab2 409 {
   "errors" : [ {
-    "id" : "f96981e0-35a2-490d-88a1-d05a835f3969",
+    "id" : "0be614e0-f9dc-47d3-9725-26b12393e602",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2244,7 +1128,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "0cb7b4c7-0990-4af4-96f6-e62761e14292",
+    "id" : "b8f12351-120a-4048-be14-c75f73342ee7",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2253,7 +1137,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "aa62efc5-2ac8-426e-bd78-86a7c2c3a7fa",
+    "id" : "f55df2f5-53e8-4749-b0f1-3c41d8362888",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2262,7 +1146,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "24189397-91a3-4c1c-8ce1-0da6be07f416",
+    "id" : "525ee273-100d-4acb-b008-622da743e175",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2271,7 +1155,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "1ad73cc8-2db7-45e4-a1fa-6c7df97b95d9",
+    "id" : "7d788a4c-f806-45a9-b47f-6fc5a6ef2a93",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2280,7 +1164,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "49fe1776-0517-4c7b-b85b-0dc395f91736",
+    "id" : "372f4458-fe9b-4e33-843d-33335096fd4b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2289,7 +1173,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "8e18ec00-ff66-479f-8873-2f81f0238564",
+    "id" : "201d2b94-2f77-4593-b524-18c5a5444663",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2298,7 +1182,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "356b670b-f4f0-4ea5-bb40-b7efb6e9dc63",
+    "id" : "21273820-28cd-46d7-966c-6740749266ad",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2307,7 +1191,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "ae8681b7-19f3-416b-8a00-7f4f9db87605",
+    "id" : "0664bee9-ffec-472b-8885-4991814ed31b",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
@@ -2316,7 +1200,7 @@ treatment Route zuerst en-GB 0 / 9
 }
 !! POST /v1/appScreenshots 409 {
   "errors" : [ {
-    "id" : "e93685ac-511e-4943-99fc-a217d99daf12",
+    "id" : "0597955a-f0f0-454e-bfdf-07f05bfaa9f6",
     "status" : "409",
     "code" : "STATE_ERROR",
     "title" : "The request cannot be fulfilled because of the state of another resource.",
