@@ -17,7 +17,7 @@ TEXT = {
     "de": ("Eine App für", "Nah- und Fernverkehr", "in ganz Europa.", "Abfahrten, Routen und deine Fahrt live. Ohne Konto, ohne Werbung."),
     "en": ("One app for", "local and long-distance", "transit across Europe.", "Departures, routes and your trip live. No account, no ads."),
 }
-SHOTS = ["as-01-nearby", "as-03-route", "as-10-overview"]   # falls back to as-04-live if there is no overview
+SHOTS = ["as-05-map", "as-06-dark", "as-10-overview"]   # falls back to as-04-live if one is missing
 
 
 def phone(bezels, raw, lang, name, h):
