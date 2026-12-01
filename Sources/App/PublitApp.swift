@@ -182,14 +182,22 @@ struct RootView: View {
             .whatsNew(freshInstall: freshInstall, ready: onboardingDone && !onboarding && !splash)
     }
 
-    /// At least 0.7 s (the animation), at most 2 s, ended earlier by the first board.
+    /// At least 0.7 s (the animation), at most 2 s, ended earlier by the first board. Opened for a
+    /// task (Siri "Route home", a control, a widget or a link) it steps aside at once.
     private func endSplash() async {
         let start = Date()
-        try? await Task.sleep(for: .milliseconds(700))
-        while !app.firstBoardReady, app.tab == .nearby, Date().timeIntervalSince(start) < 2 {
+        while Date().timeIntervalSince(start) < 0.7, !openedForTask {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        while !openedForTask, !app.firstBoardReady, app.tab == .nearby, Date().timeIntervalSince(start) < 2 {
             try? await Task.sleep(for: .milliseconds(100))
         }
-        withAnimation(.easeOut(duration: 0.3)) { splash = false }
+        withAnimation(.easeOut(duration: openedForTask ? 0.15 : 0.3)) { splash = false }
+    }
+
+    /// Routes, a stop board, a trip or a ticket asked for from outside the app.
+    private var openedForTask: Bool {
+        app.showGoNow || app.deepLink != nil || app.sharedTicketFile != nil
     }
 
     @ViewBuilder
