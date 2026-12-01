@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+"""Applies docs/appstore/campaigns/aso.json to App Store Connect.
+
+ASO=promo  only the promotional text of the live version (allowed at any time, no review needed).
+ASO=next   name and subtitle (editable app info) plus keywords, description and promotional text of the
+           version being prepared; missing store languages are created. Goes live with that version.
+Nothing is submitted for review here. env: KEY_ID, ISSUER_ID, P8, ASO. Appends to report.txt.
+"""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import campaign_upload as cu  # noqa: E402
+
+EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "WAITING_FOR_REVIEW", "INVALID_BINARY"}
+cfg = {k: v for k, v in json.load(open(f"{cu.CAMP}/aso.json")).items() if not k.startswith("_")}
+mode = os.environ.get("ASO", "promo")
+
+
+def state(a): return a.get("appStoreState") or a.get("appVersionState") or a.get("state")
+
+
+def upsert(kind, parent_rel, parent_type, parent_id, have, loc, attrs):
+    if loc in have:
+        r = cu.call("PATCH", f"/v1/{kind}/{have[loc]}", {"data": {"type": kind, "id": have[loc], "attributes": attrs}})
+    else:
+        r = cu.call("POST", f"/v1/{kind}", {"data": {"type": kind, "attributes": {"locale": loc, **attrs},
+                    "relationships": {parent_rel: cu.rel(parent_type, parent_id)}}})
+    cu.log(kind, loc, r.status_code, "" if r.status_code < 300 else r.text[:400])
+
+
+try:
+    app = cu.call("GET", "/v1/apps?filter[bundleId]=io.github.elija7580.publit").json()["data"][0]["id"]
+    versions = cu.call("GET", f"/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=5").json().get("data", [])
+    for v in versions: cu.log("version", v["attributes"].get("versionString"), state(v["attributes"]))
+    if mode == "promo":
+        live = next(v for v in versions if state(v["attributes"]) == "READY_FOR_SALE")
+        for l in cu.call("GET", f"/v1/appStoreVersions/{live['id']}/appStoreVersionLocalizations?limit=50").json().get("data", []):
+            loc = l["attributes"]["locale"]
+            if loc in cfg:
+                upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", live["id"], {loc: l["id"]}, loc, {"promotionalText": cfg[loc]["promo"]})
+    else:
+        nxt = next((v for v in versions if state(v["attributes"]) in EDITABLE), None)
+        if not nxt:
+            raise SystemExit("no version in preparation: create the next version first (App Store release workflow)")
+        cu.log("next version", nxt["attributes"]["versionString"])
+        infos = cu.call("GET", f"/v1/apps/{app}/appInfos").json().get("data", [])
+        info = next((i for i in infos if state(i["attributes"]) != "READY_FOR_SALE"), None)
+        if info:
+            have = {l["attributes"]["locale"]: l["id"] for l in cu.call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50").json().get("data", [])}
+            for loc, t in cfg.items():
+                upsert("appInfoLocalizations", "appInfo", "appInfos", info["id"], have, loc, {"name": t["name"], "subtitle": t["subtitle"]})
+        else:
+            cu.log("no editable app info: name and subtitle unchanged")
+        vl = cu.call("GET", f"/v1/appStoreVersions/{nxt['id']}/appStoreVersionLocalizations?limit=50").json().get("data", [])
+        have = {l["attributes"]["locale"]: l["id"] for l in vl}
+        news = {l["attributes"]["locale"]: l["attributes"].get("whatsNew") for l in vl}
+        for loc, t in cfg.items():
+            attrs = {"keywords": t["keywords"], "description": t["description"], "promotionalText": t["promo"]}
+            if loc not in have and (news.get("en-GB") or news.get("en-US")):
+                attrs["whatsNew"] = news.get("en-GB") or news.get("en-US")
+            upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", nxt["id"], have, loc, attrs)
+except SystemExit as ex:
+    cu.log("STOP", str(ex))
+except Exception as ex:
+    cu.log("ERROR", repr(ex))
+open("report.txt", "a").write("\n".join(cu.out) + "\n")
+print("\n".join(cu.out))
