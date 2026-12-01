@@ -32,12 +32,17 @@ struct RouteOptionsView: View {
                         Label("Without long-distance trains", systemImage: "train.side.rear.car")
                     }
                     .accessibilityIdentifier("routeRegionalOnly")
+                    Toggle(isOn: $draft.noCoaches) {
+                        Label("Without long-distance buses", systemImage: "bus.doubledecker")
+                    }
+                    .accessibilityIdentifier("routeNoCoaches")
                 } header: {
                     Text("Transport modes")
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Routes only use the modes that are switched on.")
                         Text("Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …).")
+                        Text("Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay.")
                     }
                 }
 
