@@ -1,0 +1,9 @@
+{
+  "_comment": "SPDX-License-Identifier: AGPL-3.0-only · SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich · Product Page Optimization: A/B test of the iPhone screenshot order on the default product page. Files from docs/appstore/mockups/iphone/<lang>/. traffic = percent of visitors in the test, split evenly between the original and the treatments.",
+  "name": "Screenshots: Europa vs. Route zuerst",
+  "traffic": 50,
+  "treatments": [
+    {"name": "Europa zuerst", "order": ["08-europe.png", "01-nearby-iphone.png", "02-plan-iphone.png", "04-route-iphone.png", "03-live-iphone.png", "05-map-iphone.png", "06-passes-iphone.png", "07-dark-iphone.png"]},
+    {"name": "Route zuerst", "order": ["04-route-iphone.png", "02-plan-iphone.png", "01-nearby-iphone.png", "08-europe.png", "03-live-iphone.png", "05-map-iphone.png", "06-passes-iphone.png", "07-dark-iphone.png"]}
+  ]
+}
