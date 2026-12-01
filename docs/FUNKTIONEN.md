@@ -453,7 +453,7 @@ Beispielphrasen: „Nächste Abfahrten in Publit“, „Haltestellen in meiner N
 
 - **Share-Extension** (`Share/ShareViewController`): Ort/Pin/Link aus Google Maps (inkl. Kurzlinks), Apple Maps, OpenStreetMap, `geo:` oder Koordinaten teilen → „Opening in Publit…“ → Route dorthin. Fehler: „No place found in what was shared.“
 - **Deep Links** (`DeepLink`): `publit://trip/<id>`, `publit://route?…` (ganze Route, auch auf fremden Geräten; via `ShareLinks.web` als https-Link teilbar), `publit://ticket[/<id>]`, `publit://tickets/<tripId>`, `publit://stop/…`, `publit://go/home|work`, `publit://place?name&lat&lon`.
-- **Geteilte Route** (`SharedRouteView`): wird mit aktuellem Live-Status neu geladen; sonst „This route could not be loaded.“ + „Search this route“.
+- **Geteilte Route** (`SharedRouteView`): wird mit aktuellem Live-Status neu geladen (per Itinerary-ID). Links ohne ID (Routenplaner auf publit.eu vor 1.12.2026) oder mit veralteter ID werden einmal neu gesucht (gleiche Orte, 5 min vor der geteilten Zeit) und die Verbindung mit derselben Abfahrt (geplant oder live, ±2 min) angezeigt; erst wenn auch das scheitert „This route could not be loaded.“ + „Search this route“.
 - Dokument-Handler: PDFs/Bilder „Öffnen in Publit“ → Ticket-Import; .zip-Dateien (GTFS) → „Own timetables“ mit sofortigem Import (§16c).
 
 ## 21. Apple Watch (`Watch/`, Details in [watch.md](watch.md))

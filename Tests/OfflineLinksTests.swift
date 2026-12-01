@@ -70,6 +70,25 @@ final class OfflineLinksTests: XCTestCase {
         XCTAssertEqual(ShareLinks.unpack(ShareLinks.pack("not base64 ✓")), "not base64 ✓")
     }
 
+    /// Links from the publit.eu planner: names with spaces, an ID packed as `b` + base64url, or (older) no ID at all.
+    func testWebPlannerRouteLinkOpensTheConnection() throws {
+        let data = try Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/plan.json"))
+        let its = try TransitousClient.makeDecoder().decode(PlanResponse.self, from: data).itineraries
+        let it = its[0]
+        let raw = try XCTUnwrap(Data(base64Encoded: it.id)).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        let d = Int64(it.startTime.timeIntervalSince1970)
+        let web = URL(string: "https://publit.eu/open/#route?i=b\(raw)&f=Wien%20Hbf&t=M%C3%BCnchen%20Hbf&fl=48.185,16.377&tl=48.140,11.560&d=\(d)")!
+        guard case .route(let r)? = DeepLink(url: web) else { return XCTFail("web link not read") }
+        XCTAssertEqual(r.itineraryId, it.id)
+        XCTAssertEqual(r.fromName, "Wien Hbf")
+        XCTAssertEqual(r.toName, "München Hbf")
+        // Without an ID the connection is found again among the search results by its departure.
+        XCTAssertEqual(r.match(in: its)?.id, it.id)
+        var late = r; late.departure = it.startTime.addingTimeInterval(600)
+        XCTAssertNotEqual(late.match(in: [it])?.id, it.id, "ten minutes off is another connection")
+    }
+
     func testStopShareLinkOpensTheBoard() {
         let stop = DeepLink.stop(id: "de:09162:2", name: "Marienplatz", lat: 48.137, lon: 11.575)
         XCTAssertEqual(DeepLink(url: ShareLinks.web(stop)), stop)
