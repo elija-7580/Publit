@@ -1,0 +1,21 @@
+{
+  "_comment": "SPDX-License-Identifier: AGPL-3.0-only · SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich · Proposed App Store texts for the next version (name 30, subtitle 30, keywords 100 bytes, promo 170). Name, subtitle and keywords count for search; a word in one need not repeat in another. Germany and Austria also index en-GB, so en-GB keywords add English terms there.",
+  "de-DE": {
+    "name": "Publit: Öffis & Bahn Europa",
+    "subtitle": "Bus, Zug & U-Bahn live planen",
+    "keywords": "ÖPNV,öffentlicher,Verkehr,Nahverkehr,Tram,Straßenbahn,S-Bahn,Fahrplan,Abfahrt,Routenplaner,Ticket",
+    "promo": "Eine App für Nah- und Fernverkehr in ganz Europa: Abfahrten in der Nähe, Verbindungen über Grenzen hinweg und deine Fahrt live. Kostenlos, ohne Werbung."
+  },
+  "en-GB": {
+    "name": "Publit: Public Transport",
+    "subtitle": "Bus, train & metro in Europe",
+    "keywords": "transit,tram,subway,underground,departures,timetable,journey,planner,live,commute,rail,ticket,route",
+    "promo": "One app for local and long-distance transit across Europe: departures nearby, journeys across borders and your trip live. Free, no ads, no account."
+  },
+  "en-US": {
+    "name": "Publit: Public Transport",
+    "subtitle": "Bus, train & metro in Europe",
+    "keywords": "transit,tram,subway,departures,timetable,trip,planner,live,commute,rail,ticket,route,interrail",
+    "promo": "One app for local and long-distance transit across Europe: departures nearby, journeys across borders and your trip live. Free, no ads, no account."
+  }
+}
