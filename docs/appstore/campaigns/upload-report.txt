@@ -173,3 +173,9 @@ treatment Route zuerst de-DE 8 / 8
 treatment Route zuerst en-GB 8 / 8
 treatment Route zuerst en-US 8 / 8
 experiment is a draft 7519833e-37f8-42bf-ba31-46a377447cc4
+version 1.2 READY_FOR_SALE
+version 0.1.1 READY_FOR_SALE
+version 0.1.0 READY_FOR_SALE
+appStoreVersionLocalizations de-DE 200 
+appStoreVersionLocalizations en-GB 200 
+appStoreVersionLocalizations en-US 200 
