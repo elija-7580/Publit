@@ -15,6 +15,7 @@ import json, math, os, random, shutil, sys
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compose  # noqa: E402
+from campaign_backdrops import backdrop  # noqa: E402
 
 CAMP = "docs/appstore/campaigns"
 RAW = "docs/appstore/raw/iphone"
@@ -83,17 +84,15 @@ def place(c, dev, height, cx, top):
 
 
 def event_art(bezels, ev, lang, out):
-    bg = tuple(ev["bg"])
     shot = f"{RAW}/{lang}/{ev['shot']}.png"
     dev = phone(bezels, shot)
+    scene = ev.get("scene", "update")
     # Card 16:9: phone on the right, cut off at the bottom like it is held up; left part free for the title overlay.
-    c = motif(Image.new("RGB", (1920, 1080), bg), ev["motif"], ev["id"])
+    c = backdrop(scene, (1920, 1080), ev["id"])
     place(c, dev, int(1080 * 1.35), 1430, 90)
     c.save(f"{out}/{ev['id']}-{lang}-card.png", optimize=True)
-    # Details 9:16: phone centred in the upper part, the lower third stays calm for the text overlay.
-    c = motif(Image.new("RGB", (1080, 1920), bg), ev["motif"], ev["id"] + "d")
-    g = Image.new("L", (1, 256)); [g.putpixel((0, y), int(255 * min(1, max(0, (y - 130) / 90)))) for y in range(256)]
-    c.paste(Image.new("RGB", c.size, bg), (0, 0), g.resize(c.size))
+    # Details 9:16: phone in the upper part, the lower part stays calmer for the text overlay.
+    c = backdrop(scene, (1080, 1920), ev["id"] + "d")
     place(c, dev, 1500, 540, 110)
     c.save(f"{out}/{ev['id']}-{lang}-details.png", optimize=True)
 

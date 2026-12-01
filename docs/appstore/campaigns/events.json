@@ -2,7 +2,7 @@
   "_comment": "SPDX-License-Identifier: AGPL-3.0-only · SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich · App Store In-App Events (see README.md). Times are UTC. Limits: name 30, short 50, long 120 characters. Images: art/events/<id>-card.png (1920x1080) and <id>-details.png (1080x1920), no text in the image.",
   "events": [
     {
-      "id": "01-update-1-2",
+      "id": "01-update-1-2", "scene": "update",
       "reference": "2026-12 Publit 1.2 calmer map",
       "badge": "MAJOR_UPDATE",
       "purpose": "KEEP_ACTIVE_USERS_INFORMED",
@@ -11,12 +11,12 @@
       "start": "2026-12-02T08:00:00Z",
       "end": "2026-12-16T22:00:00Z",
       "deepLink": "publit://open",
-      "shot": "as-04-live", "bg": [244, 244, 242], "motif": "rails",
+      "shot": "as-03-route", "bg": [244, 244, 242], "motif": "rails",
       "de": {"name": "Publit 1.2 ist da", "short": "Richtig einsteigen, eigenes Radtempo, Siri", "long": "Publit zeigt beim Umsteigen, wo du in den Zug steigst, plant Radwege in deinem Tempo und findet Haltestellen per Siri."},
       "en": {"name": "Publit 1.2 is here", "short": "Board in the right place, your bike pace, Siri", "long": "Publit shows where to board the train when you change, plans bike routes at your pace and finds stops with Siri."}
     },
     {
-      "id": "02-weihnachtsmarkt",
+      "id": "02-weihnachtsmarkt", "scene": "xmas",
       "reference": "2026-12 Christmas markets by transit",
       "badge": "SPECIAL_EVENT",
       "purpose": "APPROPRIATE_FOR_ALL_USERS",
@@ -30,7 +30,7 @@
       "en": {"name": "Christmas markets by transit", "short": "No parking needed, your route in seconds", "long": "Enter the market as your destination and Publit shows you the way by bus, tram and metro, live and without an account."}
     },
     {
-      "id": "03-fahrplanwechsel",
+      "id": "03-fahrplanwechsel", "scene": "network",
       "reference": "2026-12 Timetable change 13 Dec",
       "badge": "NEW_SEASON",
       "purpose": "APPROPRIATE_FOR_ALL_USERS",
@@ -44,7 +44,7 @@
       "en": {"name": "Timetable change on 13 Dec", "short": "New timetables across Europe, right in Publit", "long": "Many timetables change on 13 December. Publit plans with the new data as soon as operators publish it."}
     },
     {
-      "id": "04-heimfahren",
+      "id": "04-heimfahren", "scene": "dusk",
       "reference": "2026-12 Home for the holidays by train",
       "badge": "SPECIAL_EVENT",
       "purpose": "ATTRACT_NEW_USERS",
@@ -53,12 +53,12 @@
       "start": "2026-12-17T06:00:00Z",
       "end": "2027-01-06T22:00:00Z",
       "deepLink": "publit://open",
-      "shot": "as-04-live", "bg": [22, 34, 64], "motif": "snow",
+      "shot": "as-01-nearby", "bg": [22, 34, 64], "motif": "snow",
       "de": {"name": "Zu Weihnachten mit dem Zug", "short": "Fernzug, Anschluss und Bus bis vor die Tür", "long": "Plan die Fahrt nach Hause über Grenzen hinweg und sieh unterwegs live, ob dein Anschluss klappt."},
       "en": {"name": "Home for the holidays by train", "short": "Train, connection and bus to your door", "long": "Plan the trip home across borders and see live on the way whether your connection will work."}
     },
     {
-      "id": "05-silvester",
+      "id": "05-silvester", "scene": "fireworks",
       "reference": "2026-12 New Year's Eve night service",
       "badge": "LIVE_EVENT",
       "purpose": "KEEP_ACTIVE_USERS_INFORMED",
@@ -72,7 +72,7 @@
       "en": {"name": "New Year's Eve: get home safe", "short": "Night services and live times on New Year's Eve", "long": "Many lines run more often or later on New Year's Eve. Publit shows you live what is still running."}
     },
     {
-      "id": "06-skiurlaub",
+      "id": "06-skiurlaub", "scene": "alpine",
       "reference": "2027-01 Ski trip by train",
       "badge": "SPECIAL_EVENT",
       "purpose": "ATTRACT_NEW_USERS",
@@ -86,7 +86,7 @@
       "en": {"name": "Ski trip by train", "short": "From the station to the ski bus in one route", "long": "Plan your trip to the mountains by train and bus, with your tickets right there in the app."}
     },
     {
-      "id": "07-alltag-widget",
+      "id": "07-alltag-widget", "scene": "morning",
       "reference": "2027-01 Back to the commute widgets",
       "badge": "SPECIAL_EVENT",
       "purpose": "BRING_BACK_LAPSED_USERS",
@@ -100,7 +100,7 @@
       "en": {"name": "Back to the daily commute", "short": "Your departures right on the Home Screen", "long": "Add the Publit widget for your stop and see the next departures without opening the app."}
     },
     {
-      "id": "08-semesterferien",
+      "id": "08-semesterferien", "scene": "sunny",
       "reference": "2027-02 Semester break across Europe",
       "badge": "SPECIAL_EVENT",
       "purpose": "ATTRACT_NEW_USERS",
