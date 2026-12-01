@@ -11,9 +11,9 @@
       "start": "2026-12-02T08:00:00Z",
       "end": "2026-12-16T22:00:00Z",
       "deepLink": "publit://open",
-      "shot": "as-05-map", "bg": [244, 244, 242], "motif": "rails",
-      "de": {"name": "Publit 1.2: Ruhigere Karte", "short": "Live-Züge in Farbe, die Karte läuft flüssiger", "long": "Herausgezoomt sind nur die Live-Züge farbig, und die Karte folgt deinem Finger flüssiger. Jetzt aktualisieren."},
-      "en": {"name": "Publit 1.2: A calmer map", "short": "Live trains in colour, smoother to move around", "long": "Zoomed out, only the live trains are in colour, and the map follows your finger more smoothly. Update now."}
+      "shot": "as-04-live", "bg": [244, 244, 242], "motif": "rails",
+      "de": {"name": "Publit 1.2 ist da", "short": "Richtig einsteigen, eigenes Radtempo, Siri", "long": "Publit zeigt beim Umsteigen, wo du in den Zug steigst, plant Radwege in deinem Tempo und findet Haltestellen per Siri."},
+      "en": {"name": "Publit 1.2 is here", "short": "Board in the right place, your bike pace, Siri", "long": "Publit shows where to board the train when you change, plans bike routes at your pace and finds stops with Siri."}
     },
     {
       "id": "02-weihnachtsmarkt",
