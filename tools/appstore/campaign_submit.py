@@ -65,6 +65,14 @@ try:
             r = cu.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
                 "reviewSubmission": cu.rel("reviewSubmissions", sid), "appCustomProductPageVersion": cu.rel("appCustomProductPageVersions", vid)}}})
             cu.log("added page", name, r.status_code)
+        if os.environ.get("PPO") == "1":  # the approved screenshot A/B test goes into the same submission
+            name = json.load(open(f"{cu.CAMP}/ppo.json"))["name"]
+            exp = next((x for x in cu.call("GET", f"/v1/apps/{app}/appStoreVersionExperimentsV2?limit=50").json().get("data", [])
+                        if x["attributes"].get("name") == name), None)
+            if exp:
+                r = cu.call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+                    "reviewSubmission": cu.rel("reviewSubmissions", sid), "appStoreVersionExperimentV2": cu.rel("appStoreVersionExperiments", exp["id"])}}})
+                cu.log("added experiment", name, r.status_code)
         for k in range(10):
             r = cu.call("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}})
             if r.status_code < 300 or r.status_code != 409: break
