@@ -451,37 +451,23 @@ final class PublitUITests: XCTestCase {
 
     /// All raw App Store screenshots (docs/appstore/raw/iphone/<lang>/as-*.png) from the current app,
     /// German and English. Only runs from the "App Store screenshots" workflow on an iPhone Pro Max.
-    func testF41AppStoreShots() {
-        for (lang, locale) in [("de", "de_AT"), ("en", "en_GB")] {
-            func start(_ env: [String: String]) -> XCUIApplication {
-                let app = XCUIApplication()
-                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
-                                       "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
-                app.launchEnvironment = env
-                app.launch()
-                allowLocation()
-                return app
-            }
-            var app = start(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"])
-            sleep(10) // live departures
-            snap("as-01-nearby-\(lang)")
-            let map = app.buttons[lang == "de" ? "Haltestellenkarte" : "Station map"]
-            if map.waitForExistence(timeout: 5) {
-                map.tap()
-                sleep(4)
-                let field = app.searchFields.firstMatch
-                if field.waitForExistence(timeout: 5) {
-                    field.tap()
-                    let cafe = app.buttons["category-cafe"]
-                    if cafe.waitForExistence(timeout: 5) { cafe.tap(); sleep(8); snap("as-05-map-\(lang)") }
-                }
-            }
-            app.terminate()
-            for (kind, name, dark, wait) in [("route", "as-03-route", false, 6), ("live", "as-04-live", false, 10),
-                                             ("route", "as-06-dark", true, 6), ("passes", "as-08-passes", false, 3),
-                                             ("widget", "as-09-widgets", false, 3)] {
-                app = start(["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": "0"])
-                sleep(UInt32(wait))
+    // App Store screenshots, one test per group so that one stuck screen (the map keeps animating)
+    // does not cost the others. Run by appstore-shots.yml with a time allowance per test.
+    private func appStoreApp(_ lang: String, _ env: [String: String]) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                               "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "de" ? "de_AT" : "en_GB"]
+        app.launchEnvironment = env
+        app.launch()
+        allowLocation()
+        return app
+    }
+
+    private func appStoreSamples(_ list: [(String, String, Bool, UInt32)]) {
+        for lang in ["de", "en"] {
+            for (kind, name, dark, wait) in list {
+                let app = appStoreApp(lang, ["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": "0"])
+                sleep(wait)
                 snap("\(name)-\(lang)")
                 if kind == "live" {
                     // The new trip overview map: the whole trip at a glance.
@@ -490,6 +476,43 @@ final class PublitUITests: XCTestCase {
                 }
                 app.terminate()
             }
+        }
+    }
+
+    func testF41AppStoreShots() {
+        for lang in ["de", "en"] {
+            let app = appStoreApp(lang, ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"])
+            sleep(10) // live departures
+            snap("as-01-nearby-\(lang)")
+            app.terminate()
+        }
+    }
+
+    func testF42AppStoreRouteShots() {
+        appStoreSamples([("route", "as-03-route", false, 6), ("live", "as-04-live", false, 10)])
+    }
+
+    func testF43AppStoreMoreShots() {
+        appStoreSamples([("route", "as-06-dark", true, 6), ("passes", "as-08-passes", false, 3), ("widget", "as-09-widgets", false, 3)])
+    }
+
+    func testF44AppStoreMapShots() {
+        for lang in ["de", "en"] {
+            let app = appStoreApp(lang, ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"])
+            sleep(6)
+            let map = app.buttons[lang == "de" ? "Haltestellenkarte" : "Station map"]
+            if map.waitForExistence(timeout: 5) {
+                map.tap()
+                sleep(6)
+                snap("as-05-map-\(lang)")   // the new map, even if the café filter below gets stuck
+                let field = app.searchFields.firstMatch
+                if field.waitForExistence(timeout: 5) {
+                    field.tap()
+                    let cafe = app.buttons["category-cafe"]
+                    if cafe.waitForExistence(timeout: 5) { cafe.tap(); sleep(8); snap("as-05-map-\(lang)") }
+                }
+            }
+            app.terminate()
         }
     }
 

@@ -16,7 +16,7 @@ permissions:
 jobs:
   shot:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Generate project
@@ -41,7 +41,11 @@ jobs:
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF40AppStorePlanShots \
-            -only-testing:PublitUITests/PublitUITests/testF41AppStoreShots 2>&1 | grep -E "Test Case|error:" || true
+            -only-testing:PublitUITests/PublitUITests/testF41AppStoreShots \
+            -only-testing:PublitUITests/PublitUITests/testF42AppStoreRouteShots \
+            -only-testing:PublitUITests/PublitUITests/testF43AppStoreMoreShots \
+            -only-testing:PublitUITests/PublitUITests/testF44AppStoreMapShots \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 420 2>&1 | grep -E "Test Case|error:" || true
           mkdir -p shots && cp ~/publit-shots/*.png shots/ 2>/dev/null || true
           ls -la shots
       - name: Into docs/appstore/raw
