@@ -59,6 +59,8 @@ jobs:
           for l in de en; do cp docs/appstore/mockups/iphone/$l/08-europe.png "$RUNNER_TEMP/keep/$l-08-europe.png" 2>/dev/null || true; done
           rm -rf docs/appstore/mockups
           FONT="$RUNNER_TEMP/NotoSans-VF.ttf" python3 tools/appstore/compose.py docs/appstore/raw "$RUNNER_TEMP/bz" docs/appstore/mockups
+          # The opening banner across the first three iPhone screenshots (00a-00c sort first).
+          FONT="$RUNNER_TEMP/NotoSans-VF.ttf" python3 tools/appstore/banner.py docs/appstore/raw "$RUNNER_TEMP/bz" docs/appstore/mockups/iphone
           # The Europe coverage slide has no device and stays as it was.
           if ls docs/appstore/part-* > /dev/null 2>&1; then
             (cd docs/appstore && sh unpack.sh > /dev/null)
