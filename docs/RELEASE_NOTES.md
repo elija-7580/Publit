@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 127) – 2026-12-01
+
+### Deutsch
+
+- Planen: „Über-Bahnhof hinzufügen“ unter Von und Nach; die Routen führen über diesen Bahnhof, nur durchfahren oder mit mindestens 5 Minuten bis 3 Stunden Aufenthalt (Wunsch „Suchen filtern“).
+- Routenoptionen: „Ohne Fernbusse“ lässt FlixBus und andere Fernbusse weg; Stadt- und Regionalbusse bleiben.
+
+### English
+
+- Plan: “Add via station” under From and To; routes go through that station, riding through or staying at least 5 minutes to 3 hours (wish “Filter searches”).
+- Route options: “Without long-distance buses” leaves out FlixBus and other coaches; city and regional buses stay.
+
 ## Publit 1.2 (build 126) – 2026-12-01
 
 ### Deutsch
