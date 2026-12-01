@@ -97,7 +97,7 @@ def events(app, primary):
         if ev.get("deepLink"): attrs["deepLink"] = ev["deepLink"]
         if ref in have:
             e = have[ref]; state = e["attributes"].get("eventState")
-            if not REPLACE or state not in ("DRAFT", "READY_FOR_REVIEW", "REJECTED"):
+            if not REPLACE or state not in ("DRAFT", "REJECTED"):  # READY_FOR_REVIEW is locked inside a submission
                 log("event exists", ref, state); continue
             eid = e["id"]; attrs.pop("primaryLocale")
             call("PATCH", f"/v1/appEvents/{eid}", {"data": {"type": "appEvents", "id": eid, "attributes": attrs}})
@@ -117,18 +117,12 @@ def events(app, primary):
                                                                          "relationships": {"appEvent": rel("appEvents", eid)}}})
                 if r.status_code >= 300: continue
                 lid = r.json()["data"]["id"]
-            stuck = [s for s in call("GET", f"/v1/appEventLocalizations/{lid}/appEventScreenshots").json().get("data", [])
-                     if call("DELETE", f"/v1/appEventScreenshots/{s['id']}").status_code >= 300]
-            if stuck:  # an image whose upload never finished cannot be deleted: start the language over
-                if call("DELETE", f"/v1/appEventLocalizations/{lid}").status_code < 300:
-                    r = call("POST", "/v1/appEventLocalizations", {"data": {"type": "appEventLocalizations", "attributes": {"locale": loc, **la},
-                                                                             "relationships": {"appEvent": rel("appEvents", eid)}}})
-                    if r.status_code >= 300: continue
-                    lid = r.json()["data"]["id"]; log("event", ref, loc, "language recreated")
-                else:
-                    log("event", ref, loc, "stuck images", len(stuck))
+            shots = call("GET", f"/v1/appEventLocalizations/{lid}/appEventScreenshots").json().get("data", [])
             n = 0
             for asset, suffix in (("EVENT_CARD", "card"), ("EVENT_DETAILS_PAGE", "details")):
+                old = [x for x in shots if x["attributes"].get("appEventAssetType") == asset]
+                if [x for x in old if call("DELETE", f"/v1/appEventScreenshots/{x['id']}").status_code >= 300]:
+                    log("event", ref, loc, asset, "old image cannot be removed yet"); continue
                 n += put_file("appEventScreenshots", {"appEventAssetType": asset},
                               {"appEventLocalization": rel("appEventLocalizations", lid)}, f"{ART}/events/{ev['id']}-{lang}-{suffix}.png", checksum=False)
             log("event", ref, loc, "images", n, "/ 2")
