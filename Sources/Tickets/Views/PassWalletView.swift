@@ -9,12 +9,13 @@ struct PassRoute: Hashable {
 /// Expects a NavigationStack around it and a PassStore in the environment.
 struct PassWalletView: View {
     @Environment(PassStore.self) private var store
+    @Environment(AccountStore.self) private var account
     @State private var importing = false
     var now: Date = .now
 
     var body: some View {
         Group {
-            if store.passes.isEmpty {
+            if store.passes.isEmpty && account.currentTickets(at: now).isEmpty {
                 empty
             } else {
                 list
@@ -41,6 +42,8 @@ struct PassWalletView: View {
         let archived = store.archived(at: now).count
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
+                // Tickets bought in Publit, from the account (only when signed in).
+                AccountTicketsCard()
                 if groups.isEmpty {
                     Text("No current tickets").font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
                 }

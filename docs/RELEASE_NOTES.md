@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 127) – 2026-12-01
+
+### Deutsch
+
+- Optionales Publit-Konto: Anmelden mit Apple, Google oder E-Mail in den Einstellungen.
+- Opt-in: Gespeicherte Orte und Routen im Konto, sichtbar auf publit.eu.
+
+### English
+
+- Optional Publit account: sign in with Apple, Google or e-mail in Settings.
+- Opt-in: saved places and routes in your account, shown on publit.eu.
+
 ## Publit 1.2 (build 126) – 2026-12-01
 
 ### Deutsch

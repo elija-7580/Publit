@@ -1,0 +1,542 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// The Publit account: the same one as on tickets.publit.eu (e-mail and password, Google, Apple).
+/// Optional: the app works the same without it. With it, tickets bought in Publit are in the account
+/// (also on the website and on another phone), and, when switched on, saved places and routes too.
+/// This file holds what does not need iOS (wire format, client, the mapping for sync), so it is tested on Linux.
+enum PublitAccount {
+    /// The ticket service, from Info.plist (`PublitAccountURL`), else Publit's own.
+    static var baseURL: URL {
+        let raw = (Bundle.main.object(forInfoDictionaryKey: "PublitAccountURL") as? String)?.trimmingCharacters(in: .whitespaces)
+        if let raw, !raw.hasPrefix("$("), let url = URL(string: raw), url.scheme == "https", url.host?.isEmpty == false { return url }
+        return URL(string: "https://tickets.publit.eu")!
+    }
+
+    /// The account page on the website (tickets, saved routes and places, settings).
+    static var webAccountURL: URL { URL(string: baseURL.absoluteString + "/#/konto")! }
+    static var webForgotURL: URL { URL(string: baseURL.absoluteString + "/#/vergessen")! }
+
+    /// The way back into the app after a sign-in or a payment in the browser sheet.
+    static let callbackScheme = "publit"
+}
+
+// MARK: - Wire format (Publit-core, /v1/auth and /v1/account)
+
+struct AccountUser: Codable, Hashable, Sendable {
+    let id: String
+    var email: String?
+    var name: String?
+    var emailVerified: Bool?
+
+    /// What the app shows: the name, else the address.
+    var shownName: String { (name?.isEmpty == false ? name : nil) ?? email ?? "" }
+}
+
+struct AccountSecurity: Codable, Hashable, Sendable {
+    struct Identity: Codable, Hashable, Sendable {
+        let provider: String
+        let email: String?
+    }
+    var password: Bool
+    var identities: [Identity]?
+}
+
+/// Signing in ends in a session, or with two-factor switched on in a ticket that a code turns into one.
+struct AccountSignIn: Decodable, Sendable {
+    let token: String?
+    let user: AccountUser?
+    let mfa: Bool?
+    let ticket: String?
+}
+
+struct AccountMe: Decodable, Sendable {
+    let user: AccountUser
+    let security: AccountSecurity?
+}
+
+struct AccountProvider: Decodable, Hashable, Sendable {
+    let id: String
+    let name: String?
+}
+
+struct AccountOptions: Decodable, Sendable {
+    let providers: [AccountProvider]
+    let mail: Bool?
+}
+
+/// Text the service sends in German and English; other languages show the English one.
+struct TwoLanguages: Codable, Hashable, Sendable {
+    let de: String?
+    let en: String?
+
+    var text: String {
+        let german = Locale.current.language.languageCode?.identifier == "de"
+        return (german ? de : en) ?? en ?? de ?? ""
+    }
+}
+
+struct AccountTicket: Codable, Hashable, Sendable, Identifiable {
+    let id: String
+    let token: String
+    let status: String
+    let productId: String
+    let name: TwoLanguages
+    let `operator`: String
+    let validFrom: Date
+    let validUntil: Date
+    let amount: Int?
+    let currency: String?
+    /// The code has to be shown live by the phone it is bound to (no screenshots).
+    let live: Bool?
+    /// What the checking device reads, and how it is drawn.
+    let code: String?
+    let format: String?
+    let symbology: String?
+    let description: TwoLanguages?
+
+    var isRevoked: Bool { status == "revoked" }
+    func isCurrent(at now: Date = .now) -> Bool { !isRevoked && validUntil >= now }
+
+    /// The phone key named inside the signed ticket (`dk`), when it is bound to one.
+    var deviceKey: String? { LiveTicketCode.deviceKey(inToken: token) }
+}
+
+struct AccountTicketEntry: Codable, Hashable, Sendable, Identifiable {
+    let orderId: String
+    let secret: String
+    let ticket: AccountTicket
+    var id: String { ticket.id }
+}
+
+struct AccountTicketList: Decodable, Sendable {
+    let tickets: [AccountTicketEntry]
+}
+
+struct MovedTicket: Decodable, Sendable {
+    let ticket: AccountTicket
+}
+
+// MARK: Buying
+
+struct TicketPrice: Codable, Hashable, Sendable {
+    let amount: Int
+    let currency: String
+}
+
+struct OfferStop: Codable, Hashable, Sendable {
+    let id: String?
+    let name: String?
+}
+
+/// The cheapest ticket on sale for a ride (POST /v1/coverage).
+struct TicketOffer: Codable, Hashable, Sendable, Identifiable {
+    struct Between: Codable, Hashable, Sendable {
+        let from: OfferStop
+        let to: OfferStop
+    }
+    let productId: String
+    let name: TwoLanguages
+    let `operator`: String
+    let price: TicketPrice
+    let od: Between?
+    var id: String { productId + (od.map { "\($0.from.id ?? $0.from.name ?? "")>\($0.to.id ?? $0.to.name ?? "")" } ?? "") }
+}
+
+struct CoverageAnswer: Decodable, Sendable {
+    struct Journey: Decodable, Sendable {
+        struct Coverage: Decodable, Sendable {
+            struct LegCover: Decodable, Sendable {
+                let index: Int
+                let offer: TicketOffer?
+            }
+            let legs: [LegCover]
+            let extra: TicketPrice?
+        }
+        let index: Int
+        let coverage: Coverage?
+    }
+    let journeys: [Journey]
+}
+
+/// What a ticket needs before it can be bought (GET /v1/products/{id}).
+struct TicketProduct: Decodable, Sendable {
+    struct Validity: Decodable, Sendable {
+        struct Time: Decodable, Sendable { let type: String? }
+        let time: Time?
+        let group: AnyGroup?
+        struct AnyGroup: Decodable, Sendable { let max: Int? }
+    }
+    let id: String
+    let name: TwoLanguages
+    let price: TicketPrice
+    /// "purchase" (starts when bought) or "chosen".
+    let start: String?
+    let needs: [String]
+    let validity: Validity?
+    let description: TwoLanguages?
+
+    var needsHolder: Bool { needs.contains("holder") }
+    var needsRoute: Bool { needs.contains("od") }
+    var isGroup: Bool { validity?.group != nil }
+    var wholeDays: Bool { validity?.time?.type == "calendar" }
+}
+
+struct ProductAnswer: Decodable, Sendable { let product: TicketProduct }
+
+struct OrderRequest: Encodable, Sendable {
+    struct Holder: Encodable, Sendable { let name: String; let birthYear: Int }
+    struct Stop: Encodable, Sendable { let id: String?; let name: String? }
+    struct Between: Encodable, Sendable { let from: Stop; let to: Stop }
+    let productId: String
+    let travellers: Int
+    let start: Date?
+    let od: Between?
+    let holder: Holder?
+    let deviceKey: String?
+    let locale: String
+    let app = true
+}
+
+struct OrderAnswer: Decodable, Sendable {
+    struct Order: Decodable, Sendable {
+        let id: String
+        let secret: String
+        let amount: Int
+        let currency: String
+    }
+    struct Payment: Decodable, Sendable {
+        /// "stripe", "demo" or "free".
+        let kind: String
+        let url: URL?
+    }
+    let order: Order
+    let payment: Payment
+}
+
+struct PaidAnswer: Decodable, Sendable {
+    let ticket: AccountTicket
+}
+
+// MARK: Sync of saved places and routes
+
+struct SyncPoint: Codable, Hashable, Sendable {
+    var name: String?
+    var address: String?
+    var stopId: String?
+    var lat: Double?
+    var lon: Double?
+}
+
+struct SyncPlace: Codable, Hashable, Sendable, Identifiable {
+    let id: String
+    var name: String
+    var address: String?
+    var lat: Double
+    var lon: Double
+    /// "home", "work", "stop" or "place".
+    var kind: String
+    var updatedAt: Date?
+    var device: String?
+}
+
+struct SyncLeg: Codable, Hashable, Sendable {
+    var mode: String
+    var line: String?
+    var color: String?
+    var `operator`: String?
+    var headsign: String?
+    var from: SyncPoint?
+    var to: SyncPoint?
+    var departure: Date?
+    var arrival: Date?
+}
+
+struct SyncRoute: Codable, Hashable, Sendable, Identifiable {
+    let id: String
+    var name: String?
+    var from: SyncPoint
+    var to: SyncPoint
+    var departure: Date?
+    var arrival: Date?
+    var duration: Int?
+    var transfers: Int?
+    var legs: [SyncLeg]?
+    var updatedAt: Date?
+    var device: String?
+}
+
+struct SyncRemoval: Codable, Hashable, Sendable {
+    let id: String
+    let at: Date
+}
+
+struct SyncUpload: Encodable, Sendable {
+    let places: [SyncPlace]
+    let routes: [SyncRoute]
+    let removed: [SyncRemoval]
+}
+
+struct SyncState: Decodable, Sendable {
+    let enabled: Bool
+    let updatedAt: Date?
+    let places: [SyncPlace]
+    let routes: [SyncRoute]
+}
+
+struct SyncAnswer: Decodable, Sendable { let sync: SyncState }
+
+/// Saved places, connections and trips of this phone as the account keeps them. The ids are stable and only
+/// use letters the service accepts, so the same item updates the same entry on every sync.
+enum AccountSyncMapper {
+    static func placeId(_ p: SavedPlace) -> String { "place-" + SHA1.hex(Data(p.id.utf8)).prefix(20) }
+    static func connectionId(_ c: SavedConnection) -> String { "conn-" + SHA1.hex(Data(c.id.utf8)).prefix(20) }
+    static func tripId(_ t: SavedTrip) -> String {
+        let clean = t.id.filter { $0.isLetter || $0.isNumber || $0 == "-" }
+        return "trip-" + (clean.isEmpty ? String(SHA1.hex(Data(t.id.utf8)).prefix(20)) : String(clean.prefix(60)))
+    }
+
+    static func place(_ p: SavedPlace, device: String) -> SyncPlace {
+        let kind: String = switch p.role?.rawValue {
+        case "home": "home"
+        case "work": "work"
+        default: p.isStop ? "stop" : "place"
+        }
+        return SyncPlace(id: placeId(p), name: p.name, address: p.subtitle, lat: p.lat, lon: p.lon, kind: kind, updatedAt: nil, device: device)
+    }
+
+    static func point(_ p: SavedPlace) -> SyncPoint {
+        SyncPoint(name: p.name, address: p.subtitle, stopId: p.stopId, lat: p.lat, lon: p.lon)
+    }
+
+    static func connection(_ c: SavedConnection, device: String) -> SyncRoute {
+        SyncRoute(id: connectionId(c), name: nil, from: point(c.from), to: point(c.to), device: device)
+    }
+
+    static func trip(_ t: SavedTrip, device: String) -> SyncRoute {
+        let it = t.itinerary
+        let legs = it.legs.map { l in
+            SyncLeg(mode: l.mode, line: l.isTransit ? (l.routeShortName ?? l.displayName) : nil, color: l.routeColor,
+                    operator: l.agencyName, headsign: l.headsign,
+                    from: SyncPoint(name: l.from.name, stopId: l.from.stopId, lat: l.from.lat, lon: l.from.lon),
+                    to: SyncPoint(name: l.to.name, stopId: l.to.stopId, lat: l.to.lat, lon: l.to.lon),
+                    departure: l.startTime, arrival: l.endTime)
+        }
+        let first = it.legs.first?.from
+        let last = it.legs.last?.to
+        return SyncRoute(id: tripId(t), name: nil,
+                         from: SyncPoint(name: t.fromName, stopId: first?.stopId, lat: first?.lat, lon: first?.lon),
+                         to: SyncPoint(name: t.toName, stopId: last?.stopId, lat: last?.lat, lon: last?.lon),
+                         departure: it.startTime, arrival: it.endTime, duration: it.duration, transfers: it.transfers,
+                         legs: Array(legs.prefix(30)), device: device)
+    }
+
+    /// Everything this phone keeps now. `previous` are the ids sent last time: what is gone since is deleted.
+    /// `stamps` remember when each item last changed, so an unchanged item does not count as newer than an
+    /// edit made on another phone.
+    static func upload(places: [SavedPlace], connections: [SavedConnection], trips: [SavedTrip], device: String,
+                       previous: [String: String], now: Date = .now) -> (upload: SyncUpload, sent: [String: String]) {
+        var outPlaces = places.map { place($0, device: device) }
+        var outRoutes = connections.map { connection($0, device: device) } + trips.map { trip($0, device: device) }
+        var sent: [String: String] = [:]
+        // A fingerprint per item: an item counts as changed only when what is sent differs from last time.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        encoder.dateEncodingStrategy = .secondsSince1970
+        func stamp(_ id: String, _ print: String) -> Date {
+            if let old = previous[id], old.hasPrefix(print + "@"), let t = Double(old.dropFirst(print.count + 1)) {
+                return Date(timeIntervalSince1970: t)
+            }
+            return now
+        }
+        for i in outPlaces.indices {
+            let print = SHA1.hex((try? encoder.encode(outPlaces[i])) ?? Data())
+            let at = stamp(outPlaces[i].id, print)
+            outPlaces[i].updatedAt = at
+            sent[outPlaces[i].id] = "\(print)@\(at.timeIntervalSince1970)"
+        }
+        for i in outRoutes.indices {
+            let print = SHA1.hex((try? encoder.encode(outRoutes[i])) ?? Data())
+            let at = stamp(outRoutes[i].id, print)
+            outRoutes[i].updatedAt = at
+            sent[outRoutes[i].id] = "\(print)@\(at.timeIntervalSince1970)"
+        }
+        let removed = previous.keys.filter { sent[$0] == nil }.sorted().map { SyncRemoval(id: $0, at: now) }
+        return (SyncUpload(places: Array(outPlaces.prefix(500)), routes: Array(outRoutes.prefix(500)), removed: removed), sent)
+    }
+}
+
+// MARK: - The signed ticket and its live code
+
+/// A Publit ticket is `PT1.<payload>.<signature>`. Bound to a phone, the phone shows it with a fresh proof:
+/// `<ticket>~<seconds>.<signature by the phone's key>`, renewed every few seconds, so a screenshot stops working.
+enum LiveTicketCode {
+    static func payload(ofToken token: String) -> [String: Any]? {
+        let parts = token.split(separator: "~", maxSplits: 1).first?.split(separator: ".") ?? []
+        guard parts.count == 3, parts[0] == "PT1", let data = base64URLDecode(String(parts[1])),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return object
+    }
+
+    static func deviceKey(inToken token: String) -> String? { payload(ofToken: token)?["dk"] as? String }
+
+    /// The text signed by the phone for this moment.
+    static func signedPart(token: String, at date: Date) -> String {
+        "\(token)~\(Int(date.timeIntervalSince1970))"
+    }
+
+    /// The full live code from the phone's raw signature (r‖s, 64 bytes).
+    static func present(token: String, at date: Date, signature: Data) -> String {
+        "\(signedPart(token: token, at: date)).\(base64URL(signature))"
+    }
+
+    /// The phone's public key as the ticket carries it: the raw point x‖y, base64url.
+    static func deviceKey(rawPublicKey xy: Data) -> String { base64URL(xy) }
+
+    static func base64URL(_ data: Data) -> String {
+        data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    static func base64URLDecode(_ text: String) -> Data? {
+        var s = text.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while s.count % 4 != 0 { s += "=" }
+        return Data(base64Encoded: s)
+    }
+}
+
+// MARK: - Coverage request: which rides of a route Publit has a ticket for
+
+enum TicketCoverage {
+    struct Stop: Encodable, Sendable {
+        let name: String
+        let lat: Double
+        let lon: Double
+        let stopId: String?
+    }
+    struct Leg: Encodable, Sendable {
+        let mode: String
+        let startTime: Date
+        let endTime: Date
+        let from: Stop
+        let to: Stop
+        let intermediateStops: [Stop]?
+        let agencyName: String?
+        let routeShortName: String?
+    }
+    struct Journey: Encodable, Sendable { let legs: [Leg] }
+    struct Request: Encodable, Sendable {
+        let journeys: [Journey]
+        let offers = true
+    }
+
+    static func stop(_ p: Place) -> Stop { Stop(name: p.name, lat: p.lat, lon: p.lon, stopId: p.stopId) }
+
+    static func request(for itinerary: Itinerary) -> Request {
+        let legs = itinerary.legs.prefix(16).map { l in
+            Leg(mode: l.mode, startTime: l.startTime, endTime: l.endTime, from: stop(l.from), to: stop(l.to),
+                intermediateStops: l.intermediateStops?.map(stop), agencyName: l.agencyName, routeShortName: l.routeShortName)
+        }
+        return Request(journeys: [Journey(legs: Array(legs))])
+    }
+
+    /// One offer per ticket (the same ticket for two rides is bought once), and the total when every ride is covered.
+    static func offers(_ answer: CoverageAnswer) -> (offers: [TicketOffer], total: TicketPrice?) {
+        guard let coverage = answer.journeys.first?.coverage else { return ([], nil) }
+        var seen = Set<String>()
+        let list = coverage.legs.compactMap(\.offer).filter { seen.insert($0.id).inserted }
+        return (list, coverage.extra)
+    }
+}
+
+// MARK: - Client
+
+struct AccountError: LocalizedError, Decodable, Sendable {
+    let error: String
+    let message: String?
+    var status: Int? = nil
+
+    enum CodingKeys: String, CodingKey { case error, message }
+
+    var errorDescription: String? {
+        switch error {
+        case "wrong_login": return L10n.t("The e-mail address or the password is not right.")
+        case "exists": return L10n.t("There is already an account with this e-mail address. Please sign in.")
+        case "weak_password", "invalid": return message.map { L10n.t("Please check your entry.") + " (\($0))" } ?? L10n.t("Please check your entry.")
+        case "wrong_code": return L10n.t("This code is not right.")
+        case "locked", "too_many_attempts": return L10n.t("Too many attempts. Please wait a moment and try again.")
+        case "sign_in_first": return L10n.t("Please sign in with your password first and connect this sign-in on the website.")
+        case "cancelled": return L10n.t("Sign-in was cancelled.")
+        case "payment_pending": return L10n.t("The payment has not arrived yet.")
+        case "no_payment": return L10n.t("Tickets cannot be bought right now. Please try again later.")
+        case "unauthorized": return L10n.t("Please sign in again.")
+        case "offline": return L10n.t("No connection to the Publit account. Please try again later.")
+        default: return message ?? L10n.t("Something went wrong. Please try again later.")
+        }
+    }
+}
+
+struct AccountClient: Sendable {
+    var baseURL: URL = PublitAccount.baseURL
+    var session: URLSession = .shared
+
+    static func makeDecoder() -> JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .custom { decoder in
+            let text = try decoder.singleValueContainer().decode(String.self)
+            let fraction = ISO8601DateFormatter()
+            fraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = fraction.date(from: text) ?? ISO8601DateFormatter().date(from: text) { return date }
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Date \(text)"))
+        }
+        return d
+    }
+
+    static func makeEncoder() -> JSONEncoder {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .custom { date, encoder in
+            let f = ISO8601DateFormatter()
+            f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            var c = encoder.singleValueContainer()
+            try c.encode(f.string(from: date))
+        }
+        return e
+    }
+
+    func get<T: Decodable>(_ path: String, token: String? = nil, as type: T.Type) async throws -> T {
+        try await send("GET", path, body: Optional<[String: String]>.none, token: token, as: type)
+    }
+
+    func post<B: Encodable, T: Decodable>(_ path: String, _ body: B, token: String? = nil, as type: T.Type) async throws -> T {
+        try await send("POST", path, body: body, token: token, as: type)
+    }
+
+    private func send<B: Encodable, T: Decodable>(_ method: String, _ path: String, body: B?, token: String?, as: T.Type) async throws -> T {
+        var request = URLRequest(url: URL(string: baseURL.absoluteString + path)!)
+        request.httpMethod = method
+        request.timeoutInterval = 30
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let body { request.httpBody = try Self.makeEncoder().encode(body) }
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw AccountError(error: "offline", message: nil)
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            var failure = (try? Self.makeDecoder().decode(AccountError.self, from: data)) ?? AccountError(error: "http", message: nil)
+            failure.status = status
+            throw failure
+        }
+        return try Self.makeDecoder().decode(T.self, from: data)
+    }
+}
