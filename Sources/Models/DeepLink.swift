@@ -206,6 +206,19 @@ struct SharedRoute: Hashable, Sendable {
     }
 }
 
+extension SharedRoute {
+    /// The shared connection among search results, when the link has no itinerary ID (links from the
+    /// publit.eu planner before 1 Dec 2026) or the ID no longer works: the route leaving at the shared time,
+    /// planned or live (the website sends the live start), at most two minutes off; the closest one wins.
+    func match(in list: [Itinerary]) -> Itinerary? {
+        func gap(_ it: Itinerary) -> TimeInterval {
+            let planned = it.legs.first?.scheduledStartTime ?? it.startTime
+            return min(abs(planned.timeIntervalSince(departure)), abs(it.startTime.timeIntervalSince(departure)))
+        }
+        return list.filter { gap($0) <= 120 }.min { gap($0) < gap($1) }
+    }
+}
+
 /// Links for other people: `https://publit.eu/open/#route?…` opens a small page
 /// (docs/open/index.html) that shows what was shared, opens Publit, or falls back to maps.
 /// The part after `#` never reaches the web server.
