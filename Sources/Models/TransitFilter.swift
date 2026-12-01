@@ -147,11 +147,13 @@ struct RouteOptions: Codable, Hashable, Sendable {
     /// Leave out long-distance buses (wish #35 "kein Flixbus/Fernbus"): coaches (FlixBus, BlaBlaCar Bus …),
     /// while city and regional buses stay.
     var noCoaches = false
+    /// Take your own bike along: only rides that allow bikes on board (MOTIS `requireBikeTransport`).
+    var bikeAlong = false
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case modes, maxTransfers, maxWalkMinutes, wheelchair, compareStreetModes, sharing, firstMile, tickets, regionalOnly, noCoaches
+        case modes, maxTransfers, maxWalkMinutes, wheelchair, compareStreetModes, sharing, firstMile, tickets, regionalOnly, noCoaches, bikeAlong
         // Stored as "order" since smart routing: the old "sort" (departure by default) gives way to "Recommended".
         case sort = "order"
     }
@@ -170,6 +172,7 @@ struct RouteOptions: Codable, Hashable, Sendable {
         tickets = (try? c.decodeIfPresent(Set<OwnTicket>.self, forKey: .tickets)) ?? []
         regionalOnly = (try? c.decodeIfPresent(Bool.self, forKey: .regionalOnly)) ?? false
         noCoaches = (try? c.decodeIfPresent(Bool.self, forKey: .noCoaches)) ?? false
+        bikeAlong = (try? c.decodeIfPresent(Bool.self, forKey: .bikeAlong)) ?? false
         // Builds 72–81 stored a single Deutschlandticket switch.
         if try decoder.container(keyedBy: LegacyKeys.self).decodeIfPresent(Bool.self, forKey: .localTicket) == true {
             tickets.insert(.deutschlandticket)
@@ -184,13 +187,13 @@ struct RouteOptions: Codable, Hashable, Sendable {
 
     var isDefault: Bool {
         !modes.isActive && maxTransfers == nil && maxWalkMinutes == Self.defaultWalkMinutes && !wheelchair && !sharing
-            && firstMile == .walk && tickets.isEmpty && !regionalOnly && !noCoaches
+            && firstMile == .walk && tickets.isEmpty && !regionalOnly && !noCoaches && !bikeAlong
     }
 
     /// How many options differ from the default (badge on the filter button).
     var activeCount: Int {
         [modes.isActive, maxTransfers != nil, maxWalkMinutes != Self.defaultWalkMinutes, wheelchair, sharing,
-         firstMile != .walk, !tickets.isEmpty, regionalOnly, noCoaches].filter { $0 }.count
+         firstMile != .walk, !tickets.isEmpty, regionalOnly, noCoaches, bikeAlong].filter { $0 }.count
     }
 
     /// `transitModes` for the search: the chosen modes, without the ones none of the tickets covers
@@ -250,7 +253,7 @@ struct RouteOptions: Codable, Hashable, Sendable {
 
     /// Part of the query key: other options mean other routes.
     var key: String {
-        "\(modes.storageValue)\(tickets.isEmpty ? "" : "+" + tickets.map(\.rawValue).sorted().joined(separator: "+"))\(regionalOnly ? "+regional" : "")\(noCoaches ? "+nocoach" : "")|\(maxTransfers.map(String.init) ?? "-")|\(maxWalkMinutes)|\(wheelchair)|\(compareStreetModes)|\(sharing)|\(firstMile.rawValue)|\(SmartRouting.Request.current.key)"
+        "\(modes.storageValue)\(tickets.isEmpty ? "" : "+" + tickets.map(\.rawValue).sorted().joined(separator: "+"))\(regionalOnly ? "+regional" : "")\(noCoaches ? "+nocoach" : "")\(bikeAlong ? "+bike" : "")|\(maxTransfers.map(String.init) ?? "-")|\(maxWalkMinutes)|\(wheelchair)|\(compareStreetModes)|\(sharing)|\(firstMile.rawValue)|\(SmartRouting.Request.current.key)"
     }
 
     static func transferTitle(_ n: Int?) -> String {
@@ -273,6 +276,7 @@ struct RouteOptions: Codable, Hashable, Sendable {
         if wheelchair { parts.append(L10n.t("Step-free")) }
         if firstMile != .walk { parts.append(firstMile.summary) }
         if sharing { parts.append(L10n.t("With sharing")) }
+        if bikeAlong { parts.append(L10n.t("Bike on board")) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

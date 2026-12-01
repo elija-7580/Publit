@@ -181,6 +181,8 @@ final class TransitousClient: @unchecked Sendable {
         if let modes = options.transitModesValue { q.append(URLQueryItem(name: "transitModes", value: modes)) }
         if let n = options.maxTransfers { q.append(URLQueryItem(name: "maxTransfers", value: String(n))) }
         if options.wheelchair { q.append(URLQueryItem(name: "pedestrianProfile", value: "WHEELCHAIR")) }
+        // Own bike on board: only rides that carry bikes.
+        if options.bikeAlong { q.append(URLQueryItem(name: "requireBikeTransport", value: "true")) }
         if let time { q.append(URLQueryItem(name: "time", value: DateParsing.format(time))) }
         if let pageCursor { q.append(URLQueryItem(name: "pageCursor", value: pageCursor)) }
         // Via a stop (wish #35): the server only lists routes through it, staying at least that long.

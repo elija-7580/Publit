@@ -211,6 +211,16 @@ final class PlanModel {
         (fromRadiusKm, toRadiusKm) = (toRadius, fromRadius)
     }
 
+    /// The way back after `outbound` (DB-style "Return trip"): start and destination swapped, leaving
+    /// from the time the outbound route arrives, so the list shows every connection back from then on.
+    func planReturn(after outbound: Itinerary) {
+        guard to != nil else { return }
+        swap()
+        timeMode = .departAt
+        date = outbound.endTime
+        searchStarted = true
+    }
+
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
     func search(current: LatLon?, locationDenied: Bool = false, silent: Bool = false) async {
         guard let to else {

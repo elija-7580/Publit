@@ -87,6 +87,7 @@ let core = [
     "Stores/MapStations.swift",
     "Stores/NearbyStops.swift",
     "Models/TransitFilter.swift",
+    "Models/PlanQuickFilter.swift",
     "Models/OwnTicket.swift",
     "Models/TransitRegions.swift",
     "Models/TicketShopDirectory.swift",

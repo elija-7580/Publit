@@ -108,8 +108,15 @@ struct RouteOptionsView: View {
                         Label("Shared bikes and e-scooters", systemImage: "scooter")
                     }
                     .accessibilityIdentifier("routeSharing")
+                    Toggle(isOn: $draft.bikeAlong) {
+                        Label("Bike on board", systemImage: "bicycle")
+                    }
+                    .accessibilityIdentifier("routeBikeAlong")
                 } footer: {
-                    Text("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.")
+                        Text("Bike on board: only rides that let you take your bike, as far as the operators' data says.")
+                    }
                 }
 
                 Section {

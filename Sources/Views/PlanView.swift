@@ -139,6 +139,8 @@ struct PlanView: View {
                     }
                     .inkCard()
                 }
+                // One-tap filters (direct, less walking, step-free …) right above the routes.
+                Section { PlanQuickFilters().moreRoutesRow() }
                 resultsSection(plan, pick: pick)
                 StreetComparisonSection(comparisons: plan.comparisons,
                                         bestTransit: plan.itineraries.filter { !$0.isDirect }.map(\.duration).min(),
@@ -447,7 +449,14 @@ struct PlanView: View {
         let meeting = app.plan.meeting(for: it)
         return ItineraryDetailView(itinerary: it,
                                    fromName: meeting?.side == .start ? meeting?.stopName ?? "" : app.plan.from.title,
-                                   toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "")
+                                   toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "",
+                                   onReturnTrip: { returnTrip(after: it) })
+    }
+
+    /// Back to the list with the way back: destination and start swapped, leaving when this route arrives.
+    private func returnTrip(after it: Itinerary) {
+        opened = nil
+        app.plan.planReturn(after: it)
     }
 
     @ViewBuilder
