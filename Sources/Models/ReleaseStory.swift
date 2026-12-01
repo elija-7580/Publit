@@ -43,6 +43,12 @@ struct ReleaseStory: Sendable, Identifiable {
         case tiles
         /// A radius around the destination and the stop to be picked up at.
         case radius(stop: String, distance: String, place: String)
+        /// The same on a real map around where you are now, with a real stop nearby; `radius` without a location.
+        case liveRadius(stop: String, distance: String, place: String)
+        /// The train's three parts; the hint moves, "Not right?" picks another part and it is remembered.
+        case boarding
+        /// Your own cycling speed from the health app makes the bike ride shorter.
+        case cyclingSpeed
     }
 
     /// Where "Try it" leads.
@@ -72,8 +78,13 @@ struct ReleaseStory: Sendable, Identifiable {
     let fixCount: Int
     let cards: [Card]
     let fixes: [String]
+    /// Smaller new things without their own card, listed above the fixes.
+    var alsoNew: [String] = []
 
     var id: String { version }
+
+    /// Everything new: the cards and the smaller things listed with the fixes.
+    var newCount: Int { cards.count + alsoNew.count }
 
     /// Cards that came from requests (chip "You asked" or "Testers asked").
     var requestedCount: Int { cards.filter { $0.credit != .new }.count }
@@ -92,11 +103,12 @@ struct ReleaseStory: Sendable, Identifiable {
         ReleaseStory(
             // Only what is new since the last TestFlight builds (feedback on build 118: "not everything in
             // the update screen is new"); stops in between, the lock screen, last connection and own
-            // tickets are in the release notes.
-            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 119,
+            // tickets are in the release notes. At most five cards (concept "Update-Screen"); the rest
+            // is listed under "Also new".
+            version: "1.2", badge: "The big update", firstBuild: 86, lastBuild: 125,
             headline: "Europe, at a glance.",
             thanks: "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
-            fixCount: 5,
+            fixCount: 8,
             cards: [
                 Card(id: "europe-map", symbol: "globe.europe.africa", credit: .new,
                      title: "All of Europe on one map.",
@@ -107,18 +119,18 @@ struct ReleaseStory: Sendable, Identifiable {
                      title: "Your trip at a glance.",
                      text: "The live trip shows your platform, and a line tells you how fresh the times are.",
                      demo: .liveGlance(line: "RJX 162", platform: "4", stop: "Salzburg Hbf"), target: nil),
-                Card(id: "day-colours", symbol: "calendar", credit: .testers,
-                     title: "Dates, not \"Yesterday\".",
-                     text: "Routes on another day show their date, and every weekday has its own colour.",
-                     demo: .days(times: ["20:10", "08:07", "08:37"]), target: .plan),
-                Card(id: "plan-tiles", symbol: "square.grid.3x1.below.line.grid.1x2", credit: .testers,
-                     title: "A lighter Plan form.",
-                     text: "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
-                     demo: .tiles, target: .plan),
                 Card(id: "anywhere-nearby", symbol: "scope", credit: .community,
                      title: "Picked up nearby.",
                      text: "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
-                     demo: .radius(stop: "Aying", distance: "3.1 km", place: "Hofolding"), target: .plan),
+                     demo: .liveRadius(stop: "Aying", distance: "3.1 km", place: "Hofolding"), target: .plan),
+                Card(id: "boarding", symbol: "train.side.front.car", credit: .new,
+                     title: "Board in the right spot.",
+                     text: "At a change, Publit says where to board. Not right? Tap to correct it.",
+                     demo: .boarding, target: .plan),
+                Card(id: "cycling-speed", symbol: "bicycle", credit: .community,
+                     title: "Your own cycling speed.",
+                     text: "Bike routes plan at your pace, taken from Apple Health if you like.",
+                     demo: .cyclingSpeed, target: nil),
             ],
             fixes: [
                 "Live times update every 30 seconds while you ride.",
@@ -126,6 +138,15 @@ struct ReleaseStory: Sendable, Identifiable {
                 "Routes that have already left are marked.",
                 "A route's time is no longer shown twice.",
                 "Anywhere nearby opens reliably.",
+                "The station map opens reliably again.",
+                "\"Arrive by\" no longer swaps where you board and get off.",
+                "Areas without timetable data are hatched instead of grey.",
+            ],
+            alsoNew: [
+                "Stops nearby in Shortcuts and Siri, with a radius you choose.",
+                "A guided tour through the app: Settings → Community.",
+                "Routes on another day show their date and the weekday's colour.",
+                "Route options, Anywhere nearby and Plan in sections sit side by side.",
             ]),
         ReleaseStory(
             version: "0.1.1", badge: "The first update", firstBuild: 66, lastBuild: 85,

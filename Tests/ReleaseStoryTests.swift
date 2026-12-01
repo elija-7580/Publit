@@ -10,6 +10,7 @@ final class ReleaseStoryTests: XCTestCase {
         XCTAssertEqual(ReleaseStory.story(seen: 116, current: 117)?.version, "1.2", "testers on build 116")
         XCTAssertEqual(ReleaseStory.story(seen: 117, current: 118)?.version, "1.2", "testers on build 117")
         XCTAssertEqual(ReleaseStory.story(seen: 118, current: 119)?.version, "1.2", "testers on build 118")
+        XCTAssertEqual(ReleaseStory.story(seen: 124, current: 125)?.version, "1.2", "testers on build 124")
         XCTAssertEqual(ReleaseStory.story(seen: 30, current: 117)?.version, "1.2", "the newest story wins")
     }
 
@@ -29,11 +30,22 @@ final class ReleaseStoryTests: XCTestCase {
             XCTAssertTrue((3...6).contains(story.cards.count), "\(story.version): 3 to 6 feature cards")
             XCTAssertLessThanOrEqual(story.fixes.count, 12, "\(story.version): the fixes page stays short")
             XCTAssertGreaterThanOrEqual(story.fixCount, story.fixes.count)
+            XCTAssertLessThanOrEqual(story.alsoNew.count, 6, "\(story.version): \"Also new\" stays short")
+            XCTAssertEqual(story.newCount, story.cards.count + story.alsoNew.count)
             XCTAssertEqual(Set(story.cards.map(\.id)).count, story.cards.count, "card ids are unique")
             for card in story.cards {
                 XCTAssertLessThanOrEqual(card.title.split(separator: " ").count, 6, "\(card.id): short title")
             }
         }
+    }
+
+    /// Concept "Update-Screen": at most five feature cards; picked up nearby shows the live map.
+    func testCurrentStory() throws {
+        let story = try XCTUnwrap(ReleaseStory.all.first)
+        XCTAssertLessThanOrEqual(story.cards.count, 5)
+        XCTAssertGreaterThanOrEqual(story.lastBuild, 125)
+        let nearby = try XCTUnwrap(story.cards.first { $0.id == "anywhere-nearby" })
+        guard case .liveRadius = nearby.demo else { return XCTFail("Picked up nearby shows the live map") }
     }
 
     func testNewestFirst() {
