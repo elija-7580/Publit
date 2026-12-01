@@ -1,6 +1,145 @@
 {
  "entries": [
   {
+   "build": 126,
+   "version": "1.2",
+   "date": "2026-12-01",
+   "items": [
+    {
+     "symbol": "waveform",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Ask Siri for the way home",
+      "de": "Siri nach dem Heimweg fragen",
+      "fr": "Demandez à Siri le chemin du retour",
+      "it": "Chiedi a Siri la strada di casa",
+      "es": "Pide a Siri el camino a casa",
+      "pt-PT": "Peça à Siri o caminho para casa",
+      "nl": "Vraag Siri de weg naar huis",
+      "pl": "Zapytaj Siri o drogę do domu",
+      "uk": "Запитайте Siri дорогу додому",
+      "ro": "Întreabă-l pe Siri drumul spre casă",
+      "cs": "Zeptejte se Siri na cestu domů",
+      "sv": "Fråga Siri om vägen hem",
+      "el": "Ρώτα τη Siri τον δρόμο για το σπίτι",
+      "hu": "Kérdezd Sirit a hazaútról",
+      "tr": "Siri’ye eve yolu sor"
+     },
+     "text": {
+      "en": "Say “Route home with Publit” or “How do I get to work with Publit” and Publit opens straight on your routes, leaving now.",
+      "de": "Sag „Wie komme ich mit Publit nach Hause“ oder „Route zur Arbeit mit Publit“, und Publit öffnet direkt deine Verbindungen ab jetzt.",
+      "fr": "Dites « Comment rentrer chez moi avec Publit » ou « Itinéraire vers le travail avec Publit » et Publit s’ouvre directement sur vos trajets, au départ maintenant.",
+      "it": "Di’ «Come torno a casa con Publit» o «Percorso verso il lavoro con Publit» e Publit si apre subito sui tuoi percorsi, con partenza adesso.",
+      "es": "Di «Cómo vuelvo a casa con Publit» o «Ruta al trabajo con Publit» y Publit se abre directamente con tus rutas, saliendo ahora.",
+      "pt-PT": "Diga «Como vou para casa com o Publit» ou «Rota para o trabalho com o Publit» e o Publit abre logo nas suas rotas, a partir de agora.",
+      "nl": "Zeg ‘Hoe kom ik thuis met Publit’ of ‘Route naar het werk met Publit’ en Publit opent meteen je routes, vertrek nu.",
+      "pl": "Powiedz „Jak dojadę do domu z Publit” albo „Trasa do pracy z Publit”, a Publit od razu pokaże twoje trasy z odjazdem teraz.",
+      "uk": "Скажіть «Як дістатися додому з Publit» або «Маршрут на роботу з Publit», і Publit одразу відкриє ваші маршрути з відправленням зараз.",
+      "ro": "Spune „Cum ajung acasă cu Publit” sau „Rută spre serviciu cu Publit” și Publit se deschide direct cu rutele tale, cu plecare acum.",
+      "cs": "Řekněte „Jak se dostanu domů s Publit“ nebo „Trasa do práce s Publit“ a Publit se otevře rovnou na vašich trasách s odjezdem teď.",
+      "sv": "Säg ”Hur tar jag mig hem med Publit” eller ”Resväg till jobbet med Publit” så öppnar Publit direkt dina resvägar med avgång nu.",
+      "el": "Πες «Πώς πάω σπίτι με το Publit» ή «Διαδρομή για τη δουλειά με το Publit» και το Publit ανοίγει κατευθείαν στις διαδρομές σου, με αναχώρηση τώρα.",
+      "hu": "Mondd: „Hogyan jutok haza a Publit appal” vagy „Útvonal a munkahelyre a Publit appal”, és a Publit rögtön az útvonalaidat mutatja, indulás most.",
+      "tr": "“Publit ile eve nasıl giderim” ya da “Publit ile işe rota” de, Publit doğrudan şimdi kalkan rotalarınla açılsın."
+     }
+    },
+    {
+     "symbol": "switch.2",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Home in Control Center",
+      "de": "Heimweg im Kontrollzentrum",
+      "fr": "Le retour dans le Centre de contrôle",
+      "it": "Casa nel Centro di Controllo",
+      "es": "A casa desde el Centro de control",
+      "pt-PT": "Casa na Central de controlo",
+      "nl": "Naar huis via het bedieningspaneel",
+      "pl": "Do domu z centrum sterowania",
+      "uk": "Додому з Пункту керування",
+      "ro": "Acasă din Centrul de control",
+      "cs": "Domů z ovládacího centra",
+      "sv": "Hem från Kontrollcenter",
+      "el": "Σπίτι από το Κέντρο ελέγχου",
+      "hu": "Haza a Vezérlőközpontból",
+      "tr": "Denetim Merkezi’nden eve"
+     },
+     "text": {
+      "en": "Add a Publit button for Home, Work or a saved place to Control Center, the Lock Screen or the Action Button.",
+      "de": "Leg einen Publit-Knopf für Zuhause, Arbeit oder einen gespeicherten Ort ins Kontrollzentrum, auf den Sperrbildschirm oder die Aktionstaste.",
+      "fr": "Ajoutez un bouton Publit pour Domicile, Travail ou un lieu enregistré au Centre de contrôle, à l’écran verrouillé ou au bouton Action.",
+      "it": "Aggiungi un pulsante Publit per Casa, Lavoro o un luogo salvato al Centro di Controllo, alla schermata di blocco o al tasto Azione.",
+      "es": "Añade un botón de Publit para Casa, Trabajo o un lugar guardado al Centro de control, la pantalla bloqueada o el botón de acción.",
+      "pt-PT": "Adicione um botão do Publit para Casa, Trabalho ou um local guardado à Central de controlo, ao ecrã bloqueado ou ao botão de ação.",
+      "nl": "Zet een Publit-knop voor Thuis, Werk of een bewaarde plek in het bedieningspaneel, op het toegangsscherm of onder de actieknop.",
+      "pl": "Dodaj przycisk Publit do domu, pracy lub zapisanego miejsca w centrum sterowania, na ekranie blokady lub pod przyciskiem czynności.",
+      "uk": "Додайте кнопку Publit для дому, роботи чи збереженого місця в Пункт керування, на замкнений екран або на кнопку дії.",
+      "ro": "Adaugă un buton Publit pentru Acasă, Serviciu sau un loc salvat în Centrul de control, pe ecranul blocat sau pe butonul Acțiune.",
+      "cs": "Přidejte tlačítko Publit pro domov, práci nebo uložené místo do ovládacího centra, na zamčenou obrazovku nebo na akční tlačítko.",
+      "sv": "Lägg en Publit-knapp för Hem, Jobb eller en sparad plats i Kontrollcenter, på låsskärmen eller på åtgärdsknappen.",
+      "el": "Πρόσθεσε ένα κουμπί Publit για Σπίτι, Δουλειά ή αποθηκευμένο μέρος στο Κέντρο ελέγχου, στην οθόνη κλειδώματος ή στο κουμπί Ενέργειας.",
+      "hu": "Tegyél Publit-gombot az Otthon, a Munkahely vagy egy mentett hely útvonalához a Vezérlőközpontba, a zárolási képernyőre vagy a Művelet gombra.",
+      "tr": "Ev, İş ya da kayıtlı bir yer için Publit düğmesini Denetim Merkezi’ne, kilitli ekrana veya Eylem düğmesine ekle."
+     }
+    },
+    {
+     "symbol": "location",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Departures nearby, spoken",
+      "de": "Abfahrten in der Nähe, gesprochen",
+      "fr": "Départs à proximité, à voix haute",
+      "it": "Partenze vicine, a voce",
+      "es": "Salidas cercanas, en voz alta",
+      "pt-PT": "Partidas por perto, em voz alta",
+      "nl": "Vertrekken in de buurt, uitgesproken",
+      "pl": "Odjazdy w pobliżu, na głos",
+      "uk": "Відправлення поруч, голосом",
+      "ro": "Plecări în apropiere, cu voce",
+      "cs": "Odjezdy poblíž nahlas",
+      "sv": "Avgångar i närheten, upplästa",
+      "el": "Κοντινές αναχωρήσεις, με φωνή",
+      "hu": "Közeli indulások, felolvasva",
+      "tr": "Yakındaki kalkışlar, sesli"
+     },
+     "text": {
+      "en": "“Departures near me in Publit” tells you what leaves next from the closest stop, without opening the app.",
+      "de": "„Abfahrten in meiner Nähe in Publit“ sagt dir, was als Nächstes an der nächsten Haltestelle fährt, ohne die App zu öffnen.",
+      "fr": "« Départs près de moi dans Publit » vous dit ce qui part ensuite de l’arrêt le plus proche, sans ouvrir l’app.",
+      "it": "«Partenze vicino a me in Publit» ti dice cosa parte dalla fermata più vicina, senza aprire l’app.",
+      "es": "«Salidas cerca de mí en Publit» te dice qué sale a continuación de la parada más cercana, sin abrir la app.",
+      "pt-PT": "«Partidas perto de mim no Publit» diz-lhe o que parte a seguir da paragem mais próxima, sem abrir a app.",
+      "nl": "‘Vertrekken bij mij in de buurt in Publit’ vertelt wat er straks vertrekt bij de dichtstbijzijnde halte, zonder de app te openen.",
+      "pl": "„Odjazdy w pobliżu w Publit” mówi, co odjeżdża za chwilę z najbliższego przystanku, bez otwierania aplikacji.",
+      "uk": "«Відправлення поруч у Publit» скаже, що відправляється далі з найближчої зупинки, не відкриваючи застосунок.",
+      "ro": "„Plecări lângă mine în Publit” îți spune ce pleacă în curând din cea mai apropiată stație, fără să deschizi aplicația.",
+      "cs": "„Odjezdy v mém okolí v Publit“ řekne, co jede z nejbližší zastávky, aniž byste otevírali aplikaci.",
+      "sv": "”Avgångar nära mig i Publit” berättar vad som går härnäst från närmaste hållplats, utan att öppna appen.",
+      "el": "Το «Αναχωρήσεις κοντά μου στο Publit» σου λέει τι φεύγει μετά από την πιο κοντινή στάση, χωρίς να ανοίξεις την εφαρμογή.",
+      "hu": "Az „Indulások a közelemben a Publit appban” megmondja, mi indul legközelebb a legközelebbi megállóból, az app megnyitása nélkül.",
+      "tr": "“Publit içinde yakınımdaki kalkışlar”, uygulamayı açmadan en yakın duraktan sıradaki kalkışları söyler."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Siri: more ways to ask for your routes (“Route home with Publit”, “How do I get to work with Publit”, “How do I get to … with Publit”) in all app languages; Publit opens straight on the routes without the launch animation.",
+     "Control Center, Lock Screen and Action Button (iOS 18): a “Route” control for Home, Work or a saved place.",
+     "Siri and Shortcuts: “Departures nearby” speaks the next departures at the closest stop."
+    ],
+    "de": [
+     "Siri: mehr Formulierungen für deine Routen („Route nach Hause mit Publit“, „Wie komme ich mit Publit zur Arbeit“, „Wie komme ich mit Publit nach …“) in allen App-Sprachen; Publit öffnet direkt die Verbindungen ohne Start-Animation.",
+     "Kontrollzentrum, Sperrbildschirm und Aktionstaste (iOS 18): ein „Route“-Knopf für Zuhause, Arbeit oder einen gespeicherten Ort.",
+     "Siri und Kurzbefehle: „Abfahrten in der Nähe“ sagt die nächsten Abfahrten an der nächsten Haltestelle."
+    ]
+   }
+  },
+  {
    "build": 125,
    "version": "1.2",
    "date": "2026-12-01",
