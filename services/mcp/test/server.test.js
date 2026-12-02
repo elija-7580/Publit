@@ -15,7 +15,8 @@ test('lists the tools with the widget link and serves the widget', async () => {
   assert.deepEqual(tools.map(t => t.name).sort(), ['departures', 'plan_trip', 'search_places', 'trip_status']);
   const plan = tools.find(t => t.name === 'plan_trip');
   assert.equal(plan._meta.ui.resourceUri, WIDGET_URI);
-  assert.equal(plan._meta['openai/outputTemplate'], OPENAI_WIDGET_URI);
+  assert.equal(plan._meta['openai/outputTemplate'], WIDGET_URI);
+  assert.ok(plan.outputSchema);
   assert.equal(plan.annotations.readOnlyHint, true);
   assert.equal(tools.find(t => t.name === 'trip_status')._meta, undefined);
   const res = await client.readResource({ uri: WIDGET_URI });
