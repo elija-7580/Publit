@@ -139,6 +139,14 @@ struct NearbyWidgetIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Favourite stops")
     var favorites: [StopEntity]?
+
+    /// Wish #41: one entry per stop with both directions, not one per side of the road.
+    @Parameter(title: "Both directions together", default: false)
+    var byStation: Bool
+
+    /// Wish #38: stops never to show here (the widget cannot read the app's hidden stops).
+    @Parameter(title: "Stops to leave out")
+    var leaveOut: [StopEntity]?
 }
 
 struct NearbyEntry: TimelineEntry {
@@ -175,7 +183,11 @@ struct NearbyProvider: AppIntentTimelineProvider {
         }
         let limit = family == .systemLarge ? 3 : family == .systemMedium ? 2 : 1
         do {
-            let stops = try await NearbyBoard.load(at: here, favorites: favorites, limit: limit, now: now)
+            let stops = try await NearbyBoard.load(at: here, favorites: favorites, limit: limit,
+                                                   byStation: configuration.byStation,
+                                                   leaveOut: (configuration.leaveOut ?? []).map {
+                                                       NearbyFavorite(stopId: $0.stopId, name: $0.name, coordinate: LatLon(lat: $0.lat, lon: $0.lon))
+                                                   }, now: now)
             return NearbyEntry(date: now, stops: stops)
         } catch {
             return NearbyEntry(date: now, stops: [], state: .failed)

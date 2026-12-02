@@ -41,6 +41,10 @@ struct TripView: View {
     @State private var departuresStop: Place?
     /// "Plan from this vehicle": you are on board and go on from a stop still ahead.
     @State private var showsOnBoard = false
+    /// The stop a get-off reminder is set for from this trip (wish #43), and what was said about it.
+    @State private var getOffStop: String?
+    @State private var getOffNote: String?
+    @State private var getOffArrival: Date?
 
     private var leg: Leg? { trip?.legs.first(where: \.isTransit) }
     private var savedLine: SavedLine {
@@ -74,6 +78,13 @@ struct TripView: View {
                         .accessibilityIdentifier("planFromVehicle")
                     }
                 }
+                if let getOffNote {
+                    Section {
+                        Label(getOffNote, systemImage: getOffStop == nil ? "bell.slash" : "bell.fill")
+                            .font(.subheadline)
+                            .accessibilityIdentifier("getOffNote")
+                    }
+                }
                 if !leg.trainDivisionAlerts.isEmpty {
                     Section { TrainDivisionNotice(leg: leg) }
                 }
@@ -91,6 +102,13 @@ struct TripView: View {
                             }
                             Button { app.route(from: Self.place(stop), source: .line) } label: {
                                 Label("Route from here", systemImage: "arrow.uturn.right")
+                            }
+                            // Wish #43: on the bus without a planned trip, an alert before your stop.
+                            if canGetOff(at: i, progress: progress) {
+                                Button { Task { await remindToGetOff(leg, at: stop) } } label: {
+                                    Label(getOffStop == stop.name ? L10n.t("Reminder set") : L10n.t("Remind me to get off here"),
+                                          systemImage: getOffStop == stop.name ? "bell.fill" : "bell")
+                                }
                             }
                             // The stop's own departure board; back returns to this trip.
                             if (stop.parentId ?? stop.stopId) != nil {
@@ -166,6 +184,39 @@ struct TripView: View {
         }
     }
 
+    /// A stop still ahead, after the one you board at.
+    private func canGetOff(at i: Int, progress: TripProgress) -> Bool {
+        guard i > 0, !isPast(i, progress: progress), stops[i].cancelled != true else { return false }
+        if let board = focusStops.min() { return i > board }
+        return true
+    }
+
+    /// Sets (or, tapped again, clears) the reminder for getting off at `stop`; one per trip.
+    private func remindToGetOff(_ leg: Leg, at stop: Place) async {
+        if let current = getOffStop, let old = stops.first(where: { $0.name == current }) {
+            GetOffReminder.cancel(for: GetOffReminder.ride(leg, endingAt: old))
+            getOffStop = nil
+            if current == stop.name {
+                getOffNote = L10n.t("Reminder removed")
+                AccessibilityNotification.Announcement(getOffNote ?? "").post()
+                return
+            }
+        }
+        let ride = GetOffReminder.ride(leg, endingAt: stop)
+        switch await GetOffReminder.schedule(for: ride) {
+        case .scheduled(let date):
+            getOffStop = stop.name
+            getOffArrival = ride.endTime
+            getOffNote = L10n.f("We'll remind you at %@ to get off at %@.", Fmt.time(date, tz: stop.tz ?? leg.to.tz), stop.name)
+        case .tooLate:
+            getOffNote = L10n.t("This stop is less than two minutes away.")
+        case .denied:
+            getOffNote = L10n.t("Allow notifications for Publit in Settings.")
+        }
+        // VoiceOver users hear the result right away (the wish came from someone riding with VoiceOver).
+        AccessibilityNotification.Announcement(getOffNote ?? "").post()
+    }
+
     private func isPast(_ i: Int, progress: TripProgress) -> Bool {
         switch progress {
         case .finished: return true
@@ -219,6 +270,12 @@ struct TripView: View {
             stops = all
             trip = fresh
             errorMessage = nil
+            // A get-off reminder set here moves with the live arrival while the trip is open.
+            if let name = getOffStop, let freshLeg, let stop = all.first(where: { $0.name == name }),
+               let at = stop.arrival ?? stop.departure, let set = getOffArrival, abs(at.timeIntervalSince(set)) >= 60 {
+                getOffArrival = at
+                _ = await GetOffReminder.schedule(for: GetOffReminder.ride(freshLeg, endingAt: stop))
+            }
         } catch {
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
                 errorMessage = error.localizedDescription

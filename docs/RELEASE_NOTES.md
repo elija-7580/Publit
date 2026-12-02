@@ -14,6 +14,28 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Routes: earlier departures that only wait longer at a change are listed too, marked "Longer wait" with the minutes and the stop.
 - Trip screen: on the walk to the stop it says that it switches to the ride by itself.
 
+## Publit 1.2 (build 132) – 2026-12-02
+
+### Deutsch
+
+- In der Nähe: Haltestelle dauerhaft ausblenden (lange drücken); Einstellungen → Stationen listet ausgeblendete.
+- In der Nähe: eine Verkehrsart weniger zeigen, etwa Busse; ihre Haltestellen klappen in eine Zeile unter den anderen.
+- Einstellungen → Allgemein: Der Tickets-Tab lässt sich aus der Tableiste nehmen.
+- Selbst gebaute Routen und gespeicherte Fahrten: dieselben Linien eine Abfahrt früher oder später.
+- Abfahrten: „Hier ans Aussteigen erinnern“ an jeder Haltestelle einer Fahrt, mit VoiceOver-Ansage.
+- Widget „Abfahrten in der Nähe“: beide Richtungen einer Haltestelle zusammen und Haltestellen weglassen.
+- Züge ohne eigene Farbe sind nach Art eingefärbt (Intercity blau, Regionalzug petrol); Orange bleibt für Verspätungen.
+
+### English
+
+- Nearby: hide a stop for good (touch and hold it); Settings → Stations lists hidden stops.
+- Nearby: show a kind of transport less, e.g. buses; their stops fold into one row below the others.
+- Settings → General: the Tickets tab can be left out of the tab bar.
+- Routes built leg by leg and saved trips: the same lines one departure earlier or later.
+- Departures: "Remind me to get off here" on every stop of a ride, announced by VoiceOver.
+- Widget "Departures nearby": both directions of a stop together, and stops to leave out.
+- Trains without their own colour are coloured by kind (Intercity blue, regional teal); orange is left for delays.
+
 ## Publit 1.2 (build 131) – 2026-12-02
 
 ### Deutsch

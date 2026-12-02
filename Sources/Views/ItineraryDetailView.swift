@@ -250,6 +250,11 @@ struct ItineraryDetailView: View {
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
             }
 
+            // Wish #45: a route built leg by leg (or saved) moves to another departure, its lines kept.
+            if RouteShift.canShift(itinerary), itinerary.builtFrom != nil || trips.saved(itinerary) != nil {
+                ShiftRouteSection(route: itinerary) { built = BuiltRoute(itinerary: $0) }
+            }
+
             // The way back in one tap (Plan): the list with start and destination swapped, from the arrival on.
             if let onReturnTrip, !isBikeOrCar {
                 Section {
