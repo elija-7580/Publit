@@ -87,7 +87,11 @@
     notify('ui/notifications/initialized', {});
   });
   if (window.openai) { setTheme(window.openai.theme); if (window.openai.toolOutput) show(window.openai.toolOutput); }
-  new ResizeObserver(() => notify('ui/notifications/size-changed', { height: Math.ceil(document.documentElement.scrollHeight) })).observe(document.body);
+  new ResizeObserver(() => {
+    const height = Math.ceil(document.documentElement.scrollHeight);
+    notify('ui/notifications/size-changed', { height });
+    if (window.openai && typeof window.openai.notifyIntrinsicHeight === 'function') window.openai.notifyIntrinsicHeight(height);
+  }).observe(document.body);
 
   /* ---------- map: every leg as a line, projected onto the box ---------- */
   function map(legs) {
