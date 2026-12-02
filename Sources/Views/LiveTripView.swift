@@ -681,13 +681,23 @@ struct LiveTripView: View {
         .accessibilityIdentifier("guideVoice")
     }
 
-    /// A vibration for each new cue, and the words when spoken directions are on.
+    /// A vibration for each new cue, and the words: read out by VoiceOver when it is on (#300),
+    /// otherwise spoken when spoken directions are on.
     private func announce(_ cue: GuideCue?) {
         guard let cue, !announced.contains(cue.key) else { return }
         announced.insert(cue.key)
         feedbackKind = cue.kind
         feedback += 1
-        if voice { GuideVoice.shared.say(cue.text) }
+        switch GuideCueSpeaker.choose(voiceOverRunning: UIAccessibility.isVoiceOverRunning, spokenDirections: voice) {
+        case .voiceOver:
+            // Queued behind what VoiceOver is reading, so "get off at the next stop" is not cut off.
+            let words = NSAttributedString(string: cue.text, attributes: [.accessibilitySpeechQueueAnnouncement: true])
+            UIAccessibility.post(notification: .announcement, argument: words)
+        case .guideVoice:
+            GuideVoice.shared.say(cue.text)
+        case .nobody:
+            break
+        }
     }
 
     /// "Your change at Ostbahnhof may not work (40 %). Backup: S7 at 13:27"
