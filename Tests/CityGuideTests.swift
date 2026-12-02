@@ -112,6 +112,14 @@ final class CityGuideTests: XCTestCase {
         XCTAssertEqual(TripAlternative.pick([it, late], at: it.startTime.addingTimeInterval(-120))?.id, it.id)
         XCTAssertNil(TripAlternative.pick([it], at: it.legs[3].startTime))
     }
+
+    /// #300: with VoiceOver on, VoiceOver reads the cue, whatever "spoken directions" says.
+    func testVoiceOverReadsCuesAndPublitsVoiceStaysQuiet() {
+        XCTAssertEqual(GuideCueSpeaker.choose(voiceOverRunning: true, spokenDirections: false), .voiceOver)
+        XCTAssertEqual(GuideCueSpeaker.choose(voiceOverRunning: true, spokenDirections: true), .voiceOver, "never two voices at once")
+        XCTAssertEqual(GuideCueSpeaker.choose(voiceOverRunning: false, spokenDirections: true), .guideVoice)
+        XCTAssertEqual(GuideCueSpeaker.choose(voiceOverRunning: false, spokenDirections: false), .nobody)
+    }
 }
 
 final class LineContrastTests: XCTestCase {
