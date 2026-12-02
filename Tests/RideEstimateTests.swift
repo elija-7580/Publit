@@ -89,6 +89,40 @@ final class RideEstimateTests: XCTestCase {
         XCTAssertEqual(plan.progress, TripProgress.at(now, stops: stops()))
     }
 
+    // MARK: Ahead of the times (an earlier U-Bahn, 02.12.2026)
+
+    func testLeadAtAStopReachedEarly() {
+        // At stop 3 (due at 360 s) at 200 s: 160 s ahead.
+        XCTAssertEqual(RideEstimate.lead(.atStop(index: 3), at: t0.addingTimeInterval(200), stops: stops()), 160)
+        // Half way from stop 1 (dep 150) to stop 2 (arr 240), due at 195 s, seen at 300 s: 105 s behind.
+        XCTAssertEqual(RideEstimate.lead(.between(index: 1, fraction: 0.5), at: t0.addingTimeInterval(300), stops: stops()), -105)
+        // Waiting at the first stop before the departure is not being ahead.
+        XCTAssertEqual(RideEstimate.lead(.atStop(index: 0), at: t0.addingTimeInterval(-200), stops: stops()), 0)
+    }
+
+    func testWithoutGPSTheTimesGoOnFromTheLastFix() {
+        // Last fix at stop 2 at 60 s (due at 240 s): the vehicle runs 180 s ahead.
+        let anchor = RideEstimate.Anchor.from(.atStop(index: 2), at: t0.addingTimeInterval(60), stops: stops())
+        XCTAssertEqual(anchor?.lead, 180)
+        let now = t0.addingTimeInterval(130)
+        let r = RideEstimate.estimate(stops: stops(), now: now, realTime: true, gps: nil, anchor: anchor, samples: [])
+        XCTAssertEqual(r.basis, .lastFix)
+        XCTAssertEqual(r.progress, TripProgress.at(now.addingTimeInterval(180), stops: stops()))
+        XCTAssertGreaterThan(r.progress.stopValue(count: 6), TripProgress.at(now, stops: stops()).stopValue(count: 6))
+    }
+
+    func testSmallOrOldOrHugeLeadsAreLeftOut() {
+        let now = t0.addingTimeInterval(130)
+        var a = RideEstimate.Anchor(stopIndex: 1, time: t0, atStop: true)
+        a.lead = 20
+        XCTAssertEqual(RideEstimate.usableLead(a, now: now), 0)
+        a.lead = 600
+        XCTAssertEqual(RideEstimate.usableLead(a, now: now), 0)
+        a.lead = 120
+        XCTAssertEqual(RideEstimate.usableLead(a, now: now), 120)
+        XCTAssertEqual(RideEstimate.usableLead(a, now: t0.addingTimeInterval(RideEstimate.leadFor + 1)), 0)
+    }
+
     func testCountsStopsUndergroundFromTheLastFix() {
         // Last fix at stop 1 (t = 120 s). Then: stand, run, stop 2, run, stop 3 and standing there now.
         let anchor = RideEstimate.Anchor(stopIndex: 1, time: t0.addingTimeInterval(120), atStop: true)
