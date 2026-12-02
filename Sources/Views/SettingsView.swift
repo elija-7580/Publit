@@ -41,14 +41,25 @@ struct SettingsView: View {
     @State private var reportURL: URL?
     @State private var showWishes = false
     @State private var showSupport = false
+    /// "Report a problem" from the start page: by email or on GitHub.
+    @State private var showReport = false
+    @Environment(\.openURL) private var openURL
     /// The latest "What's new" story, again on request.
     @State private var showStory = false
     /// Text in the settings search.
     @State private var query = ""
 
+    /// Version, device and what Publit recorded, under every report (email or GitHub).
+    private var reportFooter: String {
+        let s = summary ?? HangLog.Summary()
+        return """
+        Publit \(AppInfo.version) (\(AppInfo.build)) · \(HangLog.device) · iOS \(UIDevice.current.systemVersion)
+        Recorded: \(s.freezes) freezes, \(s.errors) failed requests, \(s.crashes) crashes, \(s.exits) unexpected exits
+        """
+    }
+
     /// A new GitHub issue with version, device and counts filled in; the diagnostics file is attached by hand.
     private var issueURL: URL {
-        let s = summary ?? HangLog.Summary()
         let body = """
         **What happened?**
 
@@ -57,13 +68,33 @@ struct SettingsView: View {
 
 
         ---
-        Publit \(AppInfo.version) (\(AppInfo.build)) · \(HangLog.device) · iOS \(UIDevice.current.systemVersion)
-        Recorded: \(s.freezes) freezes, \(s.errors) failed requests, \(s.crashes) crashes, \(s.exits) unexpected exits
+        \(reportFooter)
         If you can, attach the file from Settings → Diagnostics → Share diagnostics.
         """
         var c = URLComponents(url: AppInfo.repositoryURL.appendingPathComponent("issues/new"), resolvingAgainstBaseURL: false)
         c?.queryItems = [URLQueryItem(name: "body", value: body)]
         return c?.url ?? AppInfo.repositoryURL
+    }
+
+    /// An email to support with version and device filled in: no GitHub account needed
+    /// (tester feedback 2 Dec 2026: "where can I report minor bugs?").
+    private var mailURL: URL? {
+        let body = """
+        What happened?
+
+
+        What did you expect?
+
+
+        ---
+        \(reportFooter)
+        """
+        var c = URLComponents()
+        c.scheme = "mailto"
+        c.path = AppInfo.supportEmail
+        c.queryItems = [URLQueryItem(name: "subject", value: "Publit \(AppInfo.version) (\(AppInfo.build)): problem"),
+                        URLQueryItem(name: "body", value: body)]
+        return c.url
     }
 
     /// Saved stops for the start screen (Home and Work too, when they are stops).
@@ -121,6 +152,37 @@ struct SettingsView: View {
                         }
                         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                         .accessibilityIdentifier("settingsTour")
+                        // Found at once, not only under Diagnostics: by email (no account) or on GitHub.
+                        Button { showReport = true } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "exclamationmark.bubble")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Color.signature)
+                                    .frame(width: 28, height: 28)
+                                    .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .accessibilityHidden(true)
+                                Text(L10n.t("Report a problem")).foregroundStyle(Color.ink)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                        .accessibilityIdentifier("settingsReport")
+                        .confirmationDialog(L10n.t("Report a problem"), isPresented: $showReport, titleVisibility: .visible) {
+                            Button(L10n.t("By email")) {
+                                // No mail app set up: GitHub instead, so the tap still leads somewhere.
+                                if let mailURL {
+                                    openURL(mailURL) { opened in if !opened { openURL(issueURL) } }
+                                } else {
+                                    openURL(issueURL)
+                                }
+                            }
+                            Button(L10n.t("On GitHub (account needed)")) { openURL(issueURL) }
+                        } message: {
+                            Text(L10n.t("Tell us what went wrong. Version and device are filled in for you."))
+                        }
                     } header: {
                         Text(L10n.t("Community"))
                     }

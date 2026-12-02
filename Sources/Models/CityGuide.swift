@@ -179,6 +179,18 @@ struct GuideCue: Equatable, Sendable {
     let text: String
 }
 
+/// Who says a new cue of the live trip (#300). With VoiceOver on it is VoiceOver, also while spoken
+/// directions are off: a cue that is only shown and felt does not reach someone who cannot see the
+/// screen. Never both voices at once.
+enum GuideCueSpeaker: Equatable, Sendable {
+    case voiceOver, guideVoice, nobody
+
+    static func choose(voiceOverRunning: Bool, spokenDirections: Bool) -> GuideCueSpeaker {
+        if voiceOverRunning { return .voiceOver }
+        return spokenDirections ? .guideVoice : .nobody
+    }
+}
+
 enum GuideCues {
     /// A turn is announced this far ahead.
     static let turnAhead = 30.0
