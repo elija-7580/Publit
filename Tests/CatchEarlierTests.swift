@@ -90,4 +90,75 @@ final class CatchEarlierTests: XCTestCase {
         XCTAssertEqual(CatchEarlier.minutesEarlier(picked, than: a), 2)
         XCTAssertNil(CatchEarlier.pick([ways[0]], for: a, target: target, at: now) { self.changes($0, at: now) })
     }
+
+    // MARK: A line that runs often (feedback 2 Dec 2026: "an hour earlier to catch the U4")
+
+    private func departure(route: String?, name: String?, headsign: String, trip: String, at m: Int,
+                           cancelled: Bool = false) throws -> StopTime {
+        let r = route.map { ",\"routeId\":\"\($0)\"" } ?? ""
+        let n = name.map { ",\"routeShortName\":\"\($0)\"" } ?? ""
+        let json = """
+        {"place":{"name":"S2","stopId":"s2","lat":48.02,"lon":16,"departure":"\(DateParsing.format(time(m)))"},
+         "mode":"SUBWAY","realTime":false,"headsign":"\(headsign)","tripId":"\(trip)"\(r)\(n),"cancelled":\(cancelled)}
+        """
+        return try TransitousClient.makeDecoder().decode(StopTime.self, from: Data(json.utf8))
+    }
+
+    private func outgoing(start: Int) throws -> Leg {
+        let json = """
+        {"mode":"SUBWAY","from":{"name":"S2","stopId":"s2","lat":48.02,"lon":16},"to":{"name":"S3","stopId":"s3","lat":48.03,"lon":16},
+         "duration":600,"startTime":"\(DateParsing.format(time(start)))","endTime":"\(DateParsing.format(time(start + 10)))",
+         "scheduledStartTime":"\(DateParsing.format(time(start)))","scheduledEndTime":"\(DateParsing.format(time(start + 10)))",
+         "realTime":false,"routeId":"U4","routeShortName":"U4","headsign":"Hütteldorf","tripId":"u4-a",
+         "legGeometry":{"points":"","precision":6,"length":0}}
+        """
+        return try TransitousClient.makeDecoder().decode(Leg.self, from: Data(json.utf8))
+    }
+
+    func testTheTargetKnowsWhenTheWayAsPlannedReachesThePlatform() throws {
+        let a = try broken()
+        let now = time(-20)
+        let target = try XCTUnwrap(CatchEarlier.target(a, changes: changes(a, at: now), at: now))
+        // The subway arrives at 21 (6 min late), no walk in between.
+        XCTAssertEqual(target.readyAt, time(21))
+    }
+
+    func testNextRunIsTheFirstReachableOneOfTheSameLine() throws {
+        let leg = try outgoing(start: 18)
+        let deps = [
+            try departure(route: "U4", name: "U4", headsign: "Hütteldorf", trip: "u4-a", at: 18),   // the missed one
+            try departure(route: "U4", name: "U4", headsign: "Hütteldorf", trip: "u4-b", at: 20),   // gone before arriving
+            try departure(route: "U4", name: "U4", headsign: "Heiligenstadt", trip: "u4-x", at: 22), // other direction
+            try departure(route: "U6", name: "U6", headsign: "Hütteldorf", trip: "u6-a", at: 22),   // other line
+            try departure(route: "U4", name: "U4", headsign: "Hütteldorf", trip: "u4-c", at: 23, cancelled: true),
+            try departure(route: "U4", name: "U4", headsign: "Hütteldorf", trip: "u4-d", at: 25),
+            try departure(route: "U4", name: "U4", headsign: "Hütteldorf", trip: "u4-e", at: 30),
+        ]
+        XCTAssertEqual(CatchEarlier.nextRun(deps, of: leg, readyAt: time(21)), time(25))
+        XCTAssertNil(CatchEarlier.nextRun(Array(deps.prefix(5)), of: leg, readyAt: time(21)))
+    }
+
+    func testTheLineIsMatchedByNameWhenTheFeedHasNoRouteId() throws {
+        let leg = try outgoing(start: 18)
+        XCTAssertTrue(CatchEarlier.sameLine(try departure(route: nil, name: "U4", headsign: "Hütteldorf", trip: "x", at: 25), leg))
+        XCTAssertFalse(CatchEarlier.sameLine(try departure(route: nil, name: nil, headsign: "Hütteldorf", trip: "x", at: 25), leg))
+    }
+
+    func testWaitingBeatsLeavingMuchEarlier() throws {
+        // Next U4 in 5 min, the earlier train leaves 60 min earlier: wait.
+        XCTAssertTrue(CatchEarlier.worthWaiting(300, minutesEarlier: 60))
+        // A REX every hour, an earlier subway 5 min before: leave earlier.
+        XCTAssertFalse(CatchEarlier.worthWaiting(3600, minutesEarlier: 5))
+        // Unknown or nothing within the hour: the rescue stands.
+        XCTAssertFalse(CatchEarlier.worthWaiting(nil, minutesEarlier: 60))
+        XCTAssertFalse(CatchEarlier.worthWaiting(300, minutesEarlier: 0))
+    }
+
+    func testTheSearchIsSkippedWhenTheNextRunComesSoonerThanAnyEarlierWayCouldSave() throws {
+        let a = try broken()
+        let now = time(-20)
+        let target = try XCTUnwrap(CatchEarlier.target(a, changes: changes(a, at: now), at: now))
+        // Ready at 21, must be there by 16: any earlier way leaves at least 5 min earlier.
+        XCTAssertEqual(CatchEarlier.minimumSaving(target), 300)
+    }
 }
