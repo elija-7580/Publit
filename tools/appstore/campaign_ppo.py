@@ -25,7 +25,8 @@ try:
         exp = r.json()["data"]
     eid = exp["id"]
     have = {t["attributes"]["name"]: t for t in cu.call("GET", f"/v2/appStoreVersionExperiments/{eid}/appStoreVersionExperimentTreatments").json().get("data", [])}
-    for tr in cfg["treatments"]:
+    editable = exp["attributes"].get("state") in (None, "PREPARE_FOR_SUBMISSION", "REJECTED")
+    for tr in (cfg["treatments"] if editable else []):
         t = have.get(tr["name"])
         if not t:
             r = cu.call("POST", "/v1/appStoreVersionExperimentTreatments", {"data": {"type": "appStoreVersionExperimentTreatments",
@@ -53,6 +54,9 @@ try:
                 cu.call("DELETE", f"/v1/appScreenshots/{s['id']}")
             n = sum(cu.put_file("appScreenshots", {}, {"appScreenshotSet": cu.rel("appScreenshotSets", sid)}, f"{MOCK}/iphone/{lang}/{f}") for f in tr["order"])
             cu.log("treatment", tr["name"], loc, n, "/", len(tr["order"]))
+    if os.environ.get("PPO_START") == "1" and exp["attributes"].get("state") == "APPROVED":  # approved by Apple: start the test
+        r = cu.call("PATCH", f"/v2/appStoreVersionExperiments/{eid}", {"data": {"type": "appStoreVersionExperiments", "id": eid, "attributes": {"started": True}}})
+        cu.log("experiment started", r.status_code)
     if os.environ.get("PPO_SUBMIT") == "1":
         open_ = cu.call("GET", f"/v1/apps/{app}/reviewSubmissions?filter[state]=READY_FOR_REVIEW&filter[platform]=IOS").json().get("data", [])
         sub = open_[0]["id"] if open_ else cu.call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",

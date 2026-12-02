@@ -112,6 +112,7 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
           # With events or pages in the same run, the experiment goes into their review submission instead.
           PPO_SUBMIT: ${{ inputs.ppo == 'submit' && inputs.submit_events == '' && inputs.submit_pages == '' && '1' || '' }}
+          PPO_START: ${{ inputs.ppo == 'submit' && '1' || '' }}
         run: rm -f report.txt; python3 tools/appstore/campaign_ppo.py; cat report.txt >> docs/appstore/campaigns/upload-report.txt; cat report.txt
       - name: Read current App Store texts
         if: ${{ inputs.aso_read }}

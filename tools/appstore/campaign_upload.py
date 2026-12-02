@@ -137,7 +137,13 @@ def page_locs(pid):
                                                                       "relationships": {"appCustomProductPage": rel("appCustomProductPages", pid)}}})
         if r.status_code >= 300: return None, {}
         vs = [r.json()["data"]]
-    vid = vs[0]["id"]
+    # An approved page is live and locked: edits go into a new version, which then goes to review.
+    edit = [v for v in vs if (v["attributes"].get("state") or "PREPARE_FOR_SUBMISSION") in ("PREPARE_FOR_SUBMISSION", "REJECTED")]
+    if not edit and REPLACE:
+        r = call("POST", "/v1/appCustomProductPageVersions", {"data": {"type": "appCustomProductPageVersions",
+                                                                      "relationships": {"appCustomProductPage": rel("appCustomProductPages", pid)}}})
+        if r.status_code < 300: edit = [r.json()["data"]]; log("page new version", pid)
+    vid = (edit or vs)[0]["id"]
     ls = call("GET", f"/v1/appCustomProductPageVersions/{vid}/appCustomProductPageLocalizations").json().get("data", [])
     return vid, {l["attributes"]["locale"]: l["id"] for l in ls}
 
