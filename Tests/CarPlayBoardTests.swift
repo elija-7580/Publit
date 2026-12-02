@@ -44,6 +44,7 @@ final class CarPlayBoardTests: XCTestCase {
         XCTAssertEqual(CarPlayBoard.savedStops(stops, near: nil).first?.id, "s0")
     }
 
+    #if canImport(ActivityKit)
     func testTripCardFromLiveActivity() {
         var s = TripActivityAttributes.ContentState(
             phase: "beforeLeaving", headline: "Leave in 6 min", detail: "", nextEvent: now, delayMinutes: 4,
@@ -62,6 +63,7 @@ final class CarPlayBoardTests: XCTestCase {
         XCTAssertEqual(row.text, "Leave in 6 min")
         XCTAssertTrue(row.detail.hasPrefix("REX 7 · Wien Hbf"), row.detail)
     }
+    #endif
 
     /// Apple's driving task rules: lists ready for 12 items, refresh not more often than every 10 seconds,
     /// and never more than two templates (the start list and one pushed list or card).
