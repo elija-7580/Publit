@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 130) – 2026-12-02
+
+### Deutsch
+
+- Park & Ride: Mit dem Auto zur ersten Haltestelle fahren die Routen zum Bahnhof (etwa Krems), statt zwei Minuten entfernt für einen Bus zu parken.
+
+### English
+
+- Park & Ride: with the car to the first stop, routes drive to the train station (for example Krems) instead of parking two minutes away for a bus.
+
 ## Publit 1.2 (build 129) – 2026-12-02
 
 ### Deutsch
