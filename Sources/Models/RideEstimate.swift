@@ -281,3 +281,34 @@ extension GetOffWatch {
         return isDue(alert, progress: progress, stopCount: stopCount, metresToExit: nil)
     }
 }
+
+// Here, not next to `VehiclePositionSource`: that file is shared with targets without `RideEstimate`.
+extension VehiclePositionSource {
+    /// Riding at least this fast (m/s): you are in a vehicle, not waiting on the platform.
+    static let ridingSpeed: Double = 3
+
+    /// Your place on this run when you are riding it (02.12.2026): your fix lies on its line, you
+    /// move faster than walking, and the times are within three stops of it. Waiting at a stop is
+    /// not riding; nil then, and the times decide.
+    static func riding(_ here: LatLon?, speed: Double?, stops: [Place], path: [LatLon], at now: Date) -> TripProgress? {
+        guard let here, let speed, speed >= ridingSpeed, stops.count >= 2,
+              let first = stops.first.flatMap({ $0.departure ?? $0.arrival }),
+              let last = stops.last.flatMap({ $0.arrival ?? $0.departure }),
+              now >= first.addingTimeInterval(-60), now <= last.addingTimeInterval(10 * 60),
+              let gps = TripProgress.located(here, stops: stops, path: path) else { return nil }
+        let byTime = TripProgress.at(now, stops: stops)
+        guard abs(gps.stopValue(count: stops.count) - byTime.stopValue(count: stops.count)) <= 3 else { return nil }
+        return gps
+    }
+
+    /// Where the vehicle is: your place while riding it, else the times, moved on by how far ahead
+    /// (or behind) it was at your last fix on it.
+    static func estimate(riding: TripProgress?, anchor: RideEstimate.Anchor?, stops: [Place], realTime: Bool,
+                         at now: Date) -> (progress: TripProgress, source: VehiclePositionSource) {
+        if let riding { return (riding, .yourLocation) }
+        let lead = RideEstimate.usableLead(anchor, now: now)
+        let progress = TripProgress.at(now.addingTimeInterval(lead), stops: stops)
+        let source = of(progress, realTime: realTime)
+        return (progress, lead != 0 && source != .unavailable ? .lastFix : source)
+    }
+}
