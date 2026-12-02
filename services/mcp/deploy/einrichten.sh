@@ -59,7 +59,7 @@ TAR="$(mktemp -t publit-mcp).tar"
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 git -C "$ROOT" archive --format=tar -o "$TAR" "HEAD:services/mcp"
 tar -tf "$TAR" | grep -qx 'package-lock.json' || fail "package-lock.json fehlt im Paket ($TAR)."
-scp -q "$TAR" "$VPS:/tmp/publit-mcp.tar" && rm -f "$TAR"
+ssh "$VPS" "cat > /tmp/publit-mcp.tar" < "$TAR" && rm -f "$TAR"
 ssh "$VPS" "set -e; sudo rm -rf $APP.neu; sudo install -d -m 755 $APP.neu; sudo tar -xf /tmp/publit-mcp.tar -C $APP.neu; rm -f /tmp/publit-mcp.tar
   cd $APP.neu; ls -A; sudo npm ci --omit=dev --no-audit --no-fund >/dev/null; sudo chown -R root:root $APP.neu
   sudo rm -rf $APP.alt; if [ -d $APP ]; then sudo mv $APP $APP.alt; fi; sudo mv $APP.neu $APP; echo 'Code bereit in $APP'"
