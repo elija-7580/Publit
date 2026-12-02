@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 136,
+   "version": "1.3",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "location.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Train where you are",
+      "de": "Zug dort, wo du bist",
+      "fr": "Le train là où tu es",
+      "it": "Il treno dove sei tu",
+      "es": "El tren donde estás",
+      "pt-PT": "O comboio onde estás",
+      "nl": "De trein waar jij bent",
+      "pl": "Pociąg tam, gdzie jesteś",
+      "uk": "Потяг там, де ти",
+      "ro": "Trenul acolo unde ești",
+      "cs": "Vlak tam, kde jsi",
+      "sv": "Tåget där du är",
+      "el": "Το τρένο εκεί που είσαι",
+      "hu": "A vonat ott, ahol vagy",
+      "tr": "Tren bulunduğun yerde"
+     },
+     "text": {
+      "en": "In a tunnel, the vehicle on the map now carries on from your last location instead of falling back to the timetable when your train runs early.",
+      "de": "Im Tunnel fährt das Fahrzeug auf der Karte jetzt ab deinem letzten Standort weiter, statt auf den Fahrplan zurückzufallen, wenn dein Zug früher dran ist.",
+      "fr": "Dans un tunnel, le véhicule sur la carte continue désormais depuis ta dernière position au lieu de revenir à l'horaire quand ton train est en avance.",
+      "it": "In galleria il mezzo sulla mappa ora prosegue dalla tua ultima posizione invece di tornare all'orario quando il tuo treno è in anticipo.",
+      "es": "En un túnel, el vehículo del mapa ahora sigue desde tu última ubicación en lugar de volver al horario cuando tu tren va adelantado.",
+      "pt-PT": "Num túnel, o veículo no mapa continua agora a partir da tua última localização em vez de voltar ao horário quando o teu comboio vai adiantado.",
+      "nl": "In een tunnel rijdt het voertuig op de kaart nu verder vanaf je laatste locatie, in plaats van terug te vallen op de dienstregeling als je trein te vroeg is.",
+      "pl": "W tunelu pojazd na mapie jedzie teraz dalej od Twojej ostatniej lokalizacji, zamiast wracać do rozkładu, gdy Twój pociąg jest przed czasem.",
+      "uk": "У тунелі транспорт на карті тепер рухається далі від твого останнього місцезнаходження, а не повертається до розкладу, коли твій потяг іде раніше.",
+      "ro": "Într-un tunel, vehiculul de pe hartă continuă acum de la ultima ta locație în loc să revină la orar când trenul tău e înainte de timp.",
+      "cs": "V tunelu teď vozidlo na mapě pokračuje od tvé poslední polohy, místo aby se vrátilo k jízdnímu řádu, když tvůj vlak jede dřív.",
+      "sv": "I en tunnel fortsätter fordonet på kartan nu från din senaste plats i stället för att falla tillbaka på tidtabellen när ditt tåg ligger före.",
+      "el": "Σε τούνελ, το όχημα στον χάρτη συνεχίζει τώρα από την τελευταία σου θέση αντί να επιστρέφει στο δρομολόγιο όταν το τρένο σου είναι νωρίτερα.",
+      "hu": "Alagútban a jármű a térképen mostantól az utolsó helyzetedtől halad tovább, nem ugrik vissza a menetrendhez, ha a vonatod korábban jár.",
+      "tr": "Tünelde haritadaki araç artık trenin erken gittiğinde tarifeye dönmek yerine son konumundan devam ediyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: when GPS drops in a tunnel, the vehicle position carries on from your last location (ahead of or behind the times) instead of the plain timetable."
+    ],
+    "de": [
+     "Live-Fahrt: Fällt GPS im Tunnel aus, läuft die Fahrzeugposition ab deinem letzten Standort weiter (vor oder hinter den Zeiten) statt nach dem reinen Fahrplan."
+    ]
+   }
+  },
+  {
    "build": 135,
    "version": "1.3",
    "date": "2026-12-02",

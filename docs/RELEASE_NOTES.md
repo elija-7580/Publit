@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 136) – 2026-12-02
+
+### Deutsch
+
+- Live-Fahrt: Fällt GPS im Tunnel aus, läuft die Fahrzeugposition ab deinem letzten Standort weiter (vor oder hinter den Zeiten) statt nach dem reinen Fahrplan.
+
+### English
+
+- Live trip: when GPS drops in a tunnel, the vehicle position carries on from your last location (ahead of or behind the times) instead of the plain timetable.
+
 ## Publit 1.3 (build 135) – 2026-12-02
 
 ### Deutsch

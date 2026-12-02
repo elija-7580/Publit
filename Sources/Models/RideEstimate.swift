@@ -102,6 +102,9 @@ enum RideEstimate {
         case gps
         /// Stops counted with the motion sensors since the last fix: estimated.
         case motion
+        /// From your last location on the line, carried on with the (live) timetable: your vehicle runs
+        /// ahead of (or behind) the times by as much as it did there. Estimated.
+        case lastFix
         /// From the live stop times: estimated.
         case liveTimes
         /// From the timetable: estimated.
@@ -122,6 +125,9 @@ enum RideEstimate {
         let time: Date
         /// True when the fix was right at the stop (the vehicle stood there).
         let atStop: Bool
+        /// Seconds the vehicle was ahead of the (live) times there (behind: negative). An earlier
+        /// U-Bahn, or one running early without live times: the timetable alone puts it too far back.
+        var lead: TimeInterval = 0
 
         /// The anchor of a confirmed (GPS) position.
         static func from(_ progress: TripProgress, at time: Date, count: Int) -> Anchor? {
@@ -132,6 +138,45 @@ enum RideEstimate {
             case .finished: return count > 0 ? Anchor(stopIndex: count - 1, time: time, atStop: true) : nil
             }
         }
+
+        /// The same, with how far ahead of the stop times the vehicle was there.
+        static func from(_ progress: TripProgress, at time: Date, stops: [Place]) -> Anchor? {
+            guard var a = from(progress, at: time, count: stops.count) else { return nil }
+            a.lead = RideEstimate.lead(progress, at: time, stops: stops)
+            return a
+        }
+    }
+
+    /// The lead of an anchor is used this long after it (later, another run may be under way).
+    static let leadFor: TimeInterval = 20 * 60
+    /// Leads up to this count (more is another run: `RunSwitch`); smaller than `minLead` is on time.
+    static let maxLead: TimeInterval = 6 * 60
+    static let minLead: TimeInterval = 30
+
+    /// Seconds the vehicle is ahead of the stop times, seen at `progress` at `time`. Waiting at the
+    /// first stop before the departure is not being ahead.
+    static func lead(_ progress: TripProgress, at time: Date, stops: [Place]) -> TimeInterval {
+        func dep(_ i: Int) -> Date? { stops[safe: i].flatMap { $0.departure ?? $0.arrival } }
+        func arr(_ i: Int) -> Date? { stops[safe: i].flatMap { $0.arrival ?? $0.departure } }
+        switch progress {
+        case .atStop(let i):
+            guard let a = arr(i), let d = dep(i) else { return 0 }
+            if time > d { return d.timeIntervalSince(time) }
+            if i > 0, time < a { return a.timeIntervalSince(time) }
+            return 0
+        case .between(let i, let f):
+            guard let d = dep(i), let a = arr(i + 1) else { return 0 }
+            return d.addingTimeInterval(f * a.timeIntervalSince(d)).timeIntervalSince(time)
+        case .notStarted, .finished:
+            return 0
+        }
+    }
+
+    /// The lead to go on from at `now`: none when small, old or too large to be the same run.
+    static func usableLead(_ anchor: Anchor?, now: Date) -> TimeInterval {
+        guard let anchor, now.timeIntervalSince(anchor.time) <= leadFor,
+              abs(anchor.lead) >= minLead, abs(anchor.lead) <= maxLead else { return 0 }
+        return anchor.lead
     }
 
     /// A fix older than this no longer says where you are (a tunnel, an underground line).
@@ -145,8 +190,10 @@ enum RideEstimate {
     static func estimate(stops: [Place], now: Date, realTime: Bool, gps: TripProgress?,
                          anchor: Anchor?, samples: [MotionSample]) -> Result {
         if let gps { return Result(progress: gps, basis: .gps) }
-        let byTime = TripProgress.at(now, stops: stops)
-        let timeResult = Result(progress: byTime, basis: realTime ? .liveTimes : .timetable)
+        // Ahead of (or behind) the times at the last fix: the times carried on from there.
+        let lead = usableLead(anchor, now: now)
+        let byTime = TripProgress.at(now.addingTimeInterval(lead), stops: stops)
+        let timeResult = Result(progress: byTime, basis: lead != 0 ? .lastFix : realTime ? .liveTimes : .timetable)
         guard stops.count >= 2, let anchor, anchor.time <= now,
               let counted = counted(stops: stops, now: now, anchor: anchor, samples: samples) else { return timeResult }
         // Arrived by the clock and the count agrees it is near the end: the timetable says so too.
@@ -197,6 +244,7 @@ extension RideEstimate.Basis {
         switch self {
         case .gps: return L10n.t("Position from your location.")
         case .motion: return L10n.t("Estimated: no GPS here. Stops counted with the motion sensors and the timetable.")
+        case .lastFix: return L10n.t("Estimated from your last location and the stop times.")
         case .liveTimes: return L10n.t("Position estimated from live stop times.")
         case .timetable: return L10n.t("Position estimated from the timetable.")
         }
@@ -206,6 +254,7 @@ extension RideEstimate.Basis {
         switch self {
         case .gps: return "location.fill"
         case .motion: return "waveform.path"
+        case .lastFix: return "location"
         case .liveTimes: return "dot.radiowaves.left.and.right"
         case .timetable: return "calendar"
         }
