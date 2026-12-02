@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+import XCTest
+@testable import Publit
+
+/// Wishes from the wish board (build 132): the same connection at another time (#45), train
+/// colours by kind (#40), hidden stops (#38) and kinds of transport shown less (#39).
+final class WishBoardTests: XCTestCase {
+    private let t0 = 1_791_360_000.0   // Wednesday 7 Oct 2026, 10:00 in Vienna
+
+    private func time(_ minutes: Int) -> Date { Date(timeIntervalSince1970: t0 + Double(minutes) * 60) }
+
+    /// Stops lie on a line, 0.01° of latitude apart, by the number in their name.
+    private func leg(_ mode: String, _ from: Int, _ to: Int, start: Int, end: Int, line: String? = nil) throws -> Leg {
+        func iso(_ m: Int) -> String { DateParsing.format(time(m)) }
+        func place(_ n: Int) -> String { "{\"name\":\"S\(n)\",\"stopId\":\"s\(n)\",\"lat\":\(48 + Double(n) * 0.01),\"lon\":16}" }
+        let ride = mode == "WALK" ? "" : ",\"tripId\":\"\(line ?? mode)-\(start)\",\"routeShortName\":\"\(line ?? mode)\""
+        let json = """
+        {"mode":"\(mode)","from":\(place(from)),"to":\(place(to)),"duration":\((end - start) * 60),
+         "startTime":"\(iso(start))","endTime":"\(iso(end))",
+         "scheduledStartTime":"\(iso(start))","scheduledEndTime":"\(iso(end))","realTime":false\(ride),
+         "legGeometry":{"points":"","precision":6,"length":0}}
+        """
+        return try TransitousClient.makeDecoder().decode(Leg.self, from: Data(json.utf8))
+    }
+
+    private func route(_ id: String, _ legs: [Leg]) -> Itinerary {
+        let rides = legs.filter(\.isTransit).count
+        return Itinerary(id: id, duration: Int(legs[legs.count - 1].endTime.timeIntervalSince(legs[0].startTime)),
+                         startTime: legs[0].startTime, endTime: legs[legs.count - 1].endTime,
+                         transfers: max(0, rides - 1), legs: legs)
+    }
+
+    /// Walk to S1, bus 7 to S2, tram 2 to S3, walk to S4.
+    private func built() throws -> Itinerary {
+        route("A", [try leg("WALK", 0, 1, start: 0, end: 5), try leg("BUS", 1, 2, start: 6, end: 16, line: "7"),
+                    try leg("TRAM", 2, 3, start: 20, end: 30, line: "2"), try leg("WALK", 3, 4, start: 30, end: 34)])
+    }
+
+    /// Bus 7 leaves S1 every 10 minutes (…, -4, 6, 16, 26 …), tram 2 leaves S2 every 15 (5, 20, 35 …).
+    /// Each answer also holds a faster other line, which must never be taken.
+    private func timetable() -> RouteShift.Search {
+        let make: @Sendable (Int, Int, Int, String, String) throws -> Itinerary = { from, to, start, mode, line in
+            func l(_ m: String, _ a: Int, _ b: Int, _ s: Int, _ e: Int, _ n: String?) throws -> Leg {
+                func iso(_ m: Int) -> String { DateParsing.format(Date(timeIntervalSince1970: 1_791_360_000.0 + Double(m) * 60)) }
+                func place(_ n: Int) -> String { "{\"name\":\"S\(n)\",\"stopId\":\"s\(n)\",\"lat\":\(48 + Double(n) * 0.01),\"lon\":16}" }
+                let ride = m == "WALK" ? "" : ",\"tripId\":\"\(n ?? m)-\(s)\",\"routeShortName\":\"\(n ?? m)\""
+                let json = """
+                {"mode":"\(m)","from":\(place(a)),"to":\(place(b)),"duration":\((e - s) * 60),"startTime":"\(iso(s))","endTime":"\(iso(e))",
+                 "scheduledStartTime":"\(iso(s))","scheduledEndTime":"\(iso(e))","realTime":false\(ride),"legGeometry":{"points":"","precision":6,"length":0}}
+                """
+                return try TransitousClient.makeDecoder().decode(Leg.self, from: Data(json.utf8))
+            }
+            var legs: [Leg] = []
+            if from == 0 { legs.append(try l("WALK", 0, 1, start - 6, start - 1, nil)) }
+            let rideFrom = from == 0 ? 1 : from
+            let rideTo = to == 4 ? 3 : to
+            legs.append(try l(mode, rideFrom, rideTo, start, start + 10, line))
+            if to == 4 { legs.append(try l("WALK", 3, 4, start + 10, start + 14, nil)) }
+            return Itinerary(id: "\(line)@\(start)", duration: 0, startTime: legs[0].startTime, endTime: legs[legs.count - 1].endTime,
+                             transfers: 0, legs: legs)
+        }
+        return { from, to, time, arriveBy in
+            let minute = Int((time.timeIntervalSince1970 - 1_791_360_000.0) / 60)
+            let bus = from.name == "S0"
+            let starts = bus ? stride(from: -44, through: 96, by: 10).map { $0 } : stride(from: -40, through: 95, by: 15).map { $0 }
+            let a = bus ? 0 : 2, b = bus ? 2 : 4
+            let usable = arriveBy
+                ? Array(starts.filter { $0 + 10 + (b == 4 ? 4 : 0) <= minute }.suffix(3))
+                : Array(starts.filter { $0 - (a == 0 ? 6 : 0) >= minute }.prefix(3))
+            var list = try usable.map { try make(a, b, $0, bus ? "BUS" : "TRAM", bus ? "7" : "2") }
+            if let s = usable.first { list.insert(try make(a, b, s + 1, "BUS", "X"), at: 0) }
+            return list
+        }
+    }
+
+    func testSameConnectionOneDepartureLaterKeepsTheLines() async throws {
+        let moved = try await XCTUnwrapAsync(try await RouteShift.shift(try built(), .later, search: timetable()))
+        let rides = moved.transitLegs
+        XCTAssertEqual(rides.map(\.lineName), ["7", "2"])
+        XCTAssertEqual(rides[0].startTime, time(16))
+        // The bus arrives at 26: the tram at 35 is the first one it still reaches.
+        XCTAssertEqual(rides[1].startTime, time(35))
+        XCTAssertEqual(moved.endTime, time(49))
+        XCTAssertNotNil(moved.builtFrom)
+    }
+
+    func testSameConnectionOneDepartureEarlier() async throws {
+        let moved = try await XCTUnwrapAsync(try await RouteShift.shift(try built(), .earlier, search: timetable()))
+        let rides = moved.transitLegs
+        XCTAssertEqual(rides.map(\.lineName), ["7", "2"])
+        XCTAssertEqual(rides[0].startTime, time(-4))
+        XCTAssertEqual(rides[1].startTime, time(20))
+    }
+
+    func testOnlyRidesAndWalksCanMove() throws {
+        XCTAssertTrue(RouteShift.canShift(try built()))
+        let bike = route("B", [try leg("BIKE", 0, 1, start: 0, end: 5), try leg("BUS", 1, 2, start: 6, end: 16, line: "7")])
+        XCTAssertFalse(RouteShift.canShift(bike))
+        XCTAssertFalse(RouteShift.canShift(route("C", [try leg("WALK", 0, 1, start: 0, end: 5)])))
+    }
+
+    func testNoSuchLineGivesNothing() async throws {
+        let none: RouteShift.Search = { _, _, _, _ in [] }
+        let moved = try await RouteShift.shift(try built(), .later, search: none)
+        XCTAssertNil(moved)
+    }
+
+    // MARK: Train colours (#40)
+
+    private struct Train: RouteStyled {
+        var mode = "REGIONAL_RAIL"
+        var routeColor: String? = nil
+        var routeTextColor: String? = nil
+        var routeShortName: String?
+        var displayName: String?
+    }
+
+    func testDutchSprinterAndIntercityGetDifferentColours() {
+        let sprinter = Train(routeShortName: "Sprinter", displayName: "Sprinter")
+        let intercity = Train(routeShortName: "Intercity", displayName: "Intercity")
+        XCTAssertEqual(ModeStyle.railTier(sprinter), .regional)
+        XCTAssertEqual(ModeStyle.railTier(intercity), .intercity)
+        XCTAssertNotEqual(sprinter.lineColors.background, intercity.lineColors.background)
+        XCTAssertEqual(ModeStyle.railTier(Train(mode: "LONG_DISTANCE", routeShortName: "ICE 615")), .highSpeed)
+        XCTAssertEqual(ModeStyle.railTier(Train(routeShortName: "IC 3037")), .intercity)
+        XCTAssertEqual(ModeStyle.railTier(Train(mode: "NIGHT_RAIL", routeShortName: "NJ 40466")), .night)
+        XCTAssertNil(ModeStyle.railTier(Train(mode: "SUBURBAN", routeShortName: "S3")))
+        XCTAssertNil(ModeStyle.railTier(Train(mode: "BUS", routeShortName: "IC")))
+    }
+
+    func testNoTrainIsTheOrangeOfADelay() {
+        for train in [Train(routeShortName: "Sprinter"), Train(routeShortName: "Intercity"), Train(routeShortName: "RE 5"),
+                      Train(mode: "LONG_DISTANCE", routeShortName: "123")] {
+            let hex = train.lineColors.background
+            XCTAssertNotEqual(hex, "D0571B")
+            XCTAssertNotEqual(hex.uppercased(), Palette.delay.light.uppercased())
+            XCTAssertGreaterThanOrEqual(LineColors.contrast(LineColors.RGB(hex: hex)!, LineColors.white), 4.5)
+        }
+    }
+
+    func testAnOperatorColourStillWins() {
+        XCTAssertEqual(Train(routeColor: "FFC917", routeShortName: "Intercity").lineColors.background, "FFC917")
+    }
+
+    // MARK: Nearby: hidden stops (#38) and kinds shown less (#39)
+
+    private func group(_ id: String, _ name: String, lat: Double, modes: [String]) throws -> StopGroup {
+        let times = try modes.enumerated().map { i, mode -> StopTime in
+            let json = """
+            {"place":{"name":"\(name)","stopId":"\(id)","lat":\(lat),"lon":16,"departure":"\(DateParsing.format(time(i + 1)))",
+             "scheduledDeparture":"\(DateParsing.format(time(i + 1)))"},"mode":"\(mode)","realTime":false,"headsign":"X",
+             "tripId":"t\(i)","routeShortName":"\(i)","agencyName":"A","source":"s","cancelled":false,"tripCancelled":false}
+            """
+            return try TransitousClient.makeDecoder().decode(StopTime.self, from: Data(json.utf8))
+        }
+        return StopGroup(id: id, name: name, coordinate: LatLon(lat: lat, lon: 16), stopIds: [id], departures: times, distance: nil)
+    }
+
+    func testHiddenStopsLeaveNearbyAndComeBack() throws {
+        let a = try group("a", "Hauptplatz", lat: 48.0, modes: ["BUS"])
+        let b = try group("b", "Bahnhof", lat: 48.01, modes: ["REGIONAL_RAIL"])
+        var raw = NearbyPrefs.adding(a, to: "")
+        raw = NearbyPrefs.adding(a, to: raw)   // twice is once
+        XCTAssertEqual(NearbyPrefs.hidden(raw).count, 1)
+        XCTAssertEqual(NearbyPrefs.visible([a, b], hidden: NearbyPrefs.hidden(raw)).map(\.id), ["b"])
+        // The same stop in another load: other group ID, same stop ID.
+        let again = StopGroup(id: "parent", name: "Hauptplatz", coordinate: a.coordinate, stopIds: ["a"], departures: a.departures)
+        XCTAssertTrue(NearbyPrefs.visible([again], hidden: NearbyPrefs.hidden(raw)).isEmpty)
+        raw = NearbyPrefs.removing("a", from: raw)
+        XCTAssertEqual(NearbyPrefs.visible([a, b], hidden: NearbyPrefs.hidden(raw)).count, 2)
+    }
+
+    func testBusStopsFoldBelowButMixedStopsStay() throws {
+        let bus = try group("a", "Hauptplatz", lat: 48.0, modes: ["BUS", "BUS"])
+        let rail = try group("b", "Stadtbahn", lat: 48.01, modes: ["TRAM"])
+        let mixed = try group("c", "Bahnhof", lat: 48.02, modes: ["BUS", "REGIONAL_RAIL"])
+        let less = NearbyPrefs.less(NearbyPrefs.encode([.bus]))
+        let split = NearbyPrefs.split([bus, rail, mixed], less: less)
+        XCTAssertEqual(split.main.map(\.id), ["b", "c"])
+        XCTAssertEqual(split.folded.map(\.id), ["a"])
+        // Only buses around: nothing folded, the board is not empty.
+        XCTAssertEqual(NearbyPrefs.split([bus], less: less).main.map(\.id), ["a"])
+        XCTAssertEqual(NearbyPrefs.split([bus, rail], less: []).folded.count, 0)
+    }
+}
+
+/// `XCTUnwrap` for an optional that comes out of an `await`.
+private func XCTUnwrapAsync<T>(_ value: T?, file: StaticString = #filePath, line: UInt = #line) throws -> T {
+    try XCTUnwrap(value, file: file, line: line)
+}

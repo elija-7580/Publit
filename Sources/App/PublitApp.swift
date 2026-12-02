@@ -208,6 +208,8 @@ struct RootView: View {
         app.showGoNow || app.deepLink != nil || app.sharedTicketFile != nil
     }
 
+    @AppStorage(TabBar.ticketsKey) private var showsTicketsTab = true
+
     @ViewBuilder
     private var tabs: some View {
         @Bindable var app = app
@@ -223,9 +225,13 @@ struct RootView: View {
                     RootTab.content(.plan, wide: wide)
                         .tabItem { Label("Plan", systemImage: "calendar") }
                         .tag(AppTab.plan)
-                    RootTab.content(.tickets, wide: wide)
-                        .tabItem { Label("Tickets", systemImage: "ticket") }
-                        .tag(AppTab.tickets)
+                    // Wish #44: the Tickets tab can be hidden (Settings → General); a ticket opened
+                    // from outside still shows it.
+                    if showsTicketsTab || app.tab == .tickets {
+                        RootTab.content(.tickets, wide: wide)
+                            .tabItem { Label("Tickets", systemImage: "ticket") }
+                            .tag(AppTab.tickets)
+                    }
                     RootTab.content(.favorites, wide: wide)
                         .tabItem { Label("Saved", systemImage: "star") }
                         .tag(AppTab.favorites)
@@ -484,12 +490,16 @@ struct RootView: View {
 private struct AdaptiveTabs: View {
     @Binding var tab: AppTab
     let wide: Bool
+    /// Wish #44: the Tickets tab can be hidden (Settings → General); a ticket opened from outside still shows it.
+    @AppStorage(TabBar.ticketsKey) private var showsTickets = true
 
     var body: some View {
         TabView(selection: $tab) {
             Tab("Nearby", systemImage: "location.circle", value: AppTab.nearby) { RootTab.content(.nearby, wide: wide) }
             Tab("Plan", systemImage: "calendar", value: AppTab.plan) { RootTab.content(.plan, wide: wide) }
-            Tab("Tickets", systemImage: "ticket", value: AppTab.tickets) { RootTab.content(.tickets, wide: wide) }
+            if showsTickets || tab == .tickets {
+                Tab("Tickets", systemImage: "ticket", value: AppTab.tickets) { RootTab.content(.tickets, wide: wide) }
+            }
             Tab("Saved", systemImage: "star", value: AppTab.favorites) { RootTab.content(.favorites, wide: wide) }
         }
         .tabViewStyle(.sidebarAdaptable)

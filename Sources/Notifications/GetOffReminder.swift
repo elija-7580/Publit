@@ -13,6 +13,17 @@ enum GetOffReminder {
 
     enum Result: Equatable { case scheduled(Date), tooLate, denied }
 
+    /// A vehicle's whole trip (`TripView`) cut to end at `stop`, for "Remind me to get off here"
+    /// without a planned route (wish #43). The live arrival there counts.
+    static func ride(_ leg: Leg, endingAt stop: Place) -> Leg {
+        var ride = leg
+        ride.to = stop
+        ride.endTime = stop.arrival ?? stop.departure ?? leg.endTime
+        ride.scheduledEndTime = stop.scheduledArrival ?? stop.scheduledDeparture ?? ride.endTime
+        ride.intermediateStops = nil
+        return ride
+    }
+
     static func schedule(for leg: Leg) async -> Result {
         // Already told by location (GetOffAlerts): one alert per ride.
         if await MainActor.run(body: { GetOffAlerts.wasDelivered(leg) }) { return .tooLate }
