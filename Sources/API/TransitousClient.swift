@@ -126,10 +126,10 @@ final class TransitousClient: @unchecked Sendable {
             }
             // A cursor belongs to the stop-ID query; the coordinate query starts on its own first page.
             return try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: nil,
-                                         maxWalk: maxWalk, options: options, stops: .none)
+                                         maxWalk: maxWalk, options: options, stops: stops.viaOnly)
         }
         return try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: pageCursor,
-                                     maxWalk: maxWalk, options: options, stops: .none)
+                                     maxWalk: maxWalk, options: options, stops: stops.viaOnly)
     }
 
     private func planRequest(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, pageCursor: String?,
@@ -181,8 +181,15 @@ final class TransitousClient: @unchecked Sendable {
         if let modes = options.transitModesValue { q.append(URLQueryItem(name: "transitModes", value: modes)) }
         if let n = options.maxTransfers { q.append(URLQueryItem(name: "maxTransfers", value: String(n))) }
         if options.wheelchair { q.append(URLQueryItem(name: "pedestrianProfile", value: "WHEELCHAIR")) }
+        // Own bike on board: only rides that carry bikes.
+        if options.bikeAlong { q.append(URLQueryItem(name: "requireBikeTransport", value: "true")) }
         if let time { q.append(URLQueryItem(name: "time", value: DateParsing.format(time))) }
         if let pageCursor { q.append(URLQueryItem(name: "pageCursor", value: pageCursor)) }
+        // Via a stop (wish #35): the server only lists routes through it, staying at least that long.
+        if let via = stops.via {
+            q.append(URLQueryItem(name: "via", value: via))
+            q.append(URLQueryItem(name: "viaMinimumStay", value: String(max(0, stops.viaStay))))
+        }
         q += smart.queryItems(arriveBy: arriveBy)
         return q
     }
@@ -814,9 +821,17 @@ enum SearchBias {
 struct PlanStops: Hashable, Sendable {
     var from: String?
     var to: String?
+    /// A stop the routes must pass through (wish #35, MOTIS `via`), and how long to stay there at least
+    /// (`viaMinimumStay`, minutes; 0 = riding through counts).
+    var via: String? = nil
+    var viaStay = 0
     static let none = PlanStops(from: nil, to: nil)
     var isEmpty: Bool { from == nil && to == nil }
+    /// Start and destination by their coordinates, the stop in between kept.
+    var viaOnly: PlanStops { PlanStops(from: nil, to: nil, via: via, viaStay: viaStay) }
     /// Cycling or driving to the first stop starts at a front door, not at a platform: no start stop then.
-    func forFirstMile(_ mode: FirstMile) -> PlanStops { mode == .walk ? self : PlanStops(from: nil, to: to) }
+    func forFirstMile(_ mode: FirstMile) -> PlanStops {
+        mode == .walk ? self : PlanStops(from: nil, to: to, via: via, viaStay: viaStay)
+    }
 }
 

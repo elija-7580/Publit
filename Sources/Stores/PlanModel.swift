@@ -46,6 +46,43 @@ enum TimeMode: String, Codable, CaseIterable, Identifiable, Sendable {
     var searchesBackwards: Bool { self == .arriveBy || self == .lastConnection }
 }
 
+/// A station the routes must pass through (wish #35 "Via"), and how long to stay there at least.
+/// 0 minutes: riding through it counts (a train that stops there and goes on).
+struct PlanVia: Hashable, Sendable {
+    var place: SavedPlace
+    var stopId: String
+    var stayMinutes = 0
+
+    static let stayChoices = [0, 5, 10, 15, 30, 60, 120, 180]
+
+    var key: String { "|via\(stopId)-\(stayMinutes)" }
+
+    /// "Ride through", "Stay at least 15 min", "Stay at least 2 h".
+    static func stayTitle(_ minutes: Int) -> String {
+        minutes == 0 ? L10n.t("Ride through") : L10n.f("Stay at least %@", Fmt.duration(seconds: minutes * 60))
+    }
+
+    /// The server routes via stop IDs only. A station keeps its own; any other place (an address, a
+    /// point on the map, Home) goes via the nearest stop within about a kilometre, nil when there is none.
+    static func resolve(_ place: SavedPlace, stay: Int) async -> PlanVia? {
+        if let id = TransitLabels.clean(place.stopId) { return PlanVia(place: place, stopId: id, stayMinutes: stay) }
+        let c = place.coordinate
+        let d = 0.01
+        guard let stops = try? await TransitousClient.shared.mapStops(min: LatLon(lat: c.lat - d, lon: c.lon - d),
+                                                                      max: LatLon(lat: c.lat + d, lon: c.lon + d), zoom: 16),
+              let near = nearest(stops, to: c) else { return nil }
+        var named = place
+        named.name = near.name
+        named.stopId = near.parentId ?? near.stopId
+        return PlanVia(place: named, stopId: near.parentId ?? near.stopId, stayMinutes: stay)
+    }
+
+    /// The closest stop within 1.2 km.
+    static func nearest(_ stops: [MapStop], to c: LatLon) -> MapStop? {
+        stops.map { ($0, $0.coordinate.distance(to: c)) }.filter { $0.1 <= 1200 }.min { $0.1 < $1.1 }?.0
+    }
+}
+
 @MainActor
 @Observable
 final class PlanModel {
@@ -58,6 +95,8 @@ final class PlanModel {
             if let a = appointment, to?.key != CalendarTrips.placePrefix + a.id { appointment = nil }
         }
     }
+    /// A station the routes must pass through, with the time to stay there at least (wish #35).
+    var via: PlanVia?
     /// "Anywhere within N km" of the start or the destination (#223); nil = the place itself. Another place
     /// starts exact again.
     var fromRadiusKm: Int?
@@ -154,7 +193,7 @@ final class PlanModel {
         let t = timeMode == .lastConnection ? LastConnection.dayKey(for: date)
             : isLive ? "now" : String(Int(date.timeIntervalSince1970 / 60))
         let area = isAreaSearch ? "|area\(fromRadiusKm ?? 0)-\(toRadiusKm ?? 0)" : ""
-        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)"
+        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)\(via?.key ?? "")"
     }
 
     /// What was offered, to learn from the route that gets saved (smart routing).
@@ -171,6 +210,30 @@ final class PlanModel {
         to = from
         from = t
         (fromRadiusKm, toRadiusKm) = (toRadius, fromRadius)
+    }
+
+    /// The way back after `outbound` (DB-style "Return trip"): start and destination swapped, leaving
+    /// from the time the outbound route arrives, so the list shows every connection back from then on.
+    func planReturn(after outbound: Itinerary) {
+        guard to != nil else { return }
+        swap()
+        timeMode = .departAt
+        date = outbound.endTime
+        searchStarted = true
+    }
+
+    /// Every connection of the searched day (`DayOverview`): from midnight, or from now today, to the end
+    /// of the day, with the same route options and via station as the list.
+    func dayRoutes(current: LatLon?) async throws -> [Itinerary] {
+        guard let to, let f = from.coordinate(current: current), let t = to.coordinate(current: current) else { return [] }
+        let window = DayOverview.window(day: isLive ? .now : date)
+        let stops = PlanStops(from: from.stopId, to: to.stopId, via: via?.stopId, viaStay: via?.stayMinutes ?? 0)
+            .forFirstMile(options.firstMile)
+        let options = options
+        return try await DayOverview.collect(start: window.start, end: window.end) { cursor in
+            try await TransitousClient.shared.plan(from: f, to: t, time: window.start, arriveBy: false, pageCursor: cursor,
+                                                   maxWalk: options.maxWalkMinutes * 60, options: options, stops: stops)
+        }
     }
 
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
@@ -206,7 +269,7 @@ final class PlanModel {
         let time: Date? = lastMode ? LastConnection.deadline(for: date) : isLive ? nil : date
         let arriveBy = timeMode.searchesBackwards
         let options = options
-        let stops = PlanStops(from: from.stopId, to: to.stopId)
+        let stops = PlanStops(from: from.stopId, to: to.stopId, via: via?.stopId, viaStay: via?.stayMinutes ?? 0)
         if isAreaSearch {
             await areaSearch(from: f, to: t, time: time, arriveBy: arriveBy, token: myToken) {
                 if !silent { self.history.record(from: searchedFrom, to: to, mode: searchedMode, date: searchedDate, source: self.source) }
@@ -455,7 +518,8 @@ final class PlanModel {
     /// catches the same connection joins the list (`CatchEarlier`). The server never lists it by
     /// itself: it leaves earlier and arrives at the same time, so it looks like the worse route.
     private func addEarlierWays(token myToken: UUID) async {
-        guard timeMode != .lastConnection else { return }
+        // Via a station: the earlier way is planned without it and could miss it.
+        guard timeMode != .lastConnection, lastRequest?.stops.via == nil else { return }
         let now = Date()
         let broken = itineraries.filter { CatchEarlier.target($0, changes: SmartRouting.changes($0, at: now), at: now) != nil }
         guard !broken.isEmpty else { return }

@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**298 Views, 11 App Intents, 5 Widgets in 110 Dateien.**
+**304 Views, 11 App Intents, 5 Widgets in 113 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -159,6 +159,10 @@
 - Views: `PlanOptionsTiles`, `PlanOptionTile`
 - Sichtbare Texte: Plan in sections · Stop in between
 
+## `Sources/Views/Components/PlanQuickFilters.swift`
+- Views: `PlanQuickFilters`
+- Sichtbare Texte: Filters
+
 ## `Sources/Views/Components/RideBasisLine.swift`
 - Views: `RideBasisLine`
 
@@ -168,6 +172,10 @@
 ## `Sources/Views/ConnectionGuideView.swift`
 - Views: `ConnectionGuideView`, `ConnectionSymbols`, `ConnectionLegendRow`
 - Sichtbare Texte: All rows use the same clock. Later departures start farther right. · The coloured blocks are rides. Thin grey sections are walking; dotted gaps are waiting between legs. · This is a comparison, not live progress. Check the departure times, line names and change warnings. · How to read connections · Ride · Walk · Wait · Time axis · Done
+
+## `Sources/Views/DayOverviewView.swift`
+- Views: `DayOverviewView`, `HourBars`, `DayRouteRow`
+- Sichtbare Texte: No connections found for this day. · %lld connections · Could not load the connections. Try again in a moment. · Whole day · Done · Connections per hour · Live data
 
 ## `Sources/Views/DetectedRideView.swift`
 - Views: `DetectedRideView`
@@ -191,7 +199,7 @@
 
 ## `Sources/Views/ItineraryDetailView.swift`
 - Views: `CompareMapView`, `ItineraryDetailView`, `RouteSummary`, `RouteMap`, `RouteMark`, `VehicleKindLine`, `LegRow`, `GetOffButton`, `StatusBanner`, `TimelineLegRow`, `TimelineEndRow`, `TimelineRail`, `LeaveHero`
-- Sichtbare Texte: Destination · Driving times are without traffic and parking. · Steps · Route · Live · Cancelled · Rail replacement bus · Timetable · This trip is cancelled. · Pick up at %@ · Return at %@ · Rent in the provider's app · +%lld min · Platform %@ · Reminder set · Remind me to get off · We'll notify you at %@. · This stop is less than two minutes away. · Allow notifications for Publit in Settings. · On time · Show on map · Line %@: all stops and map · Board at %@ · Get off at %@ · Service changes on this route · Go on another way · Change somewhere else · Arrive
+- Sichtbare Texte: Destination · Driving times are without traffic and parking. · Steps · Return trip · Routes back from the destination, leaving from the time you arrive. · Route · Live · Cancelled · Rail replacement bus · Timetable · This trip is cancelled. · Pick up at %@ · Return at %@ · Rent in the provider's app · +%lld min · Platform %@ · Reminder set · Remind me to get off · We'll notify you at %@. · This stop is less than two minutes away. · Allow notifications for Publit in Settings. · On time · Show on map · Line %@: all stops and map · Board at %@ · Get off at %@ · Service changes on this route · Go on another way · Change somewhere else · Arrive
 
 ## `Sources/Views/LaunchSplash.swift`
 - Views: `LaunchSplash`
@@ -255,9 +263,13 @@
 - Views: `PlaceSearchView`, `PlaceHitRow`, `PlaceLabel`, `CategoryIcon`
 - Sichtbare Texte: Cancel · Current location · Choose on map · From your calendar · Saved · No matches. · from %@ · Remove · Clear history · Recently searched · Save
 
+## `Sources/Views/PlanStartSections.swift`
+- Views: `PlanStartSections`, `PlanModeTiles`
+- Sichtbare Texte: Home and Work · Way back · Connections · Transit
+
 ## `Sources/Views/PlanView.swift`
 - Views: `PlanView`, `DayChip`, `EndpointConnector`, `ItineraryRow`, `TimelineBar`
-- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Map · Routes · Plan · Where to? · not set · Earlier connections · Before %@ · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Departed · Live data
+- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Whole day · Map · Routes · Plan · Via %@ · Stay · Remove via · Add via station · No station found near “%@”. · Where to? · not set · Earlier connections · Before %@ · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Departed · Live data · Fare estimate: %@
 
 ## `Sources/Views/PublitLogo.swift`
 - Views: `PublitLogo`, `PublitAppIcon`
@@ -284,7 +296,7 @@
 
 ## `Sources/Views/RouteOptionsView.swift`
 - Views: `RouteOptionsView`, `RouteOptionsButton`, `StreetComparisonSection`, `FirstMilePicker`, `OwnTicketsView`
-- Sichtbare Texte: Without long-distance trains · Transport modes · Routes only use the modes that are switched on. · Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …). · None · My tickets · Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket. · Your %@ is saved in Tickets. · To the first stop · Changes · Walk to and from stops · %lld min · Step-free (wheelchair) · Shared bikes and e-scooters · Compare with walking, cycling and driving · Driving times are without traffic and parking. · Route options · Reset · Done · All modes · Other ways · About as fast · %@ faster · %@ slower · Park & Ride searches take longer. · %@ · %@ · Saved in Tickets
+- Sichtbare Texte: Without long-distance trains · Without long-distance buses · Transport modes · Routes only use the modes that are switched on. · Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …). · Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay. · None · My tickets · Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket. · Your %@ is saved in Tickets. · To the first stop · Changes · Walk to and from stops · %lld min · Step-free (wheelchair) · Shared bikes and e-scooters · Bike on board · Bike on board: only rides that let you take your bike, as far as the operators' data says. · Compare with walking, cycling and driving · Driving times are without traffic and parking. · Route options · Reset · Done · All modes · Other ways · About as fast · %@ faster · %@ slower · Park & Ride searches take longer. · %@ · %@ · Saved in Tickets
 
 ## `Sources/Views/SavedTripView.swift`
 - Views: `SavedTripView`, `SavedTripRow`

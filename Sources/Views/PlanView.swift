@@ -15,12 +15,18 @@ struct PlanView: View {
     @State private var comparing = false
     /// "Plan in sections" opened from its tile.
     @State private var planningSections = false
+    /// Every connection of the day (`DayOverviewView`).
+    @State private var showingDay = false
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// Live refresh interval while planning for "now".
     static var refreshInterval: Duration { Energy.duration(60) }
 
-    enum PickTarget: String, Identifiable { case from, to; var id: String { rawValue } }
+    enum PickTarget: String, Identifiable { case from, to, via; var id: String { rawValue } }
+    /// The via station is being looked up (a place that is not a stop goes via the nearest one).
+    @State private var resolvingVia = false
+    /// Said under "Add via station" when no stop was found near the picked place.
+    @State private var viaMissing: String?
 
     var body: some View {
         @Bindable var plan = app.plan
@@ -53,6 +59,9 @@ struct PlanView: View {
                 .tourTarget(.planEndpoints)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
+                // A station in between, with the time to stay there (wish #35 "Via").
+                viaRow(plan)
+                    .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
                     BevelSegmented(selection: $plan.timeMode,
@@ -132,11 +141,23 @@ struct PlanView: View {
                     }
                     .inkCard()
                 }
+                // One-tap filters (direct, less walking, step-free …) right above the routes.
+                Section {
+                    PlanQuickFilters().moreRoutesRow()
+                }
                 resultsSection(plan, pick: pick)
-                StreetComparisonSection(comparisons: plan.comparisons,
-                                        bestTransit: plan.itineraries.filter { !$0.isDirect }.map(\.duration).min(),
-                                        fromName: plan.from.title, toName: plan.to?.title ?? "")
+                // Public transport next to walking, cycling and driving the whole way, each with its time:
+                // under the routes, so the first route stays in view after a search.
+                if !plan.comparisons.isEmpty {
+                    Section {
+                        PlanModeTiles(bestTransit: plan.itineraries.filter { !$0.isDirect }.map(\.duration).min(),
+                                      comparisons: plan.comparisons) { opened = OpenedRoute(itinerary: $0) }
+                            .moreRoutesRow()
+                    }
+                }
             } else {
+                // Home, Work, shortcuts and saved connections, one tap from their routes.
+                PlanStartSections()
                 // Upcoming events with a place, one tap to routes that arrive on time (when turned on).
                 CalendarPlanSection()
             }
@@ -204,6 +225,14 @@ struct PlanView: View {
                     .accessibilityIdentifier("saveConnection")
                 }
             }
+            // The whole day's connections (not for "Last" or an area search: they ask other questions).
+            if plan.searchStarted, plan.to != nil, !pick.list.isEmpty, plan.timeMode != .lastConnection, !plan.isAreaSearch {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingDay = true } label: { Image(systemName: "calendar.day.timeline.left") }
+                        .accessibilityLabel(Text("Whole day"))
+                        .accessibilityIdentifier("dayOverview")
+                }
+            }
             if wideMap == nil, plan.searchStarted, plan.to != nil, !pick.list.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { comparing = true } label: { Image(systemName: "map") }
@@ -215,6 +244,15 @@ struct PlanView: View {
         .fullScreenCover(isPresented: $comparing) {
             CompareRoutesMapView(itineraries: pick.list, selected: pick.key, title: plan.to?.title ?? L10n.t("Routes")) { it in
                 // After the map has slid away: a push while it is still going is dropped.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(400))
+                    opened = OpenedRoute(itinerary: it)
+                }
+            }
+        }
+        .sheet(isPresented: $showingDay) {
+            DayOverviewView { it in
+                // After the sheet has slid away: a push while it is still going is dropped.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(400))
                     opened = OpenedRoute(itinerary: it)
@@ -236,9 +274,14 @@ struct PlanView: View {
             if phase == .active, isVisible { CalendarSuggestions.shared.refresh(here: location.coordinate) }
         }
         .sheet(item: $picking) { target in
-            PlaceSearchView(title: target == .from ? "From" : "To", allowCurrentLocation: true, chooseOnMap: true,
+            PlaceSearchView(title: target == .from ? "From" : target == .via ? "Via" : "To",
+                            allowCurrentLocation: target != .via, chooseOnMap: true,
                             onAppointment: target == .to ? openAppointment : nil) { endpoint in
-                if target == .from { app.plan.from = endpoint } else { app.plan.to = endpoint; app.plan.source = .search }
+                switch target {
+                case .from: app.plan.from = endpoint
+                case .to: app.plan.to = endpoint; app.plan.source = .search
+                case .via: if case .place(let p) = endpoint { setVia(p) }
+                }
             }
         }
         .onChange(of: app.dismissToken) { picking = nil }
@@ -264,6 +307,86 @@ struct PlanView: View {
             if hasFix, app.plan.searchStarted, app.plan.itineraries.isEmpty, app.plan.to != nil {
                 Task { await app.plan.search(current: location.coordinate) }
             }
+        }
+    }
+
+    /// "Via": an added station, its stay, and the key to remove it; otherwise one quiet "Add via" key.
+    @ViewBuilder
+    private func viaRow(_ plan: PlanModel) -> some View {
+        if let via = plan.via {
+            HStack(spacing: 10) {
+                Image(systemName: "smallcircle.filled.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Button { picking = .via } label: {
+                        Text(verbatim: L10n.f("Via %@", via.place.name))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                    }
+                    .accessibilityIdentifier("viaStation")
+                    Menu {
+                        Picker("Stay", selection: Binding(get: { plan.via?.stayMinutes ?? 0 },
+                                                          set: { app.plan.via?.stayMinutes = $0 })) {
+                            ForEach(PlanVia.stayChoices, id: \.self) { m in
+                                Text(verbatim: PlanVia.stayTitle(m)).tag(m)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(verbatim: PlanVia.stayTitle(via.stayMinutes))
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(Color.ink)
+                    }
+                    .accessibilityIdentifier("viaStay")
+                }
+                Spacer(minLength: 8)
+                Button { app.plan.via = nil } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32)
+                        .background(Color.inkFill, in: Circle())
+                }
+                .accessibilityLabel(Text("Remove via"))
+                .accessibilityIdentifier("viaRemove")
+            }
+            .buttonStyle(.borderless)
+            .padding(.leading, 2)
+        } else {
+            Button { picking = .via } label: {
+                HStack(spacing: 6) {
+                    if resolvingVia { ProgressView().controlSize(.small) } else {
+                        Image(systemName: "plus.circle").accessibilityHidden(true)
+                    }
+                    Text("Add via station")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+            }
+            .buttonStyle(.borderless)
+            .disabled(resolvingVia)
+            .accessibilityIdentifier("viaAdd")
+            if let viaMissing {
+                Text(verbatim: viaMissing).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// A station is used as it is; another place goes via the nearest stop.
+    private func setVia(_ place: SavedPlace) {
+        let stay = app.plan.via?.stayMinutes ?? 0
+        resolvingVia = true
+        Task {
+            let via = await PlanVia.resolve(place, stay: stay)
+            resolvingVia = false
+            viaMissing = via == nil ? L10n.f("No station found near “%@”.", place.name) : nil
+            if let via { app.plan.via = via }
         }
     }
 
@@ -355,7 +478,14 @@ struct PlanView: View {
         let meeting = app.plan.meeting(for: it)
         return ItineraryDetailView(itinerary: it,
                                    fromName: meeting?.side == .start ? meeting?.stopName ?? "" : app.plan.from.title,
-                                   toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "")
+                                   toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "",
+                                   onReturnTrip: { returnTrip(after: it) })
+    }
+
+    /// Back to the list with the way back: destination and start swapped, leaving when this route arrives.
+    private func returnTrip(after it: Itinerary) {
+        opened = nil
+        app.plan.planReturn(after: it)
     }
 
     @ViewBuilder
@@ -661,6 +791,16 @@ struct ItineraryRow: View {
                         .accessibilityLabel("Live data")
                 }
                 Spacer(minLength: 8)
+                // The fare where the operators' data gives one for the whole route ("≈ €4.20"); gives way first.
+                if let fare = itinerary.fareEstimate {
+                    Text(verbatim: "≈ " + fare.formattedAmount)
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .layoutPriority(-1)
+                        .accessibilityLabel(Text(verbatim: L10n.f("Fare estimate: %@", fare.formattedAmount)))
+                        .accessibilityIdentifier("routeFare")
+                }
                 DurationFigure(seconds: itinerary.duration, size: 22)
             }
             // The rides as chips with their full names, and a thin strip of how the time is split.

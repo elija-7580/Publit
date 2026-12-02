@@ -32,12 +32,17 @@ struct RouteOptionsView: View {
                         Label("Without long-distance trains", systemImage: "train.side.rear.car")
                     }
                     .accessibilityIdentifier("routeRegionalOnly")
+                    Toggle(isOn: $draft.noCoaches) {
+                        Label("Without long-distance buses", systemImage: "bus.doubledecker")
+                    }
+                    .accessibilityIdentifier("routeNoCoaches")
                 } header: {
                     Text("Transport modes")
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Routes only use the modes that are switched on.")
                         Text("Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …).")
+                        Text("Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay.")
                     }
                 }
 
@@ -103,8 +108,15 @@ struct RouteOptionsView: View {
                         Label("Shared bikes and e-scooters", systemImage: "scooter")
                     }
                     .accessibilityIdentifier("routeSharing")
+                    Toggle(isOn: $draft.bikeAlong) {
+                        Label("Bike on board", systemImage: "bicycle")
+                    }
+                    .accessibilityIdentifier("routeBikeAlong")
                 } footer: {
-                    Text("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.")
+                        Text("Bike on board: only rides that let you take your bike, as far as the operators' data says.")
+                    }
                 }
 
                 Section {
