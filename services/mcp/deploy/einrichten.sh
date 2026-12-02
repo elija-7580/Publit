@@ -21,6 +21,10 @@ APP=/opt/publit-mcp
 CADDY=/opt/edge-caddy/Caddyfile
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# One SSH connection for all steps: the server's firewall rate-limits new SSH connections (ufw limit),
+# and a dozen separate logins in a few seconds get refused.
+ssh() { command ssh -o ControlMaster=auto -o ControlPath="/tmp/publit-mcp-ssh-%C" -o ControlPersist=120 "$@"; }
+
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'Abbruch: %s\n' "$*" >&2; exit 1; }
 
