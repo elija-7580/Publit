@@ -379,6 +379,8 @@ struct RootView: View {
                     Task { await GetOffAlerts.handle(fix, trip: trip) }
                     // Wrong vehicle or past the stop (#235, #236): from the same fixes, on the device only.
                     Task { await RideWatch.shared.handle(fix, trip: trip) }
+                    // Caught an earlier or later run of the same line: the trip follows it.
+                    Task { await RunSwitchWatch.shared.handle(fix, trip: trip, trips: trips) }
                 }
                 // With the screen locked nothing else refreshes the trip (learning does it itself below).
                 if getOff, !learn, UIApplication.shared.applicationState != .active {
