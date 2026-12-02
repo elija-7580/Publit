@@ -1,6 +1,61 @@
 {
  "entries": [
   {
+   "build": 137,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "car.fill",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Publit in CarPlay",
+      "de": "Publit in CarPlay",
+      "fr": "Publit dans CarPlay",
+      "it": "Publit in CarPlay",
+      "es": "Publit en CarPlay",
+      "pt-PT": "Publit no CarPlay",
+      "nl": "Publit in CarPlay",
+      "pl": "Publit w CarPlay",
+      "uk": "Publit у CarPlay",
+      "ro": "Publit în CarPlay",
+      "cs": "Publit v CarPlay",
+      "sv": "Publit i CarPlay",
+      "el": "Το Publit στο CarPlay",
+      "hu": "Publit a CarPlayben",
+      "tr": "CarPlay'de Publit"
+     },
+     "text": {
+      "en": "Driving to the station? Your car's screen now shows departures at your saved stops and nearby stations, and the trip you follow, with platform and delay.",
+      "de": "Fährst du zum Bahnhof? Der Bildschirm im Auto zeigt jetzt Abfahrten an deinen gespeicherten Haltestellen und Bahnhöfen in der Nähe sowie deine laufende Fahrt mit Steig und Verspätung.",
+      "fr": "Tu vas à la gare en voiture ? L'écran de ta voiture affiche désormais les départs de tes arrêts enregistrés et des gares proches, ainsi que ton trajet en cours avec quai et retard.",
+      "it": "Vai in stazione in auto? Lo schermo dell'auto ora mostra le partenze alle fermate salvate e alle stazioni vicine, e il viaggio che segui, con binario e ritardo.",
+      "es": "¿Vas en coche a la estación? La pantalla de tu coche muestra ahora las salidas de tus paradas guardadas y estaciones cercanas, y el viaje que sigues, con andén y retraso.",
+      "pt-PT": "Vais de carro para a estação? O ecrã do carro mostra agora as partidas nas tuas paragens guardadas e estações próximas, e a viagem que segues, com plataforma e atraso.",
+      "nl": "Rij je naar het station? Het scherm in je auto toont nu vertrektijden bij je bewaarde haltes en stations in de buurt, en de reis die je volgt, met spoor en vertraging.",
+      "pl": "Jedziesz autem na stację? Ekran w samochodzie pokazuje teraz odjazdy z zapisanych przystanków i pobliskich stacji oraz śledzoną podróż z peronem i opóźnieniem.",
+      "uk": "Їдеш автомобілем на станцію? Екран у машині тепер показує відправлення зі збережених зупинок і станцій поблизу, а також твою поїздку з платформою та затримкою.",
+      "ro": "Mergi cu mașina la gară? Ecranul mașinii arată acum plecările din stațiile salvate și gările din apropiere, plus călătoria urmărită, cu peron și întârziere.",
+      "cs": "Jedeš autem na nádraží? Obrazovka v autě teď ukazuje odjezdy z uložených zastávek a stanic poblíž a sledovanou cestu s nástupištěm a zpožděním.",
+      "sv": "Kör du till stationen? Bilens skärm visar nu avgångar vid dina sparade hållplatser och stationer i närheten, och resan du följer, med spår och försening.",
+      "el": "Πηγαίνεις με το αυτοκίνητο στον σταθμό; Η οθόνη του αυτοκινήτου δείχνει τώρα αναχωρήσεις από τις αποθηκευμένες στάσεις και κοντινούς σταθμούς, και το ταξίδι που ακολουθείς, με αποβάθρα και καθυστέρηση.",
+      "hu": "Autóval mész az állomásra? Az autó képernyője most mutatja a mentett megállók és a közeli állomások indulásait, valamint a követett utat vágánnyal és késéssel.",
+      "tr": "İstasyona arabayla mı gidiyorsun? Arabanın ekranı artık kayıtlı duraklarındaki ve yakın istasyonlardaki kalkışları, ayrıca takip ettiğin yolculuğu peron ve gecikmeyle gösteriyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "CarPlay: Publit is now a CarPlay app for driving to a station or park and ride. It shows the trip you follow, your saved stops and stations near the car, each with the next departures, platform and delay. Read only, nothing to type."
+    ],
+    "de": [
+     "CarPlay: Publit ist jetzt eine CarPlay-App für die Fahrt zum Bahnhof oder zu Park & Ride. Sie zeigt die laufende Fahrt, deine gespeicherten Haltestellen und Bahnhöfe in der Nähe des Autos, jeweils mit den nächsten Abfahrten, Steig und Verspätung. Nur lesen, nichts tippen."
+    ]
+   }
+  },
+  {
    "build": 136,
    "version": "1.2",
    "date": "2026-12-02",
