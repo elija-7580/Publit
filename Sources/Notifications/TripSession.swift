@@ -69,7 +69,20 @@ enum TripSession {
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
         RideWatch.shared.forget(trip.id)
+        RunSwitchWatch.shared.forget(trip.id)
         trips.reroute(trip.id, with: itinerary, from: L10n.t("Current location"))
+        guard let updated = trips.trip(trip.id) else { return }
+        await LiveTripActivity.update(updated)
+        await GetOffReminder.scheduleAll(updated.itinerary)
+    }
+
+    /// Another run of the same line than planned (`RunSwitchWatch`): the trip follows it under its own
+    /// name (it still starts where it was planned); get-off reminders and the Live Activity follow.
+    static func switchRun(_ trip: SavedTrip, to itinerary: Itinerary, in trips: TripStore) async {
+        LeaveReminder.cancel(trip.id)
+        GetOffReminder.cancelAll(trip.itinerary)
+        RideWatch.shared.forget(trip.id)
+        trips.reroute(trip.id, with: itinerary, from: trip.fromName)
         guard let updated = trips.trip(trip.id) else { return }
         await LiveTripActivity.update(updated)
         await GetOffReminder.scheduleAll(updated.itinerary)
@@ -79,6 +92,7 @@ enum TripSession {
         trips.stop(trip.id)
         GetOffAlerts.forget(trip.id)
         RideWatch.shared.forget(trip.id)
+        RunSwitchWatch.shared.forget(trip.id)
         RideEstimator.shared.forget()
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)

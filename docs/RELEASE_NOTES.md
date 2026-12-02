@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 135) – 2026-12-02
+
+### Deutsch
+
+- Live-Fahrt: Ein früherer oder späterer Kurs derselben Linie wird am Standort erkannt, und die Fahrt folgt ihm (Zeiten, Live Activity, Uhr), mit Rückgängig.
+
+### English
+
+- Live trip: catching an earlier or later run of the same line is detected from your location, and the trip follows it (times, Live Activity, Watch), with an undo.
+
 ## Publit 1.2 (build 134) – 2026-12-02
 
 ### Deutsch

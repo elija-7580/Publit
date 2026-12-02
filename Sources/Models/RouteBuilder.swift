@@ -54,6 +54,52 @@ enum RouteBuilder {
         return make(legs: way.legs + rest, parts: parts(of: way) + suffix(parts(of: route), from: index))
     }
 
+    /// Another run of the same line than planned (`RunSwitch`): the legs before the walk to leg
+    /// `index` as they are, that walk moved to end when `ride` leaves, `ride` (cut out of the run's
+    /// trip, refreshed by `rideId`), then `rest`. Without `rest` the route's own legs after the ride
+    /// stay; when only walking is left they move with the ride's arrival. The moved walks have no
+    /// server route of their own (a part without ID, kept as it is on refresh). Nil when `rest` does
+    /// not fit after the ride.
+    static func otherRun(_ route: Itinerary, at index: Int, ride: Leg, rideId: String, rest: Itinerary?) -> Itinerary? {
+        guard route.legs.indices.contains(index) else { return nil }
+        var walkStart = index
+        while walkStart > 0, !route.legs[walkStart - 1].isTransit { walkStart -= 1 }
+        let kept = Array(route.legs[..<walkStart])
+        var walks = Array(route.legs[walkStart..<index])
+        if let lastWalk = walks.last {
+            let shift = ride.startTime.timeIntervalSince(lastWalk.endTime)
+            walks = walks.map { moved($0, by: shift, notBefore: kept.last?.endTime) }
+        }
+        var parts = prefix(parts(of: route), legs: walkStart)
+        if !walks.isEmpty { parts.append(RoutePart(itineraryId: "", firstLeg: 0, legCount: walks.count)) }
+        parts.append(RoutePart(itineraryId: rideId, firstLeg: 0, legCount: 1))
+        var after: [Leg]
+        if let rest {
+            guard fits(rest, after: [ride]) else { return nil }
+            after = rest.legs
+            parts += Self.parts(of: rest)
+        } else {
+            after = Array(route.legs[(index + 1)...])
+            if !after.isEmpty, !after.contains(where: \.isTransit) {
+                let shift = ride.endTime.timeIntervalSince(route.legs[index].endTime)
+                after = after.map { moved($0, by: shift, notBefore: nil) }
+                parts.append(RoutePart(itineraryId: "", firstLeg: 0, legCount: after.count))
+            } else {
+                parts += suffix(Self.parts(of: route), from: index + 1)
+            }
+        }
+        return make(legs: kept + walks + [ride] + after, parts: parts)
+    }
+
+    private static func moved(_ leg: Leg, by shift: TimeInterval, notBefore floor: Date?) -> Leg {
+        var leg = leg
+        let length = leg.endTime.timeIntervalSince(leg.startTime)
+        leg.startTime = leg.startTime.addingTimeInterval(shift)
+        if let floor, leg.startTime < floor { leg.startTime = floor }
+        leg.endTime = leg.startTime.addingTimeInterval(max(0, length))
+        return leg
+    }
+
     /// The ways to go on from leg `index`, out of what a search from `restart(_:at:)` found: each
     /// one as the whole route, the kept legs first. What cannot be reached is left out, the same
     /// rides are listed once, earliest arrival first. The route as it is can be among them.
