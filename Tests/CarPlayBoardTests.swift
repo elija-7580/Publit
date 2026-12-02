@@ -17,7 +17,7 @@ final class CarPlayBoardTests: XCTestCase {
     func testDetailShowsMinutesDelayAndPlatform() {
         let d = CarPlayBoard.detail(time: now.addingTimeInterval(5 * 60), delayMinutes: 3, cancelled: false,
                                     platform: "2", tz: nil, now: now)
-        XCTAssertTrue(d.contains(Formatting.time(now.addingTimeInterval(5 * 60))), d)
+        XCTAssertTrue(d.contains(Fmt.time(now.addingTimeInterval(5 * 60))), d)
         XCTAssertTrue(d.contains(L10n.f("%lld min", 5)), d)
         XCTAssertTrue(d.contains(L10n.f("+%lld min", 3)), d)
         XCTAssertTrue(d.contains(L10n.f("Pl. %@", "2")), d)

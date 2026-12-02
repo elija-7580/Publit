@@ -63,7 +63,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let saved = CarPlayBoard.savedStops(FavoritesStore().stops, near: here)
         if !saved.isEmpty {
             let items = saved.map { p -> CPListItem in
-                let distance = here.map { Formatting.distance(meters: LatLon(lat: p.lat, lon: p.lon).distance(to: $0)) }
+                let distance = here.map { Fmt.distance(meters: LatLon(lat: p.lat, lon: p.lon).distance(to: $0)) }
                 return stopItem(id: p.stopId ?? p.id, name: p.name, detail: distance, symbol: "star.fill")
             }
             sections.append(CPListSection(items: items, header: L10n.t("Saved"), sectionIndexTitle: nil))
@@ -71,8 +71,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         if let here {
             let nearby = (try? await NearbyBoard.load(at: here, favorites: [], limit: CarPlayBoard.maxNearby, byStation: true)) ?? []
             let items = nearby.filter { n in !saved.contains { $0.stopId == n.id } }.map { stop -> CPListItem in
-                let first = stop.departures.first.map { $0.lineName + " · " + Formatting.time($0.time, tz: $0.tz) }
-                let distance = stop.distance.map(Formatting.distance(meters:))
+                let first = stop.departures.first.map { $0.lineName + " · " + Fmt.time($0.time, tz: $0.tz) }
+                let distance = stop.distance.map(Fmt.distance(meters:))
                 let detail = [distance, first].compactMap { $0 }.joined(separator: " · ")
                 return stopItem(id: stop.id, name: stop.name, detail: detail.isEmpty ? nil : detail, symbol: "tram.fill")
             }

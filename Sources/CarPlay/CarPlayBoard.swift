@@ -28,10 +28,10 @@ enum CarPlayBoard {
     /// "12:45 · +3 min · Pl. 2", "Cancelled", or "Now" for a vehicle leaving within the minute.
     static func detail(time: Date, delayMinutes: Int, cancelled: Bool, platform: String?, tz: String?,
                        now: Date = .now) -> String {
-        if cancelled { return L10n.t("Cancelled") + " · " + Formatting.time(time, tz: tz) }
+        if cancelled { return L10n.t("Cancelled") + " · " + Fmt.time(time, tz: tz) }
         var parts: [String] = []
         let minutes = Int((time.timeIntervalSince(now) / 60).rounded(.down))
-        parts.append(minutes <= 0 ? L10n.t("Now") : Formatting.time(time, tz: tz))
+        parts.append(minutes <= 0 ? L10n.t("Now") : Fmt.time(time, tz: tz))
         if minutes > 0, minutes < 60 { parts.append(L10n.f("%lld min", minutes)) }
         if delayMinutes > 0 { parts.append(L10n.f("+%lld min", delayMinutes)) }
         if let p = platform?.trimmingCharacters(in: .whitespaces), !p.isEmpty { parts.append(L10n.f("Pl. %@", p)) }
@@ -77,14 +77,14 @@ extension CarPlayBoard {
         }
         if let line = s.lineName { add(L10n.t("Line"), title(line: line, direction: s.direction)) }
         if let board = s.boardAt {
-            add(L10n.t("Departure"), s.legTime.map { board + " · " + Formatting.time($0) } ?? board)
+            add(L10n.t("Departure"), s.legTime.map { board + " · " + Fmt.time($0) } ?? board)
         }
         if let p = s.platform {
             add(s.platformChanged == true ? L10n.t("Platform changed") : L10n.t("Platform"), p)
         }
         add(L10n.t("Delay"), s.delayMinutes > 0 ? L10n.f("+%lld min", s.delayMinutes) : nil)
         add(L10n.t("Next"), s.then)
-        add(L10n.t("Destination"), s.destination.map { $0 + " · " + Formatting.time(s.arrival) } ?? Formatting.time(s.arrival))
+        add(L10n.t("Destination"), s.destination.map { $0 + " · " + Fmt.time(s.arrival) } ?? Fmt.time(s.arrival))
         return out
     }
 
