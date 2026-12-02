@@ -44,6 +44,7 @@
   .btn { appearance: none; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--fg); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
   .btn.alt { background: var(--card); color: var(--fg); }
   .src { color: var(--soft); font-size: 11px; width: 100%; }
+  .src a { color: inherit; }
   .empty { color: var(--soft); padding: 18px 0; text-align: center; }
 </style>
 </head>
@@ -139,7 +140,7 @@
     return h + foot('https://publit.eu/routenplaner/', null, T.planner);
   }
   function foot(web, appUrl, webLabel) {
-    return `<footer>${appUrl ? `<a class="btn" href="${esc(appUrl)}" data-link>${T.open}</a>` : ''}${web ? `<a class="btn alt" href="${esc(web)}" data-link>${webLabel || T.web}</a>` : ''}<span class="src">${esc(data.attribution || 'Data: Transitous and its open data sources.')}</span></footer>`;
+    return `<footer>${appUrl ? `<a class="btn" href="${esc(appUrl)}" data-link>${T.open}</a>` : ''}${web ? `<a class="btn alt" href="${esc(web)}" data-link>${webLabel || T.web}</a>` : ''}<span class="src">${de ? 'Daten' : 'Data'}: <a href="https://transitous.org/sources/" data-link>Transitous</a> · © <a href="https://www.openstreetmap.org/copyright" data-link>OpenStreetMap</a></span></footer>`;
   }
   function render() { if (data) app.innerHTML = data.view === 'departures' ? deps() : trip(); }
   function show(sc) { if (!sc || (!sc.itineraries && !sc.departures)) return; data = sc; open = 0; render(); }

@@ -13,7 +13,7 @@ import { planTrip, departures, tripStatus, searchPlaces, TransitError, ROUTER } 
 export const WIDGET_URI = 'ui://publit/card-v1.html';
 export const MCP_APP_MIME = 'text/html;profile=mcp-app';
 const WIDGET = readFileSync(new URL('../widget/card.html', import.meta.url), 'utf8');
-const ATTRIBUTION = 'Timetables and live data: Transitous (transitous.org) and its open data sources.';
+const ATTRIBUTION = 'Timetables and live data: Transitous and its open data sources (https://transitous.org/sources/), map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).';
 
 const lang = z.string().regex(/^[a-z]{2}$/).optional().describe('Two-letter language of the user (de, en, fr, it, ...). Used for place names.');
 const ui = { ui: { resourceUri: WIDGET_URI }, 'openai/outputTemplate': WIDGET_URI };
