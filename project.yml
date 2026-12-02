@@ -11,7 +11,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.2"
-    CURRENT_PROJECT_VERSION: "137"
+    CURRENT_PROJECT_VERSION: "138"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
 packages:
@@ -54,6 +54,15 @@ targets:
         NSCalendarsWriteOnlyAccessUsageDescription: Publit adds the trips you choose to your calendar.
         NSCalendarsFullAccessUsageDescription: Publit reads upcoming events that have a place to suggest routes there, only if you turn on calendar suggestions. Your calendar stays on your iPhone.
         NSSupportsLiveActivities: true
+        # CarPlay (driving task entitlement): its own scene with the start list and departures. The iPhone
+        # window stays SwiftUI's; one window on iPad as before.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneClassName: CPTemplateApplicationScene
+                UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         # Background check of saved lines for disruptions (LineAlertMonitor).
         BGTaskSchedulerPermittedIdentifiers: [io.github.elija7580.publit.lines]
         UIBackgroundModes: [fetch, location]
@@ -94,11 +103,13 @@ targets:
         # Optional own routing server (services/routing, MOTIS with commercially usable feeds). Empty: Transitous.
         PublitRouterURL: $(ROUTER_URL)
     # Apple Health: read the walking speed for smart routing (read only).
+    # CarPlay: driving task app (managed capability, granted by Apple on 2 Dec 2026).
     entitlements:
       path: Config/Publit.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        com.apple.developer.carplay-driving-task: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.elija7580.publit

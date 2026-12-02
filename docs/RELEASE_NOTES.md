@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 137) – 2026-12-02
+## Publit 1.2 (build 138) – 2026-12-02
 
 ### Deutsch
 
@@ -11,6 +11,16 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 ### English
 
 - Nearby: new “I'm already on board”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”.
+
+## Publit 1.2 (build 137) – 2026-12-02
+
+### Deutsch
+
+- CarPlay: Publit ist jetzt eine CarPlay-App für die Fahrt zum Bahnhof oder zu Park & Ride. Sie zeigt die laufende Fahrt, deine gespeicherten Haltestellen und Bahnhöfe in der Nähe des Autos, jeweils mit den nächsten Abfahrten, Steig und Verspätung. Nur lesen, nichts tippen.
+
+### English
+
+- CarPlay: Publit is now a CarPlay app for driving to a station or park and ride. It shows the trip you follow, your saved stops and stations near the car, each with the next departures, platform and delay. Read only, nothing to type.
 
 ## Publit 1.2 (build 136) – 2026-12-02
 
