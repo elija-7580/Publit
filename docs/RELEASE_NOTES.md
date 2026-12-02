@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 137) – 2026-12-02
+
+### Deutsch
+
+- Fahrzeug verfolgen: Fährst du mit, steht das Fahrzeug auf deinem Standort (danach ab dem letzten Fix fortgeschrieben); „Fahrzeug folgen“ sitzt jetzt oben links.
+
+### English
+
+- Track vehicle: while you ride it, the vehicle sits on your location (then carried on from your last fix); Follow vehicle moved to the top left.
+
 ## Publit 1.2 (build 136) – 2026-12-02
 
 ### Deutsch
