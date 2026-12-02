@@ -57,7 +57,7 @@ final class RideEstimator {
     /// Each usable fix on board (from `GetOffAlerts.handle`): where on the line you are for sure.
     func noteFix(_ progress: TripProgress, leg: Leg, at time: Date) {
         lastFix = time
-        if let anchor = RideEstimate.Anchor.from(progress, at: time, count: leg.allStops.count) {
+        if let anchor = RideEstimate.Anchor.from(progress, at: time, stops: leg.allStops) {
             anchors[GetOffReminder.identifier(for: leg)] = anchor
         }
         if current != nil { current = nil }
@@ -100,7 +100,7 @@ final class RideEstimator {
         let stops = leg.allStops
         let result = RideEstimate.estimate(stops: stops, now: now, realTime: leg.realTime, gps: nil,
                                            anchor: anchor, samples: RideMotion.shared.samples)
-        guard result.basis == .motion else {
+        guard result.basis == .motion || result.basis == .lastFix else {
             if current != nil { current = nil }
             return
         }
