@@ -15,6 +15,7 @@ import json, math, os, random, shutil, sys
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compose  # noqa: E402
+import banner  # noqa: E402
 from campaign_backdrops import backdrop  # noqa: E402
 
 CAMP = "docs/appstore/campaigns"
@@ -99,7 +100,13 @@ def event_art(bezels, ev, lang, out):
 
 def page_art(bezels, page, out):
     for lang in ("de", "en"):
-        od = f"{out}/{page['id']}/iphone/{lang}"; os.makedirs(od, exist_ok=True)
+        od = f"{out}/{page['id']}/iphone/{lang}"
+        shutil.rmtree(od, ignore_errors=True); os.makedirs(od, exist_ok=True)
+        hero = page.get("hero")
+        if hero:  # the opening picture across the first three screenshots, in the page's own colours
+            lines, sub = hero[lang]
+            banner.panorama("docs/appstore/raw", bezels, lang, lines, sub, hero["shots"], od,
+                            names=("00a-hero", "00b-hero", "00c-hero"), theme=hero.get("theme", "light"), size=170, fit=True)
         for i, (shot, dt, ds, et, es) in enumerate(page["slides"], 1):
             if shot == "europe":
                 shutil.copy(f"docs/appstore/mockups/iphone/{lang}/08-europe.png", f"{od}/{i:02d}-europe.png"); continue
