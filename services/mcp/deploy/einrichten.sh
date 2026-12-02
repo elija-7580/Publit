@@ -55,9 +55,14 @@ step "1. Benutzer publit-mcp"
 ssh "$VPS" 'id publit-mcp >/dev/null 2>&1 || sudo useradd --system --home-dir /opt/publit-mcp --no-create-home --shell /usr/sbin/nologin publit-mcp; echo ok'
 
 step "2. Code hochladen (nur services/mcp, ohne node_modules)"
-( cd "$HERE" && git archive --format=tar "HEAD:services/mcp" ) | ssh "$VPS" "sudo rm -rf $APP.neu && sudo install -d -m 755 $APP.neu && sudo tar -x -C $APP.neu \
-  && cd $APP.neu && sudo npm ci --omit=dev --no-audit --no-fund >/dev/null && sudo chown -R root:root $APP.neu \
-  && sudo rm -rf $APP.alt && { [ -d $APP ] && sudo mv $APP $APP.alt || true; } && sudo mv $APP.neu $APP && echo 'Code: '\$(ls $APP)"
+TAR="$(mktemp -t publit-mcp).tar"
+ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
+git -C "$ROOT" archive --format=tar -o "$TAR" "HEAD:services/mcp"
+tar -tf "$TAR" | grep -qx 'package-lock.json' || fail "package-lock.json fehlt im Paket ($TAR)."
+scp -q "$TAR" "$VPS:/tmp/publit-mcp.tar" && rm -f "$TAR"
+ssh "$VPS" "set -e; sudo rm -rf $APP.neu; sudo install -d -m 755 $APP.neu; sudo tar -xf /tmp/publit-mcp.tar -C $APP.neu; rm -f /tmp/publit-mcp.tar
+  cd $APP.neu; ls -A; sudo npm ci --omit=dev --no-audit --no-fund >/dev/null; sudo chown -R root:root $APP.neu
+  sudo rm -rf $APP.alt; if [ -d $APP ]; then sudo mv $APP $APP.alt; fi; sudo mv $APP.neu $APP; echo 'Code bereit in $APP'"
 
 step "3. systemd-Dienst publit-mcp ($HOST_IP:$PORT)"
 ssh "$VPS" "sudo tee /etc/systemd/system/publit-mcp.service >/dev/null <<UNIT
