@@ -161,3 +161,72 @@ struct LegChoiceRow: View {
         .opacity(current ? 0.6 : 1)
     }
 }
+
+/// The same connection one departure earlier or later (wish #45): a route built leg by leg (or a
+/// saved one) keeps its lines and changes and only moves in time. Opens the moved route.
+struct ShiftRouteSection: View {
+    let route: Itinerary
+    var onShifted: (Itinerary) -> Void
+    @State private var busy: RouteShift.Direction?
+    @State private var note: String?
+
+    var body: some View {
+        Section {
+            HStack(spacing: 10) {
+                button(.earlier, title: L10n.t("Earlier"), symbol: "chevron.backward")
+                button(.later, title: L10n.t("Later"), symbol: "chevron.forward")
+            }
+            if let note {
+                Text(note).font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("shiftRouteNote")
+            }
+        } header: {
+            Text(L10n.t("Same connection, another time"))
+        } footer: {
+            Text(L10n.t("The same lines and changes, one departure earlier or later."))
+        }
+    }
+
+    private func button(_ direction: RouteShift.Direction, title: String, symbol: String) -> some View {
+        Button {
+            Task { await shift(direction) }
+        } label: {
+            HStack {
+                if busy == direction { ProgressView() } else { Image(systemName: symbol) }
+                Text(title)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.soft)
+        .disabled(busy != nil)
+        .accessibilityIdentifier(direction == .earlier ? "shiftRouteEarlier" : "shiftRouteLater")
+    }
+
+    private func shift(_ direction: RouteShift.Direction) async {
+        busy = direction
+        note = nil
+        defer { busy = nil }
+        do {
+            let search: RouteShift.Search = { from, to, time, arriveBy in
+                var options = RouteOptions()
+                options.maxTransfers = 0
+                options.compareStreetModes = false
+                return try await TransitousClient.shared.plan(from: from.coordinate, to: to.coordinate, time: time,
+                                                              arriveBy: arriveBy, options: options,
+                                                              stops: PlanStops(from: from.stopId, to: to.stopId)).itineraries
+            }
+            if let moved = try await RouteShift.shift(route, direction, search: search) {
+                onShifted(moved)
+            } else {
+                note = direction == .earlier
+                    ? L10n.t("No earlier departure with the same lines found.")
+                    : L10n.t("No later departure with the same lines found.")
+            }
+        } catch {
+            if !HangLog.isCancellation(error) {
+                note = L10n.t("The connection could not be loaded. Check your connection and try again.")
+            }
+        }
+        if let note { AccessibilityNotification.Announcement(note).post() }
+    }
+}
