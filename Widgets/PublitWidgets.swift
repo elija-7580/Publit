@@ -313,11 +313,13 @@ struct TripLiveActivity: Widget {
             } compactTrailing: {
                 // A fixed width, not maxWidth: a timer text's ideal width is huge, iOS sizes the island by
                 // ideal widths, and maxWidth passes that through, so the island spanned the screen.
-                Countdown(state: context.state).lineLimit(1).minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.trailing).frame(width: 52, alignment: .trailing)
+                // A timer text does not shrink to fit (it is cut to "5:…"), so the font is set small enough.
+                Countdown(state: context.state).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    .multilineTextAlignment(.trailing).frame(width: 56, alignment: .trailing)
             } minimal: {
-                Countdown(state: context.state).lineLimit(1).minimumScaleFactor(0.6)
-                    .multilineTextAlignment(.center).frame(width: 40)
+                // Shown when another app's activity shares the island: a small bubble, about 36 pt.
+                Countdown(state: context.state).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                    .multilineTextAlignment(.center).frame(width: 36)
             }
             .widgetURL(context.attributes.tripURL)
         }
