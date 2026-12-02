@@ -141,17 +141,20 @@ struct PlanView: View {
                     }
                     .inkCard()
                 }
-                // Public transport next to walking, cycling and driving the whole way, each with its time,
-                // then one-tap filters (direct, less walking, step-free …) right above the routes.
+                // One-tap filters (direct, less walking, step-free …) right above the routes.
                 Section {
-                    if !plan.comparisons.isEmpty {
+                    PlanQuickFilters().moreRoutesRow()
+                }
+                resultsSection(plan, pick: pick)
+                // Public transport next to walking, cycling and driving the whole way, each with its time:
+                // under the routes, so the first route stays in view after a search.
+                if !plan.comparisons.isEmpty {
+                    Section {
                         PlanModeTiles(bestTransit: plan.itineraries.filter { !$0.isDirect }.map(\.duration).min(),
                                       comparisons: plan.comparisons) { opened = OpenedRoute(itinerary: $0) }
                             .moreRoutesRow()
                     }
-                    PlanQuickFilters().moreRoutesRow()
                 }
-                resultsSection(plan, pick: pick)
             } else {
                 // Home, Work, shortcuts and saved connections, one tap from their routes.
                 PlanStartSections()
