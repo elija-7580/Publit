@@ -119,6 +119,48 @@ enum ModeStyle {
         }
     }
 
+    /// How a stretch without a line is covered. Its sentence follows from this: until build 135 every
+    /// such stretch said "Walk to …", also under the symbol of a bicycle or a car (#308).
+    enum StreetMove: Equatable, Sendable { case walk, cycle, drive, ride }
+
+    /// A hired vehicle counts as what it is: a bike is cycled, a car driven, a scooter or moped ridden.
+    static func streetMove(_ mode: String, rental: RentalKind? = nil) -> StreetMove {
+        switch mode {
+        case "BIKE": return .cycle
+        case "CAR", "CAR_PARKING", "CAR_DROPOFF", "HGV": return .drive
+        case "RENTAL":
+            switch rental {
+            case .bicycle?, .cargoBicycle?: return .cycle
+            case .car?: return .drive
+            default: return .ride
+            }
+        default: return .walk
+        }
+    }
+
+    /// "Walk to Karlsplatz", "Cycle to Karlsplatz", "Drive to Karlsplatz", "Ride to Karlsplatz".
+    static func goTo(_ target: String, mode: String, rental: RentalKind? = nil) -> String {
+        switch streetMove(mode, rental: rental) {
+        case .walk: return L10n.f("Walk to %@", target)
+        case .cycle: return L10n.f("Cycle to %@", target)
+        case .drive: return L10n.f("Drive to %@", target)
+        case .ride: return L10n.f("Ride to %@", target)
+        }
+    }
+
+    /// The stretch with how long it takes: "Walk 5 min", otherwise the vehicle, "Bike 12 min", "Car 4 min",
+    /// "E-scooter 6 min". `duration` comes formatted, so this file needs no formatter in the widgets.
+    static func streetText(_ mode: String, rental: RentalKind? = nil, duration: String) -> String {
+        if streetMove(mode, rental: rental) == .walk { return L10n.f("Walk %@", duration) }
+        let vehicle = mode == "RENTAL" ? (rental ?? .other).title : label(mode)
+        return "\(vehicle) \(duration)"
+    }
+
+    /// The symbol of a stretch without a line: the hired vehicle's own, else the mode's.
+    static func streetSymbol(_ mode: String, rental: RentalKind? = nil) -> String {
+        mode == "RENTAL" ? (rental ?? .other).symbol : symbol(mode)
+    }
+
     /// How far a train goes, from its category ("Intercity", "IC 3037", "ICE 615", "Sprinter"), for its
     /// colour when the feed has none (wish #40).
     enum RailTier: Equatable, Sendable { case highSpeed, intercity, night, regional }

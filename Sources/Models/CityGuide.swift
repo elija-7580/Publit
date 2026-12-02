@@ -221,7 +221,7 @@ enum GuideCues {
                                 text: [next.instruction(destination: target), next.exitNote].compactMap { $0 }.joined(separator: ". "))
             }
             let target = it.legs[(step.legIndex + 1)...].first(where: \.isTransit)?.from.name ?? leg.to.name
-            return GuideCue(kind: .stage, key: "stage|\(step.id)", text: L10n.f("Walk to %@", target))
+            return GuideCue(kind: .stage, key: "stage|\(step.id)", text: leg.goTo(target))
         case .wait:
             let line = leg.lineName
             let text: String

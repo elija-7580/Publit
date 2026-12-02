@@ -377,7 +377,7 @@ struct LiveTripView: View {
                 HStack(spacing: 10) {
                     Image(systemName: leg.rental.map { $0.kind.symbol } ?? ModeStyle.symbol(leg.mode))
                         .font(.title3.weight(.semibold)).frame(width: 30)
-                    Text(L10n.f("Walk to %@", target)).font(.title3.weight(.bold))
+                    Text(leg.goTo(target)).font(.title3.weight(.bold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if atStop {
@@ -763,7 +763,7 @@ private enum StageStrip {
         case .walk:
             let target = it.legs[(step.legIndex + 1)...].first(where: \.isTransit)?.from.name
                 ?? (step.legIndex == it.legs.count - 1 ? destination : ItineraryDetailView.placeName(leg.to))
-            return L10n.f("Walk to %@", target)
+            return leg.goTo(target)
         case .wait:
             if let d = leg.shownDirection { return L10n.f("Take %@ towards %@", leg.lineName, d) }
             return L10n.f("Take %@", leg.lineName)
