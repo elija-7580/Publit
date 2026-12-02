@@ -135,6 +135,7 @@ final class PlanModel {
     /// A message instead of routes (a shared place that could not be found).
     func showError(_ message: String) {
         itineraries = []
+        waitingRoutes = []
         errorMessage = message
     }
     /// Said above the routes when they were only found with a longer walk than usual (the stop is far).
@@ -167,8 +168,17 @@ final class PlanModel {
         // Area routes come best first (`AreaPlan.ranked`): the point is which stop works best.
         if fromArea != nil || toArea != nil { return itineraries }
         let list = SmartRouting.isEnabled ? SmartRouting.pruned(itineraries) : itineraries
-        return Self.timetableOrder(list, arriveBy: timeMode == .arriveBy)
+        // Earlier departures that only wait longer (`LongerWait`) join after pruning: pruning would drop them again.
+        let known = Set(list.map(\.rideKey))
+        let waits = waitingRoutes.filter { !known.contains($0.rideKey) }
+        return Self.timetableOrder(list + waits, arriveBy: timeMode == .arriveBy)
     }
+
+    /// Earlier departures the router leaves out because they wait longer at a change (`LongerWait`),
+    /// for the routes on screen; each marked with the wait. Not ranked, not counted for the labels.
+    private(set) var waitingRoutes: [Itinerary] = []
+    private(set) var waitMarks: [String: LongerWait.Mark] = [:]
+    func waitMark(for it: Itinerary) -> LongerWait.Mark? { waitMarks[it.routeKey] }
 
 
     /// Departure order when searching by departure, arrival order when searching "Arrive by":
@@ -239,10 +249,10 @@ final class PlanModel {
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
     func search(current: LatLon?, locationDenied: Bool = false, silent: Bool = false) async {
         guard let to else {
-            itineraries = []; comparisons = []; errorMessage = nil; return
+            itineraries = []; comparisons = []; waitingRoutes = []; errorMessage = nil; return
         }
         guard let f = from.coordinate(current: current), let t = to.coordinate(current: current) else {
-            itineraries = []; comparisons = []
+            itineraries = []; comparisons = []; waitingRoutes = []
             errorMessage = locationDenied
                 ? L10n.t("Location is off. Choose a start point, or allow location access in Settings.")
                 : L10n.t("Waiting for your location…")
@@ -252,7 +262,7 @@ final class PlanModel {
            let completedAt, Date().timeIntervalSince(completedAt) < 45,
            let lastRequest, f.distance(to: lastRequest.from) < 150 { return }
         // Results of another query (new destination or time) must not stay on screen without a spinner.
-        if !silent, resultsKey != queryKey { itineraries = []; comparisons = []; nextCursor = nil; earlierCursor = nil }
+        if !silent, resultsKey != queryKey { itineraries = []; comparisons = []; waitingRoutes = []; nextCursor = nil; earlierCursor = nil }
         if !silent { keepsEarlier = false }
         // Following the clock: the picker shows the time the routes are for.
         if timeMode == .departAt, dateFollowsNow, abs(date.timeIntervalSinceNow) > 30 { date = .now }
@@ -387,6 +397,9 @@ final class PlanModel {
             // The routes are on screen; cycling and driving follow when the server has them.
             isLoading = false
             applyLiveSources(token: myToken)
+            if !silent { (waitingRoutes, waitMarks) = ([], [:]) }
+            let here: LatLon? = { if case .currentLocation = searchedFrom { return f } else { return nil } }()
+            Task { [weak self] in await self?.addWaitingRoutes(token: myToken, here: here) }
             if !options.comparisonModes.isEmpty, streetKey != key {
                 await loadStreetRoutes(from: f, to: t, time: time, arriveBy: arriveBy, walking: res.direct,
                                        modes: options.comparisonModes, key: key, token: myToken)
@@ -419,7 +432,7 @@ final class PlanModel {
             guard token == myToken else { return }
             itineraries = AreaPlan.merge(lists, from: start, to: end, arriveBy: arriveBy)
             (fromArea, toArea) = (start, end)
-            comparisons = []; streetRoutes = []; nextCursor = nil; earlierCursor = nil; walkNote = nil; lastRequest = nil
+            comparisons = []; streetRoutes = []; waitingRoutes = []; nextCursor = nil; earlierCursor = nil; walkNote = nil; lastRequest = nil
             resultsKey = queryKey
             completedAt = Date()
             updatedAt = completedAt
@@ -493,6 +506,30 @@ final class PlanModel {
             await self.addEarlierWays(token: myToken)
             await self.addLateTrains(token: myToken)
         }
+    }
+
+    /// The earlier departures that only wait longer at a change (`LongerWait`): for leaving the house
+    /// and still knowing a tram goes. Departure searches only (not "Arrive by", "Last", areas, Park & Ride
+    /// or via a stop). A refresh keeps the ones on screen until the new ones are in.
+    private func addWaitingRoutes(token myToken: UUID, here: LatLon?) async {
+        guard let req = lastRequest, !req.arriveBy, timeMode != .lastConnection, fromArea == nil, toArea == nil,
+              lastOptions.firstMile != .car, req.stops.via == nil else {
+            (waitingRoutes, waitMarks) = ([], [:])
+            return
+        }
+        let earliest = max(req.time ?? Date(), Date().addingTimeInterval(-60))
+        let options = lastOptions
+        let start = (point: req.from, stopId: req.stops.from, maxWalk: req.maxWalk)
+        let found = await LongerWait.search(itineraries, earliest: earliest) { outgoing, readyAt in
+            let res = try? await TransitousClient.shared.plan(
+                from: start.point, to: outgoing.from.coordinate, time: readyAt, arriveBy: true, maxWalk: start.maxWalk,
+                options: options, stops: PlanStops(from: start.stopId, to: outgoing.from.stopId))
+            let ways = res?.itineraries.withoutDetours ?? []
+            return here.map { Reach.boardingHere(ways, here: $0) } ?? ways
+        }
+        guard token == myToken else { return }
+        waitingRoutes = found.map(\.0)
+        waitMarks = Dictionary(found.map { ($0.0.routeKey, $0.1) }, uniquingKeysWith: { a, _ in a })
     }
 
     /// Trains due before the searched time that run late enough to be caught: the server plans with the
