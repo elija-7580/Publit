@@ -49,14 +49,16 @@ private struct LineChip: View {
     /// In the compact Dynamic Island the name is cut to 8 characters before layout: the island takes
     /// the views' ideal width, and a frame cap does not lower that.
     var compact = false
+    /// The watch card has room for three short lines: a smaller chip without its own height (#309).
+    var dense = false
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         if let full = state.lineName {
             let name = compact && full.count > 8 ? String(full.prefix(7)) + "…" : full
             Text(name)
-                .font(.caption.weight(.bold))
+                .font((dense ? Font.caption2 : Font.caption).weight(.bold))
                 .lineLimit(1)
-                .padding(.horizontal, 6).padding(.vertical, 2)
+                .padding(.horizontal, dense ? 5 : 6).padding(.vertical, dense ? 0 : 2)
                 .background(Color(hexString: state.lineColor, fallback: .gray), in: RoundedRectangle(cornerRadius: 5))
                 .foregroundStyle(Color(hexString: state.lineTextColor, fallback: .white))
                 // Near-black lines on the dark Dynamic Island and lock screen get an edge.
@@ -74,6 +76,8 @@ private struct LineChip: View {
 /// The platform of the next departure; orange when it changed.
 private struct PlatformChip: View {
     let state: TripActivityAttributes.ContentState
+    /// As for `LineChip`: the smaller chip of the watch card.
+    var dense = false
     var body: some View {
         if let p = state.platform {
             let changed = state.platformChanged == true
@@ -81,9 +85,9 @@ private struct PlatformChip: View {
                 if changed { Image(systemName: "exclamationmark.triangle.fill") }
                 Text(p)
             }
-            .font(.caption.weight(.bold))
+            .font((dense ? Font.caption2 : Font.caption).weight(.bold))
             .lineLimit(1)
-            .padding(.horizontal, 6).padding(.vertical, 2)
+            .padding(.horizontal, dense ? 5 : 6).padding(.vertical, dense ? 0 : 2)
             .foregroundStyle(changed ? Color.orange : Color.primary)
             .background((changed ? Color.orange : Color.secondary).opacity(0.18), in: RoundedRectangle(cornerRadius: 5))
             .fixedSize()
@@ -125,7 +129,7 @@ private struct FamilyAdaptiveView: View {
         case .small:
             // The watch draws this card as in dark mode whatever the iPhone is set to. The iPhone's own
             // background is white in light mode, so text and ground are fixed here: light on dark (#176).
-            SmallActivityView(state: state).padding(8)
+            SmallActivityView(state: state).padding(.horizontal, 8).padding(.vertical, 4)
                 .foregroundStyle(.white)
                 .environment(\.colorScheme, .dark)
                 .activityBackgroundTint(Color(hexString: LineColors.smallActivitySurface.hex, fallback: .black))
@@ -136,32 +140,57 @@ private struct FamilyAdaptiveView: View {
     }
 }
 
-/// Watch Smart Stack: what to do now, the countdown with what it counts to, the vehicle, and how far along the trip is.
+/// Watch Smart Stack: the countdown with what it counts to, what to do now, the vehicle, and how far
+/// along the trip is. The card is about three lines of text high (some 75 pt on a 44 mm watch, less
+/// room with large text) and whatever is taller is cut off at the top and the bottom (#309). So there
+/// are four layouts from full to short, and the first one that fits is shown: the progress bar goes
+/// first, then the vehicle line, then the second line of the sentence.
 private struct SmallActivityView: View {
     let state: TripActivityAttributes.ContentState
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .top, spacing: 5) {
-                StepIcon(state: state, size: 22)
-                VStack(alignment: .leading, spacing: 0) {
-                    CueLabel(state: state).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                    // A running timer takes all the width it can get: kept to the space of "1:23:45".
-                    Countdown(state: state).font(.headline.weight(.bold)).frame(maxWidth: 72, alignment: .leading)
-                }
-                Spacer(minLength: 2)
-                LineChip(state: state)
-            }
-            Text(state.headline).font(.footnote.weight(.semibold)).lineLimit(2)
-            HStack(spacing: 4) {
-                PlatformChip(state: state)
-                DelayText(state: state).font(.caption2.weight(.semibold))
-                if let direction = state.direction {
-                    Text(verbatim: "→ " + direction).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            TripProgressBar(state: state)
+        ViewThatFits(in: .vertical) {
+            card(headlineLines: 2, vehicle: true, progress: true)
+            card(headlineLines: 2, vehicle: true, progress: false)
+            card(headlineLines: 2, vehicle: false, progress: false)
+            card(headlineLines: 1, vehicle: false, progress: false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Whether there is anything to say about the vehicle (a walk to the destination has no such line).
+    private var hasVehicle: Bool {
+        state.lineName != nil || state.platform != nil || state.delayMinutes > 0 || state.direction != nil
+    }
+
+    private func card(headlineLines: Int, vehicle: Bool, progress: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            // "Get off in 29:14" on one line; the label used to sit above the time and cost a line.
+            HStack(spacing: 5) {
+                StepIcon(state: state, size: 20)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    // Long labels ("Uitstappen over") shrink, then end in "…"; the time is never cut.
+                    CueLabel(state: state).font(.caption2).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    // A running timer takes all the width it can get: kept to the space of "1:23:45".
+                    Countdown(state: state).font(.headline.weight(.bold)).lineLimit(1)
+                        .frame(maxWidth: 72, alignment: .leading).layoutPriority(1)
+                }
+                Spacer(minLength: 0)
+            }
+            Text(state.headline).font(.footnote.weight(.semibold))
+                .lineLimit(headlineLines).minimumScaleFactor(0.8)
+            if vehicle, hasVehicle {
+                HStack(spacing: 4) {
+                    if state.lineName != nil { LineChip(state: state, dense: true) }
+                    PlatformChip(state: state, dense: true)
+                    DelayText(state: state).font(.caption2.weight(.semibold))
+                    if let direction = state.direction {
+                        Text(verbatim: "→ " + direction).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+            }
+            if progress { TripProgressBar(state: state) }
+        }
     }
 }
 
