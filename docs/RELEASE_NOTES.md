@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 132) – 2026-12-02
+## Publit 1.2 (build 134) – 2026-12-02
 
 ### Deutsch
 
