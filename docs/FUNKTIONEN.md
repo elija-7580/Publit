@@ -67,7 +67,7 @@ Interaktive Einführung direkt in der App, über den Tabs (unter dem Splash). De
 4. **Map – „The map“**: zeigt auf die Kartentaste oben rechts (Stationskarte).
 5. **Plan – „Plan for later“**: zeigt auf die Von/Nach-Karte („Tap To and enter a destination.“).
 6. **On the way – „Guided, live“**: Live-Fahrt mit der Aussteige-Demo aus „What's new“ (Fahrzeug fährt die Haltestellen entlang).
-7. **Tickets – „All your tickets“**: zeigt auf „+“ („Tap + to add one.“).
+7. **Tickets – „All your tickets“**: zeigt auf „+“ („Tap + to add one.“). Ist der Tickets-Tab in den Einstellungen ausgeschaltet (Wunsch #44), entfällt dieser Schritt (`TourStep.steps(showsTickets:)`, beim Start jeder Tour neu bestimmt; die Tour hat dann acht Schritte und holt den weggelegten Tab nicht zurück, #301).
 8. **Saved – „Home and Work“**: zeigt auf die Zeile Zuhause („Tap a row to set it.“).
 9. **„You're all set“**: Häkchen-Siegel, Hinweis auf Einstellungen, gelb „Start exploring“.
 ✕ oder „Start exploring“ beenden die Tour (`tourDone`); endet sie vor dem Standort-Schritt, startet die Standortabfrage danach. Die Tour kommt nicht von selbst wieder, ist aber jederzeit unter **Einstellungen → Community → „Take the tour“** erneut startbar (Einstellungen schließen sich, die Tour beginnt). Elemente melden ihre Lage mit `.tourTarget(_:)` (globale Koordinaten, auch beim Scrollen); fehlt ein Element (z. B. noch keine Abfahrten), steht die Karte mittig ohne Tipp-Hinweis. UI-Test `testF32GuidedTour`.
