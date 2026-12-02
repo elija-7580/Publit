@@ -706,6 +706,13 @@ struct SharedTicketFile: Identifiable {
 
 enum AppTab: Hashable { case nearby, plan, tickets, favorites }
 
+/// Which tabs the tab bar shows (wish #44 "Menu bar configurable"): Tickets can be left out by
+/// people who keep no tickets in Publit. Nearby, Plan and Saved always stay.
+enum TabBar {
+    static let ticketsKey = "tabBarTickets"
+    static var showsTickets: Bool { UserDefaults.standard.object(forKey: ticketsKey) as? Bool ?? true }
+}
+
 @MainActor
 @Observable
 final class AppState {

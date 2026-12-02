@@ -102,8 +102,20 @@ enum NearbyBoard {
         return Array(result.prefix(limit))
     }
 
+    /// A stop the widget was told to leave out: by one of its stop IDs, else by name close by.
+    static func isLeftOut(_ group: StopGroup, _ leaveOut: [NearbyFavorite]) -> Bool {
+        leaveOut.contains { f in
+            f.stopId == group.id || group.stopIds.contains(f.stopId)
+                || (StopGrouping.normalizedName(f.name) == StopGrouping.normalizedName(group.name)
+                    && f.coordinate.distance(to: group.coordinate) < StopGrouping.mergeRadius)
+        }
+    }
+
     /// Loads the board at `here`: one request per close favourite (at most two) and one for the area.
-    static func load(at here: LatLon, favorites: [NearbyFavorite], limit: Int, now: Date = .now) async throws -> [NearbyBoardStop] {
+    /// - Parameter byStation: both directions of a street stop as one stop (wish #41), not one per side of the road.
+    /// - Parameter leaveOut: stops not to show (wish #38), by stop ID or name.
+    static func load(at here: LatLon, favorites: [NearbyFavorite], limit: Int, byStation: Bool = false,
+                     leaveOut: [NearbyFavorite] = [], now: Date = .now) async throws -> [NearbyBoardStop] {
         var fav: [NearbyBoardStop] = []
         for f in closeFavorites(favorites, at: here).prefix(2) {
             guard let res = try? await TransitousClient.shared.departures(stopId: f.stopId, count: 20, radius: 150) else { continue }
@@ -115,7 +127,8 @@ enum NearbyBoard {
         for r in Reach.nearbyRadii.prefix(2) where res.stopTimes.isEmpty && fav.count < limit {
             res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40)
         }
-        let groups = StopGrouping.group(StopTime.upcoming(res.stopTimes, now: now), around: here)
+        let groups = StopGrouping.group(StopTime.upcoming(res.stopTimes, now: now), around: here, separatePoles: !byStation)
+            .filter { !isLeftOut($0, leaveOut) }
         return merge(favorites: fav, nearby: groups, here: here, limit: limit, now: now)
     }
 }
