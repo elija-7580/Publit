@@ -334,14 +334,30 @@ struct NearbyView: View {
 
     /// "Where to now?": the search for a route from here, leaving now.
     private var whereToButton: some View {
-        Button { searching = true } label: {
-            // Plan's look: same label column, same semibold text, same round ink search key.
-            WhereToField(label: "To", prompt: "Where to now?")
+        HStack(spacing: 8) {
+            Button { searching = true } label: {
+                // Plan's look: same label column, same semibold text, same round ink search key.
+                WhereToField(label: "To", prompt: "Where to now?")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Where to now? Route from your location")
+            .accessibilityIdentifier("whereToNow")
+            .tourTarget(.whereTo)
+            // Already sitting in a tram, bus or train: plan on from it (beta tester wish, 02.12.2026).
+            // A key in this row, so the board below keeps its height.
+            if !location.isDenied {
+                Button { showsAboard = true } label: {
+                    Image(systemName: "tram.fill")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(Color.ink)
+                        .frame(width: 34, height: 34)
+                        .background(Color.ink.opacity(0.08), in: Circle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("I'm already on board")
+                .accessibilityIdentifier("nearbyAboard")
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Where to now? Route from your location")
-        .accessibilityIdentifier("whereToNow")
-        .tourTarget(.whereTo)
     }
 
     @ViewBuilder
@@ -370,15 +386,6 @@ struct NearbyView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("nearbyAppointment")
-            }
-            // Already sitting in a tram, bus or train: plan on from it (beta tester wish, 02.12.2026).
-            if search, !location.isDenied {
-                Button { showsAboard = true } label: {
-                    PlaceKeyRow(symbol: "tram.fill", title: L10n.t("I'm already on board"),
-                                detail: L10n.t("Pick your vehicle and plan from it"), routes: true)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("nearbyAboard")
             }
         }
         .inkCard()

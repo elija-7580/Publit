@@ -6,11 +6,11 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 ### Deutsch
 
-- Nearby: neu „Ich sitze schon drin“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“.
+- Nearby: neue Tram-Taste „Ich sitze schon drin“ neben „Wohin jetzt?“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“.
 
 ### English
 
-- Nearby: new “I'm already on board”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”.
+- Nearby: new tram key “I'm already on board” next to “Where to now?”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”.
 
 ## Publit 1.2 (build 137) – 2026-12-02
 
