@@ -263,6 +263,13 @@ struct LiveTripView: View {
                          searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = [],
                          rideNotice: RideWatch.Notice? = nil) -> some View {
         List {
+            // Caught an earlier or later run than planned: the trip follows it now.
+            if let switched = RunSwitchWatch.shared.notice(for: trip.id, now: now) {
+                Section {
+                    RunSwitchRow(tripId: trip.id, info: switched)
+                        .listRowBackground(NoticeBackground(tint: .live, tinted: true))
+                }
+            }
             if let rideNotice {
                 Section {
                     RideCheckRow(trip: trip, notice: rideNotice, here: here)
