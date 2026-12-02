@@ -50,7 +50,9 @@ struct RouteFacts: View {
                 let walks = walk >= BoardingLine.walkWorthSaying
                 let live = !Connectivity.shared.isOffline
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Image(systemName: walks ? "figure.walk" : "mappin.and.ellipse").imageScale(.small)
+                    // A drive or a bike ride to the station shows its own symbol, not a walker (#308).
+                    Image(systemName: walks ? (RideDeparture.accessLeg(before: itinerary)?.streetSymbol ?? "figure.walk")
+                          : "mappin.and.ellipse").imageScale(.small)
                     if walks {
                         Text(verbatim: Fmt.duration(seconds: walk)).fontWeight(.semibold).monospacedDigit()
                             .fixedSize()
