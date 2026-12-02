@@ -143,4 +143,22 @@ final class CatchEarlierTests: XCTestCase {
         XCTAssertTrue(CatchEarlier.sameLine(try departure(route: nil, name: "U4", headsign: "Hütteldorf", trip: "x", at: 25), leg))
         XCTAssertFalse(CatchEarlier.sameLine(try departure(route: nil, name: nil, headsign: "Hütteldorf", trip: "x", at: 25), leg))
     }
+
+    func testWaitingBeatsLeavingMuchEarlier() throws {
+        // Next U4 in 5 min, the earlier train leaves 60 min earlier: wait.
+        XCTAssertTrue(CatchEarlier.worthWaiting(300, minutesEarlier: 60))
+        // A REX every hour, an earlier subway 5 min before: leave earlier.
+        XCTAssertFalse(CatchEarlier.worthWaiting(3600, minutesEarlier: 5))
+        // Unknown or nothing within the hour: the rescue stands.
+        XCTAssertFalse(CatchEarlier.worthWaiting(nil, minutesEarlier: 60))
+        XCTAssertFalse(CatchEarlier.worthWaiting(300, minutesEarlier: 0))
+    }
+
+    func testTheSearchIsSkippedWhenTheNextRunComesSoonerThanAnyEarlierWayCouldSave() throws {
+        let a = try broken()
+        let now = time(-20)
+        let target = try XCTUnwrap(CatchEarlier.target(a, changes: changes(a, at: now), at: now))
+        // Ready at 21, must be there by 16: any earlier way leaves at least 5 min earlier.
+        XCTAssertEqual(CatchEarlier.minimumSaving(target), 300)
+    }
 }

@@ -521,14 +521,24 @@ final class PlanModel {
         // Via a station: the earlier way is planned without it and could miss it.
         guard timeMode != .lastConnection, lastRequest?.stops.via == nil else { return }
         let now = Date()
-        let broken = itineraries.filter { CatchEarlier.target($0, changes: SmartRouting.changes($0, at: now), at: now) != nil }
-        guard !broken.isEmpty else { return }
-        var found: [Itinerary] = []
-        // A couple of searches at most; the plan cache answers the same ones on the next refresh.
-        for it in broken.prefix(2) {
-            if let rescue = await CatchEarlier.search(it, at: now, options: lastOptions) { found.append(rescue.route) }
-            guard token == myToken else { return }
+        // One search per connection to catch: routes that only differ after it would find the same way there.
+        var seen = Set<String>()
+        let broken = itineraries.filter {
+            guard let t = CatchEarlier.target($0, changes: SmartRouting.changes($0, at: now), at: now) else { return false }
+            return seen.insert(t.key).inserted
         }
+        guard !broken.isEmpty else { return }
+        // A couple of searches at most, side by side; the plan cache answers the same ones on the next refresh.
+        let options = lastOptions
+        let found: [Itinerary] = await withTaskGroup(of: Itinerary?.self) { group in
+            for it in broken.prefix(2) {
+                group.addTask { await CatchEarlier.search(it, at: now, options: options)?.route }
+            }
+            var out: [Itinerary] = []
+            for await r in group { if let r { out.append(r) } }
+            return out
+        }
+        guard token == myToken else { return }
         var known = Set(itineraries.map(\.rideKey))
         let fresh = found.filter { known.insert($0.rideKey).inserted }
         guard !fresh.isEmpty else { return }

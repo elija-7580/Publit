@@ -27,6 +27,10 @@ enum CatchEarlier {
         /// When the way as planned reaches the connection's platform (live arrival plus the walk).
         var readyAt: Date? = nil
         var latestArrival: Date { outgoing.startTime.addingTimeInterval(-platformMargin) }
+        /// The connection itself: its ride and where and when it leaves.
+        var key: String {
+            "\(outgoing.tripId ?? outgoing.lineName)|\(outgoing.from.stopId ?? outgoing.from.name)|\(Int64(outgoing.scheduledStartTime.timeIntervalSince1970))"
+        }
     }
 
     /// The first change ahead that no longer works or is unlikely, while the route has not started
@@ -72,10 +76,19 @@ enum CatchEarlier {
     }
 
     /// Plans the way to the connection, with live times, and picks one (`pick`). Nil when the route
-    /// needs no rescue or nothing earlier still works.
+    /// needs no rescue, nothing earlier still works, or simply waiting for the next run of the same
+    /// line costs less than leaving earlier.
+    ///
+    /// The principle (feedback 2 Dec 2026: "take the train an hour earlier to catch the U4", while the
+    /// U4 runs every five minutes): leaving earlier only pays when missing the connection costs more.
+    /// That cost, the wait for the next reachable run, is looked up first and cheaply (the router's own
+    /// alternatives, else one departures query). A line that runs more often than the earliest any
+    /// earlier way could save skips the route search altogether.
     static func search(_ route: Itinerary, at now: Date = Date(), options: RouteOptions = RouteOptions()) async -> Rescue? {
         guard let target = target(route, changes: SmartRouting.changes(route, at: now), at: now),
               let start = route.legs.first?.from else { return nil }
+        let wait = await waitForNextRun(target)
+        if let wait, wait <= minimumSaving(target) { return nil }
         let to = target.outgoing.from
         guard let res = try? await TransitousClient.shared.plan(
             from: start.coordinate, to: to.coordinate, time: target.latestArrival, arriveBy: true, options: options,
@@ -84,28 +97,42 @@ enum CatchEarlier {
         guard let rescued = pick(ways, for: route, target: target, at: now, changes: { SmartRouting.changes($0, at: now) })
         else { return nil }
         let earlier = minutesEarlier(rescued, than: route)
-        // A line that runs often: just take the next one instead of leaving much earlier (feedback
-        // 2 Dec 2026: "take the train an hour earlier to catch the U4", while the U4 runs every few minutes).
-        if earlier > 0, await nextRunIsSooner(target, minutesEarlier: earlier) { return nil }
+        guard !worthWaiting(wait, minutesEarlier: earlier) else { return nil }
         return Rescue(route: rescued, connection: target.outgoing, minutesEarlier: earlier)
     }
 
-    /// Whether the next vehicle of the same line, still reachable on the way as planned, leaves no
-    /// later than `minutesEarlier` after the connection: waiting for it costs less than leaving earlier.
-    /// From the router's own alternatives when it sent them, otherwise from the stop's timetable.
-    /// False when unknown (the rescue then stands as before).
-    static func nextRunIsSooner(_ target: Target, minutesEarlier: Int) async -> Bool {
+    /// How far ahead the next run is looked for. A longer wait counts as "rather leave earlier".
+    static let waitHorizon: TimeInterval = 3600
+
+    /// Waiting for the next run is no worse than leaving `minutesEarlier` earlier (nil wait: unknown or
+    /// none within `waitHorizon`, so the rescue stands).
+    static func worthWaiting(_ wait: TimeInterval?, minutesEarlier: Int) -> Bool {
+        guard let wait, minutesEarlier > 0 else { return false }
+        return wait <= TimeInterval(minutesEarlier * 60)
+    }
+
+    /// The least any earlier way has to leave earlier: the way as planned reaches the platform at
+    /// `readyAt`, an earlier one must be there by `latestArrival`.
+    static func minimumSaving(_ target: Target) -> TimeInterval {
+        guard let ready = target.readyAt else { return 0 }
+        return max(0, ready.timeIntervalSince(target.latestArrival))
+    }
+
+    /// Seconds from the connection to the next run of the same line that the way as planned still
+    /// reaches. From the router's alternatives when it sent them, else the stop's departures (cached).
+    /// Nil when unknown or none within `waitHorizon`.
+    static func waitForNextRun(_ target: Target) async -> TimeInterval? {
         let leg = target.outgoing
-        let budget = leg.startTime.addingTimeInterval(TimeInterval(minutesEarlier * 60))
-        if let backup = SmartRouting.backup(for: leg), backup.leg.startTime >= (target.readyAt ?? leg.startTime) {
-            if backup.leg.startTime <= budget { return true }
+        let ready = target.readyAt ?? leg.startTime
+        if let backup = SmartRouting.backup(for: leg), backup.leg.startTime >= ready {
+            return backup.leg.startTime.timeIntervalSince(leg.startTime)
         }
         guard let stopId = leg.from.stopId,
               let res = try? await TransitousClient.shared.departures(
-                stopId: stopId, time: leg.startTime, window: minutesEarlier * 60 + 60, modes: leg.mode,
-                count: 40, maxAge: 120) else { return false }
-        guard let next = nextRun(res.stopTimes, of: leg, readyAt: target.readyAt) else { return false }
-        return next <= budget
+                stopId: stopId, time: leg.startTime, window: Int(waitHorizon), modes: leg.mode,
+                count: 40, maxAge: 300),
+              let next = nextRun(res.stopTimes, of: leg, readyAt: target.readyAt) else { return nil }
+        return next.timeIntervalSince(leg.startTime)
     }
 
     /// The first later departure of the same line in the same direction that is still reachable.
