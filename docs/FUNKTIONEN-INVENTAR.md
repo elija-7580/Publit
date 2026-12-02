@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**306 Views, 11 App Intents, 5 Widgets in 114 Dateien.**
+**307 Views, 11 App Intents, 5 Widgets in 115 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -239,6 +239,10 @@
 
 ## `Sources/Views/Map/YouAreHere.swift`
 - Views: `HeadingDot`
+
+## `Sources/Views/NSCrowdingRow.swift`
+- Views: `NSCrowdingRow`
+- Sichtbare Texte: NS forecast · Train length changes on the way · Coaches: %lld · Many seats free · Few seats free · Standing room only · Very full
 
 ## `Sources/Views/NearbyMap.swift`
 - Views: `NearbyMap`
