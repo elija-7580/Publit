@@ -190,19 +190,28 @@ enum ParkAndRide {
     /// Longest drive for the second search.
     static let maxWiderDriveSeconds = 1500
 
-    /// Shortest drive to a station among these routes (nil when none starts with a drive).
+    /// A drive this short only reaches a stop down the road (park two minutes from home, then a bus):
+    /// it says nothing about where the stations are (Gföhl → Wien, feedback 2 Dec 2026: "drive to Krems,
+    /// then the train" came out as a 2-min drive to the bus, and Krems at 14 min was cut off).
+    static let shortDriveSeconds = 300
+
+    /// Shortest drive to a station among these routes (nil when none starts with a drive). Drives of
+    /// under five minutes count only when no route drives further.
     static func nearestDrive(_ list: [Itinerary]) -> Int? {
-        list.map(driveSeconds).filter { $0 > 0 }.min()
+        let drives = list.map(driveSeconds).filter { $0 > 0 }
+        return drives.filter { $0 >= shortDriveSeconds }.min() ?? drives.min()
     }
 
     /// Drive limit for a second, wider search, or nil when the first one (up to 15 min) already covers it.
-    /// Nearest station + 10 min, at most 25 min. No car route at all in the first search (every station
+    /// Nearest station + 10 min, at most 25 min; 25 min when the car only reached a stop under 5 min away. No car route at all in the first search (every station
     /// is more than 15 min away): try 25 min. Car routes that were all dropped as "driving most of the way"
     /// mean the destination is close by car; driving further will not help.
     static func widerLimit(firstSearch all: [Itinerary], kept: [Itinerary]) -> Int? {
         guard let nearest = nearestDrive(kept) else {
             return nearestDrive(all) == nil ? maxWiderDriveSeconds : nil
         }
+        // Only a stop round the corner within the first limit: the station may be further, look up to 25 min.
+        if nearest < shortDriveSeconds { return maxWiderDriveSeconds }
         let limit = min(nearest + extraDriveSeconds, maxWiderDriveSeconds)
         return limit > maxDriveSeconds ? limit : nil
     }

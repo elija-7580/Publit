@@ -454,7 +454,8 @@ final class PlanModel {
             if let second = try? await TransitousClient.shared.plan(from: f, to: t, time: time, arriveBy: arriveBy,
                                                                     maxWalk: wider, options: options, stops: stops) {
                 let sensible = ParkAndRide.sensible(second.itineraries)
-                let near = nearest ?? ParkAndRide.nearestDrive(sensible)
+                // The station nearest by car among both searches (a stop round the corner does not count).
+                let near = ParkAndRide.nearestDrive(kept + sensible)
                 let more = ParkAndRide.nearStations(sensible, nearest: near)
                 if !more.isEmpty { res = second; kept = more; drive = wider; nearest = near }
             }
