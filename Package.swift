@@ -16,6 +16,7 @@ let core = [
     "Models/RouteBuilder.swift",
     "Models/CatchEarlier.swift",
     "Models/LateTrains.swift",
+    "Models/LongerWait.swift",
     "Models/OnBoardPlan.swift",
     "Models/ServiceAlerts.swift",
     "Models/Fares.swift",
