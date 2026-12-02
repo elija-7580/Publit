@@ -170,6 +170,10 @@ struct Leg: Codable, Sendable, RouteStyled {
 
     var directionName: String? { TransitLabels.direction(headsign: headsign, tripEnd: tripTo?.name) }
     var isTransit: Bool { ModeStyle.isTransit(mode) }
+    /// For a stretch without a line: "Walk to …", "Cycle to …", "Drive to …" or "Ride to …" (#308).
+    func goTo(_ target: String) -> String { ModeStyle.goTo(target, mode: mode, rental: rental?.kind) }
+    /// The symbol of a stretch without a line (a hired scooter is no bicycle).
+    var streetSymbol: String { ModeStyle.streetSymbol(mode, rental: rental?.kind) }
     var delayMinutes: Int { Int((startTime.timeIntervalSince(scheduledStartTime) / 60).rounded()) }
     /// Boarding stop, every stop in between, and the alighting stop.
     var allStops: [Place] { [from] + (intermediateStops ?? []) + [to] }

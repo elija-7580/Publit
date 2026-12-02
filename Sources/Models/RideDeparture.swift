@@ -24,6 +24,12 @@ struct RideDeparture: Equatable, Sendable {
         itinerary.legs.prefix { !$0.isTransit }.reduce(0) { $0 + $1.duration }
     }
 
+    /// The stretch that gets you to the first ride: the longest one before it (the drive to the station,
+    /// not the steps from the car park to the platform). Its sentence and symbol stand for the way there.
+    static func accessLeg(before itinerary: Itinerary) -> Leg? {
+        itinerary.legs.prefix { !$0.isTransit }.max { $0.duration < $1.duration }
+    }
+
     /// The first ride's departure, or nil for a walk-only route or when the walk is too short to matter.
     /// `live` is false while offline: the last live time is then not shown as live.
     static func make(_ itinerary: Itinerary, live: Bool = true) -> RideDeparture? {
@@ -57,7 +63,8 @@ struct RideDeparture: Equatable, Sendable {
         guard let leg = itinerary.firstTransitLeg else { return nil }
         let walk = walkSeconds(before: itinerary)
         let walks = walk >= minimumWalkSeconds
-        var parts = [walks ? L10n.f("Walk to %@", leg.from.name) : L10n.f("Board at %@", leg.from.name)]
+        let way = accessLeg(before: itinerary)?.goTo(leg.from.name) ?? L10n.f("Walk to %@", leg.from.name)
+        var parts = [walks ? way : L10n.f("Board at %@", leg.from.name)]
         if let track = TransitLabels.clean(leg.from.track) { parts.append(L10n.f("platform %@", track)) }
         if walks { parts.append(Fmt.duration(seconds: walk)) }
         if let departure = make(itinerary, live: live) { parts.append(departure.spoken) }

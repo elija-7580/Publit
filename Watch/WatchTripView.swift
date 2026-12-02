@@ -299,8 +299,9 @@ struct WatchLegPage: View {
 
     private func walkHeader(_ leg: Leg) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "figure.walk").font(.headline)
-            Text(L10n.f("Walk %@", Fmt.duration(seconds: leg.duration))).font(.headline)
+            Image(systemName: leg.streetSymbol).font(.headline)
+            Text(verbatim: ModeStyle.streetText(leg.mode, rental: leg.rental?.kind, duration: Fmt.duration(seconds: leg.duration)))
+                .font(.headline)
             if let d = leg.distance, d > 0 {
                 Text(verbatim: Fmt.distance(meters: d)).font(.caption2).foregroundStyle(.secondary)
             }

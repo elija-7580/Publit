@@ -75,6 +75,12 @@ struct TourStep: Identifiable, Hashable, Sendable {
                  text: "You can take this tour again any time in Settings.",
                  hint: nil),
     ]
+
+    /// The steps of one tour. With the Tickets tab switched off in Settings (wish #44) its step is
+    /// left out: the tour would otherwise bring the tab back that the person has put away.
+    static func steps(showsTickets: Bool) -> [TourStep] {
+        showsTickets ? all : all.filter { $0.tab != .tickets }
+    }
 }
 
 /// Runs the guided tour over the app: the step, the tab it needs and where the marked elements are.
@@ -86,7 +92,8 @@ final class TourGuide {
     /// Set once the tour was finished or ended; the tour can always be taken again from Settings.
     static let doneKey = "tourDone"
 
-    let steps = TourStep.all
+    /// Set at the start of each tour, so a tour taken again from Settings follows the tab bar of that moment.
+    private(set) var steps = TourStep.all
     /// The current step; nil while no tour runs.
     private(set) var index: Int?
     /// Where the marked elements are on screen (global coordinates), while a tour runs.
@@ -103,6 +110,7 @@ final class TourGuide {
     var step: TourStep? { index.map { steps[$0] } }
 
     func start() {
+        steps = TourStep.steps(showsTickets: TabBar.showsTickets)
         frames = latest
         go(0)
     }
