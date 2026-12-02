@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Live trip with VoiceOver** (#300, wish #43, `GuideCueSpeaker`): with VoiceOver on, every new cue of the live trip (get off at the next stop, a turn, the next stage, a changed platform) is read out by VoiceOver, also while spoken directions are off. Before, cues were only shown and felt as a vibration unless spoken directions were switched on. Publit's own voice stays quiet then, so two voices never speak at once.
 - **Map fixes (build 124)**: scrolled up, the map at the top is cut at the first card again (since build 121 a full-size map reached over the cards and MapKit took their taps); the station map's "wait while moving" for lines and vehicles lasts at most 1.5 s after a move starts, so a missing "did change" can no longer hold them back. UI test F41 opens the station map with the expand key, also after scrolling.
 - **Data gaps hatched** (`HatchedPolygonRenderer`, `HatchedCircleRenderer`): areas without timetable data get fine grey diagonal lines and their outline instead of a grey fill (fills read like closed zones); close hatching and a solid edge for no data, light hatching and a dashed edge where only some modes are missing. Zoomed out, the thin train lines have no white edge (each railway was drawn twice over the grey rail network), and the rail network is at 45 %.
 
