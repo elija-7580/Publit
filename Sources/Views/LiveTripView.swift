@@ -398,6 +398,11 @@ struct LiveTripView: View {
                         Label("Walk faster to make it.", systemImage: "hare.fill")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Color.delay)
                     }
+                    // No second start needed: walk, wait and ride are one trip (tester feedback, 2 Dec 2026).
+                    if isLive, !atStop {
+                        Label("At the stop, Publit switches to the ride by itself.", systemImage: "arrow.triangle.branch")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
             .padding(.vertical, 4)

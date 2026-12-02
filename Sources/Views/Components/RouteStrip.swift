@@ -160,10 +160,11 @@ struct RouteTimeStrip: View {
 struct RouteNoteLine: View {
     let text: String
     let tint: Color
+    var symbol = "exclamationmark.triangle.fill"
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(tint).imageScale(.small)
+            Image(systemName: symbol).foregroundStyle(tint).imageScale(.small)
             Text(verbatim: text).foregroundStyle(Color.ink).lineLimit(2)
         }
         .font(.footnote.weight(.medium))
