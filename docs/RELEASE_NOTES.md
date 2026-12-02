@@ -2,6 +2,24 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 129) – 2026-12-02
+
+### Deutsch
+
+- Planen: Schnellfilter über den Routen (direkt, wenig Fußweg, stufenlos, ohne Fernzüge oder Fernbusse, Fahrrad mit).
+- Routenoptionen: „Fahrrad mitnehmen“ findet nur Fahrten mit Fahrradmitnahme; „Ohne Fernbusse“ und ein Zwischenhalt direkt im Formular.
+- Rückfahrt: Ein Tipp in einer Route plant den Rückweg ab deiner Ankunft.
+- Planen vor der Suche: Zuhause, Arbeit und gespeicherte Verbindungen; nach der Suche Kacheln für Öffis, zu Fuß, Rad und Auto.
+- Ganzer Tag: alle Verbindungen des Tages nach Stunden; Routenkarten zeigen einen geschätzten Preis.
+
+### English
+
+- Plan: quick filters above the routes (direct, less walking, step-free, no long-distance trains or buses, bike on board).
+- Route options: “Bike on board” finds only rides that carry bikes; “Without long-distance buses” and a stop in between right in the form.
+- Return trip: one tap in a route plans the way back from your arrival.
+- Plan before a search: Home, Work and your saved connections; after a search, tiles for transit, walking, cycling and driving.
+- Whole day: every connection of the day by hour; route cards show an estimated fare.
+
 ## Publit 1.2 (build 127) – 2026-12-01
 
 ### Deutsch
