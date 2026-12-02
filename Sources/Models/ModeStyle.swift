@@ -60,9 +60,12 @@ extension RouteStyled {
     }
 
     /// Feeds without route colours (e.g. many Italian operators) still get a clear colour per mode.
+    /// Trains without an operator colour get one by their kind (wish #40): the Dutch feed files
+    /// Sprinters and Intercitys alike as REGIONAL_RAIL without colours, so both were the same orange,
+    /// close to the orange of a delay.
     var lineColors: LineColors.Pair {
         LineColors.resolve(routeColor: routeColor, routeTextColor: routeTextColor,
-                           fallback: ModeStyle.defaultHex(mode))
+                           fallback: ModeStyle.fallbackHex(self))
     }
 
 }
@@ -116,6 +119,46 @@ enum ModeStyle {
         }
     }
 
+    /// How far a train goes, from its category ("Intercity", "IC 3037", "ICE 615", "Sprinter"), for its
+    /// colour when the feed has none (wish #40).
+    enum RailTier: Equatable, Sendable { case highSpeed, intercity, night, regional }
+
+    private static let highSpeedCodes: Set<String> = ["ICE", "ECE", "RJ", "RJX", "TGV", "INOUI", "OUIGO", "FR", "FA",
+                                                      "AVE", "EST", "ES", "THA", "EUROSTAR", "RAILJET", "FRECCIAROSSA"]
+    private static let intercityCodes: Set<String> = ["IC", "ICD", "INTERCITY", "EC", "IR", "IRE", "INTERREGIO", "WB",
+                                                      "FLX", "FB", "ALVIA", "SC", "EX", "ICN", "ICL", "EIC", "TLK", "IC DIRECT"]
+    private static let nightCodes: Set<String> = ["NJ", "EN", "NIGHTJET", "EURONIGHT"]
+
+    /// The tier of a train from its mode and the names it carries; nil off the rails and for S-Bahn.
+    static func railTier(_ s: RouteStyled) -> RailTier? {
+        switch s.mode {
+        case "HIGHSPEED_RAIL": return .highSpeed
+        case "NIGHT_RAIL": return .night
+        case "SUBURBAN", "METRO": return nil
+        default: break
+        }
+        guard VehicleKind.railModes.contains(s.mode) || s.mode == "RAIL" else { return nil }
+        for value in [s.routeShortName, s.displayName, s.tripShortName] {
+            guard let value = TransitLabels.clean(value) else { continue }
+            let word = String(value.prefix { $0.isLetter }).uppercased()
+            if highSpeedCodes.contains(word) { return .highSpeed }
+            if nightCodes.contains(word) { return .night }
+            if intercityCodes.contains(word) { return .intercity }
+        }
+        return s.mode == "LONG_DISTANCE" ? .intercity : .regional
+    }
+
+    /// The colour for a line without its own: by train tier on the rails, else by mode.
+    static func fallbackHex(_ s: RouteStyled) -> String {
+        switch railTier(s) {
+        case .highSpeed: return "9E1B32"
+        case .intercity: return "1D3F8F"
+        case .night: return "33308C"
+        case .regional: return "17707F"
+        case nil: return defaultHex(s.mode)
+        }
+    }
+
     /// Fallback line colour when the feed has none.
     static func defaultHex(_ mode: String) -> String {
         switch mode {
@@ -124,13 +167,16 @@ enum ModeStyle {
         case "SUBWAY": return "5940B3"
         case "FERRY": return "0D8CA6"
         case "SUBURBAN", "METRO": return "1A8C4D"
-        case "HIGHSPEED_RAIL", "LONG_DISTANCE": return "9E1B32"
+        case "HIGHSPEED_RAIL": return "9E1B32"
+        // Intercity blue (wish #40): long-distance trains are no longer the high-speed red.
+        case "LONG_DISTANCE": return "1D3F8F"
         case "NIGHT_RAIL": return "33308C"
         case "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR": return "A15C0F"
         case "AIRPLANE": return "1F6FA8"
         case "ODM", "RIDE_SHARING": return "7A3DB8"
         case "WALK", "BIKE", "RENTAL", "CAR", "CAR_PARKING", "CAR_DROPOFF", "HGV": return "8E8E93"
-        default: return "D0571B" // regional and other rail
+        // Regional and other rail: teal, not orange, which stands for delays (wish #40).
+        default: return "17707F"
         }
     }
 }

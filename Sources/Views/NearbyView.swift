@@ -22,6 +22,12 @@ struct NearbyView: View {
     @State private var errorMessage: String?
     /// Mode filter, kept between launches ("I never take the bus").
     @AppStorage("nearbyModes") private var storedModes = ""
+    /// Stops hidden for good (wish #38) and kinds shown less (wish #39), see `NearbyPrefs`.
+    @AppStorage(NearbyPrefs.hiddenKey) private var storedHidden = ""
+    @AppStorage(NearbyPrefs.lessKey) private var storedLess = ""
+    @State private var lessOpen = false
+    private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
+    private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
     /// Modes seen around here, so the chips offer only what runs nearby.
     @State private var seenGroups: Set<ModeGroup> = []
     /// Last answer, to re-filter at once when a chip is tapped.
@@ -172,61 +178,35 @@ struct NearbyView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
 
-            ForEach(groups) { group in
+            let shown = NearbyPrefs.split(NearbyPrefs.visible(groups, hidden: hiddenStops), less: lessKinds)
+            ForEach(shown.main) { group in
+                stopCard(group, nearest: group.id == shown.main.first?.id)
+            }
+            // Wish #39: stops served only by kinds shown less, folded into one row below the others.
+            if !shown.folded.isEmpty {
                 Section {
-                    // Ink & Dot: the station heads its own card instead of a grey header above it.
-                    // Tap the station for its page; the arrow plans a route there from here, now.
-                    HStack(spacing: 12) {
-                        Button { openedStop = StopTarget(group) } label: {
-                            StopGroupHeader(group: group, nearest: group.id == groups.first?.id)
-                                .contentShape(Rectangle())
-                        }
-                        .accessibilityIdentifier("nearbyStation")
-                        Button { go(.place(StopTarget(group).place)) } label: {
-                            Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(Color.ink)
-                                .frame(width: 40, height: 40)
-                                .raisedKey(radius: 20)
-                        }
-                        .accessibilityLabel(Text("Route here"))
-                        .accessibilityIdentifier("nearbyRouteHere")
-                    }
-                    .buttonStyle(.borderless)
-                    .tint(.primary)
-                    .tourTarget(group.id == groups.first?.id ? .departures : nil)
-                    .contextMenu {
-                        Button { go(.place(StopTarget(group).place)) } label: {
-                            Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond")
-                        }
-                        Button { openedStop = StopTarget(group) } label: {
-                            Label("All departures", systemImage: "list.bullet")
-                        }
-                    }
-                    .listRowSeparator(.hidden, edges: .bottom)
-                    // The station sits right on its first departure, without an empty band between.
-                    .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 16))
-                    ForEach(group.departures.prefix(5)) { st in
-                        if st.ownTimetable != nil {
-                            // An own timetable has no trip page (the server does not know the trip).
-                            DepartureRow(stopTime: st)
-                        } else {
-                            // By value: the trip stays open when the board refreshes and this row
-                            // changes or leaves (the departure has gone).
-                            NavigationLink(value: TripTarget(stopTime: st, stationId: group.id, stationName: group.name,
-                                                             coordinate: group.coordinate)) {
-                                DepartureRow(stopTime: st)
-                            }
-                            .linkIndicatorHidden()
-                        }
-                    }
-                    NavigationLink {
-                        StopDeparturesView(stopId: group.id, name: group.name, coordinate: group.coordinate, exact: group.isPole)
+                    Button {
+                        withAnimation(.snappy(duration: 0.25)) { lessOpen.toggle() }
                     } label: {
-                        Text("All departures").font(.subheadline.weight(.medium))
+                        HStack {
+                            Label(L10n.f("%lld more stops: %@", shown.folded.count,
+                                         ModeGroup.allCases.filter(lessKinds.contains).map(\.title).joined(separator: ", ")),
+                                  systemImage: lessOpen ? "chevron.down" : "chevron.right")
+                                .font(.subheadline.weight(.semibold))
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("nearbyLessRow")
+                    Button(L10n.t("Show normally")) { storedLess = "" }
+                        .font(.footnote)
+                        .accessibilityIdentifier("nearbyLessUndo")
                 }
                 .inkCard()
+                if lessOpen {
+                    ForEach(shown.folded) { group in stopCard(group, nearest: false) }
+                }
             }
         }
         .readableWidth()
@@ -237,6 +217,79 @@ struct NearbyView: View {
                 .safeAreaPadding(insets)
         }
         .tint(Color.ink)
+    }
+
+    /// One stop's card: its name and distance, the next departures, "All departures".
+    @ViewBuilder
+    private func stopCard(_ group: StopGroup, nearest: Bool) -> some View {
+        Section {
+            // Ink & Dot: the station heads its own card instead of a grey header above it.
+            // Tap the station for its page; the arrow plans a route there from here, now.
+            HStack(spacing: 12) {
+                Button { openedStop = StopTarget(group) } label: {
+                    StopGroupHeader(group: group, nearest: nearest)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("nearbyStation")
+                Button { go(.place(StopTarget(group).place)) } label: {
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.ink)
+                        .frame(width: 40, height: 40)
+                        .raisedKey(radius: 20)
+                }
+                .accessibilityLabel(Text("Route here"))
+                .accessibilityIdentifier("nearbyRouteHere")
+            }
+            .buttonStyle(.borderless)
+            .tint(.primary)
+            .tourTarget(nearest ? .departures : nil)
+            .contextMenu {
+                Button { go(.place(StopTarget(group).place)) } label: {
+                    Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond")
+                }
+                Button { openedStop = StopTarget(group) } label: {
+                    Label("All departures", systemImage: "list.bullet")
+                }
+                // Wish #39: a kind of transport less prominent, not off.
+                ForEach(NearbyPrefs.kinds(at: group).filter { !lessKinds.contains($0) && $0 != .other }) { kind in
+                    Button {
+                        storedLess = NearbyPrefs.encode(lessKinds.union([kind]))
+                    } label: {
+                        Label(L10n.f("Show %@ less", kind.title), systemImage: "arrow.down.to.line")
+                    }
+                }
+                // Wish #38: gone from Nearby for good; Settings → Stations brings it back.
+                Button(role: .destructive) {
+                    withAnimation { storedHidden = NearbyPrefs.adding(group, to: storedHidden) }
+                } label: {
+                    Label("Hide this stop", systemImage: "eye.slash")
+                }
+            }
+            .listRowSeparator(.hidden, edges: .bottom)
+            // The station sits right on its first departure, without an empty band between.
+            .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 16))
+            ForEach(group.departures.prefix(5)) { st in
+                if st.ownTimetable != nil {
+                    // An own timetable has no trip page (the server does not know the trip).
+                    DepartureRow(stopTime: st)
+                } else {
+                    // By value: the trip stays open when the board refreshes and this row
+                    // changes or leaves (the departure has gone).
+                    NavigationLink(value: TripTarget(stopTime: st, stationId: group.id, stationName: group.name,
+                                                     coordinate: group.coordinate)) {
+                        DepartureRow(stopTime: st)
+                    }
+                    .linkIndicatorHidden()
+                }
+            }
+            NavigationLink {
+                StopDeparturesView(stopId: group.id, name: group.name, coordinate: group.coordinate, exact: group.isPole)
+            } label: {
+                Text("All departures").font(.subheadline.weight(.medium))
+            }
+        }
+        .inkCard()
     }
 
     private var refreshEnabled: Bool { isVisible && scenePhase == .active && app.tab == .nearby && !showMap && !app.showGoNow }
