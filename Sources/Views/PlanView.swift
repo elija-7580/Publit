@@ -414,7 +414,9 @@ struct PlanView: View {
     private func smartPick(_ plan: PlanModel) -> Pick {
         guard plan.searchStarted, plan.to != nil else { return Pick() }
         let its = plan.sortedItineraries.uniqueRoutes
-        var badges = smartRouting ? SmartRouting.badges(its, arriveBy: plan.timeMode.searchesBackwards) : [:]
+        // The earlier departures that only wait longer are there to know a tram goes, not to be picked.
+        let ranked = its.filter { plan.waitMark(for: $0) == nil }
+        var badges = smartRouting ? SmartRouting.badges(ranked, arriveBy: plan.timeMode.searchesBackwards) : [:]
         // Last connection: the route that leaves last carries it, with or without smart routing.
         // It is also the one picked out (map, jump to it): late at night that is the route that matters.
         if plan.timeMode == .lastConnection, let last = LastConnection.last(its) {
@@ -540,7 +542,7 @@ struct PlanView: View {
                     HStack(spacing: 8) {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
-                                     dayMark: dayMarks[it.routeKey])
+                                     dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it))
                     }
                     .contentShape(Rectangle())
                 }
@@ -709,6 +711,8 @@ struct ItineraryRow: View {
     /// Also for routes more than an hour ahead ("Leave at 18:02"), and "Walk all the way" for a walk
     /// (Go now, where when to set off is the point of the list). Otherwise only within the hour.
     var leaveAlways = false
+    /// An earlier departure that only waits longer at a change (`LongerWait`): said, and the card steps back a little.
+    var waitMark: LongerWait.Mark? = nil
 
     private var tz: String? { itinerary.legs.first?.from.tz }
 
@@ -808,12 +812,15 @@ struct ItineraryRow: View {
             // Where to get on (and how long the walk there is) on the left, the changes on the right:
             // two facts with their own symbol instead of one run of text joined by dots.
             RouteFacts(itinerary: itinerary)
-            if let note {
+            if let waitMark, warnings.isEmpty, !itinerary.isCancelled {
+                RouteNoteLine(text: waitMark.text, tint: .secondary, symbol: "hourglass")
+                    .accessibilityIdentifier("longerWait")
+            } else if let note {
                 RouteNoteLine(text: note.text, tint: note.tint)
             }
         }
         .padding(.vertical, 8)
-        .opacity(departed ? 0.55 : 1)
+        .opacity(departed ? 0.55 : waitMark != nil ? 0.8 : 1)
         // The suggested route stands out by a mark at its edge, not by moving it to the top.
         .overlay(alignment: .leading) {
             if badges.contains(.recommended) {

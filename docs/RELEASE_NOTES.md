@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 134) – 2026-12-02
+
+### Deutsch
+
+- Routen: frühere Abfahrten, die beim Umstieg nur länger warten, stehen auch in der Liste, markiert mit „Längere Wartezeit“, Minuten und Haltestelle.
+- Fahrtansicht: auf dem Weg zur Haltestelle steht, dass sie von selbst zur Fahrt wechselt.
+
+### English
+
+- Routes: earlier departures that only wait longer at a change are listed too, marked "Longer wait" with the minutes and the stop.
+- Trip screen: on the walk to the stop it says that it switches to the ride by itself.
+
 ## Publit 1.2 (build 132) – 2026-12-02
 
 ### Deutsch
