@@ -20,6 +20,16 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Plan before a search: Home, Work and your saved connections; after a search, tiles for transit, walking, cycling and driving.
 - Whole day: every connection of the day by hour; route cards show an estimated fare.
 
+## Publit 1.2 (build 128) – 2026-12-02
+
+### Deutsch
+
+- Routenliste: „Frühere Verbindungen“ stehen immer oben und „Spätere Verbindungen“ immer unten, auch bei „Ankunft“ und „Letzte“.
+
+### English
+
+- Route list: "Earlier connections" is always at the top and "Later connections" always at the bottom, also for "Arrive by" and "Last".
+
 ## Publit 1.2 (build 127) – 2026-12-01
 
 ### Deutsch

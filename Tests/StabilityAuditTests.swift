@@ -96,10 +96,11 @@ final class StabilityAuditTests: XCTestCase {
         XCTAssertTrue(PlanModel.laterPages(of: first + later, after: [walk], arriveBy: false).isEmpty)
     }
 
-    func testEarlierPagesStayForArriveBy() throws {
-        let fresh = [try route("c", start: 25, end: 45), try route("d", start: 35, end: 55)]
-        let previous = [try route("a", start: 5, end: 25), try route("b", start: 15, end: 35)] + fresh
-        XCTAssertEqual(PlanModel.laterPages(of: previous, after: fresh, arriveBy: true).map(\.id), ["a", "b"])
+    func testLaterPagesStayForArriveBy() throws {
+        // "Arrive by" pages like a departure search: later arrivals under the list (feedback 1 Dec 2026).
+        let fresh = [try route("a", start: 5, end: 25), try route("b", start: 15, end: 35)]
+        let previous = fresh + [try route("c", start: 25, end: 45), try route("d", start: 35, end: 55)]
+        XCTAssertEqual(PlanModel.laterPages(of: previous, after: fresh, arriveBy: true).map(\.id), ["c", "d"])
         XCTAssertTrue(PlanModel.laterPages(of: fresh, after: fresh, arriveBy: true).isEmpty)
     }
 

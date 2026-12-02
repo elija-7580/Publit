@@ -141,7 +141,8 @@ final class PlanModel {
     private(set) var walkNote: String?
 
     private var nextCursor: String?
-    /// The page before the first route (departure searches): "Earlier connections" above the list.
+    /// The page before the first route: "Earlier connections" always above the list, "Later
+    /// connections" always under it, for "Arrive by" too (feedback 1 Dec 2026).
     private var earlierCursor: String?
     /// Earlier routes were loaded: a live refresh keeps them instead of starting at the searched time again.
     @ObservationIgnored private var keepsEarlier = false
@@ -185,7 +186,7 @@ final class PlanModel {
     }
 
     var canLoadMore: Bool { nextCursor != nil && !itineraries.isEmpty }
-    var canLoadEarlier: Bool { earlierCursor != nil && !itineraries.isEmpty && !timeMode.searchesBackwards }
+    var canLoadEarlier: Bool { earlierCursor != nil && !itineraries.isEmpty }
 
     /// Changes whenever a new search is needed.
     var queryKey: String {
@@ -361,11 +362,13 @@ final class PlanModel {
             completedAt = Date()
             updatedAt = completedAt
             // With later pages kept, paging goes on from where it was.
+            // Later pages go down, earlier ones up, whatever was searched by. The last connection has
+            // nothing after it.
             if laterPages.isEmpty {
-                nextCursor = arriveBy ? res.previousPageCursor : res.nextPageCursor
+                nextCursor = lastMode ? nil : res.nextPageCursor
                 loadedMore = false
             }
-            if !(silent && keepsEarlier) { earlierCursor = arriveBy ? nil : res.previousPageCursor }
+            if !(silent && keepsEarlier) { earlierCursor = res.previousPageCursor }
             lastRequest = (f, t, time, arriveBy, maxWalk, stops.forFirstMile(used.firstMile))
             lastOptions = used
             if !silent { history.record(from: searchedFrom, to: to, mode: searchedMode, date: searchedDate, source: source) }
@@ -577,7 +580,7 @@ final class PlanModel {
             if timeMode == .lastConnection { fresh = LastConnection.upcoming(fresh.filter { !$0.isDirect }) }
             itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: req.arriveBy)
             offerForLearning()
-            nextCursor = req.arriveBy ? res.previousPageCursor : res.nextPageCursor
+            nextCursor = res.nextPageCursor
             loadedMore = true
         } catch {
             if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
@@ -586,28 +589,28 @@ final class PlanModel {
 
     /// Routes from further pages ("Later connections") that a refresh of the first page does not bring
     /// again: the rides beyond the fresh page's last one (searching by departure: leaving later;
-    /// "Arrive by": arriving earlier). Walks and rides the fresh page lists are left out.
+    /// "Arrive by": arriving later). Walks and rides the fresh page lists are left out.
     nonisolated static func laterPages(of previous: [Itinerary], after fresh: [Itinerary], arriveBy: Bool) -> [Itinerary] {
         let rides = fresh.filter { !$0.isDirect }
         var known = Set(fresh.map(\.rideKey))
         if arriveBy {
-            guard let edge = rides.map(\.endTime).min() else { return [] }
-            return previous.filter { !$0.isDirect && $0.endTime < edge && known.insert($0.rideKey).inserted }
+            guard let edge = rides.map(\.endTime).max() else { return [] }
+            return previous.filter { !$0.isDirect && $0.endTime > edge && known.insert($0.rideKey).inserted }
         }
         guard let edge = rides.map(\.startTime).max() else { return [] }
         return previous.filter { !$0.isDirect && $0.startTime > edge && known.insert($0.rideKey).inserted }
     }
 
-    /// Loads the page before the first route ("Earlier connections", departure searches only): trains
-    /// that left before the searched time, or that the user may still prefer.
+    /// Loads the page before the first route ("Earlier connections", above the list): trains that left
+    /// before the searched time, or ("Arrive by", "Last") that arrive earlier.
     func loadEarlier() async {
-        guard let req = lastRequest, !req.arriveBy, let cursor = earlierCursor, !isLoadingMore else { return }
+        guard let req = lastRequest, let cursor = earlierCursor, !isLoadingMore else { return }
         let myToken = token
         isLoadingMore = true
         defer { isLoadingMore = false }
         do {
             let res = try await TransitousClient.shared.plan(from: req.from, to: req.to, time: req.time,
-                                                             arriveBy: false, pageCursor: cursor, maxWalk: req.maxWalk,
+                                                             arriveBy: req.arriveBy, pageCursor: cursor, maxWalk: req.maxWalk,
                                                              options: lastOptions, stops: req.stops)
             guard token == myToken else { return }
             let known = Set(itineraries.map(\.id))
@@ -617,7 +620,8 @@ final class PlanModel {
             if lastOptions.firstMile == .car {
                 fresh = ParkAndRide.nearStations(ParkAndRide.sensible(fresh), nearest: parkAndRideNearest)
             }
-            itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: false)
+            if timeMode == .lastConnection { fresh = LastConnection.upcoming(fresh) }
+            itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: timeMode == .arriveBy)
             keepsEarlier = true
             offerForLearning()
             earlierCursor = res.previousPageCursor

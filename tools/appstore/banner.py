@@ -36,38 +36,56 @@ def shadowed(c, dev, x, y):
     c.paste(dev, (x, y), dev)
 
 
-def banner(raw, bezels, lang, out):
-    ink, bg = (17, 17, 17), (244, 244, 242)
+THEMES = {  # background, ink, subtitle, rail
+    "light": ((244, 244, 242), (17, 17, 17), (102, 102, 107), (17, 17, 17)),
+    "dark":  ((17, 17, 17), (250, 250, 248), (170, 170, 175), (255, 197, 49)),
+    "yellow": ((255, 197, 49), (17, 17, 17), (70, 52, 10), (17, 17, 17)),
+}
+
+
+def panorama(raw, bezels, lang, lines, sub, shots, out, names=("00a-banner", "00b-banner", "00c-banner"),
+             theme="light", size=118, preview=None, fit=False):
+    """One picture across three screenshots: headline lines + subtitle on the first, three phones across the joins."""
+    bg, ink, grey, rail = THEMES[theme]
     c = Image.new("RGB", (3 * W, H), bg)
     d = ImageDraw.Draw(c)
     # The publit line: one rail with stations across all three screenshots.
     y = 2380
-    pts = [(-20, 300), (180, 300), (180, y), (3 * W + 20, y)]
-    d.line(pts, fill=ink, width=14, joint="curve")
+    d.line([(-20, 300), (180, 300), (180, y), (3 * W + 20, y)], fill=rail, width=14, joint="curve")
     for x in (180, W + 660, 2 * W + 660):
-        d.ellipse([x - 40, y - 40, x + 40, y + 40], fill=(255, 197, 49), outline=ink, width=12)
+        d.ellipse([x - 40, y - 40, x + 40, y + 40], fill=(255, 197, 49) if theme != "yellow" else (255, 255, 255), outline=rail, width=12)
     g = compose.glyph(90, ink); c.paste(g, (260, 170), g)
     d.text((260 + g.width + 26, 170 + 45), "publit", font=compose.font(72, 700), fill=ink, anchor="lm")
-    t1, t2, t3, sub = TEXT[lang]
-    f = compose.font(118, 800)
+    if fit:  # short lines: as large as possible while every line stays on one line
+        while size > 110 and any(d.textlength(t, font=compose.font(size, 800)) > W - 330 for t in lines): size -= 4
+    f = compose.font(size, 800)
     yy = 420
-    for line in compose.wrap(d, " ".join((t1, t2, t3)), f, W - 330):
-        d.text((260, yy), line, font=f, fill=ink); yy += 138
+    for text in lines:
+        for line in compose.wrap(d, text, f, W - 330):
+            d.text((260, yy), line, font=f, fill=ink); yy += int(size * 1.17)
     yy += 50
-    for line in compose.wrap(d, sub, compose.font(58, 450), W - 360):
-        d.text((262, yy), line, font=compose.font(58, 450), fill=(102, 102, 107)); yy += 82
+    fs = compose.font(58, 450)
+    for line in compose.wrap(d, sub, fs, W - 360):
+        d.text((262, yy), line, font=fs, fill=grey); yy += 82
     # Phones: one under the text, one across the first join, one across the second.
     top = yy + 80
-    a = phone(bezels, raw, lang, SHOTS[0], H - top - 160)
+    # At least 1900 px tall: it may run off the bottom edge, like a phone held up into the picture.
+    a = phone(bezels, raw, lang, shots[0], max(H - top - 160, 1900 if fit else 0))
     shadowed(c, a, (W - a.width) // 2 + 60, top)
-    b = phone(bezels, raw, lang, SHOTS[1], 2350)
+    b = phone(bezels, raw, lang, shots[1], 2350)
     shadowed(c, b, W + 160, 330)
-    e = phone(bezels, raw, lang, SHOTS[2], 2350)
+    e = phone(bezels, raw, lang, shots[2], 2350)
     shadowed(c, e, 2 * W + 180, 330)
-    os.makedirs(f"{out}/{lang}", exist_ok=True)
-    for i, k in enumerate("abc"):
-        c.crop((i * W, 0, (i + 1) * W, H)).save(f"{out}/{lang}/00{k}-banner.png", optimize=True)
-    c.resize((3 * W // 4, H // 4)).save(f"docs/appstore/banner-preview-{lang}.png")
+    os.makedirs(out, exist_ok=True)
+    for i, n in enumerate(names):
+        c.crop((i * W, 0, (i + 1) * W, H)).save(f"{out}/{n}.png", optimize=True)
+    if preview: c.resize((3 * W // 4, H // 4)).save(preview)
+
+
+def banner(raw, bezels, lang, out):
+    t1, t2, t3, sub = TEXT[lang]
+    panorama(raw, bezels, lang, [" ".join((t1, t2, t3))], sub, SHOTS, f"{out}/{lang}",
+             preview=f"docs/appstore/banner-preview-{lang}.png")
 
 
 if __name__ == "__main__":

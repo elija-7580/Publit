@@ -147,6 +147,62 @@
    }
   },
   {
+   "build": 128,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "arrow.up.arrow.down",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Earlier on top, later below",
+      "de": "Früher oben, später unten",
+      "fr": "Plus tôt en haut, plus tard en bas",
+      "it": "Prima in alto, dopo in basso",
+      "es": "Antes arriba, después abajo",
+      "pt-PT": "Mais cedo em cima, mais tarde em baixo",
+      "nl": "Eerder boven, later onder",
+      "pl": "Wcześniej u góry, później na dole",
+      "uk": "Раніше вгорі, пізніше внизу",
+      "ro": "Mai devreme sus, mai târziu jos",
+      "cs": "Dřív nahoře, později dole",
+      "sv": "Tidigare överst, senare nederst",
+      "el": "Νωρίτερα πάνω, αργότερα κάτω",
+      "hu": "Korábbi fent, későbbi lent",
+      "tr": "Daha erken üstte, daha geç altta"
+     },
+     "text": {
+      "en": "Earlier connections are always at the top of the route list and later ones at the bottom, also when you search by arrival time.",
+      "de": "Frühere Verbindungen stehen immer oben in der Routenliste und spätere unten, auch wenn du nach Ankunftszeit suchst.",
+      "fr": "Les correspondances plus tôt sont toujours en haut de la liste et les plus tardives en bas, même si vous cherchez par heure d'arrivée.",
+      "it": "Le soluzioni precedenti sono sempre in cima all'elenco e quelle successive in fondo, anche quando cerchi per orario di arrivo.",
+      "es": "Las conexiones anteriores están siempre arriba de la lista y las posteriores abajo, también si buscas por hora de llegada.",
+      "pt-PT": "As ligações mais cedo ficam sempre no topo da lista e as mais tarde em baixo, também quando pesquisa pela hora de chegada.",
+      "nl": "Eerdere verbindingen staan altijd bovenaan de lijst en latere onderaan, ook als je op aankomsttijd zoekt.",
+      "pl": "Wcześniejsze połączenia są zawsze na górze listy, a późniejsze na dole, także gdy szukasz według godziny przyjazdu.",
+      "uk": "Раніші сполучення завжди вгорі списку, а пізніші внизу, навіть коли ви шукаєте за часом прибуття.",
+      "ro": "Legăturile mai devreme sunt mereu sus în listă, iar cele mai târzii jos, și când cauți după ora de sosire.",
+      "cs": "Dřívější spojení jsou vždy nahoře v seznamu a pozdější dole, i když hledáte podle času příjezdu.",
+      "sv": "Tidigare förbindelser står alltid överst i listan och senare nederst, även när du söker på ankomsttid.",
+      "el": "Οι νωρίτερες συνδέσεις είναι πάντα στην κορυφή της λίστας και οι αργότερες στο κάτω μέρος, ακόμη κι όταν ψάχνετε με ώρα άφιξης.",
+      "hu": "A korábbi járatok mindig a lista tetején, a későbbiek az alján vannak, akkor is, ha érkezési idő szerint keresel.",
+      "tr": "Daha erken bağlantılar her zaman listenin üstünde, daha geç olanlar altında, varış saatine göre aradığınızda da."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route list: \"Earlier connections\" is always at the top and \"Later connections\" always at the bottom, also for \"Arrive by\" and \"Last\"."
+    ],
+    "de": [
+     "Routenliste: „Frühere Verbindungen“ stehen immer oben und „Spätere Verbindungen“ immer unten, auch bei „Ankunft“ und „Letzte“."
+    ]
+   }
+  },
+  {
    "build": 127,
    "version": "1.2",
    "date": "2026-12-01",

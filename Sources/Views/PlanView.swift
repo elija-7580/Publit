@@ -566,15 +566,12 @@ struct PlanView: View {
             }
         }
 
-        // Later (or, for "Arrive by", earlier) connections: their own key under the card, apart from the routes.
+        // Later connections: always under the card, for "Arrive by" too; earlier ones are always above it
+        // (feedback 1 Dec 2026: top earlier, bottom later).
         if plan.canLoadMore, !its.isEmpty {
-            let backwards = plan.timeMode.searchesBackwards
             Section {
-                MoreRoutesButton(direction: backwards ? .earlier : .later,
-                                 title: backwards ? L10n.t("Earlier connections") : L10n.t("Later connections"),
-                                 detail: backwards
-                                    ? its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) }
-                                    : its.last.map { L10n.f("After %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                MoreRoutesButton(direction: .later, title: L10n.t("Later connections"),
+                                 detail: its.last.map { L10n.f("After %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
                                  loading: plan.isLoadingMore) { Task { await plan.loadMore() } }
                     .moreRoutesRow()
                     .accessibilityIdentifier("laterConnections")
