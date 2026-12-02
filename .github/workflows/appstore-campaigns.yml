@@ -15,6 +15,11 @@ on:
         description: "Also create the drafts in App Store Connect"
         type: boolean
         default: false
+      only:
+        description: "Drafts for only events or only pages (empty = both)"
+        type: choice
+        options: ["", events, pages]
+        default: ""
       replace:
         description: "Refresh texts and images of drafts that already exist"
         type: boolean
@@ -87,6 +92,7 @@ jobs:
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
           REPLACE: ${{ inputs.replace && '1' || '' }}
+          ONLY: ${{ inputs.only }}
         run: python3 tools/appstore/campaign_upload.py; cp report.txt docs/appstore/campaigns/upload-report.txt; cat report.txt
       - name: Submit approved events for review
         if: ${{ inputs.submit_events != '' || inputs.submit_pages != '' }}
