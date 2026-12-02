@@ -83,6 +83,16 @@ jobs:
           echo "$PROFILE_WIDGETS" | base64 --decode > "$RUNNER_TEMP/profiles/widgets.mobileprovision"
           echo "$PROFILE_WATCH" | base64 --decode > "$RUNNER_TEMP/profiles/watch.mobileprovision"
           echo "$PROFILE_SHARE" | base64 --decode > "$RUNNER_TEMP/profiles/share.mobileprovision"
+          # CarPlay (driving task, a managed capability): a fresh app profile with it from the API, once the
+          # capability is on for the App ID. Until then the secret's profile, and the build ships without CarPlay.
+          if python3 scripts/asc-profile.py "$KEY_ID" "$ISSUER_ID" "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+              io.github.elija7580.publit "Publit App Store CarPlay" "$RUNNER_TEMP/profiles/app-carplay.mobileprovision" \
+              com.apple.developer.carplay-driving-task; then
+            mv "$RUNNER_TEMP/profiles/app-carplay.mobileprovision" "$RUNNER_TEMP/profiles/app.mobileprovision"
+            echo "App profile with CarPlay"
+          else
+            echo "::warning::No app profile with CarPlay yet (turn on CarPlay Driving Task for the App ID); shipping without CarPlay"
+          fi
           # Watch complications: their own secret, else fetched or created with the API key. Without one
           # the build ships without complications (scripts/ci-sign.py leaves them out).
           if [ -n "$PROFILE_WATCH_WIDGETS" ]; then

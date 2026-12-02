@@ -95,7 +95,14 @@ for w in sorted(os.listdir(os.path.join(app, "Watch"))) if os.path.isdir(os.path
 plugins = os.path.join(app, "PlugIns")
 for p in sorted(os.listdir(plugins)) if os.path.isdir(plugins) else []:
     sign(os.path.join(plugins, p), "share" if "Share" in p else "widgets")
-sign(app, "app", {"com.apple.developer.healthkit": True, "com.apple.developer.healthkit.access": []})
+APP_EXTRA = {"com.apple.developer.healthkit": True, "com.apple.developer.healthkit.access": []}
+# CarPlay (driving task): only when the profile carries it, i.e. once the capability is on for the App ID.
+CARPLAY = "com.apple.developer.carplay-driving-task"
+if profile("app")[1]["Entitlements"].get(CARPLAY):
+    APP_EXTRA[CARPLAY] = True
+else:
+    print("warning: app profile without CarPlay; signing without it")
+sign(app, "app", APP_EXTRA)
 
 work = tempfile.mkdtemp()
 os.makedirs(os.path.join(work, "Payload"))
