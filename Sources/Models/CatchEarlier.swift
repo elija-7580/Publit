@@ -24,6 +24,8 @@ enum CatchEarlier {
         let outgoing: Leg
         let stopName: String
         let chance: Double
+        /// When the way as planned reaches the connection's platform (live arrival plus the walk).
+        var readyAt: Date? = nil
         var latestArrival: Date { outgoing.startTime.addingTimeInterval(-platformMargin) }
     }
 
@@ -33,7 +35,8 @@ enum CatchEarlier {
         guard route.startTime > now, route.legs.count > 1 else { return nil }
         guard let c = changes.first(where: { $0.source != .throughRun && ($0.spareMinutes < 0 || $0.chance < rescueBelow) }),
               c.outgoingIndex > 0, c.outgoing.startTime.addingTimeInterval(-platformMargin) > now else { return nil }
-        return Target(outgoingIndex: c.outgoingIndex, outgoing: c.outgoing, stopName: c.stopName, chance: c.chance)
+        return Target(outgoingIndex: c.outgoingIndex, outgoing: c.outgoing, stopName: c.stopName, chance: c.chance,
+                      readyAt: c.incoming.endTime.addingTimeInterval(TimeInterval(c.walkSeconds)))
     }
 
     /// Out of the ways found to the connection's platform: the route that takes one of them and then
@@ -80,7 +83,49 @@ enum CatchEarlier {
         let ways = await LiveOverlay.apply(res.itineraries, now: now, budget: 3)
         guard let rescued = pick(ways, for: route, target: target, at: now, changes: { SmartRouting.changes($0, at: now) })
         else { return nil }
-        return Rescue(route: rescued, connection: target.outgoing, minutesEarlier: minutesEarlier(rescued, than: route))
+        let earlier = minutesEarlier(rescued, than: route)
+        // A line that runs often: just take the next one instead of leaving much earlier (feedback
+        // 2 Dec 2026: "take the train an hour earlier to catch the U4", while the U4 runs every few minutes).
+        if earlier > 0, await nextRunIsSooner(target, minutesEarlier: earlier) { return nil }
+        return Rescue(route: rescued, connection: target.outgoing, minutesEarlier: earlier)
+    }
+
+    /// Whether the next vehicle of the same line, still reachable on the way as planned, leaves no
+    /// later than `minutesEarlier` after the connection: waiting for it costs less than leaving earlier.
+    /// From the router's own alternatives when it sent them, otherwise from the stop's timetable.
+    /// False when unknown (the rescue then stands as before).
+    static func nextRunIsSooner(_ target: Target, minutesEarlier: Int) async -> Bool {
+        let leg = target.outgoing
+        let budget = leg.startTime.addingTimeInterval(TimeInterval(minutesEarlier * 60))
+        if let backup = SmartRouting.backup(for: leg), backup.leg.startTime >= (target.readyAt ?? leg.startTime) {
+            if backup.leg.startTime <= budget { return true }
+        }
+        guard let stopId = leg.from.stopId,
+              let res = try? await TransitousClient.shared.departures(
+                stopId: stopId, time: leg.startTime, window: minutesEarlier * 60 + 60, modes: leg.mode,
+                count: 40, maxAge: 120) else { return false }
+        guard let next = nextRun(res.stopTimes, of: leg, readyAt: target.readyAt) else { return false }
+        return next <= budget
+    }
+
+    /// The first later departure of the same line in the same direction that is still reachable.
+    static func nextRun(_ deps: [StopTime], of leg: Leg, readyAt: Date?) -> Date? {
+        let earliest = max(leg.startTime.addingTimeInterval(59), readyAt ?? .distantPast)
+        return deps.filter { d in
+            d.tripId != leg.tripId && d.cancelled != true && d.tripCancelled != true
+                && sameLine(d, leg) && d.departureTime >= earliest
+        }.map(\.departureTime).min()
+    }
+
+    /// Same route (by id, or by name when the feed has no id) and the same headsign.
+    static func sameLine(_ d: StopTime, _ leg: Leg) -> Bool {
+        let route: Bool
+        if let a = d.routeId, let b = leg.routeId { route = a == b }
+        else if let a = d.routeShortName, let b = leg.routeShortName { route = a == b }
+        else { return false }
+        guard route else { return false }
+        guard let h = leg.headsign, !h.isEmpty else { return true }
+        return d.headsign == h
     }
 
     /// How much earlier the rescued route leaves, in whole minutes (0 when not earlier).
