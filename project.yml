@@ -322,6 +322,8 @@ targets:
       - Sources/Shared/DirectionLabel.swift
       - Sources/Shared/Localizable.xcstrings
       - Sources/Shared/NearbyBoard.swift
+      # NearbyBoard leaves out hidden stops (#287).
+      - Sources/Shared/HiddenStops.swift
       - Sources/Shared/OneShotLocator.swift
       - Sources/API
       - Sources/App/AppInfo.swift

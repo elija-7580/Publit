@@ -139,6 +139,11 @@ struct NearbyWidgetIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Favourite stops")
     var favorites: [StopEntity]?
+
+    /// Stops this widget leaves out (#287). The widget cannot read the app's own list of hidden
+    /// stops (no shared storage), so it has its own, chosen by name here.
+    @Parameter(title: "Hidden stops")
+    var hidden: [StopEntity]?
 }
 
 struct NearbyEntry: TimelineEntry {
@@ -173,9 +178,13 @@ struct NearbyProvider: AppIntentTimelineProvider {
         let favorites = (configuration.favorites ?? []).map {
             NearbyFavorite(stopId: $0.stopId, name: $0.name, coordinate: LatLon(lat: $0.lat, lon: $0.lon))
         }
+        // Chosen by name: the station and the street stops that stand there under this name.
+        let hidden = (configuration.hidden ?? []).map {
+            HiddenStop(id: $0.stopId, name: $0.name, lat: $0.lat, lon: $0.lon, stopIds: [$0.stopId])
+        }
         let limit = family == .systemLarge ? 3 : family == .systemMedium ? 2 : 1
         do {
-            let stops = try await NearbyBoard.load(at: here, favorites: favorites, limit: limit, now: now)
+            let stops = try await NearbyBoard.load(at: here, favorites: favorites, hidden: hidden, limit: limit, now: now)
             return NearbyEntry(date: now, stops: stops)
         } catch {
             return NearbyEntry(date: now, stops: [], state: .failed)

@@ -882,6 +882,50 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "scrolled up, the expand key did not open the station map")
     }
 
+    /// F42 Nearby: a stop is hidden from its menu and shown again in Settings (#287).
+    /// By its number it runs last, so a stop left hidden by a failure cannot change another test's board.
+    func testF42HideStopInNearby() {
+        let app = launch()
+        nudge(app)
+        XCTAssertTrue(app.navigationBars["Nearby"].waitForExistence(timeout: 10))
+        let station = app.buttons.matching(identifier: "nearbyStation").firstMatch
+        XCTAssertTrue(station.waitForExistence(timeout: timeout), "no departure board loaded")
+        sleep(2)   // the board kept from the last launch gives way to fresh times
+        let first = station.label
+        station.press(forDuration: 1.2)
+        let hide = app.buttons["Hide this stop"]
+        XCTAssertTrue(hide.waitForExistence(timeout: 5), "no \"Hide this stop\" in the stop's menu")
+        snap("nearby-stop-menu")
+        hide.tap()
+        // The stop leaves the board at once and the next one moves up.
+        var left = false
+        for _ in 0..<10 where !left {
+            left = !station.exists || station.label != first
+            if !left { sleep(1) }
+        }
+        XCTAssertTrue(left, "the hidden stop is still first on the board")
+        snap("nearby-stop-hidden")
+
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let stations = app.buttons["settings-stations"]
+        for _ in 0..<4 where !stations.isHittable { app.swipeUp() }
+        stations.tap()
+        let link = app.buttons["settingHiddenStops"]
+        XCTAssertTrue(link.waitForExistence(timeout: 5), "no Hidden stops under Settings, Stations")
+        for _ in 0..<4 where !link.isHittable { app.swipeUp() }
+        link.tap()
+        let show = app.buttons.matching(identifier: "hiddenStopShow").firstMatch
+        XCTAssertTrue(show.waitForExistence(timeout: 5), "the hidden stop is not listed")
+        snap("hidden-stops")
+        // Everything back on the board, a stop left by an earlier run included.
+        for _ in 0..<6 where show.exists {
+            show.tap()
+            usleep(500_000)
+        }
+        XCTAssertTrue(app.staticTexts["No hidden stops"].waitForExistence(timeout: 5), "the list did not empty")
+    }
+
     /// F05 Nearby "Where to now?": routes from the current location, leaving now.
     func testF05GoNowFromNearby() {
         let app = launch()

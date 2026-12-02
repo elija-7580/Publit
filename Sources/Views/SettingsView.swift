@@ -370,6 +370,12 @@ struct SettingsView: View {
         } footer: {
             Text(L10n.t("Freely licensed photos of the stop from Wikimedia Commons, with author and licence, at the end of the stop board. Wikimedia sees your IP address and the stop you open. Turn off to save data; in Low Data Mode no photos are loaded."))
         }
+        Section {
+            NavigationLink { HiddenStopsView() } label: {
+                Label(L10n.t("Hidden stops"), systemImage: "eye.slash")
+            }
+            .accessibilityIdentifier("settingHiddenStops")
+        }
     }
 
     @ViewBuilder

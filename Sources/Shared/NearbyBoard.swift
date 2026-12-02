@@ -103,7 +103,9 @@ enum NearbyBoard {
     }
 
     /// Loads the board at `here`: one request per close favourite (at most two) and one for the area.
-    static func load(at here: LatLon, favorites: [NearbyFavorite], limit: Int, now: Date = .now) async throws -> [NearbyBoardStop] {
+    /// - Parameter hidden: stops left out of the nearest stations (#287); a favourite is shown anyway.
+    static func load(at here: LatLon, favorites: [NearbyFavorite], hidden: [HiddenStop] = [], limit: Int,
+                     now: Date = .now) async throws -> [NearbyBoardStop] {
         var fav: [NearbyBoardStop] = []
         for f in closeFavorites(favorites, at: here).prefix(2) {
             guard let res = try? await TransitousClient.shared.departures(stopId: f.stopId, count: 20, radius: 150) else { continue }
@@ -115,7 +117,8 @@ enum NearbyBoard {
         for r in Reach.nearbyRadii.prefix(2) where res.stopTimes.isEmpty && fav.count < limit {
             res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40)
         }
-        let groups = StopGrouping.group(StopTime.upcoming(res.stopTimes, now: now), around: here)
+        let groups = HiddenStops.visible(StopGrouping.group(StopTime.upcoming(res.stopTimes, now: now), around: here),
+                                         hidden: hidden)
         return merge(favorites: fav, nearby: groups, here: here, limit: limit, now: now)
     }
 }

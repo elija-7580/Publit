@@ -29,6 +29,11 @@ struct NearbyView: View {
     @State private var lastCenter: LatLon?
     /// Distance to the nearest departures when they are beyond `Reach.farDistance`: said above the board.
     @State private var farDistance: Double?
+    /// Stops taken off this board for good (#287), as JSON; `HiddenStopsView` brings them back.
+    @AppStorage(HiddenStops.defaultsKey) private var hiddenData = Data()
+    /// How many stops around here are hidden: said under the board, so they are not simply gone.
+    @State private var hiddenHere = 0
+    @State private var showHidden = false
 
     private var filter: ModeFilter { ModeFilter(storageValue: storedModes) }
     private var filterBinding: Binding<ModeFilter> {
@@ -104,6 +109,22 @@ struct NearbyView: View {
             if phase == .active, isVisible { CalendarSuggestions.shared.refresh(here: location.coordinate) }
         }
         .onChange(of: wantsHeading, initial: true) { _, on in location.setHeading(on, for: "nearby") }
+        .onChange(of: hiddenData) { _, _ in
+            // Hidden here or shown again in Settings: the last answer is filtered again at once.
+            if let lastCenter {
+                regroup(lastStopTimes, around: lastCenter)
+            } else {
+                // Only the board kept from the last launch is on screen: take the stop off it; the
+                // next load, due now, brings back what was shown again.
+                let before = groups.count
+                groups = HiddenStops.visible(groups, hidden: HiddenStops.decode(hiddenData))
+                hiddenHere += before - groups.count
+                loadedAt = .distantPast
+            }
+        }
+        .sheet(isPresented: $showHidden) {
+            NavigationStack { HiddenStopsView(inSheet: true) }
+        }
         .task(id: "\(refreshEnabled)|\(storedModes)") {
             guard refreshEnabled else { return }
             if location.isDenied { app.firstBoardReady = true }
@@ -144,6 +165,14 @@ struct NearbyView: View {
                                            description: Text(errorMessage))
                 } else if isLoading || !location.hasFix {
                     LogoLoader()
+                } else if hiddenHere > 0 {
+                    // Not "no departures": they run, the stops are hidden.
+                    ContentUnavailableView {
+                        Label("All stops here are hidden", systemImage: "eye.slash")
+                    } actions: {
+                        Button("Hidden stops") { showHidden = true }
+                            .accessibilityIdentifier("nearbyHiddenStops")
+                    }
                 } else if filter.isActive {
                     ContentUnavailableView {
                         Label("No departures for these modes", systemImage: "line.3.horizontal.decrease.circle")
@@ -202,6 +231,9 @@ struct NearbyView: View {
                         Button { openedStop = StopTarget(group) } label: {
                             Label("All departures", systemImage: "list.bullet")
                         }
+                        Button { hide(group) } label: {
+                            Label("Hide this stop", systemImage: "eye.slash")
+                        }
                     }
                     .listRowSeparator(.hidden, edges: .bottom)
                     // The station sits right on its first departure, without an empty band between.
@@ -227,6 +259,18 @@ struct NearbyView: View {
                     }
                 }
                 .inkCard()
+            }
+            if !groups.isEmpty, hiddenHere > 0 {
+                // Hidden stops are said, with the way to bring them back.
+                Button { showHidden = true } label: {
+                    Label(L10n.f("Hidden stops: %lld", hiddenHere), systemImage: "eye.slash")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderless)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .accessibilityIdentifier("nearbyHiddenStops")
             }
         }
         .readableWidth()
@@ -327,15 +371,26 @@ struct NearbyView: View {
         guard here.distance(to: last.center) < 400 else { return }
         let filter = filter
         seenGroups = Set(ModeGroup.present(in: last.response.stopTimes.map(\.mode)))
-        groups = StopGrouping.group(StopTime.upcoming(last.response.stopTimes).filter { filter.allows($0.mode) }, around: here)
-        farDistance = Self.far(groups)
+        show(StopGrouping.group(StopTime.upcoming(last.response.stopTimes).filter { filter.allows($0.mode) }, around: here))
         if !groups.isEmpty { app.firstBoardReady = true }
     }
 
     private func regroup(_ stopTimes: [StopTime], around here: LatLon) {
         let filter = filter
-        groups = OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) }, around: here))
-        farDistance = Self.far(groups)
+        show(OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) }, around: here)))
+    }
+
+    /// Puts the stops around here on the board, without the hidden ones (#287).
+    private func show(_ all: [StopGroup]) {
+        let shown = HiddenStops.visible(all, hidden: HiddenStops.decode(hiddenData))
+        groups = shown
+        hiddenHere = all.count - shown.count
+        farDistance = Self.far(shown)
+    }
+
+    /// "Hide this stop" in a stop's menu: off the board for good, until shown again in Settings.
+    private func hide(_ group: StopGroup) {
+        hiddenData = HiddenStops.encode(HiddenStops.adding(group, to: HiddenStops.decode(hiddenData)))
     }
 
     /// Distance of the nearest stop when even that one is far.
@@ -388,8 +443,7 @@ struct NearbyView: View {
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
             HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
-            groups = regrouped
-            farDistance = Self.far(regrouped)
+            show(regrouped)
             loadedCenter = here
             loadedModes = modes
             loadedAt = Date()
