@@ -24,6 +24,16 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Widget "Departures nearby": both directions of a stop together, and stops to leave out.
 - Trains without their own colour are coloured by kind (Intercity blue, regional teal); orange is left for delays.
 
+## Publit 1.2 (build 131) – 2026-12-02
+
+### Deutsch
+
+- Dynamic Island: Während der Fahrt ist die kompakte Insel wieder klein statt über den ganzen Bildschirm.
+
+### English
+
+- Dynamic Island: during a trip the compact island is small again instead of spanning the whole screen.
+
 ## Publit 1.2 (build 130) – 2026-12-02
 
 ### Deutsch
