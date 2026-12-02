@@ -12,6 +12,8 @@ struct NearbyView: View {
     @State private var searching = false
     @State private var openedStop: StopTarget?
     @State private var showMap = false
+    /// "I'm already on board": pick the vehicle you sit in and plan on from it.
+    @State private var showsAboard = false
     /// The station map grows out of the map at the top (iOS 18).
     @Namespace private var mapZoom
     @AppStorage(NearbyMap.defaultsKey) private var showNearbyMap = true
@@ -91,6 +93,7 @@ struct NearbyView: View {
         .navigationDestination(for: TripTarget.self) { t in
             TripView(stopTime: t.stopTime, stationId: t.stationId, stationName: t.stationName, stationCoordinate: t.coordinate)
         }
+        .sheet(isPresented: $showsAboard) { AboardView() }
         .fullScreenCover(isPresented: $showMap) { StationMapView().modifier(MapZoomDestination(zoom: mapLayout ? mapZoom : nil)) }
         // "Route here/from here" on a map stop switches to Plan: the map closes so Plan is visible.
         .onChange(of: app.tab) { if app.tab != .nearby { showMap = false } }
@@ -367,6 +370,15 @@ struct NearbyView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("nearbyAppointment")
+            }
+            // Already sitting in a tram, bus or train: plan on from it (beta tester wish, 02.12.2026).
+            if search, !location.isDenied {
+                Button { showsAboard = true } label: {
+                    PlaceKeyRow(symbol: "tram.fill", title: L10n.t("I'm already on board"),
+                                detail: L10n.t("Pick your vehicle and plan from it"), routes: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("nearbyAboard")
             }
         }
         .inkCard()

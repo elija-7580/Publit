@@ -1,6 +1,6 @@
 # Publit iOS – Funktionen und Screens (vollständige Übersicht)
 
-> Stand: Version 1.2 (Build 136). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
+> Stand: Version 1.2 (Build 137). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
 > **Pflege:** Jede Änderung an `Sources/`, `Watch/`, `Widgets/` oder `Share/` muss diese Datei im selben Commit/PR mitändern (siehe Abschnitt „Aktualisierung“ ganz unten). Die maschinell erzeugte Liste aller Views steht in [`FUNKTIONEN-INVENTAR.md`](FUNKTIONEN-INVENTAR.md) und wird von der CI automatisch aktualisiert.
 
 ## Inhalt
@@ -117,6 +117,7 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 - **Verkehrsart weniger zeigen** (Wunsch #39, `NearbyPrefs.split`): im Kontextmenü einer Station „Show Bus less“ (je Verkehrsart, die dort fährt) oder Einstellungen → Stations → „Show less in Nearby“ (Schalter je Verkehrsart). Stationen, an denen nur diese Arten fahren, rutschen unter die anderen und werden in eine Zeile „n more stops: Bus“ zusammengeklappt (Tipp klappt sie auf, „Show normally“ nimmt alles zurück). Gemischte Stationen bleiben oben; bleibt sonst nichts übrig, wird nichts eingeklappt. Routen (Plan, „Where to now?“) sind nicht betroffen.
 - **Verkehrsmittel-Filter** (`ModeFilterBar`): All, Train, S-Bahn, Metro, Tram, Bus, Ferry, Other. Leerer Filter = alle. An den Server gehen nur die Klassen der Gruppe: „Train“ schickt nicht mehr `RAIL` (bei MOTIS alle Züge samt S-Bahn und U-Bahn), „Metro“ nicht mehr `METRO` (bei MOTIS der alte Name der S-Bahn); vorher kamen S-Bahnen bei „nur Metro“ und S-/U-Bahnen bei „nur Train“ mit. Symbol, Name und Filtergruppe eines Verkehrsmittels kommen aus denselben Tabellen (`ModeStyle`, `ModeGroup`): S-Bahn zeigt überall `lightrail.fill` wie ihr Chip (vorher auf Karte und Pins das Fernzug-Symbol), `FLEX` heißt „Bus“, `ODM`/`OTHER` „Other“ statt „Train“. Bei leerem Ergebnis: „No departures for these modes“ + „Show all modes“.
 - **„Where to now? Route from your location“** – Sprung in den Planer ab aktuellem Standort; **„Next trip: …“** wenn eine gespeicherte Fahrt ansteht; **„Next appointment: …“** (Uhrzeit · Ort) für den nächsten Kalendertermin mit Ort in den nächsten 4 Stunden, wenn Kalendervorschläge an sind (§8a), Tipp → Planen mit Ankunft 5 min vor Beginn; Abschnitt **„Active trip“** bei laufender Fahrt.
+- **„I'm already on board“** (`AboardView`, `Aboard`, Build 137, Wunsch eines Beta-Testers; DE „Ich sitze schon drin“, Zusatz „Pick your vehicle and plan from it“): letzte Zeile der Karte mit „Where to now?“, nicht bei verweigertem Standort. Öffnet ein Blatt „I'm already on board“ mit den Fahrzeugen im Umkreis von 400 m um den eigenen Standort, nächstes zuerst, höchstens 8 (Positionen wie auf der Live-Karte aus `/map/trips`, Zoom 16, alle Verkehrsmittel inkl. Bus): je Zeile Linien-Badge, „Next stop: X“, „… away“, Verspätung „x min late“. Ein Tipp lädt die Fahrt und zeigt im selben Blatt „Plan from this vehicle“ (§6) mit gleich geöffneter Ortssuche „Where to?“. Leerzustände: „Waiting for your location…“, „No vehicles near you right now.“, „This ride has ended.“; Fußzeile „Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest.“ „Done“ schließt.
 - **Störungen** (Abschnitt „Alerts“, `ServiceAlertsView`): nach Schwere sortiert, dedupliziert, aufklappbar.
 - **Abdeckungswarnung** (`CoverageBanner`) „Not reliable here“, wenn der Standort in einem Gebiet mit fehlenden Daten liegt.
 - Toolbar: „Station map“ (Karte), Einstellungen (Zahnrad).
@@ -584,6 +585,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `ChooseOnMapView` | „Choose on map“: Punkt auf der Karte als Start/Ziel wählen (§9) |
 | `CenterPin` | Stecknadel in der Mitte von „Choose on map“, hebt sich beim Verschieben (§9) |
 | `TurnCard` | Nächste Abbiegung über der Karte des Fußwegs in der Live-Fahrt (§13) |
+| `AboardView` | „I'm already on board“: Fahrzeuge in der Nähe wählen und davon aus planen (§3, Build 137) |
 | `OnBoardPlanView` | „Plan from this vehicle“: vom Fahrzeug aus weiterplanen (§6, §7; nach verpasstem Halt mit Ziel schon eingetragen, §13) |
 | `RideCheckRow` | Live-Fahrt: „Wrong vehicle?“ / „Missed your stop?“ mit Alternativen, „I'm on this vehicle“, „Plan from this vehicle“ (§13) |
 | `RunSwitchRow` | Live-Fahrt: „On an earlier/later %@“ nach dem automatischen Wechsel auf den erwischten Kurs, „Back to the planned connection“, „OK“ (§13) |
