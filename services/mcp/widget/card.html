@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich -->
+<!-- The Publit card inside ChatGPT, Claude and other MCP Apps hosts. One file, no external requests: the route map is
+     drawn from the leg geometry as SVG, so no tile server learns where anyone travels. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publit</title>
+<style>
+  :root { --bg:#fff; --fg:#111; --soft:#5d5d58; --line:#e4e4df; --card:#f6f6f3; --warn:#b3261e; --ok:#1b7a33; --brand:#ffc531; color-scheme: light; }
+  :root[data-theme="dark"] { --bg:#1a1a1c; --fg:#f2f2ee; --soft:#a8a8a4; --line:#333336; --card:#232326; --warn:#ff7b72; --ok:#4cc26e; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .wrap { padding: 14px 16px 12px; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  header svg { width: 22px; height: 22px; flex: none; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .when { margin-left: auto; color: var(--soft); font-size: 12px; white-space: nowrap; }
+  .map { width: 100%; height: 150px; border-radius: 12px; background: var(--card); margin-bottom: 10px; display: block; }
+  .its { display: flex; flex-direction: column; gap: 6px; }
+  .it { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; background: var(--bg); text-align: left; color: inherit; font: inherit; width: 100%; }
+  .it[aria-expanded="true"] { border-color: var(--fg); }
+  .row { display: flex; align-items: baseline; gap: 8px; }
+  .t { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .d { color: var(--soft); margin-left: auto; font-size: 13px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
+  .chip { display: inline-block; min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 650; background: var(--fg); color: var(--bg); }
+  .walk { color: var(--soft); font-size: 12px; }
+  .late { color: var(--warn); font-weight: 600; }
+  .live { color: var(--ok); font-size: 11px; }
+  .x { color: var(--warn); font-weight: 650; }
+  ol.legs { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  ol.legs li { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding: 6px 0; }
+  ol.legs time { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .sub { color: var(--soft); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.t { width: 64px; white-space: nowrap; }
+  td.c { width: 1%; white-space: nowrap; }
+  td.p { text-align: right; color: var(--soft); white-space: nowrap; font-size: 12px; }
+  footer { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .btn { appearance: none; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--fg); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.alt { background: var(--card); color: var(--fg); }
+  .src { color: var(--soft); font-size: 11px; width: 100%; }
+  .empty { color: var(--soft); padding: 18px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="empty">Publit</div></div>
+<script>
+(() => {
+  'use strict';
+  const app = document.getElementById('app');
+  const LOGO = '<svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(-38 -18)"><path d="M400 790 V420 a150 150 0 1 1 150 150 H400" fill="none" stroke="currentColor" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/><circle cx="550" cy="420" r="58" fill="#ffc531"/></g></svg>';
+  const de = (navigator.language || 'en').toLowerCase().startsWith('de');
+  const T = de
+    ? { min: 'Min.', tr: n => n === 0 ? 'direkt' : n === 1 ? '1 Umstieg' : `${n} Umstiege`, walk: 'Fußweg', plat: 'Gl.', dir: 'Richtung', open: 'In Publit öffnen', web: 'Alle Verbindungen', planner: 'Routenplaner', none: 'Keine Verbindung gefunden.', noDep: 'Keine Abfahrten gefunden.', live: 'live', x: 'fällt aus', dep: 'Abfahrten' }
+    : { min: 'min', tr: n => n === 0 ? 'direct' : n === 1 ? '1 change' : `${n} changes`, walk: 'Walk', plat: 'Pl.', dir: 'to', open: 'Open in Publit', web: 'All connections', planner: 'Route planner', none: 'No connection found.', noDep: 'No departures found.', live: 'live', x: 'cancelled', dep: 'Departures' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hm = (iso, tz) => { try { return new Date(iso).toLocaleTimeString(de ? 'de-AT' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz || undefined }); } catch { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } };
+  const color = c => /^#[0-9a-fA-F]{3,8}$/.test(c || '') ? c : '';
+  const chip = l => `<span class="chip"${color(l.color) ? ` style="background:${color(l.color)};color:${color(l.textColor) || '#fff'}"` : ''}>${esc(l.line)}</span>`;
+  const delay = m => m > 0 ? ` <span class="late">+${m}</span>` : '';
+
+  /* ---------- bridge: MCP Apps (ui/*) with the ChatGPT window.openai fallback ---------- */
+  let nextId = 1; const pending = new Map();
+  const post = msg => window.parent && window.parent !== window && window.parent.postMessage(msg, '*');
+  const request = (method, params) => new Promise(res => { const id = nextId++; pending.set(id, res); post({ jsonrpc: '2.0', id, method, params }); setTimeout(() => pending.has(id) && (pending.delete(id), res(null)), 4000); });
+  const notify = (method, params) => post({ jsonrpc: '2.0', method, params });
+  function setTheme(t) { if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; }
+  function openLink(url) {
+    if (window.openai && typeof window.openai.openExternal === 'function') { window.openai.openExternal({ href: url }); return; }
+    request('ui/open-link', { url }).then(r => { if (!r || r.isError) window.open(url, '_blank', 'noopener'); });
+  }
+  window.addEventListener('message', e => {
+    const m = e.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && pending.has(m.id)) { const f = pending.get(m.id); pending.delete(m.id); f(m.result || null); return; }
+    if (m.method === 'ui/notifications/tool-result') show(m.params && m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') setTheme(m.params && m.params.theme);
+  });
+  window.addEventListener('openai:set_globals', e => { const g = e.detail && e.detail.globals; if (g) { setTheme(g.theme); if (g.toolOutput) show(g.toolOutput); } });
+  request('ui/initialize', { appInfo: { name: 'publit-card', version: '0.1.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' }).then(r => {
+    if (r && r.hostContext) setTheme(r.hostContext.theme);
+    notify('ui/notifications/initialized', {});
+  });
+  if (window.openai) { setTheme(window.openai.theme); if (window.openai.toolOutput) show(window.openai.toolOutput); }
+  new ResizeObserver(() => notify('ui/notifications/size-changed', { height: Math.ceil(document.documentElement.scrollHeight) })).observe(document.body);
+
+  /* ---------- map: every leg as a line, projected onto the box ---------- */
+  function map(legs) {
+    const pts = legs.flatMap(l => l.path || []);
+    if (pts.length < 2) return '';
+    const W = 600, H = 150, pad = 14;
+    let [a, b, c, d] = [90, -90, 180, -180];
+    for (const [la, lo] of pts) { a = Math.min(a, la); b = Math.max(b, la); c = Math.min(c, lo); d = Math.max(d, lo); }
+    const k = Math.cos(((a + b) / 2) * Math.PI / 180);
+    const sx = (d - c) * k || 1e-6, sy = (b - a) || 1e-6, s = Math.min((W - 2 * pad) / sx, (H - 2 * pad) / sy);
+    const ox = (W - sx * s) / 2, oy = (H - sy * s) / 2;
+    const P = ([la, lo]) => `${(ox + (lo - c) * k * s).toFixed(1)},${(oy + (b - la) * s).toFixed(1)}`;
+    const lines = legs.map(l => {
+      if (!l.path || l.path.length < 2) return '';
+      const walk = !l.line;
+      return `<polyline points="${l.path.map(P).join(' ')}" fill="none" stroke="${walk ? 'var(--soft)' : (color(l.color) || 'var(--fg)')}" stroke-width="${walk ? 2.5 : 5}" stroke-linecap="round" stroke-linejoin="round"${walk ? ' stroke-dasharray="1 6"' : ''}/>`;
+    }).join('');
+    const first = pts[0], last = pts[pts.length - 1];
+    const dot = (p, f) => { const [x, y] = P(p).split(','); return `<circle cx="${x}" cy="${y}" r="6" fill="${f}" stroke="var(--fg)" stroke-width="2.5"/>`; };
+    return `<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Route map">${lines}${dot(first, 'var(--bg)')}${dot(last, '#ffc531')}</svg>`;
+  }
+
+  /* ---------- views ---------- */
+  let data = null, open = 0;
+  function trip() {
+    const its = data.itineraries || [];
+    const tz = its[0] && its[0].legs[0] && its[0].legs[0].from.tz;
+    let h = `<header>${LOGO}<h1>${esc(data.from.name)} → ${esc(data.to.name)}</h1></header>`;
+    if (!its.length) return h + `<div class="empty">${T.none}</div>` + foot(data.openOnWeb);
+    const sel = its[open] || its[0];
+    h += map(sel.legs) + '<div class="its">';
+    its.forEach((it, i) => {
+      const t0 = it.legs[0] && it.legs[0].from.tz, t1 = it.legs.length && it.legs[it.legs.length - 1].to.tz;
+      const firstRide = it.legs.find(l => l.line);
+      const live = it.legs.some(l => l.realTime), x = it.legs.some(l => l.cancelled);
+      const chips = it.legs.map(l => l.line ? chip(l) : (l.durationMin >= 3 ? `<span class="walk">🚶${l.durationMin}</span>` : '')).join('');
+      h += `<button class="it" aria-expanded="${i === open}" data-i="${i}"><div class="row"><span class="t">${hm(it.departure, t0)}${firstRide ? delay(firstRide.departureDelayMin) : ''} – ${hm(it.arrival, t1)}</span>${live ? ` <span class="live">● ${T.live}</span>` : ''}${x ? ` <span class="x">${T.x}</span>` : ''}<span class="d">${it.durationMin} ${T.min} · ${T.tr(it.transfers)}</span></div><div class="chips">${chips}</div>`;
+      if (i === open) h += `<ol class="legs">${it.legs.map(l => l.line
+        ? `<li><time>${hm(l.departure, l.from.tz)}${delay(l.departureDelayMin)}</time><div>${chip(l)} <b>${esc(l.from.name)}</b>${l.from.track ? ` · ${T.plat} ${esc(l.from.track)}` : ''}<div class="sub">${l.headsign ? `${T.dir} ${esc(l.headsign)} · ` : ''}${l.durationMin} ${T.min}${l.operator ? ` · ${esc(l.operator)}` : ''}${l.cancelled ? ` · <span class="x">${T.x}</span>` : ''}</div><div class="sub">→ ${esc(l.to.name)} ${hm(l.arrival, l.to.tz)}${delay(l.arrivalDelayMin)}${l.to.track ? ` · ${T.plat} ${esc(l.to.track)}` : ''}</div></div></li>`
+        : `<li><time class="sub">${hm(l.departure, l.from.tz)}</time><div class="sub">${T.walk} ${l.durationMin} ${T.min}${l.distanceM ? ` · ${l.distanceM < 1000 ? Math.round(l.distanceM / 10) * 10 + ' m' : (l.distanceM / 1000).toFixed(1) + ' km'}` : ''}</div></li>`).join('')}</ol>`;
+      h += '</button>';
+    });
+    return h + '</div>' + foot(data.openOnWeb, sel.openInApp);
+  }
+  function deps() {
+    const list = data.departures || [];
+    let h = `<header>${LOGO}<h1>${esc(data.stop.name)}</h1><span class="when">${T.dep}</span></header>`;
+    if (!list.length) return h + `<div class="empty">${T.noDep}</div>` + foot();
+    h += '<table>' + list.map(d => `<tr><td class="t">${hm(d.departure, d.tz)}${delay(d.delayMin)}</td><td class="c">${chip(d)}</td><td>${esc(d.headsign || '')}${d.cancelled ? ` <span class="x">${T.x}</span>` : ''}${d.realTime ? ` <span class="live">●</span>` : ''}</td><td class="p">${d.track ? `${T.plat} ${esc(d.track)}` : ''}</td></tr>`).join('') + '</table>';
+    return h + foot('https://publit.eu/routenplaner/', null, T.planner);
+  }
+  function foot(web, appUrl, webLabel) {
+    return `<footer>${appUrl ? `<a class="btn" href="${esc(appUrl)}" data-link>${T.open}</a>` : ''}${web ? `<a class="btn alt" href="${esc(web)}" data-link>${webLabel || T.web}</a>` : ''}<span class="src">${esc(data.attribution || 'Data: Transitous and its open data sources.')}</span></footer>`;
+  }
+  function render() { if (data) app.innerHTML = data.view === 'departures' ? deps() : trip(); }
+  function show(sc) { if (!sc || (!sc.itineraries && !sc.departures)) return; data = sc; open = 0; render(); }
+  app.addEventListener('click', e => {
+    const a = e.target.closest('[data-link]'); if (a) { e.preventDefault(); openLink(a.getAttribute('href')); return; }
+    const b = e.target.closest('.it'); if (b) { open = +b.dataset.i; render(); }
+  });
+  window.__publitShow = show; // used by the local preview
+})();
+</script>
+</body>
+</html>
