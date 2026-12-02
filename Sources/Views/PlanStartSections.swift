@@ -81,7 +81,7 @@ struct PlanModeTiles: View {
                 tile(symbol: ModeStyle.symbol(c.mode), title: ModeStyle.label(c.mode), time: c.duration, selected: false) {
                     onOpen(c.itinerary)
                 }
-                .accessibilityIdentifier("modeTile-\(c.mode)")
+                .accessibilityIdentifier("compare-\(c.mode)")
             }
         }
         .padding(.vertical, 4)
