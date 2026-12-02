@@ -24,6 +24,8 @@ enum AppInfo {
     static var repositoryURL: URL { URL(string: contact) ?? URL(string: "https://github.com")! }
     static let sourcesURL = URL(string: "https://transitous.org/sources/")!
     static let websiteURL = URL(string: "https://publit.eu/")!
+    /// Where "Report a problem → By email" goes.
+    static let supportEmail = "support@publit.eu"
     static let privacyURL = URL(string: "https://publit.eu/privacy/")!
     /// Apple's standard licence agreement, which covers monthly support.
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
