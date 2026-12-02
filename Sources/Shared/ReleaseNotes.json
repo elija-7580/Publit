@@ -1,6 +1,61 @@
 {
  "entries": [
   {
+   "build": 131,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "capsule",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Compact Dynamic Island",
+      "de": "Kompakte Dynamic Island",
+      "fr": "Dynamic Island compacte",
+      "it": "Dynamic Island compatta",
+      "es": "Dynamic Island compacta",
+      "pt-PT": "Dynamic Island compacta",
+      "nl": "Compacte Dynamic Island",
+      "pl": "Kompaktowa Dynamic Island",
+      "uk": "Компактний Dynamic Island",
+      "ro": "Dynamic Island compactă",
+      "cs": "Kompaktní Dynamic Island",
+      "sv": "Kompakt Dynamic Island",
+      "el": "Συμπαγές Dynamic Island",
+      "hu": "Kompakt Dynamic Island",
+      "tr": "Kompakt Dynamic Island"
+     },
+     "text": {
+      "en": "During a trip the Dynamic Island stays small again instead of spanning the whole screen.",
+      "de": "Während der Fahrt bleibt die Dynamic Island wieder klein, statt über den ganzen Bildschirm zu reichen.",
+      "fr": "Pendant le trajet, la Dynamic Island reste à nouveau petite au lieu de couvrir tout l'écran.",
+      "it": "Durante il viaggio la Dynamic Island torna piccola invece di occupare tutto lo schermo.",
+      "es": "Durante el viaje, la Dynamic Island vuelve a ser pequeña en lugar de ocupar toda la pantalla.",
+      "pt-PT": "Durante a viagem, a Dynamic Island volta a ficar pequena em vez de ocupar o ecrã inteiro.",
+      "nl": "Tijdens de reis blijft het Dynamic Island weer klein in plaats van over het hele scherm.",
+      "pl": "Podczas podróży Dynamic Island znów jest mała, zamiast zajmować cały ekran.",
+      "uk": "Під час поїздки Dynamic Island знову залишається маленьким, а не на весь екран.",
+      "ro": "În timpul călătoriei, Dynamic Island rămâne din nou mică în loc să ocupe tot ecranul.",
+      "cs": "Během jízdy zůstává Dynamic Island opět malý, místo aby zabíral celou obrazovku.",
+      "sv": "Under resan är Dynamic Island liten igen i stället för att täcka hela skärmen.",
+      "el": "Κατά τη διαδρομή το Dynamic Island μένει ξανά μικρό αντί να καλύπτει όλη την οθόνη.",
+      "hu": "Utazás közben a Dynamic Island újra kicsi marad, nem nyúlik át az egész képernyőn.",
+      "tr": "Yolculuk sırasında Dynamic Island artık tüm ekranı kaplamak yerine yine küçük kalıyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Dynamic Island: during a trip the compact island is small again instead of spanning the whole screen."
+    ],
+    "de": [
+     "Dynamic Island: Während der Fahrt ist die kompakte Insel wieder klein statt über den ganzen Bildschirm."
+    ]
+   }
+  },
+  {
    "build": 130,
    "version": "1.2",
    "date": "2026-12-02",
