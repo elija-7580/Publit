@@ -26,6 +26,9 @@ struct SettingsView: View {
     @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @AppStorage(StartTab.defaultsKey) private var startTab = StartTab.nearby.rawValue
     @AppStorage(StartTab.stopKey) private var startStop = ""
+    @AppStorage(TabBar.ticketsKey) private var ticketsTab = true
+    @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
+    @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
     @Environment(FavoritesStore.self) private var favorites
     @AppStorage(WatchSettings.ticketsKey) private var watchTickets = true
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
@@ -330,6 +333,17 @@ struct SettingsView: View {
                 startStop = savedStops.first?.id ?? ""
             }
         }
+        // Wish #44: people without tickets in Publit leave the Tickets tab out.
+        if Features.passes || Features.tickets {
+            Section {
+                Toggle(L10n.t("Tickets tab"), isOn: $ticketsTab)
+                    .accessibilityIdentifier("ticketsTabToggle")
+            } header: {
+                Text(L10n.t("Tab bar"))
+            } footer: {
+                Text(L10n.t("Without the tab, your tickets are in Settings → Tickets."))
+            }
+        }
     }
 
     @ViewBuilder
@@ -432,6 +446,45 @@ struct SettingsView: View {
         } footer: {
             Text(L10n.t("Freely licensed photos of the stop from Wikimedia Commons, with author and licence, at the end of the stop board. Wikimedia sees your IP address and the stop you open. Turn off to save data; in Low Data Mode no photos are loaded."))
         }
+        // Wishes #38 and #39: what Nearby folds away or leaves out. Routes still use everything.
+        Section {
+            ForEach(ModeGroup.allCases.filter { $0 != .other }) { kind in
+                Toggle(isOn: Binding(get: { NearbyPrefs.less(nearbyLess).contains(kind) }, set: { on in
+                    var set = NearbyPrefs.less(nearbyLess)
+                    if on { set.insert(kind) } else { set.remove(kind) }
+                    nearbyLess = NearbyPrefs.encode(set)
+                })) {
+                    Label(kind.title, systemImage: kind.symbol)
+                }
+                .accessibilityIdentifier("nearbyLess-\(kind.rawValue)")
+            }
+        } header: {
+            Text(L10n.t("Show less in Nearby"))
+        } footer: {
+            Text(L10n.t("Stops served only by these move below the others, folded into one row. Routes still use them."))
+        }
+        let hidden = NearbyPrefs.hidden(nearbyHidden)
+        Section {
+            if hidden.isEmpty {
+                Text(L10n.t("No hidden stops. Hide one from its menu in Nearby (touch and hold the stop)."))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(hidden) { stop in
+                HStack {
+                    Text(verbatim: stop.name)
+                    Spacer()
+                    Button(L10n.t("Show again")) { nearbyHidden = NearbyPrefs.removing(stop.id, from: nearbyHidden) }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("showStopAgain")
+                }
+            }
+        } header: {
+            Text(L10n.t("Hidden stops"))
+        } footer: {
+            if !hidden.isEmpty {
+                Text(L10n.t("Hidden from Nearby only. Search, the map and routes still use them."))
+            }
+        }
     }
 
     @ViewBuilder
@@ -457,6 +510,17 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var ticketSections: some View {
+        if Features.passes, !ticketsTab {
+            // The Tickets tab is hidden (wish #44): the wallet is here instead.
+            Section {
+                NavigationLink {
+                    PassWalletView()
+                } label: {
+                    Label(L10n.t("Tickets"), systemImage: "wallet.pass")
+                }
+                .accessibilityIdentifier("ticketsWalletLink")
+            }
+        }
         if Features.tickets {
             Section("Tickets") {
                 NavigationLink {
