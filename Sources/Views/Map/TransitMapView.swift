@@ -43,8 +43,11 @@ struct TransitMapContent {
     var stationsVersion = 0
     var shapes: [LineShape] = []
     var shapesVersion = 0
-    /// Zoomed out (trains only): lines drawn thin.
+    /// Zoomed out (city view or trains only): lines drawn thin.
     var overview = false
+    /// City view: train and metro stations as dots, the biggest named (see `MapHub`).
+    var hubs: [MapHub] = []
+    var hubsVersion = 0
     var vehicles: [LiveVehicle] = []
     var vehiclesVersion = 0
     var rentals: RentalsResponse = RentalsResponse()
@@ -95,6 +98,7 @@ struct TransitMapView: UIViewRepresentable {
         map.register(StationPinView.self, forAnnotationViewWithReuseIdentifier: StationPinView.reuseId)
         map.register(VehiclePinView.self, forAnnotationViewWithReuseIdentifier: VehiclePinView.reuseId)
         map.register(RentalPinView.self, forAnnotationViewWithReuseIdentifier: RentalPinView.reuseId)
+        map.register(HubPinView.self, forAnnotationViewWithReuseIdentifier: HubPinView.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: SearchPin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: PlacePin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
@@ -165,10 +169,11 @@ struct TransitMapView: UIViewRepresentable {
 
     final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var parent: TransitMapView
-        private var versions = (stations: -1, shapes: -1, vehicles: -1, rentals: -1)
+        private var versions = (stations: -1, shapes: -1, vehicles: -1, rentals: -1, hubs: -1)
         private var stationPins: [String: StationPin] = [:]
         private var vehiclePins: [String: VehiclePin] = [:]
         private var rentalPins: [String: RentalPin] = [:]
+        private var hubPins: [String: HubPin] = [:]
         private var overlays: [MKOverlay] = []
         private var coverageOverlays: [MKOverlay] = []
         private var coverageShown = false
@@ -313,6 +318,14 @@ struct TransitMapView: UIViewRepresentable {
             if !moving, versions.shapes != c.shapesVersion {
                 versions.shapes = c.shapesVersion
                 setShapes(c.shapes, thin: c.overview, on: map)
+            }
+            if !moving, versions.hubs != c.hubsVersion {
+                versions.hubs = c.hubsVersion
+                diff(c.hubs.filter { $0.coordinate.isValidCoordinate }.map { ($0.id, $0) }, into: &hubPins, map: map, make: HubPin.init) { pin, hub in
+                    let restyle = pin.hub != hub
+                    pin.hub = hub
+                    if restyle, let view = map.view(for: pin) as? HubPinView { view.show(hub) }
+                }
             }
             if !moving, versions.vehicles != c.vehiclesVersion {
                 versions.vehicles = c.vehiclesVersion
@@ -460,7 +473,7 @@ struct TransitMapView: UIViewRepresentable {
                 r.lineWidth = line.isThin ? 3 : LineOverlay.width(line.mode) + 3
             } else {
                 r.strokeColor = UIColor(hex: LineColors.strokeHex(line.colorHex, dark: dark))
-                r.lineWidth = line.isThin ? 2.5 : LineOverlay.width(line.mode)
+                r.lineWidth = line.isThin ? LineOverlay.thinWidth(line.mode) : LineOverlay.width(line.mode)
             }
             r.lineCap = .round
             r.lineJoin = .round
@@ -485,6 +498,10 @@ struct TransitMapView: UIViewRepresentable {
             case let pin as RentalPin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: RentalPinView.reuseId, for: pin) as! RentalPinView
                 v.show(pin)
+                return v
+            case let pin as HubPin:
+                let v = mapView.dequeueReusableAnnotationView(withIdentifier: HubPinView.reuseId, for: pin) as! HubPinView
+                v.show(pin.hub)
                 return v
             case let pin as PlacePin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: PlacePin.reuseId, for: pin) as! MKMarkerAnnotationView
@@ -533,6 +550,9 @@ struct TransitMapView: UIViewRepresentable {
             case let pin as VehiclePin: parent.onSelect(.vehicle(pin.vehicle))
             case let pin as SearchPin: parent.onSelect(.place(pin.match))
             case let pin as PlacePin: parent.onSelect(.place(pin.match))
+            case let pin as HubPin:
+                // A station on the city view: zoom in to it, where its pin and departures are.
+                mapView.setRegion(MKCoordinateRegion(center: pin.coordinate, latitudinalMeters: 2500, longitudinalMeters: 2500), animated: true)
             case let pin as RentalPin:
                 switch pin.item {
                 case .station(let s, let p): parent.onSelect(.rentalStation(s, provider: p))
@@ -643,6 +663,14 @@ final class LineOverlay: MKMultiPolyline {
         case .train, .suburban, .subway: return 5
         case .tram: return 4
         default: return 3
+        }
+    }
+
+    /// Zoomed out: trains and metros 2.5 pt, trams and buses a 1 pt web under them (Apple's transit view).
+    static func thinWidth(_ mode: String) -> CGFloat {
+        switch ModeGroup.of(mode) {
+        case .train, .suburban, .subway: return 2.5
+        default: return 1.2
         }
     }
 }

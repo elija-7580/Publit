@@ -9,6 +9,8 @@ struct SegmentStop: Codable, Hashable, Sendable {
     let stopId: String?
     let lat: Double
     let lon: Double
+    /// How big the station is (0…1, MOTIS): the zoomed-out map names the biggest ones.
+    var importance: Double? = nil
 
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }
 }
