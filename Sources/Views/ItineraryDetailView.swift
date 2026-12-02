@@ -101,6 +101,8 @@ struct ItineraryDetailView: View {
     /// False for a journey planned section by section: going on another way from a ride would
     /// plan through to the destination and drop the places in between.
     var allowsLegChange = true
+    /// Plan only: plan the way back from where this route arrives (start and destination swapped).
+    var onReturnTrip: (() -> Void)? = nil
     @State private var showsMap = false
     /// The step the map shows (#221): the full-screen map opens on it (iPhone), the big map frames it (iPad).
     @State private var mapFocus: Int?
@@ -246,6 +248,20 @@ struct ItineraryDetailView: View {
                                    onShowOnMap: { showOnMap(index) })
                 }
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
+            }
+
+            // The way back in one tap (Plan): the list with start and destination swapped, from the arrival on.
+            if let onReturnTrip, !isBikeOrCar {
+                Section {
+                    Button(action: onReturnTrip) {
+                        Label("Return trip", systemImage: "arrow.uturn.backward")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.soft)
+                    .accessibilityIdentifier("returnTrip")
+                } footer: {
+                    Text("Routes back from the destination, leaving from the time you arrive.")
+                }
             }
 
             // 4. Tickets and fares for every network along the way, after the steps.

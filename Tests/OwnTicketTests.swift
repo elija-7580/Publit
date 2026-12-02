@@ -168,6 +168,79 @@ final class OwnTicketTests: XCTestCase {
         XCTAssertEqual(back, o)
     }
 
+    // MARK: Without long-distance buses (wish #35)
+
+    func testNoCoachesLeavesOutLongDistanceBusesOnly() throws {
+        var o = RouteOptions()
+        o.noCoaches = true
+        XCTAssertTrue(o.filtersRides)
+        XCTAssertFalse(o.isDefault)
+        XCTAssertEqual(o.activeCount, 1)
+        XCTAssertNotEqual(o.key, RouteOptions().key)
+        XCTAssertEqual(o.summary, "Without long-distance buses")
+        let modes = Set(try XCTUnwrap(o.transitModesValue).split(separator: ",").map(String.init))
+        XCTAssertTrue(modes.isSuperset(of: ["BUS", "HIGHSPEED_RAIL", "REGIONAL_RAIL", "TRAM", "SUBWAY"]))
+        XCTAssertFalse(modes.contains("COACH"))
+        XCTAssertFalse(modes.contains("RAIL"))
+        // City buses stay; FlixBus goes, also when a feed files it as a plain bus; FlixTrain is a train.
+        XCTAssertTrue(o.allows(trip([leg("BUS", "13A", agency: "Wiener Linien GmbH & Co KG")])))
+        XCTAssertFalse(o.allows(trip([leg("COACH", "FlixBus N1533", agency: "FlixBus-eu")])))
+        XCTAssertFalse(o.allows(trip([leg("BUS", "N1533", agency: "FlixBus")])))
+        XCTAssertTrue(o.allows(trip([leg("LONG_DISTANCE", "FLX 10", agency: "FlixTrain")])))
+        let back = try JSONDecoder().decode(RouteOptions.self, from: JSONEncoder().encode(o))
+        XCTAssertTrue(back.noCoaches)
+        let old = try JSONDecoder().decode(RouteOptions.self, from: Data(#"{"wheelchair":true}"#.utf8))
+        XCTAssertFalse(old.noCoaches)
+    }
+
+    // MARK: Via a station (wish #35)
+
+    func testViaStationBecomesQueryParameters() {
+        let from = LatLon(lat: 48.185, lon: 16.376), to = LatLon(lat: 47.813, lon: 13.045)
+        func query(_ stops: PlanStops) -> [String: String] {
+            Dictionary(uniqueKeysWithValues: TransitousClient.planQuery(from: from, to: to, time: nil, arriveBy: false, stops: stops)
+                .map { ($0.name, $0.value ?? "") })
+        }
+        XCTAssertNil(query(.none)["via"])
+        XCTAssertNil(query(.none)["viaMinimumStay"])
+        let linz = "at-Railway-Current-Reference-Data-2026_Pat:44:41164"
+        var d = query(PlanStops(from: wienHbf, to: salzburgAT, via: linz, viaStay: 30))
+        XCTAssertEqual(d["via"], linz)
+        XCTAssertEqual(d["viaMinimumStay"], "30")
+        XCTAssertEqual(d["fromPlace"], wienHbf)
+        // Coordinates instead of stop IDs (the fallback) keep the station in between.
+        let fallback = PlanStops(from: wienHbf, to: nil, via: linz, viaStay: 0).viaOnly
+        XCTAssertNil(fallback.from)
+        d = query(fallback)
+        XCTAssertEqual(d["via"], linz)
+        XCTAssertEqual(d["viaMinimumStay"], "0")
+        XCTAssertEqual(PlanStops(from: wienHbf, to: nil, via: linz).forFirstMile(.bike).via, linz)
+    }
+
+    func testViaChangesTheSearch() async {
+        await MainActor.run {
+            let m = PlanModel()
+            let before = m.queryKey
+            let linz = SavedPlace(id: "linz", name: "Linz Hbf", subtitle: nil, lat: 48.29, lon: 14.29, stopId: "x:linz")
+            m.via = PlanVia(place: linz, stopId: "x:linz")
+            let through = m.queryKey
+            XCTAssertNotEqual(through, before)
+            m.via?.stayMinutes = 60
+            XCTAssertNotEqual(m.queryKey, through)
+            XCTAssertEqual(PlanVia.stayTitle(0), "Ride through")
+            XCTAssertEqual(PlanVia.stayTitle(60), "Stay at least 1 h")
+        }
+    }
+
+    func testViaGoesThroughTheNearestStop() {
+        let c = LatLon(lat: 48.29, lon: 14.29)
+        func stop(_ id: String, _ lat: Double) -> MapStop {
+            try! JSONDecoder().decode(MapStop.self, from: Data(#"{"name":"\#(id)","stopId":"\#(id)","lat":\#(lat),"lon":14.29}"#.utf8))
+        }
+        XCTAssertEqual(PlanVia.nearest([stop("far", 48.30), stop("near", 48.291)], to: c)?.stopId, "near")
+        XCTAssertNil(PlanVia.nearest([stop("far", 48.31)], to: c), "more than 1.2 km away")
+    }
+
     func testRecognisesSavedTickets() {
         XCTAssertEqual(OwnTicket.recognise("Deutschland-Ticket Job"), .deutschlandticket)
         XCTAssertEqual(OwnTicket.recognise("D-Ticket"), .deutschlandticket)
