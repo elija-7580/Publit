@@ -18,7 +18,7 @@ struct GoNowView: View {
         let plan = app.goNow
         let its = plan.sortedItineraries
         let span = TimeInterval(its.map(\.duration).max() ?? 0)
-        let badges = SmartRouting.isEnabled ? SmartRouting.badges(its, arriveBy: false) : [:]
+        let badges = SmartRouting.isEnabled ? SmartRouting.badges(its.filter { plan.waitMark(for: $0) == nil }, arriveBy: false) : [:]
         List {
             // The routes as the picture at the top (iPad: on the big map next to this panel).
             if wideMap == nil { MapHeroSpace() }
@@ -61,7 +61,7 @@ struct GoNowView: View {
                         ItineraryDetailView(itinerary: it, fromName: plan.from.title, toName: plan.to?.title ?? "")
                     } label: {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
-                                     badges: badges[it.routeKey] ?? [], leaveAlways: true)
+                                     badges: badges[it.routeKey] ?? [], leaveAlways: true, waitMark: plan.waitMark(for: it))
                     }
                     .linkIndicatorHidden()
                 }

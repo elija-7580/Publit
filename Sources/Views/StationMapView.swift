@@ -10,8 +10,10 @@ final class TransitMapModel {
     var content = TransitMapContent()
     var stationsHidden = false
     var liveHidden = false
-    /// Zoomed out past the detail view: only trains, as dots on thin lines (see `maxOverviewSpan`).
+    /// Zoomed out past the detail view: the city view or only trains, thin lines (see `citySpan`).
     var liveOverview = false
+    /// What the live layer shows at the current zoom (detail, city view, trains only).
+    @ObservationIgnored private var liveTier = LiveMap.Tier.detail
     var isLoadingLive = false
     var liveError: String?
     var stationsError: String?
@@ -24,7 +26,7 @@ final class TransitMapModel {
     @ObservationIgnored private var liveRetryAt: Date?
 
     var filter = ModeFilter() { didSet { if filter != oldValue { rebuildLive(); bumpStations() } } }
-    var showStations = true { didSet { if showStations != oldValue { bumpStations() } } }
+    var showStations = true { didSet { if showStations != oldValue { bumpStations(); rebuildLive() } } }
     var showLines = true { didSet { if showLines != oldValue { publishShapes() } } }
     var showVehicles = true { didSet { if showVehicles != oldValue { tick() } } }
     /// Settings → Map: lines and vehicles also when zoomed out past the detail view (trains only).
@@ -60,6 +62,12 @@ final class TransitMapModel {
     /// Spans (degrees latitude) above which a layer is not loaded: too much to show or download.
     static let maxStationSpan = 0.08
     static let maxLiveSpan = 0.06
+    /// Up to this span (a city and its outskirts, about 40 km) the map looks like Apple Maps' transit
+    /// view: metros and trains in colour, trams as grey lines, the big stations named. From server
+    /// zoom 10 on, map/trips sends every mode; all of Vienna is about 600 KB a minute (measured 2.12.2026).
+    static let citySpan = 0.35
+    /// Buses join the city view's grey lines only this far in: across a whole city they are a tangle.
+    static let cityBusSpan = 0.15
     /// Up to this span (about a region, 300 km) trains stay on the map, as dots on thin lines.
     /// The server sends only rail at that zoom: one answer of a few hundred KB a minute.
     static let regionalSpan = 3.0
@@ -219,12 +227,16 @@ final class TransitMapModel {
             localLines = 0
             tracks = []
             if !content.shapes.isEmpty { content.shapes = []; content.shapesVersion += 1 }
+            if !content.hubs.isEmpty { content.hubs = []; content.hubsVersion += 1 }
             return
         }
         // Between detail and overview the answers differ (all modes and fine shapes, or trains only
         // and coarse ones): start over instead of mixing them.
-        let overview = r.span.latitudeDelta > Self.maxLiveSpan
-        if overview != liveOverview {
+        let span = r.span.latitudeDelta
+        let tier: LiveMap.Tier = span <= Self.maxLiveSpan ? .detail : span <= Self.citySpan ? .city : .overview
+        let overview = tier != .detail
+        if tier != liveTier {
+            liveTier = tier
             liveOverview = overview
             liveBox = nil
             segments = []
@@ -236,6 +248,10 @@ final class TransitMapModel {
         let wasHidden = liveHidden
         liveHidden = false
         if wasHidden, !segments.isEmpty { rebuildLive() }
+        // Zooming within the city view keeps the last answer: buses come in or go, and the station
+        // names thin out or fill in, without a new download.
+        else if tier == .city, !segments.isEmpty,
+                (span <= Self.cityBusSpan) != lastShapeBuses || abs(log2(span / max(lastBuildSpan, 0.0001))) > 0.5 { rebuildLive() }
         // Zoomed out with both switched off in Settings: nothing to download.
         guard linesShown || vehiclesShown else { return }
         let (vlo, vhi) = Self.box(r, grow: 0)
@@ -248,7 +264,12 @@ final class TransitMapModel {
         // view that still shows lines, ask as if zoomed in, so every line that runs there is drawn.
         // Zoomed out, a low zoom keeps the answer to trains (and coaches, dropped here).
         // Wider than a region, zoom 6 keeps the answer to long-distance trains (regional ones come from zoom 7).
-        let zoom = !overview ? max(14, Self.zoom(r)) : r.span.latitudeDelta > Self.regionalSpan ? min(6, Self.zoom(r)) : min(8, Self.zoom(r))
+        // The city view asks at zoom 10 or more: every mode, so trams and metros are drawn too.
+        let zoom = switch tier {
+        case .detail: max(14, Self.zoom(r))
+        case .city: max(10, Self.zoom(r))
+        case .overview: span > Self.regionalSpan ? min(6, Self.zoom(r)) : min(8, Self.zoom(r))
+        }
         let now = Date()
         liveBox = (lo, hi, now)
         isLoadingLive = true
@@ -281,17 +302,25 @@ final class TransitMapModel {
     private func rebuildLive() {
         let generation = UUID()
         buildGeneration = generation
-        let segs = segments, f = filter, precision = segmentPrecision, overview = liveOverview
-        let tolerance = LiveMap.tolerance(spanMeters: (region?.span.latitudeDelta ?? 0.02) * 111_000)
+        let segs = segments, f = filter, precision = segmentPrecision, tier = liveTier
+        let span = region?.span.latitudeDelta ?? 0.02
+        let tolerance = LiveMap.tolerance(spanMeters: span * 111_000)
+        let buses = span <= Self.cityBusSpan
+        lastBuildSpan = span
+        // Above the stations' own pins only: closer in those show the stations.
+        let hubsWanted = tier == .city && showStations && linesShown && span > Self.maxStationSpan
         Task {
-            let snap = await Task.detached(priority: .userInitiated) {
-                LiveMap.build(segs, filter: f, precision: precision, tolerance: tolerance, overview: overview)
+            let (snap, hubs) = await Task.detached(priority: .userInitiated) {
+                (LiveMap.build(segs, filter: f, precision: precision, tolerance: tolerance, tier: tier, buses: buses),
+                 hubsWanted ? LiveMap.hubs(segs, filter: f, spanMeters: span * 111_000) : [])
             }.value
-            guard overview == liveOverview else { return }
+            guard tier == liveTier else { return }
             guard active, buildGeneration == generation, !Task.isCancelled else { return }
             tracks = snap.tracks
-            // Lines stay drawn after their vehicles have passed; a new filter starts over.
-            if f != lastShapeFilter { shapes = [:]; lastShapeFilter = f }
+            if hubs != content.hubs { content.hubs = hubs; content.hubsVersion += 1 }
+            // Lines stay drawn after their vehicles have passed; a new filter (or buses in or out
+            // of the city view) starts over.
+            if f != lastShapeFilter || buses != lastShapeBuses { shapes = [:]; lastShapeFilter = f; lastShapeBuses = buses }
             if shapes.count > LiveMap.maxShapes { shapes = [:] }
             var changed = false
             for s in snap.shapes where shapes[s.id] == nil { shapes[s.id] = s; changed = true }
@@ -301,6 +330,8 @@ final class TransitMapModel {
     }
 
     @ObservationIgnored private var lastShapeFilter = ModeFilter()
+    @ObservationIgnored private var lastShapeBuses = true
+    @ObservationIgnored private var lastBuildSpan = 0.0
 
     private func publishShapes() {
         content.shapes = linesShown && !liveHidden
@@ -308,6 +339,8 @@ final class TransitMapModel {
             : []
         content.overview = liveOverview
         content.shapesVersion += 1
+        // Station names of the city view go with its lines.
+        if (!linesShown || liveHidden || liveTier != .city), !content.hubs.isEmpty { content.hubs = []; content.hubsVersion += 1 }
     }
 
     private func loadRentals(force: Bool) async {

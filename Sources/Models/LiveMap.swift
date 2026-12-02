@@ -81,6 +81,17 @@ struct LineShape: Identifiable, Hashable, Sendable {
     let points: [LatLon]
 }
 
+/// A station on the zoomed-out map, like on Apple Maps' transit view: a dot on its lines, and the
+/// biggest ones named.
+struct MapHub: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let coordinate: LatLon
+    let importance: Double
+    /// Named on the map (the others are a dot only).
+    let labeled: Bool
+}
+
 /// The way one vehicle takes through the visible area, stop to stop.
 struct VehicleTrack: Sendable {
     struct Piece: Sendable {
@@ -143,6 +154,55 @@ enum LiveMap {
         var tracks: [VehicleTrack] = []
     }
 
+    /// How much of the network the map shows at a zoom level.
+    enum Tier: Sendable, Equatable {
+        /// Close in: every line in its own colour, vehicles with names.
+        case detail
+        /// A city as a whole, like Apple Maps' transit view: metro and trains in colour, trams (and
+        /// buses, closer in) as thin grey lines, the big stations named. Only trains and metros move.
+        case city
+        /// A region or more: trains only, as dots on thin lines.
+        case overview
+    }
+
+    /// Zoomed out, trams and buses are a quiet grey web under the metro and train lines.
+    static let cityGreyHex = "8E949C"
+    /// Zoomed out, trains whose feed gives no colour (most S-Bahn and regional trains) are drawn
+    /// in one railway blue, as on Apple's transit map, so the network reads as one.
+    static let railBlueHex = "3F7BE0"
+
+    /// Colour of a line at a tier.
+    static func colorHex(_ routeColor: String?, mode: String, tier: Tier) -> String {
+        guard tier != .detail else { return colorHex(routeColor, mode: mode) }
+        if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
+        let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+        if c.count == 6, c.allSatisfy(\.isHexDigit) { return colorHex(routeColor, mode: mode) }
+        switch ModeGroup.of(mode) {
+        case .suburban: return railBlueHex
+        case .train where mode == "REGIONAL_RAIL" || mode == "REGIONAL_FAST_RAIL" || mode == "RAIL": return railBlueHex
+        default: return colorHex(routeColor, mode: mode)
+        }
+    }
+
+    /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
+    static func shows(_ mode: String, tier: Tier, buses: Bool) -> Bool {
+        switch tier {
+        case .detail: return true
+        case .overview: return isRail(mode)
+        case .city:
+            switch ModeGroup.of(mode) {
+            case .bus: return buses && mode != "COACH"
+            case .other: return false
+            default: return true
+            }
+        }
+    }
+
+    /// Vehicles a tier moves: in the city view only trains and metros, as dots.
+    static func moves(_ mode: String, tier: Tier) -> Bool {
+        tier == .detail || isRail(mode) || (tier == .city && ModeGroup.of(mode) == .subway)
+    }
+
     /// Colour used for a line: the feed's, else the mode's.
     static func colorHex(_ routeColor: String?, mode: String) -> String {
         let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# ")).uppercased()
@@ -164,13 +224,14 @@ enum LiveMap {
     /// - Parameters:
     ///   - precision: polyline precision that was requested.
     ///   - tolerance: simplification in metres (larger when zoomed out).
-    ///   - overview: zoomed out: only trains (they are what is left to see), as dots without names.
+    ///   - tier: what the zoom level shows (see `Tier`); zoomed out vehicles are dots without names.
+    ///   - buses: in the city view, buses too (only closer in).
     static func build(_ segments: [TripSegment], filter: ModeFilter, precision: Int, tolerance: Double,
-                      overview: Bool = false) -> Snapshot {
+                      tier: Tier = .detail, buses: Bool = true) -> Snapshot {
         var shapes: [String: LineShape] = [:]
         var pieces: [String: [VehicleTrack.Piece]] = [:]
         var info: [String: (name: String, mode: String, color: String, realTime: Bool)] = [:]
-        let wanted = segments.filter { !excludedModes.contains($0.mode) && filter.allows($0.mode) && (!overview || isRail($0.mode)) }
+        let wanted = segments.filter { !excludedModes.contains($0.mode) && filter.allows($0.mode) && shows($0.mode, tier: tier, buses: buses) }
         // Each segment's way, decoded once; a shape that wanders far off is replaced by the straight hop.
         let ways = wanted.map { trackPoints($0, raw: Polyline.decode($0.polyline, precision: precision)) }
         // Trips whose feed has real shapes: there a long straight hop is a gap, not the route.
@@ -182,7 +243,7 @@ enum LiveMap {
             guard s.from.coordinate.isValidCoordinate,
                   s.to.coordinate.isValidCoordinate, s.arrival >= s.departure,
                   let trip = s.trips.first else { continue }
-            let color = colorHex(s.routeColor, mode: s.mode)
+            let color = colorHex(s.routeColor, mode: s.mode, tier: tier)
             let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
             let points = Polyline.simplify(raw, toleranceMeters: tolerance)
@@ -192,6 +253,7 @@ enum LiveMap {
             // No vehicle gliding across the city along that straight line either.
             guard drawn else { continue }
             if shapes[shapeKey] == nil { shapes[shapeKey] = LineShape(id: shapeKey, mode: s.mode, colorHex: color, points: points) }
+            guard moves(s.mode, tier: tier) else { continue }
             let delayValue = (s.departure.timeIntervalSince(s.scheduledDeparture) / 60).rounded()
             guard delayValue.isFinite else { continue }
             let delay = Int(max(-1440, min(1440, delayValue)))
@@ -205,10 +267,51 @@ enum LiveMap {
         let tracks = pieces.compactMap { id, list -> VehicleTrack? in
             guard let i = info[id] else { return nil }
             return VehicleTrack(id: id, name: i.name, mode: i.mode, colorHex: i.color, realTime: i.realTime,
-                                pieces: list.sorted { $0.departure < $1.departure }, compact: overview)
+                                pieces: list.sorted { $0.departure < $1.departure }, compact: tier != .detail)
         }
         let orderedShapes = shapes.values.sorted { rank($0.mode) != rank($1.mode) ? rank($0.mode) < rank($1.mode) : $0.id < $1.id }
         return Snapshot(shapes: Array(orderedShapes.prefix(maxShapes)), tracks: tracks)
+    }
+
+    /// Stations at most this close are one (feeds name the same station twice: "Wien Hbf" and
+    /// "Wien Hauptbahnhof", with platforms apart).
+    static let hubMergeMeters = 350.0
+    static let maxHubs = 250
+    static let maxHubLabels = 14
+
+    /// Train and metro stations of the city view, biggest first: each a dot, the biggest named,
+    /// as long as no bigger name is closer than about a ninth of the map (labels do not pile up).
+    static func hubs(_ segments: [TripSegment], filter: ModeFilter, spanMeters: Double) -> [MapHub] {
+        var best: [String: SegmentStop] = [:]
+        for s in segments where !excludedModes.contains(s.mode) && filter.allows(s.mode)
+            && (isRail(s.mode) || ModeGroup.of(s.mode) == .subway) {
+            for p in [s.from, s.to] where p.coordinate.isValidCoordinate {
+                let key = p.stopId ?? "\(p.name)@\(p.lat),\(p.lon)"
+                if best[key] == nil { best[key] = p }
+            }
+        }
+        let sorted = best.values.sorted {
+            ($0.importance ?? 0) != ($1.importance ?? 0) ? ($0.importance ?? 0) > ($1.importance ?? 0) : $0.name < $1.name
+        }
+        var kept: [(stop: SegmentStop, name: String)] = []
+        for p in sorted {
+            if let i = kept.firstIndex(where: { $0.stop.coordinate.distance(to: p.coordinate) < hubMergeMeters }) {
+                // The shorter name of the same station ("Wien Hbf" rather than "Wien Hauptbahnhof").
+                if p.name.count < kept[i].name.count, p.name.count >= 3 { kept[i].name = p.name }
+                continue
+            }
+            kept.append((p, p.name))
+            if kept.count >= maxHubs { break }
+        }
+        let gap = Swift.max(400, spanMeters / 9)
+        var named: [LatLon] = []
+        return kept.map { k in
+            let free = named.count < maxHubLabels && (k.stop.importance ?? 0) > 0
+                && !named.contains { $0.distance(to: k.stop.coordinate) < gap }
+            if free { named.append(k.stop.coordinate) }
+            return MapHub(id: k.stop.stopId ?? k.name, name: k.name, coordinate: k.stop.coordinate,
+                          importance: k.stop.importance ?? 0, labeled: free)
+        }
     }
 
     /// A shape this many times longer than the straight line between its two stops (and at least

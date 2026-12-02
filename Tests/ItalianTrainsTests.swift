@@ -46,7 +46,7 @@ final class ItalianTrainsTests: XCTestCase {
     }
 
     func testOverviewKeepsOnlyTrainsAsDots() throws {
-        let snap = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 300, overview: true)
+        let snap = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 300, tier: .overview)
         XCTAssertEqual(Set(snap.tracks.map(\.id)), ["fr8809", "re6"])
         XCTAssertTrue(snap.tracks.allSatisfy(\.compact))
         let at = ISO8601DateFormatter().date(from: "2026-11-28T11:20:00Z")!
@@ -54,6 +54,44 @@ final class ItalianTrainsTests: XCTestCase {
         XCTAssertTrue(v.compact)
         XCTAssertGreaterThan(LiveMap.tolerance(spanMeters: 300_000), 40, "zoomed out, shapes are simplified more")
         XCTAssertEqual(LiveMap.tolerance(spanMeters: 2_000), 2.5)
+    }
+
+    /// Zoomed out over a city (Apple Maps' transit view, wish 2.12.2026): every line, trams and buses
+    /// grey, trains without a colour of their own blue; only trains and metros move, as dots.
+    func testCityViewDrawsEveryLineButMovesOnlyTrains() throws {
+        let snap = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: true)
+        XCTAssertEqual(Set(snap.tracks.map(\.id)), ["fr8809", "re6"])
+        XCTAssertTrue(snap.tracks.allSatisfy(\.compact))
+        XCTAssertEqual(snap.shapes.first { $0.mode == "BUS" }?.colorHex, LiveMap.cityGreyHex)
+        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, LiveMap.railBlueHex)
+        let noBuses = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: false)
+        XCTAssertFalse(noBuses.shapes.contains { $0.mode == "BUS" })
+        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .city), "E3000F", "metros keep their colour")
+        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "TRAM", tier: .detail), "E3000F")
+    }
+
+    /// The big stations are named once each, the biggest first; the same station under two names is one.
+    func testCityViewNamesTheBigStations() throws {
+        func seg(_ a: (String, Double, Double, Double), _ b: (String, Double, Double, Double), mode: String = "SUBURBAN") -> String {
+            """
+            {"trips":[{"tripId":"t\(a.0)\(b.0)","displayName":"S1"}],"mode":"\(mode)","distance":1000,
+             "from":{"name":"\(a.0)","stopId":"\(a.0)","lat":\(a.1),"lon":\(a.2),"importance":\(a.3)},
+             "to":{"name":"\(b.0)","stopId":"\(b.0)","lat":\(b.1),"lon":\(b.2),"importance":\(b.3)},
+             "departure":"2026-11-28T11:00:00Z","arrival":"2026-11-28T11:05:00Z",
+             "scheduledDeparture":"2026-11-28T11:00:00Z","scheduledArrival":"2026-11-28T11:05:00Z",
+             "realTime":false,"polyline":""}
+            """
+        }
+        let json = [
+            seg(("Wien Hauptbahnhof", 48.1850, 16.3760, 0.067), ("Wien Meidling", 48.1745, 16.3338, 0.055)),
+            seg(("Wien Hbf", 48.1852, 16.3772, 0.067), ("Wien Quartier Belvedere", 48.1915, 16.3800, 0.01)),
+            seg(("Tram A", 48.2000, 16.3000, 0.5), ("Tram B", 48.2100, 16.3100, 0.5), mode: "TRAM"),
+        ].joined(separator: ",")
+        let segs = try decoder.decode([TripSegment].self, from: Data("[\(json)]".utf8))
+        let hubs = LiveMap.hubs(segs, filter: .all, spanMeters: 20_000)
+        XCTAssertEqual(hubs.map(\.name), ["Wien Hbf", "Wien Meidling", "Wien Quartier Belvedere"])
+        XCTAssertTrue(hubs[0].labeled && hubs[1].labeled)
+        XCTAssertFalse(hubs[2].labeled, "too close to the Hbf to be named as well")
     }
 
     func testTrenordTrainNumberBesideTheLine() throws {
