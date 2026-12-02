@@ -46,12 +46,18 @@ private extension Color {
 
 private struct LineChip: View {
     let state: TripActivityAttributes.ContentState
+    /// In the compact Dynamic Island: a long train name ("Railjet Xpress 760") would stretch the
+    /// island across the screen, so the chip shrinks and is cut to a fixed width there.
+    var compact = false
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         if let name = state.lineName {
             Text(name)
                 .font(.caption.weight(.bold))
                 .lineLimit(1)
+                .minimumScaleFactor(compact ? 0.6 : 1)
+                .truncationMode(.tail)
+                .frame(maxWidth: compact ? 58 : nil)
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(Color(hexString: state.lineColor, fallback: .gray), in: RoundedRectangle(cornerRadius: 5))
                 .foregroundStyle(Color(hexString: state.lineTextColor, fallback: .white))
@@ -302,14 +308,16 @@ struct TripLiveActivity: Widget {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } compactLeading: {
+                // Fixed caps: whatever is too wide here makes iOS widen the whole island.
                 HStack(spacing: 4) {
                     Image(systemName: ModeStyle.symbol(context.state.stepMode ?? "WALK"))
-                    if context.state.stepMode.map(ModeStyle.isTransit) ?? false { LineChip(state: context.state) }
+                    if context.state.stepMode.map(ModeStyle.isTransit) ?? false { LineChip(state: context.state, compact: true) }
                 }
+                .frame(maxWidth: 84, alignment: .leading)
             } compactTrailing: {
-                Countdown(state: context.state).frame(maxWidth: 52)
+                Countdown(state: context.state).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: 52)
             } minimal: {
-                Countdown(state: context.state).frame(maxWidth: 44)
+                Countdown(state: context.state).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 44)
             }
             .widgetURL(context.attributes.tripURL)
         }

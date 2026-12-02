@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 131) – 2026-12-02
+
+### Deutsch
+
+- Dynamic Island: Lange Zugnamen ziehen die kompakte Insel nicht mehr über den ganzen Bildschirm.
+
+### English
+
+- Dynamic Island: long train names no longer stretch the compact island across the screen.
+
 ## Publit 1.2 (build 130) – 2026-12-02
 
 ### Deutsch

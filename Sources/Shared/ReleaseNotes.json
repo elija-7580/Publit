@@ -1,6 +1,61 @@
 {
  "entries": [
   {
+   "build": 131,
+   "version": "1.2",
+   "date": "2026-12-02",
+   "items": [
+    {
+     "symbol": "capsule",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Compact Dynamic Island",
+      "de": "Kompakte Dynamic Island",
+      "fr": "Dynamic Island compacte",
+      "it": "Dynamic Island compatta",
+      "es": "Dynamic Island compacta",
+      "pt-PT": "Dynamic Island compacta",
+      "nl": "Compacte Dynamic Island",
+      "pl": "Kompaktowa Dynamic Island",
+      "uk": "Компактний Dynamic Island",
+      "ro": "Dynamic Island compactă",
+      "cs": "Kompaktní Dynamic Island",
+      "sv": "Kompakt Dynamic Island",
+      "el": "Συμπαγές Dynamic Island",
+      "hu": "Kompakt Dynamic Island",
+      "tr": "Kompakt Dynamic Island"
+     },
+     "text": {
+      "en": "Long train names no longer stretch the Dynamic Island across the screen during a trip.",
+      "de": "Lange Zugnamen ziehen die Dynamic Island während der Fahrt nicht mehr über den ganzen Bildschirm.",
+      "fr": "Les noms de train longs n'étirent plus la Dynamic Island sur tout l'écran pendant le trajet.",
+      "it": "I nomi lunghi dei treni non allargano più la Dynamic Island su tutto lo schermo durante il viaggio.",
+      "es": "Los nombres de tren largos ya no estiran la Dynamic Island por toda la pantalla durante el viaje.",
+      "pt-PT": "Os nomes longos de comboios já não esticam a Dynamic Island por todo o ecrã durante a viagem.",
+      "nl": "Lange treinnamen rekken het Dynamic Island tijdens de reis niet meer over het hele scherm uit.",
+      "pl": "Długie nazwy pociągów nie rozciągają już Dynamic Island na cały ekran podczas podróży.",
+      "uk": "Довгі назви поїздів більше не розтягують Dynamic Island на весь екран під час поїздки.",
+      "ro": "Numele lungi de trenuri nu mai întind Dynamic Island pe tot ecranul în timpul călătoriei.",
+      "cs": "Dlouhé názvy vlaků už během jízdy neroztahují Dynamic Island přes celou obrazovku.",
+      "sv": "Långa tågnamn sträcker inte längre ut Dynamic Island över hela skärmen under resan.",
+      "el": "Τα μεγάλα ονόματα τρένων δεν τεντώνουν πια το Dynamic Island σε όλη την οθόνη κατά τη διαδρομή.",
+      "hu": "A hosszú vonatnevek utazás közben már nem nyújtják a Dynamic Islandet az egész képernyőre.",
+      "tr": "Uzun tren adları yolculuk sırasında Dynamic Island'ı artık tüm ekrana yaymıyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Dynamic Island: long train names no longer stretch the compact island across the screen."
+    ],
+    "de": [
+     "Dynamic Island: Lange Zugnamen ziehen die kompakte Insel nicht mehr über den ganzen Bildschirm."
+    ]
+   }
+  },
+  {
    "build": 130,
    "version": "1.2",
    "date": "2026-12-02",
