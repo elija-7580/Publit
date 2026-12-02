@@ -6,11 +6,11 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 ### Deutsch
 
-- Dynamic Island: Lange Zugnamen ziehen die kompakte Insel nicht mehr über den ganzen Bildschirm.
+- Dynamic Island: Während der Fahrt ist die kompakte Insel wieder klein statt über den ganzen Bildschirm.
 
 ### English
 
-- Dynamic Island: long train names no longer stretch the compact island across the screen.
+- Dynamic Island: during a trip the compact island is small again instead of spanning the whole screen.
 
 ## Publit 1.2 (build 130) – 2026-12-02
 
