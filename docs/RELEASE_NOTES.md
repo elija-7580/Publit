@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.2 (build 139) – 2026-12-03
+
+### Deutsch
+
+- Niederlande: NS-Züge in Routen und in der Live-Fahrt zeigen die erwartete Auslastung für deinen Abschnitt (viele Plätze, wenige Plätze, Stehplätze) mit Zugtyp und Wagenzahl, aus der offenen NS-Prognose über NDOV (CC0), täglich auf publit.eu aufbereitet.
+
+### English
+
+- Netherlands: NS trains in routes and the live trip show expected crowding for your part of the ride (many seats, few seats, standing room) with train type and number of coaches, from NS' open forecast via NDOV (CC0), prepared daily on publit.eu.
+
 ## Publit 1.2 (build 138) – 2026-12-02
 
 ### Deutsch
