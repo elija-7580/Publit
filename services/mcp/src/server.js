@@ -10,13 +10,18 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { planTrip, departures, tripStatus, searchPlaces, TransitError, ROUTER } from './transit.js';
 
-export const WIDGET_URI = 'ui://publit/card-v1.html';
+// Bump the version in both URIs whenever card.html changes: ChatGPT and Claude cache the card by its URI.
+export const WIDGET_URI = 'ui://publit/card-v3.html';
 export const MCP_APP_MIME = 'text/html;profile=mcp-app';
+// ChatGPT's own Apps SDK format. Same card, the widget talks to both bridges.
+export const OPENAI_WIDGET_URI = 'ui://publit/card-v3-openai.html';
+export const OPENAI_MIME = 'text/html+skybridge';
+const WIDGET_DOMAIN = process.env.PUBLIT_WIDGET_DOMAIN || 'https://mcp.publit.eu';
 const WIDGET = readFileSync(new URL('../widget/card.html', import.meta.url), 'utf8');
 const ATTRIBUTION = 'Timetables and live data: Transitous and its open data sources (https://transitous.org/sources/), map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).';
 
 const lang = z.string().regex(/^[a-z]{2}$/).optional().describe('Two-letter language of the user (de, en, fr, it, ...). Used for place names.');
-const ui = { ui: { resourceUri: WIDGET_URI }, 'openai/outputTemplate': WIDGET_URI };
+const ui = { ui: { resourceUri: WIDGET_URI }, 'openai/outputTemplate': WIDGET_URI, 'openai/widgetAccessible': false, 'openai/resultCanProduceWidget': true };
 const readOnly = { readOnlyHint: true, openWorldHint: true, destructiveHint: false, idempotentHint: true };
 
 const hm = (iso, tz) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz || 'UTC' });
@@ -41,18 +46,16 @@ export function createServer() {
     instructions: 'Publit plans public transport across Europe (local transit and long-distance trains/buses, with live delays where operators publish them). Use plan_trip whenever someone asks how to get somewhere by public transport, train, bus, tram or metro; use departures for "when does the next ... leave". Answer in the user\'s language and keep the reply short, the card shows the details. Always mention that times can change and link the Publit planner.',
   });
 
-  server.registerResource('publit-card', WIDGET_URI, { title: 'Publit card', description: 'Shows routes and departures', mimeType: MCP_APP_MIME }, async () => ({
-    contents: [{
-      uri: WIDGET_URI,
-      mimeType: MCP_APP_MIME,
-      text: WIDGET,
-      _meta: {
-        ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
-        'openai/widgetDescription': 'Publit shows the public transport connections or departures as a card with a small route map.',
-        'openai/widgetPrefersBorder': true,
-      },
-    }],
-  }));
+  const widgetMeta = {
+    ui: { prefersBorder: true, domain: WIDGET_DOMAIN, csp: { connectDomains: [], resourceDomains: [] } },
+    'openai/widgetDescription': 'Publit shows the public transport connections or departures as a card with a small route map.',
+    'openai/widgetPrefersBorder': true,
+    'openai/widgetDomain': WIDGET_DOMAIN,
+    'openai/widgetCSP': { connect_domains: [], resource_domains: [] },
+  };
+  const card = (uri, mimeType) => async () => ({ contents: [{ uri, mimeType, text: WIDGET, _meta: widgetMeta }] });
+  server.registerResource('publit-card', WIDGET_URI, { title: 'Publit card', description: 'Shows routes and departures', mimeType: MCP_APP_MIME, _meta: widgetMeta }, card(WIDGET_URI, MCP_APP_MIME));
+  server.registerResource('publit-card-openai', OPENAI_WIDGET_URI, { title: 'Publit card (ChatGPT)', description: 'Shows routes and departures', mimeType: OPENAI_MIME, _meta: widgetMeta }, card(OPENAI_WIDGET_URI, OPENAI_MIME));
 
   server.registerTool('plan_trip', {
     title: 'Plan a public transport trip',
@@ -64,6 +67,7 @@ export function createServer() {
       arrive_by: z.boolean().optional().describe('true if time is the latest arrival instead of the departure.'),
       language: lang,
     },
+    outputSchema: { view: z.literal('trip'), itineraries: z.array(z.any()), from: z.any(), to: z.any(), openOnWeb: z.string(), attribution: z.string() },
     annotations: { title: 'Plan a public transport trip', ...readOnly },
     _meta: { ...ui, 'openai/toolInvocation/invoking': 'Searching connections…', 'openai/toolInvocation/invoked': 'Connections found' },
   }, async ({ from, to, time, arrive_by, language }) => {
@@ -82,6 +86,7 @@ export function createServer() {
       limit: z.number().int().min(1).max(30).optional().describe('How many departures (default 10).'),
       language: lang,
     },
+    outputSchema: { view: z.literal('departures'), stop: z.any(), departures: z.array(z.any()), attribution: z.string() },
     annotations: { title: 'Next departures at a stop', ...readOnly },
     _meta: { ...ui, 'openai/toolInvocation/invoking': 'Loading departures…', 'openai/toolInvocation/invoked': 'Departures loaded' },
   }, async ({ stop, time, limit, language }) => {
