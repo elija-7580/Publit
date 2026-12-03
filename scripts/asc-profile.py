@@ -8,11 +8,16 @@ registers the bundle ID if needed, reuses an active profile of the same name or 
 distribution certificate of the team, and writes it to <out>. No packages needed: the JWT is signed with
 openssl. Exits non-zero on any failure; the caller then ships the build without that target.
 
-Usage: asc-profile.py <key id> <issuer id> <key.p8> <bundle id> <profile name> <out.mobileprovision>
+Usage: asc-profile.py <key id> <issuer id> <key.p8> <bundle id> <profile name> <out.mobileprovision> [entitlement]
+
+With an entitlement (e.g. com.apple.developer.carplay-driving-task): a reused profile without it is deleted
+and made again, since capabilities turned on for the App ID later only reach new profiles. Exits with 3
+when even the new profile lacks it (the capability is not on yet); nothing is written then.
 """
-import base64, json, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import base64, json, plistlib, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 key_id, issuer, key_path, bundle_id, name, out = sys.argv[1:7]
+required = sys.argv[7] if len(sys.argv) > 7 else None
 API = "https://api.appstoreconnect.apple.com/v1"
 
 
@@ -67,6 +72,23 @@ if bundle is None:
 profiles = call("GET", "/profiles", query={"filter[name]": name, "limit": "10"})["data"]
 active = [p for p in profiles if p["attributes"].get("profileState") == "ACTIVE"
           and p["attributes"].get("profileType") == "IOS_APP_STORE"]
+
+
+def has_required(content):
+    if not required:
+        return True
+    raw = base64.b64decode(content)
+    start, end = raw.find(b"<?xml"), raw.find(b"</plist>")
+    if start < 0 or end < 0:
+        return False
+    ents = plistlib.loads(raw[start:end + len(b"</plist>")]).get("Entitlements", {})
+    return bool(ents.get(required))
+
+
+if active and not has_required(active[0]["attributes"]["profileContent"]):
+    call("DELETE", "/profiles/" + active[0]["id"])
+    print("deleted profile without", required)
+    active = []
 if active:
     content = active[0]["attributes"]["profileContent"]
     print("reusing profile", name)
@@ -84,4 +106,7 @@ else:
         }}})["data"]
     content = created["attributes"]["profileContent"]
     print("created profile", name)
+if not has_required(content):
+    print("profile has no", required)
+    sys.exit(3)
 open(out, "wb").write(base64.b64decode(content))

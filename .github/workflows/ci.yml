@@ -44,6 +44,10 @@ jobs:
         run: node --test
       - working-directory: services/ticket-shop
         run: node --test
+      - working-directory: services/mcp
+        run: |
+          npm ci
+          node --test
 
   ios:
     name: iOS build, unit and UI tests

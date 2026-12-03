@@ -100,7 +100,8 @@ struct WatchTripMapView: View {
 
     private var title: Text {
         if !wholeTrip, let leg = WatchTripPages.leg(page, in: itinerary) {
-            return leg.isTransit ? Text(verbatim: leg.lineName) : Text(L10n.f("Walk %@", Fmt.duration(seconds: leg.duration)))
+            return leg.isTransit ? Text(verbatim: leg.lineName)
+                : Text(verbatim: ModeStyle.streetText(leg.mode, rental: leg.rental?.kind, duration: Fmt.duration(seconds: leg.duration)))
         }
         return Text("Map")
     }

@@ -61,7 +61,7 @@ struct TripStatus: Equatable, Sendable {
             let mins = Int(ceil(it.startTime.timeIntervalSince(now) / 60))
             let head = (mins <= 0 || (mins < 60 && countdown)) ? Reach.leaveText(it, minutes: mins)
                 : L10n.f("Leave at %@", Fmt.time(it.startTime, tz: tz))
-            let det = transit.first.map(describe) ?? L10n.f("Walk %@", Fmt.duration(seconds: it.duration))
+            let det = transit.first.map(describe) ?? Self.streetText(it)
             return TripStatus(phase: .beforeLeaving, nextEvent: it.startTime, headline: head, detail: det, delayMinutes: delay)
         }
         // Underway: find the leg we are in.
@@ -82,11 +82,20 @@ struct TripStatus: Equatable, Sendable {
         }
         if let next = it.legs[(i + 1)...].first(where: \.isTransit) {
             return TripStatus(phase: i == 0 ? .walking : .transfer, nextEvent: next.startTime,
-                              headline: L10n.f("Walk to %@", next.from.name), detail: describe(next), delayMinutes: next.delayMinutes)
+                              headline: leg.goTo(next.from.name), detail: describe(next), delayMinutes: next.delayMinutes)
         }
         return TripStatus(phase: .walking, nextEvent: it.endTime,
-                          headline: L10n.f("Walk to %@", it.legs.last?.to.name ?? L10n.t("destination")),
+                          headline: leg.goTo(it.legs.last?.to.name ?? L10n.t("destination")),
                           detail: L10n.f("Arrive %@", Fmt.time(it.endTime, tz: it.legs.last?.to.tz)), delayMinutes: 0)
+    }
+}
+
+extension TripStatus {
+    /// A route without a ride, with how long it takes: "Walk 20 min", "Bike 12 min", "Car 4 min" (#308).
+    static func streetText(_ it: Itinerary) -> String {
+        let way = it.legs.max { $0.duration < $1.duration }
+        return ModeStyle.streetText(way?.mode ?? "WALK", rental: way?.rental?.kind,
+                                    duration: Fmt.duration(seconds: it.duration))
     }
 }
 
@@ -94,7 +103,9 @@ struct TripStatus: Equatable, Sendable {
 enum CalendarText {
     static func title(_ trip: SavedTrip) -> String {
         let lines = trip.itinerary.transitLegs.map(\.lineName)
-        return lines.isEmpty ? L10n.f("Walk to %@", trip.toName) : "\(trip.toName) (\(lines.joined(separator: ", ")))"
+        let way = trip.itinerary.legs.max { $0.duration < $1.duration }
+        return lines.isEmpty ? (way?.goTo(trip.toName) ?? L10n.f("Walk to %@", trip.toName))
+            : "\(trip.toName) (\(lines.joined(separator: ", ")))"
     }
 
     static func notes(_ trip: SavedTrip) -> String {

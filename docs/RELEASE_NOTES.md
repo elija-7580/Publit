@@ -2,6 +2,36 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 139) – 2026-12-03
+
+### Deutsch
+
+- Niederlande: NS-Züge in Routen und in der Live-Fahrt zeigen die erwartete Auslastung für deinen Abschnitt (viele Plätze, wenige Plätze, Stehplätze) mit Zugtyp und Wagenzahl, aus der offenen NS-Prognose über NDOV (CC0), täglich auf publit.eu aufbereitet.
+
+### English
+
+- Netherlands: NS trains in routes and the live trip show expected crowding for your part of the ride (many seats, few seats, standing room) with train type and number of coaches, from NS' open forecast via NDOV (CC0), prepared daily on publit.eu.
+
+## Publit 1.3 (build 138) – 2026-12-02
+
+### Deutsch
+
+- Nearby: neue Tram-Taste „Ich sitze schon drin“ neben „Wohin jetzt?“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“.
+
+### English
+
+- Nearby: new tram key “I'm already on board” next to “Where to now?”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”.
+
+## Publit 1.3 (build 137) – 2026-12-02
+
+### Deutsch
+
+- CarPlay: Publit ist jetzt eine CarPlay-App für die Fahrt zum Bahnhof oder zu Park & Ride. Sie zeigt die laufende Fahrt, deine gespeicherten Haltestellen und Bahnhöfe in der Nähe des Autos, jeweils mit den nächsten Abfahrten, Steig und Verspätung. Nur lesen, nichts tippen.
+
+### English
+
+- CarPlay: Publit is now a CarPlay app for driving to a station or park and ride. It shows the trip you follow, your saved stops and stations near the car, each with the next departures, platform and delay. Read only, nothing to type.
+
 ## Publit 1.3 (build 136) – 2026-12-02
 
 ### Deutsch

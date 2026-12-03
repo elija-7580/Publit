@@ -1,0 +1,18 @@
+{
+  "name": "publit-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Publit for AI assistants: an MCP server (with an MCP Apps widget for ChatGPT and Claude) for public transport routes, departures and live status across Europe.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/http.js",
+    "stdio": "node src/stdio.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "zod": "3.25.76"
+  }
+}
