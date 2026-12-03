@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 139) – 2026-12-03
+## Publit 1.3 (build 139) – 2026-12-03
 
 ### Deutsch
 
@@ -12,7 +12,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Netherlands: NS trains in routes and the live trip show expected crowding for your part of the ride (many seats, few seats, standing room) with train type and number of coaches, from NS' open forecast via NDOV (CC0), prepared daily on publit.eu.
 
-## Publit 1.2 (build 138) – 2026-12-02
+## Publit 1.3 (build 138) – 2026-12-02
 
 ### Deutsch
 
@@ -22,7 +22,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Nearby: new tram key “I'm already on board” next to “Where to now?”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”.
 
-## Publit 1.2 (build 137) – 2026-12-02
+## Publit 1.3 (build 137) – 2026-12-02
 
 ### Deutsch
 
@@ -32,7 +32,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - CarPlay: Publit is now a CarPlay app for driving to a station or park and ride. It shows the trip you follow, your saved stops and stations near the car, each with the next departures, platform and delay. Read only, nothing to type.
 
-## Publit 1.2 (build 136) – 2026-12-02
+## Publit 1.3 (build 136) – 2026-12-02
 
 ### Deutsch
 
@@ -42,7 +42,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Live trip: when GPS drops in a tunnel, the vehicle position carries on from your last location (ahead of or behind the times) instead of the plain timetable.
 
-## Publit 1.2 (build 135) – 2026-12-02
+## Publit 1.3 (build 135) – 2026-12-02
 
 ### Deutsch
 
@@ -52,7 +52,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Live trip: catching an earlier or later run of the same line is detected from your location, and the trip follows it (times, Live Activity, Watch), with an undo.
 
-## Publit 1.2 (build 134) – 2026-12-02
+## Publit 1.3 (build 134) – 2026-12-02
 
 ### Deutsch
 
@@ -64,7 +64,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Routes: earlier departures that only wait longer at a change are listed too, marked "Longer wait" with the minutes and the stop.
 - Trip screen: on the walk to the stop it says that it switches to the ride by itself.
 
-## Publit 1.2 (build 132) – 2026-12-02
+## Publit 1.3 (build 132) – 2026-12-02
 
 ### Deutsch
 
@@ -86,7 +86,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Widget "Departures nearby": both directions of a stop together, and stops to leave out.
 - Trains without their own colour are coloured by kind (Intercity blue, regional teal); orange is left for delays.
 
-## Publit 1.2 (build 131) – 2026-12-02
+## Publit 1.3 (build 131) – 2026-12-02
 
 ### Deutsch
 
@@ -96,7 +96,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Dynamic Island: during a trip the compact island is small again instead of spanning the whole screen.
 
-## Publit 1.2 (build 130) – 2026-12-02
+## Publit 1.3 (build 130) – 2026-12-02
 
 ### Deutsch
 
@@ -106,7 +106,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Park & Ride: with the car to the first stop, routes drive to the train station (for example Krems) instead of parking two minutes away for a bus.
 
-## Publit 1.2 (build 129) – 2026-12-02
+## Publit 1.3 (build 129) – 2026-12-02
 
 ### Deutsch
 
@@ -124,7 +124,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Plan before a search: Home, Work and your saved connections; after a search, tiles for transit, walking, cycling and driving.
 - Whole day: every connection of the day by hour; route cards show an estimated fare.
 
-## Publit 1.2 (build 128) – 2026-12-02
+## Publit 1.3 (build 128) – 2026-12-02
 
 ### Deutsch
 
@@ -134,7 +134,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Route list: "Earlier connections" is always at the top and "Later connections" always at the bottom, also for "Arrive by" and "Last".
 
-## Publit 1.2 (build 127) – 2026-12-01
+## Publit 1.3 (build 127) – 2026-12-01
 
 ### Deutsch
 
@@ -146,7 +146,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Optional Publit account: sign in with Apple, Google or e-mail in Settings.
 - Opt-in: saved places and routes in your account, shown on publit.eu.
 
-## Publit 1.2 (build 126) – 2026-12-01
+## Publit 1.3 (build 126) – 2026-12-01
 
 ### Deutsch
 
