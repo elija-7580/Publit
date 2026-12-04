@@ -123,7 +123,15 @@ struct LiveTripView: View {
         let freshness: LiveGlance.Freshness? = it.transitLegs.isEmpty ? nil
             : LiveGlance.freshness(refreshedAt: trip.refreshedAt, savedAt: trip.savedAt, failedAt: refresher.failedAt,
                                    hasLiveTimes: LiveGlance.hasLiveTimes(it), now: now)
-        let changeHeight: CGFloat = nextChange != nil ? NextChangeCard.height + 8 : 0
+        // The ride at a glance (where you are, the next stops, where to get off), for the stage on the map: on
+        // board the ride under way, while waiting the ride to come. Always in view, no scrolling (Dec 2026).
+        let glanceStep = overview ? steps[live] : step
+        let glanceLeg: Leg? = glanceStep.kind == .ride || glanceStep.kind == .wait ? it.legs[glanceStep.legIndex] : nil
+        let glanceProgress: TripProgress = glanceStep.kind == .ride && glanceLeg != nil
+            ? (glanceStep == step ? ride?.progress : nil) ?? Self.ride(glanceLeg!, at: now, location: here).progress
+            : .notStarted
+        let glanceHeight: CGFloat = glanceLeg != nil ? RideGlanceCard.height + 8 : 0
+        let changeHeight: CGFloat = (nextChange != nil ? NextChangeCard.height + 8 : 0) + glanceHeight
         let freshnessHeight: CGFloat = freshness != nil ? LiveFreshnessLine.height + 8 : 0
         let peek = TripPanelMetrics.peek - 48 + changeHeight + freshnessHeight
         let stages = VStack(spacing: 8) {
@@ -138,6 +146,14 @@ struct LiveTripView: View {
                     picked = shown == live ? nil : steps[shown].id
                 } else {
                     overview = true
+                }
+            }
+            if let glanceLeg {
+                RideGlanceCard(leg: glanceLeg, progress: glanceProgress) {
+                    // The ride with every stop, in the panel.
+                    if let i = steps.firstIndex(where: { $0.kind == .ride && $0.legIndex == glanceStep.legIndex }) {
+                        withAnimation(.snappy) { overview = false; picked = i == live ? nil : steps[i].id }
+                    }
                 }
             }
             if let nextChange {
@@ -300,32 +316,15 @@ struct LiveTripView: View {
                 }
             }
 
-            // The whole trip as a timeline: every stage, each change as its own row (platforms, time to spare,
-            // how sure, exit) and the exit under each ride. A tap opens that stage in detail.
+            // The whole trip as one line, as ÖBB Scotty shows it (Dec 2026): every station with time and platform,
+            // each ride in its colour with its stops folded, walks as dots, changes with the time to spare and the
+            // exit under each ride; the yellow dot is where you are. A tap opens that stage in detail.
             Section("Trip overview") {
-                ForEach(steps.indices, id: \.self) { i in
-                    let s = steps[i]
-                    if s.kind == .wait, let info = TransferInfo(before: s.legIndex, in: it) {
-                        Button {
-                            withAnimation(.snappy) { overview = false; picked = i == live ? nil : s.id }
-                        } label: {
-                            LiveChangeRow(info: info, chance: LiveChanges.chance(into: s.legIndex, in: it),
-                                          exit: LiveChanges.exit(before: s.legIndex, in: it), done: i < live)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("liveChangeRow")
-                    }
-                    stageButton(i, steps: steps, it: it, index: index, live: live)
-                    // Where to stand and which way out, under the ride it belongs to (not again before a change,
-                    // whose row already says it).
-                    if s.kind == .ride, TransferInfo(before: it.legs.indices.first { $0 > s.legIndex && it.legs[$0].isTransit } ?? -1, in: it) == nil,
-                       let advice = ExitAdvice.forRide(s.legIndex, in: it.legs), advice.short != nil {
-                        ExitAdviceLine(advice: advice)
-                            .font(.footnote)
-                            .padding(.leading, 44)
-                            .opacity(i < live ? 0.5 : 1)
-                            .listRowBackground(!overview && i == index ? Color.inkFill : Color.surface)
-                    }
+                TripLineDiagram(itinerary: it, steps: steps, live: live, shown: overview ? nil : index,
+                                destination: trip.toName,
+                                rideProgress: steps[live].kind == .ride
+                                    ? Self.ride(it.legs[steps[live].legIndex], at: now, location: here).progress : nil) { i in
+                    withAnimation(.snappy) { overview = false; picked = i == live ? nil : steps[i].id }
                 }
             }
 
@@ -343,18 +342,6 @@ struct LiveTripView: View {
             }
         }
         .inkList()
-    }
-
-    private func stageButton(_ i: Int, steps: [GuideStep], it: Itinerary, index: Int, live: Int) -> some View {
-        Button {
-            overview = false
-            picked = i == live ? nil : steps[i].id
-        } label: {
-            StageRow(step: steps[i], itinerary: it, destination: trip.toName, number: i + 1, count: steps.count,
-                     live: i == live, done: i < live, selected: !overview && i == index)
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(!overview && i == index ? Color.inkFill : Color.surface)
     }
 
     // MARK: Walk
@@ -1005,6 +992,31 @@ private struct GuideMap: View {
                                 style: .leg(leg.isTransit, width: width))
                 }
             }
+            // The stops of the ride on the map (Dec 2026), as on a line plan: rings on the line, the ends larger.
+            // The stop to get off (or to board) carries the marker with its name below.
+            if !overview, current.isTransit, step.kind == .ride || step.kind == .wait {
+                let stops = current.allStops
+                ForEach(Array(stops.enumerated()), id: \.offset) { s, stop in
+                    let end = s == 0 || s == stops.count - 1
+                    Annotation("", coordinate: stop.coordinate.clCoordinate, anchor: .center) {
+                        Circle().fill(Color.surface).frame(width: end ? 14 : 9, height: end ? 14 : 9)
+                            .overlay(Circle().strokeBorder(current.lineStroke, lineWidth: end ? 3.5 : 2.5))
+                    }
+                }
+            }
+            // The whole trip: every station where you get on, change or get off, with its name.
+            if overview {
+                ForEach(Array(itinerary.legs.enumerated().filter { $0.element.isTransit }), id: \.offset) { _, leg in
+                    Annotation(leg.from.name, coordinate: leg.from.coordinate.clCoordinate, anchor: .center) {
+                        Circle().fill(Color.surface).frame(width: 14, height: 14)
+                            .overlay(Circle().strokeBorder(leg.lineStroke, lineWidth: 3.5))
+                    }
+                    Annotation(leg.to.name, coordinate: leg.to.coordinate.clCoordinate, anchor: .center) {
+                        Circle().fill(Color.surface).frame(width: 14, height: 14)
+                            .overlay(Circle().strokeBorder(leg.lineStroke, lineWidth: 3.5))
+                    }
+                }
+            }
             if overview, let first = itinerary.legs.first {
                 Annotation("", coordinate: first.from.coordinate.clCoordinate, anchor: .center) { RouteMark(kind: .start) }
             }
@@ -1472,45 +1484,6 @@ private struct StagePager: View {
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
-/// One stage in the pulled-up list: what to do, from when to when; the current one has the yellow dot.
-private struct StageRow: View {
-    let step: GuideStep
-    let itinerary: Itinerary
-    let destination: String
-    let number: Int
-    let count: Int
-    let live: Bool
-    let done: Bool
-    let selected: Bool
-
-    var body: some View {
-        let leg = itinerary.legs[step.legIndex]
-        HStack(spacing: 12) {
-            Group {
-                if step.kind == .ride {
-                    LineBadge(leg, compact: true)
-                } else {
-                    Image(systemName: StagePager.icon(step, leg)).font(.body.weight(.semibold))
-                }
-            }
-            .frame(minWidth: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(StageStrip.label(step, in: itinerary, destination: destination)).font(.subheadline.weight(.semibold)).lineLimit(2)
-                Text(verbatim: step.kind == .arrive ? Fmt.time(leg.endTime, tz: leg.to.tz)
-                     : "\(Fmt.time(leg.startTime, tz: leg.from.tz)) – \(Fmt.time(leg.endTime, tz: leg.to.tz)) · \(Fmt.duration(seconds: leg.duration))")
-                    .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
-            }
-            Spacer(minLength: 0)
-            if live { SignatureDot(size: 9) }
-        }
-        .padding(.vertical, 2)
-        .opacity(done ? 0.5 : 1)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
