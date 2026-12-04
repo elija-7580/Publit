@@ -6,7 +6,10 @@
 # then links each issue to its wish, so the status on publit.eu follows the issue's labels.
 # It also keeps one issue with the apps' "Not right?" reports on "Board at the front/middle/back"
 # (tools/wishes/exit_reports_to_issue.py).
+# It also copies the e-mail addresses people left with wishes into Elija's private Notion database
+# (tools/wishes/contacts_to_notion.py), straight from the wish server, never through an issue or the log.
 # Optional repository variables: WISHES_ISSUE_MIN_VOTES, WISHES_ISSUE_MIN_HOURS.
+# Secrets for the contacts: WISHES_CONTACTS_TOKEN (wishes.py contacts-token), NOTION_TOKEN.
 name: Wishes to issues
 on:
   schedule:
@@ -25,6 +28,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: tools/wishes
       - run: python3 tools/wishes/test_wishes_to_issues.py
+      - run: python3 tools/wishes/test_contacts_to_notion.py
       - name: File new wishes
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -35,3 +39,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/wishes/exit_reports_to_issue.py
+      - name: Wish contacts into the private Notion database
+        env:
+          WISHES_CONTACTS_TOKEN: ${{ secrets.WISHES_CONTACTS_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_CONTACTS_DB: ${{ vars.NOTION_CONTACTS_DB }}
+        run: python3 tools/wishes/contacts_to_notion.py
