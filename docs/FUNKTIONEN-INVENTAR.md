@@ -448,7 +448,7 @@
 ## `Widgets/PublitWidgets.swift`
 - Views: `LineChip`, `PlatformChip`, `Countdown`, `FamilyAdaptiveView`, `SmallActivityView`, `StepIcon`, `CueLabel`, `DelayText`, `TripProgressBar`, `VehicleRow`, `ActivityContent`, `LockScreenView`
 - Widgets: `WatchTripLiveActivity`, `TripLiveActivity`
-- Sichtbare Texte: Leave in · Get off in · Arrive in · Departs in · Show ticket · from %@
+- Sichtbare Texte: Leave in · Departs in · Get off in · Arrive in · Show ticket · from %@
 
 ## `Widgets/ShortcutsWidget.swift`
 - Views: `ShortcutsWidgetView`, `NearbyWidgetView`

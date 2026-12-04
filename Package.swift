@@ -123,6 +123,7 @@ let core = [
     "Util/MainThreadSampler.swift",
     "Util/Energy.swift",
     "Shared/NearbyBoard.swift",
+    "Shared/ActivityCue.swift",
     "CarPlay/CarPlayBoard.swift",
     "Util/ZipReader.swift",
     "Models/GTFSCSV.swift",

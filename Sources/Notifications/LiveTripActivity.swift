@@ -96,7 +96,9 @@ enum LiveTripActivity {
         } else {
             let new = content(trip, now: now)
             // Same text, times and colours: no redraw (it costs battery on the lock screen).
-            guard !same(a.content.state, new.state) else { return }
+            // A stale one is sent again with its next stale date, so it keeps moving on by itself.
+            let stale = a.content.staleDate.map { $0 <= now } ?? false
+            guard stale || !same(a.content.state, new.state) else { return }
             await a.update(new)
         }
     }
@@ -156,6 +158,16 @@ enum LiveTripActivity {
     }
 
     private static func content(_ trip: SavedTrip, now: Date) -> ActivityContent<TripActivityAttributes.ContentState> {
-        ActivityContent(state: state(for: trip, now: now), staleDate: trip.endTime.addingTimeInterval(afterArrival))
+        let state = state(for: trip, now: now)
+        return ActivityContent(state: state, staleDate: staleDate(state, trip: trip, now: now))
+    }
+
+    /// Just after the countdown on screen ends, so iOS draws the activity again and it counts to the next
+    /// time it carries (see `ActivityCue`), even with the app not running. At the latest after the arrival.
+    static func staleDate(_ state: TripActivityAttributes.ContentState, trip: SavedTrip, now: Date) -> Date {
+        let last = trip.endTime.addingTimeInterval(afterArrival)
+        guard let next = ActivityCue.staleDate(nextEvent: state.nextEvent, legTime: state.legTime,
+                                               arrival: state.arrival, now: now) else { return last }
+        return min(next, last)
     }
 }
