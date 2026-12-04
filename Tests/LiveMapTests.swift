@@ -285,4 +285,115 @@ final class LiveMapTests: XCTestCase {
         XCTAssertTrue(ArrivalShare.shifted(sharedArrival: now, current: now.addingTimeInterval(240)))
         XCTAssertFalse(ArrivalShare.shifted(sharedArrival: now, current: now.addingTimeInterval(60)))
     }
+
+    // MARK: Look like Apple Maps' transit view (Dec 2026)
+
+    private func hubSegment(_ a: (String, Double, Double, Double), _ b: (String, Double, Double, Double), mode: String) -> String {
+        """
+        {"trips":[{"tripId":"t\(a.0)\(b.0)","displayName":"X"}],"mode":"\(mode)","distance":1000,
+         "from":{"name":"\(a.0)","stopId":"\(a.0)","lat":\(a.1),"lon":\(a.2),"importance":\(a.3)},
+         "to":{"name":"\(b.0)","stopId":"\(b.0)","lat":\(b.1),"lon":\(b.2),"importance":\(b.3)},
+         "departure":"2026-11-28T11:00:00Z","arrival":"2026-11-28T11:05:00Z",
+         "scheduledDeparture":"2026-11-28T11:00:00Z","scheduledArrival":"2026-11-28T11:05:00Z",
+         "realTime":false,"polyline":""}
+        """
+    }
+
+    private func viennaHubs() throws -> [TripSegment] {
+        // Importance as MOTIS gives it for Vienna (Hbf 0.0101, Meidling 0.0083), measured 4.12.2026.
+        let json = [
+            hubSegment(("Wien Hbf", 48.1852, 16.3772, 0.0101), ("Wien Meidling", 48.1745, 16.3338, 0.0083), mode: "SUBURBAN"),
+            hubSegment(("Wien Westbahnhof", 48.1966, 16.3378, 0.006), ("Wien Floridsdorf", 48.2566, 16.4004, 0.005), mode: "REGIONAL_RAIL"),
+            hubSegment(("Stephansplatz", 48.2083, 16.3720, 0.004), ("Karlsplatz", 48.2003, 16.3696, 0.003), mode: "SUBWAY"),
+            hubSegment(("Tram A", 48.2200, 16.3000, 0.5), ("Tram B", 48.2300, 16.3100, 0.5), mode: "TRAM"),
+        ].joined(separator: ",")
+        return try decoder.decode([TripSegment].self, from: Data("[\(json)]".utf8))
+    }
+
+    func testHubsMarkRailAndOnePrimaryName() throws {
+        let hubs = LiveMap.hubs(try viennaHubs(), filter: .all, spanMeters: 25_000)
+        XCTAssertEqual(hubs.first?.name, "Wien Hbf")
+        XCTAssertEqual(hubs.filter(\.primary).map(\.name), ["Wien Hbf"], "only the biggest station gets the big name")
+        XCTAssertTrue(hubs.first { $0.name == "Wien Meidling" }?.rail == true)
+        XCTAssertEqual(hubs.first { $0.name == "Stephansplatz" }?.rail, false, "metro only: a light dot")
+        XCTAssertFalse(hubs.contains { $0.name.hasPrefix("Tram") }, "trams have no station dots")
+        // An eighth of 25 km apart: Karlsplatz is 900 m from Stephansplatz and stays a dot.
+        XCTAssertEqual(hubs.first { $0.name == "Karlsplatz" }?.labeled, false)
+        XCTAssertLessThanOrEqual(hubs.filter(\.labeled).count, LiveMap.maxHubLabels)
+    }
+
+    func testOverviewHubsAreFewAndNamed() throws {
+        let hubs = LiveMap.hubs(try viennaHubs(), filter: .all, spanMeters: 60_000, tier: .overview)
+        XCTAssertTrue(hubs.allSatisfy(\.labeled), "over a region only named stations, no loose dots")
+        XCTAssertLessThanOrEqual(hubs.count, LiveMap.maxOverviewHubs)
+        XCTAssertEqual(hubs.first?.name, "Wien Hbf")
+        XCTAssertTrue(hubs.first?.primary == true)
+        XCTAssertFalse(hubs.contains { $0.name == "Wien Westbahnhof" }, "a sixth of 60 km from the Hbf: no second name")
+    }
+
+    func testLineWidthsAreThinLikeApple() {
+        XCTAssertEqual(LiveMap.lineWidth("SUBURBAN", tier: .detail), 4)
+        XCTAssertEqual(LiveMap.lineWidth("SUBWAY", tier: .detail), 4)
+        XCTAssertEqual(LiveMap.lineWidth("TRAM", tier: .detail), 3)
+        XCTAssertEqual(LiveMap.lineWidth("BUS", tier: .detail), 2.5)
+        XCTAssertEqual(LiveMap.lineWidth("REGIONAL_RAIL", tier: .city), 2.25)
+        XCTAssertEqual(LiveMap.lineWidth("SUBWAY", tier: .overview), 2.25)
+        XCTAssertEqual(LiveMap.lineWidth("TRAM", tier: .city), 1.25)
+        XCTAssertEqual(LiveMap.lineWidth("BUS", tier: .city), 1)
+        XCTAssertEqual(LiveMap.casingWidth("SUBWAY", tier: .detail), 6, "a 1 pt edge on each side")
+        XCTAssertNil(LiveMap.casingWidth("SUBWAY", tier: .city), "zoomed out no edge")
+        XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .city), 0.8)
+        XCTAssertEqual(LiveMap.lineAlpha(LiveMap.railBlueHex, tier: .city), 1)
+        XCTAssertEqual(LiveMap.dotSize(.city), 8)
+        XCTAssertEqual(LiveMap.dotSize(.overview), 6)
+    }
+
+    func testDarkMapColours() {
+        XCTAssertEqual(LiveMap.strokeHex(LiveMap.railBlueHex, dark: true), LiveMap.railBlueDarkHex)
+        XCTAssertEqual(LiveMap.strokeHex(LiveMap.cityGreyHex, dark: true), LiveMap.cityGreyDarkHex)
+        XCTAssertEqual(LiveMap.strokeHex(LiveMap.railBlueHex, dark: false), LiveMap.railBlueHex)
+        XCTAssertEqual(LiveMap.strokeHex("E3000F", dark: true), "E3000F", "line colours stay as they are")
+        // #335: the dark station symbols are lifted on a dark map, light maps keep them.
+        for mode in ["LONG_DISTANCE", "NIGHT_RAIL", "SUBWAY", "TRAM", "SUBURBAN", "REGIONAL_RAIL"] {
+            let hex = LiveMap.symbolHex(mode, dark: true)
+            let c = try! XCTUnwrap(LineColors.RGB(hex: hex))
+            XCTAssertGreaterThanOrEqual(LineColors.contrast(c, LineColors.darkSurface), LiveMap.minimumSymbolContrast, mode)
+            XCTAssertGreaterThanOrEqual(LineColors.contrast(c, LineColors.white), 2.5, "\(mode): the white symbol stays readable")
+            XCTAssertEqual(LiveMap.symbolHex(mode, dark: false), ModeStyle.defaultHex(mode))
+        }
+    }
+
+    func testZoomedOutAsksForMoreTime() {
+        XCTAssertEqual(LiveMap.window(tier: .detail, wide: false, first: true), 300)
+        XCTAssertEqual(LiveMap.window(tier: .detail, wide: false, first: false), 240)
+        XCTAssertEqual(LiveMap.window(tier: .city, wide: false, first: false), 900)
+        XCTAssertEqual(LiveMap.window(tier: .overview, wide: false, first: true), 1800)
+        XCTAssertEqual(LiveMap.window(tier: .overview, wide: true, first: true), 1200)
+    }
+
+    func testCrowdedBadgesBecomeDots() {
+        func v(_ id: String, _ mode: String, _ lat: Double) -> LiveVehicle {
+            LiveVehicle(id: id, name: id, mode: mode, colorHex: "E3000F", coordinate: LatLon(lat: lat, lon: 11.57),
+                        heading: nil, nextStop: "X", delayMinutes: 0, realTime: true)
+        }
+        // 1 m a point: badges need 40 m. The bus right beside the S-Bahn gives way, the far tram keeps its name.
+        let out = LiveMap.declutter([v("bus", "BUS", 48.13701), v("s8", "SUBURBAN", 48.13700), v("tram", "TRAM", 48.1380)],
+                                    metersPerPoint: 1)
+        XCTAssertEqual(out.map(\.id), ["bus", "s8", "tram"], "order kept")
+        XCTAssertTrue(out[0].compact)
+        XCTAssertEqual(out[0].dotSize, LiveMap.dotSize(.city))
+        XCTAssertFalse(out[1].compact)
+        XCTAssertFalse(out[2].compact)
+        // Zoomed in far enough, everyone keeps the badge.
+        XCTAssertTrue(LiveMap.declutter(out.map { var x = $0; x.compact = false; return x }, metersPerPoint: 0.01).allSatisfy { !$0.compact })
+    }
+
+    func testShapeCapKeepsTrains() {
+        let pts = [LatLon(lat: 48, lon: 11), LatLon(lat: 48.01, lon: 11)]
+        let buses = (0..<LiveMap.maxShapes).map { LineShape(id: "b\($0)", mode: "BUS", colorHex: "8E949C", points: pts) }
+        let train = LineShape(id: "s1", mode: "SUBURBAN", colorHex: "3F7BE0", points: pts)
+        let kept = LiveMap.capped(buses + [train])
+        XCTAssertEqual(kept.count, LiveMap.maxShapes)
+        XCTAssertEqual(kept.last?.id, "s1", "the train is kept, and drawn on top")
+    }
 }

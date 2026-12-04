@@ -27,16 +27,19 @@ struct TripPanel<Header: View, Content: View>: View {
     let topGap: CGFloat
     /// Where its top edge is, from the top of its area: for screens that frame their map above it.
     var onTop: ((CGFloat) -> Void)?
+    /// Bumped from outside to bring the panel down, so the map shows (the walk hint of the live trip, #322).
+    var lowerRequests = 0
     @State private var detent: Detent
     @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.34, dampingFraction: 0.88)))
     private var drag = Drag()
 
     init(peek: CGFloat = TripPanelMetrics.peek, topGap: CGFloat = 0, start: Detent = .peek,
-         onTop: ((CGFloat) -> Void)? = nil,
+         onTop: ((CGFloat) -> Void)? = nil, lowerRequests: Int = 0,
          @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
         self.peek = peek
         self.topGap = topGap
         self.onTop = onTop
+        self.lowerRequests = lowerRequests
         _detent = State(initialValue: start)
         self.header = header()
         self.content = content()
@@ -80,6 +83,7 @@ struct TripPanel<Header: View, Content: View>: View {
             }
             .offset(y: moved)
             .onChange(of: y, initial: true) { _, top in onTop?(top) }
+            .onChange(of: lowerRequests) { _, _ in move(to: .peek) }
             // Measured on the screen, not on the panel: the panel moves under the finger, and
             // a translation in its own space would feed back into itself (the jitter).
             .simultaneousGesture(dragGesture(height: height), including: detent == .full ? .subviews : .all)

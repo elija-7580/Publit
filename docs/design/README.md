@@ -107,15 +107,18 @@ route list. A floating capsule never covers the thing it points to: it hides onc
 
 ### Map (station map)
 - Top: white mode chips floating below the search bar; hints ("Zoom in to see stations") as white capsules under them.
-- Bottom trailing, one column: **layers** then **my location**, both `.mapControl`. Nothing in the nav bar except Done (trailing, system).
+- Bottom trailing, one column: **compass** (MapKit's `MKCompassButton`, only while the map is turned), **layers**, then **my location**, all inside the safe area. Never the system compass in the top corner (under the search bar, cut off by rounded screen corners, #335). Nothing in the nav bar except Done (trailing, system).
+- Look like Apple Maps' transit view (rules in `LiveMap`): muted base map, points of interest off by default. Zoomed out thin lines without edges (trains and metros 2.25 pt, trams 1.25 grey, buses 1), trains without a colour of their own in one rail blue (night shade on dark maps), small equal station dots (blue where trains stop), only the big stations named and one name bigger; vehicles as 8/6 pt dots. Close in 4/3/2.5 pt lines on a 1 pt edge, line badges never touching (a crowded one becomes a dot). Station symbols lifted on dark maps so they read at night.
 - Loading: the logo mark in a white circle in the middle, not blocking taps.
 - Selections open a sheet; the picked place's marker goes when the sheet closes.
 
 ### Plan
-- From / To card with the connector stroke; swap key on the right; search key (ink circle with a magnifier) right next to the destination.
-- Depart / Arrive as a large segment, the date and time below it, a soft "Now" button at the end of that row.
-- Results: network header ("Venice · ACTV"), route rows, "Later connections", footer with "Updated …". Floating "Recommended" capsule when that row is out of sight.
+- One card for the journey: From, the stops in between ("Via …", at most two) and To as rows on **one** stroke (`JourneyRail`: open ring, small rings, dot), drawn behind each row so it is exactly as tall as the row and runs on through the hairlines. Swap key on the right. Under the places: the "+ Add stop" chip and, on the right, "Plan in sections" ("Plan each part separately" once there are stops). A stop's stay is a small fill capsule (hourglass + "15 min") with a menu, removing is a small round x.
+- Depart / Arrive / Last as a segment, the date and time below it, a soft "Now" button at the end of that row.
+- Options are **one** horizontally scrolling row of chips (`PlanOptionsRow`): "Route options", "Anywhere nearby", a short divider, the one-tap filters. A set option is an ink chip showing its value. No tiles, no second filter row above the results. Then the wide ink "Search routes" key.
+- Results: network header ("Venice · ACTV"), route rows (a route through stops in between says "◉ Via …" in a footnote), "Later connections", footer with "Updated …". The floating "Recommended" capsule is a bottom safe-area inset (never over a row or the tab bar) and only appears once another route is on screen; over the form it is hidden.
 - "Other ways" (walk, bike, car) only when realistic; each opens in the chosen maps app.
+- Plan in sections: the journey at a glance on top (times, duration, the lines on one strip, changes, time at stops), then the time, then the itinerary on the same stroke: each place with its times there, each section with four mode chips (ink when chosen) and its way in a soft well. Empty and waiting states are footnotes in the place of the way ("Waiting for the section before."). "Show route" is an ink button in a bottom inset on the ground colour, no material.
 
 ### Route detail (layout A, Nov 2026)
 1. Overview: map preview, live status, leave card, line chain (more than four rides: lines only, no walks), time-zone and driving notes.

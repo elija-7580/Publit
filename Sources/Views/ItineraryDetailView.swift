@@ -101,6 +101,8 @@ struct ItineraryDetailView: View {
     /// False for a journey planned section by section: going on another way from a ride would
     /// plan through to the destination and drop the places in between.
     var allowsLegChange = true
+    /// Plan: the stops in between the route was asked to pass, each said under the lines with its times there.
+    var vias: [PlanVia] = []
     /// Plan only: plan the way back from where this route arrives (start and destination swapped).
     var onReturnTrip: (() -> Void)? = nil
     @State private var showsMap = false
@@ -124,6 +126,9 @@ struct ItineraryDetailView: View {
     @State private var addingTicket = false
     /// A change no longer works: leaving earlier still catches the same connection (`CatchEarlier`).
     @State private var earlier: CatchEarlier.Rescue?
+    /// The ride being skipped (#324) and what to say when no next one was found.
+    @State private var skipping: Int?
+    @State private var skipNote: String?
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     private var isBikeOrCar: Bool {
@@ -180,6 +185,13 @@ struct ItineraryDetailView: View {
                 if !isBikeOrCar {
                     RouteSummary(itinerary: itinerary, showsTimes: false)
                         .listRowSeparator(.hidden, edges: .top)
+                }
+                // The stops in between asked for ("Add stop"): where the route passes them, and when.
+                ForEach(vias, id: \.stopId) { via in
+                    if let place = via.passage(in: itinerary) {
+                        ViaPassageRow(via: via, place: place)
+                            .listRowSeparator(.hidden, edges: .top)
+                    }
                 }
                 if let note = Fmt.foreignZoneNote(tz: itinerary.legs.first?.from.tz, at: itinerary.startTime) {
                     Label(note, systemImage: "clock").font(.footnote).foregroundStyle(.secondary)
@@ -245,7 +257,16 @@ struct ItineraryDetailView: View {
                                    exitAdvice: advice[index], exitWalk: exitWalk(after: index),
                                    onCorrectPart: { ExitAdvice.correctAndReport(index, in: itinerary.legs, to: $0) },
                                    isOnMap: wideMap != nil && mapFocus == index,
-                                   onShowOnMap: { showOnMap(index) })
+                                   onShowOnMap: { showOnMap(index) },
+                                   onSkip: canChange(leg) ? { skipRide(index) } : nil,
+                                   isSkipping: skipping == index)
+                    // Wish #47 (#324): a ride you won't catch, swiped aside; the next one replaces it.
+                    .swipeActions(edge: .trailing) {
+                        if canChange(leg) {
+                            Button { skipRide(index) } label: { Label(L10n.t("Next one"), systemImage: "forward.end") }
+                                .tint(Color.inkAction)
+                        }
+                    }
                 }
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
             }
@@ -338,6 +359,9 @@ struct ItineraryDetailView: View {
                 ChangePointView(route: itinerary, index: i.id) { built = BuiltRoute(itinerary: $0) }
             }
         }
+        .alert(Text(verbatim: skipNote ?? ""), isPresented: Binding(get: { skipNote != nil }, set: { if !$0 { skipNote = nil } })) {
+            Button("OK", role: .cancel) { skipNote = nil }
+        }
         // The built route is a route like any other: start it, save it, change it again.
         .navigationDestination(item: $built) { route in
             ItineraryDetailView(itinerary: route.itinerary, fromName: fromName, toName: toName)
@@ -356,6 +380,33 @@ struct ItineraryDetailView: View {
 }
 
 extension ItineraryDetailView {
+    /// Skip the ride at `index` and take the next one (#324): the legs before it stay, the rest is planned
+    /// again from its stop after it leaves, and the new route opens like a route built leg by leg.
+    func skipRide(_ index: Int) {
+        guard skipping == nil, let restart = SkipRide.restart(itinerary, at: index) else { return }
+        skipping = index
+        Task {
+            defer { skipping = nil }
+            var page: String?
+            for _ in 0..<2 {
+                guard let res = try? await TransitousClient.shared.plan(
+                    from: restart.from.coordinate, to: restart.to.coordinate, time: restart.earliest, arriveBy: false,
+                    pageCursor: page, options: RouteOptions.load(), stops: PlanStops(from: restart.from.stopId, to: restart.to.stopId))
+                else {
+                    skipNote = L10n.t("The connection could not be loaded. Check your connection and try again.")
+                    return
+                }
+                if let next = SkipRide.next(itinerary, at: index, from: res.itineraries) {
+                    built = BuiltRoute(itinerary: next)
+                    return
+                }
+                guard let more = res.nextPageCursor else { break }
+                page = more
+            }
+            skipNote = L10n.t("No later departure found.")
+        }
+    }
+
     /// A step tapped in the list: on iPhone the full map opens framed on it; on iPad the big map
     /// next to the panel frames it, and a second tap shows the whole route again.
     func showOnMap(_ index: Int) {
@@ -902,6 +953,10 @@ struct TimelineLegRow: View {
     var isOnMap = false
     /// Shows this step on the map, framed and highlighted (#221); nil where there is no map.
     var onShowOnMap: (() -> Void)? = nil
+    /// Skips this ride and takes the next one (#324); nil where the legs are fixed.
+    var onSkip: (() -> Void)? = nil
+    /// The next one is being looked up.
+    var isSkipping = false
     /// Rides open to their stops, notes and the get-off alarm; closed they say where to get on and off.
     @State private var expanded = false
 
@@ -1045,6 +1100,18 @@ struct TimelineLegRow: View {
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLeg")
+                }
+                if let onSkip {
+                    Button(action: onSkip) {
+                        HStack(spacing: 8) {
+                            Label(L10n.t("Take the next one"), systemImage: "forward.end")
+                                .font(.subheadline.weight(.semibold))
+                            if isSkipping { ProgressView() }
+                        }
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(isSkipping)
+                    .accessibilityIdentifier("skipRide")
                 }
                 if let onChangeAt {
                     Button(action: onChangeAt) {
@@ -1206,4 +1273,35 @@ enum TimelineTime {
         let pattern = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? ""
         return pattern.contains("a") ? 70 : 52
     }()
+}
+
+/// A stop in between in the route detail: a small ring like in the Plan card, "Via Linz Hbf", and the
+/// times there ("10:13 – 10:45", or the time riding through) with the stay asked for.
+struct ViaPassageRow: View {
+    let via: PlanVia
+    let place: Place
+
+    var body: some View {
+        let tz = place.tz
+        let times: String? = {
+            switch (place.arrival, place.departure) {
+            case let (a?, d?) where abs(d.timeIntervalSince(a)) >= 60: return "\(Fmt.time(a, tz: tz)) – \(Fmt.time(d, tz: tz))"
+            case let (a?, _): return Fmt.time(a, tz: tz)
+            case let (nil, d?): return Fmt.time(d, tz: tz)
+            default: return nil
+            }
+        }()
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Circle().strokeBorder(Color.ink, lineWidth: 2).frame(width: 9, height: 9)
+                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: L10n.f("Via %@", via.place.name)).font(.subheadline.weight(.semibold))
+                Text(verbatim: [times, PlanVia.stayTitle(via.stayMinutes)].compactMap { $0 }.joined(separator: " · "))
+                    .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("detailVia")
+    }
 }

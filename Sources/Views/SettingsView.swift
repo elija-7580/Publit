@@ -19,7 +19,7 @@ struct SettingsView: View {
     @AppStorage(LiveOverlay.defaultsKey) private var extraLive = true
     @AppStorage(StationExits.enabledKey) private var exitNumbers = true
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
-    @AppStorage("mapPOI") private var mapPOI = true
+    @AppStorage("mapPOI") private var mapPOI = false
     @AppStorage(DirectionsApp.defaultsKey) private var directionsApp = DirectionsApp.apple.rawValue
     @AppStorage(SearchProvider.defaultsKey) private var searchProvider = SearchProvider.transitous.rawValue
     @AppStorage(GooglePlaces.keyDefaultsKey) private var googleKey = ""
@@ -363,6 +363,8 @@ struct SettingsView: View {
             Text(L10n.t("Started trips"))
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
+                // #300: what the get-off alert does, in one line, first (easy to find with VoiceOver).
+                Text(L10n.t("Get-off alert: a notification with sound before your stop, so you know when to get off."))
                 Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
                 Text(L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable."))
                 Text(L10n.t("Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”."))

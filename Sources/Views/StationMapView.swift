@@ -77,9 +77,8 @@ final class TransitMapModel {
     /// an answer (measured 29.11.2026); wider than this the rail network alone is shown.
     static let maxOverviewSpan = 10.0
     static let maxRentalSpan = 0.03
-    /// Vehicles are asked for this far ahead; the first request also draws the lines.
-    static let firstWindow: TimeInterval = 5 * 60
-    static let refreshWindow: TimeInterval = 4 * 60
+    // How far ahead trips are asked for depends on the zoom: `LiveMap.window` (5 min close in, 15 over a
+    // city, 30 over a region), so the zoomed-out network is drawn whole, not only where a vehicle runs now.
     static var refreshEvery: TimeInterval { Energy.interval(30) }
     /// Zoomed out a dot moves a pixel in minutes: fetch less often, it saves battery and data.
     static var overviewRefreshEvery: TimeInterval { Energy.interval(60) }
@@ -90,6 +89,11 @@ final class TransitMapModel {
         return (region?.span.latitudeDelta ?? 0) > Self.regionalSpan ? Self.wideRefreshEvery : Self.overviewRefreshEvery
     }
     static var tickSeconds: TimeInterval { Energy.interval(2) }
+    /// Height of the map in points for the badge spacing (`LiveMap.declutter`): about an iPhone's.
+    static let assumedMapHeight = 700.0
+    /// Over a region, the biggest stations stay named up to this span (about 110 km); wider, the base
+    /// map's town names are enough.
+    static let overviewHubSpan = 1.0
     static var glideSeconds: TimeInterval { LiveMap.glide(tick: tickSeconds) }
 
     func regionChanged(_ r: MKCoordinateRegion) {
@@ -136,7 +140,9 @@ final class TransitMapModel {
         guard active, let r = region else { return }
         let (lo, hi) = Self.box(r, grow: 0.1)
         let at = now.addingTimeInterval(Self.glideSeconds)
-        let list = vehiclesShown && !liveHidden ? LiveMap.vehicles(tracks, at: at, min: lo, max: hi) : []
+        var list = vehiclesShown && !liveHidden ? LiveMap.vehicles(tracks, at: at, min: lo, max: hi) : []
+        // Close in, a badge that would touch another becomes a small dot (Apple Maps thins out its labels too).
+        if liveTier == .detail { list = LiveMap.declutter(list, metersPerPoint: r.span.latitudeDelta * 111_000 / Self.assumedMapHeight) }
         if list.isEmpty && content.vehicles.isEmpty { return }
         content.vehicles = list
         content.vehiclesVersion += 1
@@ -250,8 +256,8 @@ final class TransitMapModel {
         if wasHidden, !segments.isEmpty { rebuildLive() }
         // Zooming within the city view keeps the last answer: buses come in or go, and the station
         // names thin out or fill in, without a new download.
-        else if tier == .city, !segments.isEmpty,
-                (span <= Self.cityBusSpan) != lastShapeBuses || abs(log2(span / max(lastBuildSpan, 0.0001))) > 0.5 { rebuildLive() }
+        else if tier != .detail, !segments.isEmpty,
+                (tier == .city && (span <= Self.cityBusSpan) != lastShapeBuses) || abs(log2(span / max(lastBuildSpan, 0.0001))) > 0.5 { rebuildLive() }
         // Zoomed out with both switched off in Settings: nothing to download.
         guard linesShown || vehiclesShown else { return }
         let (vlo, vhi) = Self.box(r, grow: 0)
@@ -279,7 +285,7 @@ final class TransitMapModel {
         }
         guard let segs = try? await TransitousClient.shared.mapTrips(
             min: lo, max: hi, zoom: zoom, start: now.addingTimeInterval(-LiveMap.lookBack),
-            end: now.addingTimeInterval(first ? Self.firstWindow : Self.refreshWindow)) else {
+            end: now.addingTimeInterval(LiveMap.window(tier: tier, wide: span > Self.regionalSpan, first: first))) else {
                 liveBox = nil
                 if !Task.isCancelled { liveError = L10n.t("Live layer unavailable. Stations still work."); liveRetryAt = Date().addingTimeInterval(10) }
                 return
@@ -307,12 +313,14 @@ final class TransitMapModel {
         let tolerance = LiveMap.tolerance(spanMeters: span * 111_000)
         let buses = span <= Self.cityBusSpan
         lastBuildSpan = span
-        // Above the stations' own pins only: closer in those show the stations.
-        let hubsWanted = tier == .city && showStations && linesShown && span > Self.maxStationSpan
+        // Above the stations' own pins only: closer in those show the stations. Over a region only the
+        // biggest few, named, and only up to `overviewHubSpan`.
+        let hubsWanted = showStations && linesShown && span > Self.maxStationSpan
+            && (tier == .city || (tier == .overview && span <= Self.overviewHubSpan))
         Task {
             let (snap, hubs) = await Task.detached(priority: .userInitiated) {
                 (LiveMap.build(segs, filter: f, precision: precision, tolerance: tolerance, tier: tier, buses: buses),
-                 hubsWanted ? LiveMap.hubs(segs, filter: f, spanMeters: span * 111_000) : [])
+                 hubsWanted ? LiveMap.hubs(segs, filter: f, spanMeters: span * 111_000, tier: tier) : [])
             }.value
             guard tier == liveTier else { return }
             guard active, buildGeneration == generation, !Task.isCancelled else { return }
@@ -340,7 +348,7 @@ final class TransitMapModel {
         content.overview = liveOverview
         content.shapesVersion += 1
         // Station names of the city view go with its lines.
-        if (!linesShown || liveHidden || liveTier != .city), !content.hubs.isEmpty { content.hubs = []; content.hubsVersion += 1 }
+        if (!linesShown || liveHidden || liveTier == .detail), !content.hubs.isEmpty { content.hubs = []; content.hubsVersion += 1 }
     }
 
     private func loadRentals(force: Bool) async {
@@ -413,6 +421,7 @@ struct StationMapView: View {
     @State private var categorySearchedIn: MKCoordinateRegion?
     @State private var categoryLoading = false
     @State private var region: MKCoordinateRegion?
+    @State private var compassLink = MapCompassLink()
     @AppStorage("mapModes") private var storedModes = ""
     @AppStorage("mapStations") private var showStations = true
     @AppStorage("mapLines") private var showLines = true
@@ -426,8 +435,9 @@ struct StationMapView: View {
     @AppStorage("mapSharing") private var showSharing = false
     @AppStorage("mapBase") private var storedBase = MapBase.defaultValue
     @AppStorage("map3D") private var realistic3D = false
-    /// On by default: museums, shops and beaches can be tapped for "Route here".
-    @AppStorage("mapPOI") private var pointsOfInterest = true
+    /// Off by default (Dec 2026): the transit map stays calm, like Apple Maps' transit view. On, museums,
+    /// shops and beaches show and can be tapped for "Route here".
+    @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
     /// On by default: a map must not look complete where the timetable data is not.
     @AppStorage("mapCoverage") private var showCoverage = true
@@ -460,7 +470,8 @@ struct StationMapView: View {
                            onTapEmpty: { if selection != nil { selection = nil; focus = nil } },
                            recenter: recenter,
                            places: categoryHits, placesVersion: categoryVersion,
-                           heading: location.heading)
+                           heading: location.heading,
+                           compassLink: compassLink)
                 // Behind the panel of the iPad layout the map fills the whole screen, also under the
                 // status bar and the tab bar at the top: with only the bottom ignored, a band in the
                 // background colour stayed above the map (#120). What lies over the map below keeps
@@ -472,6 +483,9 @@ struct StationMapView: View {
                 // Map controls in one white column at the edge: layers, then my location.
                 .overlay(alignment: .bottomTrailing) {
                     VStack(spacing: 10) {
+                        // Only while the map is turned; inside the safe area, above the other controls (#335).
+                        MapCompassView(link: compassLink)
+                            .frame(width: 44, height: 44)
                         layersButton
                         Button { recenter += 1 } label: {
                             Image(systemName: "location.fill")

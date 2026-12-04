@@ -220,4 +220,146 @@ final class SectionPlanTests: XCTestCase {
         XCTAssertEqual(names, ["S2"], "the change, not the ends")
         XCTAssertTrue(SectionPlanModel.changePoints(Self.route("y", [try Self.leg("WALK", 0, 1, start: 0, end: 5)])).isEmpty)
     }
+
+    // MARK: Leave at a set time, the journey at a glance (Plan polish, Dec 2026)
+
+    @MainActor
+    func testAPlaceInBetweenCanBeLeftAtASetTime() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(3), search: Self.timetable)
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(1), at: 1)
+        model.setMode(.car, at: 0)
+        // Arrives 10:13; leave at 10:50 instead of after the stay: the 11:00 train.
+        model.setLeaveAt(time(50), at: 1)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.earliest(for: 1), time(50))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(60))
+        // Arriving after the set time: on as soon as it is there.
+        model.setLeaveAt(time(5), at: 1)
+        XCTAssertEqual(model.sections[1].state, .idle, "the section after is searched again")
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.earliest(for: 1), time(13))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(20))
+        // Back to the stay.
+        model.setLeaveAt(nil, at: 1)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.earliest(for: 1), time(13 + SectionPlanModel.defaultStay))
+    }
+
+    @MainActor
+    func testTheJourneyAtAGlance() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(2), at: 1)
+        model.setStay(15, at: 1)
+        XCTAssertNil(model.summary)
+        await model.plan(current: nil, now: time(0))
+        // 10:00 – 10:10 to S2, 15 min there, the 10:40 train to S4 (10:50).
+        let summary = try XCTUnwrap(model.summary)
+        XCTAssertEqual(summary.start, time(0))
+        XCTAssertEqual(summary.end, time(50))
+        XCTAssertEqual(summary.duration, 50 * 60)
+        XCTAssertEqual(summary.rides, 2)
+        XCTAssertEqual(summary.changes, 1)
+        XCTAssertEqual(summary.stayed, 30 * 60)
+    }
+
+    @MainActor
+    func testASectionSaysWhatItWaitsFor() async {
+        let empty: SectionPlanModel.Search = { _, _, _, _, _ in [] }
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: empty)
+        model.addStop()
+        XCTAssertEqual(model.waiting(0), .place)
+        model.setPlace(place(2), at: 1)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[0].state, .empty)
+        XCTAssertEqual(model.waiting(1), .sectionBefore)
+        XCTAssertNil(model.waiting(0), "a section that found nothing says so itself")
+    }
+
+    @MainActor
+    func testThePlanFormsStopsInBetweenBecomeSections() async {
+        let linz = SavedPlace(id: "linz", name: "Linz Hbf", subtitle: nil, lat: 48.29, lon: 14.29, stopId: "x:linz")
+        let wels = SavedPlace(id: "wels", name: "Wels Hbf", subtitle: nil, lat: 48.17, lon: 14.03, stopId: "x:wels")
+        let model = SectionPlanModel.fromPlan(from: place(0), vias: [PlanVia(place: linz, stopId: "x:linz", stayMinutes: 30),
+                                                                      PlanVia(place: wels, stopId: "x:wels")],
+                                              to: place(4), date: time(0), search: Self.timetable)
+        XCTAssertEqual(model.stops.map { $0.place?.title }, ["S0", "Linz Hbf", "Wels Hbf", "S4"])
+        XCTAssertEqual(model.stops[1].stay, 30)
+        XCTAssertEqual(model.stops[2].stay, 0)
+        XCTAssertEqual(model.sections.count, 3)
+        XCTAssertFalse(model.leavesNow)
+    }
+
+    // MARK: Stops in between in the Plan form (MOTIS via, at most two)
+
+    func testStopsInBetweenGoToTheServerInOrderWithTheirStays() {
+        let from = LatLon(lat: 48.185, lon: 16.376), to = LatLon(lat: 47.813, lon: 13.045)
+        func query(_ stops: PlanStops) -> [String: String] {
+            Dictionary(uniqueKeysWithValues: TransitousClient.planQuery(from: from, to: to, time: nil, arriveBy: false, stops: stops)
+                .map { ($0.name, $0.value ?? "") })
+        }
+        let stops = PlanStops(from: nil, to: nil, vias: [.init(stopId: "a", stay: 10), .init(stopId: "b", stay: 0)])
+        XCTAssertEqual(query(stops)["via"], "a,b")
+        XCTAssertEqual(query(stops)["viaMinimumStay"], "10,0")
+        // More than the server takes: the first two.
+        let three = PlanStops(from: nil, to: nil, vias: [.init(stopId: "a"), .init(stopId: "b"), .init(stopId: "c", stay: 5)])
+        XCTAssertEqual(query(three)["via"], "a,b")
+        XCTAssertEqual(query(three)["viaMinimumStay"], "0,0")
+        XCTAssertEqual(stops.viaOnly.vias, stops.vias)
+        XCTAssertEqual(stops.forFirstMile(.car).vias, stops.vias)
+        XCTAssertEqual(stops.via, "a")
+    }
+
+    @MainActor
+    func testStopsInBetweenAddMoveAndSwap() async {
+        func via(_ id: String) -> PlanVia {
+            PlanVia(place: SavedPlace(id: id, name: id, subtitle: nil, lat: 48, lon: 16, stopId: id), stopId: id)
+        }
+        let m = PlanModel()
+        m.to = place(4)
+        m.addVia(via("a"))
+        m.addVia(via("a"))
+        XCTAssertEqual(m.vias.map(\.stopId), ["a"], "the same station once")
+        m.addVia(via("b"))
+        m.addVia(via("c"))
+        XCTAssertEqual(m.vias.map(\.stopId), ["a", "b"], "at most two, what the server takes")
+        XCTAssertFalse(m.canAddVia)
+        m.setViaStay(15, at: 1)
+        let key = m.queryKey
+        m.moveVia(at: 0, by: 1)
+        XCTAssertEqual(m.vias.map(\.stopId), ["b", "a"])
+        XCTAssertEqual(m.vias[0].stayMinutes, 15, "the stay moves with its stop")
+        XCTAssertNotEqual(m.queryKey, key, "another order is another search")
+        m.moveVia(at: 1, by: 1)
+        XCTAssertEqual(m.vias.map(\.stopId), ["b", "a"])
+        m.replaceVia(at: 0, with: via("c"))
+        XCTAssertEqual(m.vias.map(\.stopId), ["c", "a"])
+        XCTAssertEqual(m.vias[0].stayMinutes, 15, "another place keeps the stay")
+        m.replaceVia(at: 0, with: via("a"))
+        XCTAssertEqual(m.vias.map(\.stopId), ["c", "a"], "not twice")
+        // The way back passes them the other way round.
+        m.swap()
+        XCTAssertEqual(m.vias.map(\.stopId), ["a", "c"])
+        m.removeVia(at: 0)
+        XCTAssertEqual(m.vias.map(\.stopId), ["c"])
+        XCTAssertTrue(m.canAddVia)
+    }
+
+    func testARouteShowsTheStopsInBetweenItPasses() throws {
+        // S0 → S2 by train, change, S2 → S4: S2 is passed (a change), S3 too (a stop of the second ride? no: no
+        // intermediate stops given), S9 is not.
+        let it = Self.route("r", [try Self.leg("RAIL", 0, 2, start: 0, end: 10), try Self.leg("RAIL", 2, 4, start: 15, end: 25)])
+        func via(_ n: Int, id: String? = nil) -> PlanVia {
+            PlanVia(place: SavedPlace(id: "v\(n)", name: "S\(n)", subtitle: nil, lat: 48, lon: 16, stopId: id), stopId: id ?? "s\(n)")
+        }
+        XCTAssertEqual(via(2).passage(in: it)?.name, "S2")
+        XCTAssertNil(via(9).passage(in: it))
+        // Matched by name when the IDs differ (another feed's platform).
+        XCTAssertEqual(via(4, id: "other:4").passage(in: it)?.name, "S4")
+        XCTAssertEqual(PlanVia.line([via(2), via(9)], on: it), "Via S2")
+        XCTAssertNil(PlanVia.line([via(9)], on: it))
+    }
 }

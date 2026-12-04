@@ -144,9 +144,18 @@ struct NearbyView: View {
                 ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
             }
             if location.isDenied {
-                ContentUnavailableView("Location is off",
-                                       systemImage: "location.slash",
-                                       description: Text("Allow location access in Settings to see departures near you. Trip planning works without it."))
+                ContentUnavailableView {
+                    Label("Location is off", systemImage: "location.slash")
+                } description: {
+                    Text("Allow location access in Settings to see departures near you. Trip planning works without it.")
+                } actions: {
+                    Button("Open Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    .buttonStyle(.soft)
+                }
+                // Wish #52 (#337): without location, any stop's departures right here, no detour via the map.
+                NearbyStopSearch { openedStop = $0 }
             } else if groups.isEmpty {
                 if let errorMessage {
                     ContentUnavailableView("Departures unavailable", systemImage: "exclamationmark.triangle",
@@ -210,6 +219,11 @@ struct NearbyView: View {
                 if lessOpen {
                     ForEach(shown.folded) { group in stopCard(group, nearest: false) }
                 }
+            }
+            // Another stop's departures, without the detour via the station map (#337). Under the board:
+            // "Where to now?" already heads it, and the stops around you come first.
+            if !location.isDenied {
+                NearbyStopSearch { openedStop = $0 }
             }
         }
         .readableWidth()
@@ -492,6 +506,13 @@ struct StopTarget: Hashable, Identifiable {
         id = group.id; name = group.name
         lat = group.coordinate.lat; lon = group.coordinate.lon
         exact = group.isPole
+    }
+
+    /// A stop picked in Nearby's own search (#337).
+    init(id: String, name: String, coordinate: LatLon, exact: Bool) {
+        self.id = id; self.name = name
+        lat = coordinate.lat; lon = coordinate.lon
+        self.exact = exact
     }
 
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }

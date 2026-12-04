@@ -27,6 +27,9 @@ struct LiveTripView: View {
     @State private var overview = false
     /// The way on foot from where you are, when you are away from the planned walk.
     @State private var detour = WalkDetour()
+    /// A tap on the walk's "450 m · 6 min" (#322): the panel goes down and the map follows you, turned your way.
+    @State private var walkMapRequests = 0
+    @State private var panelLowerRequests = 0
     /// Routes from where you are, looked up once per walk to a ride, to offer a clearly faster one (#110).
     @State private var faster = FasterWay()
     /// Loads the live times while this screen is open (every 30 s) and says when that fails.
@@ -107,6 +110,7 @@ struct LiveTripView: View {
              // Walking navigation only on the walk you are on and near its path. Every other stage
              // (a change, a ride, a walk you are not on yet) starts on its own place, not on you.
              followsYou: index == live && step.kind == .walk && walkPos != nil,
+             followRequests: walkMapRequests,
              overview: $overview,
              away: away,
              toggleOverview: {
@@ -201,7 +205,7 @@ struct LiveTripView: View {
                         // Frame the route in the part of the map the panel leaves free.
                         .safeAreaPadding(.bottom, peek + 24)
                         .ignoresSafeArea(edges: .bottom)
-                    TripPanel(peek: peek) { stages } content: { panelDetails }
+                    TripPanel(peek: peek, lowerRequests: panelLowerRequests) { stages } content: { panelDetails }
                 }
             }
         }
@@ -245,7 +249,7 @@ struct LiveTripView: View {
             .environment(\.liveBarInset, 0)
         }
         .sensoryFeedback(trigger: feedback) { _, _ in
-            feedbackKind == .platform ? SensoryFeedback.warning : SensoryFeedback.impact(weight: .heavy, intensity: 1)
+            feedbackKind == .platform || feedbackKind == .delay ? SensoryFeedback.warning : SensoryFeedback.impact(weight: .heavy, intensity: 1)
         }
         .onChange(of: cue) { _, new in announce(new) }
         .onAppear {
@@ -346,6 +350,14 @@ struct LiveTripView: View {
 
     // MARK: Walk
 
+    /// The walk on the map (#322): the panel goes down; on the walk you are on, the map follows you and turns
+    /// with you. A later walk stays framed on its own way (you are not there yet).
+    private func showWalkOnMap(isLive: Bool) {
+        overview = false
+        if isLive { walkMapRequests += 1 }
+        panelLowerRequests += 1
+    }
+
     @ViewBuilder
     private func walkSections(_ leg: Leg, index: Int, in it: Itinerary, route: WalkRoute,
                               position: WalkRoute.Position?, detour: WalkDetour.Route?, check: TripGuide.Check,
@@ -370,8 +382,20 @@ struct LiveTripView: View {
                 if atStop {
                     Text("Board here").font(.headline).foregroundStyle(.secondary)
                 } else {
-                    Text(verbatim: "\(Fmt.distance(meters: remaining)) · \(Fmt.duration(seconds: max(60, walkSeconds)))")
-                        .font(.headline.monospacedDigit()).foregroundStyle(.secondary)
+                    // Wish #49 (#322): a tap shows the way on the map, centred on you and turned the way you face.
+                    Button { showWalkOnMap(isLive: isLive) } label: {
+                        HStack(spacing: 6) {
+                            Text(verbatim: "\(Fmt.distance(meters: remaining)) · \(Fmt.duration(seconds: max(60, walkSeconds)))")
+                                .font(.headline.monospacedDigit()).foregroundStyle(.secondary)
+                            Image(systemName: "map").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkAction)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Show on map"))
+                    .accessibilityIdentifier("liveWalkOnMap")
                 }
                 if now < leg.startTime {
                     Text(TripStatus.at(now, it).headline).font(.subheadline.weight(.semibold)).foregroundStyle(Color.live)
@@ -861,6 +885,8 @@ private struct GuideMap: View {
     var isLive = true
     /// The camera follows you (walking navigation); otherwise it frames the stage.
     var followsYou = false
+    /// Bumped to follow you with the map turned your way, as the compass key does (a tap on the walk hint, #322).
+    var followRequests = 0
     @State private var camera: MapCameraPosition = .automatic
     /// The map turns with the phone (like a compass) and follows you.
     @State private var followHeading = false
@@ -893,6 +919,7 @@ private struct GuideMap: View {
                         .matteSurface(in: Circle())
                 }
                 .accessibilityLabel(Text(followHeading ? L10n.t("Stop turning the map") : L10n.t("Turn the map with you")))
+                .accessibilityAddTraits(followHeading ? .isSelected : [])
                 .accessibilityIdentifier("guideFollowHeading")
                 Button(action: toggleOverview) {
                     Image(systemName: away ? "location.fill" : "map")
@@ -912,6 +939,7 @@ private struct GuideMap: View {
                         .matteSurface(in: Circle())
                 }
                 .accessibilityLabel(Text(voice ? L10n.t("Turn off spoken directions") : L10n.t("Turn on spoken directions")))
+                .accessibilityAddTraits(voice ? .isSelected : [])
                 .accessibilityIdentifier("guideMapVoice")
             }
             .buttonStyle(.plain)
@@ -955,6 +983,11 @@ private struct GuideMap: View {
         .onChange(of: followsYou) { _, _ in
             guard !followHeading, !overview else { return }
             withAnimation { camera = stageCamera(step) }
+        }
+        .onChange(of: followRequests) { _, _ in
+            followHeading = true
+            overview = false
+            withAnimation { camera = .userLocation(followsHeading: true, fallback: stageCamera(step)) }
         }
         .onChange(of: overview) { _, whole in
             if whole { followHeading = false } else if followHeading { return }

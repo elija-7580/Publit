@@ -69,6 +69,22 @@ final class SectionPlanModel {
         var place: Endpoint?
         /// Minutes spent here before going on (a place in between; unused at the start and the end).
         var stay = SectionPlanModel.defaultStay
+        /// Leave from here not before this time ("Leave at 14:30"), instead of the stay after arriving.
+        /// If the section in front arrives later, it goes on as soon as it is there.
+        var leaveAt: Date?
+    }
+
+    /// The whole journey at a glance: from the first departure to the last arrival, the rides, the
+    /// changes between them (also where one section's ride meets the next one's) and the time spent
+    /// at the places in between.
+    struct Summary: Equatable {
+        var start: Date
+        var end: Date
+        var rides: Int
+        var changes: Int
+        /// Seconds between arriving at a place in between and leaving it, all places together.
+        var stayed: Int
+        var duration: Int { Int(end.timeIntervalSince(start)) }
     }
 
     /// A ride the user already has a ticket for (#24): section `index` leaves at `time` (the train on
@@ -134,6 +150,18 @@ final class SectionPlanModel {
         return model
     }
 
+    /// The Plan form's journey with its stops in between, each part its own section: the stays carry over,
+    /// and the parts can then go different ways ("Plan each part separately").
+    static func fromPlan(from: Endpoint?, vias: [PlanVia], to: Endpoint?, date: Date = .now,
+                         search: @escaping Search = SectionPlanModel.liveSearch) -> SectionPlanModel {
+        let model = SectionPlanModel(places: [from] + vias.map { Endpoint.place($0.place) } + [to], date: date, search: search)
+        for (i, via) in vias.enumerated() where model.stops.indices.contains(i + 1) {
+            model.stops[i + 1].stay = via.stayMinutes
+        }
+        model.leavesNow = abs(date.timeIntervalSinceNow) < 90
+        return model
+    }
+
     /// How long before the ticket's ride the way there is searched from.
     nonisolated static let leadForTicket: TimeInterval = 3 * 3600
 
@@ -184,6 +212,13 @@ final class SectionPlanModel {
     func setStay(_ minutes: Int, at index: Int) {
         guard index > 0, index < stops.count - 1 else { return }
         stops[index].stay = max(0, minutes)
+        invalidate(from: index)
+    }
+
+    /// A fixed time to leave a place in between (nil: the stay after arriving counts again).
+    func setLeaveAt(_ time: Date?, at index: Int) {
+        guard index > 0, index < stops.count - 1, stops[index].leaveAt != time else { return }
+        stops[index].leaveAt = time
         invalidate(from: index)
     }
 
@@ -269,7 +304,33 @@ final class SectionPlanModel {
         if let anchor, anchor.index == index { return anchor.time.addingTimeInterval(-60) }
         guard index > 0 else { return date }
         guard let arrival = sections[index - 1].route?.endTime else { return nil }
+        if let leave = stops[index].leaveAt { return max(arrival, leave) }
         return arrival.addingTimeInterval(Double(stops[index].stay) * 60)
+    }
+
+    /// The journey's facts, once every section has a way.
+    var summary: Summary? {
+        let chosen = sections.compactMap(\.route)
+        guard chosen.count == sections.count else { return nil }
+        return Self.summary(chosen)
+    }
+
+    nonisolated static func summary(_ chosen: [Itinerary]) -> Summary? {
+        guard let first = chosen.first, let last = chosen.last else { return nil }
+        let rides = chosen.reduce(0) { $0 + $1.legs.filter(\.isTransit).count }
+        let stayed = zip(chosen, chosen.dropFirst()).reduce(0) { $0 + max(0, Int($1.1.startTime.timeIntervalSince($1.0.endTime))) }
+        return Summary(start: first.startTime, end: last.endTime, rides: rides, changes: max(0, rides - 1), stayed: stayed)
+    }
+
+    /// What a section shows while it has no way: it waits for the one in front (which found nothing or
+    /// failed), or for a place still to be chosen at either end.
+    enum Waiting: Equatable { case place, sectionBefore }
+
+    func waiting(_ index: Int) -> Waiting? {
+        guard sections.indices.contains(index), sections[index].state == .idle else { return nil }
+        if stops[index].place == nil || stops[index + 1].place == nil { return .place }
+        if index > 0, sections[index - 1].state != .found { return .sectionBefore }
+        return nil
     }
 
     /// Searches every section that has no way yet, in order. `current` stands in for "Current location".
