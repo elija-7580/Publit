@@ -2,6 +2,24 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 141) – 2026-12-05
+
+### Deutsch
+
+- Live-Fahrt: Eine Überblickskarte unter der aktuellen Etappe zeigt ohne Scrollen den vorigen Halt, wo du gerade bist oder den nächsten Halt, die folgenden Halte und den Ausstieg; die Liste darunter ist ein Linienplan mit Stationen, Zwischenhalten, Umstiegen mit Ausgangstipp und Fußwegen; die Karte markiert die Halte der aktuellen Fahrt.
+- Live-Aktivität: Der Countdown springt von selbst zum nächsten Ereignis, statt bei 0:00 stehen zu bleiben, und die Karte im Smart Stack der Apple Watch ist ein festes dreizeiliges Layout ohne Umbruch.
+- Widgets und Live-Aktivität nutzen die eigene Flächenfarbe der App statt Systemgrau.
+- Apple-Watch-Komplikation: nutzt bis zu drei Stunden lang den letzten bekannten Standort oder eine gespeicherte Haltestelle, wenn kein frischer Standort kommt; der Watch-Build wird jetzt mit der gemeinsamen App Group signiert.
+- Ausgänge: Gefundene Ausgänge bleiben 30 Tage auf dem Gerät und werden beim Fahrtstart geladen, mit einem zweiten Versuch, wenn der Kartenserver nicht antwortet.
+
+### English
+
+- Live trip: a glance card under the current stage shows the previous stop, where you are now or the next stop, the stops after it and the stop to get off, without scrolling; the trip list below is a line diagram with stations, intermediate stops, changes with exit advice and walks; the map marks the stops of the current ride.
+- Live Activity: the countdown moves on to the next event by itself instead of stopping at 0:00, and the Apple Watch Smart Stack card is a fixed three-line layout that never wraps.
+- Widgets and the Live Activity use the app's own surface colour instead of system grey.
+- Apple Watch complication: uses the last known position for up to three hours or a saved stop when no fresh location comes in; the watch build is now signed with the shared app group.
+- Station exits: found exits are kept on the device for 30 days and loaded when a trip starts, with a second try when the map server does not answer.
+
 ## Publit 1.3 (build 140) – 2026-12-04
 
 ### Deutsch
