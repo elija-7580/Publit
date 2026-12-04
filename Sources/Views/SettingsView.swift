@@ -19,7 +19,7 @@ struct SettingsView: View {
     @AppStorage(LiveOverlay.defaultsKey) private var extraLive = true
     @AppStorage(StationExits.enabledKey) private var exitNumbers = true
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
-    @AppStorage("mapPOI") private var mapPOI = true
+    @AppStorage("mapPOI") private var mapPOI = false
     @AppStorage(DirectionsApp.defaultsKey) private var directionsApp = DirectionsApp.apple.rawValue
     @AppStorage(SearchProvider.defaultsKey) private var searchProvider = SearchProvider.transitous.rawValue
     @AppStorage(GooglePlaces.keyDefaultsKey) private var googleKey = ""

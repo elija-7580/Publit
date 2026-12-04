@@ -107,7 +107,8 @@ route list. A floating capsule never covers the thing it points to: it hides onc
 
 ### Map (station map)
 - Top: white mode chips floating below the search bar; hints ("Zoom in to see stations") as white capsules under them.
-- Bottom trailing, one column: **layers** then **my location**, both `.mapControl`. Nothing in the nav bar except Done (trailing, system).
+- Bottom trailing, one column: **compass** (MapKit's `MKCompassButton`, only while the map is turned), **layers**, then **my location**, all inside the safe area. Never the system compass in the top corner (under the search bar, cut off by rounded screen corners, #335). Nothing in the nav bar except Done (trailing, system).
+- Look like Apple Maps' transit view (rules in `LiveMap`): muted base map, points of interest off by default. Zoomed out thin lines without edges (trains and metros 2.25 pt, trams 1.25 grey, buses 1), trains without a colour of their own in one rail blue (night shade on dark maps), small equal station dots (blue where trains stop), only the big stations named and one name bigger; vehicles as 8/6 pt dots. Close in 4/3/2.5 pt lines on a 1 pt edge, line badges never touching (a crowded one becomes a dot). Station symbols lifted on dark maps so they read at night.
 - Loading: the logo mark in a white circle in the middle, not blocking taps.
 - Selections open a sheet; the picked place's marker goes when the sheet closes.
 
