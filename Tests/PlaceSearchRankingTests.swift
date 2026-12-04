@@ -66,4 +66,15 @@ final class PlaceSearchRankingTests: XCTestCase {
         XCTAssertEqual(hits.count, PlaceSearchRanking.limit)
         XCTAssertEqual(Set(hits.map(\.id)).count, hits.count)
     }
+
+    /// Nearby's own stop search (#337): stops first, then places, never more than a few rows.
+    func testStopSearchOnNearbyListsStopsFirstAndFew() throws {
+        let place = PlaceHit.suggestion(suggestion("Rathaus Café", "Wien"))
+        let stops = try (1...8).map { PlaceHit.match(try match("s\($0)", "Stop \($0)")) }
+        let shown = StopSearchHits.shown([place] + stops)
+        XCTAssertEqual(shown.count, StopSearchHits.limit)
+        XCTAssertTrue(shown.allSatisfy(\.isStop), "eight stops leave no room for the café")
+        let few = StopSearchHits.shown([place, stops[0]])
+        XCTAssertEqual(few.map(\.id), [stops[0].id, place.id])
+    }
 }

@@ -81,7 +81,7 @@ struct GoogleMapView: UIViewRepresentable {
     var content: GoogleMapContent
     var camera: GoogleCamera
     @AppStorage("mapBase") private var storedBase = MapBase.defaultValue
-    @AppStorage("mapPOI") private var pointsOfInterest = true
+    @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
     @Environment(\.colorScheme) private var colorScheme
 

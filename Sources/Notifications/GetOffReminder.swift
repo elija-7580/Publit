@@ -34,7 +34,8 @@ enum GetOffReminder {
         guard granted else { return .denied }
 
         let content = UNMutableNotificationContent()
-        content.title = L10n.t("Get off soon")
+        // What to do and where first (#300): VoiceOver reads the title before the rest.
+        content.title = GetOffWatch.title(exit: leg.to.name)
         content.body = L10n.f("%@ reaches %@ at %@.", leg.lineName, leg.to.name, Fmt.time(leg.endTime, tz: leg.to.tz))
         content.sound = .default
         content.interruptionLevel = .active
