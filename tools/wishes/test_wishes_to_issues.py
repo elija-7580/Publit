@@ -35,6 +35,12 @@ class Body(unittest.TestCase):
         b = wi.issue_body(wish(7, body="line one\n\n@someone"))
         self.assertIn("> line one\n>\n> @​someone", b)
         self.assertEqual(wi.MARKER.search(b).group(1), "7")
+        self.assertNotIn("Contact:", b)
+
+    def test_contact_hint_without_address(self):
+        b = wi.issue_body(wish(7) | {"contact": True})
+        self.assertIn("Contact: the author left an e-mail address", b)
+        self.assertNotIn("@", b)
 
 
 class ExitReports(unittest.TestCase):

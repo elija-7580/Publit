@@ -31,7 +31,23 @@ final class WishesTests: XCTestCase {
         XCTAssertEqual(WishesClient.failure(429, Data()), .slowDown)
         XCTAssertEqual(WishesClient.failure(422, Data(#"{"error":"links"}"#.utf8)), .links)
         XCTAssertEqual(WishesClient.failure(422, Data(#"{"error":"title"}"#.utf8)), .tooShort)
+        XCTAssertEqual(WishesClient.failure(422, Data(#"{"error":"email"}"#.utf8)), .email)
         XCTAssertEqual(WishesClient.failure(500, Data()), .unavailable)
+    }
+
+    func testOptionalEmail() async {
+        XCTAssertTrue(WishesClient.isValidEmail(""))
+        XCTAssertTrue(WishesClient.isValidEmail(" fahrgast@example.org "))
+        XCTAssertTrue(WishesClient.isValidEmail("x.y+z@sub.example.de"))
+        for bad in ["a@b", "a b@c.de", "<a@b.de>", "a@-b.de", "@b.de", "a@@b.de", "a@b..de"] {
+            XCTAssertFalse(WishesClient.isValidEmail(bad), bad)
+        }
+        do {
+            try await WishesClient(voter: WishesClient.newVoter()).suggest(title: "A good wish", body: "", email: "nope")
+            XCTFail("should throw")
+        } catch {
+            XCTAssertEqual(error as? WishesClient.Failure, .email)
+        }
     }
 
     func testLanguage() {
