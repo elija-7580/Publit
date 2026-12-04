@@ -222,10 +222,10 @@ final class OwnTicketTests: XCTestCase {
             let m = PlanModel()
             let before = m.queryKey
             let linz = SavedPlace(id: "linz", name: "Linz Hbf", subtitle: nil, lat: 48.29, lon: 14.29, stopId: "x:linz")
-            m.via = PlanVia(place: linz, stopId: "x:linz")
+            m.addVia(PlanVia(place: linz, stopId: "x:linz"))
             let through = m.queryKey
             XCTAssertNotEqual(through, before)
-            m.via?.stayMinutes = 60
+            m.setViaStay(60, at: 0)
             XCTAssertNotEqual(m.queryKey, through)
             XCTAssertEqual(PlanVia.stayTitle(0), "Ride through")
             XCTAssertEqual(PlanVia.stayTitle(60), "Stay at least 1 h")

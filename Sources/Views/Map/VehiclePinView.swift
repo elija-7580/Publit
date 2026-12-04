@@ -62,12 +62,17 @@ final class VehiclePinView: MKAnnotationView {
             badge.font = .systemFont(ofSize: 13, weight: .bold)
         }
         if restyle, v.compact {
-            // Zoomed out: a dot in the line's colour on a white ring, no name, no arrow. Hundreds of
-            // them stay readable (and cheap to draw); tapping one still opens the train.
-            let d: CGFloat = 12
+            // Zoomed out (or crowded close in): a small dot in the line's colour, no name, no arrow, on a
+            // thin ring in the map's own colour so it stands off the line it runs on (8 pt over a city,
+            // 6 over a region; before 12 pt on a white ring, which crowded the lines). Tapping one still
+            // opens the trip: the tap area stays 28 pt.
+            let d = CGFloat(v.dotSize)
+            let dark = traitCollection.userInterfaceStyle == .dark
             badge.text = nil
-            badge.backgroundColor = UIColor(hex: LiveMap.colorHex(v.colorHex, mode: v.mode))
+            badge.backgroundColor = UIColor(hex: LiveMap.strokeHex(LiveMap.colorHex(v.colorHex, mode: v.mode), dark: dark))
             badge.layer.cornerRadius = d / 2
+            badge.layer.borderWidth = 1
+            badge.layer.borderColor = (dark ? UIColor(white: 0.08, alpha: 1) : UIColor.white).cgColor
             frame.size = CGSize(width: 28, height: 28)
             badge.frame = CGRect(x: (bounds.width - d) / 2, y: (bounds.height - d) / 2, width: d, height: d)
             centerOffset = .zero
@@ -78,6 +83,8 @@ final class VehiclePinView: MKAnnotationView {
         if v.compact { return }
         if restyle {
             badge.layer.cornerRadius = 5
+            badge.layer.borderWidth = 1.5
+            badge.layer.borderColor = UIColor.white.cgColor
             let colors = v.lineColors
             badge.text = v.lineName
             badge.backgroundColor = UIColor(hex: colors.background)
@@ -125,6 +132,8 @@ final class VehiclePinView: MKAnnotationView {
             badge.backgroundColor = UIColor(hex: colors.background)
             badge.textColor = UIColor(hex: colors.text)
             badge.layer.cornerRadius = 4
+            badge.layer.borderWidth = 1.5
+            badge.layer.borderColor = UIColor.white.cgColor
             accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
         }
         // Picture on the left, name on the right, the picture's centre on the vehicle's position.

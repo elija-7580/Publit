@@ -2,6 +2,30 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 140) – 2026-12-04
+
+### Deutsch
+
+- Stationskarte wie eine ÖV-Karte: feine Linien, herausgezoomt das ganze Netz, nur große Stationen beschriftet, gut lesbare Symbole im Dunkelmodus, Kompass bei den Knöpfen (#335).
+- Bis zu zwei Zwischenhalte mit Aufenthalt in der Von/Nach-Karte; Routen zeigen, wo sie vorbeikommen.
+- „In Abschnitten planen“ neu gebaut: Gesamtübersicht, feste Abfahrt pro Halt, Verkehrsmittel pro Abschnitt.
+- Routenoptionen und Schnellfilter in einer kompakten Zeile.
+- Routendetails: den nächsten nehmen statt einer Fahrt, die du verpasst (#324).
+- In der Nähe: Station direkt auf dem Bildschirm suchen, auch ohne Standort (#337).
+- Live-Fahrt: Fußweg antippen, um den Weg auf der Karte zu sehen (#322).
+- VoiceOver und TalkBack sagen Verspätungen und das Aussteigen an (#300).
+
+### English
+
+- Station map looks like a transit map: thin lines, the whole network zoomed out, only big stations named, readable symbols in dark mode, compass inside the controls (#335).
+- Up to two via stops with stay in the From/To card; routes show where they pass them.
+- Plan in sections rebuilt: journey summary, fixed departure per stop, mode per section.
+- Route options and quick filters in one compact row.
+- Route detail: take the next one instead of a ride you will miss (#324).
+- Nearby: search a stop right on the screen, also with location off (#337).
+- Live trip: tap the walk to see the way on the map (#322).
+- VoiceOver and TalkBack announce delays and when to get off (#300).
+
 ## Publit 1.3 (build 139) – 2026-12-03
 
 ### Deutsch

@@ -84,6 +84,9 @@ struct TransitMapView: UIViewRepresentable {
     var placesVersion = 0
     /// Which way the iPhone points (compass), for the arrow on your position.
     var heading: Double? = nil
+    /// The compass goes into the map controls column (`MapCompassView`) instead of MapKit's own top
+    /// corner, where it sat under the search bar and off the rounded screen corner (#335).
+    var compassLink: MapCompassLink? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -91,7 +94,11 @@ struct TransitMapView: UIViewRepresentable {
         let map = MKMapView()
         map.delegate = context.coordinator
         map.showsUserLocation = true
-        map.showsCompass = true
+        map.showsCompass = compassLink == nil
+        if let link = compassLink {
+            // Handed over after this update pass: changing observed state while SwiftUI builds the view warns.
+            Task { @MainActor in link.map = map }
+        }
         map.showsScale = true
         map.isRotateEnabled = true
         context.coordinator.applyLook(look, to: map, animated: false)
@@ -331,7 +338,7 @@ struct TransitMapView: UIViewRepresentable {
                 versions.vehicles = c.vehiclesVersion
                 let glide = parent.glide
                 diff(c.vehicles.filter { $0.coordinate.isValidCoordinate }.map { ($0.id, $0) }, into: &vehiclePins, map: map, make: VehiclePin.init) { pin, v in
-                    let changedLook = pin.vehicle.name != v.name || pin.vehicle.colorHex != v.colorHex || pin.vehicle.compact != v.compact
+                    let changedLook = pin.vehicle.name != v.name || pin.vehicle.colorHex != v.colorHex || pin.vehicle.compact != v.compact || pin.vehicle.dotSize != v.dotSize
                     pin.vehicle = v
                     let target = v.coordinate.clCoordinate
                     if abs(pin.coordinate.latitude - target.latitude) > 1e-7 || abs(pin.coordinate.longitude - target.longitude) > 1e-7 {
@@ -389,8 +396,8 @@ struct TransitMapView: UIViewRepresentable {
                 if groups[key] == nil { order.append(key); groups[key] = (s.mode, s.colorHex, []) }
                 groups[key]?.lines.append(line)
             }
-            // Like Apple Maps' transit view: every line on a light edge (casing), so lines lead and
-            // streets stay in the background. All edges first, then the lines on top of them.
+            // Close in, every line on a hairline edge (casing, 1 pt each side), so lines stay apart from
+            // the streets. All edges first, then the lines on top of them.
             let made: [(casing: LineOverlay, line: LineOverlay)] = order.compactMap { key in
                 guard let g = groups[key] else { return nil }
                 let casing = LineOverlay(g.lines)
@@ -466,14 +473,17 @@ struct TransitMapView: UIViewRepresentable {
             }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }
             let r = MKMultiPolylineRenderer(multiPolyline: line)
-            // Near-black lines are lifted on dark maps (satellite maps are dark too), pale ones darkened on light maps.
+            // Near-black lines are lifted on dark maps (satellite maps are dark too), pale ones darkened on light maps;
+            // the zoomed-out rail blue and tram grey get their night shades (`LiveMap.strokeHex`).
             let dark = mapView.traitCollection.userInterfaceStyle == .dark
+            let tier: LiveMap.Tier = line.isThin ? .city : .detail
             if line.isCasing {
-                r.strokeColor = dark ? UIColor(white: 0.08, alpha: 0.9) : UIColor(white: 1, alpha: 0.95)
-                r.lineWidth = line.isThin ? 3 : LineOverlay.width(line.mode) + 3
+                r.strokeColor = dark ? UIColor(white: 0.08, alpha: 0.85) : UIColor(white: 1, alpha: 0.9)
+                r.lineWidth = CGFloat(LiveMap.casingWidth(line.mode, tier: tier) ?? 0)
             } else {
-                r.strokeColor = UIColor(hex: LineColors.strokeHex(line.colorHex, dark: dark))
-                r.lineWidth = line.isThin ? LineOverlay.thinWidth(line.mode) : LineOverlay.width(line.mode)
+                r.strokeColor = UIColor(hex: LiveMap.strokeHex(line.colorHex, dark: dark))
+                r.lineWidth = CGFloat(LiveMap.lineWidth(line.mode, tier: tier))
+                r.alpha = CGFloat(LiveMap.lineAlpha(line.colorHex, tier: tier))
             }
             r.lineCap = .round
             r.lineJoin = .round
@@ -657,22 +667,11 @@ final class LineOverlay: MKMultiPolyline {
     /// Zoomed out over a region: a hairline, so the dots of the trains lead.
     var isThin = false
 
-    /// Bolder than before: the lines are what this map is about.
-    static func width(_ mode: String) -> CGFloat {
-        switch ModeGroup.of(mode) {
-        case .train, .suburban, .subway: return 5
-        case .tram: return 4
-        default: return 3
-        }
-    }
+    /// Close in (rules in `LiveMap.lineWidth`): 4 pt trains and metros, 3 trams, 2.5 buses.
+    static func width(_ mode: String) -> CGFloat { CGFloat(LiveMap.lineWidth(mode, tier: .detail)) }
 
-    /// Zoomed out: trains and metros 2.5 pt, trams and buses a 1 pt web under them (Apple's transit view).
-    static func thinWidth(_ mode: String) -> CGFloat {
-        switch ModeGroup.of(mode) {
-        case .train, .suburban, .subway: return 2.5
-        default: return 1.2
-        }
-    }
+    /// Zoomed out, as on Apple's transit view: trains and metros 2.25 pt, trams 1.25, buses 1.
+    static func thinWidth(_ mode: String) -> CGFloat { CGFloat(LiveMap.lineWidth(mode, tier: .city)) }
 }
 
 final class StationPin: NSObject, MKAnnotation {
@@ -781,6 +780,8 @@ final class StationPinView: MKAnnotationView {
 
     private func updateColors() {
         label.layer.shadowColor = UIColor.systemBackground.resolvedColor(with: traitCollection).cgColor
+        // The symbol has a night version (#335): redrawn when the map turns dark or light.
+        if let station = (annotation as? StationPin)?.station { show(station) }
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -788,7 +789,7 @@ final class StationPinView: MKAnnotationView {
     func show(_ s: MapStation) {
         let size: CGFloat = s.isMajor ? 24 : (s.isPole ? 16 : 18)
         image = nil
-        iconView.image = Self.icon(mode: s.mainMode, size: size)
+        iconView.image = Self.icon(mode: s.mainMode, size: size, dark: traitCollection.userInterfaceStyle == .dark)
         displayPriority = s.isMajor ? .defaultHigh : .defaultLow
         zPriority = s.isMajor ? .init(rawValue: 400) : .init(rawValue: 300)
         accessibilityLabel = s.name
@@ -814,17 +815,24 @@ final class StationPinView: MKAnnotationView {
         }
     }
 
-    static func icon(mode: String, size: CGFloat) -> UIImage {
-        let key = "\(mode)|\(size)"
+    /// On a dark map the mode's colour is lifted until it stands off the map (`LiveMap.symbolHex`) and
+    /// the white rim is a little stronger, with a dark edge outside it: the dark blue and purple
+    /// symbols of trains, S-Bahn, metro and tram were hard to make out at night (#335).
+    static func icon(mode: String, size: CGFloat, dark: Bool = false) -> UIImage {
+        let key = "\(mode)|\(size)|\(dark)"
         if let hit = cache[key] { return hit }
         let img = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
             let rect = CGRect(x: 0, y: 0, width: size, height: size)
+            if dark {
+                UIColor(white: 0, alpha: 0.6).setFill()
+                UIBezierPath(roundedRect: rect, cornerRadius: size * 0.32).fill()
+            }
             // A rounded square with the mode's symbol, as Apple Maps marks stations.
             let shape = UIBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: size * 0.3)
-            UIColor(hex: ModeStyle.defaultHex(mode)).setFill()
+            UIColor(hex: LiveMap.symbolHex(mode, dark: dark)).setFill()
             shape.fill()
             UIColor.white.setStroke()
-            shape.lineWidth = 1.5
+            shape.lineWidth = dark ? 1.75 : 1.5
             shape.stroke()
             let cfg = UIImage.SymbolConfiguration(pointSize: size * 0.48, weight: .bold)
             if let sym = UIImage(systemName: ModeStyle.symbol(mode), withConfiguration: cfg)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
