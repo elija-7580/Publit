@@ -421,7 +421,7 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 
 ### 16a. Wunschliste – `WishesView`
 - Dieselbe Liste wie publit.eu/wuensche (`WishesClient`, `https://publit.eu/api/wishes`).
-- **Suggest a feature**: „What should Publit do?“ (mind. 6 Zeichen), „Details (optional)“, „Send wish“; Meldungen „Thanks! Your wish is in.“, „This wish already exists – just vote for it.“, „At most two links, please.“, „Too many requests. Please wait a moment.“. Ein neuer Wunsch startet mit der eigenen Stimme.
+- **Suggest a feature**: „What should Publit do?“ (mind. 6 Zeichen), „Details (optional)“, „Your e-mail (optional)“ (E-Mail-Tastatur, ohne Autokorrektur), „Send wish“; Fußzeile „Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.“ mit Link „Privacy policy“ (publit.eu/privacy/#wishes-email). Meldungen „Thanks! Your wish is in.“, „This wish already exists – just vote for it.“, „At most two links, please.“, „This e-mail address does not look right. Leave the field empty or check it, please.“ (`WishesClient.isValidEmail`, vor dem Senden und als Server-Antwort `email`), „Too many requests. Please wait a moment.“. Ein neuer Wunsch startet mit der eigenen Stimme. Die E-Mail speichert der Server getrennt vom Wunsch, nie öffentlich und nicht auf GitHub (das Issue sagt nur „Contact: …“); Löschung nach 365 Tagen.
 - **Wishes**: Sortierung „Most votes“ / „Newest“, Pfeil mit Stimmenzahl (antippen = abstimmen / Stimme zurücknehmen), Status „Planned“, „In progress“, „Done“; Ziehen zum Aktualisieren; nicht erreichbar → „Try again“.
 - Kein Konto: eine zufällige ID (`publit.wishes.voter`) auf dem Gerät markiert die Stimmen; der Server speichert keine Adressen. Link „Also on publit.eu“.
 
@@ -528,7 +528,7 @@ Das Panel hat eigene Ränder (`panelSafeArea`, `panelMargins`, Issue #113): Seit
 - **Diagnose** (`HangLog`, `CrashReports`, `MainThreadSampler`): Hänger ≥ 2 s mit Stack, fehlgeschlagene Requests (nur Art), Abstürze (MetricKit), unerwartete Beendigungen – ohne Orte/Haltestellen/Tickets; bleibt auf dem Gerät bis „Share diagnostics“. Speicherwarnungen von iOS stehen mit dem eigenen Speicherverbrauch der App („Publit uses … MB“) im Protokoll; ein Timeout einer Anfrage, die iOS mit der App im Hintergrund eingefroren hat, bleibt ein Schritt und wird kein eigener Fehler-Eintrag.
 - **Overpass/OpenStreetMap** (`StationExits`): nur für Stationsausgänge, nur die Lage des Ausgangs, Ergebnis nur im Speicher; Schalter in Einstellungen → Data.
 - **publit.eu „Not right?“** (`WishesClient.report`): nur wenn jemand die Einstiegsempfehlung korrigiert; nur Stationsangaben (Name, Lage ~100 m, Linie, Richtung, alt/neu), keine Geräte-ID, kein Standort.
-- **Wunschliste** (`WishesClient`): nur auf der Wunsch-Seite; sendet Wunsch-Text, Sprache (de/en) und die zufällige Abstimmungs-ID.
+- **Wunschliste** (`WishesClient`): nur auf der Wunsch-Seite; sendet Wunsch-Text, Sprache (de/en), die zufällige Abstimmungs-ID und – nur wenn eingetragen – die E-Mail für Rückfragen (privat auf dem Server, nach spätestens 12 Monaten gelöscht; im Privacy Manifest als „Email Address“, App-Funktion, nicht Tracking).
 - **Kalender** (`CalendarSuggestions`): nur nach Einschalten; Termine werden nur auf dem Gerät gelesen, nicht gespeichert; nur der Ort eines angetippten Termins wird nachgeschlagen (§8a).
 - **Datenexport** (`DataExport`): alle gespeicherten Daten (Orte, Linien, Fahrten, Suchverlauf, Tickets ohne Bilder) als JSON über Teilen-Dialog.
 - `PrivacyInfo.xcprivacy` in App und Widgets.
