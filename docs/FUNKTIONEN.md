@@ -121,7 +121,8 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 - **Störungen** (Abschnitt „Alerts“, `ServiceAlertsView`): nach Schwere sortiert, dedupliziert, aufklappbar.
 - **Abdeckungswarnung** (`CoverageBanner`) „Not reliable here“, wenn der Standort in einem Gebiet mit fehlenden Daten liegt.
 - Toolbar: „Station map“ (Karte), Einstellungen (Zahnrad).
-- Zustände: „Location is off“ (Hinweis, Planen geht trotzdem), „Departures unavailable“, „No departures nearby“ („No departures within 5 km …“ + Button Stationskarte), „Couldn't refresh. Times may be out of date.“, Offline-Hinweis „Offline. Showing data from HH:MM.“
+- **„Departures at a stop“** (`NearbyStopSearch`, `StopSearchHits`, Wunsch #52 / #337): Suchfeld „Search stop or place“ direkt im Board (graue Mulde mit Lupe, ✕ leert). Treffer erscheinen gleich darunter (höchstens 6, Haltestellen vor Orten, gleiche Suche wie „Where to now?“, „Save“ per Wischen); Tippen öffnet die Abfahrten der Haltestelle (`StopDeparturesView`), ein Ort oder eine Adresse die der nächsten Haltestelle im Umkreis von 1,2 km (sonst „No station found near “…”.“). Ohne Standort steht das Feld direkt unter „Location is off“, mit Standort am Ende des Boards (für eine andere Haltestelle, ohne Umweg über die Stationskarte).
+- Zustände: „Location is off“ (Hinweis, Planen geht trotzdem; Knopf „Open Settings“, darunter die Haltestellensuche), „Departures unavailable“, „No departures nearby“ („No departures within 5 km …“ + Button Stationskarte), „Couldn't refresh. Times may be out of date.“, Offline-Hinweis „Offline. Showing data from HH:MM.“
 - Pull-to-Refresh, automatische Aktualisierung im Vordergrund.
 
 ## 4. Abfahrtstafel einer Haltestelle – `StopDeparturesView`
@@ -593,6 +594,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `RideCheckRow` | Live-Fahrt: „Wrong vehicle?“ / „Missed your stop?“ mit Alternativen, „I'm on this vehicle“, „Plan from this vehicle“ (§13) |
 | `RunSwitchRow` | Live-Fahrt: „On an earlier/later %@“ nach dem automatischen Wechsel auf den erwischten Kurs, „Back to the planned connection“, „OK“ (§13) |
 | `VehicleTrackingView` | „Track vehicle“: Fahrzeug einer Abfahrt auf großer Karte verfolgen (§6) |
+| `NearbyStopSearch` | Haltestellensuche direkt in „In der Nähe“: Feld, Treffer darunter, Tippen öffnet die Abfahrten (bei einem Ort die der nächsten Haltestelle) (§3) |
 | `PlaceHitRow` | Treffer der Ortssuche: Haltestelle, Adresse oder Ort, Apple-Vorschläge werden beim Antippen nachgeschlagen; „Save“ per Wischen (§9) |
 | `HeadingDot` | Dein Standort mit Lichtkegel in Blickrichtung auf allen Karten (SwiftUI über `YouAreHere`, Stationskarte über `UserHeadingView`) (§3) |
 | `ExitMark` | Tür-Markierung des gewählten Stationsausgangs auf der Karte der Live-Fahrt (§13) |
