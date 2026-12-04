@@ -106,6 +106,29 @@ final class CityGuideTests: XCTestCase {
         XCTAssertEqual(cue?.kind, .turn)
     }
 
+    /// #300: a late ride ahead is said with the stage, again for each new minute count; "get off now" at the stop.
+    func testDelayAndGetOffNowAreSaid() throws {
+        let it = try munich()
+        let steps = TripGuide.steps(it)
+        let wait = try XCTUnwrap(steps.first { $0.kind == .wait && $0.legIndex == 3 })
+        let t = it.legs[3].startTime.addingTimeInterval(-90)
+        var late = it
+        late.legs[3].startTime = it.legs[3].scheduledStartTime.addingTimeInterval(5 * 60)
+        let cue = try XCTUnwrap(GuideCues.current(wait, late, at: t, walk: nil, position: nil, progress: nil))
+        XCTAssertEqual(cue.kind, .delay)
+        XCTAssertTrue(cue.text.hasPrefix("U6 is 5 min late."), cue.text)
+        late.legs[3].startTime = it.legs[3].scheduledStartTime.addingTimeInterval(7 * 60)
+        let later = try XCTUnwrap(GuideCues.current(wait, late, at: t, walk: nil, position: nil, progress: nil))
+        XCTAssertNotEqual(later.key, cue.key, "a new delay is said again")
+        XCTAssertEqual(GuideCues.current(wait, it, at: t, walk: nil, position: nil, progress: nil)?.kind, .stage)
+
+        let ride = try XCTUnwrap(steps.first { $0.kind == .ride && $0.legIndex == 1 })
+        let last = it.legs[1].allStops.count - 1
+        let now = try XCTUnwrap(GuideCues.current(ride, it, at: it.legs[1].endTime, walk: nil, position: nil, progress: .atStop(index: last)))
+        XCTAssertEqual(now.kind, .getOff)
+        XCTAssertEqual(now.text, "Get off here: \(it.legs[1].to.name)")
+    }
+
     func testAlternativeArrivesFirst() throws {
         let it = try munich()
         let late = try changed(it, track: "51")

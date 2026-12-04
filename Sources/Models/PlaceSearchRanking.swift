@@ -133,3 +133,15 @@ enum PlaceSearchRanking {
         return Array(out.filter { seen.insert($0.id).inserted }.prefix(limit))
     }
 }
+
+/// The stop search right on Nearby (wish #52, #337): a short list under the field, stops before
+/// places. A place shows the departures of the stop closest to it, within `placeRadius`.
+enum StopSearchHits {
+    static let limit = 6
+    /// A place farther than this (metres) from every stop has no departures "there".
+    static let placeRadius = 1200
+
+    static func shown(_ hits: [PlaceHit]) -> [PlaceHit] {
+        Array((hits.filter(\.isStop) + hits.filter { !$0.isStop }).prefix(limit))
+    }
+}

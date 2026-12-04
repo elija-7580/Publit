@@ -284,3 +284,29 @@ enum RouteBuilder {
         return route
     }
 }
+
+/// Skip a ride, take the next one (wish #47, #324): the legs before the ride stay as they are, and the
+/// rest is planned again from the ride's stop, leaving after the ride you skip. Of the ways found, the one
+/// that arrives first (then the one that leaves first); never the skipped vehicle itself.
+enum SkipRide {
+    /// Where the search for the rest starts: the ride's stop, one minute after the ride leaves.
+    static func restart(_ route: Itinerary, at index: Int) -> RouteBuilder.Restart? {
+        guard route.legs.indices.contains(index), route.legs[index].isTransit, let last = route.legs.last else { return nil }
+        let ride = route.legs[index]
+        return RouteBuilder.Restart(from: ride.from, to: last.to, earliest: ride.startTime.addingTimeInterval(60))
+    }
+
+    /// The route with the ride at `index` skipped, from the routes `found` from its stop; nil when none fits.
+    static func next(_ route: Itinerary, at index: Int, from found: [Itinerary]) -> Itinerary? {
+        guard route.legs.indices.contains(index), route.legs[index].isTransit else { return nil }
+        let skipped = route.legs[index]
+        let candidates: [(route: Itinerary, ride: Leg)] = RouteBuilder.choices(for: route, at: index, from: found).compactMap { c in
+            guard let ride = c.legs.dropFirst(index).first(where: \.isTransit), ride.startTime > skipped.startTime else { return nil }
+            if let id = ride.tripId, id == skipped.tripId { return nil }
+            return (c, ride)
+        }
+        return candidates.min { a, b in
+            (a.route.endTime, a.ride.startTime) < (b.route.endTime, b.ride.startTime)
+        }?.route
+    }
+}

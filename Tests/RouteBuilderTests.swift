@@ -172,6 +172,26 @@ final class RouteBuilderTests: XCTestCase {
         XCTAssertEqual(choices[1].routeKey, a.routeKey, "the route as it is stays recognisable")
     }
 
+    /// Wish #47 (#324): skip the bus, take the next one; the walk before it stays.
+    func testSkippingARideTakesTheNextOneFromItsStop() throws {
+        let a = try planned()
+        let cut = try XCTUnwrap(SkipRide.restart(a, at: 1))
+        XCTAssertEqual(cut.from.name, "S1")
+        XCTAssertEqual(cut.to.name, "S4")
+        XCTAssertEqual(cut.earliest, time(7), "after the skipped bus leaves")
+        XCTAssertNil(SkipRide.restart(a, at: 0), "a walk is not skipped")
+
+        let sameBus = route("B0", [try leg("BUS", 1, 4, start: 6, end: 30, trip: "BUS-1-6")])
+        let nextBus = route("B1", [try leg("BUS", 1, 2, start: 16, end: 26), try leg("TRAM", 2, 3, start: 30, end: 40),
+                                   try leg("WALK", 3, 4, start: 40, end: 44)])
+        let subway = route("B2", [try leg("SUBWAY", 1, 4, start: 20, end: 38)])
+        let next = try XCTUnwrap(SkipRide.next(a, at: 1, from: [sameBus, nextBus, subway]))
+        XCTAssertEqual(next.legs.map(\.mode), ["WALK", "SUBWAY"], "the way that arrives first")
+        XCTAssertEqual(next.legs[0].tripId, a.legs[0].tripId)
+        XCTAssertEqual(next.builtFrom?.count, 2)
+        XCTAssertNil(SkipRide.next(a, at: 1, from: [sameBus]), "the skipped vehicle is no next one")
+    }
+
     func testABuiltRouteIsRefreshedThroughEachOfItsParts() async throws {
         let a = try planned()
         let b = route("B", [try leg("SUBWAY", 2, 4, start: 25, end: 33)])
