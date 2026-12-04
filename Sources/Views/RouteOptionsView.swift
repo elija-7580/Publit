@@ -160,15 +160,21 @@ struct RouteOptionsView: View {
 struct RouteOptionsButton: View {
     /// One small line (Plan): the options are there, but not in the way.
     var compact = false
-    /// A tile in the Plan form's options row (`PlanOptionsTiles`).
+    /// A tile (`PlanOptionTile`, the release story's picture of the Plan form).
     var tile = false
+    /// A chip in the Plan form's options row (`PlanOptionsRow`): the filters themselves when set.
+    var chip = false
     @Environment(AppState.self) private var app
     @State private var showing = false
 
     var body: some View {
         let options = app.routeOptions
         Button { showing = true } label: {
-            if tile {
+            if chip {
+                PlanOptionChip(symbol: options.isDefault ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill",
+                               title: options.isDefault ? L10n.t("Route options") : options.summary ?? L10n.t("Route options"),
+                               active: !options.isDefault)
+            } else if tile {
                 PlanOptionTile(symbol: options.isDefault ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill",
                                title: L10n.t("Route options"), value: options.summary ?? L10n.t("All modes"),
                                active: !options.isDefault)
