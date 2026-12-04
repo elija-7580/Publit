@@ -56,6 +56,8 @@ def issue_body(w):
             f"Wish #{w['id']} from the [Publit wish list](https://publit.eu/wuensche/) "
             f"({w.get('lang', 'en')}, {w.get('votes', 0)} votes when filed). Filed automatically; "
             f"the wish's status on publit.eu follows this issue (labels `planned`, `in progress`, `released`).\n\n"
+            + ("Contact: the author left an e-mail address for questions. It is private and stays on the wish "
+               f"server (`wishes.py contacts`, wish {w['id']}).\n\n" if w.get("contact") else "") +
             f"<!-- publit-wish:{w['id']} -->\n")
 
 
