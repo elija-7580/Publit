@@ -233,7 +233,7 @@ struct LiveTripView: View {
             .environment(\.liveBarInset, 0)
         }
         .sensoryFeedback(trigger: feedback) { _, _ in
-            feedbackKind == .platform ? SensoryFeedback.warning : SensoryFeedback.impact(weight: .heavy, intensity: 1)
+            feedbackKind == .platform || feedbackKind == .delay ? SensoryFeedback.warning : SensoryFeedback.impact(weight: .heavy, intensity: 1)
         }
         .onChange(of: cue) { _, new in announce(new) }
         .onAppear {
@@ -932,6 +932,7 @@ private struct GuideMap: View {
                         .matteSurface(in: Circle())
                 }
                 .accessibilityLabel(Text(followHeading ? L10n.t("Stop turning the map") : L10n.t("Turn the map with you")))
+                .accessibilityAddTraits(followHeading ? .isSelected : [])
                 .accessibilityIdentifier("guideFollowHeading")
                 Button(action: toggleOverview) {
                     Image(systemName: away ? "location.fill" : "map")
@@ -951,6 +952,7 @@ private struct GuideMap: View {
                         .matteSurface(in: Circle())
                 }
                 .accessibilityLabel(Text(voice ? L10n.t("Turn off spoken directions") : L10n.t("Turn on spoken directions")))
+                .accessibilityAddTraits(voice ? .isSelected : [])
                 .accessibilityIdentifier("guideMapVoice")
             }
             .buttonStyle(.plain)

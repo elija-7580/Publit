@@ -173,7 +173,7 @@ struct TransferInfo: Equatable, Sendable {
 /// Something worth saying (and a short vibration) during a started trip. The key makes sure
 /// each one comes once.
 struct GuideCue: Equatable, Sendable {
-    enum Kind: Sendable { case stage, turn, getOff, platform }
+    enum Kind: Sendable { case stage, turn, getOff, platform, delay }
     let kind: Kind
     let key: String
     let text: String
@@ -194,6 +194,17 @@ enum GuideCueSpeaker: Equatable, Sendable {
 enum GuideCues {
     /// A turn is announced this far ahead.
     static let turnAhead = 30.0
+    /// A ride ahead this late (minutes) is said with the stage (#300); every new minute count is said again.
+    static let delayWorthSaying = 2
+
+    /// "U6 is 5 min late." in front of the stage's own words, for the ride waited or walked to (#300).
+    private static func withDelay(_ cue: GuideCue, ride i: Int?, _ it: Itinerary, at now: Date) -> GuideCue {
+        guard let i, it.legs[i].isTransit, it.legs[i].startTime > now, it.legs[i].cancelled != true else { return cue }
+        let late = it.legs[i].delayMinutes
+        guard late >= delayWorthSaying else { return cue }
+        return GuideCue(kind: .delay, key: "\(cue.key)|late\(late)",
+                        text: L10n.f("%@ is %lld min late.", it.legs[i].lineName, late) + " " + cue.text)
+    }
 
     /// The transit leg whose platform matters now: the one waited for, or the next one.
     static func platformLeg(_ step: GuideStep, _ it: Itinerary) -> Int? {
@@ -221,7 +232,8 @@ enum GuideCues {
                                 text: [next.instruction(destination: target), next.exitNote].compactMap { $0 }.joined(separator: ". "))
             }
             let target = it.legs[(step.legIndex + 1)...].first(where: \.isTransit)?.from.name ?? leg.to.name
-            return GuideCue(kind: .stage, key: "stage|\(step.id)", text: leg.goTo(target))
+            return withDelay(GuideCue(kind: .stage, key: "stage|\(step.id)", text: leg.goTo(target)),
+                             ride: platformLeg(step, it), it, at: now)
         case .wait:
             let line = leg.lineName
             let text: String
@@ -230,10 +242,14 @@ enum GuideCues {
             case let (d?, nil): text = L10n.f("Take %@ towards %@", line, d)
             default: text = L10n.f("Take %@", line)
             }
-            return GuideCue(kind: .stage, key: "stage|\(step.id)", text: text)
+            return withDelay(GuideCue(kind: .stage, key: "stage|\(step.id)", text: text), ride: step.legIndex, it, at: now)
         case .ride:
             if let progress, TripGuide.stopsLeft(progress, count: leg.allStops.count) == 1 {
                 return GuideCue(kind: .getOff, key: "getoff|\(step.legIndex)", text: L10n.f("Next stop: %@. Get off there.", leg.to.name))
+            }
+            // At the stop to get off (#300): "get off now", once.
+            if case .atStop(let i)? = progress, i == leg.allStops.count - 1 {
+                return GuideCue(kind: .getOff, key: "getoffnow|\(step.legIndex)", text: L10n.f("Get off here: %@", leg.to.name))
             }
             return GuideCue(kind: .stage, key: "stage|\(step.id)", text: L10n.f("Get off at %@", leg.to.name))
         case .arrive:
