@@ -200,6 +200,28 @@ enum ComplicationStore {
         #endif
     }
 
+    // MARK: Where the watch was last (wish #55 follow-up: "the widget does not work")
+
+    /// The watch's last position, left by the watch app and by the complication itself. A complication often
+    /// gets no fix of its own in the few seconds it has (indoors, wrist down, no permission prompt possible),
+    /// and then showed "Location needed" though the app had found the watch a minute before.
+    static let positionKey = "publit.complication.position.v1"
+    /// Older than this, the last position is not trusted for "the stop nearest to you".
+    static let positionMaxAge: TimeInterval = 3 * 3600
+
+    static func notePosition(_ p: LatLon, at time: Date = .now, to defaults: UserDefaults? = shared()) {
+        guard let defaults, p.isValidCoordinate else { return }
+        defaults.set([p.lat, p.lon, time.timeIntervalSince1970], forKey: positionKey)
+    }
+
+    static func lastPosition(now: Date = .now, from defaults: UserDefaults? = shared()) -> LatLon? {
+        guard let v = defaults?.array(forKey: positionKey) as? [Double], v.count == 3 else { return nil }
+        let age = now.timeIntervalSince(Date(timeIntervalSince1970: v[2]))
+        let p = LatLon(lat: v[0], lon: v[1])
+        guard age >= -60, age <= positionMaxAge, p.isValidCoordinate else { return nil }
+        return p
+    }
+
     static func read(from defaults: UserDefaults? = shared()) -> ComplicationData {
         guard let data = defaults?.data(forKey: key),
               let decoded = try? decoder.decode(ComplicationData.self, from: data) else { return .empty }

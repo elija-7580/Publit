@@ -51,7 +51,7 @@ struct ShortcutsWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "shortcuts", intent: ShortcutsWidgetIntent.self, provider: ShortcutsProvider()) { entry in
             ShortcutsWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(Color(Palette.surface), for: .widget)
         }
         .configurationDisplayName("Shortcuts")
         .description("Routes to Home, Work or your own places with one tap.")
@@ -199,7 +199,7 @@ struct NearbyWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "nearby", intent: NearbyWidgetIntent.self, provider: NearbyProvider()) { entry in
             NearbyWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(Color(Palette.surface), for: .widget)
                 .widgetURL(entry.stops.first?.deepLink)
         }
         .configurationDisplayName("Departures nearby")

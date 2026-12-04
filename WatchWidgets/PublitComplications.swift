@@ -93,7 +93,15 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
             let stop = await savedStop(chosen, now: now, filtered: line != nil || direction != nil, keep: keep)
             return NextDepartureEntry(date: now, stop: stop, trip: trip)
         }
-        guard let here = await OneShotLocator.locate() else {
+        // Its own fix, else where the watch app last found the watch, else the first saved stop: "Location
+        // needed" only when there is none of these (testers saw it with location allowed).
+        let fix = await OneShotLocator.locate(timeout: 5)
+        if let fix { ComplicationStore.notePosition(fix) }
+        guard let here = fix ?? ComplicationStore.lastPosition(now: now) else {
+            if let first = ComplicationStore.read().stops.first {
+                let stop = await savedStop(WatchStopEntity(first), now: now, filtered: line != nil || direction != nil, keep: keep)
+                return NextDepartureEntry(date: now, stop: stop, trip: trip)
+            }
             return NextDepartureEntry(date: now, stop: nil, noLocation: trip == nil, trip: trip)
         }
         let nearest = (try? await NearbyBoard.load(at: here, favorites: [], limit: 1, now: now))?.first
