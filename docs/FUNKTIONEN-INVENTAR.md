@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**311 Views, 11 App Intents, 5 Widgets in 117 Dateien.**
+**312 Views, 11 App Intents, 5 Widgets in 119 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -224,7 +224,7 @@
 - Sichtbare Texte: Pl. %@ · Stay on board · Safe change · Change should work · Risky change · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Change at %@
 
 ## `Sources/Views/LiveTripView.swift`
-- Views: `LiveTripView`, `GuideStopRow`, `ExitMark`, `GuideMap`, `TurnCard`, `HeadingRow`, `PlatformChangeLabel`, `AlternativeRow`, `StagePager`, `StageRow`
+- Views: `LiveTripView`, `GuideStopRow`, `ExitMark`, `GuideMap`, `TurnCard`, `HeadingRow`, `PlatformChangeLabel`, `AlternativeRow`, `StagePager`
 - Sichtbare Texte: You seem to be off the route. · Missed it? · Connection cancelled · Done · Faster · Trip overview · Route details · Board here · Show on map · Platform %@ · Walk faster to make it. · At the stop, Publit switches to the ride by itself. · In %@ · Directions · Get off at %@ · +%lld min · On time · Rail replacement bus · This trip is cancelled. · Next stop · in %@ · Line %@: all stops and map · Stops · You have arrived · Arrive at %@ · Destination in %@ · End trip · Show ticket · Map style · 3D terrain and buildings · More · Turn off spoken directions · Turn on spoken directions · Backup: %@ at %@ · Your change at %@ may not work. · Your change at %@ may not work (%lld %%). · Departs in %lld min · Departs now · Departed %@ · Board at %@ · Now at %@ · Next: %@ · Take %@ towards %@ · Take %@ · Get off here · Pl. %@ · Stop turning the map · Turn the map with you · Back to now · Follow my location · Take exit %@ · No compass: the arrow has north at the top. · Platform changed (was %@) · Your trip: arrive %@ · Looking for the next connection… · No other connection found right now. · Fewer connections · Other connections · New route from here · Walk · Arrive %@ · Switch · Switch to this connection · now
 
 ## `Sources/Views/Map/GoogleMapView.swift`
@@ -300,6 +300,10 @@
 ## `Sources/Views/RideDetectionSettings.swift`
 - Views: `RideDetectionSettingsSection`
 - Sichtbare Texte: Detect rides automatically · Location is not set to “Always”: Publit checks only when you open it. · To find the ride, Publit asks the timetable server for departures near a rounded position (about 100 m), as for Nearby.
+
+## `Sources/Views/RideGlanceCard.swift`
+- Views: `RideGlanceCard`
+- Sichtbare Texte: Next stop · Board at %@ · Now at %@ · Next: %@
 
 ## `Sources/Views/RouteMapFocus.swift`
 - Views: `ChangePointMark`, `RouteMapScreen`, `RouteStepCard`
@@ -379,6 +383,10 @@
 - Views: `TripActionsSection`, `TripActionBar`, `TripTicketSections`, `TicketSection`, `UnknownTicketShopRow`, `RideTicketButton`, `TicketCardButton`
 - Sichtbare Texte: End trip · Saved · Save trip · Add to Calendar · The calendar entry links back to this trip with its live status. · Share arrival · Share trip · Reminder on · Leave reminder · Trip ended · Allow notifications for Publit in Settings. · This trip starts now. · We'll remind you at %@. · Follow it on the lock screen. · Live updates on the lock screen start 8 hours before. · Turn on Live Activities for Publit in Settings to follow it on the lock screen. · Tickets · Ticket links open the official shop of each operator or network. · Add ticket for this trip · My tickets · Publit does not know the ticket shop for %@ yet. · Search the web for %@ tickets · Tickets for this ride
 
+## `Sources/Views/TripLineDiagram.swift`
+- Views: `TripLineDiagram`
+- Sichtbare Texte: Hide stops · Show stops · Pl. %@
+
 ## `Sources/Views/TripView.swift`
 - Views: `TripView`, `TripMap`, `StopTimeRow`, `LineDeparturesView`
 - Sichtbare Texte: Track vehicle · Plan from this vehicle · Stops · From %@ to here · Route here · Route from here · Reminder set · Remind me to get off here · Departures · Line %@: route and timetable · Done · Saved line · Save line · Reminder removed · We'll remind you at %@ to get off at %@. · This stop is less than two minutes away. · Allow notifications for Publit in Settings. · Not departed yet · Arrived at %@ · At %@ · Between %@ and %@ · No live data for this trip. Position estimated from the timetable. · Position estimated from live stop times. · Estimated vehicle position
@@ -451,7 +459,7 @@
 ## `Widgets/PublitWidgets.swift`
 - Views: `LineChip`, `PlatformChip`, `Countdown`, `FamilyAdaptiveView`, `SmallActivityView`, `StepIcon`, `CueLabel`, `DelayText`, `TripProgressBar`, `VehicleRow`, `ActivityContent`, `LockScreenView`
 - Widgets: `WatchTripLiveActivity`, `TripLiveActivity`
-- Sichtbare Texte: Leave in · Get off in · Arrive in · Departs in · Show ticket · from %@
+- Sichtbare Texte: Leave in · Departs in · Get off in · Arrive in · Show ticket · from %@
 
 ## `Widgets/ShortcutsWidget.swift`
 - Views: `ShortcutsWidgetView`, `NearbyWidgetView`

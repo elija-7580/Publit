@@ -70,7 +70,7 @@ struct DeparturesWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "departures", intent: DeparturesWidgetIntent.self, provider: DeparturesProvider()) { entry in
             DeparturesWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(Color(Palette.surface), for: .widget)
                 .widgetURL(entry.stop?.deepLink)
         }
         .configurationDisplayName("Departures")

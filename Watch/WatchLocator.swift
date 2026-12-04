@@ -50,7 +50,11 @@ final class WatchLocator: NSObject, CLLocationManagerDelegate {
 
     private func deliver(_ position: LatLon?) {
         round += 1
-        if let position { last = position }
+        if let position {
+            last = position
+            // For the "Next departure" complication, which often gets no fix of its own.
+            ComplicationStore.notePosition(position)
+        }
         let all = waiting
         waiting = []
         for c in all { c.resume(returning: position) }
