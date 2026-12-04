@@ -7,8 +7,10 @@ import SwiftUI
 /// "Route options" (or a tile in the options row) that opens a small sheet with the radii for each end.
 struct AreaRadiusButton: View {
     @Bindable var plan: PlanModel
-    /// A tile in the Plan form's options row (`PlanOptionsTiles`).
+    /// A tile (`PlanOptionTile`).
     var tile = false
+    /// A chip in the Plan form's options row (`PlanOptionsRow`): the radius itself when set.
+    var chip = false
 
     private static func title(_ km: Int?) -> String {
         km.map { L10n.f("Within %lld km", $0) } ?? L10n.t("Exact place")
@@ -30,7 +32,10 @@ struct AreaRadiusButton: View {
         // open reliably, and its sub-menus were easy to miss (feedback on build 118: "Anywhere nearby does
         // not work").
         Button { choosing = true } label: {
-            if tile {
+            if chip {
+                PlanOptionChip(symbol: plan.isAreaSearch ? "scope" : "circle.dashed",
+                               title: plan.isAreaSearch ? summary : L10n.t("Anywhere nearby"), active: plan.isAreaSearch)
+            } else if tile {
                 PlanOptionTile(symbol: plan.isAreaSearch ? "scope" : "circle.dashed", title: L10n.t("Anywhere nearby"),
                                value: summary, active: plan.isAreaSearch)
             } else {

@@ -101,6 +101,8 @@ struct ItineraryDetailView: View {
     /// False for a journey planned section by section: going on another way from a ride would
     /// plan through to the destination and drop the places in between.
     var allowsLegChange = true
+    /// Plan: the stops in between the route was asked to pass, each said under the lines with its times there.
+    var vias: [PlanVia] = []
     /// Plan only: plan the way back from where this route arrives (start and destination swapped).
     var onReturnTrip: (() -> Void)? = nil
     @State private var showsMap = false
@@ -180,6 +182,13 @@ struct ItineraryDetailView: View {
                 if !isBikeOrCar {
                     RouteSummary(itinerary: itinerary, showsTimes: false)
                         .listRowSeparator(.hidden, edges: .top)
+                }
+                // The stops in between asked for ("Add stop"): where the route passes them, and when.
+                ForEach(vias, id: \.stopId) { via in
+                    if let place = via.passage(in: itinerary) {
+                        ViaPassageRow(via: via, place: place)
+                            .listRowSeparator(.hidden, edges: .top)
+                    }
                 }
                 if let note = Fmt.foreignZoneNote(tz: itinerary.legs.first?.from.tz, at: itinerary.startTime) {
                     Label(note, systemImage: "clock").font(.footnote).foregroundStyle(.secondary)
@@ -1206,4 +1215,35 @@ enum TimelineTime {
         let pattern = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? ""
         return pattern.contains("a") ? 70 : 52
     }()
+}
+
+/// A stop in between in the route detail: a small ring like in the Plan card, "Via Linz Hbf", and the
+/// times there ("10:13 – 10:45", or the time riding through) with the stay asked for.
+struct ViaPassageRow: View {
+    let via: PlanVia
+    let place: Place
+
+    var body: some View {
+        let tz = place.tz
+        let times: String? = {
+            switch (place.arrival, place.departure) {
+            case let (a?, d?) where abs(d.timeIntervalSince(a)) >= 60: return "\(Fmt.time(a, tz: tz)) – \(Fmt.time(d, tz: tz))"
+            case let (a?, _): return Fmt.time(a, tz: tz)
+            case let (nil, d?): return Fmt.time(d, tz: tz)
+            default: return nil
+            }
+        }()
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Circle().strokeBorder(Color.ink, lineWidth: 2).frame(width: 9, height: 9)
+                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: L10n.f("Via %@", via.place.name)).font(.subheadline.weight(.semibold))
+                Text(verbatim: [times, PlanVia.stayTitle(via.stayMinutes)].compactMap { $0 }.joined(separator: " · "))
+                    .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("detailVia")
+    }
 }
