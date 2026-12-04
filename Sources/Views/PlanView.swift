@@ -418,8 +418,15 @@ struct PlanView: View {
                             Text("Add stop")
                         }
                         .font(.subheadline.weight(.semibold))
+                        // The chip look by hand: a custom button style in a list row with two keys lets a tap
+                        // anywhere in the row fire both.
+                        .foregroundStyle(Color.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(Color.inkFill, in: Capsule())
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.chip)
                     .disabled(resolvingVia)
                     .accessibilityIdentifier("viaAdd")
                 }
