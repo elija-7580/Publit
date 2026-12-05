@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 142) – 2026-12-05
+
+### Deutsch
+
+- Live-Fahrt: Ist das Panel hochgezogen, verschwinden Überblicks- und Umstiegskarte oben; die Liste der Fahrt heißt „Halte und Umstieg“ und zeigt den Umstieg nach deinem Ausstieg, dann die nächste Linie mit ihren Halten.
+
+### English
+
+- Live trip: once the panel is pulled up, the ride glance and change cards leave the top; the ride's list becomes "Stops and change" with the change after the stop you get off at, then the next line and its stops.
+
 ## Publit 1.3 (build 141) – 2026-12-05
 
 ### Deutsch

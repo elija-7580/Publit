@@ -30,6 +30,9 @@ struct LiveTripView: View {
     /// A tap on the walk's "450 m · 6 min" (#322): the panel goes down and the map follows you, turned your way.
     @State private var walkMapRequests = 0
     @State private var panelLowerRequests = 0
+    /// The panel is pulled up: the ride and change cards leave the header, the change then shows in the
+    /// list of stops where it happens (Dec 2026).
+    @State private var panelUp = false
     /// Routes from where you are, looked up once per walk to a ride, to offer a clearly faster one (#110).
     @State private var faster = FasterWay()
     /// Loads the live times while this screen is open (every 30 s) and says when that fails.
@@ -138,6 +141,7 @@ struct LiveTripView: View {
         let changeHeight: CGFloat = (nextChange != nil ? NextChangeCard.height + 8 : 0) + glanceHeight
         let freshnessHeight: CGFloat = freshness != nil ? LiveFreshnessLine.height + 8 : 0
         let peek = TripPanelMetrics.peek - 48 + changeHeight + freshnessHeight
+        let wide = WideLayout.isWide(width: screenWidth, sizeClass: sizeClass)
         let stages = VStack(spacing: 8) {
             if let freshness {
                 LiveFreshnessLine(freshness: freshness, isLoading: refresher.isLoading) {
@@ -152,7 +156,7 @@ struct LiveTripView: View {
                     overview = true
                 }
             }
-            if let glanceLeg {
+            if let glanceLeg, !panelUp || wide {
                 RideGlanceCard(leg: glanceLeg, progress: glanceProgress) {
                     // The ride with every stop, in the panel.
                     if let i = steps.firstIndex(where: { $0.kind == .ride && $0.legIndex == glanceStep.legIndex }) {
@@ -160,7 +164,7 @@ struct LiveTripView: View {
                     }
                 }
             }
-            if let nextChange {
+            if let nextChange, !panelUp || wide {
                 NextChangeCard(info: nextChange.info, chance: LiveChanges.chance(into: nextChange.index, in: it),
                                exit: LiveChanges.exit(before: nextChange.index, in: it)) {
                     // Open the change itself: the wait for the next vehicle, with platforms and the change guide.
@@ -205,7 +209,8 @@ struct LiveTripView: View {
                         // Frame the route in the part of the map the panel leaves free.
                         .safeAreaPadding(.bottom, peek + 24)
                         .ignoresSafeArea(edges: .bottom)
-                    TripPanel(peek: peek, lowerRequests: panelLowerRequests) { stages } content: { panelDetails }
+                    TripPanel(peek: peek, lowerRequests: panelLowerRequests,
+                              onDetent: { d in withAnimation(.snappy) { panelUp = d != .peek } }) { stages } content: { panelDetails }
                 }
             }
         }
@@ -611,12 +616,49 @@ struct LiveTripView: View {
             ticketRow
             GetOffButton(leg: leg)
         }
-        Section("Stops") {
+        // The change after this ride sits where it happens: under the stop you get off at, followed by the
+        // next ride's stops, so you see which stop is where (Dec 2026, instead of a card pinned on top).
+        let nextRide = index + 1 < it.legs.count ? it.legs[(index + 1)...].firstIndex(where: \.isTransit) : nil
+        let change = nextRide.flatMap { TransferInfo(before: $0, in: it) }
+        Section(LocalizedStringKey(change != nil ? "Stops and change" : "Stops")) {
             ForEach(Array(stops.enumerated()), id: \.offset) { i, stop in
                 GuideStopRow(stop: stop, state: Self.stopState(i, progress: progress, count: stops.count),
                              isFirst: i == 0, isLast: i == stops.count - 1, color: leg.lineStroke)
                     // No gaps between the rows: the line runs through like the line on a stop sign.
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+            }
+            if let nextRide, let change {
+                let next = it.legs[nextRide]
+                let nextStops = next.allStops
+                Button {
+                    if let i = TripGuide.steps(it).firstIndex(where: { $0.kind == .wait && $0.legIndex == nextRide }) {
+                        withAnimation(.snappy) { overview = false; picked = TripGuide.steps(it)[i].id }
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        ChangeDots().frame(width: 16)
+                        LiveChangeRow(info: change, chance: LiveChanges.chance(into: nextRide, in: it),
+                                      exit: LiveChanges.exit(before: nextRide, in: it), done: false)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                .listRowSeparator(.hidden)
+                .accessibilityIdentifier("liveStopsChange")
+                HStack(spacing: 8) {
+                    Color.clear.frame(width: 16, height: 1)
+                    LineBadge(next)
+                    DirectionLabel(direction: next.shownDirection, circular: next.isCircular)
+                }
+                .padding(.vertical, 6)
+                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                .listRowSeparator(.hidden)
+                ForEach(Array(nextStops.enumerated()), id: \.offset) { i, stop in
+                    GuideStopRow(stop: stop, state: .ahead, isFirst: i == 0, isLast: i == nextStops.count - 1,
+                                 color: next.lineStroke)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                }
             }
         }
     }
@@ -842,6 +884,17 @@ struct GuideStopRow: View {
                     .overlay(Circle().strokeBorder(state == .past ? faded : color, lineWidth: 2.5))
             }
         }
+    }
+}
+
+/// The dotted line between two rides in the list of stops: the change on foot.
+private struct ChangeDots: View {
+    var body: some View {
+        VStack(spacing: 5) {
+            ForEach(0..<5, id: \.self) { _ in Circle().fill(Color.secondary.opacity(0.6)).frame(width: 4, height: 4) }
+        }
+        .frame(maxHeight: .infinity)
+        .accessibilityHidden(true)
     }
 }
 
