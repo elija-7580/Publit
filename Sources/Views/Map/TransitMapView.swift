@@ -57,6 +57,16 @@ struct TransitMapContent {
 /// MKMapView instead of SwiftUI's Map: hundreds of line pieces are drawn as one overlay per colour,
 /// pins are reused, and moving vehicles only change their coordinate (no SwiftUI diffing per second).
 struct TransitMapView: UIViewRepresentable {
+    /// Where screenshot runs open the map: "lat,lon" in PUBLIT_MAP_CENTER and the width in PUBLIT_MAP_METERS.
+    static var screenshotRegion: MKCoordinateRegion? {
+        let env = ProcessInfo.processInfo.environment
+        guard let raw = env["PUBLIT_MAP_CENTER"], let meters = env["PUBLIT_MAP_METERS"].flatMap(Double.init) else { return nil }
+        let parts = raw.split(separator: ",").compactMap { Double($0) }
+        guard parts.count == 2 else { return nil }
+        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: parts[0], longitude: parts[1]),
+                                  latitudinalMeters: meters, longitudinalMeters: meters)
+    }
+
     let content: TransitMapContent
     let initialCenter: LatLon?
     var look = MapLook()
@@ -674,16 +684,6 @@ final class LineOverlay: MKMultiPolyline {
     static func width(_ mode: String) -> CGFloat { CGFloat(LiveMap.lineWidth(mode, tier: .detail)) }
 
     /// Zoomed out, as on Apple's transit view: trains and metros 2.25 pt, trams 1.25, buses 1.
-    /// Where screenshot runs open the map: "lat,lon" in PUBLIT_MAP_CENTER and the width in PUBLIT_MAP_METERS.
-    static var screenshotRegion: MKCoordinateRegion? {
-        let env = ProcessInfo.processInfo.environment
-        guard let raw = env["PUBLIT_MAP_CENTER"], let meters = env["PUBLIT_MAP_METERS"].flatMap(Double.init) else { return nil }
-        let parts = raw.split(separator: ",").compactMap { Double($0) }
-        guard parts.count == 2 else { return nil }
-        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: parts[0], longitude: parts[1]),
-                                  latitudinalMeters: meters, longitudinalMeters: meters)
-    }
-
     static func thinWidth(_ mode: String) -> CGFloat { CGFloat(LiveMap.lineWidth(mode, tier: .city)) }
 }
 
