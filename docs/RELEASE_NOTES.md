@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 144) – 2026-12-05
+
+### Deutsch
+
+- Züge ohne eigene Farbe in den Daten zeigen jetzt die ihres Betreibers: S-Bahn Wien blau, S45 grün, Railjet ÖBB-rot, Nightjet dunkelblau, deutsche S-Bahn grün; in Listen und auf der Karte.
+
+### English
+
+- Trains without colours in their data now show their operator's own: S-Bahn Vienna blue, S45 green, Railjet ÖBB red, Nightjet navy, German S-Bahn green; in lists and on the map.
+
 ## Publit 1.3 (build 143) – 2026-12-05
 
 ### Deutsch
