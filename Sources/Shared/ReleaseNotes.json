@@ -83,7 +83,7 @@
       "cs": "V Plánování má každá mezizastávka celý název a každá trasa ukazuje, kdy tam budeš.",
       "sv": "I Planera visas varje delstopp med fullt namn och varje rutt visar när du är där.",
       "el": "Στον Σχεδιασμό κάθε ενδιάμεση στάση δείχνει ολόκληρο το όνομά της και κάθε διαδρομή πότε θα είσαι εκεί.",
-      "hu": "A Tervezésben minden köztes megálló teljes névvel látszik, minden útvonal mutatja, mikor érsz oda, és minden szűrő látható.",
+      "hu": "A Tervezésben minden köztes megálló teljes névvel látszik, és minden útvonal mutatja, mikor érsz oda.",
       "tr": "Planla’da her ara durak tam adıyla görünüyor, her rota orada ne zaman olacağını gösteriyor."
      }
     },
