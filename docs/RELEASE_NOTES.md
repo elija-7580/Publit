@@ -7,13 +7,13 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 ### Deutsch
 
 - Haltestellenkarte: Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien bis etwa 65 km auf der Karte (vorher etwa 40 km), wie in der ÖV-Ansicht von Apple Karten; Fahrzeugpunkte nur hineingezoomt (in den Kartenebenen einschaltbar).
-- Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und alle Filter sind sichtbar statt in einer Scroll-Zeile.
+- Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und die Schnellfilter wählt man in einem Menü „Filter“, die aktiven stehen als Kapseln mit x da.
 - Publit-Konto als Beta gekennzeichnet: Die Anmeldung klappt noch nicht bei allen.
 
 ### English
 
 - Station map: zoomed out over a city, metro and tram lines stay on the map up to about 65 km (before about 40 km), like Apple Maps' transit view; vehicle dots only zoomed in (can be switched on in the map layers).
-- Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and all filters are in view instead of one scrolling row.
+- Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and the quick filters are picked from one "Filters" menu, the active ones shown as chips with an x.
 - Publit account marked as beta: signing in may not work for everyone yet.
 
 ## Publit 1.3 (build 144) – 2026-12-05

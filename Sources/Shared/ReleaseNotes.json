@@ -70,21 +70,21 @@
       "tr": "Ara duraklar eksiksiz"
      },
      "text": {
-      "en": "In Plan each stop on the way shows its full name, and every route shows when you are there; all filters are now in view.",
-      "de": "Beim Planen steht jeder Zwischenhalt mit vollem Namen da, jede Route zeigt, wann du dort bist, und alle Filter sind sichtbar.",
-      "fr": "Dans Planifier, chaque arrêt intermédiaire affiche son nom complet et chaque itinéraire l’heure de passage ; tous les filtres sont visibles.",
-      "it": "In Pianifica ogni fermata intermedia mostra il nome completo e ogni percorso quando ci sei; tutti i filtri sono visibili.",
-      "es": "En Planificar cada parada intermedia muestra su nombre completo y cada ruta cuándo estarás allí; todos los filtros están a la vista.",
-      "pt-PT": "Em Planear cada paragem intermédia mostra o nome completo e cada rota quando lá estás; todos os filtros estão à vista.",
-      "nl": "Bij Plannen staat elke tussenstop met volledige naam en toont elke route wanneer je er bent; alle filters zijn zichtbaar.",
-      "pl": "W Planowaniu każdy przystanek pośredni ma pełną nazwę, a każda trasa pokazuje, kiedy tam będziesz; wszystkie filtry są widoczne.",
-      "uk": "У Плануванні кожна проміжна зупинка має повну назву, а кожен маршрут показує, коли ти там будеш; усі фільтри видно.",
-      "ro": "La Planificare fiecare oprire intermediară apare cu numele complet, iar fiecare rută arată când ajungi acolo; toate filtrele sunt vizibile.",
-      "cs": "V Plánování má každá mezizastávka celý název a každá trasa ukazuje, kdy tam budeš; všechny filtry jsou vidět.",
-      "sv": "I Planera visas varje delstopp med fullt namn och varje rutt visar när du är där; alla filter syns nu.",
-      "el": "Στον Σχεδιασμό κάθε ενδιάμεση στάση δείχνει ολόκληρο το όνομά της και κάθε διαδρομή πότε θα είσαι εκεί· όλα τα φίλτρα φαίνονται.",
+      "en": "In Plan each stop on the way shows its full name, and every route shows when you are there.",
+      "de": "Beim Planen steht jeder Zwischenhalt mit vollem Namen da, und jede Route zeigt, wann du dort bist.",
+      "fr": "Dans Planifier, chaque arrêt intermédiaire affiche son nom complet et chaque itinéraire l’heure de passage.",
+      "it": "In Pianifica ogni fermata intermedia mostra il nome completo e ogni percorso quando ci sei.",
+      "es": "En Planificar cada parada intermedia muestra su nombre completo y cada ruta cuándo estarás allí.",
+      "pt-PT": "Em Planear cada paragem intermédia mostra o nome completo e cada rota quando lá estás.",
+      "nl": "Bij Plannen staat elke tussenstop met volledige naam en toont elke route wanneer je er bent.",
+      "pl": "W Planowaniu każdy przystanek pośredni ma pełną nazwę, a każda trasa pokazuje, kiedy tam będziesz.",
+      "uk": "У Плануванні кожна проміжна зупинка має повну назву, а кожен маршрут показує, коли ти там будеш.",
+      "ro": "La Planificare fiecare oprire intermediară apare cu numele complet, iar fiecare rută arată când ajungi acolo.",
+      "cs": "V Plánování má každá mezizastávka celý název a každá trasa ukazuje, kdy tam budeš.",
+      "sv": "I Planera visas varje delstopp med fullt namn och varje rutt visar när du är där.",
+      "el": "Στον Σχεδιασμό κάθε ενδιάμεση στάση δείχνει ολόκληρο το όνομά της και κάθε διαδρομή πότε θα είσαι εκεί.",
       "hu": "A Tervezésben minden köztes megálló teljes névvel látszik, minden útvonal mutatja, mikor érsz oda, és minden szűrő látható.",
-      "tr": "Planla’da her ara durak tam adıyla görünüyor, her rota orada ne zaman olacağını gösteriyor; tüm filtreler görünür."
+      "tr": "Planla’da her ara durak tam adıyla görünüyor, her rota orada ne zaman olacağını gösteriyor."
      }
     },
     {
@@ -132,12 +132,12 @@
    "notes": {
     "en": [
      "Station map: zoomed out over a city, metro and tram lines stay on the map up to about 65 km (before about 40 km), like Apple Maps' transit view; vehicle dots only zoomed in (can be switched on in the map layers).",
-     "Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and all filters are in view instead of one scrolling row.",
+     "Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and the quick filters are picked from one \"Filters\" menu, the active ones shown as chips with an x.",
      "Publit account marked as beta: signing in may not work for everyone yet."
     ],
     "de": [
      "Haltestellenkarte: Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien bis etwa 65 km auf der Karte (vorher etwa 40 km), wie in der ÖV-Ansicht von Apple Karten; Fahrzeugpunkte nur hineingezoomt (in den Kartenebenen einschaltbar).",
-     "Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und alle Filter sind sichtbar statt in einer Scroll-Zeile.",
+     "Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und die Schnellfilter wählt man in einem Menü „Filter“, die aktiven stehen als Kapseln mit x da.",
      "Publit-Konto als Beta gekennzeichnet: Die Anmeldung klappt noch nicht bei allen."
     ]
    }
