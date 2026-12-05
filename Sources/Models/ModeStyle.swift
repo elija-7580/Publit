@@ -13,6 +13,10 @@ protocol RouteStyled {
     var routeId: String? { get }
     /// GTFS `trip_short_name`: the train's own number in many rail feeds ("RE_6 - 2625" at Trenord).
     var tripShortName: String? { get }
+    /// Operator of the line, for its own colours when the feed has none (`TrainBrand`).
+    var agencyName: String? { get }
+    /// MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours.
+    var tripId: String? { get }
 }
 
 extension RouteStyled {
@@ -20,6 +24,8 @@ extension RouteStyled {
     var routeLongName: String? { nil }
     var routeId: String? { nil }
     var tripShortName: String? { nil }
+    var agencyName: String? { nil }
+    var tripId: String? { nil }
 
     var lineName: String {
         if let line = TransitLabels.line(fromRouteId: routeId) { return line }
@@ -192,6 +198,9 @@ enum ModeStyle {
 
     /// The colour for a line without its own: by train tier on the rails, else by mode.
     static func fallbackHex(_ s: RouteStyled) -> String {
+        if let brand = TrainBrand.hex(mode: s.mode, line: s.lineName, routeId: s.routeId, tripId: s.tripId, agency: s.agencyName) {
+            return brand
+        }
         switch railTier(s) {
         case .highSpeed: return "9E1B32"
         case .intercity: return "1D3F8F"
@@ -375,5 +384,64 @@ struct VehicleKind: Equatable, Sendable {
         case .notAccessible: return L10n.t("Not wheelchair accessible")
         case .unknown: return nil
         }
+    }
+}
+
+/// The colours riders know trains by, for feeds that give none: the Austrian rail feed has no colours at
+/// all, so the S-Bahn Wien was drawn in the German S-Bahn green and the Railjet in a generic red (Dec 2026).
+/// Operators' own sign and map colours; a colour in the feed always wins.
+enum TrainBrand {
+    /// ÖBB S-Bahn sign blue, as on Apple's transit map of Vienna.
+    static let austrianSBahn = "0067B3"
+    /// S45 (Vorortelinie): light green on the Vienna network maps of ÖBB and Wiener Linien.
+    static let viennaS45 = "6CB33F"
+    /// ÖBB red: Railjet and Railjet Xpress.
+    static let oebbRed = "E2002A"
+    /// ÖBB Nightjet blue.
+    static let nightjet = "1B2A5B"
+    /// DB S-Bahn green.
+    static let germanSBahn = "008D4F"
+
+    /// "S45", "S 7", "S2A".
+    static func isSLine(_ compact: String) -> Bool {
+        guard compact.hasPrefix("S"), compact.count >= 2, compact.count <= 5 else { return false }
+        let rest = compact.dropFirst()
+        guard let first = rest.first, first.isNumber else { return false }
+        return rest.allSatisfy { $0.isNumber || ($0.isLetter && $0 == rest.last) }
+    }
+
+    /// Country of a train from its feed, as MOTIS names it in route and trip IDs ("at-Railway-…",
+    /// "20261205_06:12_at-Railway-…", "de-DELFI_…").
+    static func country(routeId: String?, tripId: String?) -> String? {
+        for id in [routeId, tripId].compactMap({ $0 }) {
+            for part in id.split(separator: "_") {
+                let p = part.split(separator: "-", maxSplits: 1)
+                if p.count == 2, p[0].count == 2, p[0].allSatisfy({ $0.isLetter && $0.isLowercase }) { return String(p[0]) }
+            }
+        }
+        return nil
+    }
+
+    static func isOebb(_ agency: String?) -> Bool {
+        let w = (agency ?? "").folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        return w.contains("oebb") || w.contains("obb") || (w.contains("osterreichische") && w.contains("bundesbahnen"))
+    }
+
+    /// Nil: no brand colour known, the usual fallback by train tier or mode applies.
+    static func hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?) -> String? {
+        guard VehicleKind.railModes.contains(mode) || mode == "RAIL" || mode == "SUBURBAN" || mode == "METRO" else { return nil }
+        let country = country(routeId: routeId, tripId: tripId)
+        let compact = line.uppercased().replacingOccurrences(of: " ", with: "")
+        let isS = mode == "SUBURBAN" || mode == "METRO" || isSLine(compact)
+        if country == "at" || isOebb(agency) {
+            if isS { return compact == "S45" ? viennaS45 : austrianSBahn }
+            let word = String(compact.prefix { $0.isLetter })
+            if word == "RJ" || word == "RJX" { return oebbRed }
+            if word == "NJ" || word == "EN" || mode == "NIGHT_RAIL" { return nightjet }
+            return nil
+        }
+        if country == "de", isS { return germanSBahn }
+        return nil
     }
 }
