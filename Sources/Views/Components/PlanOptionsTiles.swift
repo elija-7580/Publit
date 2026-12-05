@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// The Plan form's options in one row of chips under the time: "Route options" (its filters when set),
+/// The Plan form's options as chips under the time, wrapped onto lines: "Route options" (its filters when set),
 /// "Anywhere nearby" (#223), then the one-tap filters (`PlanQuickFilterChips`: direct, less walking,
 /// step-free …). Before Dec 2026 these were three big tiles plus a second row of filters above the
 /// routes; one scrolling row keeps all of them one tap away with far less height. A set option is an
@@ -12,18 +12,17 @@ struct PlanOptionsRow: View {
     @Bindable var plan: PlanModel
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                RouteOptionsButton(chip: true)
-                AreaRadiusButton(plan: plan, chip: true)
-                Capsule().fill(Color.inkFill).frame(width: 1.5, height: 20).accessibilityHidden(true)
-                PlanQuickFilterChips()
-            }
-            .padding(.vertical, 2)
-            // Several keys in one list row: each answers only its own tap.
-            .buttonStyle(.borderless)
+        // Wrapped onto as many lines as it takes (Dec 2026): in one scrolling row the filters past
+        // "Anywhere nearby" were off screen, and "Anywhere nearby" itself was cut.
+        FlowRow(spacing: 8) {
+            RouteOptionsButton(chip: true)
+            AreaRadiusButton(plan: plan, chip: true)
+            PlanQuickFilterChips()
         }
-        .contentMargins(.horizontal, 0, for: .scrollContent)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Several keys in one list row: each answers only its own tap.
+        .buttonStyle(.borderless)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L10n.t("Filters"))
     }

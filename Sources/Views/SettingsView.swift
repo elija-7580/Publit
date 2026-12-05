@@ -11,7 +11,7 @@ struct SettingsView: View {
     @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
     @AppStorage("mapVehicles") private var mapVehicles = true
     @AppStorage("mapOverviewLines") private var mapOverviewLines = true
-    @AppStorage("mapOverviewVehicles") private var mapOverviewVehicles = true
+    @AppStorage("mapOverviewVehiclesOn") private var mapOverviewVehicles = false
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
