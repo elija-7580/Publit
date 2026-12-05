@@ -377,6 +377,14 @@ final class SectionPlanTests: XCTestCase {
         XCTAssertEqual(via(4, id: "other:4").passage(in: it)?.name, "S4")
         XCTAssertEqual(PlanVia.line([via(2), via(9)], on: it), "Via S2")
         XCTAssertNil(PlanVia.line([via(9)], on: it))
+        // Arriving at S2 at minute 10 and leaving again at 15: both times, in order, for the row.
+        let w = try XCTUnwrap(via(2).window(in: it))
+        XCTAssertEqual(w.arrival, it.legs[0].endTime)
+        XCTAssertEqual(w.departure, it.legs[1].startTime)
+        XCTAssertNil(via(9).window(in: it))
+        let line = try XCTUnwrap(PlanVia.timedLine([via(2), via(9)], on: it))
+        XCTAssertTrue(line.hasPrefix("S2 "), line)
+        XCTAssertTrue(line.contains(" – "), "a stay shows arriving and leaving: \(line)")
     }
 }
 
