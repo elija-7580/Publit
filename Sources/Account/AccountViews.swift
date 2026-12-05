@@ -20,14 +20,45 @@ struct AccountSettingsRow: View {
                     .frame(width: 28)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(account.user?.shownName ?? L10n.t("Publit account"))
-                        .foregroundStyle(Color.ink)
+                    HStack(spacing: 6) {
+                        Text(account.user?.shownName ?? L10n.t("Publit account"))
+                            .foregroundStyle(Color.ink)
+                        BetaBadge()
+                    }
                     Text(account.isSignedIn ? L10n.t("Signed in · tickets, saved routes") : L10n.t("Sign in (optional)"))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
         .accessibilityIdentifier("settingsAccount")
+    }
+}
+
+// MARK: - Beta
+
+/// The account is still being finished (Dec 2026: signing in does not work for everyone yet), so it says so.
+struct BetaBadge: View {
+    var body: some View {
+        Text("Beta")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(Color.onInk)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Color.ink, in: Capsule())
+            .accessibilityIdentifier("accountBeta")
+    }
+}
+
+/// The first section of the account screens: what "beta" means here, and that Publit works without it.
+struct AccountBetaNotice: View {
+    var body: some View {
+        Section {
+            HStack(alignment: .top, spacing: 10) {
+                BetaBadge()
+                Text(L10n.t("The Publit account is still in beta: signing in may not work yet. Everything else in Publit works without an account."))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 
@@ -42,6 +73,7 @@ struct AccountView: View {
 
     var body: some View {
         List {
+            AccountBetaNotice()
             if account.isSignedIn {
                 signedIn
             } else {
@@ -223,6 +255,7 @@ struct SignInSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                AccountBetaNotice()
                 Section {
                     Text(L10n.t("Tickets you buy are kept in your Publit account, so they are safe and also on publit.eu."))
                         .font(.subheadline).foregroundStyle(.secondary)
