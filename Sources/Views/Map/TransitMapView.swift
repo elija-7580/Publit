@@ -122,7 +122,10 @@ struct TransitMapView: UIViewRepresentable {
         // the sheet of the pin just dropped (UI test F19). The tap waits until the press has failed.
         tap.require(toFail: press)
         map.addGestureRecognizer(tap)
-        if let c = initialCenter {
+        if let shot = Self.screenshotRegion {
+            // Screenshot runs only (PUBLIT_MAP_CENTER / PUBLIT_MAP_METERS): a city zoomed out, without moving the simulator.
+            map.setRegion(shot, animated: false)
+        } else if let c = initialCenter {
             map.setRegion(MKCoordinateRegion(center: c.clCoordinate, latitudinalMeters: 1600, longitudinalMeters: 1600), animated: false)
         } else {
             map.setUserTrackingMode(.follow, animated: false)
@@ -671,6 +674,16 @@ final class LineOverlay: MKMultiPolyline {
     static func width(_ mode: String) -> CGFloat { CGFloat(LiveMap.lineWidth(mode, tier: .detail)) }
 
     /// Zoomed out, as on Apple's transit view: trains and metros 2.25 pt, trams 1.25, buses 1.
+    /// Where screenshot runs open the map: "lat,lon" in PUBLIT_MAP_CENTER and the width in PUBLIT_MAP_METERS.
+    static var screenshotRegion: MKCoordinateRegion? {
+        let env = ProcessInfo.processInfo.environment
+        guard let raw = env["PUBLIT_MAP_CENTER"], let meters = env["PUBLIT_MAP_METERS"].flatMap(Double.init) else { return nil }
+        let parts = raw.split(separator: ",").compactMap { Double($0) }
+        guard parts.count == 2 else { return nil }
+        return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: parts[0], longitude: parts[1]),
+                                  latitudinalMeters: meters, longitudinalMeters: meters)
+    }
+
     static func thinWidth(_ mode: String) -> CGFloat { CGFloat(LiveMap.lineWidth(mode, tier: .city)) }
 }
 

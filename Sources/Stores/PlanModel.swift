@@ -1013,6 +1013,21 @@ final class AppState {
                                           lat: 46.6177, lon: 14.3113, stopId: nil))
             plan.to = .place(SavedPlace(id: "demo-villach", name: "Villach Hbf", subtitle: "Kärnten",
                                         lat: 46.6167, lon: 13.8483, stopId: nil))
+        case "vienna-via":
+            // Two stops on the way, one ridden through and one with a stay: how "Add stop" looks.
+            plan.from = .place(SavedPlace(id: "demo-wien-hbf", name: "Wien Hbf", subtitle: "Wien",
+                                          lat: 48.1852, lon: 16.3775, stopId: nil))
+            plan.to = .place(SavedPlace(id: "demo-salzburg", name: "Salzburg Hbf", subtitle: "Salzburg",
+                                        lat: 47.8128, lon: 13.0457, stopId: nil))
+            let stops = [(SavedPlace(id: "demo-stpoelten", name: "St. Pölten Hbf", subtitle: nil, lat: 48.2079, lon: 15.6248, stopId: nil), 0),
+                         (SavedPlace(id: "demo-linz", name: "Linz Hbf", subtitle: nil, lat: 48.2903, lon: 14.2913, stopId: nil), 30)]
+            Task { @MainActor in
+                for (place, stay) in stops {
+                    if let via = await PlanVia.resolve(place, stay: stay) { plan.addVia(via) }
+                }
+                plan.searchStarted = true
+            }
+            return
         default:
             return
         }
