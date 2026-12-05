@@ -340,20 +340,37 @@ struct PlanView: View {
     /// A stop in between as a row of its own on the stroke: "Via", the station (tap: another one), how long to
     /// stay there (a compact menu, also to move it up or down), and the key to remove it.
     private func viaStopRow(_ plan: PlanModel, index: Int, via: PlanVia) -> some View {
-        HStack(spacing: 8) {
-            Button { picking = .via(index) } label: {
-                HStack(spacing: 8) {
-                    Text("Via").font(.subheadline).foregroundStyle(.secondary).lineLimit(1).fixedSize()
-                        .frame(minWidth: 44, alignment: .leading)
-                    Text(verbatim: via.place.name).font(.body.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
-                    Spacer(minLength: 0)
+        // Two lines (Dec 2026): the name in full on the first, the stay under it. On one line the stay and
+        // the remove key squeezed the station to "S…" and "Linz/D…".
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Button { picking = .via(index) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("Via").font(.subheadline).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                            .frame(minWidth: 44, alignment: .leading)
+                        Text(verbatim: via.place.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                            .lineLimit(2).minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.top, 10)
+                    .contentShape(Rectangle())
                 }
-                .frame(minHeight: 46)
-                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(Text(verbatim: via.place.name))
+                .accessibilityIdentifier("viaStation")
+                Button { withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) } } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                        .background(Color.inkFill, in: Circle())
+                        .frame(width: 36, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("Remove via"))
+                .accessibilityIdentifier("viaRemove")
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(Text(verbatim: via.place.name))
-            .accessibilityIdentifier("viaStation")
             Menu {
                 Picker("Stay", selection: Binding(get: { via.stayMinutes }, set: { app.plan.setViaStay($0, at: index) })) {
                     ForEach(PlanVia.stayChoices, id: \.self) { m in
@@ -374,32 +391,23 @@ struct PlanView: View {
                     }
                 }
             } label: {
-                HStack(spacing: 3) {
+                HStack(spacing: 4) {
                     Image(systemName: "hourglass").font(.caption2.weight(.bold)).accessibilityHidden(true)
-                    Text(verbatim: via.stayMinutes == 0 ? L10n.t("Ride through") : Fmt.duration(seconds: via.stayMinutes * 60))
-                        .lineLimit(1)
+                    Text(verbatim: PlanVia.stayTitle(via.stayMinutes)).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
                 }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.ink)
                 .padding(.horizontal, 9)
-                .frame(minHeight: 30)
+                .frame(minHeight: 28)
                 .background(Color.inkFill, in: Capsule())
                 .fixedSize()
+                .frame(minHeight: 40)
                 .contentShape(Rectangle())
             }
+            .padding(.leading, 52)
             .accessibilityLabel(Text(verbatim: PlanVia.stayTitle(via.stayMinutes)))
             .accessibilityIdentifier("viaStay")
-            Button { withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) } } label: {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 28, height: 28)
-                    .background(Color.inkFill, in: Circle())
-                    .frame(width: 36, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel(Text("Remove via"))
-            .accessibilityIdentifier("viaRemove")
         }
         .buttonStyle(.borderless)
         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -432,7 +440,6 @@ struct PlanView: View {
                     .disabled(resolvingVia)
                     .accessibilityIdentifier("viaAdd")
                 }
-                Spacer(minLength: 8)
                 Button { planningSections = true } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
@@ -446,6 +453,9 @@ struct PlanView: View {
                     .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("planInSections")
+                // Both keys from the left (Dec 2026): with two stops (no more "Add stop") the other one stood
+                // alone on the right, under an empty gap.
+                Spacer(minLength: 0)
             }
             .buttonStyle(.borderless)
             if let viaMissing {
@@ -624,7 +634,7 @@ struct PlanView: View {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
                                      dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it),
-                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.line(plan.vias, on: it))
+                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.timedLine(plan.vias, on: it))
                     }
                     .contentShape(Rectangle())
                 }
@@ -917,10 +927,11 @@ struct ItineraryRow: View {
             // two facts with their own symbol instead of one run of text joined by dots.
             RouteFacts(itinerary: itinerary)
             if let viaLine {
+                // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
                 Label(viaLine, systemImage: "smallcircle.filled.circle")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(2)
                     .accessibilityIdentifier("routeVia")
             }
             if let waitMark, warnings.isEmpty, !itinerary.isCancelled {

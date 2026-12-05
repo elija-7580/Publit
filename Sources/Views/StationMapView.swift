@@ -31,7 +31,7 @@ final class TransitMapModel {
     var showVehicles = true { didSet { if showVehicles != oldValue { tick() } } }
     /// Settings → Map: lines and vehicles also when zoomed out past the detail view (trains only).
     var overviewLines = true { didSet { if overviewLines != oldValue { publishShapes() } } }
-    var overviewVehicles = true { didSet { if overviewVehicles != oldValue { tick() } } }
+    var overviewVehicles = false { didSet { if overviewVehicles != oldValue { tick() } } }
     private var linesShown: Bool { showLines && (!liveOverview || overviewLines) }
     private var vehiclesShown: Bool { showVehicles && (!liveOverview || overviewVehicles) }
     var showSharing = false { didSet { if showSharing != oldValue { Task { await loadRentals(force: true) } } } }
@@ -65,7 +65,10 @@ final class TransitMapModel {
     /// Up to this span (a city and its outskirts, about 40 km) the map looks like Apple Maps' transit
     /// view: metros and trains in colour, trams as grey lines, the big stations named. From server
     /// zoom 10 on, map/trips sends every mode; all of Vienna is about 600 KB a minute (measured 2.12.2026).
-    static let citySpan = 0.35
+    /// Dec 2026: 0.6 (was 0.35, about 40 km): on a phone the span is the tall side, so at 0.35 the metros
+    /// already vanished at the zoom Apple Maps still shows a whole city's network. Measured over Vienna,
+    /// 0.65 costs about 10 % more download than 0.35 (the outskirts are sparse).
+    static let citySpan = 0.6
     /// Buses join the city view's grey lines only this far in: across a whole city they are a tangle.
     static let cityBusSpan = 0.15
     /// Up to this span (about a region, 300 km) trains stay on the map, as dots on thin lines.
@@ -427,7 +430,8 @@ struct StationMapView: View {
     @AppStorage("mapLines") private var showLines = true
     @AppStorage("mapVehicles") private var showVehicles = true
     @AppStorage("mapOverviewLines") private var overviewLines = true
-    @AppStorage("mapOverviewVehicles") private var overviewVehicles = true
+    // Off by default (Dec 2026, like Apple Maps' transit view: lines only); a new key, so it is off for everyone once.
+    @AppStorage("mapOverviewVehiclesOn") private var overviewVehicles = false
     /// Publit's own vehicle pictures instead of the line badges (#32); off by default.
     @AppStorage(VehicleIconKind.defaultsKey) private var vehicleIcons = false
     /// Apple's map, or OpenStreetMap's (#33).

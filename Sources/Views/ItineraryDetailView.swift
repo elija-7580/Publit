@@ -188,8 +188,8 @@ struct ItineraryDetailView: View {
                 }
                 // The stops in between asked for ("Add stop"): where the route passes them, and when.
                 ForEach(vias, id: \.stopId) { via in
-                    if let place = via.passage(in: itinerary) {
-                        ViaPassageRow(via: via, place: place)
+                    if let window = via.window(in: itinerary) {
+                        ViaPassageRow(via: via, times: PlanVia.times(window))
                             .listRowSeparator(.hidden, edges: .top)
                     }
                 }
@@ -1279,18 +1279,10 @@ enum TimelineTime {
 /// times there ("10:13 – 10:45", or the time riding through) with the stay asked for.
 struct ViaPassageRow: View {
     let via: PlanVia
-    let place: Place
+    /// "11:15 – 11:47": arriving and leaving again (`PlanVia.times`).
+    let times: String?
 
     var body: some View {
-        let tz = place.tz
-        let times: String? = {
-            switch (place.arrival, place.departure) {
-            case let (a?, d?) where abs(d.timeIntervalSince(a)) >= 60: return "\(Fmt.time(a, tz: tz)) – \(Fmt.time(d, tz: tz))"
-            case let (a?, _): return Fmt.time(a, tz: tz)
-            case let (nil, d?): return Fmt.time(d, tz: tz)
-            default: return nil
-            }
-        }()
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Circle().strokeBorder(Color.ink, lineWidth: 2).frame(width: 9, height: 9)
                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
