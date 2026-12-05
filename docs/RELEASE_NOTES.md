@@ -2,6 +2,26 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 143) – 2026-12-05
+
+### Deutsch
+
+- Abschnitte planen: an jedem Halt zu einer festen Zeit da sein, mit Lösungsvorschlag, wenn es zu spät wird.
+- Übernachten unterwegs und mehrtägige Reisen mit Überschrift für jeden Tag.
+- Optionen pro Abschnitt: ohne Fernzüge oder Fernbusse, Rad mitnehmen, stufenfrei, Anzahl Umstiege.
+- Eine Verbindung behalten, während du den Rest änderst; Warnung, wenn sie nicht mehr erreichbar ist.
+- Umstiegszeit an jedem Halt, frühere und spätere Abfahrten, Halt überall einfügen, Reise umkehren.
+- Abschnittspläne bleiben als Entwürfe gespeichert; Gesamtpreis für die ganze Reise.
+
+### English
+
+- Plan in sections: be there by a set time at any stop, with a fix when the plan is too late.
+- Overnight stays and multi-day journeys with a header for each day.
+- Options for each section: no long-distance trains or buses, bike on board, step-free, number of changes.
+- Keep a connection while you change the rest; a warning when it can no longer be reached.
+- Time to change at every stop, earlier and later departures, insert a stop anywhere, reverse the journey.
+- Section plans are kept as drafts; total price for the whole journey.
+
 ## Publit 1.3 (build 142) – 2026-12-05
 
 ### Deutsch

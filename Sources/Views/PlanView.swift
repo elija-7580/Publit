@@ -230,8 +230,10 @@ struct PlanView: View {
         .navigationDestination(item: $opened) { route in detail(route.itinerary) }
         // Stops in between, each section its own way to travel (#144).
         .navigationDestination(isPresented: $planningSections) {
+            // "Arrive by" carries over as "Be there by" at the destination.
             SectionPlanView(model: SectionPlanModel.fromPlan(from: plan.from, vias: plan.vias, to: plan.to,
-                                                             date: plan.timeMode == .arriveBy ? .now : plan.date))
+                                                             date: plan.timeMode == .arriveBy ? .now : plan.date,
+                                                             arriveBy: plan.timeMode == .arriveBy ? plan.date : nil))
         }
         .toolbar {
             // Save this connection (#28): both ends are places, not "here".
