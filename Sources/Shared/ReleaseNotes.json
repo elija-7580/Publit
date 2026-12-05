@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 142,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "arrow.triangle.swap",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your change among the stops",
+      "de": "Der Umstieg zwischen den Halten",
+      "fr": "La correspondance parmi les arrêts",
+      "it": "Il cambio tra le fermate",
+      "es": "El transbordo entre las paradas",
+      "pt-PT": "O transbordo entre as paragens",
+      "nl": "Je overstap tussen de haltes",
+      "pl": "Przesiadka wśród przystanków",
+      "uk": "Пересадка серед зупинок",
+      "ro": "Schimbarea printre stații",
+      "cs": "Přestup mezi zastávkami",
+      "sv": "Bytet bland hållplatserna",
+      "el": "Η μετεπιβίβαση ανάμεσα στις στάσεις",
+      "hu": "Az átszállás a megállók között",
+      "tr": "Aktarma durakların arasında"
+     },
+     "text": {
+      "en": "Pull up the live trip and the change sits right after the stop you get off at, followed by the next line and its stops.",
+      "de": "Ziehst du die Live-Fahrt hoch, steht der Umstieg direkt nach deinem Ausstieg, gefolgt von der nächsten Linie und ihren Halten.",
+      "fr": "Fais glisser le trajet en direct vers le haut : la correspondance suit l'arrêt où tu descends, puis viennent la ligne suivante et ses arrêts.",
+      "it": "Trascina in alto il viaggio dal vivo: il cambio segue la fermata in cui scendi, poi la linea successiva con le sue fermate.",
+      "es": "Desliza hacia arriba el viaje en directo: el transbordo aparece tras la parada donde bajas, seguido de la siguiente línea y sus paradas.",
+      "pt-PT": "Puxa a viagem em direto para cima: o transbordo surge logo após a paragem onde sais, seguido da linha seguinte e das suas paragens.",
+      "nl": "Trek de live rit omhoog: de overstap staat direct na je uitstaphalte, gevolgd door de volgende lijn en haar haltes.",
+      "pl": "Przeciągnij podróż na żywo w górę: przesiadka jest zaraz po przystanku, na którym wysiadasz, a dalej następna linia i jej przystanki.",
+      "uk": "Потягни поїздку наживо вгору: пересадка йде одразу після зупинки, де ти виходиш, а далі наступна лінія та її зупинки.",
+      "ro": "Trage în sus călătoria live: schimbarea apare imediat după stația unde cobori, urmată de linia următoare și stațiile ei.",
+      "cs": "Vytáhni živou jízdu nahoru: přestup je hned za zastávkou, kde vystupuješ, a po něm další linka s jejími zastávkami.",
+      "sv": "Dra upp liveresan: bytet kommer direkt efter hållplatsen där du kliver av, följt av nästa linje och dess hållplatser.",
+      "el": "Σύρε προς τα πάνω τη ζωντανή διαδρομή: η μετεπιβίβαση εμφανίζεται αμέσως μετά τη στάση όπου κατεβαίνεις, και ακολουθεί η επόμενη γραμμή με τις στάσεις της.",
+      "hu": "Húzd fel az élő utazást: az átszállás közvetlenül a leszállási megállód után jön, utána a következő vonal és a megállói.",
+      "tr": "Canlı yolculuğu yukarı çek: aktarma indiğin duraktan hemen sonra gelir, ardından sonraki hat ve durakları."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: once the panel is pulled up, the ride glance and change cards leave the top; the ride's list becomes \"Stops and change\" with the change after the stop you get off at, then the next line and its stops."
+    ],
+    "de": [
+     "Live-Fahrt: Ist das Panel hochgezogen, verschwinden Überblicks- und Umstiegskarte oben; die Liste der Fahrt heißt „Halte und Umstieg“ und zeigt den Umstieg nach deinem Ausstieg, dann die nächste Linie mit ihren Halten."
+    ]
+   }
+  },
+  {
    "build": 141,
    "version": "1.3",
    "date": "2026-12-05",
