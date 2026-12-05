@@ -78,6 +78,7 @@ let core = [
     "Stores/FavoritesStore.swift",
     "Stores/PlanModel.swift",
     "Stores/SectionPlanModel.swift",
+    "Stores/SectionPlanDrafts.swift",
     "Stores/JSONFileStore.swift",
     "Stores/TripStore.swift",
     "Stores/SearchHistoryStore.swift",
