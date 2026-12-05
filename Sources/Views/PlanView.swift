@@ -350,6 +350,7 @@ struct PlanView: View {
                             .frame(minWidth: 44, alignment: .leading)
                         Text(verbatim: via.place.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
                             .lineLimit(2).minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.top, 10)
