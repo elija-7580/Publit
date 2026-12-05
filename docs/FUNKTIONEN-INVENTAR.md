@@ -165,6 +165,7 @@
 
 ## `Sources/Views/Components/PlanQuickFilters.swift`
 - Views: `PlanQuickFilterChips`
+- Sichtbare Texte: Filters · Remove
 
 ## `Sources/Views/Components/RideBasisLine.swift`
 - Views: `RideBasisLine`
