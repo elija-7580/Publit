@@ -181,11 +181,16 @@ enum LiveMap {
     static let railBlueHex = "3F7BE0"
 
     /// Colour of a line at a tier.
-    static func colorHex(_ routeColor: String?, mode: String, tier: Tier) -> String {
-        guard tier != .detail else { return colorHex(routeColor, mode: mode) }
-        if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
+    /// `line` and `tripId` give trains without a feed colour their operator's own (`TrainBrand`): the
+    /// S-Bahn Wien blue, the S45 green, a Railjet red, as in the route list.
+    static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
         let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-        if c.count == 6, c.allSatisfy(\.isHexDigit) { return colorHex(routeColor, mode: mode) }
+        let hasOwn = c.count == 6 && c.allSatisfy(\.isHexDigit)
+        let brand = hasOwn ? nil : TrainBrand.hex(mode: mode, line: line ?? "", routeId: nil, tripId: tripId, agency: nil)
+        guard tier != .detail else { return brand ?? colorHex(routeColor, mode: mode) }
+        if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
+        if hasOwn { return colorHex(routeColor, mode: mode) }
+        if let brand { return brand }
         switch ModeGroup.of(mode) {
         case .suburban: return railBlueHex
         case .train where mode == "REGIONAL_RAIL" || mode == "REGIONAL_FAST_RAIL" || mode == "RAIL": return railBlueHex
@@ -359,7 +364,8 @@ enum LiveMap {
             guard s.from.coordinate.isValidCoordinate,
                   s.to.coordinate.isValidCoordinate, s.arrival >= s.departure,
                   let trip = s.trips.first else { continue }
-            let color = colorHex(s.routeColor, mode: s.mode, tier: tier)
+            let color = colorHex(s.routeColor, mode: s.mode, tier: tier,
+                                 line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId)
             let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
             let points = Polyline.simplify(raw, toleranceMeters: tolerance)
