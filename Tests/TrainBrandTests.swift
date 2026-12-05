@@ -11,8 +11,8 @@ final class TrainBrandTests: XCTestCase {
         var routeTextColor: String? = nil
         var routeShortName: String?
         var displayName: String?
-        var agencyName: String? = "OEBB Personenverkehr AG Kundenservice"
-        var tripId: String? = "20261205_10:12_at-Railway-Current-Reference-Data-2026_220.TA.1-S3-W-j26-1.55.H"
+        var brandAgency: String? = "OEBB Personenverkehr AG Kundenservice"
+        var brandTripId: String? = "20261205_10:12_at-Railway-Current-Reference-Data-2026_220.TA.1-S3-W-j26-1.55.H"
     }
 
     func testViennaSBahnIsBlueAndS45Green() {
@@ -31,9 +31,9 @@ final class TrainBrandTests: XCTestCase {
 
     func testFeedColourAlwaysWinsAndOthersUnchanged() {
         XCTAssertEqual(Ride(routeColor: "e3000f", routeShortName: "S3").lineColors.background, "E3000F")
-        let german = Ride(routeShortName: "S1", agencyName: "DB Regio AG", tripId: "20261205_10:12_de-DELFI_123")
+        let german = Ride(routeShortName: "S1", brandAgency: "DB Regio AG", brandTripId: "20261205_10:12_de-DELFI_123")
         XCTAssertEqual(german.lineColors.background, TrainBrand.germanSBahn)
-        let swiss = Ride(routeShortName: "S12", agencyName: "SBB", tripId: "20261205_10:12_ch-opentransportdata_1")
+        let swiss = Ride(routeShortName: "S12", brandAgency: "SBB", brandTripId: "20261205_10:12_ch-opentransportdata_1")
         XCTAssertEqual(swiss.lineColors.background, ModeStyle.defaultHex("SUBURBAN"))
         XCTAssertNil(TrainBrand.hex(mode: "BUS", line: "S3", routeId: nil, tripId: nil, agency: "ÖBB-Postbus"))
     }

@@ -14,9 +14,10 @@ protocol RouteStyled {
     /// GTFS `trip_short_name`: the train's own number in many rail feeds ("RE_6 - 2625" at Trenord).
     var tripShortName: String? { get }
     /// Operator of the line, for its own colours when the feed has none (`TrainBrand`).
-    var agencyName: String? { get }
+    /// Own names, so a type's non-optional `tripId` is never shadowed by a protocol default.
+    var brandAgency: String? { get }
     /// MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours.
-    var tripId: String? { get }
+    var brandTripId: String? { get }
 }
 
 extension RouteStyled {
@@ -24,8 +25,8 @@ extension RouteStyled {
     var routeLongName: String? { nil }
     var routeId: String? { nil }
     var tripShortName: String? { nil }
-    var agencyName: String? { nil }
-    var tripId: String? { nil }
+    var brandAgency: String? { nil }
+    var brandTripId: String? { nil }
 
     var lineName: String {
         if let line = TransitLabels.line(fromRouteId: routeId) { return line }
@@ -198,7 +199,7 @@ enum ModeStyle {
 
     /// The colour for a line without its own: by train tier on the rails, else by mode.
     static func fallbackHex(_ s: RouteStyled) -> String {
-        if let brand = TrainBrand.hex(mode: s.mode, line: s.lineName, routeId: s.routeId, tripId: s.tripId, agency: s.agencyName) {
+        if let brand = TrainBrand.hex(mode: s.mode, line: s.lineName, routeId: s.routeId, tripId: s.brandTripId, agency: s.brandAgency) {
             return brand
         }
         switch railTier(s) {
