@@ -37,18 +37,34 @@ final class SectionPlanTests: XCTestCase {
         .place(SavedPlace(id: "p\(n)", name: "S\(n)", subtitle: nil, lat: 48 + Double(n) * 0.01, lon: 16, stopId: nil))
     }
 
+    /// The stop number of a point on the line.
+    private static func stop(_ p: LatLon) -> Int { Int(((p.lat - 48) / 0.01).rounded()) }
+
+    /// Rounds down to a multiple of `step`, also below zero.
+    private static func floor(_ n: Int, _ step: Int) -> Int { Int((Double(n) / Double(step)).rounded(.down)) * step }
+
     /// A timetable on the line: by car 10 minutes per stop whenever asked; a train from every stop
-    /// every 20 minutes (:00, :20, :40), 5 minutes per stop.
-    private static let timetable: SectionPlanModel.Search = { from, to, _, time, mode in
-        let a = Int(((from.lat - 48) / 0.01).rounded()), b = Int(((to.lat - 48) / 0.01).rounded())
-        let asked = Int((time.timeIntervalSince1970 - t0) / 60)
-        if let street = mode.streetMode {
-            return [route("", [try leg(street, a, b, start: asked, end: asked + 10 * abs(b - a))])]
+    /// every 20 minutes (:00, :20, :40), 5 minutes per stop. "Arrive by" gives the three last trains in time.
+    private static let timetable: SectionPlanModel.Search = { q in
+        let a = stop(q.from), b = stop(q.to)
+        let asked = Int((q.time.timeIntervalSince1970 - t0) / 60)
+        if let street = q.mode.streetMode {
+            let d = 10 * abs(b - a)
+            let start = q.arriveBy ? asked - d : asked
+            return [route("", [try leg(street, a, b, start: start, end: start + d)])]
         }
-        let first = ((asked + 19) / 20) * 20
-        // One that left before the time asked for, as routers sometimes hand back.
-        return try [first - 20, first, first + 20].map { start in
-            route("T\(a)-\(start)", [try leg("RAIL", a, b, start: start, end: start + 5 * abs(b - a))])
+        let ride = 5 * abs(b - a)
+        let starts: [Int]
+        if q.arriveBy {
+            let last = floor(asked - ride, 20)
+            starts = [last - 40, last - 20, last]
+        } else {
+            let first = -floor(-asked, 20)
+            // One that left before the time asked for, as routers sometimes hand back.
+            starts = [first - 20, first, first + 20]
+        }
+        return try starts.map { start in
+            route("T\(a)-\(start)", [try leg("RAIL", a, b, start: start, end: start + ride)])
         }
     }
 
@@ -104,7 +120,7 @@ final class SectionPlanTests: XCTestCase {
 
     @MainActor
     func testAMissingPlaceOrAFailedSearchLeavesNoRoute() async {
-        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0)) { _, _, _, _, _ in throw URLError(.timedOut) }
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0)) { _ in throw URLError(.timedOut) }
         model.addStop()
         XCTAssertFalse(model.isComplete)
         await model.plan(current: nil, now: time(0))
@@ -268,7 +284,7 @@ final class SectionPlanTests: XCTestCase {
 
     @MainActor
     func testASectionSaysWhatItWaitsFor() async {
-        let empty: SectionPlanModel.Search = { _, _, _, _, _ in [] }
+        let empty: SectionPlanModel.Search = { _ in [] }
         let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: empty)
         model.addStop()
         XCTAssertEqual(model.waiting(0), .place)
@@ -361,5 +377,368 @@ final class SectionPlanTests: XCTestCase {
         XCTAssertEqual(via(4, id: "other:4").passage(in: it)?.name, "S4")
         XCTAssertEqual(PlanVia.line([via(2), via(9)], on: it), "Via S2")
         XCTAssertNil(PlanVia.line([via(9)], on: it))
+    }
+}
+
+// MARK: A full section planner (Dec 2026)
+
+extension SectionPlanTests {
+    private static let vienna = TimeZone(identifier: "Europe/Vienna")!
+
+    /// Remembers what was asked of the router.
+    private final class Asked: @unchecked Sendable {
+        private let lock = NSLock()
+        private var list: [SectionPlanModel.Query] = []
+        var queries: [SectionPlanModel.Query] { lock.lock(); defer { lock.unlock() }; return list }
+        func add(_ q: SectionPlanModel.Query) { lock.lock(); list.append(q); lock.unlock() }
+    }
+
+    private static func recording(_ asked: Asked) -> SectionPlanModel.Search {
+        { q in asked.add(q); return try await timetable(q) }
+    }
+
+    @MainActor
+    func testBeThereByTakesTheLatestWayInTime() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        // A meeting at S4 at 11:00: the 10:40 train (arrives 11:00), not the 10:00 one.
+        model.setArriveBy(time(60), at: 1)
+        await model.plan(current: nil, now: time(-30))
+        XCTAssertEqual(model.sections[0].route?.startTime, time(40))
+        XCTAssertEqual(model.sections[0].route?.endTime, time(60))
+        XCTAssertNil(model.lateness(at: 1))
+        XCTAssertEqual(model.sections[0].options.count, 3, "the earlier ones in time stay to choose from")
+        XCTAssertNil(model.fix(forLateArrivalAt: 1, now: time(-30)))
+    }
+
+    @MainActor
+    func testTooLateSaysByHowMuchAndLeavingEarlierFixesIt() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        // Be there by 10:15: the 10:00 train arrives 10:20.
+        model.setArriveBy(time(15), at: 1)
+        await model.plan(current: nil, now: time(-30))
+        XCTAssertEqual(model.sections[0].route?.endTime, time(20))
+        XCTAssertEqual(model.lateness(at: 1), 5 * 60)
+        XCTAssertEqual(model.lateStops, [1])
+        XCTAssertNotNil(model.route, "a late plan is still a plan")
+        // The 9:40 train arrives at 10:00: leave 20 minutes earlier.
+        let fix = try XCTUnwrap(model.fix(forLateArrivalAt: 1, now: time(-30)))
+        XCTAssertEqual(fix, .startEarlier(time(-20)))
+        XCTAssertNil(model.fix(forLateArrivalAt: 1, now: time(0)), "not into the past")
+        model.apply(fix, now: time(-30))
+        await model.plan(current: nil, now: time(-30))
+        XCTAssertEqual(model.sections[0].route?.startTime, time(-20))
+        XCTAssertNil(model.lateness(at: 1))
+    }
+
+    @MainActor
+    func testASetDepartureThatMakesItLateIsMovedEarlier() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(1), at: 1)
+        model.setMode(.car, at: 0)
+        // By car to S1 (10:00 – 10:10), leave there at 10:50, be at S4 by 11:00.
+        model.setLeaveAt(time(50), at: 1)
+        model.setArriveBy(time(60), at: 2)
+        await model.plan(current: nil, now: time(-30))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(60))
+        XCTAssertEqual(model.lateness(at: 2), 15 * 60)
+        // The 10:40 train arrives at 10:55: leave S1 at 10:40.
+        let fix = try XCTUnwrap(model.fix(forLateArrivalAt: 2, now: time(-30)))
+        XCTAssertEqual(fix, .leaveEarlier(stop: 1, time(40)))
+        model.apply(fix)
+        XCTAssertEqual(model.sections[0].state, .found, "the drive there stays")
+        await model.plan(current: nil, now: time(-30))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(40))
+        XCTAssertNil(model.lateness(at: 2))
+    }
+
+    @MainActor
+    func testThePlanFormsArriveByBecomesBeThereByAtTheDestination() async {
+        let model = SectionPlanModel.fromPlan(from: place(0), vias: [], to: place(4), date: time(0), arriveBy: time(60),
+                                              search: Self.timetable)
+        XCTAssertEqual(model.stops[1].arriveBy, time(60))
+        XCTAssertNil(model.stops[0].arriveBy)
+    }
+
+    @MainActor
+    func testAnOvernightStayGoesOnTheNextMorningOverTwoDays() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.timeZone = Self.vienna
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(1), at: 1)
+        model.setOvernight(true, at: 1)
+        await model.plan(current: nil, now: time(0))
+        // 10:00 – 10:05 to S1, the night there, on at 9:00 the next day (23 h after 10:00).
+        let morning = time(23 * 60)
+        XCTAssertEqual(model.earliest(for: 1), morning)
+        XCTAssertEqual(model.sections[1].route?.startTime, morning)
+        let summary = try XCTUnwrap(model.summary)
+        XCTAssertEqual(summary.days, 2)
+        XCTAssertEqual(summary.stayed, (23 * 60 - 5) * 60)
+        XCTAssertEqual(model.newDay(atSection: 0), time(0), "a journey over days starts with its day")
+        XCTAssertEqual(model.newDay(atSection: 1), morning)
+        // The whole journey keeps both rides and the night between them.
+        let route = try XCTUnwrap(model.route)
+        XCTAssertEqual(route.legs.count, 2)
+        XCTAssertEqual(route.legs[0].endTime, time(5))
+        XCTAssertEqual(route.legs[1].startTime, morning)
+        // A time of its own the next day.
+        model.setLeaveAt(time(25 * 60), at: 1)
+        XCTAssertTrue(model.stops[1].overnight)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(25 * 60))
+        // Off again: the stay counts.
+        model.setOvernight(false, at: 1)
+        XCTAssertNil(model.stops[1].leaveAt)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.summary?.days, 1)
+        XCTAssertNil(model.newDay(atSection: 0))
+        XCTAssertNil(model.newDay(atSection: 1))
+    }
+
+    func testNextMorningAndDayCount() {
+        // 23:30 in Vienna on 7 Oct: 9:00 on 8 Oct.
+        let late = Self.time(13 * 60 + 30)
+        XCTAssertEqual(SectionPlanModel.nextMorning(after: late, timeZone: Self.vienna), Self.time(23 * 60))
+        XCTAssertEqual(SectionPlanModel.dayCount(from: Self.time(0), to: late, timeZone: Self.vienna), 1)
+        XCTAssertEqual(SectionPlanModel.dayCount(from: Self.time(0), to: Self.time(14 * 60 + 1), timeZone: Self.vienna), 2)
+    }
+
+    @MainActor
+    func testSectionOptionsGoToTheSearchOfThatSectionOnly() async throws {
+        let asked = Asked()
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.recording(asked))
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(2), at: 1)
+        let options = SectionOptions(noLongDistanceTrains: true, stepFree: true, maxTransfers: 0)
+        model.setOptions(options, at: 1)
+        XCTAssertEqual(model.sections[1].searchOptions, options)
+        await model.plan(current: nil, now: time(0))
+        let queries = asked.queries
+        XCTAssertEqual(queries.count, 2)
+        XCTAssertTrue(queries[0].options.isDefault)
+        XCTAssertEqual(queries[1].options, options)
+        let applied = options.applied(to: RouteOptions())
+        XCTAssertTrue(applied.regionalOnly)
+        XCTAssertTrue(applied.wheelchair)
+        XCTAssertEqual(applied.maxTransfers, 0)
+        XCTAssertFalse(applied.noCoaches)
+        XCTAssertEqual(options.summary, "Without long-distance trains · Direct only · Step-free")
+        XCTAssertNil(SectionOptions().summary)
+        // What the route options already leave out stays out.
+        var base = RouteOptions()
+        base.noCoaches = true
+        XCTAssertTrue(SectionOptions().applied(to: base).noCoaches)
+        // Stored without newer keys: defaults.
+        let old = try JSONDecoder().decode(SectionOptions.self, from: Data("{\"bikeAlong\":true}".utf8))
+        XCTAssertEqual(old, SectionOptions(bikeAlong: true))
+    }
+
+    @MainActor
+    func testAKeptConnectionStaysAndSaysWhenItIsMissed() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(2), at: 1)
+        model.setStay(0, at: 1)
+        await model.plan(current: nil, now: time(0))
+        // 10:00 – 10:10 to S2, then 10:20 – 10:30.
+        XCTAssertEqual(model.sections[1].route?.startTime, time(20))
+        model.setPinned(true, at: 1)
+        XCTAssertTrue(model.sections[1].pinned)
+        XCTAssertFalse(model.isMissed(1))
+        XCTAssertEqual(model.change(at: 1), SectionPlanModel.Change(arrival: time(10), departure: time(20), minimum: 180))
+
+        // Leaving later: the first section is searched again, the kept one stays (and is missed now).
+        model.setDate(time(15), now: time(0))
+        XCTAssertEqual(model.sections[0].state, .idle)
+        XCTAssertEqual(model.sections[1].state, .found)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[0].route?.startTime, time(20))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(20))
+        XCTAssertTrue(model.isMissed(1))
+        XCTAssertEqual(model.missedSections, [1])
+
+        // "Plan again": from the arrival on.
+        model.planAgain(1)
+        XCTAssertFalse(model.sections[1].pinned)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(40))
+        XCTAssertFalse(model.isMissed(1))
+
+        // Another way to travel there is another section: no longer kept.
+        model.setPinned(true, at: 1)
+        model.setMode(.car, at: 1)
+        XCTAssertFalse(model.sections[1].pinned)
+        XCTAssertNil(model.sections[1].route)
+        model.setPinned(true, at: 1)
+        XCTAssertFalse(model.sections[1].pinned, "nothing to keep yet")
+    }
+
+    @MainActor
+    func testAKeptFirstSectionIsMissedOnceTheStartIsLater() async {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        await model.plan(current: nil, now: time(0))
+        model.setPinned(true, at: 0)
+        model.setDate(time(10), now: time(0))
+        XCTAssertTrue(model.isMissed(0))
+    }
+
+    func testTheTimeNeededToChange() throws {
+        let arrive = try Self.leg("RAIL", 0, 2, start: 0, end: 10)
+        let a = Self.route("a", [arrive])
+        let b = Self.route("b", [try Self.leg("RAIL", 2, 4, start: 12, end: 22)])
+        XCTAssertEqual(SectionPlanModel.minimumChange(from: a, to: b), 180)
+        let change = SectionPlanModel.Change(arrival: a.endTime, departure: b.startTime, minimum: 180)
+        XCTAssertEqual(change.buffer, 120)
+        XCTAssertTrue(change.isTight)
+        // Another station about 1.1 km away: the walk there too.
+        let elsewhere = Self.route("c", [try Self.leg("RAIL", 3, 4, start: 30, end: 35)])
+        XCTAssertGreaterThan(SectionPlanModel.minimumChange(from: a, to: elsewhere), 180 + 1000)
+        // On foot from the train: nothing to catch.
+        let walk = Self.route("", [try Self.leg("WALK", 2, 3, start: 10, end: 20)])
+        XCTAssertEqual(SectionPlanModel.minimumChange(from: a, to: walk), 0)
+    }
+
+    @MainActor
+    func testEarlierAndLaterDeparturesAreAddedAndTheChoiceStays() async {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[0].options.map(\.startTime), [time(0), time(20)])
+        model.choose(1, at: 0)
+        let later = await model.loadMore(.later, at: 0, current: nil, now: time(0))
+        XCTAssertEqual(later, 2)
+        XCTAssertEqual(model.sections[0].options.map(\.startTime), [time(0), time(20), time(40), time(60)])
+        XCTAssertEqual(model.sections[0].route?.startTime, time(20), "the chosen one stays chosen")
+        XCTAssertNil(model.sections[0].loadingMore)
+        let earlier = await model.loadMore(.earlier, at: 0, current: nil, now: time(0))
+        XCTAssertEqual(earlier, 3)
+        XCTAssertEqual(model.sections[0].options.first?.startTime, time(-60))
+        XCTAssertEqual(model.sections[0].route?.startTime, time(20))
+
+        // Leaving now: nothing that has gone already.
+        let now = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        await now.plan(current: nil, now: time(0))
+        let none = await now.loadMore(.earlier, at: 0, current: nil, now: time(0))
+        XCTAssertEqual(none, 0)
+    }
+
+    @MainActor
+    func testEarlierDeparturesOfALaterSectionWaitForTheOneBefore() async {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(2), at: 1)
+        model.setStay(0, at: 1)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[1].options.map(\.startTime), [time(20), time(40)])
+        let added = await model.loadMore(.earlier, at: 1, current: nil, now: time(0))
+        XCTAssertEqual(added, 0, "the trains before 10:10 leave before the section in front arrives")
+    }
+
+    @MainActor
+    func testAPlaceCanBeInsertedAnywhere() async {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.setMode(.bike, at: 0)
+        model.insertStop(at: 1)
+        model.setPlace(place(2), at: 1)
+        model.insertStop(at: 1)
+        XCTAssertEqual(model.stops.map { $0.place?.title }, ["S0", nil, "S2", "S4"])
+        XCTAssertEqual(model.sections.map(\.mode), [.bike, .bike, .bike], "both parts keep the way to travel")
+        model.insertStop(at: 0)
+        model.insertStop(at: 4)
+        XCTAssertEqual(model.stops.count, 4, "not before the start or after the destination")
+
+        // Around a ticket: a place before its ride moves the ride on; one inside it drops it.
+        let ticket = SectionPlanModel.aroundTicket(start: place(0), origin: place(1), destinationOfTicket: place(3),
+                                                   destination: place(4), departure: time(40), now: time(0), search: Self.timetable)
+        ticket.insertStop(at: 1)
+        XCTAssertEqual(ticket.anchor?.index, 2)
+        ticket.insertStop(at: 3)
+        XCTAssertNil(ticket.anchor)
+    }
+
+    @MainActor
+    func testReversingKeepsTheStaysAndTheWaysToTravel() async {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.timetable)
+        model.addStop()
+        model.setPlace(place(2), at: 1)
+        model.setStay(30, at: 1)
+        model.addStop()
+        model.setPlace(place(3), at: 2)
+        model.setOvernight(true, at: 2)
+        model.setMode(.car, at: 0)
+        model.setArriveBy(time(90), at: 3)
+        model.setLeaveAt(time(50), at: 1)
+        model.reverse()
+        XCTAssertEqual(model.stops.map { $0.place?.title }, ["S4", "S3", "S2", "S0"])
+        XCTAssertEqual(model.stops[2].stay, 30)
+        XCTAssertTrue(model.stops[1].overnight)
+        XCTAssertNil(model.stops[2].leaveAt, "set times belong to the way there")
+        XCTAssertTrue(model.stops.allSatisfy { $0.arriveBy == nil })
+        XCTAssertEqual(model.sections.map(\.mode), [.transit, .transit, .car])
+    }
+
+    @MainActor
+    func testADraftIsKeptAndOpenedAgain() async throws {
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(60), search: Self.timetable)
+        model.leavesNow = false
+        XCTAssertFalse(model.isWorthKeeping, "plain A to B is what Plan does")
+        model.addStop()
+        XCTAssertTrue(model.isWorthKeeping)
+        model.setPlace(place(2), at: 1)
+        model.setStay(15, at: 1)
+        model.setOvernight(true, at: 1)
+        model.setMode(.bike, at: 0)
+        model.setOptions(SectionOptions(noCoaches: true), at: 1)
+        model.setArriveBy(time(30 * 60), at: 2)
+
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sectionDrafts-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SectionPlanDrafts(directory: dir)
+        store.save(model.draft(now: time(0)))
+        store.save(model.draft(now: time(1)))
+        XCTAssertEqual(store.drafts.count, 1, "the same plan once")
+        let reloaded = SectionPlanDrafts(directory: dir)
+        let draft = try XCTUnwrap(reloaded.drafts.first)
+        XCTAssertEqual(draft.title, "S0 → S2 → S4")
+        XCTAssertEqual(draft.nights, 1)
+
+        let opened = SectionPlanModel.restore(draft, now: time(0), search: Self.timetable)
+        XCTAssertEqual(opened.draftId, model.draftId)
+        XCTAssertEqual(opened.stops.map { $0.place?.title }, ["S0", "S2", "S4"])
+        XCTAssertEqual(opened.stops[1].stay, 15)
+        XCTAssertTrue(opened.stops[1].overnight)
+        XCTAssertEqual(opened.stops[2].arriveBy, time(30 * 60))
+        XCTAssertEqual(opened.sections.map(\.mode), [.bike, .transit])
+        XCTAssertEqual(opened.sections[1].searchOptions, SectionOptions(noCoaches: true))
+        XCTAssertEqual(opened.date, time(60))
+        XCTAssertFalse(opened.leavesNow)
+
+        // Opened after its times: it leaves now, without times that have passed.
+        let late = SectionPlanModel.restore(draft, now: time(40 * 60), search: Self.timetable)
+        XCTAssertTrue(late.leavesNow)
+        XCTAssertNil(late.stops[2].arriveBy)
+
+        // The last five.
+        for _ in 0..<6 { reloaded.save(SectionPlanModel(from: place(0), to: place(1), search: Self.timetable).draft(now: time(2))) }
+        XCTAssertEqual(reloaded.drafts.count, SectionPlanDrafts.limit)
+        reloaded.remove(reloaded.drafts[0].id)
+        XCTAssertEqual(reloaded.drafts.count, SectionPlanDrafts.limit - 1)
+    }
+
+    func testTheFaresOfTheSectionsAddUp() {
+        let eur = { (n: Decimal) in FareEstimate(amount: n, currency: "EUR") }
+        XCTAssertEqual(SectionPlanModel.sum([eur(2.5), eur(3)]), eur(5.5))
+        XCTAssertNil(SectionPlanModel.sum([eur(2.5), nil]), "a section without a fare: no total")
+        XCTAssertNil(SectionPlanModel.sum([eur(2.5), FareEstimate(amount: 3, currency: "CHF")]))
+        XCTAssertNil(SectionPlanModel.sum([]))
     }
 }

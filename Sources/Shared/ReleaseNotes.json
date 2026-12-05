@@ -1,6 +1,113 @@
 {
  "entries": [
   {
+   "build": 143,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Plan in sections, grown up",
+      "de": "Abschnitte planen, richtig",
+      "fr": "Planifier par étapes, en grand",
+      "it": "Pianifica a tappe, in grande",
+      "es": "Planificar por tramos, en serio",
+      "pt-PT": "Planear por troços, a sério",
+      "nl": "Plannen in delen, volwassen",
+      "pl": "Planowanie odcinkami, na serio",
+      "uk": "Планування частинами, по-дорослому",
+      "ro": "Planificare pe tronsoane, serios",
+      "cs": "Plánování po úsecích, pořádně",
+      "sv": "Planera i delar, på riktigt",
+      "el": "Σχεδιασμός σε τμήματα, ολοκληρωμένος",
+      "hu": "Szakaszos tervezés, komolyan",
+      "tr": "Bölüm bölüm planlama, tam haliyle"
+     },
+     "text": {
+      "en": "Set when you must be somewhere, stay overnight, keep a connection and pick options for each part of your trip.",
+      "de": "Leg fest, wann du wo sein musst, übernachte unterwegs, behalte eine Verbindung und wähle Optionen für jeden Teil deiner Reise.",
+      "fr": "Indique quand tu dois être quelque part, passe la nuit en route, garde une correspondance et choisis des options pour chaque étape.",
+      "it": "Indica quando devi essere in un posto, pernotta lungo il viaggio, tieni una coincidenza e scegli le opzioni per ogni tappa.",
+      "es": "Indica cuándo debes estar en un sitio, pasa la noche en ruta, conserva una conexión y elige opciones para cada tramo.",
+      "pt-PT": "Indica quando tens de estar num sítio, pernoita pelo caminho, mantém uma ligação e escolhe opções para cada troço.",
+      "nl": "Geef aan wanneer je ergens moet zijn, overnacht onderweg, houd een verbinding vast en kies opties per deel van je reis.",
+      "pl": "Ustal, kiedy musisz gdzieś być, nocuj po drodze, zachowaj połączenie i wybierz opcje dla każdego odcinka.",
+      "uk": "Вкажи, коли треба бути на місці, ночуй дорогою, збережи пересадку й обери параметри для кожної частини поїздки.",
+      "ro": "Stabilește când trebuie să fii undeva, înnoptează pe drum, păstrează o legătură și alege opțiuni pentru fiecare tronson.",
+      "cs": "Nastav, kdy musíš někde být, přenocuj po cestě, ponech si spoj a zvol možnosti pro každý úsek cesty.",
+      "sv": "Ange när du måste vara på plats, övernatta på vägen, behåll en förbindelse och välj alternativ för varje del av resan.",
+      "el": "Όρισε πότε πρέπει να είσαι κάπου, διανυκτέρευσε στη διαδρομή, κράτα μια ανταπόκριση και διάλεξε επιλογές για κάθε τμήμα.",
+      "hu": "Add meg, mikor kell valahol lenned, éjszakázz útközben, tarts meg egy csatlakozást, és válassz beállítást minden szakaszhoz.",
+      "tr": "Bir yerde ne zaman olman gerektiğini belirle, yolda konakla, bir aktarmayı sabitle ve her bölüm için seçenekleri seç."
+     }
+    },
+    {
+     "symbol": "clock.arrow.2.circlepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Time to change at a glance",
+      "de": "Umstiegszeit auf einen Blick",
+      "fr": "Temps de correspondance d'un coup d'œil",
+      "it": "Tempo di cambio a colpo d'occhio",
+      "es": "Tiempo de transbordo de un vistazo",
+      "pt-PT": "Tempo de transbordo num relance",
+      "nl": "Overstaptijd in één oogopslag",
+      "pl": "Czas na przesiadkę na pierwszy rzut oka",
+      "uk": "Час на пересадку з першого погляду",
+      "ro": "Timpul de schimbare dintr-o privire",
+      "cs": "Čas na přestup na první pohled",
+      "sv": "Bytestid i en blick",
+      "el": "Χρόνος μετεπιβίβασης με μια ματιά",
+      "hu": "Átszállási idő egy pillantással",
+      "tr": "Aktarma süresi tek bakışta"
+     },
+     "text": {
+      "en": "Each stop shows how long you have to change, warns when it gets tight, and your section plans are kept to open again later.",
+      "de": "Jeder Halt zeigt, wie viel Zeit du zum Umsteigen hast, warnt, wenn es knapp wird, und deine Abschnittspläne bleiben zum späteren Öffnen gespeichert.",
+      "fr": "Chaque arrêt indique le temps pour changer, prévient quand c'est juste, et tes plans par étapes sont gardés pour plus tard.",
+      "it": "Ogni fermata mostra quanto tempo hai per cambiare, avvisa quando è poco e i tuoi piani a tappe restano salvati per dopo.",
+      "es": "Cada parada muestra cuánto tiempo tienes para cambiar, avisa cuando va justo y tus planes por tramos se guardan para después.",
+      "pt-PT": "Cada paragem mostra quanto tempo tens para mudar, avisa quando fica apertado e os teus planos por troços ficam guardados.",
+      "nl": "Elke halte toont hoeveel tijd je hebt om over te stappen, waarschuwt als het krap wordt, en je plannen blijven bewaard.",
+      "pl": "Każdy przystanek pokazuje czas na przesiadkę, ostrzega, gdy robi się ciasno, a plany odcinków zostają zapisane na później.",
+      "uk": "Кожна зупинка показує час на пересадку, попереджає, коли його мало, а твої плани зберігаються на потім.",
+      "ro": "Fiecare oprire arată cât timp ai pentru schimbare, te avertizează când e strâns, iar planurile tale rămân salvate.",
+      "cs": "Každá zastávka ukáže čas na přestup, upozorní, když je ho málo, a tvoje plány po úsecích zůstanou uložené na později.",
+      "sv": "Varje hållplats visar hur lång tid du har för bytet, varnar när det blir snålt, och dina planer sparas till senare.",
+      "el": "Κάθε στάση δείχνει πόσο χρόνο έχεις για μετεπιβίβαση, προειδοποιεί όταν είναι λίγος και τα σχέδιά σου μένουν αποθηκευμένα.",
+      "hu": "Minden megálló mutatja az átszállási időt, figyelmeztet, ha szoros, és a szakaszos terveid megmaradnak későbbre.",
+      "tr": "Her durak aktarma için ne kadar vaktin olduğunu gösterir, sıkışınca uyarır ve bölüm planların sonra açmak için saklanır."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Plan in sections: be there by a set time at any stop, with a fix when the plan is too late.",
+     "Overnight stays and multi-day journeys with a header for each day.",
+     "Options for each section: no long-distance trains or buses, bike on board, step-free, number of changes.",
+     "Keep a connection while you change the rest; a warning when it can no longer be reached.",
+     "Time to change at every stop, earlier and later departures, insert a stop anywhere, reverse the journey.",
+     "Section plans are kept as drafts; total price for the whole journey."
+    ],
+    "de": [
+     "Abschnitte planen: an jedem Halt zu einer festen Zeit da sein, mit Lösungsvorschlag, wenn es zu spät wird.",
+     "Übernachten unterwegs und mehrtägige Reisen mit Überschrift für jeden Tag.",
+     "Optionen pro Abschnitt: ohne Fernzüge oder Fernbusse, Rad mitnehmen, stufenfrei, Anzahl Umstiege.",
+     "Eine Verbindung behalten, während du den Rest änderst; Warnung, wenn sie nicht mehr erreichbar ist.",
+     "Umstiegszeit an jedem Halt, frühere und spätere Abfahrten, Halt überall einfügen, Reise umkehren.",
+     "Abschnittspläne bleiben als Entwürfe gespeichert; Gesamtpreis für die ganze Reise."
+    ]
+   }
+  },
+  {
    "build": 142,
    "version": "1.3",
    "date": "2026-12-05",

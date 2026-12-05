@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**313 Views, 11 App Intents, 5 Widgets in 119 Dateien.**
+**320 Views, 11 App Intents, 5 Widgets in 121 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -321,9 +321,17 @@
 - Views: `SavedTripView`, `SavedTripRow`
 - Sichtbare Texte: Trip not found · It was removed from this device. · Live status unavailable. Showing saved times. · from %@
 
+## `Sources/Views/SectionPlanSectionViews.swift`
+- Views: `SectionRow`, `SectionOptionsMenu`, `SectionSummary`, `SectionLines`, `SectionChoiceView`
+- Sichtbare Texte: Add a stop here · Choose a place for each stop. · Waiting for the section before. · This section could not be loaded. · Try again · No way found for this section. Try another way to travel or another time. · Choose another departure · This connection can no longer be reached. · Plan again · The ride on your ticket · Connection kept · Keep this connection · Change at… · Without long-distance trains · Without long-distance buses · Changes · Step-free · Bike on board · Reset · Options for this section · Selected · The sections after this one are planned again from when you arrive. · Choose a departure · Cancel · Earlier · Later
+
+## `Sources/Views/SectionPlanStopViews.swift`
+- Views: `SectionStopRow`, `SectionStopDetails`, `SectionDayHeader`, `SectionChip`, `SectionClearButton`
+- Sichtbare Texte: Be there by · Arrive %@ · Leave at %@ · Depart at · Stay after arriving · Stay · No stay · Set a departure time · Stay overnight · Remove stop · Overnight · Stay: %@ · Remove arrival time · Arrives %@, %@ too late · Not possible in time from here. Start earlier or stay shorter. · Leave %@ at %@ · Only %@ to change · %@ to change · %@ here
+
 ## `Sources/Views/SectionPlanView.swift`
-- Views: `SectionPlanView`, `SectionSummary`, `SectionLines`, `SectionChoiceView`
-- Sichtbare Texte: Depart at · Now · Depart · Add a stop in between · Each section starts when the one before has arrived, plus the time you stay. · Hold a place and drag it to change the order. · Plan in sections · %@ at stops · Choose a place for each stop. · Section %lld has no way yet. · Show route · Arrive %@ · Leave at %@ · Stay after arriving · Stay · No stay · Set a departure time · Remove stop · Stay: %@ · Waiting for the section before. · This section could not be loaded. · Try again · No way found for this section. Try another way to travel or another time. · Choose another departure · The ride on your ticket · Change at… · Selected · The sections after this one are planned again from when you arrive. · Choose a departure · Cancel
+- Views: `SectionPlanView`
+- Sichtbare Texte: Depart at · Now · Depart · Add a stop in between · Each section starts when the one before has arrived, plus the time you stay. · Hold a place and drag it to change the order. · Plan in sections · Reverse journey · Your section plans · %lld days · Fare estimate: %@ · %@ at stops · Choose a place for each stop. · Section %lld: the kept connection can no longer be reached. · Section %lld has no way yet. · Too late at %@ · Show route
 
 ## `Sources/Views/ServiceAlertsView.swift`
 - Views: `ServiceAlertRow`, `ServiceAlertsView`
