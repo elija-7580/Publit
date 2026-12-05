@@ -573,6 +573,8 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `DayOverviewView`, `HourBars`, `DayRouteRow` | Planen → „Whole day“: alle Verbindungen des Tags (§8) |
 | `PlanOptionsRow`, `PlanOptionChip`, `PlanOptionTile` | Plan-Formular: Routenoptionen, „Anywhere nearby“ und Schnell-Filter als eine Kapsel-Reihe; die Kachel nur noch im Bild der Release-Story (§8) |
 | `SectionPlanView`, `SectionSummary`, `SectionLines`, `SectionChoiceView` | Plan → „Plan in sections“: Reise in Abschnitten mit Zwischenstopps und Abschnitts-Abfahrten (§ Routendetails, #144) |
+| `SectionStopRow`, `SectionStopDetails`, `SectionDayHeader`, `SectionChip`, `SectionClearButton` | „Plan in sections“: Ort mit Zeiten und Aufenthalt, darunter Übernachtung, „Be there by“, Verspätung mit Korrektur, Umsteigezeit; Tageszeilen (§ Routendetails) |
+| `SectionRow`, `SectionOptionsMenu` | „Plan in sections“: Abschnitt mit Verkehrsmittel, Optionen, „+“, Weg, „Keep this connection“, „Change at…“ (§ Routendetails) |
 | `ChangeGuideCard` | Umstiegshilfe von Gleis zu Gleis in der Live-Fahrt (§13) |
 | `DirectionLabel` | gemeinsame „Towards …“-Richtungsanzeige (App, Widgets, Watch) |
 | `ValidityBadge`, `BarcodeView` | Gültigkeits-Badge und Code-Darstellung auf der Pass-Karte (§14) |
