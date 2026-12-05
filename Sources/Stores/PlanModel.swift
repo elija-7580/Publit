@@ -79,6 +79,57 @@ struct PlanVia: Hashable, Sendable {
         return nil
     }
 
+    /// When a route is at this stop: arriving (the first time it gets there) and leaving again (the last
+    /// ride that leaves from it), so a stay shows as "11:15 – 11:47". nil when the route does not pass it.
+    func window(in it: Itinerary) -> (place: Place, arrival: Date?, departure: Date?)? {
+        let wanted = StopGrouping.normalizedName(place.name)
+        func matches(_ p: Place) -> Bool {
+            if p.stopId == stopId || p.parentId == stopId { return true }
+            return !wanted.isEmpty && StopGrouping.normalizedName(p.name) == wanted
+        }
+        var first: Place?
+        var arrival: Date?
+        var departure: Date?
+        for leg in it.legs {
+            if matches(leg.from) {
+                if first == nil { first = leg.from }
+                departure = leg.from.departure ?? leg.startTime
+            }
+            if let hit = (leg.intermediateStops ?? []).first(where: matches) {
+                if first == nil { first = hit }
+                if arrival == nil { arrival = hit.arrival }
+                departure = hit.departure ?? hit.arrival
+            }
+            if matches(leg.to) {
+                if first == nil { first = leg.to }
+                if arrival == nil { arrival = leg.to.arrival ?? leg.endTime }
+            }
+        }
+        guard let first else { return nil }
+        return (first, arrival, departure)
+    }
+
+    /// "11:15", or "11:15 – 11:47" with a stay of a minute or more.
+    static func times(_ w: (place: Place, arrival: Date?, departure: Date?)) -> String? {
+        let tz = w.place.tz
+        switch (w.arrival, w.departure) {
+        case let (a?, d?) where d.timeIntervalSince(a) >= 60: return "\(Fmt.time(a, tz: tz)) – \(Fmt.time(d, tz: tz))"
+        case let (a?, _): return Fmt.time(a, tz: tz)
+        case let (nil, d?): return Fmt.time(d, tz: tz)
+        default: return nil
+        }
+    }
+
+    /// The stops in between a route passes, each with its time, for the route row:
+    /// "St. Pölten Hbf 10:02 · Linz Hbf 11:15 – 11:47". nil when it passes none.
+    static func timedLine(_ vias: [PlanVia], on it: Itinerary) -> String? {
+        let parts = vias.compactMap { via -> String? in
+            guard let w = via.window(in: it) else { return nil }
+            return [via.place.name, times(w)].compactMap { $0 }.joined(separator: " ")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     /// "Via Linz Hbf" or "Via Linz Hbf, Wels Hbf" for a route row: the stops in between it passes, in order.
     static func line(_ vias: [PlanVia], on it: Itinerary) -> String? {
         let names = vias.filter { $0.passage(in: it) != nil }.map(\.place.name)

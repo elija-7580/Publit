@@ -624,7 +624,7 @@ struct PlanView: View {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
                                      dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it),
-                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.line(plan.vias, on: it))
+                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.timedLine(plan.vias, on: it))
                     }
                     .contentShape(Rectangle())
                 }
@@ -917,10 +917,11 @@ struct ItineraryRow: View {
             // two facts with their own symbol instead of one run of text joined by dots.
             RouteFacts(itinerary: itinerary)
             if let viaLine {
+                // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
                 Label(viaLine, systemImage: "smallcircle.filled.circle")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(2)
                     .accessibilityIdentifier("routeVia")
             }
             if let waitMark, warnings.isEmpty, !itinerary.isCancelled {
