@@ -1,0 +1,2 @@
+# gitleaks: false positives in the imported Android history (a SharedPreferences key name, not a secret)
+f307340cd6a349017857adaf274a84cdbe53dc8d:android/app/src/main/java/io/github/elija7580/publit/data/FavoritesStore.kt:generic-api-key:125
