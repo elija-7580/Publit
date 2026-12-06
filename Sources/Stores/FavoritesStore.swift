@@ -268,6 +268,16 @@ final class FavoritesStore {
         if newConnections != connections { connections = newConnections; persistConnections() }
     }
 
+    /// Saved places, lines and connections after an iCloud sync (`ICloudSync`, wish #59).
+    func applyCloud(items newItems: [SavedPlace]? = nil, lines newLines: [SavedLine]? = nil, connections newConnections: [SavedConnection]? = nil) {
+        if let newItems, newItems != items { items = newItems; persist() }
+        if let newLines, newLines != lines {
+            lines = newLines
+            if let data = try? JSONEncoder().encode(lines) { defaults.set(data, forKey: linesKey) }
+        }
+        if let newConnections, newConnections != connections { connections = newConnections; persistConnections() }
+    }
+
     // MARK: Own order (#124)
 
     /// Moves saved stops as a list's drag does (`offsets` and `destination` count within `stops`).

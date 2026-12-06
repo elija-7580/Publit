@@ -9,15 +9,27 @@ distribution certificate of the team, and writes it to <out>. No packages needed
 openssl. Exits non-zero on any failure; the caller then ships the build without that target.
 
 Usage: asc-profile.py <key id> <issuer id> <key.p8> <bundle id> <profile name> <out.mobileprovision> [entitlement]
+                     [--want <entitlement> ...]
 
 With an entitlement (e.g. com.apple.developer.carplay-driving-task): a reused profile without it is deleted
 and made again, since capabilities turned on for the App ID later only reach new profiles. Exits with 3
 when even the new profile lacks it (the capability is not on yet); nothing is written then.
+
+With --want (e.g. com.apple.developer.ubiquity-kvstore-identifier for iCloud, #59): optional entitlements. A reused
+profile without one is made again only when the App ID has that capability turned on, so a capability that is
+still off never costs a new profile per build, and a missing one never fails the build.
 """
 import base64, json, plistlib, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 key_id, issuer, key_path, bundle_id, name, out = sys.argv[1:7]
-required = sys.argv[7] if len(sys.argv) > 7 else None
+args = sys.argv[7:]
+wanted = []
+if "--want" in args:
+    wanted = args[args.index("--want") + 1:]
+    args = args[:args.index("--want")]
+required = args[0] if args else None
+# Capability of the App ID (App Store Connect API capabilityType) that brings each optional entitlement.
+CAPABILITY = {"com.apple.developer.ubiquity-kvstore-identifier": "ICLOUD"}
 API = "https://api.appstoreconnect.apple.com/v1"
 
 
@@ -74,20 +86,40 @@ active = [p for p in profiles if p["attributes"].get("profileState") == "ACTIVE"
           and p["attributes"].get("profileType") == "IOS_APP_STORE"]
 
 
-def has_required(content):
-    if not required:
-        return True
+def has(content, entitlement):
     raw = base64.b64decode(content)
     start, end = raw.find(b"<?xml"), raw.find(b"</plist>")
     if start < 0 or end < 0:
         return False
     ents = plistlib.loads(raw[start:end + len(b"</plist>")]).get("Entitlements", {})
-    return bool(ents.get(required))
+    return bool(ents.get(entitlement))
+
+
+def has_required(content):
+    return not required or has(content, required)
+
+
+def missing_wanted(content):
+    """Optional entitlements the profile lacks although the App ID has their capability on."""
+    lacking = [w for w in wanted if not has(content, w)]
+    if not lacking:
+        return []
+    try:
+        caps = {c["attributes"].get("capabilityType") for c in
+                call("GET", f"/bundleIds/{bundle['id']}/bundleIdCapabilities", query={"limit": "200"})["data"]}
+    except Exception as e:  # not readable: keep the profile as it is
+        print("warning: capabilities not readable:", e)
+        return []
+    return [w for w in lacking if CAPABILITY.get(w) in caps]
 
 
 if active and not has_required(active[0]["attributes"]["profileContent"]):
     call("DELETE", "/profiles/" + active[0]["id"])
     print("deleted profile without", required)
+    active = []
+if active and (stale := missing_wanted(active[0]["attributes"]["profileContent"])):
+    call("DELETE", "/profiles/" + active[0]["id"])
+    print("deleted profile without", ", ".join(stale), "(on for the App ID now)")
     active = []
 if active:
     content = active[0]["attributes"]["profileContent"]
@@ -109,4 +141,6 @@ else:
 if not has_required(content):
     print("profile has no", required)
     sys.exit(3)
+for w in wanted:
+    print(("profile has " if has(content, w) else "profile without ") + w)
 open(out, "wb").write(base64.b64decode(content))

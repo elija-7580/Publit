@@ -30,6 +30,7 @@ struct SettingsView: View {
     @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
     @Environment(FavoritesStore.self) private var favorites
+    @State private var icloud = ICloudSync.shared
     @AppStorage(WatchSettings.ticketsKey) private var watchTickets = true
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
     @AppStorage(StationViews.byPlatformKey) private var byPlatform = false
@@ -577,6 +578,20 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var dataSections: some View {
+        // Wish #59: only in builds signed with iCloud (scripts/ci-sign.py); off until turned on.
+        if ICloudSync.isAvailable {
+            Section {
+                Toggle(isOn: Binding(get: { icloud.isOn }, set: { icloud.setOn($0) })) {
+                    Label(L10n.t("Sync with iCloud"), systemImage: "icloud")
+                }
+                .accessibilityIdentifier("icloudSyncToggle")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.t("Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit."))
+                    Text(L10n.t("A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along."))
+                }
+            }
+        }
         Section {
             Link("Routing and timetables: Transitous and its data sources", destination: AppInfo.sourcesURL)
             Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)

@@ -77,6 +77,7 @@ let core = [
     "Stores/StopGrouping.swift",
     "Stores/NearbyPrefs.swift",
     "Stores/FavoritesStore.swift",
+    "Stores/CloudSync.swift",
     "Stores/PlanModel.swift",
     "Stores/SectionPlanModel.swift",
     "Stores/SectionPlanDrafts.swift",
