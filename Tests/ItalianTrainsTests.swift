@@ -57,13 +57,13 @@ final class ItalianTrainsTests: XCTestCase {
     }
 
     /// Zoomed out over a city (Apple Maps' transit view, wish 2.12.2026): every line, trams and buses
-    /// grey, trains without a colour of their own blue; only trains and metros move, as dots.
+    /// grey, trains in their badge colour (no more one railway blue); only trains and metros move, as dots.
     func testCityViewDrawsEveryLineButMovesOnlyTrains() throws {
         let snap = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: true)
         XCTAssertEqual(Set(snap.tracks.map(\.id)), ["fr8809", "re6"])
         XCTAssertTrue(snap.tracks.allSatisfy(\.compact))
         XCTAssertEqual(snap.shapes.first { $0.mode == "BUS" }?.colorHex, LiveMap.cityGreyHex)
-        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, LiveMap.railBlueHex)
+        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, "17707F", "regional teal, as on its badge")
         let noBuses = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: false)
         XCTAssertFalse(noBuses.shapes.contains { $0.mode == "BUS" })
         XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .city), "E3000F", "metros keep their colour")
