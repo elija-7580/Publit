@@ -22,8 +22,9 @@ repo's visibility and refuses private ones, whatever ISSUES_SYNC_REPOS says.
 Env:
   NOTION_TOKEN        Notion internal integration secret (the database must be shared with it).
   NOTION_ISSUES_DB    database id (default: the "GitHub Issues" database).
-  GITHUB_TOKEN        token with issues: write (ISSUES_SYNC_TOKEN in the workflow if set, so the
-                      other repos can be written; with the workflow's own token they are read-only).
+  ISSUES_SYNC_TOKEN   optional token with issues: write on all repos, so the other repos can be
+                      written too. If GitHub rejects it (401), the run falls back to GITHUB_TOKEN.
+  GITHUB_TOKEN        the workflow's own token (issues: write here; other public repos read-only).
   ISSUES_SYNC_REPOS   comma-separated owner/name list.
 
 Run: NOTION_TOKEN=… GITHUB_TOKEN=… python3 tools/issues_sync/notion_issues_sync.py [--dry-run]
@@ -37,7 +38,8 @@ DB = os.environ.get("NOTION_ISSUES_DB") or "42c618c1167e81e68dd2d980ca18dd8d"
 REPOS = [r.strip() for r in (os.environ.get("ISSUES_SYNC_REPOS")
          or "elija-7580/Publit,elija-7580/Publit-Android,elija-7580/publit-site").split(",") if r.strip()]
 NOTION_TOKEN = os.environ.get("NOTION_TOKEN", "")
-GH_TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+GH_TOKEN = os.environ.get("ISSUES_SYNC_TOKEN") or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+GH_FALLBACK = os.environ.get("GITHUB_TOKEN") or ""   # the workflow's own token, if the sync token is rejected
 DRY = "--dry-run" in sys.argv
 STATE = {"open": "Offen", "closed": "Geschlossen"}
 STATE_BACK = {v: k for k, v in STATE.items()}
@@ -238,10 +240,26 @@ def page_text(page_id):
 
 # ---------- sync ----------
 
+def check_token():
+    """A wrong or expired ISSUES_SYNC_TOKEN must not stop the sync: fall back to the workflow token."""
+    global GH_TOKEN
+    if not GH_TOKEN or GH_TOKEN == GH_FALLBACK:
+        return
+    try:
+        github("GET", "/rate_limit")
+    except RuntimeError as e:
+        if "→ 401" not in str(e):
+            raise
+        print("::warning::ISSUES_SYNC_TOKEN was rejected by GitHub (401). Using the workflow's own token: "
+              "changes from Notion reach only this repository until the secret is fixed.")
+        GH_TOKEN = GH_FALLBACK
+
+
 def sync():
     if not NOTION_TOKEN:
         print("::notice::NOTION_TOKEN is not set, nothing to sync.")
         return 0
+    check_token()
     repos = []
     for r in REPOS:
         meta = github("GET", f"/repos/{r}")
