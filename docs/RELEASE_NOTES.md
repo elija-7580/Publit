@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.4 (build 147) – 2026-12-06
+
+### Deutsch
+
+- Gespeichert: Anstehende Fahrten zeigen ihre Linien als Abzeichen mit Zeitstreifen wie die Routen in Planen statt des alten Balkens.
+
+### English
+
+- Saved: upcoming trips show their lines as chips with the time strip, like the routes in Plan, instead of the old proportional bar.
+
 ## Publit 1.4 (build 146) – 2026-12-06
 
 ### Deutsch
