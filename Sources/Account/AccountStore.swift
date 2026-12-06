@@ -17,7 +17,6 @@ final class AccountStore {
     private(set) var user: AccountUser?
     private(set) var security: AccountSecurity?
     private(set) var tickets: [AccountTicketEntry] = []
-    private(set) var providers: [AccountProvider] = []
     private(set) var syncOn: Bool
     private(set) var lastSync: Date?
     private(set) var syncProblem: String?
@@ -62,49 +61,23 @@ final class AccountStore {
 
     // MARK: Signing in
 
-    func loadOptions() async {
-        if let options = try? await client.get("/v1/auth/options", as: AccountOptions.self) { providers = options.providers }
-    }
-
-    /// E-mail and password. Returns the two-factor ticket when a code is needed.
-    func signIn(email: String, password: String) async throws -> String? {
-        struct Body: Encodable { let kind = "passenger"; let email: String; let password: String }
-        return try await enter(client.post("/v1/auth/login", Body(email: email.trimmingCharacters(in: .whitespaces), password: password), as: AccountSignIn.self))
-    }
-
-    func register(email: String, password: String, name: String) async throws -> String? {
-        struct Body: Encodable { let kind = "passenger"; let email: String; let password: String; let name: String?; let locale: String }
-        let body = Body(email: email.trimmingCharacters(in: .whitespaces), password: password,
-                        name: name.trimmingCharacters(in: .whitespaces).isEmpty ? nil : name, locale: Self.language)
-        return try await enter(client.post("/v1/auth/register", body, as: AccountSignIn.self))
-    }
-
-    func finishTwoFactor(ticket: String, code: String) async throws {
-        struct Body: Encodable { let ticket: String; let code: String }
-        _ = try await enter(client.post("/v1/auth/mfa", Body(ticket: ticket, code: code.filter { !$0.isWhitespace }), as: AccountSignIn.self))
-    }
-
-    func forgotPassword(email: String) async throws {
-        struct Body: Encodable { let kind = "passenger"; let email: String; let locale: String }
-        struct Answer: Decodable { let ok: Bool? }
-        _ = try await client.post("/v1/auth/forgot", Body(email: email.trimmingCharacters(in: .whitespaces), locale: Self.language), as: Answer.self)
-    }
-
-    /// Google or Apple: the provider's page opens in a browser sheet (`open`), which closes on `publit://auth/oidc`.
-    /// Only this app knows the secret behind `bind`, so a code that leaks elsewhere is of no use.
-    func signIn(provider: String, open: (URL) async throws -> URL) async throws -> String? {
+    /// Signing in happens on the website (tickets.publit.eu) in a browser sheet (`open`), with every way in it has:
+    /// e-mail, Google, Apple, a passkey, the code from an authenticator app. The sheet closes on `publit://auth/oidc`
+    /// with a one-time code; only this app knows the secret behind `bind`, so a code that leaks elsewhere is of no use.
+    func signInOnWeb(register: Bool = false, open: (URL) async throws -> URL) async throws {
         let secret = Self.randomSecret()
         let bind = SHA256.hash(data: Data(secret.utf8)).map { String(format: "%02x", $0) }.joined()
-        struct Start: Encodable { let kind = "passenger"; let bind: String; let app = true }
-        struct Started: Decodable { let url: URL }
-        let started = try await client.post("/v1/auth/oidc/\(provider)/start", Start(bind: bind), as: Started.self)
         let back: URL
-        do { back = try await open(started.url) } catch { throw AccountError(error: "cancelled", message: nil) }
+        do { back = try await open(PublitAccount.webSignInURL(bind: bind, register: register, language: Self.language)) }
+        catch { throw AccountError(error: "cancelled", message: nil) }
         let items = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
         if let failure = items.first(where: { $0.name == "error" })?.value { throw AccountError(error: failure, message: nil) }
         guard let code = items.first(where: { $0.name == "code" })?.value else { throw AccountError(error: "cancelled", message: nil) }
         struct Exchange: Encodable { let code: String; let secret: String }
-        return try await enter(client.post("/v1/auth/oidc/exchange", Exchange(code: code, secret: secret), as: AccountSignIn.self))
+        // The website asked for the second factor already, so the answer is a session.
+        if try await enter(client.post("/v1/auth/oidc/exchange", Exchange(code: code, secret: secret), as: AccountSignIn.self)) != nil {
+            throw AccountError(error: "http", message: nil)
+        }
     }
 
     private func enter(_ answer: AccountSignIn) async throws -> String? {
