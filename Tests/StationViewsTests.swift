@@ -63,4 +63,37 @@ final class StationViewsTests: XCTestCase {
         d.set(false, forKey: StationViews.platformMapKey)
         XCTAssertFalse(StationViews.flag(StationViews.platformMapKey, default: true, d))
     }
+
+    // Wish #57 (#348): one platform at a time.
+    func testBoardNarrowsToOnePlatform() throws {
+        let all = try prague()
+        let groups = PlatformGrouping.groups(all)
+        let tramA = try XCTUnwrap(groups.first { $0.label == "A" && $0.name == "Staroměstská" })
+        let only = PlatformGrouping.departures(all, platform: tramA.id)
+        XCTAssertEqual(only.count, tramA.departures.count)
+        XCTAssertTrue(only.allSatisfy { PlatformGrouping.key($0) == tramA.id })
+        // Board order is kept.
+        XCTAssertEqual(only.map(\.departureTime), all.filter { PlatformGrouping.key($0) == tramA.id }.map(\.departureTime))
+        // No choice, or a platform with nothing leaving now: the whole board.
+        XCTAssertEqual(PlatformGrouping.departures(all, platform: nil).count, all.count)
+        XCTAssertEqual(PlatformGrouping.departures(all, platform: "gone|track|Z").count, all.count)
+        XCTAssertTrue(PlatformGrouping.departures([], platform: tramA.id).isEmpty)
+    }
+
+    func testPlatformChoiceIsKeptPerStop() {
+        let d = UserDefaults(suiteName: "PlatformChoiceTests")!
+        d.removePersistentDomain(forName: "PlatformChoiceTests")
+        XCTAssertNil(PlatformChoice.get(stopId: "s1", d))
+        PlatformChoice.set("x|track|B", stopId: "s1", d)
+        PlatformChoice.set("x|track|2", stopId: "s2", d)
+        XCTAssertEqual(PlatformChoice.get(stopId: "s1", d), "x|track|B")
+        XCTAssertEqual(PlatformChoice.get(stopId: "s2", d), "x|track|2")
+        PlatformChoice.set(nil, stopId: "s1", d)
+        XCTAssertNil(PlatformChoice.get(stopId: "s1", d))
+        // Bounded: the oldest choices go first.
+        for i in 0...PlatformChoice.limit { PlatformChoice.set("p", stopId: "n\(i)", d) }
+        XCTAssertNil(PlatformChoice.get(stopId: "s2", d))
+        XCTAssertNil(PlatformChoice.get(stopId: "n0", d))
+        XCTAssertEqual(PlatformChoice.get(stopId: "n\(PlatformChoice.limit)", d), "p")
+    }
 }

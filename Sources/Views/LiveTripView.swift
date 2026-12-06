@@ -528,7 +528,7 @@ struct LiveTripView: View {
             }
             if changeGuide, let guide = ChangeGuideCard(before: legIndex, in: it) { guide }
             TrainDivisionNotice(leg: leg)
-            NSCrowdingRow(leg: leg)
+            CrowdingRow(leg: leg)
             ServiceAlertsView(alerts: leg.serviceAlerts)
             Label(rideSummary, systemImage: "arrow.right.circle")
                 .font(.subheadline).foregroundStyle(.secondary)

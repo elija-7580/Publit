@@ -186,6 +186,21 @@ final class PassStore {
         persist()
     }
 
+    /// The update address of an imported Wallet pass (#325), without counting as an edit of the ticket.
+    func setWebService(_ webService: TicketPass.WebService?, for id: String) {
+        guard let i = passes.firstIndex(where: { $0.id == id }), passes[i].webService != webService else { return }
+        passes[i].webService = webService
+        persist()
+    }
+
+    /// A newer version of an imported Wallet pass from its server, merged into the latest saved state
+    /// (the user may have edited the ticket while it was loading).
+    func applyWalletUpdate(_ newer: TicketPass, lastModified: String?, to id: String, now: Date = .now) {
+        guard let i = passes.firstIndex(where: { $0.id == id }) else { return }
+        passes[i] = WalletPassUpdates.merged(passes[i], with: newer, lastModified: lastModified, now: now)
+        persist()
+    }
+
     func remove(_ id: String) {
         let legacyId = pass(id)?.legacyId
         if let p = pass(id) {
@@ -198,6 +213,23 @@ final class PassStore {
             rememberImported([legacyId])
             onRemoveLegacy?(legacyId)
         }
+    }
+
+    /// The tickets after an iCloud sync (`ICloudSync`, wish #59). A ticket deleted on another device takes its
+    /// original and logo on this one with it; tickets from another device come without their original.
+    func applyCloud(_ new: [TicketPass]) {
+        guard new != passes else { return }
+        let kept = Set(new.map(\.id))
+        for p in passes where !kept.contains(p.id) {
+            if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
+            if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
+            if let legacyId = p.legacyId {
+                rememberImported([legacyId])
+                onRemoveLegacy?(legacyId)
+            }
+        }
+        passes = new
+        persist()
     }
 
     /// Takes over tickets from the first ticket version (screenshot + name + validity). Runs once per ticket:

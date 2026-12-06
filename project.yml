@@ -104,6 +104,9 @@ targets:
         PublitRouterURL: $(ROUTER_URL)
     # Apple Health: read the walking speed for smart routing (read only).
     # CarPlay: driving task app (managed capability, granted by Apple on 2 Dec 2026).
+    # iCloud key-value storage ("Sync with iCloud", #59) is deliberately not listed here: scripts/ci-sign.py adds it
+    # (and PublitICloudSync in Info.plist) only when the App Store profile has it, so local Personal Team builds and
+    # builds before the capability is on keep working, with the switch hidden.
     entitlements:
       path: Config/Publit.entitlements
       properties:

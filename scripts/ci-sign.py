@@ -102,6 +102,19 @@ if profile("app")[1]["Entitlements"].get(CARPLAY):
     APP_EXTRA[CARPLAY] = True
 else:
     print("warning: app profile without CarPlay; signing without it")
+# iCloud key-value storage ("Sync with iCloud", #59): only when the profile carries it, i.e. once iCloud is on for
+# the App ID. Then Info.plist gets PublitICloudSync, which shows the switch in Settings → Data; without it the app
+# never touches iCloud, so a build without the capability still ships and works.
+KVSTORE = "com.apple.developer.ubiquity-kvstore-identifier"
+if profile("app")[1]["Entitlements"].get(KVSTORE):
+    with open(os.path.join(app, "Info.plist"), "rb") as f:
+        info = plistlib.load(f)
+    APP_EXTRA[KVSTORE] = f"{TEAM}.{info['CFBundleIdentifier']}"
+    info["PublitICloudSync"] = True
+    with open(os.path.join(app, "Info.plist"), "wb") as f:
+        plistlib.dump(info, f, fmt=plistlib.FMT_BINARY)
+else:
+    print("warning: app profile without iCloud; signing without it (no \"Sync with iCloud\")")
 sign(app, "app", APP_EXTRA)
 
 work = tempfile.mkdtemp()
