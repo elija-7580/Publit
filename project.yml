@@ -163,6 +163,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
+      - Sources/Models/TripLive.swift
       # Routes built leg by leg are refreshed part by part (TripRefreshCoordinator).
       - Sources/Models/RouteBuilder.swift
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
@@ -231,6 +233,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
+      - Sources/Models/TripLive.swift
       # Routes built leg by leg are refreshed part by part (TripRefreshCoordinator).
       - Sources/Models/RouteBuilder.swift
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
@@ -340,6 +344,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
+      - Sources/Models/TripLive.swift
       - Sources/Models/RouteBuilder.swift
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
       - Sources/Models/OnBoardPlan.swift

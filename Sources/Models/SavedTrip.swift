@@ -10,6 +10,9 @@ struct SavedTrip: Codable, Identifiable, Hashable, Sendable {
     var refreshedAt: Date?
     /// "Remind me to leave" is on: notification plus Live Activity.
     var followLive: Bool? = nil
+    /// Arrival at the destination by the timetable when the trip was saved. Kept when the trip gets a
+    /// new connection (missed change), so "Lost time" (#321) counts what the missed change cost.
+    var plannedArrival: Date? = nil
 
     var startTime: Date { itinerary.startTime }
     var endTime: Date { itinerary.endTime }

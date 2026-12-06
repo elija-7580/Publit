@@ -183,6 +183,8 @@ struct LiveTripView: View {
                             .frame(maxHeight: .infinity, alignment: .top)
                     }
                     .environment(\.horizontalSizeClass, .compact)
+                    // Only the panel's own edges count, like the Plan and Nearby panel (#113).
+                    .panelSafeArea()
                     .frame(width: width)
                     .frame(maxHeight: .infinity)
                     .background(Color.ground)

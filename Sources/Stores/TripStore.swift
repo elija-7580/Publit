@@ -11,13 +11,34 @@ final class TripStore {
     /// Unsaved on the open trip screen: still on the device until that screen closes,
     /// so an accidental tap can be undone. Not persisted: after a relaunch the trip is simply still saved.
     private(set) var pendingRemoval: Set<String> = []
+    /// "Lost time" (#321): planned and real arrival of every trip that is over, on the device only.
+    /// Kept when a past trip is deleted, so the totals stay.
+    private(set) var lostTime: [LostTime.Entry] = []
+    @ObservationIgnored private let lostTimeFile: JSONFile<[LostTime.Entry]>
 
     init(directory: URL? = nil) {
         file = JSONFile(name: "trips.json", directory: directory)
         activeFile = JSONFile(name: "active-trip.json", directory: directory)
+        lostTimeFile = JSONFile(name: LostTime.fileName, directory: directory)
         trips = file.loadList() ?? []
         let active = activeFile.load() ?? ""
         activeTripId = trips.contains { $0.id == active } ? active : nil
+        lostTime = lostTimeFile.loadList() ?? []
+        recordLostTime()
+    }
+
+    /// Notes the arrival of every saved trip that is over (launch, past trips opened, before a delete).
+    func recordLostTime(now: Date = .now) {
+        guard let next = LostTime.merged(lostTime, with: trips, now: now) else { return }
+        lostTime = next
+        lostTimeFile.saveInBackground(next)
+    }
+
+    /// "Reset lost time": forgets all entries (the trips themselves stay).
+    func resetLostTime() {
+        guard !lostTime.isEmpty else { return }
+        lostTime = []
+        lostTimeFile.saveInBackground([])
     }
 
     var activeTrip: SavedTrip? {
@@ -86,7 +107,8 @@ final class TripStore {
     @discardableResult
     func save(_ itinerary: Itinerary, from: String, to: String, now: Date = .now) -> SavedTrip {
         if let existing = saved(itinerary) { return existing }
-        let t = SavedTrip(id: UUID().uuidString, itinerary: itinerary, fromName: from, toName: to, savedAt: now)
+        let t = SavedTrip(id: UUID().uuidString, itinerary: itinerary, fromName: from, toName: to, savedAt: now,
+                          plannedArrival: LostTime.scheduledArrival(itinerary))
         trips.append(t)
         persist()
         return t
@@ -149,6 +171,7 @@ final class TripStore {
     }
 
     func remove(_ id: String) {
+        recordLostTime()
         if pendingRemoval.contains(id) { pendingRemoval.remove(id) }
         if activeTripId == id { stop(id) }
         trips.removeAll { $0.id == id }
