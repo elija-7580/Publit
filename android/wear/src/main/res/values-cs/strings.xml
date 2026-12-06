@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">V okolí</string>
+    <string name="refresh">Obnovit</string>
+    <string name="waiting_location">Čekám na vaši polohu…</string>
+    <string name="location_off">Poloha je vypnutá</string>
+    <string name="no_departures">Žádné odjezdy v okolí</string>
+    <string name="try_again">Zkusit znovu</string>
+    <string name="updated">Aktualizováno %1$s</string>
+    <string name="now">teď</string>
+    <string name="min">min</string>
+    <string name="live">Živě</string>
+    <string name="cancelled">Zrušeno</string>
+    <string name="allow_location">Povolit polohu</string>
+    <string name="far_note">Nejbližší odjezdy jsou %1$s daleko, asi %2$d min pěšky.</string>
+    <string name="live_trip">Probíhající cesta</string>
+    <string name="leave_in">Vyrazte za</string>
+    <string name="departs_in">Odjezd za</string>
+    <string name="get_off_in">Vystoupit za</string>
+    <string name="arrive_in">Příjezd za</string>
+    <string name="no_live_trip">Žádná probíhající cesta. Spusťte ji v Publitu v telefonu.</string>
+    <string name="from_stop">z %1$s</string>
+    <string name="stages">Kroky</string>
+    <string name="map">Mapa</string>
+    <string name="phone_link">Sleduje cestu v telefonu</string>
+    <string name="trips_from_phone">Cesty z telefonu</string>
+    <string name="trips_from_phone_note">Přes Bluetooth, bez služeb Google</string>
+    <string name="phone_away">Telefon mimo dosah · stav z %1$s</string>
+</resources>

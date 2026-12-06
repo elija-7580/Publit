@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">Yakında</string>
+    <string name="refresh">Yenile</string>
+    <string name="waiting_location">Konumunuz bekleniyor…</string>
+    <string name="location_off">Konum kapalı</string>
+    <string name="no_departures">Yakında kalkış yok</string>
+    <string name="try_again">Tekrar dene</string>
+    <string name="updated">Güncellendi: %1$s</string>
+    <string name="now">şimdi</string>
+    <string name="min">dk</string>
+    <string name="live">Canlı</string>
+    <string name="cancelled">İptal</string>
+    <string name="allow_location">Konuma izin ver</string>
+    <string name="far_note">En yakın kalkışlar %1$s uzakta, yürüyerek yaklaşık %2$d dk.</string>
+    <string name="live_trip">Devam eden yolculuk</string>
+    <string name="leave_in">Çıkışa kalan</string>
+    <string name="departs_in">Kalkışa kalan</string>
+    <string name="get_off_in">İnişe kalan</string>
+    <string name="arrive_in">Varışa kalan</string>
+    <string name="no_live_trip">Devam eden yolculuk yok. Telefondaki Publit\'te bir yolculuk başlatın.</string>
+    <string name="from_stop">%1$s durağından</string>
+    <string name="stages">Adımlar</string>
+    <string name="map">Harita</string>
+    <string name="phone_link">Telefonundaki yolculuğu izliyor</string>
+    <string name="trips_from_phone">Telefondan yolculuklar</string>
+    <string name="trips_from_phone_note">Bluetooth ile, Google hizmetleri olmadan</string>
+    <string name="phone_away">Telefon kapsama dışında · %1$s itibarıyla</string>
+</resources>

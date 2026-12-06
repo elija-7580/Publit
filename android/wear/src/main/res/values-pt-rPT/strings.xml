@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">Por perto</string>
+    <string name="refresh">Atualizar</string>
+    <string name="waiting_location">À espera da sua localização…</string>
+    <string name="location_off">Localização desativada</string>
+    <string name="no_departures">Sem partidas por perto</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="updated">Atualizado %1$s</string>
+    <string name="now">agora</string>
+    <string name="min">min</string>
+    <string name="live">Em tempo real</string>
+    <string name="cancelled">Suprimido</string>
+    <string name="allow_location">Permitir localização</string>
+    <string name="far_note">As partidas mais próximas estão a %1$s, cerca de %2$d min a pé.</string>
+    <string name="live_trip">Viagem em curso</string>
+    <string name="leave_in">Sair em</string>
+    <string name="departs_in">Parte em</string>
+    <string name="get_off_in">Sair do veículo em</string>
+    <string name="arrive_in">Chegada em</string>
+    <string name="no_live_trip">Nenhuma viagem em curso. Inicie uma no Publit no telemóvel.</string>
+    <string name="from_stop">de %1$s</string>
+    <string name="stages">Passos</string>
+    <string name="map">Mapa</string>
+    <string name="phone_link">Segue a viagem no teu telemóvel</string>
+    <string name="trips_from_phone">Viagens do telemóvel</string>
+    <string name="trips_from_phone_note">Por Bluetooth, sem serviços Google</string>
+    <string name="phone_away">Telemóvel fora de alcance · às %1$s</string>
+</resources>

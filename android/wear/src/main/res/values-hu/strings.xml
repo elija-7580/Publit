@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">A közelben</string>
+    <string name="refresh">Frissítés</string>
+    <string name="waiting_location">Várakozás a helyzetedre…</string>
+    <string name="location_off">A helymeghatározás ki van kapcsolva</string>
+    <string name="no_departures">Nincs indulás a közelben</string>
+    <string name="try_again">Próbáld újra</string>
+    <string name="updated">Frissítve: %1$s</string>
+    <string name="now">most</string>
+    <string name="min">perc</string>
+    <string name="live">Élő</string>
+    <string name="cancelled">Elmarad</string>
+    <string name="allow_location">Helyzet engedélyezése</string>
+    <string name="far_note">A legközelebbi indulások %1$s távolságra vannak, gyalog kb. %2$d perc.</string>
+    <string name="live_trip">Folyamatban lévő út</string>
+    <string name="leave_in">Indulj</string>
+    <string name="departs_in">Indulásig</string>
+    <string name="get_off_in">Leszállásig</string>
+    <string name="arrive_in">Érkezésig</string>
+    <string name="no_live_trip">Nincs folyamatban lévő út. Indíts egyet a Publitban a telefonon.</string>
+    <string name="from_stop">innen: %1$s</string>
+    <string name="stages">Lépések</string>
+    <string name="map">Térkép</string>
+    <string name="phone_link">Követi az utat a telefonodon</string>
+    <string name="trips_from_phone">Utak a telefonról</string>
+    <string name="trips_from_phone_note">Bluetooth-on, Google-szolgáltatások nélkül</string>
+    <string name="phone_away">A telefon nincs hatótávon · %1$s-kori állapot</string>
+</resources>

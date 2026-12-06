@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['android/**', 'fastlane/metadata/android/**', 'docs/android/**', '.github/workflows/android*.yml', '.github/workflows/play-*.yml']
   pull_request:
+    paths-ignore: ['android/**', 'fastlane/metadata/android/**', 'docs/android/**', '.github/workflows/android*.yml', '.github/workflows/play-*.yml']
   workflow_dispatch:
     inputs:
       ui_only:

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-# Two-way sync between the GitHub issues of Publit, Publit-Android and publit-site and the Notion
+# Two-way sync between the GitHub issues of Publit (iOS + Android since 06.12.2026), Publit-Android (old issues) and publit-site and the Notion
 # database "GitHub Issues" (Publit HQ → Development). Logic and rules: tools/issues_sync/notion_issues_sync.py.
 # Secrets: NOTION_TOKEN (Notion integration the database is shared with; without it the job does
 # nothing) and optionally ISSUES_SYNC_TOKEN (fine-grained token, Issues read/write on the three

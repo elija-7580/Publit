@@ -41,7 +41,7 @@ jobs:
           changed=$(git diff --name-only --diff-filter=AMR "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
           bad=$(printf '%s\n' "$changed" | grep -E -i \
             '^services/|(^|/)ticket-core(/|$)|\.(p8|p12|pem|mobileprovision|keystore)$|(^|/)\.env(\..*)?$|zugang|credentials|intern-zugang|\.jks$' \
-            | grep -v -x 'android-native/app/publit-test.jks' || true)
+            | grep -v -x 'android/app/publit-test.jks' || true)
           if [ -n "$bad" ]; then
             echo "::error::These files must not be in the public repo (server code (services/, ticket backend) stays in Publit-core, keys stay in secrets):"
             printf '%s\n' "$bad"
