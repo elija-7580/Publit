@@ -1087,7 +1087,7 @@ struct TimelineLegRow: View {
                               })
             }
             TrainDivisionNotice(leg: leg)
-            NSCrowdingRow(leg: leg)
+            CrowdingRow(leg: leg)
             if expanded {
                 if leg.isReplacementBus {
                     Label("Rail replacement bus", systemImage: "bus.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Color.delay)

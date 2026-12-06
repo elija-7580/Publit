@@ -7,10 +7,24 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 ### Deutsch
 
 - Karte: gesperrte Abschnitte rot gestrichelt und Warnzeichen an Halten mit Störungen, auf Routen, Linien und der Live-Fahrt.
+- Wünsche: ihr Status auf publit.eu aktualisiert sich selbst; bei Verspätung steht zuerst die Fahrplanzeit.
+- Zuhause und Arbeit: per langem Drücken ändern oder entfernen.
+- Abfahrten: nach Steig filtern.
+- Planen: nur Routen mit einer gewählten Linie.
+- Tickets: Wallet-Pässe (.pkpass) aktualisieren sich selbst.
+- iCloud-Sync ist optional.
+- Auslastung jetzt auch in der Schweiz und in Norwegen.
 
 ### English
 
 - Map: closed stretches as red dashes and warning signs at stops with disruptions, on routes, lines and the live trip.
+- Wishes: their status on publit.eu updates itself; delayed departures show the timetable time first.
+- Home and Work: change or remove them with a long press.
+- Departures: filter by platform.
+- Plan: only routes with a chosen line.
+- Tickets: Wallet passes (.pkpass) update themselves.
+- iCloud sync is optional.
+- Crowding now also in Switzerland and Norway.
 
 ## Publit 1.3 (build 151) – 2026-12-06
 
