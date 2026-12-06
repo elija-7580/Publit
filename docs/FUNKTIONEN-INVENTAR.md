@@ -18,7 +18,7 @@
 
 ## `Sources/App/PublitApp.swift`
 - Views: `RootView`, `AdaptiveTabs`
-- Sichtbare Texte: Nearby · Plan · Tickets · Saved · Done · Minimize
+- Sichtbare Texte: Nearby · Plan · Tickets · Saved · Done · Minimize · Choose a ticket · Choose a trip or place
 
 ## `Sources/Intents/PublitIntents.swift`
 - Views: `DeparturesSnippet`, `StopsNearbySnippet`
