@@ -40,7 +40,7 @@ struct ChooseOnMapView: View {
                 Map(position: $camera) {
                     UserAnnotation()
                 }
-                .mapStyle(.standard(pointsOfInterest: .excludingAll))
+                .publitMapStyle()
                 .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
                 .onMapCameraChange(frequency: .continuous) { _ in
                     guard !moving else { return }

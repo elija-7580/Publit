@@ -60,11 +60,8 @@ struct WishesView: View {
             }
 
             Section {
-                Picker(L10n.t("Sort"), selection: $sort) {
-                    Text("Most votes").tag(WishesClient.Sort.top)
-                    Text("Newest").tag(WishesClient.Sort.new)
-                }
-                .pickerStyle(.segmented)
+                BevelSegmented(selection: $sort, options: [(WishesClient.Sort.top, L10n.t("Most votes")),
+                                                           (WishesClient.Sort.new, L10n.t("Newest"))])
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 if failed {
