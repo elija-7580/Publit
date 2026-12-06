@@ -114,6 +114,7 @@ let core = [
     "Models/Support.swift",
     "Models/LineCatalog.swift",
     "Models/LineDisruptions.swift",
+    "Models/LostTime.swift",
     "Tickets/TicketPass.swift",
     "Tickets/PassStyle.swift",
     "Tickets/TicketTextParser.swift",
