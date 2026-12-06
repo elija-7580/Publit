@@ -19,7 +19,7 @@ final class TransitousClient: @unchecked Sendable {
     /// Transitous, the default router (non-commercial use only).
     static let transitousURL = URL(string: "https://api.transitous.org")!
 
-    /// Publit's own MOTIS server when `PublitRouterURL` is set in Info.plist (see services/routing), else Transitous.
+    /// Publit's own MOTIS server when `PublitRouterURL` is set in Info.plist (see Publit-core/services/routing), else Transitous.
     /// Same engine and API, and the same data set names, so saved stops and trips stay valid.
     static var routerURL: URL {
         let raw = (Bundle.main.object(forInfoDictionaryKey: "PublitRouterURL") as? String)?

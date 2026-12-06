@@ -78,7 +78,7 @@ screens, and every pass says that only the operator's ticket is valid.
 | Drawing codes again | `Sources/Tickets/BarcodeRenderer.swift` | iOS |
 | Screens | `Sources/Tickets/Views/*` | iOS |
 | Demo data for screenshots | `Sources/Tickets/PassSamples.swift` (DEBUG only) | iOS |
-| Signing service | `services/pass-signer` | Cloudflare Workers |
+| Signing service | `Publit-core/services/pass-signer` | Cloudflare Workers |
 
 Codes are stored with their text, raw bytes when the text does not carry them (binary rail codes), the
 archived `CIBarcodeDescriptor`, and their position on the page:
@@ -107,7 +107,7 @@ Tests: `Tests/TicketPassTests.swift` (parser, validity, styles, SHA-1, CRC-32, Z
 ## Apple Wallet
 
 Wallet only accepts passes signed with a Pass Type ID certificate (paid Apple Developer Program). The private key
-must not ship in an open-source app, so `services/pass-signer` holds it. The app sends only pass.json and
+must not ship in an open-source app, so `Publit-core/services/pass-signer` holds it. The app sends only pass.json and
 manifest.json (no document, no image of the ticket); the service checks Pass Type ID, Team ID, file names and the
 pass.json hash, refuses web-service fields, and returns the detached signature. Export is hidden until these
 Info.plist keys are set:
