@@ -147,7 +147,7 @@ Checked but not used (build 58): bahn.de's web API (blocks non-browser clients, 
 
 ## 6. Delay history for change chances (checked 17 Nov 2026)
 
-Smart Routing's change chances use measured delays (`services/delay-history`). What can be used, and under which licence:
+Smart Routing's change chances use measured delays (`Publit-core/services/delay-history`). What can be used, and under which licence:
 
 ### Live feeds the service records itself
 
