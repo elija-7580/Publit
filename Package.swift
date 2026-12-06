@@ -20,6 +20,7 @@ let core = [
     "Models/LongerWait.swift",
     "Models/OnBoardPlan.swift",
     "Models/ServiceAlerts.swift",
+    "Models/DisruptionMap.swift",
     "Models/Fares.swift",
     "Models/ModeStyle.swift",
     "Models/TransferRisk.swift",
