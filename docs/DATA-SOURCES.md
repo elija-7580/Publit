@@ -82,7 +82,7 @@ Not usable without an agreement or key: StadtRAD Hamburg (DB API Marketplace "Sh
 | Transport for Ireland | Ireland | free key | – | GTFS-RT |
 | OASA telematics `telematics.oasa.gr/api/` | Athens buses | no | no answer from the test server | Athens buses; Transitous now has Athens too (see COVERAGE.md), so only needed for extra live data; test from a device |
 | İBB open data `data.ibb.gov.tr` | Istanbul | no | works (catalogue) | GTFS and IETT data sets |
-| ViaggiaTreno | Italy (Trenitalia) | no | 403 from the test server | unofficial |
+| ViaggiaTreno | Italy (Trenitalia, Trenord) | no | 403 for non-browser clients (checked 2026-11-28) | unofficial, no licence; Trenord GTFS stop IDs match its station codes, converter prototype in `feeds/trenord-gtfsrt` waits for Trenord/RFI permission |
 | Transitland, Mobility Database API | worldwide feed catalogues | free key | – | for finding feeds, not routing |
 
 ### In the app
@@ -115,6 +115,7 @@ Since build 66 two more hosts, both outside routing: **Overpass** (`overpass-api
 | Copenhagen (0 %) | Rejseplanen | free key | terms |
 | Madrid (17 %) | EMT Madrid, CRTM, Renfe | key | |
 | Bari | AMTAB | no key | converter built, deploy open |
+| Lombardy trains (Trenord, timetable only) | ViaggiaTreno | unofficial, blocks bots | prototype `feeds/trenord-gtfsrt`; ask Trenord/RFI for access or an official GTFS-RT on the NAP |
 | Rome, Naples | Roma Mobilità, ANM | to check | is the feed active in Transitous? |
 
 Venice (ACTV ferries) is missing at Abfahrt!; Transitous has the timetable (no live times).
