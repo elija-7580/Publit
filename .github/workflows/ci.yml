@@ -24,7 +24,7 @@ jobs:
       - run: swift test -Xlinker --allow-shlib-undefined
 
   feeds:
-    name: Feed converters and delay history
+    name: Feed converters
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,20 +34,10 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m unittest discover -s tests -v
-      - working-directory: services/delay-history
-        run: |
-          pip install -r requirements.txt
-          python -m unittest discover -s tests -v
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - working-directory: feeds/amtab-gtfsrt/worker
         run: node --test
-      - working-directory: services/ticket-shop
-        run: node --test
-      - working-directory: services/mcp
-        run: |
-          npm ci
-          node --test
 
   ios:
     name: iOS build, unit and UI tests

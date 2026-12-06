@@ -155,7 +155,7 @@ struct PartnerProgram: Codable, Sendable {
 /// Partner links for ticket shops, so a ticket bought through Publit can earn a commission.
 /// The app records nothing about the user: the network only sees the click, as with any web link.
 /// Templates are filled in once the program has accepted Publit; until then every link stays as it was.
-/// The ticket-link service (services/ticket-shop, `GET /v1/partners`) can switch programs on without an app update.
+/// The ticket-link service (Publit-core/services/ticket-shop, `GET /v1/partners`) can switch programs on without an app update.
 enum PartnerLinks {
     /// The programs in use: the ones last loaded from the ticket-link service, else the built-in list.
     static var programs: [PartnerProgram] {
