@@ -119,7 +119,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Departure row | `DepartureRow` | `DepartureRow` |
 | Line badge | `LineBadge` | `LineBadge` |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
-| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes |
+| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
 | Segment (2–3 choices) | `BevelSegmented` | `BevelSegmented` |
 | Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |
 | Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
