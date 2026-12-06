@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.4 (build 150) – 2026-12-06
+
+### Deutsch
+
+- Karte: über einer ganzen Stadt jede Bus- und Straßenbahnlinie in ihrer Farbe mit Live-Fahrzeugen (kein graues Netz mehr); Gebiete ohne Fahrplandaten als ruhiger Schleier mit Etikett statt heller Schraffur.
+
+### English
+
+- Map: over a whole city every bus and tram line in its own colour with live vehicles (no more grey network); areas without timetable data as a quiet veil with a label instead of light hatching.
+
 ## Publit 1.4 (build 149) – 2026-12-06
 
 ### Deutsch
