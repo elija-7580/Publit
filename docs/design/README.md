@@ -114,6 +114,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Map at the top of a screen (edge to edge, fades into the cards, expand key, full map) | `MapHeroSpace` + `inkList(hero:)` | `MapHero` + `FullMap` |
 | Map of a stop (stop or platforms, you) | `StopMap` | `PublitMap` in `MapHero` |
 | Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
+| Disruptions on a route, ride or line map (red dashed closed stretch, warning sign at a stop) | `DisruptionMarks` (`DisruptionMap`) | `DisruptionMarks` (`DisruptionMap`) |
 | Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
