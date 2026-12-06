@@ -547,7 +547,9 @@ Das Panel hat eigene Ränder (`panelSafeArea`, `panelMargins`, Issue #113): Seit
 
 ## 25. Gemeinsame UI-Bausteine (`Views/Components`)
 
-`LineBadge`, `DepartureRow`, `DurationFigure`, `ModeFilterBar`, `CoverageBanner`/`CoverageMark`, `OfflineNote`, `LiveTripBar`, `LogoLoader` („Loading…“), `Notice`/`InlineNotice`, `WhereToField`, `PlaceKeyRow`, `RaisedKey`, `BevelField`, `InkProgress`, `SignatureDot`, `ReadableWidth`, `Ticking` (zusammen mit `Ticker`: tickt sofort neu, wenn die App wieder aktiv wird oder sich die Systemuhr/Zeitzone ändert), `AttributionFooter`, `PublitLogo`/`PublitAppIcon`, Kartenstil `PublitMapStyle`, Karten `TransitMapView` (Apple) / `GoogleMapView`.
+Welcher Baustein für welche Aufgabe gilt (iOS und Android), steht in `docs/design/README.md` → „One building block per job“.
+
+`LineBadge`, `DepartureRow`, `DurationFigure`, `ModeFilterBar`, `CoverageBanner`/`CoverageMark`, `OfflineNote`, `LiveTripBar`, `LogoLoader` („Loading…“; Dez. 2026 überall für Laden einer Seite oder Liste, auch Wünsche, Unterstützen, Woanders umsteigen, Weiterfahren, Fahrzeug verfolgen, erkannte Fahrt, eigene Fahrpläne „Reading timetable…“ und Kasse „Checking prices …“), `EmptyState` (Dez. 2026 einziger Leer-/Fehlerzustand: Nearby ohne Standort/ohne Abfahrten/Filter, Tickets, vergangene Fahrten, Fahrt nicht gefunden, geteilte Route, Ticket-Import und -Archiv; Titel, optionale Zeile, optionale Taste), `ChipButtonStyle` (`.chip`, `.chip(selected:)`), `BevelSegmented`, `Notice`/`InlineNotice`, `WhereToField`, `PlaceKeyRow`, `RaisedKey`, `BevelField`, `InkProgress`, `SignatureDot`, `ReadableWidth`, `Ticking` (zusammen mit `Ticker`: tickt sofort neu, wenn die App wieder aktiv wird oder sich die Systemuhr/Zeitzone ändert), `AttributionFooter`, `PublitLogo`/`PublitAppIcon`, Kartenstil `PublitMapStyle`, Karten `TransitMapView` (Apple) / `GoogleMapView`.
 
 ## 26. Nur für Entwicklung/Tests
 

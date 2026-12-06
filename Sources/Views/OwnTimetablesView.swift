@@ -22,11 +22,8 @@ struct OwnTimetablesView: View {
             addSection
             if store.isImporting {
                 Section {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Reading timetable…").foregroundStyle(.secondary)
-                    }
-                    .accessibilityIdentifier("ownTimetableImporting")
+                    LogoLoader(label: L10n.t("Reading timetable…"))
+                        .accessibilityIdentifier("ownTimetableImporting")
                 }
             }
             if let errorMessage {

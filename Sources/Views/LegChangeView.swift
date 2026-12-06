@@ -40,7 +40,7 @@ struct LegChangeView: View {
                         .accessibilityIdentifier("legChoice")
                     }
                     if loading {
-                        HStack { Spacer(); ProgressView(); Spacer() }
+                        LogoLoader()
                     } else if failed {
                         Text("The ways to go on could not be loaded. Check your connection and try again.")
                             .font(.footnote).foregroundStyle(.secondary)
