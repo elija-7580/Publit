@@ -86,6 +86,7 @@ struct PublitApp: App {
                     // A deleted pass takes its first-version ticket with it, so it is not imported again.
                     passes.onRemoveLegacy = { [tickets] id in tickets.remove(id) }
                     passes.importLegacy(tickets.tickets, imageDirectory: tickets.imageDirectory)
+                    app.nearHere = { [location] in await location.freshCoordinate(maxAge: 600, wait: 3) }
                     NotificationRouter.shared.open = { [app] url in app.open(url) }
                     IntentBridge.connect { [app] url in app.open(url) }
                     PublitShortcuts.updateAppShortcutParameters()
