@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.4 (build 148) – 2026-12-06
+## Publit 1.4 (build 150) – 2026-12-06
 
 ### Deutsch
 
@@ -11,6 +11,18 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 ### English
 
 - Map: over a whole city every bus and tram line in its own colour with live vehicles (no more grey network); areas without timetable data as a quiet veil with a label instead of light hatching.
+
+## Publit 1.4 (build 148) – 2026-12-06
+
+### Deutsch
+
+- Routenoptionen sind Kacheln und Kapseln statt eines langen Formulars; Smart Routing hat eine eigene Seite.
+- In Abschnitten planen sucht schneller, und jeder Halt hat ein eigenes Blatt: Aufenthalt, Abfahrtszeit, Ankunft bis.
+
+### English
+
+- Route options are tiles and capsules instead of a long form; smart routing has its own page.
+- Plan in sections searches faster and each stop has its own sheet: stay, departure time, be there by.
 
 ## Publit 1.4 (build 146) – 2026-12-06
 
