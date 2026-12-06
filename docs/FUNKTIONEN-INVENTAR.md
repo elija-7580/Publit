@@ -280,7 +280,7 @@
 
 ## `Sources/Views/PlanStartSections.swift`
 - Views: `PlanStartSections`, `PlanModeTiles`
-- Sichtbare Texte: Home and Work · Way back · Connections · Transit
+- Sichtbare Texte: Change · Remove · Home and Work · Way back · Connections · Transit
 
 ## `Sources/Views/PlanView.swift`
 - Views: `PlanView`, `DayChip`, `JourneyRail`, `ItineraryRow`, `TimelineBar`

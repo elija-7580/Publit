@@ -9,6 +9,8 @@ import SwiftUI
 struct PlanStartSections: View {
     @Environment(AppState.self) private var app
     @Environment(FavoritesStore.self) private var favorites
+    /// Home or Work being changed from a long press (wish #53).
+    @State private var settingRole: PlaceRole?
 
     /// Saved connections shown here; the rest are under Saved.
     static let connectionLimit = 4
@@ -24,6 +26,11 @@ struct PlanStartSections: View {
                             PlaceKeyRow(symbol: role.symbol, title: role.title, detail: p.name, routes: true)
                         }
                         .buttonStyle(.plain)
+                        // Change the address right here; before, only a swipe under Saved did (wish #53).
+                        .contextMenu {
+                            Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
+                            Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }
+                        }
                         .accessibilityIdentifier("planStart-\(role)")
                     }
                 }
@@ -37,6 +44,11 @@ struct PlanStartSections: View {
                 Text("Home and Work")
             }
             .inkCard()
+            .sheet(item: $settingRole) { role in
+                PlaceSearchView(title: "Set \(role.title)", allowCurrentLocation: false) { endpoint in
+                    if case .place(let p) = endpoint { favorites.set(p, as: role) }
+                }
+            }
         }
         let connections = Array(favorites.connections.prefix(Self.connectionLimit))
         if !connections.isEmpty {
