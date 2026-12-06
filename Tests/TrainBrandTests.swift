@@ -53,8 +53,10 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertEqual(LiveMap.colorHex(nil, mode: "SUBURBAN", tier: .city, line: "S45", tripId: at), TrainBrand.viennaS45)
         XCTAssertEqual(LiveMap.colorHex(nil, mode: "SUBURBAN", tier: .detail, line: "S7", tripId: at), TrainBrand.austrianSBahn)
         XCTAssertEqual(LiveMap.colorHex(nil, mode: "HIGHSPEED_RAIL", tier: .overview, line: "RJ 252", tripId: at), TrainBrand.oebbRed)
-        // Trains of other countries without colours stay railway blue zoomed out.
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .city, line: "R 5", tripId: "x_it-trenord_1"), LiveMap.railBlueHex)
+        // Trains of other countries without colours: their badge colour by tier, zoomed out and close in.
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .city, line: "R 5", tripId: "x_it-trenord_1"), "17707F")
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .detail, line: "IC 3037", tripId: "x_nl-ns_1"), "1D3F8F")
+        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .overview), "E3000F")
         XCTAssertEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .city, line: "S1", tripId: at), LiveMap.cityGreyHex)
     }
 }

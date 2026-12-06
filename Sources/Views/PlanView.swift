@@ -603,14 +603,13 @@ struct PlanView: View {
             Section {
                 // Centred like "Later connections", with the list's status centred in one line under it
                 // (feedback on build 119: the key must sit in the middle).
-                VStack(spacing: 6) {
-                    MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
-                                     detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
-                                     loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
-                        .accessibilityIdentifier("earlierConnections")
-                    routesStatus(plan, its: its)
-                }
-                .frame(maxWidth: .infinity)
+                // The network and "Updated …" moved to the end of the list (feedback on build 145: they
+                // got in the way under this key).
+                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                 loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
+                    .accessibilityIdentifier("earlierConnections")
+                    .frame(maxWidth: .infinity)
                 .moreRoutesRow()
             }
         }
@@ -652,8 +651,6 @@ struct PlanView: View {
                 }
             }
 
-        } header: {
-            if !plan.canLoadEarlier || its.isEmpty { routesHeading(plan, its: its) }
         } footer: {
             if !its.isEmpty, let zoneNote {
                 Label(zoneNote, systemImage: "clock").padding(.top, 8)
@@ -671,25 +668,20 @@ struct PlanView: View {
                     .accessibilityIdentifier("laterConnections")
             }
         }
-    }
 
-    /// "Venice · ACTV" on the left when all routes start in one network, and when the list was fetched
-    /// on the right: part of the list's heading, not a stray line under the card (feedback on build 116).
-    @ViewBuilder
-    private func routesHeading(_ plan: PlanModel, its: [Itinerary]) -> some View {
-        let region = Self.commonRegion(its)
-        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if let region {
-                    Text(verbatim: region.title).lineLimit(1).accessibilityIdentifier("resultsRegion")
-                }
-                Spacer(minLength: 8)
-                updatedLabel(plan, its: its)
+        // Where the routes come from and when they were fetched: quietly at the very end, out of the way
+        // of the routes and the keys (feedback on build 145).
+        if !its.isEmpty {
+            Section {
+                EmptyView()
+            } footer: {
+                routesStatus(plan, its: its)
+                    .padding(.top, 4)
             }
         }
     }
 
-    /// The same facts under "Earlier connections", centred in one line: "Venice · ACTV · Updated 9:12".
+    /// Under the last route, centred in one line: "Venice · ACTV · Updated 9:12".
     @ViewBuilder
     private func routesStatus(_ plan: PlanModel, its: [Itinerary]) -> some View {
         let region = Self.commonRegion(its)

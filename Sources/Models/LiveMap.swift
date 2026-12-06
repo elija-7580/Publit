@@ -99,6 +99,16 @@ struct MapHub: Identifiable, Hashable, Sendable {
     var primary = false
 }
 
+/// A map segment's line as `RouteStyled`, so the map resolves colours like the badges do.
+private struct MapLineStyle: RouteStyled {
+    let mode: String
+    let routeColor: String?
+    var routeTextColor: String? { nil }
+    let routeShortName: String?
+    var displayName: String? { nil }
+    let brandTripId: String?
+}
+
 /// The way one vehicle takes through the visible area, stop to stop.
 struct VehicleTrack: Sendable {
     struct Piece: Sendable {
@@ -176,26 +186,21 @@ enum LiveMap {
 
     /// Zoomed out, trams and buses are a quiet grey web under the metro and train lines.
     static let cityGreyHex = "8E949C"
-    /// Zoomed out, trains whose feed gives no colour (most S-Bahn and regional trains) are drawn
-    /// in one railway blue, as on Apple's transit map, so the network reads as one.
+    /// Railway blue of the zoomed-out map until build 145; now each train keeps its badge colour
+    /// (`colorHex`). Kept for its night shade in `strokeHex`.
     static let railBlueHex = "3F7BE0"
 
     /// Colour of a line at a tier.
-    /// `line` and `tripId` give trains without a feed colour their operator's own (`TrainBrand`): the
-    /// S-Bahn Wien blue, the S45 green, a Railjet red, as in the route list.
+    /// A line has one colour everywhere: on the map the same as on its badge (`RouteStyled.lineColors`),
+    /// the feed's own, else the operator's (`TrainBrand`: S-Bahn Wien blue, S45 green, Railjet red),
+    /// else the train's tier (regional teal, Intercity blue) or the mode's. Before build 146 the map
+    /// drew trains without a feed colour in one railway blue zoomed out and in the mode's colour close
+    /// in, so the same train was teal in the list and blue on the map.
+    /// Zoomed out over a city, trams and buses stay a quiet grey web (Apple Maps' transit view).
     static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
-        let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-        let hasOwn = c.count == 6 && c.allSatisfy(\.isHexDigit)
-        let brand = hasOwn ? nil : TrainBrand.hex(mode: mode, line: line ?? "", routeId: nil, tripId: tripId, agency: nil)
-        guard tier != .detail else { return brand ?? colorHex(routeColor, mode: mode) }
         if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
-        if hasOwn { return colorHex(routeColor, mode: mode) }
-        if let brand { return brand }
-        switch ModeGroup.of(mode) {
-        case .suburban: return railBlueHex
-        case .train where mode == "REGIONAL_RAIL" || mode == "REGIONAL_FAST_RAIL" || mode == "RAIL": return railBlueHex
-        default: return colorHex(routeColor, mode: mode)
-        }
+        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
+    }
     }
 
     /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
