@@ -48,6 +48,16 @@ jobs:
             exit 1
           fi
           echo "OK: $(printf '%s\n' "$changed" | grep -c . || true) changed files checked."
+      - name: No old history (server code removed from history on 2026-12-06)
+        run: |
+          set -euo pipefail
+          # A branch made before the history rewrite brings back commits that add services/.
+          old=$(git log --format='%h %s' --diff-filter=AMR "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}" -- services/ | head -5)
+          if [ -n "$old" ]; then
+            echo "::error::This branch contains commits that add server code (services/). Start the branch again from the current main and cherry-pick only your own commits."
+            printf '%s\n' "$old"
+            exit 1
+          fi
 
   deps:
     name: Dependency review
