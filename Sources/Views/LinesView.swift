@@ -272,6 +272,7 @@ struct LineDetailView: View {
             let pattern = direction.flatMap { patterns[$0.id] }
             Clocked(every: Energy.interval(5)) { now in
                 LineMap(line: line, shape: leg.legGeometry.mapPoints, stops: stops,
+                        disruption: DisruptionMap.of(leg),
                         vehicles: pattern.map { p in
                             LineVehicles.estimate(p, at: p.index(of: line.stopId, near: line.coordinate),
                                                   departures: vehicleDepartures, now: now)
@@ -340,6 +341,8 @@ private struct LineMap: View {
     let line: LineRef
     let shape: [LatLon]
     let stops: [Place]
+    /// Stretches of the line that do not run and stops with alerts (from the ride it is drawn from).
+    var disruption = DisruptionMap()
     let vehicles: [LineVehicles.Vehicle]
     /// Location button and compass: in the full map; the one at the top stays clean like Nearby.
     var controls = true
@@ -351,6 +354,7 @@ private struct LineMap: View {
         Map(initialPosition: .automatic) {
             MapPolyline(coordinates: shape.map(\.clCoordinate))
                 .stroke(line.lineStroke, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            DisruptionMarks(disruption: disruption)
             ForEach(Array(stops.enumerated()), id: \.offset) { _, s in
                 Annotation(s.name, coordinate: s.coordinate.clCoordinate, anchor: .center) {
                     Circle().fill(.white).frame(width: 9, height: 9)

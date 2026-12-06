@@ -12,9 +12,9 @@ final class ReleaseStoryTests: XCTestCase {
         XCTAssertEqual(ReleaseStory.story(seen: 118, current: 119)?.version, "1.2", "testers on build 118")
         XCTAssertEqual(ReleaseStory.story(seen: 124, current: 125)?.version, "1.2", "testers on build 124")
         XCTAssertEqual(ReleaseStory.story(seen: 30, current: 117)?.version, "1.2", "the newest story wins")
-        XCTAssertEqual(ReleaseStory.story(seen: 126, current: 151)?.version, "1.3", "from the App Store version 1.2")
+        XCTAssertEqual(ReleaseStory.story(seen: 126, current: 152)?.version, "1.3", "from the App Store version 1.2")
         XCTAssertEqual(ReleaseStory.story(seen: 146, current: 147)?.version, "1.3", "testers on build 146")
-        XCTAssertEqual(ReleaseStory.story(seen: 85, current: 151)?.version, "1.3", "the newest story wins")
+        XCTAssertEqual(ReleaseStory.story(seen: 85, current: 152)?.version, "1.3", "the newest story wins")
     }
 
     func testNotShownWhenSeenOrDowngraded() {

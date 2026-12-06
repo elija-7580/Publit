@@ -1065,6 +1065,8 @@ private struct GuideMap: View {
                                 style: .leg(leg.isTransit, width: width))
                 }
             }
+            // Closed stretches and alerts on the way (Dec 2026).
+            DisruptionMarks(disruption: DisruptionMap.of(itinerary))
             // The stops of the ride on the map (Dec 2026), as on a line plan: rings on the line, the ends larger.
             // The stop to get off (or to board) carries the marker with its name below.
             if !overview, current.isTransit, step.kind == .ride || step.kind == .wait {
@@ -1150,6 +1152,7 @@ private struct GuideMap: View {
             content.lines.append(.init(points: part.ahead, color: (leg.isTransit ? leg.lineStroke : Color.routeAhead).opacity(active ? 1 : 0.6),
                                        width: leg.isTransit ? width : max(3, width - 1)))
         }
+        content.add(DisruptionMap.of(itinerary))
         if overview, let first = itinerary.legs.first {
             content.pins.append(.init(coordinate: first.from.coordinate,
                                       kind: .dot(color: Color.inkAction, border: .white, size: 16, borderWidth: 3)))

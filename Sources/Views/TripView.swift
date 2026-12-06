@@ -294,6 +294,8 @@ extension TripView {
                     stopNames: stops.map(\.name),
                     color: leg.lineStroke, textColor: leg.lineTextColor, mode: leg.mode,
                     vehicle: TripProgress.position(TripProgress.at(now, stops: stops), stops: stops, path: shape),
+                    disruption: DisruptionMap.of(stops: stops, path: shape, cancelled: leg.cancelled == true,
+                                                 from: leg.startTime, to: leg.endTime),
                     controls: controls)
                 .equatable()
         }
@@ -312,6 +314,8 @@ private struct TripMap: View, Equatable {
     let textColor: Color
     let mode: String
     let vehicle: LatLon?
+    /// Stretches of this ride that do not run and stops with alerts.
+    var disruption = DisruptionMap()
     /// Location button and compass: in the full map; the small one at the top keeps it clean like Nearby.
     var controls = true
     @Environment(LocationManager.self) private var location
@@ -326,6 +330,7 @@ private struct TripMap: View, Equatable {
         Map(initialPosition: .automatic) {
             MapPolyline(coordinates: shape.map(\.clCoordinate))
                 .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            DisruptionMarks(disruption: disruption)
             ForEach(Array(stops.enumerated()), id: \.offset) { i, s in
                 Annotation(i < stopNames.count ? stopNames[i] : "", coordinate: s.clCoordinate, anchor: .center) {
                     Circle().fill(.white).stroke(color, lineWidth: 2).frame(width: 9, height: 9)
