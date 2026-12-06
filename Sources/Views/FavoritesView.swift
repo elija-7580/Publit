@@ -22,7 +22,12 @@ struct FavoritesView: View {
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
                         }
                         .swipeActions(edge: .leading) { lastConnectionButton(p) }
-                        .contextMenu { lastConnectionButton(p) }
+                        // Change and Remove on a long press too, not only behind a swipe (wish #53).
+                        .contextMenu {
+                            lastConnectionButton(p)
+                            Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
+                            Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }
+                        }
                         .accessibilityHint("Plans a route to \(role.title)")
                         .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
                     } else {

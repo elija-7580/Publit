@@ -26,7 +26,7 @@ let core = [
     "Models/SmartRouting.swift",
     "Models/RoadTraffic.swift",
     "Models/DelayHistory.swift",
-    "Models/NSCrowding.swift",
+    "Models/Crowding.swift",
     "Models/TransferWalk.swift",
     "Models/TripLearning.swift",
     "Models/ChangeWatch.swift",
@@ -77,6 +77,7 @@ let core = [
     "Stores/StopGrouping.swift",
     "Stores/NearbyPrefs.swift",
     "Stores/FavoritesStore.swift",
+    "Stores/CloudSync.swift",
     "Stores/PlanModel.swift",
     "Stores/SectionPlanModel.swift",
     "Stores/SectionPlanDrafts.swift",
@@ -96,6 +97,7 @@ let core = [
     "Stores/NearbyStops.swift",
     "Models/TransitFilter.swift",
     "Models/PlanQuickFilter.swift",
+    "Models/RouteLineFilter.swift",
     "Models/DayOverview.swift",
     "Models/OwnTicket.swift",
     "Models/TransitRegions.swift",
@@ -134,6 +136,7 @@ let core = [
     "Models/OwnTimetable.swift",
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
+    "Tickets/WalletPassUpdates.swift",
     "Account/PublitAccount.swift",
 ]
 

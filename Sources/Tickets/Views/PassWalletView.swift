@@ -35,6 +35,8 @@ struct PassWalletView: View {
             }
         }
         .sheet(isPresented: $importing) { PassImportView() }
+        // Wallet passes with an update address (#325): newer versions from the operator, each at most every 6 hours.
+        .task { await WalletPassRefresher.refresh(store) }
     }
 
     private var list: some View {
@@ -74,6 +76,7 @@ struct PassWalletView: View {
             }
             .padding()
         }
+        .refreshable { await WalletPassRefresher.refresh(store, manual: true) }
     }
 
     private var empty: some View {
