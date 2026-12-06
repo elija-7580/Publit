@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 152) – 2026-12-06
+
+### Deutsch
+
+- Karte: gesperrte Abschnitte rot gestrichelt und Warnzeichen an Halten mit Störungen, auf Routen, Linien und der Live-Fahrt.
+
+### English
+
+- Map: closed stretches as red dashes and warning signs at stops with disruptions, on routes, lines and the live trip.
+
 ## Publit 1.3 (build 151) – 2026-12-06
 
 ### Deutsch
