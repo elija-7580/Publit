@@ -97,9 +97,13 @@ struct PublitApp: App {
                     AutoRideDetector.shared.attach(trips: trips)
                     // Signed in: tickets again; with sync switched on, saved places and routes to the account.
                     account.attach(favorites: favorites, trips: trips)
+                    // Opt-in "Sync with iCloud" (#59): saved places, settings and tickets in the person's own iCloud.
+                    ICloudSync.shared.attach(favorites: favorites, passes: passes)
                 }
-                .onChange(of: favorites.items) { account.syncSoon() }
-                .onChange(of: favorites.connections) { account.syncSoon() }
+                .onChange(of: favorites.items) { account.syncSoon(); ICloudSync.shared.syncSoon() }
+                .onChange(of: favorites.connections) { account.syncSoon(); ICloudSync.shared.syncSoon() }
+                .onChange(of: favorites.lines) { ICloudSync.shared.syncSoon() }
+                .onChange(of: passes.passes) { ICloudSync.shared.syncSoon() }
                 .onChange(of: trips.trips.map(\.id)) { account.syncSoon() }
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
@@ -332,6 +336,8 @@ struct RootView: View {
                 Task { await AccountStore.shared.syncIfDue() }
                 // Tickets from Wallet passes that update themselves (#325), each at most every 6 hours.
                 Task { await WalletPassRefresher.refresh(passes) }
+                // And from iCloud (only with "Sync with iCloud" on).
+                ICloudSync.shared.refresh()
             case .inactive: HangLog.shared.note("app inactive")
             case .background:
                 HangLog.shared.note("app background"); HangLog.shared.scene(active: false)
