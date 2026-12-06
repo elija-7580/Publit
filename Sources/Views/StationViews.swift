@@ -76,12 +76,8 @@ struct PlatformChipsSection: View {
                     ForEach(groups) { g in
                         Button { selected = selected == g.id ? nil : g.id } label: {
                             Text(verbatim: g.pinText)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .foregroundStyle(selected == g.id ? Color.onInk : Color.primary)
-                                .background(selected == g.id ? Color.ink : Color.inkFill, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.chip(selected: selected == g.id))
                         .accessibilityLabel(Text(verbatim: g.title))
                         .accessibilityAddTraits(selected == g.id ? AccessibilityTraits.isSelected : [])
                         .accessibilityIdentifier("platformChip")
