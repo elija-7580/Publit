@@ -180,6 +180,10 @@
 - Views: `ConnectionGuideView`, `ConnectionSymbols`, `ConnectionLegendRow`
 - Sichtbare Texte: All rows use the same clock. Later departures start farther right. · The coloured blocks are rides. Thin grey sections are walking; dotted gaps are waiting between legs. · This is a comparison, not live progress. Check the departure times, line names and change warnings. · How to read connections · Ride · Walk · Wait · Time axis · Done
 
+## `Sources/Views/CrowdingRow.swift`
+- Views: `CrowdingRow`
+- Sichtbare Texte: NS forecast · Forecast from %@ · Class %@ · Live from %@ · Train length changes on the way · Coaches: %lld · Many seats free · Few seats free · Standing room only · Very full
+
 ## `Sources/Views/DayOverviewView.swift`
 - Views: `DayOverviewView`, `HourBars`, `DayRouteRow`
 - Sichtbare Texte: No connections found for this day. · %lld connections · Could not load the connections. Try again in a moment. · Whole day · Done · Connections per hour · Live data
@@ -246,10 +250,6 @@
 
 ## `Sources/Views/Map/YouAreHere.swift`
 - Views: `HeadingDot`
-
-## `Sources/Views/NSCrowdingRow.swift`
-- Views: `NSCrowdingRow`
-- Sichtbare Texte: NS forecast · Train length changes on the way · Coaches: %lld · Many seats free · Few seats free · Standing room only · Very full
 
 ## `Sources/Views/NearbyMap.swift`
 - Views: `NearbyMap`

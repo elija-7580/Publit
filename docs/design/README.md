@@ -127,6 +127,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
 | Data gaps | `CoverageBanner` | `CoverageBanner` |
 | Offline / old times | `OfflineNote` | `OfflineNote` |
+| Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
 
 ## 4. Screens
 
