@@ -48,6 +48,15 @@ struct LiveTripView: View {
     }
 
     var body: some View {
+        // A saved trip without legs (an old or damaged save) has nothing to guide: show that instead of crashing.
+        if trip.itinerary.legs.isEmpty || TripGuide.steps(trip.itinerary).isEmpty {
+            EmptyState(title: L10n.t("Trip"), systemImage: "tram", message: L10n.t("No connections found."))
+        } else {
+            tripBody
+        }
+    }
+
+    @ViewBuilder private var tripBody: some View {
         let it = trip.itinerary
         let steps = TripGuide.steps(it)
         // Reading the fix here redraws on every fix: wanted on this screen (every few metres while walking).
