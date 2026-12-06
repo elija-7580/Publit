@@ -624,6 +624,14 @@ struct PlanView: View {
             OfflineNote()
             if plan.isLoading && its.isEmpty {
                 LogoLoader()
+            } else if plan.lineNotFound, let msg = plan.errorMessage, its.isEmpty {
+                // Only routes with a line (#323), and none rides it: one tap back to every route.
+                EmptyState(title: msg, systemImage: PlanQuickFilterChips.lineSymbol,
+                           message: L10n.t("Later connections were searched too. Try another time, or show all routes.")) {
+                    Button(L10n.t("Show all routes")) { plan.line = nil }
+                        .buttonStyle(.soft)
+                        .accessibilityIdentifier("lineFilterClear")
+                }
             } else if let msg = plan.errorMessage, its.isEmpty {
                 Text(msg).foregroundStyle(.secondary)
             }

@@ -620,6 +620,9 @@ struct StopDeparturesView: View {
     /// The station by platform, for the platform map and "Departures by platform".
     private var platforms: [PlatformGroup] { PlatformGrouping.groups(shown) }
 
+    /// The board narrowed to the chosen platform (wish #57, #348); everything without a choice.
+    private var onPlatform: [StopTime] { exact ? shown : PlatformGrouping.departures(shown, platform: selectedPlatform) }
+
     private var modeOptions: [(Mode, String)] {
         var options: [(Mode, String)] = [(.departures, L10n.t("Departures")), (.lines, L10n.t("Lines"))]
         if byPlatform { options.append((.platforms, L10n.t("Platforms"))) }
@@ -680,11 +683,12 @@ struct StopDeparturesView: View {
                 }
             }
             // Where the platforms are: only for a station with more than one, not for a single street stop.
-            let groups = platformMap || mode == .platforms ? platforms : []
+            let groups = platforms
             // Not over the line summary: there it only pushes the lines down. With the map at the top
-            // the platforms are pins on it; only their keys stay here.
-            if platformMap, !exact, mode != .lines, groups.count > 1 {
-                if hero {
+            // the platforms are pins on it; only their keys stay here. The keys also narrow the board
+            // to one platform (wish #57), with the platform map switched off too.
+            if !exact, mode != .lines, groups.count > 1 {
+                if hero || !platformMap {
                     PlatformChipsSection(groups: groups, selected: $selectedPlatform)
                 } else {
                     PlatformMapSection(name: name, coordinate: coordinate, groups: groups, selected: $selectedPlatform)
@@ -709,7 +713,7 @@ struct StopDeparturesView: View {
                 }
                 switch mode {
                 case .departures:
-                    ForEach(shown) { st in
+                    ForEach(onPlatform) { st in
                         if st.ownTimetable != nil {
                             // Own timetable (#171): no trip page, the server does not know the trip.
                             DepartureRow(stopTime: st)
@@ -721,7 +725,8 @@ struct StopDeparturesView: View {
                         }
                     }
                 case .platforms:
-                    ForEach(groups) { g in
+                    let chosen = exact ? nil : groups.first { $0.id == selectedPlatform }
+                    ForEach(chosen.map { [$0] } ?? groups) { g in
                         PlatformHeaderRow(group: g)
                         ForEach(g.departures) { st in
                             if st.ownTimetable != nil {
@@ -787,9 +792,12 @@ struct StopDeparturesView: View {
         .onAppear {
             isVisible = true
             if byPlatform, !exact, !modeChosen { mode = .platforms }
+            if !exact, !modeChosen { selectedPlatform = PlatformChoice.get(stopId: stopId) }
             modeChosen = true
         }
         .onChange(of: byPlatform) { _, on in if !on, mode == .platforms { mode = .departures } }
+        // The chosen platform opens again next time at this stop (a tap on "All" forgets it).
+        .onChange(of: selectedPlatform) { _, id in if !exact { PlatformChoice.set(id, stopId: stopId) } }
         .onDisappear { isVisible = false }
         .task(id: stopPhotos) {
             photos = await StopPhotosSection.load(name: name, coordinate: coordinate, exact: exact, enabled: stopPhotos)
