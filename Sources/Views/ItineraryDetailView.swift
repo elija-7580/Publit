@@ -658,6 +658,7 @@ struct RouteMap: View {
             GoogleMapContent.Line(points: $0.overviewPath, color: $0.isTransit ? $0.lineStroke : Color.routeAhead,
                                   width: $0.isTransit ? 5 : 4)
         })
+        content.add(DisruptionMap.of(itinerary))
         for p in RouteChangePoints.of(itinerary) {
             let border = p.role == .board ? itinerary.legs[p.legIndex].lineStroke : Color.inkAction
             content.pins.append(.init(coordinate: p.coordinate, kind: .dot(color: .white, border: border, size: 16, borderWidth: 4)))
@@ -712,6 +713,8 @@ struct RouteMap: View {
                     .stroke((leg.isTransit ? leg.lineStroke : Color.routeAhead).opacity(faded ? 0.3 : 1),
                             style: .leg(leg.isTransit, width: width))
             }
+            // Closed stretches and alerts (Dec 2026): red dashes on the line, a sign at the stop.
+            DisruptionMarks(disruption: DisruptionMap.of(itinerary))
             RouteChangeMarks(itinerary: itinerary, focusedLeg: focusedLeg, showsNames: !isPreview)
             if let first = itinerary.legs.first {
                 Annotation("", coordinate: first.from.coordinate.clCoordinate, anchor: .center) { RouteMark(kind: .start) }

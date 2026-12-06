@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**332 Views, 11 App Intents, 5 Widgets in 124 Dateien.**
+**333 Views, 11 App Intents, 5 Widgets in 125 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -238,6 +238,10 @@
 ## `Sources/Views/LostTimeSection.swift`
 - Views: `LostTimeSection`
 - Sichtbare Texte: This month · This year · All time · Your delays appear here once a trip with live times has arrived. · Late arrivals: %lld of %lld · Longest delay: %@ · %lld× late · Lost time · Reset lost time · Reset lost time? · Cancel
+
+## `Sources/Views/Map/DisruptionMarks.swift`
+- Views: `DisruptionSign`
+- Sichtbare Texte: Disruption at %@: %@
 
 ## `Sources/Views/Map/GoogleMapView.swift`
 - Sichtbare Texte: Apple Maps
