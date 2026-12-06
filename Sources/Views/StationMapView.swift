@@ -69,8 +69,10 @@ final class TransitMapModel {
     /// already vanished at the zoom Apple Maps still shows a whole city's network. Measured over Vienna,
     /// 0.65 costs about 10 % more download than 0.35 (the outskirts are sparse).
     static let citySpan = 0.6
-    /// Buses join the city view's grey lines only this far in: across a whole city they are a tangle.
-    static let cityBusSpan = 0.15
+    /// Buses join the city view's grey lines up to this span. Dec 2026: the whole city view (was 0.15),
+    /// quieter than the trams (`LiveMap.lineAlpha`): people want every line on the map and hide what
+    /// they do not need with the mode filter at the top. The server sends them anyway from zoom 10.
+    static let cityBusSpan = citySpan
     /// Up to this span (about a region, 300 km) trains stay on the map, as dots on thin lines.
     /// The server sends only rail at that zoom: one answer of a few hundred KB a minute.
     static let regionalSpan = 3.0

@@ -116,6 +116,7 @@ struct TransitMapView: UIViewRepresentable {
         map.register(VehiclePinView.self, forAnnotationViewWithReuseIdentifier: VehiclePinView.reuseId)
         map.register(RentalPinView.self, forAnnotationViewWithReuseIdentifier: RentalPinView.reuseId)
         map.register(HubPinView.self, forAnnotationViewWithReuseIdentifier: HubPinView.reuseId)
+        map.register(CoverageLabelView.self, forAnnotationViewWithReuseIdentifier: CoverageLabelView.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: SearchPin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: PlacePin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
@@ -196,6 +197,7 @@ struct TransitMapView: UIViewRepresentable {
         private var hubPins: [String: HubPin] = [:]
         private var overlays: [MKOverlay] = []
         private var coverageOverlays: [MKOverlay] = []
+        private var coverageLabels: [CoverageLabel] = []
         private var coverageShown = false
         private var coverageVersion = -1
         private var reportedRegion = false
@@ -292,9 +294,14 @@ struct TransitMapView: UIViewRepresentable {
                 coverageOverlays = CoverageOverlays.make()
                 map.addOverlays(coverageOverlays, level: .aboveRoads)
                 map.addOverlays(overlays, level: .aboveRoads)
+                map.removeAnnotations(coverageLabels)
+                coverageLabels = CoverageOverlays.labels()
+                map.addAnnotations(coverageLabels)
             } else {
                 map.removeOverlays(coverageOverlays)
                 coverageOverlays = []
+                map.removeAnnotations(coverageLabels)
+                coverageLabels = []
             }
         }
 
@@ -466,14 +473,15 @@ struct TransitMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            let darkMap = mapView.traitCollection.userInterfaceStyle == .dark
             if let polygon = overlay as? CoveragePolygon {
-                let r = HatchedPolygonRenderer(polygon: polygon)
-                CoverageOverlays.style(r, level: polygon.level)
+                let r = MKPolygonRenderer(polygon: polygon)
+                CoverageOverlays.style(r, level: polygon.level, dark: darkMap)
                 return r
             }
             if let circle = overlay as? CoverageCircle {
-                let r = HatchedCircleRenderer(circle: circle)
-                CoverageOverlays.style(r, level: circle.level)
+                let r = MKCircleRenderer(circle: circle)
+                CoverageOverlays.style(r, level: circle.level, dark: darkMap)
                 return r
             }
             if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
@@ -496,7 +504,7 @@ struct TransitMapView: UIViewRepresentable {
             } else {
                 r.strokeColor = UIColor(hex: LiveMap.strokeHex(line.colorHex, dark: dark))
                 r.lineWidth = CGFloat(LiveMap.lineWidth(line.mode, tier: tier))
-                r.alpha = CGFloat(LiveMap.lineAlpha(line.colorHex, tier: tier))
+                r.alpha = CGFloat(LiveMap.lineAlpha(line.colorHex, tier: tier, mode: line.mode))
             }
             r.lineCap = .round
             r.lineJoin = .round
@@ -525,6 +533,10 @@ struct TransitMapView: UIViewRepresentable {
             case let pin as HubPin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: HubPinView.reuseId, for: pin) as! HubPinView
                 v.show(pin.hub)
+                return v
+            case let label as CoverageLabel:
+                let v = mapView.dequeueReusableAnnotationView(withIdentifier: CoverageLabelView.reuseId, for: label) as! CoverageLabelView
+                v.show(label)
                 return v
             case let pin as PlacePin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: PlacePin.reuseId, for: pin) as! MKMarkerAnnotationView

@@ -106,6 +106,24 @@ struct CoverageArea: Identifiable, Equatable, Sendable {
 
     var center: LatLon { LatLon(lat: (minLat + maxLat) / 2, lon: (minLon + maxLon) / 2) }
 
+    /// A point inside the area for its label on the map: the middle of its bounds when that lies
+    /// inside, else the inside point of a 9×9 grid over the bounds nearest that middle. Nil when
+    /// none is found (a thin ring).
+    var labelPoint: LatLon? {
+        let mid = center
+        if contains(mid) { return mid }
+        var best: (p: LatLon, d: Double)?
+        for i in 1..<10 {
+            for j in 1..<10 {
+                let p = LatLon(lat: minLat + (maxLat - minLat) * Double(i) / 10, lon: minLon + (maxLon - minLon) * Double(j) / 10)
+                guard contains(p) else { continue }
+                let d = abs(p.lat - mid.lat) + abs(p.lon - mid.lon)
+                if best == nil || d < best!.d { best = (p, d) }
+            }
+        }
+        return best?.p
+    }
+
     func intersects(minLat a: Double, maxLat b: Double, minLon c: Double, maxLon d: Double) -> Bool {
         !(maxLat < a || minLat > b || maxLon < c || minLon > d)
     }

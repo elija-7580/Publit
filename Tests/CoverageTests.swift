@@ -227,4 +227,16 @@ final class CoverageTests: XCTestCase {
         XCTAssertFalse(store.claimRecheck(t.addingTimeInterval(1800)))
         XCTAssertTrue(store.claimRecheck(t.addingTimeInterval(3700)))
     }
+
+    func testLabelPointLiesInside() {
+        // A U shape: the middle of its bounds is in the gap of the U, the label goes into an arm.
+        let u = [LatLon(lat: 0, lon: 0), LatLon(lat: 0, lon: 3), LatLon(lat: 3, lon: 3), LatLon(lat: 3, lon: 2),
+                 LatLon(lat: 1, lon: 2), LatLon(lat: 1, lon: 1), LatLon(lat: 3, lon: 1), LatLon(lat: 3, lon: 0)]
+        let area = CoverageArea(id: "u", level: .none, gaps: [], nameEN: "U", nameDE: "U", shape: .polygon(rings: [u]))
+        let p = try! XCTUnwrap(area.labelPoint)
+        XCTAssertTrue(area.contains(p))
+        let circle = CoverageArea(id: "c", level: .partial, gaps: [], nameEN: "C", nameDE: "C",
+                                  shape: .circle(center: LatLon(lat: 48, lon: 16), radius: 5000))
+        XCTAssertEqual(circle.labelPoint?.lat ?? 0, 48, accuracy: 0.001)
+    }
 }

@@ -12,7 +12,7 @@ final class CoverageCircle: MKCircle {
     var level = CoverageLevel.partial
 }
 
-/// The "Data gaps" layer: every area of the coverage atlas as a hatched grey shape,
+/// The "Data gaps" layer: every area of the coverage atlas as a quiet grey veil with its label,
 /// so a map never looks complete where the timetable data is not.
 enum CoverageOverlays {
     /// One overlay per piece of every area, the worst first (lighter shapes end up on top).
@@ -39,73 +39,93 @@ enum CoverageOverlays {
         return out
     }
 
-    /// Hatched, not shaded (feedback 2026-11-30): fine diagonal lines are the map maker's sign for
-    /// "no data here", while a grey or orange fill read like a closed or blocked zone, and the
-    /// streets, lines and trains under it stay readable. No data at all is hatched closer and
-    /// outlined solid; where only a part is missing (e.g. regional buses) the hatching is lighter
-    /// and the outline dashed. Neutral grey, not orange: orange is for delays.
-    static func style(_ renderer: MKOverlayPathRenderer, level: CoverageLevel) {
-        let grey = UIColor.systemGray
-        renderer.fillColor = nil
-        renderer.strokeColor = grey.withAlphaComponent(level == .none ? 0.75 : 0.6)
-        renderer.lineWidth = 1
-        renderer.lineDashPattern = level == .none ? nil : [5, 4]
-        (renderer as? HatchedPolygonRenderer)?.hatch = Hatch(level)
-        (renderer as? HatchedCircleRenderer)?.hatch = Hatch(level)
-    }
-}
-
-/// The diagonal lines inside a data gap, in screen points.
-struct Hatch {
-    var spacing: CGFloat
-    var width: CGFloat
-    var color: UIColor
-
-    init(_ level: CoverageLevel) {
-        spacing = level == .none ? 7 : 11
-        width = 1
-        color = UIColor.systemGray.withAlphaComponent(level == .none ? 0.55 : 0.35)
+    /// Dec 2026 (feedback before 1.4): the hatching drew light diagonal strokes over the dark map and read
+    /// like barriers. Now a gap is a quiet veil, as maps grey out what they do not know: on a dark map
+    /// darker, on a light map a soft grey, no light lines at all. No data at all is the deepest veil with a
+    /// solid edge; where only a part is missing (e.g. regional buses) the veil is lighter and the edge
+    /// dashed. Each area also carries its own label (`CoverageLabel`), so it says what it is.
+    static func style(_ renderer: MKOverlayPathRenderer, level: CoverageLevel, dark: Bool) {
+        renderer.fillColor = veil(level, dark: dark)
+        renderer.strokeColor = edge(level, dark: dark)
+        renderer.lineWidth = 1.25
+        renderer.lineDashPattern = level == .none ? nil : [6, 4]
     }
 
-    /// Lines at 45° over `rect`, clipped to the shape. They are laid out on the map's own grid,
-    /// not per tile, so they join up across MapKit's tiles.
-    func draw(in context: CGContext, path: CGPath, rect: CGRect, zoomScale: MKZoomScale) {
-        let step = spacing / zoomScale
-        guard step > 0, step.isFinite else { return }
-        context.saveGState()
-        context.addPath(path)
-        context.clip(using: .evenOdd)
-        context.setStrokeColor(color.cgColor)
-        context.setLineWidth(width / zoomScale)
-        var x = (floor((rect.minX - rect.height) / step) - 1) * step
-        while x <= rect.maxX + step {
-            context.move(to: CGPoint(x: x, y: rect.minY))
-            context.addLine(to: CGPoint(x: x + rect.height, y: rect.maxY))
-            x += step
+    static func veil(_ level: CoverageLevel, dark: Bool) -> UIColor {
+        let alpha: CGFloat = switch level {
+        case .none: dark ? 0.34 : 0.13
+        case .sparse: dark ? 0.26 : 0.10
+        case .partial: dark ? 0.18 : 0.07
         }
-        context.strokePath()
-        context.restoreGState()
+        return dark ? UIColor(white: 0, alpha: alpha) : UIColor(white: 0.35, alpha: alpha)
+    }
+
+    /// Mid grey on both maps: never lighter than the dark map's roads.
+    static func edge(_ level: CoverageLevel, dark: Bool) -> UIColor {
+        dark ? UIColor(white: 0.42, alpha: level == .none ? 0.9 : 0.7) : UIColor(white: 0.45, alpha: level == .none ? 0.75 : 0.55)
+    }
+
+    /// One label per area at a point inside it: what is missing there ("No timetable data", "Missing: regional buses").
+    static func labels(_ atlas: CoverageAtlas = .shared) -> [CoverageLabel] {
+        atlas.areas.compactMap { area in
+            guard let p = area.labelPoint else { return nil }
+            return CoverageLabel(text: area.summary, level: area.level, coordinate: p.clCoordinate)
+        }
     }
 }
 
-/// A data gap with its outline and hatching (see `CoverageOverlays.style`).
-final class HatchedPolygonRenderer: MKPolygonRenderer {
-    var hatch: Hatch?
-
-    override func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) {
-        if path == nil { createPath() }
-        if let hatch, let path { hatch.draw(in: context, path: path, rect: rect(for: mapRect), zoomScale: zoomScale) }
-        super.draw(mapRect, zoomScale: zoomScale, in: context)
+/// The name of a data gap on the map, in a small pill.
+final class CoverageLabel: NSObject, MKAnnotation {
+    let text: String
+    let level: CoverageLevel
+    let coordinate: CLLocationCoordinate2D
+    var title: String? { text }
+    init(text: String, level: CoverageLevel, coordinate: CLLocationCoordinate2D) {
+        self.text = text; self.level = level; self.coordinate = coordinate
     }
 }
 
-/// A data gap around a big city, hatched like the others.
-final class HatchedCircleRenderer: MKCircleRenderer {
-    var hatch: Hatch?
+/// A quiet pill with an icon and the gap's summary. Low priority: MapKit hides it where it would
+/// cover a station, a vehicle or another label, and it takes no taps.
+final class CoverageLabelView: MKAnnotationView {
+    static let reuseId = "coverageLabel"
+    private let label = UILabel()
+    private let icon = UIImageView()
 
-    override func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) {
-        if path == nil { createPath() }
-        if let hatch, let path { hatch.draw(in: context, path: path, rect: rect(for: mapRect), zoomScale: zoomScale) }
-        super.draw(mapRect, zoomScale: zoomScale, in: context)
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        isUserInteractionEnabled = false
+        canShowCallout = false
+        displayPriority = .defaultLow
+        collisionMode = .rectangle
+        zPriority = .min
+        label.font = .systemFont(ofSize: 11, weight: .semibold)
+        label.textColor = .secondaryLabel
+        icon.image = UIImage(systemName: "eye.slash", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))
+        icon.tintColor = .secondaryLabel
+        backgroundColor = UIColor.systemBackground.withAlphaComponent(0.82)
+        layer.cornerRadius = 10
+        layer.borderWidth = 0.5
+        layer.borderColor = UIColor.separator.cgColor
+        addSubview(icon)
+        addSubview(label)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func show(_ c: CoverageLabel) {
+        label.text = c.text
+        accessibilityLabel = c.text
+        label.sizeToFit()
+        let w = min(label.bounds.width, 220)
+        frame.size = CGSize(width: 8 + 12 + 4 + w + 9, height: 20)
+        icon.frame = CGRect(x: 8, y: 4, width: 12, height: 12)
+        label.frame = CGRect(x: 24, y: 2, width: w, height: 16)
+        centerOffset = .zero
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        layer.borderColor = UIColor.separator.cgColor
     }
 }
