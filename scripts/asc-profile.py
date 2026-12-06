@@ -19,7 +19,7 @@ With --want (e.g. com.apple.developer.ubiquity-kvstore-identifier for iCloud, #5
 profile without one is made again only when the App ID has that capability turned on, so a capability that is
 still off never costs a new profile per build, and a missing one never fails the build.
 """
-import base64, json, plistlib, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import base64, json, plistlib, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 key_id, issuer, key_path, bundle_id, name, out = sys.argv[1:7]
 args = sys.argv[7:]
@@ -70,8 +70,12 @@ def call(method, path, body=None, query=None):
     url = API + path + ("?" + urllib.parse.urlencode(query) if query else "")
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read() or b"{}")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:  # show Apple's reason (e.g. 409: name taken, invalid certificate)
+        print(f"{method} {path}: HTTP {e.code}: {e.read().decode(errors='replace')[:800]}", file=sys.stderr)
+        raise
 
 
 bundles = call("GET", "/bundleIds", query={"filter[identifier]": bundle_id, "limit": "5"})["data"]
@@ -125,8 +129,16 @@ if active:
     content = active[0]["attributes"]["profileContent"]
     print("reusing profile", name)
 else:
+    # A profile of the same name that is no longer active (it turns INVALID when a capability of the App ID
+    # changes) blocks a new one with that name (409), so it goes first.
+    for p in profiles:
+        if p["attributes"].get("profileState") != "ACTIVE":
+            call("DELETE", "/profiles/" + p["id"])
+            print("deleted", str(p["attributes"].get("profileState", "inactive")).lower(), "profile", name)
+    now = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
     certs = [c for c in call("GET", "/certificates", query={"limit": "50"})["data"]
-             if c["attributes"].get("certificateType") in ("DISTRIBUTION", "IOS_DISTRIBUTION")]
+             if c["attributes"].get("certificateType") in ("DISTRIBUTION", "IOS_DISTRIBUTION")
+             and (c["attributes"].get("expirationDate") or "9999") > now]
     if not certs:
         sys.exit("no distribution certificate")
     created = call("POST", "/profiles", {"data": {
