@@ -20,6 +20,8 @@ struct NextDepartureEntry: TimelineEntry {
     let date: Date
     let stop: NearbyBoardStop?
     var noLocation = false
+    /// Location is allowed but there was no position in time: "Waiting for your location…", not "Location needed".
+    var waiting = false
     /// The trip under way when the entry was made (countdown to its next ride until it has arrived).
     var trip: ComplicationTrip? = nil
 
@@ -62,7 +64,7 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
             times.append(trip.end.addingTimeInterval(60))
         }
         let later = Set(times.filter { $0 > now }).sorted().prefix(16).map {
-            NextDepartureEntry(date: $0, stop: first.stop, noLocation: first.noLocation, trip: first.trip)
+            NextDepartureEntry(date: $0, stop: first.stop, noLocation: first.noLocation, waiting: first.waiting, trip: first.trip)
         }
         return Timeline(entries: [first] + later, policy: .after(now.addingTimeInterval(15 * 60)))
     }
@@ -102,7 +104,9 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
                 let stop = await savedStop(WatchStopEntity(first), now: now, filtered: line != nil || direction != nil, keep: keep)
                 return NextDepartureEntry(date: now, stop: stop, trip: trip)
             }
-            return NextDepartureEntry(date: now, stop: nil, noLocation: trip == nil, trip: trip)
+            let allowed = await OneShotLocator.mayLocate()
+            return NextDepartureEntry(date: now, stop: nil, noLocation: trip == nil && !allowed,
+                                      waiting: trip == nil && allowed, trip: trip)
         }
         let nearest = (try? await NearbyBoard.load(at: here, favorites: [], limit: 1, now: now))?.first
         let stop = nearest.map {
@@ -140,11 +144,16 @@ struct NextDepartureView: View {
     let entry: NextDepartureEntry
 
     var body: some View {
-        if let trip = entry.activeTrip {
-            TripCountdownView(trip: trip, date: entry.date)
-        } else {
-            DepartureBoardView(entry: entry)
+        Group {
+            if let trip = entry.activeTrip {
+                TripCountdownView(trip: trip, date: entry.date)
+            } else {
+                DepartureBoardView(entry: entry)
+            }
         }
+        // The slots are fixed (rectangular about three lines, circular some 40 pt): with the largest text
+        // sizes the third line and the countdown were cut off (wish #55). Text stays this size at most.
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
 
@@ -159,41 +168,53 @@ struct TripCountdownView: View {
         let target = next?.departure ?? trip.end
         switch family {
         case .accessoryCircular:
-            VStack(spacing: 0) {
+            CircularSlot {
                 if let next {
-                    Text(verbatim: next.line).font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(verbatim: next.line).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
                 } else {
-                    Image(systemName: "flag.checkered").font(.system(size: 13, weight: .bold))
+                    Image(systemName: "flag.checkered").font(.system(size: 12, weight: .bold))
                 }
-                Text(target, style: .timer).font(.system(size: 12).monospacedDigit()).multilineTextAlignment(.center)
+                SlotCountdown(target: target, now: date, tz: next?.tz)
             }
-            .widgetAccentable()
         case .accessoryCorner:
             Image(systemName: next == nil ? "flag.checkered" : "tram.fill")
                 .font(.title3)
+                .widgetAccentable()
                 .widgetLabel {
                     if let next { Text(verbatim: "\(next.line) \(Fmt.time(next.departure, tz: next.tz))") } else { Text(verbatim: trip.toName) }
                 }
         case .accessoryInline:
+            // One line of the watch face: the stop goes first when it does not fit.
             if let next {
-                Text(verbatim: "\(next.line) \(Fmt.time(next.departure, tz: next.tz)) · \(next.fromName)")
+                ViewThatFits {
+                    Text(verbatim: "\(next.line) \(Fmt.time(next.departure, tz: next.tz)) · \(next.fromName)")
+                    Text(verbatim: "\(next.line) \(Fmt.time(next.departure, tz: next.tz))")
+                }
             } else {
-                Text(verbatim: "\(trip.toName) \(Fmt.time(trip.end))")
+                ViewThatFits {
+                    Text(verbatim: "\(trip.toName) \(Fmt.time(trip.end))")
+                    Text(verbatim: Fmt.time(trip.end))
+                }
             }
         default:
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: next?.fromName ?? trip.toName).font(.headline).lineLimit(1).widgetAccentable()
+                Text(verbatim: next?.fromName ?? trip.toName).font(.headline)
+                    .lineLimit(1).minimumScaleFactor(0.75).widgetAccentable()
                 if let next {
                     HStack(spacing: 4) {
-                        Text(verbatim: next.line).font(.caption.weight(.bold)).lineLimit(1)
+                        Text(verbatim: next.line).font(.caption.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                            .layoutPriority(1)
                         Text(verbatim: TransitLabels.clean(next.headsign) ?? "").font(.caption).lineLimit(1)
                     }
                 }
                 HStack(spacing: 4) {
                     Text(next == nil ? "Arrive in" : "Departs in").font(.caption).foregroundStyle(.secondary)
-                    Text(target, style: .timer).font(.caption.monospacedDigit())
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Text(timerInterval: date...max(date, target), countsDown: true)
+                        .font(.caption.monospacedDigit()).lineLimit(1).layoutPriority(1)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -207,41 +228,96 @@ struct DepartureBoardView: View {
         let next = entry.upcoming.first
         switch family {
         case .accessoryCircular:
-            VStack(spacing: 0) {
-                Text(verbatim: next?.lineName ?? "–").font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
-                if let next { Text(next.time, style: .timer).font(.system(size: 12).monospacedDigit()).multilineTextAlignment(.center) }
+            CircularSlot {
+                Text(verbatim: next?.lineName ?? "–").font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
+                if let next { SlotCountdown(target: next.time, now: entry.date, tz: next.tz) }
             }
-            .widgetAccentable()
         case .accessoryCorner:
             Image(systemName: "tram.fill")
                 .font(.title3)
+                .widgetAccentable()
                 .widgetLabel {
                     if let next { Text(verbatim: "\(next.lineName) \(Fmt.time(next.time, tz: next.tz))") } else { Text(verbatim: "Publit") }
                 }
         case .accessoryInline:
             if let next {
-                Text(verbatim: "\(next.lineName) \(Fmt.time(next.time, tz: next.tz)) · \(entry.stop?.name ?? "")")
+                ViewThatFits {
+                    Text(verbatim: "\(next.lineName) \(Fmt.time(next.time, tz: next.tz)) · \(entry.stop?.name ?? "")")
+                    Text(verbatim: "\(next.lineName) \(Fmt.time(next.time, tz: next.tz))")
+                }
             } else {
                 Text("No departures soon")
             }
         default:
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: entry.stop?.name ?? "Publit").font(.headline).lineLimit(1).widgetAccentable()
+                Text(verbatim: entry.stop?.name ?? "Publit").font(.headline)
+                    .lineLimit(1).minimumScaleFactor(0.75).widgetAccentable()
                 if entry.noLocation {
-                    Text("Location needed").font(.caption).foregroundStyle(.secondary)
+                    Text("Location needed").font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                } else if entry.waiting {
+                    Text("Waiting for your location…").font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 } else if entry.upcoming.isEmpty {
-                    Text("No departures soon").font(.caption).foregroundStyle(.secondary)
+                    Text("No departures soon").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
-                ForEach(entry.upcoming.prefix(2)) { d in
-                    HStack(spacing: 4) {
-                        Text(verbatim: d.lineName).font(.caption.weight(.bold)).lineLimit(1)
-                        Text(verbatim: TransitLabels.clean(d.headsign) ?? "").font(.caption).lineLimit(1)
-                        Spacer(minLength: 2)
-                        Text(Fmt.time(d.time, tz: d.tz)).font(.caption.monospacedDigit()).strikethrough(d.cancelled)
-                    }
+                // Two rows when they fit, else one (smaller watches, larger text): never cut off (wish #55).
+                ViewThatFits(in: .vertical) {
+                    rows(2)
+                    rows(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func rows(_ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(entry.upcoming.prefix(count)) { d in
+                HStack(spacing: 3) {
+                    Text(verbatim: d.lineName).font(.caption.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .layoutPriority(1)
+                    Text(verbatim: TransitLabels.clean(d.headsign) ?? "").font(.caption).lineLimit(1)
+                    Spacer(minLength: 2)
+                    // The time is never cut: the direction gives way first.
+                    Text(Fmt.time(d.time, tz: d.tz)).font(.caption.monospacedDigit()).strikethrough(d.cancelled)
+                        .lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }
         }
+    }
+}
+
+/// The round slot: the system's backdrop behind two short lines, both in the accent tint.
+private struct CircularSlot<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) { content }
+                .padding(.horizontal, 3)
+        }
+        .widgetAccentable()
+    }
+}
+
+/// The countdown in the round slot: minutes and seconds within the hour ("12:34"); further ahead the clock
+/// time. A running timer does not shrink, and "1:02:03" was wider than the slot (wish #55).
+private struct SlotCountdown: View {
+    let target: Date
+    let now: Date
+    var tz: String? = nil
+
+    var body: some View {
+        Group {
+            if target.timeIntervalSince(now) < 3600 {
+                Text(timerInterval: now...max(now, target), countsDown: true, showsHours: false)
+            } else {
+                Text(verbatim: Fmt.time(target, tz: tz))
+            }
+        }
+        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+        .multilineTextAlignment(.center)
+        .lineLimit(1)
     }
 }
 
