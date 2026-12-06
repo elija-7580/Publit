@@ -944,6 +944,9 @@ final class AppState {
     var firstBoardReady = false
     /// Raised when a shared place arrives: sheets (settings, place search) close themselves.
     var dismissToken = 0
+    /// Where the person is now, for names in links (`publit://place?name=…`, `publit://plan?to=…`):
+    /// "mega mall" means the one nearby. Set by the app once the location manager is there.
+    @ObservationIgnored var nearHere: @MainActor () async -> LatLon? = { nil }
 
     func open(_ url: URL) {
         if url.isFileURL, url.pathExtension.lowercased() == "zip" {
@@ -983,7 +986,7 @@ final class AppState {
             } else {
                 routeShared(to: nil)
                 Task {
-                    if let m = try? await TransitousClient.shared.geocode(name, near: nil).first {
+                    if let m = try? await TransitousClient.shared.geocode(name, near: await nearHere()).first {
                         routeShared(to: SavedPlace(match: m))
                     } else {
                         plan.showError(L10n.f("No place found for “%@”.", name))
@@ -991,8 +994,44 @@ final class AppState {
                 }
             }
             return
+        case .plan(let from, let to):
+            // A link from the Shortcuts app or another app: routes leaving now, from here unless it names a start.
+            deepLink = nil
+            routeShared(to: nil)
+            Task {
+                let here = await nearHere()
+                // A start at the current position (Shortcuts' "Current Location") stays "Current location".
+                let atHere = from?.at.flatMap { a in here.map { Self.sameSpot(a, $0) } } ?? false
+                let start: SavedPlace?
+                if let from, !atHere {
+                    guard let s = await resolve(from, near: here, kind: "from") else { return }
+                    start = s
+                } else {
+                    start = nil
+                }
+                guard let dest = await resolve(to, near: start?.coordinate ?? here, kind: "to") else { return }
+                routeShared(to: dest)
+                if let start { plan.from = .place(start) }
+            }
+            return
         }
         deepLink = link
+    }
+
+    /// One end of a `publit://plan` link as a place: coordinates as they are, a name searched near `near`.
+    private func resolve(_ end: DeepLink.PlanEnd, near: LatLon?, kind: String) async -> SavedPlace? {
+        if let at = end.at {
+            return SavedPlace(id: "\(kind)|\(at.apiValue)", name: String(format: "%.5f, %.5f", at.lat, at.lon),
+                              subtitle: nil, lat: at.lat, lon: at.lon, stopId: nil)
+        }
+        if let m = try? await TransitousClient.shared.geocode(end.text, near: near).first { return SavedPlace(match: m) }
+        plan.showError(L10n.f("No place found for “%@”.", end.text))
+        return nil
+    }
+
+    /// Two positions less than about 150 m apart (a phone's fix moves a little between two readings).
+    nonisolated static func sameSpot(_ a: LatLon, _ b: LatLon) -> Bool {
+        abs(a.lat - b.lat) < 0.0014 && abs(a.lon - b.lon) < 0.0014 / max(0.2, cos(a.lat * .pi / 180))
     }
 
     /// A place shared from another app: always the Plan tab, from the current location, leaving now,
