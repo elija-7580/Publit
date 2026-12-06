@@ -347,6 +347,11 @@ final class LiveMapTests: XCTestCase {
         XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .city, mode: "TRAM"), 0.8)
         XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .city, mode: "BUS"), 0.55, "buses a step quieter")
         XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .detail, mode: "BUS"), 1)
+        XCTAssertEqual(LiveMap.lineAlpha("E3000F", tier: .city, mode: "BUS"), 0.8, "coloured buses a little lighter over a city")
+        XCTAssertEqual(LiveMap.lineAlpha("E3000F", tier: .city, mode: "TRAM"), 1)
+        XCTAssertTrue(LiveMap.moves("BUS", tier: .city))
+        XCTAssertTrue(LiveMap.moves("TRAM", tier: .city))
+        XCTAssertFalse(LiveMap.moves("BUS", tier: .overview))
         XCTAssertEqual(LiveMap.dotSize(.city), 8)
         XCTAssertEqual(LiveMap.dotSize(.overview), 6)
     }

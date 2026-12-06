@@ -33,7 +33,9 @@ final class TransitMapModel {
     var overviewLines = true { didSet { if overviewLines != oldValue { publishShapes() } } }
     var overviewVehicles = false { didSet { if overviewVehicles != oldValue { tick() } } }
     private var linesShown: Bool { showLines && (!liveOverview || overviewLines) }
-    private var vehiclesShown: Bool { showVehicles && (!liveOverview || overviewVehicles) }
+    /// Over a city vehicles follow the normal "Vehicles" switch (Dec 2026: buses and trams move there
+    /// too); only over a region and wider the "Vehicles when zoomed out" switch decides.
+    private var vehiclesShown: Bool { showVehicles && (liveTier != .overview || overviewVehicles) }
     var showSharing = false { didSet { if showSharing != oldValue { Task { await loadRentals(force: true) } } } }
 
     @ObservationIgnored private var region: MKCoordinateRegion?
