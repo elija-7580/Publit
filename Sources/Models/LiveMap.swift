@@ -168,7 +168,8 @@ enum LiveMap {
     /// 2500 since Dec 2026 (was 1500): buses over a whole city. Lines are drawn grouped by colour
     /// (one overlay each), so the count costs memory, not overlays.
     static let maxShapes = 2500
-    static let maxVehicles = 300
+    /// 500 since Dec 2026 (was 300): over a city view every bus and tram moves too, as small dots.
+    static let maxVehicles = 500
 
     struct Snapshot: Sendable {
         var shapes: [LineShape] = []
@@ -179,8 +180,8 @@ enum LiveMap {
     enum Tier: Sendable, Equatable {
         /// Close in: every line in its own colour, vehicles with names.
         case detail
-        /// A city as a whole, like Apple Maps' transit view: metro and trains in colour, trams and
-        /// buses as thin grey lines, the big stations named. Only trains and metros move.
+        /// A city as a whole: every line thin and in its own colour, the big stations named, every
+        /// vehicle moving as a small dot (Dec 2026: no more grey trams and buses).
         case city
         /// A region or more: trains only, as dots on thin lines.
         case overview
@@ -198,9 +199,9 @@ enum LiveMap {
     /// else the train's tier (regional teal, Intercity blue) or the mode's. Before build 146 the map
     /// drew trains without a feed colour in one railway blue zoomed out and in the mode's colour close
     /// in, so the same train was teal in the list and blue on the map.
-    /// Zoomed out over a city, trams and buses stay a quiet grey web (Apple Maps' transit view).
+    /// Every tier, trams and buses included: since Dec 2026 (after build 146) the city view no longer
+    /// greys them out, Elijá wants the coloured network with its vehicles moving.
     static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
-        if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
         return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
     }
 
@@ -218,9 +219,10 @@ enum LiveMap {
         }
     }
 
-    /// Vehicles a tier moves: in the city view only trains and metros, as dots.
+    /// Vehicles a tier moves: over a city every vehicle as a dot (since Dec 2026, before only trains
+    /// and metros), over a region only trains.
     static func moves(_ mode: String, tier: Tier) -> Bool {
-        tier == .detail || isRail(mode) || (tier == .city && ModeGroup.of(mode) == .subway)
+        tier != .overview || isRail(mode)
     }
 
     // MARK: Look (Apple Maps' transit view, Dec 2026)
@@ -266,8 +268,10 @@ enum LiveMap {
     /// the whole city view since Dec 2026, a step quieter still, so the city's bus web reads as texture
     /// under trams, metros and trains.
     static func lineAlpha(_ hex: String, tier: Tier, mode: String = "") -> Double {
-        guard tier != .detail, LineColors.normalized(hex) == cityGreyHex else { return 1 }
-        return ModeGroup.of(mode) == .bus ? 0.55 : 0.8
+        guard tier != .detail else { return 1 }
+        if LineColors.normalized(hex) == cityGreyHex { return ModeGroup.of(mode) == .bus ? 0.55 : 0.8 }
+        // Over a city every bus line in its own colour, a little lighter so trams and metros lead.
+        return tier == .city && ModeGroup.of(mode) == .bus ? 0.8 : 1
     }
 
     /// Diameter of a vehicle drawn as a dot: 8 pt over a city (and close in, when its badge would
