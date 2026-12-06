@@ -252,8 +252,13 @@ struct TripView: View {
 
     private func load() async {
         do {
-            let fresh = try await TransitousClient.shared.trip(id: stopTime.tripId)
+            var fresh = try await TransitousClient.shared.trip(id: stopTime.tripId)
             let station = StopGrouping.normalizedName(stationName)
+            // The departure it was opened from (board or route, extra live sources included) and
+            // the live times of every stop, not only the trip's ends (wish #58).
+            if let i = fresh.legs.firstIndex(where: \.isTransit) {
+                fresh.legs[i] = TripLive.merge(fresh.legs[i], opened: stopTime)
+            }
             let freshLeg = fresh.legs.first(where: \.isTransit)
             let all = freshLeg?.allStops ?? []
             let exit = exitName.map(StopGrouping.normalizedName)

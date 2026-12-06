@@ -107,10 +107,12 @@ struct DeparturesWidgetView: View {
 
     private var board: some View {
         VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 7) {
+            // The stop takes the accent tint in a tinted or clear Home Screen (iOS 18/26, wish #56).
             Text(entry.stop?.name ?? "")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .widgetAccentable()
             let list = entry.upcoming.prefix(rows)
             if list.isEmpty {
                 Text("No departures soon").font(.subheadline).foregroundStyle(.secondary)

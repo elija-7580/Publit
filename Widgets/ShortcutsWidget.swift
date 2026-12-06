@@ -62,6 +62,7 @@ struct ShortcutsWidget: Widget {
 struct ShortcutsWidgetView: View {
     let entry: ShortcutsEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         switch family {
@@ -69,7 +70,7 @@ struct ShortcutsWidgetView: View {
             if let t = entry.targets.first {
                 ZStack {
                     AccessoryWidgetBackground()
-                    Image(systemName: t.symbol).font(.title3.weight(.semibold))
+                    Image(systemName: t.symbol).font(.title3.weight(.semibold)).widgetAccentable()
                 }
                 .widgetURL(t.deepLink)
                 .accessibilityLabel(Text(L10n.f("Route to %@", t.title)))
@@ -94,11 +95,9 @@ struct ShortcutsWidgetView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Image(systemName: t.symbol)
                         .font(.title2.weight(.semibold))
-                        .foregroundStyle(Color(Palette.ink))
-                        .frame(width: 44, height: 44)
-                        .background(Color(Palette.fill), in: Circle())
+                        .modifier(WidgetIconPlate(size: 44, fullColor: renderingMode == .fullColor))
                     Spacer(minLength: 0)
-                    Text(verbatim: t.title).font(.headline).lineLimit(2)
+                    Text(verbatim: t.title).font(.headline).lineLimit(2).widgetAccentable()
                     Text("Routes from here").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -112,9 +111,7 @@ struct ShortcutsWidgetView: View {
                         HStack(spacing: 8) {
                             Image(systemName: t.symbol)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color(Palette.ink))
-                                .frame(width: 30, height: 30)
-                                .background(Color(Palette.fill), in: Circle())
+                                .modifier(WidgetIconPlate(size: 30, fullColor: renderingMode == .fullColor))
                             Text(verbatim: t.title).font(.subheadline.weight(.semibold)).lineLimit(2)
                                 .minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
@@ -126,6 +123,28 @@ struct ShortcutsWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+/// The round plate behind a destination's symbol: ink on the design's fill colour in full colour. In a
+/// tinted or clear Home Screen widget (iOS 18/26) every colour becomes the one tint, so a filled plate hid
+/// its symbol (wish #56): there a faint plate with the symbol in the accent tint.
+struct WidgetIconPlate: ViewModifier {
+    let size: CGFloat
+    let fullColor: Bool
+
+    func body(content: Content) -> some View {
+        if fullColor {
+            content
+                .foregroundStyle(Color(Palette.ink))
+                .frame(width: size, height: size)
+                .background(Color(Palette.fill), in: Circle())
+        } else {
+            content
+                .widgetAccentable()
+                .frame(width: size, height: size)
+                .background(Color.primary.opacity(0.14), in: Circle())
         }
     }
 }
@@ -150,7 +169,8 @@ struct NearbyWidgetIntent: WidgetConfigurationIntent {
 }
 
 struct NearbyEntry: TimelineEntry {
-    enum State { case ok, noLocation, failed }
+    /// `waiting`: location is allowed but gave no position in time (not "Location needed", #102).
+    enum State { case ok, noLocation, waiting, failed }
     let date: Date
     let stops: [NearbyBoardStop]
     var state: State = .ok
@@ -177,11 +197,17 @@ struct NearbyProvider: AppIntentTimelineProvider {
 
     private func load(_ configuration: NearbyWidgetIntent, family: WidgetFamily) async -> NearbyEntry {
         let now = Date()
-        guard let here = await OneShotLocator.locate() else { return NearbyEntry(date: now, stops: [], state: .noLocation) }
+        let limit = family == .systemLarge ? 3 : family == .systemMedium ? 2 : 1
+        guard let here = await OneShotLocator.locate() else {
+            // Favourite stops need no position: their departures instead of a message (Publit-Android#102).
+            let chosen = Array((configuration.favorites ?? []).prefix(limit))
+            if !chosen.isEmpty { return await favoritesBoard(chosen, now: now) }
+            let allowed = await OneShotLocator.mayLocate()
+            return NearbyEntry(date: now, stops: [], state: allowed ? .waiting : .noLocation)
+        }
         let favorites = (configuration.favorites ?? []).map {
             NearbyFavorite(stopId: $0.stopId, name: $0.name, coordinate: LatLon(lat: $0.lat, lon: $0.lon))
         }
-        let limit = family == .systemLarge ? 3 : family == .systemMedium ? 2 : 1
         do {
             let stops = try await NearbyBoard.load(at: here, favorites: favorites, limit: limit,
                                                    byStation: configuration.byStation,
@@ -192,6 +218,18 @@ struct NearbyProvider: AppIntentTimelineProvider {
         } catch {
             return NearbyEntry(date: now, stops: [], state: .failed)
         }
+    }
+
+    /// The next departures at the favourite stops, in the order chosen, without distances.
+    private func favoritesBoard(_ chosen: [StopEntity], now: Date) async -> NearbyEntry {
+        var stops: [NearbyBoardStop] = []
+        for stop in chosen {
+            guard let res = try? await TransitousClient.shared.departures(stopId: stop.stopId, count: 20, radius: 150) else { continue }
+            let list = StopTime.upcoming(res.stopTimes, now: now).prefix(NearbyBoard.perStop).map(WidgetDeparture.init)
+            stops.append(NearbyBoardStop(id: stop.stopId, name: stop.name, lat: stop.lat, lon: stop.lon, distance: nil,
+                                         favorite: true, departures: Array(list)))
+        }
+        return NearbyEntry(date: now, stops: stops, state: stops.isEmpty ? .failed : .ok)
     }
 }
 
@@ -230,6 +268,8 @@ struct NearbyWidgetView: View {
         switch entry.state {
         case .noLocation:
             message(L10n.t("Location needed"), detail: "Allow location for Publit's widgets in Settings.", symbol: "location.slash")
+        case .waiting:
+            message(L10n.t("Departures nearby"), detail: "Waiting for your location…", symbol: "location")
         case .failed:
             message(L10n.t("Departures nearby"), detail: "Departures unavailable", symbol: "wifi.slash")
         case .ok:
@@ -262,7 +302,7 @@ struct NearbyWidgetView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 if stop.favorite { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
-                Text(verbatim: stop.name).font(.caption.weight(.semibold)).lineLimit(1)
+                Text(verbatim: stop.name).font(.caption.weight(.semibold)).lineLimit(1).widgetAccentable()
                 Spacer(minLength: 2)
                 if let d = stop.distance {
                     Text(verbatim: Fmt.distance(meters: d)).font(.caption2).foregroundStyle(.secondary).lineLimit(1).fixedSize()

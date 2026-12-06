@@ -16,6 +16,22 @@ final class OneShotLocator: NSObject, CLLocationManagerDelegate {
     /// The last known position is still good for a widget when no newer one arrives.
     static let oldestUsable: TimeInterval = 30 * 60
 
+    /// Whether this widget may use the location at all. False when the app has no access or, on iPhone,
+    /// when location for widgets is off ("While Using the App or Widgets"). Only then is "Location needed"
+    /// the right message: with access and no fix in time it is not (Publit-Android#102, same on iOS).
+    static func mayLocate() -> Bool {
+        let manager = CLLocationManager()
+        switch manager.authorizationStatus {
+        case .notDetermined, .denied, .restricted: return false
+        default: break
+        }
+        #if os(iOS)
+        return manager.isAuthorizedForWidgetUpdates
+        #else
+        return true
+        #endif
+    }
+
     static func locate(timeout: TimeInterval = 8) async -> LatLon? {
         let locator = OneShotLocator()
         return await locator.run(timeout: timeout)

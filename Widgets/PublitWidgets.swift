@@ -137,7 +137,10 @@ private struct FamilyAdaptiveView: View {
         case .small:
             // The watch draws this card as in dark mode whatever the iPhone is set to. The iPhone's own
             // background is white in light mode, so text and ground are fixed here: light on dark (#176).
+            // Three lines fill the card at the standard text size; larger text pushed the third line out
+            // at the bottom (wish #55), so the card's text stays this size at most.
             SmallActivityView(state: state).padding(.horizontal, 8).padding(.vertical, 4)
+                .dynamicTypeSize(...DynamicTypeSize.large)
                 .foregroundStyle(.white)
                 .environment(\.colorScheme, .dark)
                 .activityBackgroundTint(Color(hexString: LineColors.smallActivitySurface.hex, fallback: .black))
