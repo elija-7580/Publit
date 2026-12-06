@@ -45,7 +45,7 @@ struct CheckoutView: View {
                 legRow(item.leg, offer: model.offers[item.index])
             }
             if model.phase == .loading {
-                HStack { ProgressView(); Text("Checking prices …").foregroundStyle(.secondary) }
+                LogoLoader(label: L10n.t("Checking prices …"))
             }
         } header: {
             Text("Your journey")

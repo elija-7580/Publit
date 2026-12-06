@@ -13,7 +13,7 @@ struct PassArchiveView: View {
         let shown = all.filter { PassArchive.matches($0, query) }
         Group {
             if all.isEmpty {
-                ContentUnavailableView(L10n.t("No archived tickets"), systemImage: "archivebox")
+                EmptyState(title: L10n.t("No archived tickets"), systemImage: "archivebox")
             } else if shown.isEmpty {
                 ContentUnavailableView.search(text: query)
             } else {

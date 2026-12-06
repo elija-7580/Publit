@@ -16,11 +16,8 @@ struct TicketRoutePlanView: View {
             if let model {
                 SectionPlanView(model: model)
             } else if failed {
-                ContentUnavailableView {
-                    Label(L10n.t("Stations not found"), systemImage: "magnifyingglass")
-                } description: {
-                    Text("Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.")
-                }
+                EmptyState(title: L10n.t("Stations not found"), systemImage: "magnifyingglass",
+                           message: L10n.t("Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself."))
             } else {
                 LogoLoader(label: L10n.t("Finding the stations…")).frame(maxWidth: .infinity, maxHeight: .infinity)
             }

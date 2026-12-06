@@ -99,6 +99,16 @@ struct MapHub: Identifiable, Hashable, Sendable {
     var primary = false
 }
 
+/// A map segment's line as `RouteStyled`, so the map resolves colours like the badges do.
+private struct MapLineStyle: RouteStyled {
+    let mode: String
+    let routeColor: String?
+    var routeTextColor: String? { nil }
+    let routeShortName: String?
+    var displayName: String? { nil }
+    let brandTripId: String?
+}
+
 /// The way one vehicle takes through the visible area, stop to stop.
 struct VehicleTrack: Sendable {
     struct Piece: Sendable {
@@ -155,7 +165,9 @@ enum LiveMap {
     /// and filtering on it hid every long-distance and high-speed train (Frecciarossa, Italo, ICE).
     static let maxSegmentMeters = 200_000.0
     /// Upper bounds that keep MapKit smooth on older phones.
-    static let maxShapes = 1500
+    /// 2500 since Dec 2026 (was 1500): buses over a whole city. Lines are drawn grouped by colour
+    /// (one overlay each), so the count costs memory, not overlays.
+    static let maxShapes = 2500
     static let maxVehicles = 300
 
     struct Snapshot: Sendable {
@@ -167,8 +179,8 @@ enum LiveMap {
     enum Tier: Sendable, Equatable {
         /// Close in: every line in its own colour, vehicles with names.
         case detail
-        /// A city as a whole, like Apple Maps' transit view: metro and trains in colour, trams (and
-        /// buses, closer in) as thin grey lines, the big stations named. Only trains and metros move.
+        /// A city as a whole, like Apple Maps' transit view: metro and trains in colour, trams and
+        /// buses as thin grey lines, the big stations named. Only trains and metros move.
         case city
         /// A region or more: trains only, as dots on thin lines.
         case overview
@@ -176,26 +188,20 @@ enum LiveMap {
 
     /// Zoomed out, trams and buses are a quiet grey web under the metro and train lines.
     static let cityGreyHex = "8E949C"
-    /// Zoomed out, trains whose feed gives no colour (most S-Bahn and regional trains) are drawn
-    /// in one railway blue, as on Apple's transit map, so the network reads as one.
+    /// Railway blue of the zoomed-out map until build 145; now each train keeps its badge colour
+    /// (`colorHex`). Kept for its night shade in `strokeHex`.
     static let railBlueHex = "3F7BE0"
 
     /// Colour of a line at a tier.
-    /// `line` and `tripId` give trains without a feed colour their operator's own (`TrainBrand`): the
-    /// S-Bahn Wien blue, the S45 green, a Railjet red, as in the route list.
+    /// A line has one colour everywhere: on the map the same as on its badge (`RouteStyled.lineColors`),
+    /// the feed's own, else the operator's (`TrainBrand`: S-Bahn Wien blue, S45 green, Railjet red),
+    /// else the train's tier (regional teal, Intercity blue) or the mode's. Before build 146 the map
+    /// drew trains without a feed colour in one railway blue zoomed out and in the mode's colour close
+    /// in, so the same train was teal in the list and blue on the map.
+    /// Zoomed out over a city, trams and buses stay a quiet grey web (Apple Maps' transit view).
     static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
-        let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-        let hasOwn = c.count == 6 && c.allSatisfy(\.isHexDigit)
-        let brand = hasOwn ? nil : TrainBrand.hex(mode: mode, line: line ?? "", routeId: nil, tripId: tripId, agency: nil)
-        guard tier != .detail else { return brand ?? colorHex(routeColor, mode: mode) }
         if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
-        if hasOwn { return colorHex(routeColor, mode: mode) }
-        if let brand { return brand }
-        switch ModeGroup.of(mode) {
-        case .suburban: return railBlueHex
-        case .train where mode == "REGIONAL_RAIL" || mode == "REGIONAL_FAST_RAIL" || mode == "RAIL": return railBlueHex
-        default: return colorHex(routeColor, mode: mode)
-        }
+        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
     }
 
     /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
@@ -256,9 +262,12 @@ enum LiveMap {
         tier == .detail ? lineWidth(mode, tier: tier) + 2 : nil
     }
 
-    /// Opacity of a line: the grey web zoomed out stays behind the coloured lines.
-    static func lineAlpha(_ hex: String, tier: Tier) -> Double {
-        tier != .detail && LineColors.normalized(hex) == cityGreyHex ? 0.8 : 1
+    /// Opacity of a line: the grey web zoomed out stays behind the coloured lines. Buses, drawn over
+    /// the whole city view since Dec 2026, a step quieter still, so the city's bus web reads as texture
+    /// under trams, metros and trains.
+    static func lineAlpha(_ hex: String, tier: Tier, mode: String = "") -> Double {
+        guard tier != .detail, LineColors.normalized(hex) == cityGreyHex else { return 1 }
+        return ModeGroup.of(mode) == .bus ? 0.55 : 0.8
     }
 
     /// Diameter of a vehicle drawn as a dot: 8 pt over a city (and close in, when its badge would
@@ -368,6 +377,7 @@ enum LiveMap {
                                  line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId)
             let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
+            if isStrayStraight(s, followsTracks: way.followsTracks, tier: tier) { continue }
             let points = Polyline.simplify(raw, toleranceMeters: tolerance)
             guard points.count > 1 else { continue }
             let shapeKey = shapeKey(s, color: color, straight: !way.followsTracks)
@@ -488,6 +498,19 @@ enum LiveMap {
         let a = s.from.stopId ?? s.from.name, b = s.to.stopId ?? s.to.name
         guard straight else { return "\(a)>\(b)|\(color)" }
         return a <= b ? "\(a)-\(b)|\(color)" : "\(b)-\(a)|\(color)"
+    }
+
+    /// Zoomed out, a bus or tram hop without a shape longer than this is left out: drawn it is a
+    /// straight grey stroke across blocks and parks (feedback Dec 2026, "white lines"), and over a
+    /// whole city view there are many. Close in it stays: there it joins two nearby stops.
+    static let maxStraightCityHopMeters = 2_500.0
+
+    static func isStrayStraight(_ s: TripSegment, followsTracks: Bool, tier: Tier) -> Bool {
+        guard tier != .detail, !followsTracks else { return false }
+        switch ModeGroup.of(s.mode) {
+        case .bus, .tram: return s.from.coordinate.distance(to: s.to.coordinate) > maxStraightCityHopMeters
+        default: return false
+        }
     }
 
     /// Trains of every kind: what the zoomed-out map still shows.

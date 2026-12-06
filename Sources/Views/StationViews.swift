@@ -3,44 +3,81 @@ import MapKit
 
 // The three station views (Settings → Stations): platform map, departures by platform, change guide.
 
-/// Where each platform of a station is. Compact on purpose (the departures come right after it):
-/// the map and one row of platform buttons; a tapped platform shows its lines and next stops.
-struct PlatformMapSection: View {
+/// The map of a stop: the stop itself, its platforms as named pins when there are several, and you.
+/// One view for both places it shows: the picture at the top of the stop page (`MapHero`, like Nearby,
+/// a trip and a route; feedback 2026-12-06: "on Nearby the map flows in, on a stop it was a window
+/// again") and the full map behind the expand key. A tapped platform (pin or chip) is framed close up.
+struct StopMap: View {
+    let name: String
+    let coordinate: LatLon
+    /// The station's platforms; empty for a single street stop or with the platform map off.
     let groups: [PlatformGroup]
+    @Binding var selected: String?
+    /// The map at the top of the page: movable, pins tappable, no controls.
+    var preview = false
     @Environment(LocationManager.self) private var location
     @State private var camera: MapCameraPosition = .automatic
-    @State private var selected: String?
     @State private var mapHeading = 0.0
 
     var body: some View {
-        Section {
-            Map(position: $camera) {
+        Map(position: $camera) {
+            if groups.count > 1 {
                 ForEach(groups) { g in
                     Annotation("", coordinate: g.coordinate.clCoordinate, anchor: .center) {
                         PlatformPin(group: g, selected: selected == g.id)
                             .onTapGesture { select(g) }
                     }
                 }
-                YouAreHere(here: location.coordinate, heading: location.heading, mapHeading: mapHeading)
+            } else {
+                Annotation(name, coordinate: coordinate.clCoordinate, anchor: .center) {
+                    Circle().fill(Color.ink).frame(width: 18, height: 18)
+                        .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                        .accessibilityHidden(true)
+                }
             }
-            .mapStyle(.standard(pointsOfInterest: .excludingAll))
-            .mapControls { MapUserLocationButton(); MapCompass() }
-            .onMapCameraChange(frequency: .onEnd) { mapHeading = $0.camera.heading }
-            .compassWhileShown("platformMap")
-            .frame(height: 220)
-            .listRowInsets(EdgeInsets())
-            .accessibilityHidden(true)
+            YouAreHere(here: location.coordinate, heading: location.heading, mapHeading: mapHeading)
+        }
+        .publitMapStyle()
+        .mapControls { MapUserLocationButton(); MapCompass() }
+        .mapControlVisibility(preview ? .hidden : .automatic)
+        .onMapCameraChange(frequency: .onEnd) { mapHeading = $0.camera.heading }
+        .compassWhileShown(preview ? "stopMapPreview" : "stopMap")
+        .onAppear { camera = framing }
+        .onChange(of: selected) { _, _ in withAnimation { camera = framing } }
+        .onChange(of: groups.map(\.id)) { _, _ in if selected == nil { camera = framing } }
+        .accessibilityIdentifier("stopMap")
+    }
+
+    /// The tapped platform close up; else the stop and its platforms, at least ~400 m across.
+    private var framing: MapCameraPosition {
+        if let g = groups.first(where: { $0.id == selected }) {
+            return .camera(MapCamera(centerCoordinate: g.coordinate.clCoordinate, distance: 250))
+        }
+        let points = [coordinate] + (groups.count > 1 ? groups.map(\.coordinate) : [])
+        let far = points.map { coordinate.distance(to: $0) }.max() ?? 0
+        let radius = max(200, far * 1.4)
+        return .region(MKCoordinateRegion(center: coordinate.clCoordinate, latitudinalMeters: radius * 2, longitudinalMeters: radius * 2))
+    }
+
+    private func select(_ g: PlatformGroup) {
+        selected = selected == g.id ? nil : g.id
+    }
+}
+
+/// One row of platform keys under the stop's map, and the tapped platform's lines and next stops.
+struct PlatformChipsSection: View {
+    let groups: [PlatformGroup]
+    @Binding var selected: String?
+
+    var body: some View {
+        Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(groups) { g in
-                        Button { select(g) } label: {
+                        Button { selected = selected == g.id ? nil : g.id } label: {
                             Text(verbatim: g.pinText)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .foregroundStyle(selected == g.id ? Color.onInk : Color.primary)
-                                .background(selected == g.id ? Color.ink : Color.inkFill, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.chip(selected: selected == g.id))
                         .accessibilityLabel(Text(verbatim: g.title))
                         .accessibilityAddTraits(selected == g.id ? AccessibilityTraits.isSelected : [])
                         .accessibilityIdentifier("platformChip")
@@ -57,13 +94,24 @@ struct PlatformMapSection: View {
             if let s = selected, !groups.contains(where: { $0.id == s }) { selected = nil }
         }
     }
+}
 
-    private func select(_ g: PlatformGroup) {
-        selected = selected == g.id ? nil : g.id
-        withAnimation {
-            camera = selected == nil ? .automatic
-                : .camera(MapCamera(centerCoordinate: g.coordinate.clCoordinate, distance: 250))
+/// Where each platform of a station is, as a map in its own card: only where the stop page has no
+/// map at the top (iPad, where the big map is beside the panel). Same map and keys as on the iPhone.
+struct PlatformMapSection: View {
+    let name: String
+    let coordinate: LatLon
+    let groups: [PlatformGroup]
+    @Binding var selected: String?
+
+    var body: some View {
+        Section {
+            StopMap(name: name, coordinate: coordinate, groups: groups, selected: $selected)
+                .frame(height: 220)
+                .listRowInsets(EdgeInsets())
+                .accessibilityHidden(true)
         }
+        PlatformChipsSection(groups: groups, selected: $selected)
     }
 }
 
@@ -198,7 +246,7 @@ struct ChangeGuideCard: View {
                 }
                 YouAreHere(here: location.coordinate, heading: location.heading, mapHeading: mapHeading)
             }
-            .mapStyle(.standard(pointsOfInterest: .excludingAll))
+            .publitMapStyle()
             .mapControls { MapUserLocationButton(); MapCompass() }
             .onMapCameraChange(frequency: .onEnd) { mapHeading = $0.camera.heading }
             .compassWhileShown("changeGuide")

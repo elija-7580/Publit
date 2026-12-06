@@ -75,7 +75,7 @@ struct DetectedRideView: View {
         } else if failed {
             Text(L10n.t("Could not load this ride. Check your connection."))
         } else {
-            ProgressView()
+            LogoLoader()
         }
     }
 

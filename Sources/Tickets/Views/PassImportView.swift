@@ -40,11 +40,7 @@ struct PassImportView: View {
                 }
                 case .review(let mode): PassEditorView(mode: mode) { dismiss() }
                 case .failed(let message):
-                    ContentUnavailableView {
-                        Label(L10n.t("This file could not be read."), systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text(verbatim: message)
-                    } actions: {
+                    EmptyState(title: L10n.t("This file could not be read."), systemImage: "exclamationmark.triangle", message: message) {
                         Button(L10n.t("Try another file")) { stage = .choose }.buttonStyle(.ink)
                     }
                 }

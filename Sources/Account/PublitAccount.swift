@@ -22,6 +22,12 @@ enum PublitAccount {
     static var webAccountURL: URL { URL(string: baseURL.absoluteString + "/#/konto")! }
     static var webForgotURL: URL { URL(string: baseURL.absoluteString + "/#/vergessen")! }
 
+    /// Where the app signs in: only the website's sign-in, which then hands a one-time code back to `publit://auth/oidc`
+    /// (POST /v1/auth/app/handoff in Publit-core). `bind` is the SHA-256 (hex) of a secret only the app keeps.
+    static func webSignInURL(bind: String, register: Bool = false, language: String = "en") -> URL {
+        URL(string: baseURL.absoluteString + "/?app=\(bind)&lang=\(language == "de" ? "de" : "en")#/\(register ? "registrieren" : "anmelden")")!
+    }
+
     /// The way back into the app after a sign-in or a payment in the browser sheet.
     static let callbackScheme = "publit"
 }
@@ -58,16 +64,6 @@ struct AccountSignIn: Decodable, Sendable {
 struct AccountMe: Decodable, Sendable {
     let user: AccountUser
     let security: AccountSecurity?
-}
-
-struct AccountProvider: Decodable, Hashable, Sendable {
-    let id: String
-    let name: String?
-}
-
-struct AccountOptions: Decodable, Sendable {
-    let providers: [AccountProvider]
-    let mail: Bool?
 }
 
 /// Text the service sends in German and English; other languages show the English one.

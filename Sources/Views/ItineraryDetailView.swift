@@ -242,6 +242,26 @@ struct ItineraryDetailView: View {
             // bottom, so it never sits between the overview and the steps, however long the trip.
 
             // 3. The way, step by step, as a timeline: times on the left, the line in its colour.
+            // A saved or running trip shows it as one line like the live trip (Scotty style, feedback on
+            // build 145: saved trips still had the old timeline). A tap on a ride opens its vehicle trip,
+            // on a walk the map there.
+            if statusAt != nil, !isBikeOrCar {
+                Section("Steps") {
+                    let steps = TripGuide.steps(itinerary)
+                    let now = Date()
+                    let live = now < itinerary.startTime ? -1 : TripGuide.timeIndex(steps, itinerary, at: now)
+                    let rideIndex = steps.indices.contains(live) && steps[live].kind == .ride ? steps[live].legIndex : nil
+                    TripLineDiagram(itinerary: itinerary, steps: steps, live: live, shown: nil, destination: resolvedTo,
+                                    rideProgress: rideIndex.map { TripProgress.at(now, stops: itinerary.legs[$0].allStops) }) { i in
+                        let step = steps[i]
+                        if step.kind == .ride || step.kind == .wait, itinerary.legs[step.legIndex].tripId != nil {
+                            openedLeg = step.legIndex
+                        } else {
+                            showOnMap(step.legIndex)
+                        }
+                    }
+                }
+            } else {
             Section("Steps") {
                 // Where to ride and which way out of each station (`exitsChanged` redraws it).
                 let advice: [Int: ExitAdvice] = exitsChanged >= 0 && !isBikeOrCar ? ExitAdvice.all(itinerary.legs) : [:]
@@ -269,6 +289,7 @@ struct ItineraryDetailView: View {
                     }
                 }
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
+            }
             }
 
             // Wish #45: a route built leg by leg (or saved) moves to another departure, its lines kept.
