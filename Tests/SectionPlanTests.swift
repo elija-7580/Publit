@@ -749,4 +749,49 @@ extension SectionPlanTests {
         XCTAssertNil(SectionPlanModel.sum([eur(2.5), FareEstimate(amount: 3, currency: "CHF")]))
         XCTAssertNil(SectionPlanModel.sum([]))
     }
+
+    /// Dec 2026, "Plan in sections is slow": a section leaving at a set time is searched ahead, side by side with
+    /// the one in front, and that answer is used (asked once); a guess that turns out wrong is searched again.
+    @MainActor
+    func testASectionLeavingAtASetTimeIsSearchedAheadOnce() async throws {
+        let asked = Asked()
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(3), search: Self.recording(asked))
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(1), at: 1)
+        model.setMode(.car, at: 0)
+        model.setLeaveAt(time(50), at: 1)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(60))
+        XCTAssertEqual(asked.queries.count, 2, "each section asked once")
+        XCTAssertEqual(asked.queries.filter { $0.time == time(50) }.count, 1)
+        // Arriving after the set time: the guess is not used, the section is searched from the arrival.
+        model.setLeaveAt(time(5), at: 1)
+        await model.plan(current: nil, now: time(0))
+        XCTAssertEqual(model.sections[1].route?.startTime, time(20))
+        XCTAssertTrue(asked.queries.contains { $0.time == time(13) && $0.mode == .transit })
+    }
+
+    /// A section towards a "Be there by" place is searched ahead too (backwards from the deadline).
+    @MainActor
+    func testBeThereByAtAPlaceInBetweenIsSearchedAhead() async throws {
+        let asked = Asked()
+        let model = SectionPlanModel(from: place(0), to: place(4), date: time(0), search: Self.recording(asked))
+        model.leavesNow = false
+        model.addStop()
+        model.setPlace(place(2), at: 1)
+        model.setArriveBy(time(120), at: 2)
+        await model.plan(current: nil, now: time(-30))
+        XCTAssertEqual(model.sections[1].route?.endTime, time(110), "the latest train in time")
+        XCTAssertEqual(asked.queries.filter(\.arriveBy).count, 1, "the search towards the deadline is asked once")
+    }
+
+    /// The router is asked without Park & Ride or shared bikes for a section by public transport.
+    func testSectionsWalkToTheirFirstStop() {
+        var o = RouteOptions()
+        o.firstMile = .car
+        o.sharing = true
+        XCTAssertTrue(o.isSlowSearch)
+        XCTAssertFalse(SectionPlanModel.sectionBase(o).isSlowSearch)
+    }
 }
