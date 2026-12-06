@@ -26,6 +26,15 @@ final class PublitAccountTests: XCTestCase {
         return Itinerary(id: "it", duration: 17 * 60, startTime: legs[0].startTime, endTime: legs[1].endTime, transfers: 0, legs: legs)
     }
 
+    /// Signing in runs on the website: the app opens only its sign-in, with the hash of its secret and the language.
+    func testSignInOpensTheWebsiteWithTheAppsBind() {
+        let bind = String(repeating: "ab", count: 32)
+        let url = PublitAccount.webSignInURL(bind: bind, language: "de")
+        XCTAssertEqual(url.absoluteString, "https://tickets.publit.eu/?app=\(bind)&lang=de#/anmelden")
+        XCTAssertEqual(PublitAccount.webSignInURL(bind: bind, register: true, language: "fr").absoluteString,
+                       "https://tickets.publit.eu/?app=\(bind)&lang=en#/registrieren")
+    }
+
     func testTicketFromTheServiceDecodesAndNamesItsPhoneKey() throws {
         let payload = LiveTicketCode.base64URL(Data(#"{"id":"T1","dk":"abc_-"}"#.utf8))
         let json = """
