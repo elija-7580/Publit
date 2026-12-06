@@ -12,9 +12,9 @@ final class ReleaseStoryTests: XCTestCase {
         XCTAssertEqual(ReleaseStory.story(seen: 118, current: 119)?.version, "1.2", "testers on build 118")
         XCTAssertEqual(ReleaseStory.story(seen: 124, current: 125)?.version, "1.2", "testers on build 124")
         XCTAssertEqual(ReleaseStory.story(seen: 30, current: 117)?.version, "1.2", "the newest story wins")
-        XCTAssertEqual(ReleaseStory.story(seen: 126, current: 148)?.version, "1.4", "from the App Store version 1.2")
-        XCTAssertEqual(ReleaseStory.story(seen: 146, current: 147)?.version, "1.4", "testers on build 146")
-        XCTAssertEqual(ReleaseStory.story(seen: 85, current: 148)?.version, "1.4", "the newest story wins")
+        XCTAssertEqual(ReleaseStory.story(seen: 126, current: 151)?.version, "1.3", "from the App Store version 1.2")
+        XCTAssertEqual(ReleaseStory.story(seen: 146, current: 147)?.version, "1.3", "testers on build 146")
+        XCTAssertEqual(ReleaseStory.story(seen: 85, current: 151)?.version, "1.3", "the newest story wins")
     }
 
     func testNotShownWhenSeenOrDowngraded() {
@@ -51,11 +51,11 @@ final class ReleaseStoryTests: XCTestCase {
         guard case .liveRadius = nearby.demo else { return XCTFail("Picked up nearby shows the live map") }
     }
 
-    /// 1.4 covers the TestFlight builds of 1.3 and 1.4 and follows 1.2 without a gap; five cards, plan in
+    /// 1.3 covers all its TestFlight builds and follows 1.2 without a gap; five cards, plan in
     /// sections with a night on the way.
     func testCurrentStory() throws {
         let story = try XCTUnwrap(ReleaseStory.all.first)
-        XCTAssertEqual(story.version, "1.4")
+        XCTAssertEqual(story.version, "1.3")
         XCTAssertEqual(story.cards.count, 5)
         let previous = try XCTUnwrap(ReleaseStory.all.dropFirst().first)
         XCTAssertEqual(story.firstBuild, previous.lastBuild + 1)
