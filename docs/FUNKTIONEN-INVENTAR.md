@@ -365,7 +365,7 @@
 
 ## `Sources/Views/StationViews.swift`
 - Views: `StopMap`, `PlatformChipsSection`, `PlatformMapSection`, `PlatformPin`, `PlatformSummaryRow`, `FlowLines`, `PlatformHeaderRow`, `ChangeGuideCard`
-- Sichtbare Texte: Platform map · Next: %@ · Get off here · Board here · Same platform · %@ walk · Step-free · With stairs
+- Sichtbare Texte: All · Platforms · Next: %@ · Get off here · Board here · Same platform · %@ walk · Step-free · With stairs
 
 ## `Sources/Views/StopPhotosSection.swift`
 - Views: `StopPhotosSection`, `StopPhotoCard`
