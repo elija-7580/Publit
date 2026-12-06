@@ -272,5 +272,7 @@ extension StopTime {
                   agencyName: leg.agencyName, routeId: leg.routeId, tripId: tripId,
                   routeShortName: leg.routeShortName, displayName: leg.displayName, routeColor: leg.routeColor,
                   routeTextColor: leg.routeTextColor, cancelled: leg.cancelled, tripCancelled: nil)
+        // An extra source's correction stays with the ride when it opens as a trip (wish #58).
+        liveSource = leg.liveSource
     }
 }

@@ -380,13 +380,16 @@ enum LiveOverlay {
         guard !rides.isEmpty else { return list }
         let fixes = await lookup(rides, now: now, budget: budget)
         guard !fixes.isEmpty else { return list }
-        return list.map { it in
+        let out = list.map { it in
             var byLeg: [Int: LiveFix] = [:]
             for (i, leg) in it.legs.enumerated() where leg.isTransit {
                 if let f = fixes[ride(leg)] { byLeg[i] = f }
             }
             return LiveMerge.merge(it, fixes: byLeg)
         }
+        // The trip view and the map show the same correction (wish #58).
+        LiveTripMemory.shared.note(out, now: now)
+        return out
     }
 
     static func apply(_ itinerary: Itinerary, now: Date = Date(), budget: TimeInterval = 4) async -> Itinerary {
@@ -404,7 +407,10 @@ enum LiveOverlay {
         guard !rides.isEmpty else { return list }
         let fixes = await lookup(rides, now: now, budget: budget)
         guard !fixes.isEmpty else { return list }
-        return list.map { st in fixes[ride(st)].map { LiveMerge.merge(st, $0) } ?? st }
+        let out = list.map { st in fixes[ride(st)].map { LiveMerge.merge(st, $0) } ?? st }
+        // The trip view and the map show the same correction (wish #58).
+        LiveTripMemory.shared.note(out, now: now)
+        return out
     }
 
     static func apply(_ res: StopTimesResponse, now: Date = Date(), budget: TimeInterval = 2) async -> StopTimesResponse {

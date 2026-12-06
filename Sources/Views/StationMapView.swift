@@ -324,9 +324,11 @@ final class TransitMapModel {
         // biggest few, named, and only up to `overviewHubSpan`.
         let hubsWanted = showStations && linesShown && span > Self.maxStationSpan
             && (tier == .city || (tier == .overview && span <= Self.overviewHubSpan))
+        // Delays the departure board found with extra live sources (VRR …) move these vehicles too (wish #58).
+        let known = LiveTripMemory.shared.delays()
         Task {
             let (snap, hubs) = await Task.detached(priority: .userInitiated) {
-                (LiveMap.build(segs, filter: f, precision: precision, tolerance: tolerance, tier: tier, buses: buses),
+                (LiveMap.build(segs, filter: f, precision: precision, tolerance: tolerance, tier: tier, buses: buses, known: known),
                  hubsWanted ? LiveMap.hubs(segs, filter: f, spanMeters: span * 111_000, tier: tier) : [])
             }.value
             guard tier == liveTier else { return }
@@ -1173,7 +1175,9 @@ struct VehicleTripView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             do {
+                // Live times from every source the departure board uses, not only the trip's ends (wish #58).
                 leg = try await TransitousClient.shared.trip(id: vehicle.id).legs.first(where: \.isTransit)
+                    .map { TripLive.merge($0, opened: nil) }
             } catch {
                 errorMessage = error.localizedDescription
             }

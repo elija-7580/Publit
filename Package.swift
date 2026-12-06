@@ -105,6 +105,7 @@ let core = [
     "Stores/LineGrouping.swift",
     "Models/TransitExtras.swift",
     "Models/LiveMap.swift",
+    "Models/TripLive.swift",
     "Models/Aboard.swift",
     "Models/StationExits.swift",
     "Models/Wishes.swift",
