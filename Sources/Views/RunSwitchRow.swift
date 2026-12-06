@@ -37,12 +37,12 @@ struct RunSwitchRow: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .disabled(undoing)
                 .accessibilityIdentifier("runSwitchUndo")
                 Button("OK") { RunSwitchWatch.shared.dismiss(tripId) }
                     .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.ink)
                     .accessibilityIdentifier("runSwitchOK")
             }
         }

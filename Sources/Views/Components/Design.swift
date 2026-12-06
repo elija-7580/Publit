@@ -221,7 +221,7 @@ struct InlineNotice: View {
 struct EmptyState<Action: View>: View {
     let title: String
     let systemImage: String
-    let message: String
+    var message: String? = nil
     @ViewBuilder var action: () -> Action
 
     var body: some View {
@@ -235,11 +235,13 @@ struct EmptyState<Action: View>: View {
                 .font(.title3.weight(.bold))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: message)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if let message, !message.isEmpty {
+                Text(verbatim: message)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             action().padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
@@ -250,20 +252,23 @@ struct EmptyState<Action: View>: View {
 }
 
 extension EmptyState where Action == EmptyView {
-    init(title: String, systemImage: String, message: String) {
+    init(title: String, systemImage: String, message: String? = nil) {
         self.init(title: title, systemImage: systemImage, message: message) { EmptyView() }
     }
 }
 
-/// Small controls above a list (sort, map): the same capsule as the mode chips.
+/// Small controls above a list (sort, map): the same capsule as the mode chips. `selected` makes it an
+/// ink chip (a chosen option, a platform key): one style for every chip, so no screen draws its own capsule.
 struct ChipButtonStyle: ButtonStyle {
+    var selected = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Color.ink)
+            .foregroundStyle(selected ? Color.onInk : Color.ink)
             .padding(.horizontal, 12)
             .frame(minHeight: 34)
-            .background(Color.inkFill, in: Capsule())
+            .background(selected ? Color.ink : Color.inkFill, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -271,6 +276,7 @@ struct ChipButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == ChipButtonStyle {
     static var chip: ChipButtonStyle { ChipButtonStyle() }
+    static func chip(selected: Bool) -> ChipButtonStyle { ChipButtonStyle(selected: selected) }
 }
 
 /// Publit's input look: a soft, flat well in the card (no inner shadow, no edge), with a generous

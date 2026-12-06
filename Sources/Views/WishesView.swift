@@ -60,11 +60,8 @@ struct WishesView: View {
             }
 
             Section {
-                Picker(L10n.t("Sort"), selection: $sort) {
-                    Text("Most votes").tag(WishesClient.Sort.top)
-                    Text("Newest").tag(WishesClient.Sort.new)
-                }
-                .pickerStyle(.segmented)
+                BevelSegmented(selection: $sort, options: [(WishesClient.Sort.top, L10n.t("Most votes")),
+                                                           (WishesClient.Sort.new, L10n.t("Newest"))])
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 if failed {
@@ -73,7 +70,7 @@ struct WishesView: View {
                         Button("Try again") { Task { await load() } }.buttonStyle(.soft)
                     }
                 } else if !loaded {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    LogoLoader()
                 } else if wishes.isEmpty {
                     EmptyState(title: L10n.t("No wishes yet"), systemImage: "lightbulb", message: L10n.t("Be the first!"))
                 }
