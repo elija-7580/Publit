@@ -361,7 +361,8 @@ enum LiveMap {
     ///   - tier: what the zoom level shows (see `Tier`); zoomed out vehicles are dots without names.
     ///   - buses: in the city view, buses too (only closer in).
     static func build(_ segments: [TripSegment], filter: ModeFilter, precision: Int, tolerance: Double,
-                      tier: Tier = .detail, buses: Bool = true) -> Snapshot {
+                      tier: Tier = .detail, buses: Bool = true,
+                      known: [String: TripLive.Known] = [:]) -> Snapshot {
         var shapes: [String: LineShape] = [:]
         var pieces: [String: [VehicleTrack.Piece]] = [:]
         var info: [String: (name: String, mode: String, color: String, realTime: Bool)] = [:]
@@ -390,14 +391,21 @@ enum LiveMap {
             guard drawn else { continue }
             if shapes[shapeKey] == nil { shapes[shapeKey] = LineShape(id: shapeKey, mode: s.mode, colorHex: color, points: points) }
             guard moves(s.mode, tier: tier) else { continue }
-            let delayValue = (s.departure.timeIntervalSince(s.scheduledDeparture) / 60).rounded()
+            // Without live data from Transitous, the delay the departure board found (extra live
+            // sources such as VRR's) moves the vehicle too (wish #58).
+            let shift = s.realTime ? 0 : knownShift(s, known[trip.tripId])
+            let departure = s.departure.addingTimeInterval(shift), arrival = s.arrival.addingTimeInterval(shift)
+            let delayValue = (departure.timeIntervalSince(s.scheduledDeparture) / 60).rounded()
             guard delayValue.isFinite else { continue }
             let delay = Int(max(-1440, min(1440, delayValue)))
             pieces[trip.tripId, default: []].append(VehicleTrack.Piece(
-                departure: s.departure, arrival: s.arrival, ruler: PolylineRuler(points), toName: s.to.name, delayMinutes: delay))
+                departure: departure, arrival: arrival, ruler: PolylineRuler(points), toName: s.to.name, delayMinutes: delay))
+            let live = s.realTime || known[trip.tripId]?.expected != nil
             if info[trip.tripId] == nil {
                 let name = TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName) ?? ModeStyle.label(s.mode)
-                info[trip.tripId] = (name, s.mode, color, s.realTime)
+                info[trip.tripId] = (name, s.mode, color, live)
+            } else if live, info[trip.tripId]?.realTime == false {
+                info[trip.tripId]?.realTime = true
             }
         }
         let tracks = pieces.compactMap { id, list -> VehicleTrack? in
@@ -407,6 +415,14 @@ enum LiveMap {
                                 dotSize: dotSize(tier))
         }
         return Snapshot(shapes: capped(Array(shapes.values)), tracks: tracks)
+    }
+
+    /// How far a segment without live times moves for a delay known from elsewhere: from the stop
+    /// the delay was found at on (a minute's slack for rounding), only later, never earlier.
+    static func knownShift(_ s: TripSegment, _ known: TripLive.Known?) -> TimeInterval {
+        guard let known, let delay = known.delay, delay > 0,
+              s.scheduledDeparture >= known.scheduled.addingTimeInterval(-60) else { return 0 }
+        return min(delay, 24 * 3600)
     }
 
     /// At most `maxShapes` lines, in drawing order (buses at the bottom, rail on top). Over the cap the
