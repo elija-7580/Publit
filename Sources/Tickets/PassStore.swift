@@ -200,6 +200,23 @@ final class PassStore {
         }
     }
 
+    /// The tickets after an iCloud sync (`ICloudSync`, wish #59). A ticket deleted on another device takes its
+    /// original and logo on this one with it; tickets from another device come without their original.
+    func applyCloud(_ new: [TicketPass]) {
+        guard new != passes else { return }
+        let kept = Set(new.map(\.id))
+        for p in passes where !kept.contains(p.id) {
+            if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
+            if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
+            if let legacyId = p.legacyId {
+                rememberImported([legacyId])
+                onRemoveLegacy?(legacyId)
+            }
+        }
+        passes = new
+        persist()
+    }
+
     /// Takes over tickets from the first ticket version (screenshot + name + validity). Runs once per ticket:
     /// a ticket deleted after the takeover stays deleted.
     @discardableResult
