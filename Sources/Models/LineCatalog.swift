@@ -264,15 +264,4 @@ extension LineRef {
     }
 }
 
-extension StopTime {
-    /// A ride of a trip as a departure at its boarding stop, to open the vehicle's whole trip.
-    init?(leg: Leg) {
-        guard leg.isTransit, let tripId = leg.tripId else { return nil }
-        self.init(place: leg.from, mode: leg.mode, realTime: leg.realTime, headsign: leg.headsign ?? "",
-                  agencyName: leg.agencyName, routeId: leg.routeId, tripId: tripId,
-                  routeShortName: leg.routeShortName, displayName: leg.displayName, routeColor: leg.routeColor,
-                  routeTextColor: leg.routeTextColor, cancelled: leg.cancelled, tripCancelled: nil)
-        // An extra source's correction stays with the ride when it opens as a trip (wish #58).
-        liveSource = leg.liveSource
-    }
-}
+// `StopTime(leg:)` moved to TripLive.swift so the widget and watch targets can use it (wish #58).
