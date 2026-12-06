@@ -135,6 +135,7 @@ let core = [
     "Models/OwnTimetable.swift",
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
+    "Tickets/WalletPassUpdates.swift",
     "Account/PublitAccount.swift",
 ]
 

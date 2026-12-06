@@ -67,6 +67,9 @@ enum WalletPassImport {
         let organizationName: String?
         let logoText: String?
         let serialNumber: String?
+        let passTypeIdentifier: String?
+        let webServiceURL: String?
+        let authenticationToken: String?
         let relevantDate: String?
         let expirationDate: String?
         let backgroundColor: String?
@@ -130,6 +133,9 @@ enum WalletPassImport {
             return f.label.map { "\($0): \(v)" } ?? v
         }
         if !notes.isEmpty { pass.notes = String(notes.joined(separator: "\n").prefix(2000)) }
+        // Passes that name an update address stay current (#325, #334, WalletPassUpdates).
+        pass.webService = WalletPassUpdates.webService(url: p.webServiceURL, passTypeIdentifier: p.passTypeIdentifier,
+                                                       serialNumber: p.serialNumber, authenticationToken: p.authenticationToken)
         return Result(pass: pass, codes: codes, color: color)
     }
 
