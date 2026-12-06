@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">În apropiere</string>
+    <string name="refresh">Reîmprospătează</string>
+    <string name="waiting_location">Se așteaptă locația dvs.…</string>
+    <string name="location_off">Localizarea este dezactivată</string>
+    <string name="no_departures">Nicio plecare în apropiere</string>
+    <string name="try_again">Încearcă din nou</string>
+    <string name="updated">Actualizat %1$s</string>
+    <string name="now">acum</string>
+    <string name="min">min</string>
+    <string name="live">În timp real</string>
+    <string name="cancelled">Anulat</string>
+    <string name="allow_location">Permite locația</string>
+    <string name="far_note">Cele mai apropiate plecări sunt la %1$s, cam %2$d min pe jos.</string>
+    <string name="live_trip">Călătorie în curs</string>
+    <string name="leave_in">Pleacă în</string>
+    <string name="departs_in">Pleacă în</string>
+    <string name="get_off_in">Cobori în</string>
+    <string name="arrive_in">Sosire în</string>
+    <string name="no_live_trip">Nicio călătorie în curs. Pornește una în Publit pe telefon.</string>
+    <string name="from_stop">de la %1$s</string>
+    <string name="stages">Pași</string>
+    <string name="map">Hartă</string>
+    <string name="phone_link">Urmărește călătoria de pe telefon</string>
+    <string name="trips_from_phone">Călătorii de pe telefon</string>
+    <string name="trips_from_phone_note">Prin Bluetooth, fără servicii Google</string>
+    <string name="phone_away">Telefon în afara razei · la %1$s</string>
+</resources>

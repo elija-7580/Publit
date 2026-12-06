@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">In der Nähe</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="waiting_location">Warte auf deinen Standort …</string>
+    <string name="location_off">Standort deaktiviert</string>
+    <string name="no_departures">Keine Abfahrten in der Nähe</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="updated">Aktualisiert: %1$s</string>
+    <string name="now">jetzt</string>
+    <string name="min">min</string>
+    <string name="live">Live</string>
+    <string name="cancelled">Fällt aus</string>
+    <string name="allow_location">Standort erlauben</string>
+    <string name="far_note">Die nächsten Abfahrten sind %1$s entfernt, etwa %2$d Min. zu Fuß.</string>
+    <string name="live_trip">Laufende Fahrt</string>
+    <string name="leave_in">Losgehen in</string>
+    <string name="departs_in">Abfahrt in</string>
+    <string name="get_off_in">Aussteigen in</string>
+    <string name="arrive_in">Ankunft in</string>
+    <string name="no_live_trip">Keine Fahrt unterwegs. Starte eine in Publit auf dem Handy.</string>
+    <string name="from_stop">ab %1$s</string>
+    <string name="stages">Schritte</string>
+    <string name="map">Karte</string>
+    <string name="phone_link">Folgt der Fahrt auf deinem Handy</string>
+    <string name="trips_from_phone">Fahrten vom Handy</string>
+    <string name="trips_from_phone_note">Über Bluetooth, ohne Google-Dienste</string>
+    <string name="phone_away">Handy außer Reichweite · Stand %1$s</string>
+</resources>

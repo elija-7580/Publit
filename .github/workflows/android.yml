@@ -1,0 +1,65 @@
+name: Android native
+
+# Native Kotlin/Compose app (android/). Publishes the release APK as release "native-latest".
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'Sources/Shared/Localizable.xcstrings', '.github/workflows/android.yml']
+  # Every PR that touches the Android app is built and tested before it is merged (no release upload).
+  pull_request:
+    branches: [main]
+    paths: ['android/**', 'Sources/Shared/Localizable.xcstrings', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Strings from the iOS catalog
+        run: |
+          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
+      - name: Unit tests and release APK
+        working-directory: android
+        env: { WALLET_SIGNER_URL: '${{ vars.WALLET_SIGNER_URL }}' }
+        run: gradle --no-daemon ${WALLET_SIGNER_URL:+-Ppublit.walletSignerUrl=$WALLET_SIGNER_URL} :app:testReleaseUnitTest :app:assembleRelease :wear:assembleRelease 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: No Google libraries in the phone app (Publit#226)
+        working-directory: android
+        run: |
+          gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > release-deps.txt
+          if grep -E 'com\.google\.(android\.gms|firebase|mlkit|android\.play|android\.datatransport)|com\.android\.billingclient' release-deps.txt; then
+            echo "::error::The phone app depends on Google Play Services, Firebase, ML Kit, Play Core or Play Billing (see above)."; exit 1
+          fi
+          for apk in app/build/outputs/apk/release/*.apk; do bash tools/check-foss-apk.sh "$apk"; done
+      - name: Errors only
+        if: failure()
+        run: |
+          grep -E "^e: |error:|FAILED|What went wrong" -A3 android/build.log | head -120 > errors.txt; cat errors.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: errors, path: errors.txt }
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          OUT=android/app/build/outputs/apk/release
+          cp $OUT/app-arm64-v8a-release.apk Publit-native.apk
+          cp $OUT/app-armeabi-v7a-release.apk Publit-native-32bit.apk
+          cp android/wear/build/outputs/apk/release/wear-release.apk Publit-wear.apk; ls -lh Publit-*.apk
+          TAG=native-latest
+          NOTES="Native Kotlin build of $(git rev-parse --short HEAD). Replaces the old Skip build of Publit (uninstall that once first: different signing key). Publit-native.apk for 64-bit phones, Publit-native-32bit.apk for older 32-bit ones, Publit-wear.apk for Wear OS watches. The phone app needs no Google services (no Google libraries; no paper-ticket scanner; the trip goes to the watch over Bluetooth LE)."
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --title "Publit native (test build)" --notes "$NOTES" --prerelease --target "$GITHUB_SHA"
+          gh release edit $TAG --notes "$NOTES"
+          gh release upload $TAG Publit-native.apk Publit-native-32bit.apk Publit-wear.apk --clobber

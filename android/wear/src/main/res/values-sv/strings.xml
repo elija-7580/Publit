@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">I närheten</string>
+    <string name="refresh">Uppdatera</string>
+    <string name="waiting_location">Väntar på din plats…</string>
+    <string name="location_off">Platstjänster är av</string>
+    <string name="no_departures">Inga avgångar i närheten</string>
+    <string name="try_again">Försök igen</string>
+    <string name="updated">Uppdaterad %1$s</string>
+    <string name="now">nu</string>
+    <string name="min">min</string>
+    <string name="live">Realtid</string>
+    <string name="cancelled">Inställd</string>
+    <string name="allow_location">Tillåt plats</string>
+    <string name="far_note">Närmaste avgångar är %1$s bort, cirka %2$d min till fots.</string>
+    <string name="live_trip">Pågående resa</string>
+    <string name="leave_in">Gå om</string>
+    <string name="departs_in">Avgår om</string>
+    <string name="get_off_in">Kliv av om</string>
+    <string name="arrive_in">Framme om</string>
+    <string name="no_live_trip">Ingen pågående resa. Starta en i Publit på telefonen.</string>
+    <string name="from_stop">från %1$s</string>
+    <string name="stages">Steg</string>
+    <string name="map">Karta</string>
+    <string name="phone_link">Följer resan på din telefon</string>
+    <string name="trips_from_phone">Resor från telefonen</string>
+    <string name="trips_from_phone_note">Via Bluetooth, utan Google-tjänster</string>
+    <string name="phone_away">Telefonen utom räckhåll · kl. %1$s</string>
+</resources>
