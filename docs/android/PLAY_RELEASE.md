@@ -25,7 +25,7 @@ Starten: automatisch mit jedem Tag `android-vX.Y.Z` (zusammen mit dem GitHub-Rel
 3. Einladung senden. Kein Produktions-Recht vergeben.
 
 ### 3. Secrets in GitHub
-GitHub › Publit-Android › Settings › Secrets and variables › Actions › New repository secret:
+GitHub › Publit › Settings › Secrets and variables › Actions › New repository secret:
 
 | Name | Inhalt |
 |---|---|
@@ -37,7 +37,7 @@ GitHub › Publit-Android › Settings › Secrets and variables › Actions ›
 Die JSON-Datei danach vom Mac löschen.
 
 ## Versionen
-- Handy: `releaseVersionCode` aus `android-native/app/build.gradle.kts` (z. B. 1.2.0 → 1002000). Jede Version
+- Handy: `releaseVersionCode` aus `android/app/build.gradle.kts` (z. B. 1.2.0 → 1002000). Jede Version
   nur einmal hochladen: vorher `versionName` und `releaseVersionCode` erhöhen.
 - Uhr: 2000000 + 1300 + Laufnummer des Workflows, wächst also von selbst.
 - Release-Notizen: `fastlane/metadata/android/<Sprache>/changelogs/<versionCode>.txt` (höchstens 500 Zeichen).

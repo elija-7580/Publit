@@ -1,23 +1,23 @@
 name: Website-Screenshots erstellen
 
-# Real screenshots of the native Android app (android-native/) for the websites: builds the
+# Real screenshots of the native Android app (android/) for the websites: builds the
 # "screenshots" build type, runs it in an Android emulator (Pixel 8 Pro screen, API 35) with demo
-# data from android-native/screenshots/mock_server.py, captures 4 views in German and English,
-# checks them and frames them in the Pixel 8 Pro device art. See android-native/screenshots/README.md.
+# data from android/screenshots/mock_server.py, captures 4 views in German and English,
+# checks them and frames them in the Pixel 8 Pro device art. See android/screenshots/README.md.
 on:
   workflow_dispatch:
     inputs:
       ref:
         description: 'Branch, Tag oder Commit mit der nativen App'
-        default: 'native-android'
+        default: 'main'
         required: false
       publish:
         description: 'Bilder zusätzlich im Vorab-Release "website-screenshots" ablegen'
         type: boolean
         default: true
   push:
-    branches: [native-android]
-    paths: ['android-native/screenshots/**', '.github/workflows/website-screenshots.yml']
+    branches: [main]
+    paths: ['android/screenshots/**', '.github/workflows/website-screenshots.yml']
 
 permissions:
   contents: write
@@ -54,10 +54,9 @@ jobs:
         with: { python-version: '3.12' }
       - name: Strings from the iOS catalog
         run: |
-          bash scripts/fetch-ios-strings.sh
-          python3 android-native/tools/strings.py Sources/Publit/Resources/Localizable.xcstrings android-native/app/src/main/assets/strings
+          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
       - name: Build the screenshot APK (x86_64)
-        working-directory: android-native
+        working-directory: android
         run: gradle --no-daemon -Ppublit.emulatorAbi=true :app:assembleScreenshots 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Tools (OCR, imaging), device frame, font
         run: |
@@ -94,13 +93,13 @@ jobs:
           sleep 20; adb shell input keyevent 82 || true
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
       - name: Capture (demo data server + emulator)
-        working-directory: android-native/screenshots
+        working-directory: android/screenshots
         run: |
           nohup python3 mock_server.py --fixtures fixtures/munich --port 8765 --log "$OUT/diagnostics/requests.jsonl" > "$OUT/diagnostics/server.log" 2>&1 &
           sleep 2; curl -fsS "http://127.0.0.1:8765/_demo/stats" >/dev/null
           python3 capture.py --apk ../app/build/outputs/apk/screenshots/app-x86_64-screenshots.apk --out "$OUT" --server http://127.0.0.1:8765
       - name: Frames, posters, WebP, preview
-        working-directory: android-native/screenshots
+        working-directory: android/screenshots
         run: |
           python3 frame.py --raw "$OUT/raw" --art "$RUNNER_TEMP/art" --font "$RUNNER_TEMP/NotoSans-VF.ttf" --out "$OUT"
           cp "$OUT/report.json" "$OUT/manifest.json" "$OUT/preview/"
@@ -111,7 +110,7 @@ jobs:
         run: |
           adb logcat -d -v time > "$OUT/diagnostics/logcat-all.txt" 2>/dev/null || true
           adb exec-out screencap -p > "$OUT/diagnostics/end.png" 2>/dev/null || true
-          cp android-native/build.log "$OUT/diagnostics/" 2>/dev/null || true
+          cp android/build.log "$OUT/diagnostics/" 2>/dev/null || true
           cp "$OUT/report.json" "$OUT/diagnostics/" 2>/dev/null || true
           cd "$OUT" && zip -qr diagnostics.zip diagnostics
       - uses: actions/upload-artifact@v4

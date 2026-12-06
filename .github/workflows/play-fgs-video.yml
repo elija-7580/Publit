@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-gx2ziz]
-    paths: ['android-native/screenshots/fgs_video.py', '.github/workflows/play-fgs-video.yml']
+    paths: ['android/screenshots/fgs_video.py', '.github/workflows/play-fgs-video.yml']
 
 permissions:
   contents: write
@@ -37,10 +37,9 @@ jobs:
         with: { python-version: '3.12' }
       - name: Strings from the iOS catalog
         run: |
-          bash scripts/fetch-ios-strings.sh
-          python3 android-native/tools/strings.py Sources/Publit/Resources/Localizable.xcstrings android-native/app/src/main/assets/strings
+          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
       - name: Build the screenshot APK (x86_64)
-        working-directory: android-native
+        working-directory: android
         run: gradle --no-daemon -Ppublit.emulatorAbi=true :app:assembleScreenshots 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Tools
         run: |
@@ -70,7 +69,7 @@ jobs:
           sleep 20; adb shell input keyevent 82 || true
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
       - name: Record
-        working-directory: android-native/screenshots
+        working-directory: android/screenshots
         run: |
           nohup python3 mock_server.py --fixtures fixtures/munich --port 8765 --log "$OUT/diagnostics/requests.jsonl" > "$OUT/diagnostics/server.log" 2>&1 &
           sleep 2; curl -fsS "http://127.0.0.1:8765/_demo/stats" >/dev/null

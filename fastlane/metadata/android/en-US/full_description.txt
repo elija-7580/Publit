@@ -19,5 +19,5 @@ Timetables come from the open Transitous service (GTFS and GTFS-Realtime feeds o
 Publit is a community project from Vienna: suggest and vote on features at publit.eu/wuensche. All features stay free; if you like, you can support development voluntarily.
 
 Privacy policy: https://publit.eu/privacy/
-Source code (AGPL-3.0-only): https://github.com/elija-7580/Publit-Android
+Source code (AGPL-3.0-only): https://github.com/elija-7580/Publit
 Support: support@publit.eu

@@ -10,8 +10,8 @@ name: Android im Emulator testen
 on:
   workflow_dispatch:
   pull_request:
-    branches: [native-android]
-    paths: ['android-native/**', '.github/workflows/android-device-test.yml']
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-device-test.yml']
 
 concurrency:
   group: android-device-test-${{ github.ref }}
@@ -35,10 +35,9 @@ jobs:
         with: { python-version: '3.12' }
       - name: Strings from the iOS catalog
         run: |
-          bash scripts/fetch-ios-strings.sh
-          python3 android-native/tools/strings.py Sources/Publit/Resources/Localizable.xcstrings android-native/app/src/main/assets/strings
+          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
       - name: Build (x86_64)
-        working-directory: android-native
+        working-directory: android
         run: gradle --no-daemon -Ppublit.emulatorAbi=true :app:assembleScreenshots :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Tools (OCR for the view checks)
         run: |
@@ -70,7 +69,7 @@ jobs:
       - name: 1. Device tests (ticket recognition)
         id: device
         continue-on-error: true
-        working-directory: android-native
+        working-directory: android
         run: |
           fail=0
           for v in app; do
@@ -84,7 +83,7 @@ jobs:
       - name: 2. Main views with demo data
         id: views
         continue-on-error: true
-        working-directory: android-native/screenshots
+        working-directory: android/screenshots
         run: |
           nohup python3 mock_server.py --fixtures fixtures/munich --port 8765 --log "$OUT/diagnostics/requests.jsonl" > "$OUT/diagnostics/server.log" 2>&1 &
           sleep 2; curl -fsS "http://127.0.0.1:8765/_demo/stats" >/dev/null
@@ -105,7 +104,7 @@ jobs:
       - name: 3. Random taps (monkey)
         id: monkey
         continue-on-error: true
-        working-directory: android-native/screenshots
+        working-directory: android/screenshots
         run: |
           curl -fsS "http://127.0.0.1:8765/_demo/stats" >/dev/null || { nohup python3 mock_server.py --fixtures fixtures/munich --port 8765 > "$OUT/diagnostics/server2.log" 2>&1 & sleep 2; }
           PKG=io.github.elija7580.publit.screenshots; fail=0

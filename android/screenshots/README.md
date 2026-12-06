@@ -18,8 +18,8 @@ Die Karten sehen deshalb auf beiden Plattformen verschieden aus.
 ## Neu erzeugen
 
 GitHub → **Actions** → **Website-Screenshots erstellen** → **Run workflow**. Optional: anderer Branch/Commit
-(`ref`, Standard `native-android`) und ob die Bilder zusätzlich im Vorab-Release `website-screenshots`
-abgelegt werden. Der Workflow läuft auch bei Änderungen in `android-native/screenshots/` auf `native-android`.
+(`ref`, Standard `main`) und ob die Bilder zusätzlich im Vorab-Release `website-screenshots`
+abgelegt werden. Der Workflow läuft auch bei Änderungen in `android/screenshots/` auf `main`.
 Dauer etwa 25–35 Minuten.
 
 ## Bilder herunterladen

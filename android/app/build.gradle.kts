@@ -85,7 +85,7 @@ android {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("test")
         }
-        // Only for the "Website-Screenshots erstellen" workflow (android-native/screenshots): reproducible demo data
+        // Only for the "Website-Screenshots erstellen" workflow (android/screenshots): reproducible demo data
         // from a local server on the emulator host (10.0.2.2), no extra live sources. Never published.
         create("screenshots") {
             initWith(getByName("debug"))

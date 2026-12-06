@@ -10,7 +10,7 @@ Check the result for anything personal before committing (use public places, nev
 import argparse, json, math, os, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
-UA = {"User-Agent": "Publit-screenshot-fixtures/1.0 (+https://github.com/elija-7580/Publit-Android)", "Accept": "application/json"}
+UA = {"User-Agent": "Publit-screenshot-fixtures/1.0 (+https://github.com/elija-7580/Publit)", "Accept": "application/json"}
 API = "https://api.transitous.org"
 
 

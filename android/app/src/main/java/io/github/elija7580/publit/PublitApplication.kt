@@ -71,7 +71,7 @@ class PublitApplication : Application() {
         }
     }
 
-    /** Screenshot builds only (android-native/screenshots): skip onboarding, no extra live sources besides the demo server. */
+    /** Screenshot builds only (android/screenshots): skip onboarding, no extra live sources besides the demo server. */
     private fun demoDefaults() {
         val p = getSharedPreferences("publit", MODE_PRIVATE)
         // Demo data has no onboarding and no "What's new" note or story in front of the views (publit://whatsnew opens it).

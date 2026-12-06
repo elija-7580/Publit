@@ -19,5 +19,5 @@ Fahrplandaten kommen vom offenen Dienst Transitous (GTFS und GTFS-Realtime der V
 Publit ist ein Community-Projekt aus Wien: Wünsche kannst du auf publit.eu/wuensche einreichen und abstimmen. Alle Funktionen bleiben kostenlos; wer mag, unterstützt die Entwicklung freiwillig.
 
 Datenschutz: https://publit.eu/privacy/
-Quellcode (AGPL-3.0-only): https://github.com/elija-7580/Publit-Android
+Quellcode (AGPL-3.0-only): https://github.com/elija-7580/Publit
 Support: support@publit.eu

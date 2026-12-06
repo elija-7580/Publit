@@ -24,7 +24,7 @@ class ProblemReportTest {
 
     @Test fun issueOpensANewIssueInTheAndroidRepository() {
         val url = ProblemReport.issueUrl(footer)
-        assertTrue(url.startsWith("https://github.com/elija-7580/Publit-Android/issues/new?body="))
+        assertTrue(url.startsWith("https://github.com/elija-7580/Publit/issues/new?body="))
         assertTrue(URLDecoder.decode(url.substringAfter("body="), "UTF-8").contains("Android 15"))
     }
 }

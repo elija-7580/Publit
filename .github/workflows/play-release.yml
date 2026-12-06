@@ -14,7 +14,7 @@ name: Google Play test release
 #   PLAY_UPLOAD_ALIAS             optional, the key alias (default upload).
 # Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
 # Runs on every android-vX.Y.Z tag (together with the GitHub release) and by hand (Actions > Run workflow;
-# workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from native-android).
+# workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from any branch).
 # A tag play-vX.Y.Z[-N] runs only this upload again (no GitHub release), e.g. after a failed upload: it builds the
 # app sources of android-vX.Y.Z with this workflow, so the tag can sit on a newer commit.
 on:
@@ -94,12 +94,11 @@ jobs:
 
       - name: Strings from the iOS catalog
         run: |
-          bash scripts/fetch-ios-strings.sh
-          python3 android-native/tools/strings.py Sources/Publit/Resources/Localizable.xcstrings android-native/app/src/main/assets/strings
+          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
 
       - name: Version
         id: version
-        working-directory: android-native
+        working-directory: android
         run: |
           NAME=$(sed -n 's/^ *versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
           CODE=$(sed -n 's/^val releaseVersionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts | head -1)
@@ -110,7 +109,7 @@ jobs:
           { echo "name=$NAME"; echo "code=$CODE"; echo "wear_n=$WEAR_N"; } >> "$GITHUB_OUTPUT"
 
       - name: Signed bundles
-        working-directory: android-native
+        working-directory: android
         env:
           KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
           PUBLIT_UPLOAD_PASSWORD: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
@@ -131,12 +130,12 @@ jobs:
       - name: Errors only
         if: failure()
         run: |
-          grep -E "^e: |error:|FAILED|What went wrong" -A3 android-native/build.log | head -120 || true
+          grep -E "^e: |error:|FAILED|What went wrong" -A3 android/build.log | head -120 || true
 
       - name: Check signature
         run: |
-          PHONE=$(ls android-native/app/build/outputs/bundle/release/*.aab | head -1)
-          WEAR=$(ls android-native/wear/build/outputs/bundle/release/*.aab | head -1)
+          PHONE=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
+          WEAR=$(ls android/wear/build/outputs/bundle/release/*.aab | head -1)
           for f in "$PHONE" "$WEAR"; do
             keytool -printcert -jarfile "$f" | tee cert.txt
             grep -q "SHA256:" cert.txt || { echo "::error::$f is not signed"; exit 1; }

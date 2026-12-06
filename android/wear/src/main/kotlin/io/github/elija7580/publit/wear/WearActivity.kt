@@ -246,7 +246,7 @@ private fun fetch(here: Location, radius: Int): List<Departure> {
     connection.connectTimeout = 15_000; connection.readTimeout = 20_000
     // Compressed answers: over the phone's Bluetooth link every kilobyte counts (alerts are not shown here, so not asked for).
     connection.setRequestProperty("Accept-Encoding", "gzip")
-    connection.setRequestProperty("User-Agent", "Publit/0.6.0 (WearOS; +https://github.com/elija-7580/Publit-Android)")
+    connection.setRequestProperty("User-Agent", "Publit/0.6.0 (WearOS; +https://github.com/elija-7580/Publit)")
     try {
         check(connection.responseCode == 200)
         val body = if (connection.contentEncoding.equals("gzip", ignoreCase = true)) java.util.zip.GZIPInputStream(connection.inputStream) else connection.inputStream

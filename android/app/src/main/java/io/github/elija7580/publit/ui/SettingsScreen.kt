@@ -88,7 +88,7 @@ const val START_TAB_KEY = "startTab"
 /** Wish #44: whether the tab bar shows Tickets (on by default). */
 const val TAB_TICKETS_KEY = "tabBarTickets"
 const val ONBOARDING_DONE_KEY = "onboardingDone"
-private const val REPOSITORY = "https://github.com/elija-7580/Publit-Android"
+private const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
 @Composable
 fun PublitAppIcon(size: Dp) {

@@ -11,7 +11,7 @@ import java.net.URLEncoder
  */
 object ProblemReport {
     const val SUPPORT_EMAIL = "support@publit.eu"
-    const val REPOSITORY = "https://github.com/elija-7580/Publit-Android"
+    const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
     /** "Publit 1.2.0 · Google Pixel 8 · Android 15": under every report. */
     fun footer(version: String, device: String, android: String): String = "Publit $version · $device · Android $android"

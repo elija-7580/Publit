@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-"""Tests for release_notes.py. Run: python3 -m unittest discover -s android-native/tools -p 'test_*.py'"""
+"""Tests for release_notes.py. Run: python3 -m unittest discover -s android/tools -p 'test_*.py'"""
 import json
 import os
 import unittest

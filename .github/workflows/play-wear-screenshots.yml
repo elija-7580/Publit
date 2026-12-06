@@ -4,12 +4,12 @@ name: Play-Screenshots Wear OS
 
 # Wear OS screenshots for Google Play from the real watch app in a Wear OS emulator (round, 454 px):
 # departures nearby (live from Transitous, Vienna) and a trip under way with its map, in English and
-# German. See android-native/screenshots/wear_shots.py. The images go to the pre-release "play-assets".
+# German. See android/screenshots/wear_shots.py. The images go to the pre-release "play-assets".
 on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-gx2ziz]
-    paths: ['android-native/screenshots/wear_shots.py', '.github/workflows/play-wear-screenshots.yml']
+    paths: ['android/screenshots/wear_shots.py', '.github/workflows/play-wear-screenshots.yml']
 
 permissions:
   contents: write
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Build the watch app (debug, so the trip can be seeded with run-as)
-        working-directory: android-native
+        working-directory: android
         run: gradle --no-daemon :wear:assembleDebug 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Wear OS emulator (large round, API 34)
         run: |
@@ -59,7 +59,7 @@ jobs:
           sleep 30; adb shell input keyevent KEYCODE_WAKEUP || true
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
       - name: Screenshots
-        working-directory: android-native/screenshots
+        working-directory: android/screenshots
         run: python3 wear_shots.py --apk ../wear/build/outputs/apk/debug/wear-debug.apk --out "$OUT"
       - name: Diagnostics
         if: always()

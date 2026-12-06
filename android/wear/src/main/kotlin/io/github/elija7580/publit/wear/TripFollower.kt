@@ -42,7 +42,7 @@ object TripFollower {
         val connection = URL("https://api.transitous.org/api/v6/trip?tripId=" + URLEncoder.encode(tripId, "UTF-8")).openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000; connection.readTimeout = 20_000
         connection.setRequestProperty("Accept-Encoding", "gzip")
-        connection.setRequestProperty("User-Agent", "Publit/0.8.0 (WearOS; +https://github.com/elija-7580/Publit-Android)")
+        connection.setRequestProperty("User-Agent", "Publit/0.8.0 (WearOS; +https://github.com/elija-7580/Publit)")
         try {
             check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
             val body = if (connection.contentEncoding.equals("gzip", ignoreCase = true)) java.util.zip.GZIPInputStream(connection.inputStream) else connection.inputStream
