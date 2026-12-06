@@ -19,6 +19,32 @@ enum StationViews {
     }
 }
 
+/// The platform last chosen at each station ("only bay B"), kept per stop so the board opens on it again.
+enum PlatformChoice {
+    static let key = "stationPlatformChoice"
+    /// Enough for every station someone uses; the oldest choices go first.
+    static let limit = 200
+
+    static func get(stopId: String, _ defaults: UserDefaults = .standard) -> String? {
+        (defaults.dictionary(forKey: key) as? [String: String])?[stopId]
+    }
+
+    static func set(_ platform: String?, stopId: String, _ defaults: UserDefaults = .standard) {
+        var all = (defaults.dictionary(forKey: key) as? [String: String]) ?? [:]
+        var order = defaults.stringArray(forKey: key + "Order") ?? []
+        order.removeAll { $0 == stopId }
+        if let platform {
+            all[stopId] = platform
+            order.append(stopId)
+        } else {
+            all[stopId] = nil
+        }
+        while order.count > limit { all[order.removeFirst()] = nil }
+        defaults.set(all, forKey: key)
+        defaults.set(order, forKey: key + "Order")
+    }
+}
+
 /// One platform (or street stop) of a station and what leaves from it.
 struct PlatformGroup: Identifiable, Sendable {
     let id: String
@@ -69,6 +95,13 @@ enum PlatformGrouping {
             let c = a.name.compare(b.name, options: [.numeric, .caseInsensitive])
             return c != .orderedSame ? c == .orderedAscending : a.id < b.id
         }
+    }
+
+    /// The departures of one platform (wish #57, #348); all of them when no platform is chosen or the
+    /// chosen one has nothing leaving now (it is remembered, and comes back when it runs again).
+    static func departures(_ stopTimes: [StopTime], platform: String?) -> [StopTime] {
+        guard let platform, stopTimes.contains(where: { key($0) == platform }) else { return stopTimes }
+        return stopTimes.filter { key($0) == platform }
     }
 
     static func key(_ st: StopTime) -> String {
