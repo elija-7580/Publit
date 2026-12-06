@@ -23,6 +23,8 @@ struct SectionPlanView: View {
     @State private var picking: StopIndex?
     /// The section whose ways are listed.
     @State private var choosing: StopIndex?
+    /// The place in between whose stay, times and "Be there by" are being set (`SectionStopSheet`).
+    @State private var editing: StopIndex?
     @State private var shown: BuiltRoute?
     @State private var drafts = SectionPlanDrafts.shared
 
@@ -129,8 +131,17 @@ struct SectionPlanView: View {
         }
         .task(id: searchKey) {
             guard model.isComplete else { return }
+            // Dec 2026, "Plan in sections is slow": tapping through stays or times searched once per tap; a
+            // short pause lets the last change win (each new change cancels this task before it searches).
+            if model.revision > 0 {
+                try? await Task.sleep(for: .milliseconds(300))
+                if Task.isCancelled { return }
+            }
             await model.plan(current: location.coordinate)
         }
+        // Results, waiting and the bar with "Show route" come and go with a short spring instead of jumping.
+        .animation(.snappy(duration: 0.25), value: model.sections.map(\.state))
+        .animation(.snappy(duration: 0.25), value: model.route != nil)
         // Kept as a draft while it is more than Plan itself does (`SectionPlanModel.isWorthKeeping`).
         .onChange(of: model.revision) { keepDraft() }
         .onDisappear { keepDraft() }
@@ -139,6 +150,9 @@ struct SectionPlanView: View {
                             allowCurrentLocation: true, chooseOnMap: true) { endpoint in
                 model.setPlace(endpoint, at: target.id)
             }
+        }
+        .sheet(item: $editing) { target in
+            SectionStopSheet(model: model, index: target.id)
         }
         .sheet(item: $choosing) { target in
             NavigationStack {
@@ -164,7 +178,8 @@ struct SectionPlanView: View {
             if index == 0, let day = model.newDay(atSection: 0) {
                 SectionDayHeader(day: day).padding(.leading, 24)
             }
-            SectionStopRow(model: model, index: index, stop: stop) { picking = StopIndex(id: index) }
+            SectionStopRow(model: model, index: index, stop: stop, onPick: { picking = StopIndex(id: index) },
+                           onEdit: { editing = StopIndex(id: index) })
                 .journeyRail(index == 0 ? .start : last ? .end : .via)
             if last {
                 SectionStopDetails(model: model, index: index, stop: stop).padding(.leading, 24)
@@ -336,6 +351,7 @@ struct SectionPlanView: View {
             .padding(.top, 8)
             .padding(.bottom, 8)
             .background(Color.ground)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
             .accessibilityIdentifier("showSectionRoute")
         }
     }

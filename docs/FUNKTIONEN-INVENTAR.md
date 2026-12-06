@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**322 Views, 11 App Intents, 5 Widgets in 121 Dateien.**
+**324 Views, 11 App Intents, 5 Widgets in 122 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -159,6 +159,9 @@
 ## `Sources/Views/Components/OfflineNote.swift`
 - Views: `OfflineNote`
 
+## `Sources/Views/Components/OptionTiles.swift`
+- Views: `OptionTile`
+
 ## `Sources/Views/Components/PlanOptionsTiles.swift`
 - Views: `PlanOptionsRow`, `PlanOptionChip`, `PlanOptionTile`
 - Sichtbare Texte: Filters
@@ -312,7 +315,7 @@
 
 ## `Sources/Views/RouteOptionsView.swift`
 - Views: `RouteOptionsView`, `RouteOptionsButton`, `StreetComparisonSection`, `FirstMilePicker`, `OwnTicketsView`
-- Sichtbare Texte: Without long-distance trains · Without long-distance buses · Transport modes · Routes only use the modes that are switched on. · Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …). · Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay. · None · My tickets · Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket. · Your %@ is saved in Tickets. · To the first stop · Changes · Walk to and from stops · %lld min · Step-free (wheelchair) · Shared bikes and e-scooters · Bike on board · Bike on board: only rides that let you take your bike, as far as the operators' data says. · Compare with walking, cycling and driving · Driving times are without traffic and parking. · Route options · Reset · Done · All modes · Other ways · About as fast · %@ faster · %@ slower · Park & Ride searches take longer. · %@ · %@ · Saved in Tickets
+- Sichtbare Texte: Without long-distance trains · Without long-distance buses · Transport modes · To the first stop · Park & Ride searches take longer. · Changes · Walk to and from stops · %lld min · Step-free · Bike on board · Shared bikes and e-scooters · Compare with walking, cycling and driving · None · My tickets · Smart routing · Your %@ is saved in Tickets. · Route options · Reset · Done · All modes · Other ways · Driving times are without traffic and parking. · About as fast · %@ faster · %@ slower · %@ · %@ · Saved in Tickets
 
 ## `Sources/Views/RunSwitchRow.swift`
 - Views: `RunSwitchRow`
@@ -327,8 +330,8 @@
 - Sichtbare Texte: Add a stop here · Choose a place for each stop. · Waiting for the section before. · This section could not be loaded. · Try again · No way found for this section. Try another way to travel or another time. · Choose another departure · This connection can no longer be reached. · Plan again · The ride on your ticket · Connection kept · Keep this connection · Change at… · Without long-distance trains · Without long-distance buses · Changes · Step-free · Bike on board · Reset · Options for this section · Selected · The sections after this one are planned again from when you arrive. · Choose a departure · Cancel · Earlier · Later
 
 ## `Sources/Views/SectionPlanStopViews.swift`
-- Views: `SectionStopRow`, `SectionStopDetails`, `SectionDayHeader`, `SectionChip`, `SectionClearButton`
-- Sichtbare Texte: Be there by · Arrive %@ · Leave at %@ · Depart at · Stay after arriving · Stay · No stay · Set a departure time · Stay overnight · Remove stop · Overnight · Stay: %@ · Remove arrival time · Arrives %@, %@ too late · Not possible in time from here. Start earlier or stay shorter. · Leave %@ at %@ · Only %@ to change · %@ to change · %@ here
+- Views: `SectionStopRow`, `SectionStopSheet`, `SectionStopDetails`, `SectionDayHeader`, `SectionChip`, `SectionClearButton`
+- Sichtbare Texte: Be there by · Arrive %@ · Leave at %@ · Overnight · No stay · Stay overnight · Stay: %@ · Stay · Set a departure time · Depart at · Remove stop · Stop in between · Done · Stay after arriving · Remove arrival time · Arrives %@, %@ too late · Not possible in time from here. Start earlier or stay shorter. · Leave %@ at %@ · Only %@ to change · %@ to change · %@ here
 
 ## `Sources/Views/SectionPlanView.swift`
 - Views: `SectionPlanView`

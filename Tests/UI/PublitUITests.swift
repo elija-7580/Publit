@@ -1063,9 +1063,10 @@ final class PublitUITests: XCTestCase {
         for _ in 0..<6 where !plan.buttons["routeOptions"].isHittable { plan.swipeDown() }
         sleep(1)   // let the list come to rest: a tap on a moving list is swallowed
         XCTAssertTrue(openSheet(plan.buttons["routeOptions"], sheet: plan.navigationBars["Route options"]), "route options did not open")
-        let bus = plan.switches["routeMode-bus"]
+        // Dec 2026: the modes are tiles (buttons), no longer switches.
+        let bus = plan.buttons["routeMode-bus"]
         XCTAssertTrue(bus.waitForExistence(timeout: 5))
-        bus.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        bus.tap()
         sleep(1)
         snap("route-options")
         plan.buttons["routeOptionsDone"].tap()

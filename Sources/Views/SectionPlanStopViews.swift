@@ -10,6 +10,8 @@ struct SectionStopRow: View {
     let index: Int
     let stop: SectionPlanModel.Stop
     var onPick: () -> Void
+    /// Opens `SectionStopSheet` for a place in between.
+    var onEdit: () -> Void = {}
 
     private var between: Bool { index > 0 && index < model.stops.count - 1 }
 
@@ -67,57 +69,112 @@ struct SectionStopRow: View {
         }
     }
 
-    /// How long to stay at a place in between, the time to leave it or a night there; "Be there by"; and
-    /// taking the place out.
-    @ViewBuilder
+    /// How long to stay at a place in between, its set departure or a night there, as one chip; a tap opens
+    /// everything this place can have (`SectionStopSheet`, Dec 2026: before, a menu of words).
     private var stayControl: some View {
-        if let leave = stop.leaveAt, !stop.overnight {
-            HStack(spacing: 4) {
-                DatePicker(L10n.t("Depart at"), selection: Binding(get: { leave }, set: { model.setLeaveAt($0, at: index) }),
-                           displayedComponents: [.hourAndMinute])
-                    .labelsHidden()
-                    .datePickerStyle(.compact)
-                    .accessibilityIdentifier("sectionLeaveAt")
-                SectionClearButton(label: L10n.t("Stay after arriving")) { model.setLeaveAt(nil, at: index) }
+        Button(action: onEdit) {
+            if stop.overnight {
+                SectionChip(symbol: "moon.zzz", text: L10n.t("Overnight"))
+            } else if let leave = stop.leaveAt {
+                SectionChip(symbol: "clock", text: L10n.f("Leave at %@", Fmt.time(leave)))
+            } else {
+                SectionChip(symbol: "hourglass", text: stop.stay == 0 ? L10n.t("No stay") : Fmt.duration(seconds: stop.stay * 60))
             }
-        } else {
-            Menu {
-                Picker("Stay", selection: Binding(get: { stop.overnight ? -1 : stop.stay }, set: { model.setStay($0, at: index) })) {
-                    ForEach(SectionPlanModel.stays, id: \.self) { minutes in
-                        Text(minutes == 0 ? L10n.t("No stay") : Fmt.duration(seconds: minutes * 60)).tag(minutes)
-                    }
-                }
-                Button {
-                    // From when the section in front arrives (or the stay after it), rounded to the next 5 minutes.
-                    let base = model.earliest(for: index) ?? model.date
-                    let step: TimeInterval = 300
-                    model.setOvernight(false, at: index)
-                    model.setLeaveAt(Date(timeIntervalSince1970: (base.timeIntervalSince1970 / step).rounded(.up) * step), at: index)
-                } label: {
-                    Label("Set a departure time", systemImage: "clock")
-                }
-                Toggle(isOn: Binding(get: { stop.overnight }, set: { model.setOvernight($0, at: index) })) {
-                    Label("Stay overnight", systemImage: "moon.zzz")
-                }
-                if stop.arriveBy == nil {
-                    Button { model.setArriveBy(model.suggestedArriveBy(at: index), at: index) } label: {
-                        Label("Be there by", systemImage: "flag.checkered")
-                    }
-                }
-                Divider()
-                Button(role: .destructive) { model.removeStop(at: index) } label: {
-                    Label("Remove stop", systemImage: "trash")
-                }
-            } label: {
-                if stop.overnight {
-                    SectionChip(symbol: "moon.zzz", text: L10n.t("Overnight"))
-                } else {
-                    SectionChip(symbol: "hourglass", text: stop.stay == 0 ? L10n.t("No stay") : Fmt.duration(seconds: stop.stay * 60))
-                }
-            }
-            .accessibilityLabel(Text(stop.overnight ? L10n.t("Stay overnight") : L10n.f("Stay: %@", Fmt.duration(seconds: stop.stay * 60))))
-            .accessibilityIdentifier("sectionStay")
         }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text(stop.overnight ? L10n.t("Stay overnight") : L10n.f("Stay: %@", Fmt.duration(seconds: stop.stay * 60))))
+        .accessibilityIdentifier("sectionStay")
+    }
+}
+
+/// Everything one place in between can have, to see at a glance (Dec 2026, "set parameters per stop"): how long
+/// to stay as tiles (or a night there), a set time to leave, "Be there by" with its time, and taking it out.
+/// Every change searches the sections from this place on again.
+struct SectionStopSheet: View {
+    let model: SectionPlanModel
+    let index: Int
+    @Environment(\.dismiss) private var dismiss
+
+    private var stop: SectionPlanModel.Stop? { model.stops[safe: index] }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let stop {
+                    Section("Stay") {
+                        OptionTileGrid(columns: 3) {
+                            ForEach(SectionPlanModel.stays, id: \.self) { minutes in
+                                OptionTile(symbol: minutes == 0 ? "arrow.triangle.swap" : "hourglass",
+                                           title: minutes == 0 ? L10n.t("No stay") : Fmt.duration(seconds: minutes * 60),
+                                           isOn: !stop.overnight && stop.leaveAt == nil && stop.stay == minutes) {
+                                    model.setLeaveAt(nil, at: index)
+                                    model.setStay(minutes, at: index)
+                                }
+                                .accessibilityIdentifier("sectionStayTile-\(minutes)")
+                            }
+                            OptionTile(symbol: "moon.zzz", title: L10n.t("Overnight"), isOn: stop.overnight) {
+                                model.setOvernight(!stop.overnight, at: index)
+                            }
+                            .accessibilityIdentifier("sectionOvernightTile")
+                        }
+                    }
+
+                    Section {
+                        Toggle(isOn: Binding(get: { stop.leaveAt != nil }, set: { on in
+                            if on {
+                                // From when the section in front arrives (or the stay after it), on the next 5 minutes.
+                                let base = model.earliest(for: index) ?? model.date
+                                let step: TimeInterval = 300
+                                model.setLeaveAt(Date(timeIntervalSince1970: (base.timeIntervalSince1970 / step).rounded(.up) * step), at: index)
+                            } else {
+                                model.setLeaveAt(nil, at: index)
+                            }
+                        })) {
+                            Label("Set a departure time", systemImage: "clock")
+                        }
+                        .accessibilityIdentifier("sectionLeaveAtSwitch")
+                        if let leave = stop.leaveAt {
+                            DatePicker(L10n.t("Depart at"), selection: Binding(get: { leave }, set: { model.setLeaveAt($0, at: index) }),
+                                       displayedComponents: stop.overnight ? [.date, .hourAndMinute] : [.hourAndMinute])
+                                .accessibilityIdentifier("sectionLeaveAt")
+                        }
+                    }
+
+                    Section {
+                        Toggle(isOn: Binding(get: { stop.arriveBy != nil }, set: { on in
+                            model.setArriveBy(on ? model.suggestedArriveBy(at: index) : nil, at: index)
+                        })) {
+                            Label("Be there by", systemImage: "flag.checkered")
+                        }
+                        .accessibilityIdentifier("sectionArriveBySwitch")
+                        if let deadline = stop.arriveBy {
+                            DatePicker(L10n.t("Be there by"), selection: Binding(get: { deadline }, set: { model.setArriveBy($0, at: index) }),
+                                       displayedComponents: [.date, .hourAndMinute])
+                        }
+                    }
+
+                    Section {
+                        Button(role: .destructive) {
+                            dismiss()
+                            model.removeStop(at: index)
+                        } label: {
+                            Label("Remove stop", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+            .inkList()
+            .animation(.snappy(duration: 0.22), value: stop?.leaveAt)
+            .animation(.snappy(duration: 0.22), value: stop?.arriveBy)
+            .navigationTitle(Text(verbatim: stop?.place?.title ?? L10n.t("Stop in between")))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.accessibilityIdentifier("sectionStopDone")
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
