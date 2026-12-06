@@ -201,7 +201,6 @@ enum LiveMap {
         if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
         return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
     }
-    }
 
     /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
     static func shows(_ mode: String, tier: Tier, buses: Bool) -> Bool {
