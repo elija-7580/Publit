@@ -2,6 +2,24 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 153) – 2026-12-06
+
+### Deutsch
+
+- Gespeichert: verlorene Zeit durch Verspätungen (Monat, Jahr, gesamt, längste Verspätung, häufigste Linien), nur auf dem Gerät.
+- Live-Daten der Verkehrsverbünde im Fahrtverlauf und auf der Karte.
+- Widgets: Uhr-Komplikationen passen in ihre Plätze, getönter Home-Bildschirm lesbar, Umgebung fragt nicht mehr fälschlich nach dem Standort.
+- Breites iPhone: keine schwarze Spalte neben der Seitenleiste.
+- Links: publit://plan?to=… plant eine Route, etwa aus Kurzbefehle.
+
+### English
+
+- Saved: lost time through delays (month, year, all time, longest delay, top lines), on device only.
+- Live data of local transit networks in the trip course and on the map.
+- Widgets: watch complications fit their slots, tinted Home Screen mode readable, Nearby no longer asks for location by mistake.
+- Wide iPhone: no black column beside the sidebar.
+- Links: publit://plan?to=… plans a route, for example from Shortcuts.
+
 ## Publit 1.3 (build 152) – 2026-12-06
 
 ### Deutsch
