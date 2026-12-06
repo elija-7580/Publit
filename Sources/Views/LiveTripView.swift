@@ -1433,7 +1433,7 @@ private struct TilePager: View {
     /// Set while the pager scrolls by itself, so the tiles it passes are not picked.
     @State private var target: Int?
 
-    static let height: CGFloat = 112
+    static let height: CGFloat = 128
 
     private var shownTile: Int? { shown.flatMap { TripTile.index(of: $0, in: tiles) } }
 
@@ -1529,7 +1529,6 @@ private struct TilePager: View {
         let progress: TripProgress = isNow ? (rideProgress ?? .notStarted) : (tile.steps[0] < live ? .finished : .notStarted)
         let left = max(0, Int((leg.endTime.timeIntervalSince(now) / 60).rounded(.up)))
         return VStack(alignment: .leading, spacing: 4) {
-            if isNow { nowMark }
             RideGlanceCard(leg: leg, progress: progress, embedded: true, minutesLeft: isNow && left < 120 ? left : nil)
         }
     }
