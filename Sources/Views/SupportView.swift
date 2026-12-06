@@ -38,7 +38,7 @@ struct SupportView: View {
             }
 
             if !store.loaded {
-                Section { HStack { Spacer(); ProgressView(); Spacer() } }
+                Section { LogoLoader() }
             } else if store.monthly.isEmpty && store.oneTime.isEmpty {
                 Section {
                     Text("Support is not available right now.").foregroundStyle(.secondary)

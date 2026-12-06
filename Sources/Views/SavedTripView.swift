@@ -60,8 +60,8 @@ struct SavedTripView: View {
                 }
             }
         } else {
-            ContentUnavailableView("Trip not found", systemImage: "bookmark.slash",
-                                   description: Text("It was removed from this device."))
+            EmptyState(title: L10n.t("Trip not found"), systemImage: "bookmark.slash",
+                       message: L10n.t("It was removed from this device."))
         }
     }
 

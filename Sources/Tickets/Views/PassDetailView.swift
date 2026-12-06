@@ -14,7 +14,7 @@ struct PassDetailView: View {
         if let pass = store.pass(passId) {
             content(pass)
         } else {
-            ContentUnavailableView(L10n.t("Ticket deleted"), systemImage: "ticket")
+            EmptyState(title: L10n.t("Ticket deleted"), systemImage: "ticket")
         }
     }
 
@@ -95,7 +95,7 @@ struct PassDetailView: View {
                     if let url = store.documentURL(pass), let document = pass.document {
                         ZoomableDocumentView(url: url, kind: document.kind, page: document.page)
                     } else {
-                        ContentUnavailableView(L10n.t("Ticket image unavailable"), systemImage: "doc")
+                        EmptyState(title: L10n.t("Ticket image unavailable"), systemImage: "doc")
                     }
                 }
                 .navigationTitle(L10n.t("Original ticket"))

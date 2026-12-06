@@ -224,7 +224,7 @@ struct WideSplitScreen<Sidebar: View>: View {
             list
                 .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 440)
         } detail: {
-            ContentUnavailableView(placeholder, systemImage: symbol)
+            EmptyState(title: placeholder, systemImage: symbol)
         }
         .navigationSplitViewStyle(.balanced)
         .liveTripBar()

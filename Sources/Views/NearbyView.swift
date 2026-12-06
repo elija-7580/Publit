@@ -144,11 +144,8 @@ struct NearbyView: View {
                 ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
             }
             if location.isDenied {
-                ContentUnavailableView {
-                    Label("Location is off", systemImage: "location.slash")
-                } description: {
-                    Text("Allow location access in Settings to see departures near you. Trip planning works without it.")
-                } actions: {
+                EmptyState(title: L10n.t("Location is off"), systemImage: "location.slash",
+                           message: L10n.t("Allow location access in Settings to see departures near you. Trip planning works without it.")) {
                     Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }
@@ -158,25 +155,18 @@ struct NearbyView: View {
                 NearbyStopSearch { openedStop = $0 }
             } else if groups.isEmpty {
                 if let errorMessage {
-                    ContentUnavailableView("Departures unavailable", systemImage: "exclamationmark.triangle",
-                                           description: Text(errorMessage))
+                    EmptyState(title: L10n.t("Departures unavailable"), systemImage: "exclamationmark.triangle", message: errorMessage)
                 } else if isLoading || !location.hasFix {
                     LogoLoader()
                 } else if filter.isActive {
-                    ContentUnavailableView {
-                        Label("No departures for these modes", systemImage: "line.3.horizontal.decrease.circle")
-                    } description: {
-                        Text(verbatim: filter.summary ?? "")
-                    } actions: {
-                        Button("Show all modes") { storedModes = "" }
+                    EmptyState(title: L10n.t("No departures for these modes"), systemImage: "line.3.horizontal.decrease.circle",
+                               message: filter.summary) {
+                        Button("Show all modes") { storedModes = "" }.buttonStyle(.soft)
                     }
                 } else {
-                    ContentUnavailableView {
-                        Label("No departures nearby", systemImage: "tram")
-                    } description: {
-                        Text("No departures within 5 km. The station map shows stops further away.")
-                    } actions: {
-                        Button("Station map") { showMap = true }
+                    EmptyState(title: L10n.t("No departures nearby"), systemImage: "tram",
+                               message: L10n.t("No departures within 5 km. The station map shows stops further away.")) {
+                        Button("Station map") { showMap = true }.buttonStyle(.soft)
                     }
                 }
             }

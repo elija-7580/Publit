@@ -103,6 +103,31 @@ route list. A floating capsule never covers the thing it points to: it hides onc
 - Medium + large detents for map selections; background interaction up to medium.
 - Every sheet closes three ways: swipe down, a ✕ (`xmark`, top trailing) or Done, and — on maps — a tap on empty map. The live trip sheet is the exception: no swipe-to-close (too easy to lose the trip), only its close button.
 
+### One building block per job (Dec 2026)
+A screen never draws its own version of something below: it uses the shared piece, so one change reaches
+every screen (feedback 2026-12-06: "the map flows in on Nearby but is a window again on a stop"). A new need
+gets a new shared piece here first, then the screens use it. Android names in brackets (`ui/SharedComponents.kt`,
+`ui/Components.kt`).
+
+| Job | iOS | Android |
+|---|---|---|
+| Map at the top of a screen (edge to edge, fades into the cards, expand key, full map) | `MapHeroSpace` + `inkList(hero:)` | `MapHero` + `FullMap` |
+| Map of a stop (stop or platforms, you) | `StopMap` | `PublitMap` in `MapHero` |
+| Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
+| Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
+| A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
+| Departure row | `DepartureRow` | `DepartureRow` |
+| Line badge | `LineBadge` | `LineBadge` |
+| Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
+| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes |
+| Segment (2–3 choices) | `BevelSegmented` | `BevelSegmented` |
+| Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |
+| Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
+| Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
+| Warning in a card / in a row | `Notice` / `InlineNotice` | — |
+| Data gaps | `CoverageBanner` | `CoverageBanner` |
+| Offline / old times | `OfflineNote` | `OfflineNote` |
+
 ## 4. Screens
 
 ### Map (station map)

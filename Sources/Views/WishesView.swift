@@ -70,7 +70,7 @@ struct WishesView: View {
                         Button("Try again") { Task { await load() } }.buttonStyle(.soft)
                     }
                 } else if !loaded {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    LogoLoader()
                 } else if wishes.isEmpty {
                     EmptyState(title: L10n.t("No wishes yet"), systemImage: "lightbulb", message: L10n.t("Be the first!"))
                 }
