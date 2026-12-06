@@ -12,6 +12,9 @@ final class ReleaseStoryTests: XCTestCase {
         XCTAssertEqual(ReleaseStory.story(seen: 118, current: 119)?.version, "1.2", "testers on build 118")
         XCTAssertEqual(ReleaseStory.story(seen: 124, current: 125)?.version, "1.2", "testers on build 124")
         XCTAssertEqual(ReleaseStory.story(seen: 30, current: 117)?.version, "1.2", "the newest story wins")
+        XCTAssertEqual(ReleaseStory.story(seen: 126, current: 148)?.version, "1.4", "from the App Store version 1.2")
+        XCTAssertEqual(ReleaseStory.story(seen: 146, current: 147)?.version, "1.4", "testers on build 146")
+        XCTAssertEqual(ReleaseStory.story(seen: 85, current: 148)?.version, "1.4", "the newest story wins")
     }
 
     func testNotShownWhenSeenOrDowngraded() {
@@ -40,12 +43,30 @@ final class ReleaseStoryTests: XCTestCase {
     }
 
     /// Concept "Update-Screen": at most five feature cards; picked up nearby shows the live map.
-    func testCurrentStory() throws {
-        let story = try XCTUnwrap(ReleaseStory.all.first)
+    func testStoryOfVersion12() throws {
+        let story = try XCTUnwrap(ReleaseStory.all.first { $0.version == "1.2" })
         XCTAssertLessThanOrEqual(story.cards.count, 5)
         XCTAssertGreaterThanOrEqual(story.lastBuild, 125)
         let nearby = try XCTUnwrap(story.cards.first { $0.id == "anywhere-nearby" })
         guard case .liveRadius = nearby.demo else { return XCTFail("Picked up nearby shows the live map") }
+    }
+
+    /// 1.4 covers the TestFlight builds of 1.3 and 1.4 and follows 1.2 without a gap; five cards, plan in
+    /// sections with a night on the way.
+    func testCurrentStory() throws {
+        let story = try XCTUnwrap(ReleaseStory.all.first)
+        XCTAssertEqual(story.version, "1.4")
+        XCTAssertEqual(story.cards.count, 5)
+        let previous = try XCTUnwrap(ReleaseStory.all.dropFirst().first)
+        XCTAssertEqual(story.firstBuild, previous.lastBuild + 1)
+        XCTAssertEqual(story.cards.map(\.id), ["live-tiles", "route-tiles", "city-buses", "plan-sections", "line-colours"])
+        let sections = try XCTUnwrap(story.cards.first { $0.id == "plan-sections" })
+        guard case .sections(let stops, let rides, let overnight, _) = sections.demo else {
+            return XCTFail("Plan in sections shows the sections demo")
+        }
+        XCTAssertEqual(rides.count, stops.count - 1, "one ride per section")
+        let night = try XCTUnwrap(overnight, "a night on the way")
+        XCTAssertTrue(stops.indices.dropFirst().dropLast().contains(night), "the night is at a stop in between")
     }
 
     func testNewestFirst() {
