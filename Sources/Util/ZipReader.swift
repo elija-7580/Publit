@@ -79,6 +79,8 @@ enum ZipReader {
     private static func inflate(_ raw: Data, size: Int) throws -> Data {
         #if canImport(Compression)
         guard size > 0 else { return Data() }
+        // A damaged entry with no packed bytes: an empty buffer has no base address (the unwrap below would crash).
+        guard !raw.isEmpty else { throw Failure.damaged }
         var out = Data(count: size)
         let written = out.withUnsafeMutableBytes { dst in
             raw.withUnsafeBytes { src in
