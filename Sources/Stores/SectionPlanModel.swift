@@ -103,7 +103,7 @@ extension SectionOptions {
 @Observable
 final class SectionPlanModel {
     /// One search for one section.
-    struct Query: Sendable {
+    struct Query: Hashable, Sendable {
         var from: LatLon
         var to: LatLon
         var stops: PlanStops
@@ -208,7 +208,7 @@ final class SectionPlanModel {
     }
 
     nonisolated static let defaultStay = 5
-    nonisolated static let stays = [0, 5, 10, 15, 30, 60, 120]
+    nonisolated static let stays = [0, 5, 10, 15, 30, 60, 120, 180]
     /// Start, destination and up to this many places in between.
     nonisolated static let maxStops = 6
     /// After a night: on at this hour the next day, unless a time is set.
@@ -235,6 +235,9 @@ final class SectionPlanModel {
 
     @ObservationIgnored private let search: Search
     @ObservationIgnored private var token = UUID()
+    /// Searches started ahead for sections that do not wait for the one in front (`prefetchIndependent`),
+    /// taken by `run` when the same query comes up.
+    @ObservationIgnored private var prefetched: [Query: Task<[Itinerary]?, Never>] = [:]
 
     init(from: Endpoint? = .currentLocation, to: Endpoint? = nil, date: Date = .now, search: @escaping Search = SectionPlanModel.liveSearch) {
         stops = [Stop(place: from), Stop(place: to)]
@@ -492,6 +495,8 @@ final class SectionPlanModel {
     private func invalidate(from index: Int) {
         token = UUID()
         revision += 1
+        for task in prefetched.values { task.cancel() }
+        prefetched = [:]
         var i = max(0, index)
         while i < sections.count, !sections[i].pinned {
             sections[i].options = []
@@ -674,7 +679,14 @@ final class SectionPlanModel {
     }
 
     private func run(_ query: Query, _ mine: UUID) async -> Outcome {
-        let result = try? await search(query)
+        var result: [Itinerary]?
+        if let ahead = prefetched.removeValue(forKey: query) {
+            result = await ahead.value
+            // Failed ahead (or cancelled with an old plan): asked once more, in turn.
+            if result == nil, !Task.isCancelled { result = try? await search(query) }
+        } else {
+            result = try? await search(query)
+        }
         guard token == mine else { return .stale }
         if Task.isCancelled { return .cancelled }
         guard let result else { return .failed }
@@ -693,6 +705,7 @@ final class SectionPlanModel {
         if leavesNow { date = now }
         let mine = UUID()
         token = mine
+        prefetchIndependent(current: current)
         for i in sections.indices {
             if sections[i].state == .found { continue }
             guard let time = earliest(for: i), let base = query(for: i, current: current, time: time) else { return }
@@ -735,6 +748,28 @@ final class SectionPlanModel {
             sections[i].neededDeparture = needed
             sections[i].state = usable.isEmpty ? .empty : .found
             if usable.isEmpty { return }
+        }
+    }
+
+    /// Dec 2026, "Plan in sections is slow": sections are searched one after the other, because each starts when
+    /// the one in front arrives. A section towards a "Be there by" place does not wait for that (it is searched
+    /// backwards from the deadline), and one leaving a place at a set time usually does not either (unless the
+    /// section in front arrives after it). Those searches start at once, side by side, and the loop in `plan`
+    /// takes their answers when it gets there; a guess that turned out wrong is simply not used.
+    func prefetchIndependent(current: LatLon?) {
+        for task in prefetched.values { task.cancel() }
+        prefetched = [:]
+        let search = self.search
+        for i in sections.indices where i > 0 && sections[i].state != .found {
+            guard anchor == nil else { break }
+            var guess: Query?
+            if let deadline = stops[i + 1].arriveBy {
+                guess = query(for: i, current: current, time: deadline, arriveBy: true)
+            } else if let leave = stops[i].leaveAt {
+                guess = query(for: i, current: current, time: leave)
+            }
+            guard let q = guess, prefetched[q] == nil else { continue }
+            prefetched[q] = Task { try? await search(q) }
         }
     }
 
@@ -791,8 +826,19 @@ final class SectionPlanModel {
         if let street = q.mode.streetMode {
             return try await TransitousClient.shared.streetRoutes(from: q.from, to: q.to, time: q.time, arriveBy: q.arriveBy, mode: street)
         }
+        // Walking to the first stop of a section (Dec 2026): Park & Ride and shared bikes from the route options
+        // made every section a search of up to half a minute, one after the other, and a car or a rented
+        // bike is not waiting at a place in between anyway. A section by car or bike is its own way to travel.
         return try await TransitousClient.shared.plan(from: q.from, to: q.to, time: q.time, arriveBy: q.arriveBy,
-                                                      options: q.options.applied(to: RouteOptions.load()), stops: q.stops).itineraries
+                                                      options: q.options.applied(to: SectionPlanModel.sectionBase(RouteOptions.load())), stops: q.stops).itineraries
+    }
+
+    /// The route options for a section by public transport: the user's own, walking to the first stop.
+    nonisolated static func sectionBase(_ options: RouteOptions) -> RouteOptions {
+        var base = options
+        base.firstMile = .walk
+        base.sharing = false
+        return base
     }
 
     // MARK: Drafts

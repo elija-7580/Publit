@@ -5,6 +5,7 @@ struct PlanView: View {
     @Environment(AppState.self) private var app
     @Environment(FavoritesStore.self) private var favorites
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isVisible = false
     @Environment(LocationManager.self) private var location
     @State private var picking: PickTarget?
@@ -180,6 +181,11 @@ struct PlanView: View {
         }
         .readableWidth()
         .inkList()
+        // Dec 2026, "smoother, less jerky": new routes, the loader and the results fade and slide in with a
+        // short spring instead of appearing in one frame (off with Reduce Motion).
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: pick.list.map(\.routeKey))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: plan.isLoading)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: plan.searchStarted)
         // The suggested route out of sight (later in the list): a capsule jumps to it, the list stays put otherwise.
         // An inset, not an overlay: the list scrolls clear of it, so it never covers the last rows or notes.
         .safeAreaInset(edge: .bottom, spacing: 0) {
