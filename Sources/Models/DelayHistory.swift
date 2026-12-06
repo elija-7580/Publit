@@ -3,7 +3,7 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// Measured delays for Smart Routing's change chances (`services/delay-history`, published on
+/// Measured delays for Smart Routing's change chances (`Publit-core/services/delay-history`, published on
 /// publit.eu per country). Only public timetable data: the app downloads the tables of the
 /// countries it plans in, like the coverage atlas; nothing about the user is sent.
 enum DelayHistory {

@@ -6,7 +6,7 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// Buying tickets inside Publit through the Publit ticket shop (services/ticket-shop).
+/// Buying tickets inside Publit through the Publit ticket shop (Publit-core/services/ticket-shop).
 /// The shop holds the sellers' API keys and the payment key; the app only sends the journey and gets back
 /// offers, a payment page and finally the tickets. Off until `PublitTicketShopURL` is set in Info.plist,
 /// and off in the App Store version: buying is a demo for TestFlight and development builds only
@@ -74,7 +74,7 @@ enum TicketShop {
     }
 }
 
-// MARK: - Wire format (see services/ticket-shop/src/index.js)
+// MARK: - Wire format (see Publit-core/services/ticket-shop/src/index.js)
 
 struct OfferRequest: Encodable, Sendable {
     struct Place: Encodable, Sendable {
