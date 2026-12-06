@@ -177,6 +177,11 @@ final class PlanModel {
     /// Stations the routes must pass through, in order, each with the time to stay there at least
     /// (wish #35). At most `PlanStops.maxVias`, what the server takes.
     var vias: [PlanVia] = []
+    /// "Only routes with this line" (wish #48, #323): the line the rider wants to ride ("4", "U3", "S45"),
+    /// nil = any line. Kept for this search like the stops in between, not between launches.
+    var line: String?
+    /// No route with `line` was found, though there are routes without it: the list offers to clear it.
+    private(set) var lineNotFound = false
     /// "Anywhere within N km" of the start or the destination (#223); nil = the place itself. Another place
     /// starts exact again.
     var fromRadiusKm: Int?
@@ -250,7 +255,7 @@ final class PlanModel {
         let list = SmartRouting.isEnabled ? SmartRouting.pruned(itineraries) : itineraries
         // Earlier departures that only wait longer (`LongerWait`) join after pruning: pruning would drop them again.
         let known = Set(list.map(\.rideKey))
-        let waits = waitingRoutes.filter { !known.contains($0.rideKey) }
+        let waits = RouteLineFilter.filter(waitingRoutes.filter { !known.contains($0.rideKey) }, line: line)
         return Self.timetableOrder(list + waits, arriveBy: timeMode == .arriveBy)
     }
 
@@ -283,7 +288,7 @@ final class PlanModel {
         let t = timeMode == .lastConnection ? LastConnection.dayKey(for: date)
             : isLive ? "now" : String(Int(date.timeIntervalSince1970 / 60))
         let area = isAreaSearch ? "|area\(fromRadiusKm ?? 0)-\(toRadiusKm ?? 0)" : ""
-        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)\(vias.map(\.key).joined())"
+        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)\(vias.map(\.key).joined())\(RouteLineFilter.key(line))"
     }
 
     /// What was offered, to learn from the route that gets saved (smart routing).
@@ -358,10 +363,12 @@ final class PlanModel {
         let stops = PlanStops(from: from.stopId, to: to.stopId, vias: vias.map(\.stop))
             .forFirstMile(options.firstMile)
         let options = options
-        return try await DayOverview.collect(start: window.start, end: window.end) { cursor in
+        let line = line
+        let all = try await DayOverview.collect(start: window.start, end: window.end) { cursor in
             try await TransitousClient.shared.plan(from: f, to: t, time: window.start, arriveBy: false, pageCursor: cursor,
                                                    maxWalk: options.maxWalkMinutes * 60, options: options, stops: stops)
         }
+        return RouteLineFilter.filter(all, line: line)
     }
 
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
@@ -392,6 +399,7 @@ final class PlanModel {
         if !silent { isLoading = true }
         defer { if token == myToken { isLoading = false } }
         errorMessage = nil
+        lineNotFound = false
         if !silent { walkNote = nil }
         let lastMode = timeMode == .lastConnection
         let time: Date? = lastMode ? LastConnection.deadline(for: date) : isLive ? nil : date
@@ -467,6 +475,31 @@ final class PlanModel {
             if case .currentLocation = searchedFrom { transit = Reach.boardingHere(transit, here: f) }
             // After dropping the walk, the short- and long-walk copies of a ride are identical: list it once.
             transit = transit.uniqueRides
+            // Only routes with the chosen line (#323): the page is filtered, and later pages are asked for
+            // (at most `RouteLineFilter.extraPages`) while too few routes ride it.
+            let foundAny = !transit.isEmpty
+            var cursor = res.nextPageCursor
+            if let line {
+                transit = RouteLineFilter.filter(transit, line: line)
+                var asked = 0
+                while RouteLineFilter.needsMore(found: transit.count, pagesAsked: asked, hasCursor: cursor != nil), let c = cursor {
+                    try Task.checkCancellation()
+                    guard token == myToken else { return }
+                    asked += 1
+                    let page = try await TransitousClient.shared.plan(from: f, to: t, time: time, arriveBy: arriveBy, pageCursor: c,
+                                                                      maxWalk: maxWalk, options: used,
+                                                                      stops: stops.forFirstMile(used.firstMile))
+                    var fresh = page.itineraries.withoutDetours
+                    if case .currentLocation = searchedFrom { fresh = Reach.boardingHere(fresh, here: f) }
+                    if used.firstMile == .car { fresh = ParkAndRide.nearStations(ParkAndRide.sensible(fresh), nearest: parkAndRideNearest) }
+                    let known = Set(transit.map(\.rideKey))
+                    transit += RouteLineFilter.filter(fresh.uniqueRides, line: line).filter { !known.contains($0.rideKey) }
+                    cursor = page.nextPageCursor
+                }
+                try Task.checkCancellation()
+                guard token == myToken else { return }
+                transit = Self.timetableOrder(transit, arriveBy: arriveBy)
+            }
             // A live refresh keeps the delays already on screen until the live times come in again, and a
             // late train the server no longer lists stays while it has not left (`LateTrains`).
             if silent, isLive, !lastMode { transit = LateTrains.carry(transit, previous: itineraries, now: Date()) }
@@ -478,7 +511,9 @@ final class PlanModel {
                 ? Self.laterPages(of: itineraries, after: transit, arriveBy: arriveBy) : []
             transit += laterPages
             // Last connection: only what has not left yet; walking the whole way is not a connection.
-            itineraries = lastMode ? LastConnection.upcoming(transit) : Self.merge(transit: transit, direct: res.direct)
+            // Walking the whole way rides no line: not listed with a line filter.
+            itineraries = lastMode ? LastConnection.upcoming(transit)
+                : Self.merge(transit: transit, direct: line == nil ? res.direct : [])
             (fromArea, toArea) = (nil, nil)
             offerForLearning()
             walkNote = parkAndRide && options.firstMile != .car ? ParkAndRide.fallbackNote
@@ -493,14 +528,18 @@ final class PlanModel {
             // Later pages go down, earlier ones up, whatever was searched by. The last connection has
             // nothing after it.
             if laterPages.isEmpty {
-                nextCursor = lastMode ? nil : res.nextPageCursor
+                nextCursor = lastMode ? nil : cursor
                 loadedMore = false
             }
             if !(silent && keepsEarlier) { earlierCursor = res.previousPageCursor }
             lastRequest = (f, t, time, arriveBy, maxWalk, stops.forFirstMile(used.firstMile))
             lastOptions = used
             if !silent { history.record(from: searchedFrom, to: to, mode: searchedMode, date: searchedDate, source: source) }
-            if itineraries.isEmpty, lastMode, !transit.isEmpty {
+            if itineraries.isEmpty, let line, foundAny {
+                // Routes there are, just none on this line: say so and offer all routes (the view).
+                lineNotFound = true
+                errorMessage = L10n.f("No route with line %@ found.", line)
+            } else if itineraries.isEmpty, lastMode, !transit.isEmpty {
                 errorMessage = L10n.t("The last connection there has already left. Choose another day.")
             } else if itineraries.isEmpty {
                 errorMessage = options.isDefault ? L10n.t("No connections found.")
@@ -548,7 +587,8 @@ final class PlanModel {
             let lists = try await AreaPlan.search(from: f, to: t, time: time, arriveBy: arriveBy, start: start, end: end,
                                                   options: options)
             guard token == myToken else { return }
-            itineraries = AreaPlan.merge(lists, from: start, to: end, arriveBy: arriveBy)
+            let all = AreaPlan.merge(lists, from: start, to: end, arriveBy: arriveBy)
+            itineraries = RouteLineFilter.filter(all, line: line)
             (fromArea, toArea) = (start, end)
             comparisons = []; streetRoutes = []; waitingRoutes = []; nextCursor = nil; earlierCursor = nil; walkNote = nil; lastRequest = nil
             resultsKey = queryKey
@@ -556,7 +596,9 @@ final class PlanModel {
             updatedAt = completedAt
             offerForLearning()
             record()
-            errorMessage = itineraries.isEmpty ? L10n.t("No stop in this area has a connection. Try a larger radius.") : nil
+            lineNotFound = itineraries.isEmpty && !all.isEmpty && line != nil
+            errorMessage = lineNotFound ? L10n.f("No route with line %@ found.", line ?? "")
+                : itineraries.isEmpty ? L10n.t("No stop in this area has a connection. Try a larger radius.") : nil
         } catch {
             guard token == myToken, !Self.isCancellation(error) else { return }
             itineraries = []
@@ -667,7 +709,7 @@ final class PlanModel {
         guard token == myToken else { return }
         let late = LateTrains.stillReachable(enriched, base: base, now: Date(), known: Set(itineraries.map(\.rideKey)))
         guard !late.isEmpty else { return }
-        itineraries = Self.timetableOrder(itineraries + late, arriveBy: false)
+        itineraries = Self.timetableOrder(itineraries + RouteLineFilter.filter(late, line: line), arriveBy: false)
     }
 
     /// Live times broke a change on a route that has not started yet: the earlier way that still
@@ -696,7 +738,7 @@ final class PlanModel {
         }
         guard token == myToken else { return }
         var known = Set(itineraries.map(\.rideKey))
-        let fresh = found.filter { known.insert($0.rideKey).inserted }
+        let fresh = RouteLineFilter.filter(found, line: line).filter { known.insert($0.rideKey).inserted }
         guard !fresh.isEmpty else { return }
         itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: lastRequest?.arriveBy ?? false)
     }
@@ -731,22 +773,32 @@ final class PlanModel {
         isLoadingMore = true
         defer { isLoadingMore = false }
         do {
-            let res = try await TransitousClient.shared.plan(from: req.from, to: req.to, time: req.time,
-                                                             arriveBy: req.arriveBy, pageCursor: cursor, maxWalk: req.maxWalk,
-                                                             options: lastOptions, stops: req.stops)
-            // Another search started meanwhile: these results belong to the old query.
-            guard resultsKey == key, queryKey == key else { return }
-            let known = Set(itineraries.map(\.id))
-            let knownRides = Set(itineraries.map(\.rideKey))
-            var fresh = res.itineraries.withoutDetours.uniqueRides
-                .filter { !known.contains($0.id) && !knownRides.contains($0.rideKey) }
-            if lastOptions.firstMile == .car {
-                fresh = ParkAndRide.nearStations(ParkAndRide.sensible(fresh), nearest: parkAndRideNearest)
-            }
-            if timeMode == .lastConnection { fresh = LastConnection.upcoming(fresh.filter { !$0.isDirect }) }
+            var page: String? = cursor
+            var fresh: [Itinerary] = []
+            var asked = 0
+            // With a line filter (#323) a page may hold no route with the line: up to `extraPages` more.
+            repeat {
+                guard let c = page else { break }
+                let res = try await TransitousClient.shared.plan(from: req.from, to: req.to, time: req.time,
+                                                                 arriveBy: req.arriveBy, pageCursor: c, maxWalk: req.maxWalk,
+                                                                 options: lastOptions, stops: req.stops)
+                // Another search started meanwhile: these results belong to the old query.
+                guard resultsKey == key, queryKey == key else { return }
+                let known = Set(itineraries.map(\.id))
+                let knownRides = Set((itineraries + fresh).map(\.rideKey))
+                var more = res.itineraries.withoutDetours.uniqueRides
+                    .filter { !known.contains($0.id) && !knownRides.contains($0.rideKey) }
+                if lastOptions.firstMile == .car {
+                    more = ParkAndRide.nearStations(ParkAndRide.sensible(more), nearest: parkAndRideNearest)
+                }
+                if timeMode == .lastConnection { more = LastConnection.upcoming(more.filter { !$0.isDirect }) }
+                fresh += RouteLineFilter.filter(more, line: line)
+                page = res.nextPageCursor
+                asked += 1
+            } while line != nil && fresh.isEmpty && asked <= RouteLineFilter.extraPages
             itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: req.arriveBy)
             offerForLearning()
-            nextCursor = res.nextPageCursor
+            nextCursor = page
             loadedMore = true
         } catch {
             if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
@@ -781,7 +833,7 @@ final class PlanModel {
             guard token == myToken else { return }
             let known = Set(itineraries.map(\.id))
             let knownRides = Set(itineraries.map(\.rideKey))
-            var fresh = res.itineraries.withoutDetours.uniqueRides
+            var fresh = RouteLineFilter.filter(res.itineraries.withoutDetours.uniqueRides, line: line)
                 .filter { !known.contains($0.id) && !knownRides.contains($0.rideKey) && !$0.isDirect }
             if lastOptions.firstMile == .car {
                 fresh = ParkAndRide.nearStations(ParkAndRide.sensible(fresh), nearest: parkAndRideNearest)
