@@ -110,7 +110,7 @@ struct VehicleTrackingView: View {
             if let errorMessage, leg == nil {
                 Text(verbatim: errorMessage).font(.subheadline).foregroundStyle(.secondary)
             } else if leg == nil {
-                ProgressView().frame(maxWidth: .infinity)
+                LogoLoader()
             } else {
                 Label(source.label, systemImage: source.symbol)
                     .font(.footnote)

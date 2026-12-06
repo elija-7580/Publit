@@ -1040,7 +1040,9 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(bringUp(all, in: app), "no departure board loaded")
         all.tap()
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 10), "stop screen did not open")
-        app.segmentedControls.buttons["Lines"].tap()
+        // The stop has the same map at the top as Nearby, with the key to the full map.
+        XCTAssertTrue(app.buttons["mapHeroExpand"].waitForExistence(timeout: 10), "no map at the top of the stop")
+        app.buttons["Lines"].firstMatch.tap()
         // Lazy list: the rows exist only once scrolled near (the board starts with actions and filters).
         XCTAssertTrue(reveal(app.descendants(matching: .any)["lineAtStop"].firstMatch, in: app), "no lines at the station")
         sleep(1)

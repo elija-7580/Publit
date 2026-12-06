@@ -117,11 +117,13 @@ struct TripView: View {
                                 }
                             }
                         } label: {
-                            StopTimeRow(stop: stop, isFocus: focusStops.contains(i),
-                                        isPast: isPast(i, progress: progress), realTime: leg.realTime)
-                                .contentShape(Rectangle())
+                            StopTimeRow(stop: stop, index: i, count: stops.count, isFocus: focusStops.contains(i),
+                                        progress: progress, realTime: leg.realTime, color: leg.lineStroke)
                         }
                         .tint(.primary)
+                        // The rail runs through the rows: no separators, the diagram's insets on the row itself.
+                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 16))
+                        .listRowSeparator(.hidden)
                         .accessibilityIdentifier("tripStop")
                     }
                 }
@@ -350,38 +352,51 @@ private struct TripMap: View, Equatable {
     }
 }
 
+/// One stop of the vehicle's trip on the same line as the live trip's overview (`DiagramRow`, like ÖBB
+/// Scotty): the time on the left, the line in its colour through every row, the travelled part faded,
+/// the stop where you board or get off as a ringed station, the stop the vehicle is at or heading to
+/// with the yellow dot. One look for stops wherever a ride's stops are listed (feedback 2026-12-06).
 private struct StopTimeRow: View {
     let stop: Place
+    let index: Int
+    let count: Int
     let isFocus: Bool
-    let isPast: Bool
+    let progress: TripProgress
     let realTime: Bool
+    let color: Color
 
     var body: some View {
-        let time = stop.departure ?? stop.arrival
-        let scheduled = stop.scheduledDeparture ?? stop.scheduledArrival
-        let delay = time.flatMap { t in scheduled.map { Int((t.timeIntervalSince($0) / 60).rounded()) } } ?? 0
-        // Same reading order as the departure rows on the start screen: the stop on the left,
-        // its time on the right.
-        HStack(spacing: 10) {
-            Text(stop.name)
-                .font(.subheadline.weight(isFocus ? .bold : .regular))
-                .lineLimit(1)
-                .strikethrough(stop.cancelled == true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let track = stop.track, !track.isEmpty {
-                Text("Pl. \(track)").font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(1).fixedSize()
+        let mark = Self.mark(index, progress: progress)
+        let reached = { (i: Int) in Self.mark(i, progress: progress) == .past || Self.mark(i, progress: progress) == .here }
+        DiagramRow(time: stop.departure ?? stop.arrival,
+                   scheduled: realTime ? (stop.scheduledDeparture ?? stop.scheduledArrival) : nil, tz: stop.tz,
+                   top: index == 0 ? .none : .line(done: reached(index)),
+                   bottom: index == count - 1 ? .none : .line(done: reached(index + 1)),
+                   node: mark == .here || mark == .next ? .you : (isFocus ? .station : .stop),
+                   color: color, done: mark == .past, small: !isFocus) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: stop.name)
+                    .font((isFocus ? Font.subheadline : .footnote).weight(isFocus || mark == .here || mark == .next ? .semibold : .regular))
+                    .strikethrough(stop.cancelled == true)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                if let track = TransitLabels.clean(stop.track) {
+                    Text(verbatim: L10n.f("Pl. %@", track))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .lineLimit(1).fixedSize()
+                }
             }
-            if realTime && delay > 0 {
-                Text("+\(delay)").font(.caption.monospacedDigit()).foregroundStyle(Color.delay)
-                    .lineLimit(1).fixedSize()
-            }
-            Text(time.map { Fmt.time($0, tz: stop.tz) } ?? "–")
-                .font(.subheadline.weight(isFocus ? .bold : .regular).monospacedDigit())
-                .lineLimit(1).fixedSize()
-                .frame(minWidth: 52, alignment: .trailing)
         }
-        .foregroundStyle(isPast ? Color.secondary : Color.primary)
+    }
+
+    /// Where the vehicle is, as on the live trip's stops; before it leaves and after it arrives no stop has the dot.
+    static func mark(_ i: Int, progress: TripProgress) -> GuideStopRow.Mark {
+        switch progress {
+        case .notStarted: return .ahead
+        case .finished: return .past
+        case .atStop(let s): return i < s ? .past : i == s ? .here : .ahead
+        case .between(let s, _): return i <= s ? .past : i == s + 1 ? .next : .ahead
+        }
     }
 }
 
