@@ -12,8 +12,8 @@ struct TicketsView: View {
     var body: some View {
         List {
             if store.tickets.isEmpty {
-                ContentUnavailableView("No tickets yet", systemImage: "ticket",
-                                       description: Text("Add a screenshot of a pass such as KlimaTicket or Deutschlandticket, a one-way ticket, or a link to the app your ticket lives in."))
+                EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
+                           message: L10n.t("Add a screenshot of a pass such as KlimaTicket or Deutschlandticket, a one-way ticket, or a link to the app your ticket lives in."))
             }
             if !store.passes.isEmpty {
                 Section("Passes") {
@@ -179,8 +179,8 @@ struct TicketDisplayView: View {
         NavigationStack {
             Group {
                 if tickets.isEmpty {
-                    ContentUnavailableView("No ticket", systemImage: "ticket",
-                                           description: Text("Add tickets in Settings → My tickets."))
+                    EmptyState(title: L10n.t("No ticket"), systemImage: "ticket",
+                               message: L10n.t("Add tickets in Settings → My tickets."))
                 } else {
                     TabView {
                         ForEach(tickets) { t in page(t) }

@@ -24,7 +24,7 @@ struct ChangePointView: View {
             if let leg {
                 Section {
                     if loading && stops.isEmpty {
-                        HStack { Spacer(); ProgressView(); Spacer() }
+                        LogoLoader()
                     }
                     ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
                         let planned = RouteBuilder.samePlace(stop, leg.to)
@@ -131,7 +131,7 @@ private struct ChangePointChoicesView: View {
                     .accessibilityIdentifier("changePointChoice")
                 }
                 if loading {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    LogoLoader()
                 } else if let failure {
                     Text(failure).font(.footnote).foregroundStyle(.secondary)
                         .accessibilityIdentifier("changePointFailure")

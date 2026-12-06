@@ -239,7 +239,7 @@ struct PastTripsView: View {
         .readableWidth()
         .inkList()
         .overlay {
-            if past.isEmpty { ContentUnavailableView("Past trips", systemImage: "clock.arrow.circlepath") }
+            if past.isEmpty { EmptyState(title: L10n.t("Past trips"), systemImage: "clock.arrow.circlepath") }
         }
         .navigationTitle("Past trips")
         .screenTrail("Past trips")

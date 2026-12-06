@@ -31,7 +31,7 @@ struct RideCheckRow: View {
                     Label("I'm on this vehicle", systemImage: "checkmark.circle")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .accessibilityIdentifier("rideCheckConfirm")
             } else {
                 Button {
@@ -43,7 +43,7 @@ struct RideCheckRow: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.soft)
                 .disabled(loading)
                 .accessibilityIdentifier("rideCheckPlanFromVehicle")
                 if failed {

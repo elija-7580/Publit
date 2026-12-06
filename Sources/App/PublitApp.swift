@@ -520,13 +520,13 @@ enum RootTab {
             if wide { WideMapScreen { PlanView() } } else { NavigationStack { PlanView() }.liveTripBar() }
         case .tickets:
             if wide {
-                WideSplitScreen(list: { PassWalletView() }, placeholder: "Choose a ticket", symbol: "ticket")
+                WideSplitScreen(list: { PassWalletView() }, placeholder: L10n.t("Choose a ticket"), symbol: "ticket")
             } else {
                 NavigationStack { PassWalletView() }.liveTripBar()
             }
         case .favorites:
             if wide {
-                WideSplitScreen(list: { FavoritesView() }, placeholder: "Choose a trip or place", symbol: "star")
+                WideSplitScreen(list: { FavoritesView() }, placeholder: L10n.t("Choose a trip or place"), symbol: "star")
             } else {
                 NavigationStack { FavoritesView() }.liveTripBar()
             }

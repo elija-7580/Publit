@@ -47,7 +47,7 @@ struct NearbyMap: View {
             // north up and does not turn).
             YouAreHere(here: here, heading: heading)
         }
-        .mapStyle(.standard(pointsOfInterest: .excludingAll))
+        .publitMapStyle()
         .mapControls { MapUserLocationButton(); MapCompass() }
         .mapControlVisibility(preview ? .hidden : .automatic)
         .onChange(of: groups.first?.id, initial: true) { frame() }
