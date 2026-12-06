@@ -2,6 +2,22 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.4 (build 146) – 2026-12-06
+
+### Deutsch
+
+- Live-Fahrt: Kacheln für Start, jede Fahrt, jeden Umstieg und die Ankunft statt getrennter Etappen-, Fahrt- und Umstiegskarten; nichts doppelt, mehr Karte sichtbar, weichere Zahlenwechsel.
+- Gespeicherte Fahrten: Schritte als durchgehende Linie wie in der Live-Fahrt.
+- Karte: Züge in der Farbe ihres Linien-Abzeichens, rausgezoomt und nah.
+- Planen: Netz und Aktualisierungszeit von unter „Earlier connections“ ans Ende der Liste verschoben.
+
+### English
+
+- Live trip: tiles for start, each ride, each change and arrival instead of separate stage, ride and change cards; nothing shown twice, more map in view, softer number changes.
+- Saved trips: steps as the continuous line of the live trip.
+- Map: trains drawn in the colour of their line badge, zoomed out and close in.
+- Plan: network and update time moved from under "Earlier connections" to the end of the list.
+
 ## Publit 1.3 (build 145) – 2026-12-05
 
 ### Deutsch

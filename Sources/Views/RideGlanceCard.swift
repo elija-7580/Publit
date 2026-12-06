@@ -9,11 +9,31 @@ import SwiftUI
 struct RideGlanceCard: View {
     let leg: Leg
     let progress: TripProgress
-    let onTap: () -> Void
+    var onTap: () -> Void = {}
+    /// Inside the ride's own card of the live trip (Dec 2026): no card of its own, no tap.
+    var embedded = false
+    /// On the ride under way: the minutes to the stop to get off at, next to the stops left.
+    var minutesLeft: Int? = nil
 
     static let height: CGFloat = 92
 
     var body: some View {
+        if embedded {
+            content
+        } else {
+            content
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.primary.opacity(0.06)))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .onTapGesture(perform: onTap)
+                .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         let stops = leg.allStops
         let nodes = RideGlance.nodes(count: stops.count, progress: progress)
         let left = TripGuide.stopsLeft(progress, count: stops.count)
@@ -26,6 +46,16 @@ struct RideGlanceCard: View {
                 Spacer(minLength: 6)
                 Text(verbatim: left == 0 ? L10n.t("Next stop") : Fmt.stops(left))
                     .font(.footnote.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                    .contentTransition(.numericText(countsDown: true))
+                if let minutesLeft {
+                    // The minutes to the stop to get off at, large: the number that matters on board.
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(verbatim: "\(minutesLeft)").font(.title3.weight(.heavy).monospacedDigit())
+                            .contentTransition(.numericText(countsDown: true))
+                        Text(verbatim: "min").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                    }
+                    .fixedSize()
+                }
             }
             rail(nodes)
                 .frame(height: 16)
@@ -44,15 +74,9 @@ struct RideGlanceCard: View {
                 }
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.primary.opacity(0.06)))
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .onTapGesture(perform: onTap)
+        .animation(.snappy, value: progress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: RideGlance.spoken(stops: stops.map(\.name), progress: progress)))
-        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("liveRideGlance")
     }
 
