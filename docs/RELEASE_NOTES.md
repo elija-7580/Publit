@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.4 (build 148) – 2026-12-06
+
+### Deutsch
+
+- Routenoptionen sind Kacheln und Kapseln statt eines langen Formulars; Smart Routing hat eine eigene Seite.
+- In Abschnitten planen sucht schneller, und jeder Halt hat ein eigenes Blatt: Aufenthalt, Abfahrtszeit, Ankunft bis.
+
+### English
+
+- Route options are tiles and capsules instead of a long form; smart routing has its own page.
+- Plan in sections searches faster and each stop has its own sheet: stay, departure time, be there by.
+
 ## Publit 1.4 (build 146) – 2026-12-06
 
 ### Deutsch

@@ -76,7 +76,18 @@ struct SectionRow: View {
                 Text(verbatim: section.mode.title).font(.footnote).foregroundStyle(.secondary)
             }
         case .loading:
-            HStack(spacing: 8) { ProgressView(); Text(verbatim: section.mode.title).font(.footnote).foregroundStyle(.secondary) }
+            // The same soft field the way found will fill (Dec 2026): it fades in where the spinner was, no jump.
+            HStack(spacing: 10) {
+                ProgressView()
+                Image(systemName: section.mode.symbol).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(verbatim: section.mode.title).font(.footnote).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 40)
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .bevelField(radius: 14)
+            .transition(.opacity)
         case .failed:
             HStack {
                 Text("This section could not be loaded.").font(.footnote).foregroundStyle(.secondary)
