@@ -57,6 +57,7 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .city, line: "R 5", tripId: "x_it-trenord_1"), "17707F")
         XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .detail, line: "IC 3037", tripId: "x_nl-ns_1"), "1D3F8F")
         XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .overview), "E3000F")
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .city, line: "S1", tripId: at), LiveMap.cityGreyHex)
+        XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .city, line: "S1", tripId: at), LiveMap.cityGreyHex,
+                          "Dec 2026: trams keep their colour over a city")
     }
 }
