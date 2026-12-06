@@ -1,0 +1,400 @@
+    t =    22.32s Checking existence of `"storyNext" Button`
+    t =    22.54s Tap "storyNext" Button
+    t =    22.54s     Wait for io.github.elija7580.publit to idle
+    t =    22.55s     Find the "storyNext" Button
+    t =    22.70s     Check for interrupting elements affecting "storyNext" Button
+    t =    22.83s     Synthesize event
+    t =    23.16s     Wait for io.github.elija7580.publit to idle
+    t =    26.45s Added attachment named 'story-1'
+    t =    26.45s Checking existence of `"storyNext" Button`
+    t =    26.65s Tap "storyNext" Button
+    t =    26.65s     Wait for io.github.elija7580.publit to idle
+    t =    26.65s     Find the "storyNext" Button
+    t =    26.87s     Check for interrupting elements affecting "storyNext" Button
+    t =    27.00s     Synthesize event
+    t =    27.33s     Wait for io.github.elija7580.publit to idle
+    t =    30.55s Added attachment named 'story-2'
+    t =    30.55s Checking existence of `"storyNext" Button`
+    t =    30.80s Tap "storyNext" Button
+    t =    30.80s     Wait for io.github.elija7580.publit to idle
+    t =    30.80s     Find the "storyNext" Button
+    t =    30.98s     Check for interrupting elements affecting "storyNext" Button
+    t =    31.13s     Synthesize event
+    t =    31.44s     Wait for io.github.elija7580.publit to idle
+    t =    34.72s Added attachment named 'story-3'
+    t =    34.73s Checking existence of `"storyNext" Button`
+    t =    34.88s Tap "storyNext" Button
+    t =    34.88s     Wait for io.github.elija7580.publit to idle
+    t =    34.89s     Find the "storyNext" Button
+    t =    35.05s     Check for interrupting elements affecting "storyNext" Button
+    t =    35.17s     Synthesize event
+    t =    35.48s     Wait for io.github.elija7580.publit to idle
+    t =    38.67s Added attachment named 'story-4'
+    t =    38.68s Checking existence of `"storyNext" Button`
+    t =    38.79s Tap "storyNext" Button
+    t =    38.79s     Wait for io.github.elija7580.publit to idle
+    t =    38.80s     Find the "storyNext" Button
+    t =    38.92s     Check for interrupting elements affecting "storyNext" Button
+    t =    39.03s     Synthesize event
+    t =    39.35s     Wait for io.github.elija7580.publit to idle
+    t =    42.63s Added attachment named 'story-5'
+    t =    42.63s Checking existence of `"storyNext" Button`
+    t =    42.77s Tap "storyNext" Button
+    t =    42.77s     Wait for io.github.elija7580.publit to idle
+    t =    42.78s     Find the "storyNext" Button
+    t =    42.95s     Check for interrupting elements affecting "storyNext" Button
+    t =    43.09s     Synthesize event
+    t =    43.42s     Wait for io.github.elija7580.publit to idle
+    t =    46.64s Added attachment named 'story-6'
+    t =    46.65s Checking existence of `"storyNext" Button`
+    t =    46.79s Tap "storyNext" Button
+    t =    46.79s     Wait for io.github.elija7580.publit to idle
+    t =    46.80s     Find the "storyNext" Button
+    t =    46.96s     Check for interrupting elements affecting "storyNext" Button
+    t =    47.11s     Synthesize event
+    t =    47.42s     Wait for io.github.elija7580.publit to idle
+    t =    50.65s Added attachment named 'story-7'
+    t =    50.65s Checking existence of `"storyNext" Button`
+    t =    50.81s Waiting 5.0s for "storyDone" Button to exist
+    t =    51.82s     Checking `Expect predicate `existsNoRetry == 1` for object "storyDone" Button`
+    t =    51.82s         Checking existence of `"storyDone" Button`
+    t =    52.02s Tap "storyDone" Button
+    t =    52.02s     Wait for io.github.elija7580.publit to idle
+    t =    52.03s     Find the "storyDone" Button
+    t =    52.21s     Check for interrupting elements affecting "storyDone" Button
+    t =    52.35s     Synthesize event
+    t =    52.66s     Wait for io.github.elija7580.publit to idle
+    t =    55.03s Checking existence of `"storyDone" Button`
+    t =    55.15s Terminate io.github.elija7580.publit:78341
+2026-12-06 17:04:44.813 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:04:44.820 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:04:44.823 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    56.15s Open io.github.elija7580.publit
+    t =    56.16s     Launch io.github.elija7580.publit
+2026-12-06 17:04:45.757 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 17:04:45.757 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-06 17:04:46.100 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    57.78s         Setting up automation session
+    t =    64.41s         Wait for io.github.elija7580.publit to idle
+    t =    73.26s Checking existence of `"storyNext" Button`
+    t =    73.84s Tear Down
+    t =    74.22s     Added attachment named 'failed-testF30WhatsNewStory'
+TIMING: -[PublitUITests testF30WhatsNewStory] 74 s
+Test Case '-[PublitUITests.PublitUITests testF30WhatsNewStory]' passed (74.577 seconds).
+Test Case '-[PublitUITests.PublitUITests testF31HeroMapScrollsWithList]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-06 17:05:04.091
+    t =     0.04s Set Up
+    t =     0.04s Open io.github.elija7580.publit
+    t =     0.04s     Launch io.github.elija7580.publit
+    t =     0.04s         Terminate io.github.elija7580.publit:80957
+2026-12-06 17:05:04.482 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:05:04.527 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:05:04.782 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:05:06.324 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 17:05:06.324 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-06 17:05:06.491 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     3.46s         Setting up automation session
+    t =    10.24s         Wait for io.github.elija7580.publit to idle
+    t =    15.09s Waiting 15.0s for "whereToNow" Button to exist
+    t =    16.14s     Checking `Expect predicate `existsNoRetry == 1` for object "whereToNow" Button`
+    t =    16.14s         Checking existence of `"whereToNow" Button`
+    t =    17.15s Waiting 5.0s for "mapHeroExpand" Button to exist
+    t =    18.19s     Checking `Expect predicate `existsNoRetry == 1` for object "mapHeroExpand" Button`
+    t =    18.19s         Checking existence of `"mapHeroExpand" Button`
+    t =    20.38s Find the "whereToNow" Button
+    t =    20.54s Find the "mapHeroExpand" Button
+    t =    20.68s Press Target Application 'io.github.elija7580.publit'[0.50, 0.80] for 0.1 seconds, then drag to Target Application 'io.github.elija7580.publit'[0.50, 0.65] with velocity of 250.00 pixels per second, and then hold for 0.5 seconds 
+    t =    20.68s     Wait for io.github.elija7580.publit to idle
+    t =    20.69s     Find the Target Application 'io.github.elija7580.publit'
+    t =    20.79s     Check for interrupting elements affecting "Publit" Application
+    t =    20.93s     Synthesize event
+    t =    20.93s         Find the Target Application 'io.github.elija7580.publit'
+    t =    21.01s         Find the Target Application 'io.github.elija7580.publit'
+    t =    21.11s         Find the Target Application 'io.github.elija7580.publit'
+    t =    21.18s         Find the Target Application 'io.github.elija7580.publit'
+    t =    21.29s         Find the Target Application 'io.github.elija7580.publit'
+    t =    22.77s     Wait for io.github.elija7580.publit to idle
+    t =    24.05s Added attachment named 'hero-scrolled'
+    t =    24.07s Find the "whereToNow" Button
+    t =    24.37s Find the "mapHeroExpand" Button
+    t =    24.80s Find the "whereToNow" Button
+    t =    25.05s Find the "mapHeroExpand" Button
+HEROPROBE card 443.0->326.0 map 362.0->245.0
+    t =    25.23s Tear Down
+    t =    25.50s     Added attachment named 'failed-testF31HeroMapScrollsWithList'
+TIMING: -[PublitUITests testF31HeroMapScrollsWithList] 25 s
+Test Case '-[PublitUITests.PublitUITests testF31HeroMapScrollsWithList]' passed (25.750 seconds).
+Test Case '-[PublitUITests.PublitUITests testF32GuidedTour]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-06 17:05:29.841
+    t =     0.04s Set Up
+    t =     0.04s Setting simulated location to <+48.13720000,+11.57550000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 12/6/26, 5:05:29 PM Greenwich Mean Time
+    t =     0.04s Open io.github.elija7580.publit
+    t =     0.04s     Launch io.github.elija7580.publit
+    t =     0.05s         Terminate io.github.elija7580.publit:81517
+2026-12-06 17:05:30.223 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:05:30.225 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:05:30.226 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:05:31.101 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 17:05:31.101 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-06 17:05:31.293 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     2.45s         Setting up automation session
+    t =     8.72s         Wait for io.github.elija7580.publit to idle
+    t =    13.79s Waiting 20.0s for "onboardingNext" Button to exist
+    t =    14.82s     Checking `Expect predicate `existsNoRetry == 1` for object "onboardingNext" Button`
+    t =    14.82s         Checking existence of `"onboardingNext" Button`
+    t =    16.19s Added attachment named 'tour-0-welcome'
+    t =    16.19s Tap "onboardingNext" Button
+    t =    16.19s     Wait for io.github.elija7580.publit to idle
+    t =    16.20s     Find the "onboardingNext" Button
+    t =    16.42s     Check for interrupting elements affecting "onboardingNext" Button
+    t =    16.56s     Synthesize event
+    t =    16.88s     Wait for io.github.elija7580.publit to idle
+    t =    16.88s Waiting 5.0s for "onboardingTour" Button to exist
+    t =    17.89s     Checking `Expect predicate `existsNoRetry == 1` for object "onboardingTour" Button`
+    t =    17.89s         Checking existence of `"onboardingTour" Button`
+    t =    18.24s Added attachment named 'tour-1-offer'
+    t =    18.25s Tap "onboardingTour" Button
+    t =    18.25s     Wait for io.github.elija7580.publit to idle
+    t =    18.25s     Find the "onboardingTour" Button
+    t =    18.41s     Check for interrupting elements affecting "onboardingTour" Button
+    t =    18.52s     Synthesize event
+    t =    18.82s     Wait for io.github.elija7580.publit to idle
+    t =    19.17s Waiting 10.0s for "tourCard-location" Other to exist
+    t =    20.22s     Checking `Expect predicate `existsNoRetry == 1` for object "tourCard-location" Other`
+    t =    20.22s         Checking existence of `"tourCard-location" Other`
+    t =    20.71s Added attachment named 'tour-2-location'
+    t =    20.71s Checking existence of `"tourAllowLocation" Button`
+    t =    20.90s Checking existence of `"tourNext" Button`
+    t =    21.05s Tap "tourNext" Button
+    t =    21.06s     Wait for io.github.elija7580.publit to idle
+    t =    21.06s     Find the "tourNext" Button
+    t =    21.23s     Check for interrupting elements affecting "tourNext" Button
+    t =    21.38s     Synthesize event
+    t =    21.69s     Wait for io.github.elija7580.publit to idle
+    t =    21.75s Waiting 8.0s for "tourNext" Button to exist
+    t =    22.75s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    22.76s         Checking existence of `"tourNext" Button`
+    t =    25.24s Added attachment named 'tour-3'
+    t =    25.25s Tap "tourNext" Button
+    t =    25.25s     Wait for io.github.elija7580.publit to idle
+    t =    25.26s     Find the "tourNext" Button
+    t =    25.38s     Check for interrupting elements affecting "tourNext" Button
+    t =    25.49s     Synthesize event
+    t =    25.79s     Wait for io.github.elija7580.publit to idle
+    t =    25.80s Waiting 8.0s for "tourNext" Button to exist
+    t =    26.84s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    26.84s         Checking existence of `"tourNext" Button`
+    t =    29.15s Added attachment named 'tour-4'
+    t =    29.16s Tap "tourNext" Button
+    t =    29.16s     Wait for io.github.elija7580.publit to idle
+    t =    29.16s     Find the "tourNext" Button
+    t =    29.27s     Check for interrupting elements affecting "tourNext" Button
+    t =    29.36s     Synthesize event
+    t =    29.67s     Wait for io.github.elija7580.publit to idle
+    t =    29.68s Waiting 8.0s for "tourNext" Button to exist
+    t =    30.72s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    30.72s         Checking existence of `"tourNext" Button`
+    t =    33.07s Added attachment named 'tour-5'
+    t =    33.07s Tap "tourNext" Button
+    t =    33.07s     Wait for io.github.elija7580.publit to idle
+    t =    33.08s     Find the "tourNext" Button
+    t =    33.19s     Check for interrupting elements affecting "tourNext" Button
+    t =    33.27s     Synthesize event
+    t =    33.59s     Wait for io.github.elija7580.publit to idle
+    t =    35.13s Waiting 8.0s for "tourNext" Button to exist
+    t =    36.15s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    36.16s         Checking existence of `"tourNext" Button`
+    t =    38.59s Added attachment named 'tour-6'
+    t =    38.59s Tap "tourNext" Button
+    t =    38.59s     Wait for io.github.elija7580.publit to idle
+    t =    38.60s     Find the "tourNext" Button
+    t =    38.73s     Check for interrupting elements affecting "tourNext" Button
+    t =    38.82s     Synthesize event
+    t =    39.13s     Wait for io.github.elija7580.publit to idle
+    t =    39.14s Waiting 8.0s for "tourNext" Button to exist
+    t =    40.20s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    40.21s         Checking existence of `"tourNext" Button`
+    t =    42.75s Added attachment named 'tour-7'
+    t =    42.75s Tap "tourNext" Button
+    t =    42.75s     Wait for io.github.elija7580.publit to idle
+    t =    42.76s     Find the "tourNext" Button
+    t =    42.87s     Check for interrupting elements affecting "tourNext" Button
+    t =    42.95s     Synthesize event
+    t =    43.26s     Wait for io.github.elija7580.publit to idle
+    t =    44.51s Waiting 8.0s for "tourNext" Button to exist
+    t =    45.55s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    45.56s         Checking existence of `"tourNext" Button`
+    t =    47.97s Added attachment named 'tour-8'
+    t =    47.98s Tap "tourNext" Button
+    t =    47.98s     Wait for io.github.elija7580.publit to idle
+    t =    47.98s     Find the "tourNext" Button
+    t =    48.10s     Check for interrupting elements affecting "tourNext" Button
+    t =    48.19s     Synthesize event
+    t =    48.51s     Wait for io.github.elija7580.publit to idle
+    t =    49.92s Waiting 8.0s for "tourNext" Button to exist
+    t =    50.95s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    50.96s         Checking existence of `"tourNext" Button`
+    t =    53.53s Added attachment named 'tour-9'
+    t =    53.54s Tap "tourNext" Button
+    t =    53.54s     Wait for io.github.elija7580.publit to idle
+    t =    53.56s     Find the "tourNext" Button
+    t =    53.94s     Check for interrupting elements affecting "tourNext" Button
+    t =    54.20s     Synthesize event
+    t =    54.56s     Wait for io.github.elija7580.publit to idle
+    t =    56.17s Waiting 8.0s for "tourNext" Button to exist
+    t =    57.20s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    57.20s         Checking existence of `"tourNext" Button`
+    t =    59.13s         Capturing element debug description
+    t =    59.23s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    59.23s         Checking existence of `"tourNext" Button`
+    t =    60.10s         Capturing element debug description
+    t =    60.17s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    60.17s         Checking existence of `"tourNext" Button`
+    t =    60.95s         Capturing element debug description
+    t =    61.26s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    61.26s         Checking existence of `"tourNext" Button`
+    t =    61.51s         Capturing element debug description
+    t =    62.24s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    62.24s         Checking existence of `"tourNext" Button`
+    t =    62.70s         Capturing element debug description
+    t =    63.23s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    63.23s         Checking existence of `"tourNext" Button`
+    t =    63.39s         Capturing element debug description
+    t =    64.17s     Checking `Expect predicate `existsNoRetry == 1` for object "tourNext" Button`
+    t =    64.17s         Checking existence of `"tourNext" Button`
+    t =    64.31s         Capturing element debug description
+    t =    64.31s     Checking existence of `"tourNext" Button`
+    t =    64.43s Collecting debug information to assist test failure triage
+    t =    64.43s     Requesting snapshot of accessibility hierarchy for app with pid 82414
+    t =    64.69s Waiting 5.0s for "tourDone" Button to exist
+    t =    65.71s     Checking `Expect predicate `existsNoRetry == 1` for object "tourDone" Button`
+    t =    65.71s         Checking existence of `"tourDone" Button`
+    t =    66.20s Added attachment named 'tour-10-done'
+    t =    66.20s Tap "tourDone" Button
+    t =    66.20s     Wait for io.github.elija7580.publit to idle
+    t =    66.21s     Find the "tourDone" Button
+    t =    66.42s     Check for interrupting elements affecting "tourDone" Button
+    t =    66.55s     Synthesize event
+    t =    66.90s     Wait for io.github.elija7580.publit to idle
+    t =    67.91s Checking existence of `"tourNext" Button`
+    t =    68.10s Tear Down
+    t =    68.41s     Added attachment named 'failed-testF32GuidedTour'
+TIMING: -[PublitUITests testF32GuidedTour] 68 s
+Test Case '-[PublitUITests.PublitUITests testF32GuidedTour]' passed (68.783 seconds).
+Test Case '-[PublitUITests.PublitUITests testF41HeroMapOpensStationMap]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-06 17:06:38.625
+    t =     0.08s Set Up
+    t =     0.08s Open io.github.elija7580.publit
+    t =     0.08s     Launch io.github.elija7580.publit
+    t =     0.08s         Terminate io.github.elija7580.publit:82414
+2026-12-06 17:06:39.033 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:06:39.049 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:06:39.074 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:06:39.742 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 17:06:39.742 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-06 17:06:40.498 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     2.96s         Setting up automation session
+    t =    11.30s         Wait for io.github.elija7580.publit to idle
+    t =    17.90s Waiting 15.0s for "mapHeroExpand" Button to exist
+    t =    18.93s     Checking `Expect predicate `existsNoRetry == 1` for object "mapHeroExpand" Button`
+    t =    18.93s         Checking existence of `"mapHeroExpand" Button`
+    t =    22.84s Tap "mapHeroExpand" Button
+    t =    22.84s     Wait for io.github.elija7580.publit to idle
+    t =    22.85s     Find the "mapHeroExpand" Button
+    t =    23.14s     Check for interrupting elements affecting "mapHeroExpand" Button
+    t =    23.33s     Synthesize event
+    t =    23.68s     Wait for io.github.elija7580.publit to idle
+    t =    26.06s Waiting 10.0s for "Stations" NavigationBar to exist
+    t =    27.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Stations" NavigationBar`
+    t =    27.16s         Checking existence of `"Stations" NavigationBar`
+    t =    28.45s Added attachment named 'hero-expanded'
+    t =    28.45s Tap "Done" Button
+    t =    28.45s     Wait for io.github.elija7580.publit to idle
+    t =    28.47s     Find the "Done" Button
+    t =    30.19s     Check for interrupting elements affecting "Done" Button
+    t =    30.90s     Synthesize event
+    t =    31.30s     Wait for io.github.elija7580.publit to idle
+    t =    32.14s Waiting 10.0s for "whereToNow" Button to exist
+    t =    33.17s     Checking `Expect predicate `existsNoRetry == 1` for object "whereToNow" Button`
+    t =    33.17s         Checking existence of `"whereToNow" Button`
+    t =    33.31s Press Target Application 'io.github.elija7580.publit'[0.50, 0.80] for 0.1 seconds, then drag to Target Application 'io.github.elija7580.publit'[0.50, 0.65] with velocity of 250.00 pixels per second, and then hold for 0.5 seconds 
+    t =    33.31s     Wait for io.github.elija7580.publit to idle
+    t =    33.32s     Find the Target Application 'io.github.elija7580.publit'
+    t =    33.45s     Check for interrupting elements affecting "Publit" Application
+    t =    33.60s     Synthesize event
+    t =    33.60s         Find the Target Application 'io.github.elija7580.publit'
+    t =    33.70s         Find the Target Application 'io.github.elija7580.publit'
+    t =    33.80s         Find the Target Application 'io.github.elija7580.publit'
+    t =    33.88s         Find the Target Application 'io.github.elija7580.publit'
+    t =    33.96s         Find the Target Application 'io.github.elija7580.publit'
+    t =    35.44s     Wait for io.github.elija7580.publit to idle
+    t =    36.45s Find the "mapHeroExpand" Button
+    t =    36.73s Tap "mapHeroExpand" Button
+    t =    36.73s     Wait for io.github.elija7580.publit to idle
+    t =    36.74s     Find the "mapHeroExpand" Button
+    t =    36.90s     Check for interrupting elements affecting "mapHeroExpand" Button
+    t =    37.04s     Synthesize event
+    t =    37.35s     Wait for io.github.elija7580.publit to idle
+    t =    38.87s Waiting 10.0s for "Stations" NavigationBar to exist
+    t =    39.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Stations" NavigationBar`
+    t =    39.97s         Checking existence of `"Stations" NavigationBar`
+    t =    40.54s Tear Down
+    t =    40.96s     Added attachment named 'failed-testF41HeroMapOpensStationMap'
+TIMING: -[PublitUITests testF41HeroMapOpensStationMap] 40 s
+Test Case '-[PublitUITests.PublitUITests testF41HeroMapOpensStationMap]' passed (41.294 seconds).
+Test Case '-[PublitUITests.PublitUITests testLiveTripOpensSavedUndatedTicketInsteadOfImport]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-06 17:07:19.919
+    t =     0.04s Set Up
+    t =     0.05s Open io.github.elija7580.publit
+    t =     0.05s     Launch io.github.elija7580.publit
+    t =     0.05s         Terminate io.github.elija7580.publit:85515
+2026-12-06 17:07:20.178 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:20.180 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:20.189 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:21.014 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-06 17:07:21.014 xcodebuild[27522:78343] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-06 17:07:21.368 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     2.12s         Setting up automation session
+    t =    10.17s         Wait for io.github.elija7580.publit to idle
+    t =    15.89s Waiting 15.0s for "quickTicket" Button to exist
+    t =    16.91s     Checking `Expect predicate `existsNoRetry == 1` for object "quickTicket" Button`
+    t =    16.91s         Checking existence of `"quickTicket" Button`
+    t =    18.19s Tap "quickTicket" Button
+    t =    18.19s     Wait for io.github.elija7580.publit to idle
+    t =    18.25s     Find the "quickTicket" Button
+    t =    18.65s     Check for interrupting elements affecting "quickTicket" Button
+    t =    18.89s     Synthesize event
+    t =    19.26s     Wait for io.github.elija7580.publit to idle
+    t =    20.47s Waiting 5.0s for "DEMO KlimaTicket — no dates" NavigationBar to exist
+    t =    21.49s     Checking `Expect predicate `existsNoRetry == 1` for object "DEMO KlimaTicket — no dates" NavigationBar`
+    t =    21.50s         Checking existence of `"DEMO KlimaTicket — no dates" NavigationBar`
+    t =    21.76s Checking existence of `"importFile" Button`
+    t =    21.90s Checking existence of `"passMenu" Button`
+    t =    22.29s Added attachment named 'live-undated-ticket'
+    t =    22.30s Terminate io.github.elija7580.publit:86932
+2026-12-06 17:07:42.300 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:42.302 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:42.305 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    23.40s Tear Down
+    t =    24.20s     Added attachment named 'failed-testLiveTripOpensSavedUndatedTicketInsteadOfImport'
+TIMING: -[PublitUITests testLiveTripOpensSavedUndatedTicketInsteadOfImport] 24 s
+Test Case '-[PublitUITests.PublitUITests testLiveTripOpensSavedUndatedTicketInsteadOfImport]' passed (24.421 seconds).
+Test Suite 'PublitUITests' passed at 2026-12-06 17:07:44.347.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1636.330 (1636.365) seconds
+Test Suite 'PublitUITests.xctest' passed at 2026-12-06 17:07:44.354.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1636.330 (1636.372) seconds
+Test Suite 'Selected tests' passed at 2026-12-06 17:07:44.354.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1636.330 (1636.375) seconds
+2026-12-06 17:07:45.055 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:45.056 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:45.065 xcodebuild[27522:78343] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-06 17:07:46.162 xcodebuild[27522:78343] [MT] IDETestOperationsObserverDebug: 1653.995 elapsed -- Testing started completed.
+2026-12-06 17:07:46.162 xcodebuild[27522:78343] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-06 17:07:46.162 xcodebuild[27522:78343] [MT] IDETestOperationsObserverDebug: 1653.995 sec, +1653.995 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Publit/Publit/build/Logs/Test/Test-Publit-2026.12.06_16-40-11-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
