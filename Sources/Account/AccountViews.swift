@@ -145,105 +145,48 @@ struct AccountView: View {
 struct SignInForm: View {
     @Environment(AccountStore.self) private var account
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    @State private var creating = false
-    @State private var email = ""
-    @State private var password = ""
-    @State private var name = ""
     @State private var busy = false
     @State private var problem: String?
-    @State private var notice: String?
-    @State private var twoFactorTicket: String?
-    @State private var code = ""
 
     var body: some View {
         Section {
-            ForEach(account.providers, id: \.id) { provider in
-                Button { Task { await withProvider(provider.id) } } label: {
-                    Label(provider.id == "apple" ? L10n.t("Continue with Apple") : provider.id == "google" ? L10n.t("Continue with Google")
-                          : L10n.f("Continue with %@", provider.name ?? provider.id),
-                          systemImage: provider.id == "apple" ? "apple.logo" : "person.badge.key")
-                }
-                .disabled(busy)
-                .accessibilityIdentifier("signIn-\(provider.id)")
-            }
-        } header: {
-            Text(L10n.t("Sign in"))
-        }
-        Section {
-            if creating {
-                TextField(L10n.t("Name (optional)"), text: $name)
-                    .textContentType(.name)
-            }
-            TextField(L10n.t("E-mail address"), text: $email)
-                .textContentType(.emailAddress)
-                .keyboardType(.emailAddress)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            SecureField(L10n.t("Password"), text: $password)
-                .textContentType(creating ? .newPassword : .password)
-            Button {
-                Task { await withPassword() }
-            } label: {
+            Button { Task { await signIn(register: false) } } label: {
                 HStack {
-                    Text(creating ? L10n.t("Create account") : L10n.t("Sign in"))
+                    Label(L10n.t("Sign in on publit.eu"), systemImage: "person.crop.circle.badge.checkmark")
                     if busy { Spacer(); ProgressView() }
                 }
             }
-            .disabled(busy || !email.contains("@") || password.count < (creating ? 10 : 1))
-            .accessibilityIdentifier("signInEmail")
-            Button(creating ? L10n.t("I already have an account") : L10n.t("Create a new account")) {
-                creating.toggle(); problem = nil
+            .disabled(busy)
+            .accessibilityIdentifier("signInWeb")
+            Button { Task { await signIn(register: true) } } label: {
+                Label(L10n.t("Create account"), systemImage: "person.crop.circle.badge.plus")
             }
-            if !creating {
-                Button(L10n.t("Forgot password?")) { Task { await forgot() } }
-                    .disabled(busy || !email.contains("@"))
-            }
+            .disabled(busy)
+        } header: {
+            Text(L10n.t("Sign in"))
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if creating { Text(L10n.t("At least 10 characters.")) }
-                if let notice { Text(notice) }
+                Text(L10n.t("You sign in on publit.eu: with e-mail, Google, Apple, a passkey or the code from your authenticator app. Then you come straight back here."))
                 if let problem { Text(problem).foregroundStyle(Color.danger) }
             }
         }
-        .task { await account.loadOptions() }
-        .alert(L10n.t("Code from your authenticator app"), isPresented: Binding(get: { twoFactorTicket != nil }, set: { if !$0 { twoFactorTicket = nil } })) {
-            TextField(L10n.t("Code"), text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
-            Button(L10n.t("Sign in")) {
-                guard let ticket = twoFactorTicket else { return }
-                Task { await run { try await account.finishTwoFactor(ticket: ticket, code: code) }; code = "" }
-            }
-            Button(L10n.t("Cancel"), role: .cancel) { code = "" }
-        }
     }
 
-    private func withPassword() async {
-        await run {
-            twoFactorTicket = creating ? try await account.register(email: email, password: password, name: name)
-                : try await account.signIn(email: email, password: password)
-        }
-    }
-
-    private func withProvider(_ id: String) async {
-        await run {
-            twoFactorTicket = try await account.signIn(provider: id) { url in
-                try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: PublitAccount.callbackScheme,
-                                                                preferredBrowserSession: .shared)
-            }
-        }
-    }
-
-    private func forgot() async {
-        await run {
-            try await account.forgotPassword(email: email)
-            notice = L10n.t("If there is an account with this address, a mail with a link is on its way.")
-        }
-    }
-
-    private func run(_ work: () async throws -> Void) async {
+    private func signIn(register: Bool) async {
         busy = true
         problem = nil
         defer { busy = false }
-        do { try await work() } catch { problem = error.localizedDescription }
+        do {
+            try await account.signInOnWeb(register: register) { url in
+                // A private sheet: no "wants to use publit.eu to sign in" prompt; passwords and passkeys still fill in.
+                try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: PublitAccount.callbackScheme,
+                                                                preferredBrowserSession: .ephemeral)
+            }
+        } catch let error as AccountError where error.error == "cancelled" {
+            // Closed by the person: nothing to say.
+        } catch {
+            problem = error.localizedDescription
+        }
     }
 }
 
