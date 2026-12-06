@@ -273,7 +273,8 @@ struct StoryDemo: View {
         case .tickets: TicketsDemo()
         case .getOff: GetOffDemo(active: active)
         case .places(let names): PlacesDemo(names: names, active: active)
-        case .sections(let stops, let rides): SectionsDemo(stops: stops, rides: rides, active: active)
+        case .sections(let stops, let rides, let overnight, let arriveBy):
+            SectionsDemo(stops: stops, rides: rides, overnight: overnight, arriveBy: arriveBy, active: active)
         case .europe(let trains): EuropeDemo(trains: trains, active: active)
         case .lastConnection(let line, let times, let destination):
             LastConnectionDemo(line: line, times: times, destination: destination, active: active)
@@ -284,6 +285,10 @@ struct StoryDemo: View {
         case .liveRadius(let stop, let distance, let place): LiveRadiusDemo(stop: stop, distance: distance, place: place, active: active)
         case .boarding: BoardingDemo(active: active)
         case .cyclingSpeed: CyclingSpeedDemo(active: active)
+        case .liveTiles: LiveTilesDemo(active: active)
+        case .routeTiles: RouteTilesDemo(active: active)
+        case .cityBuses: CityBusesDemo(active: active)
+        case .lineColours: LineColoursDemo(active: active)
         }
     }
 }
@@ -697,10 +702,13 @@ private struct GetOffDemo: View {
 }
 
 /// Plan in sections: the stops appear one after the other, joined by the ride of each section,
-/// then the row to add another stop.
+/// then the row to add another stop. `overnight` marks the stop you stay the night at, `arriveBy`
+/// the time to be at the last stop.
 private struct SectionsDemo: View {
     let stops: [String]
     let rides: [String]
+    var overnight: Int? = nil
+    var arriveBy: String? = nil
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = 0
@@ -725,7 +733,13 @@ private struct SectionsDemo: View {
                     Circle().stroke(Color.routeAhead, lineWidth: 3).frame(width: 14, height: 14).frame(width: 20)
                     Text(verbatim: stops[i])
                         .font(i == 0 || i == stops.count - 1 ? .subheadline.weight(.heavy) : .subheadline.weight(.semibold))
-                    if i > 0 && i < stops.count - 1 {
+                    if i == overnight {
+                        Label(L10n.t("Overnight"), systemImage: "moon.zzz")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color(white: 0.07))
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Color.signature, in: Capsule())
+                    } else if i > 0 && i < stops.count - 1 {
                         Text(L10n.t("Stop in between"))
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(Color(white: 0.07))
@@ -733,6 +747,11 @@ private struct SectionsDemo: View {
                             .background(Color.signature, in: Capsule())
                     }
                     Spacer(minLength: 0)
+                    if i == stops.count - 1, let arriveBy {
+                        Label(L10n.t("Be there by") + " " + arriveBy, systemImage: "flag.checkered")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .frame(height: 30)
                 .opacity(i < shown ? 1 : 0)
