@@ -344,6 +344,9 @@ final class LiveMapTests: XCTestCase {
         XCTAssertNil(LiveMap.casingWidth("SUBWAY", tier: .city), "zoomed out no edge")
         XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .city), 0.8)
         XCTAssertEqual(LiveMap.lineAlpha(LiveMap.railBlueHex, tier: .city), 1)
+        XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .city, mode: "TRAM"), 0.8)
+        XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .city, mode: "BUS"), 0.55, "buses a step quieter")
+        XCTAssertEqual(LiveMap.lineAlpha(LiveMap.cityGreyHex, tier: .detail, mode: "BUS"), 1)
         XCTAssertEqual(LiveMap.dotSize(.city), 8)
         XCTAssertEqual(LiveMap.dotSize(.overview), 6)
     }
@@ -395,5 +398,20 @@ final class LiveMapTests: XCTestCase {
         let kept = LiveMap.capped(buses + [train])
         XCTAssertEqual(kept.count, LiveMap.maxShapes)
         XCTAssertEqual(kept.last?.id, "s1", "the train is kept, and drawn on top")
+    }
+
+    func testCityViewDrawsBusesButNoLongStraightHops() throws {
+        // Dec 2026: buses over the whole city view; a bus hop without a shape 6 km long is no line there.
+        let near = hubSegment(("A", 48.20, 16.30, 0), ("B", 48.205, 16.30, 0), mode: "BUS")
+            .replacingOccurrences(of: "\"polyline\":\"\"", with: "\"polyline\":\"_aeeH_rnbBg^?\"")
+        let far = hubSegment(("C", 48.20, 16.40, 0), ("D", 48.255, 16.40, 0), mode: "BUS")
+            .replacingOccurrences(of: "\"polyline\":\"\"", with: "\"polyline\":\"_aeeH_cbcBwvI?\"")
+        let segs = try decoder.decode([TripSegment].self, from: Data("[\(near),\(far)]".utf8))
+        let city = LiveMap.build(segs, filter: .all, precision: 5, tolerance: 1, tier: .city, buses: true)
+        XCTAssertEqual(city.shapes.count, 1, "the short bus hop stays, the long straight one goes")
+        let detail = LiveMap.build(segs, filter: .all, precision: 5, tolerance: 1, tier: .detail, buses: true)
+        XCTAssertEqual(detail.shapes.count, 2, "close in both stay")
+        XCTAssertTrue(LiveMap.shows("BUS", tier: .city, buses: true))
+        XCTAssertFalse(LiveMap.shows("COACH", tier: .city, buses: true))
     }
 }
