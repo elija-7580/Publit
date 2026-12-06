@@ -168,7 +168,7 @@
 
 ## `Sources/Views/Components/PlanQuickFilters.swift`
 - Views: `PlanQuickFilterChips`
-- Sichtbare Texte: Filters · Remove
+- Sichtbare Texte: Line %@ · Only routes with this line · Filters · Line, e.g. 4 or U3 · Show routes · Show all routes · Cancel · Plan lists only routes that ride this line. · Remove
 
 ## `Sources/Views/Components/RideBasisLine.swift`
 - Views: `RideBasisLine`
@@ -284,7 +284,7 @@
 
 ## `Sources/Views/PlanView.swift`
 - Views: `PlanView`, `DayChip`, `JourneyRail`, `ItineraryRow`, `TimelineBar`
-- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Whole day · Map · Routes · Plan · Via · Remove via · Stay · Move up · Move down · Add stop · Plan in sections · Plan each part separately · No station found near “%@”. · Where to? · not set · Earlier connections · Before %@ · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Departed · Live data · Fare estimate: %@
+- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Whole day · Map · Routes · Plan · Via · Remove via · Stay · Move up · Move down · Add stop · Plan in sections · Plan each part separately · No station found near “%@”. · Where to? · not set · Earlier connections · Before %@ · Later connections were searched too. Try another time, or show all routes. · Show all routes · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Departed · Live data · Fare estimate: %@
 
 ## `Sources/Views/PublitLogo.swift`
 - Views: `PublitLogo`, `PublitAppIcon`
