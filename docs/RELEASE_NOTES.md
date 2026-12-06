@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 154) – 2026-12-06
+
+### Deutsch
+
+- iCloud-Sync lässt sich jetzt einschalten (Einstellungen → Daten); CarPlay ist wieder im Build.
+
+### English
+
+- iCloud sync can now be switched on (Settings → Data); CarPlay is back in the build.
+
 ## Publit 1.3 (build 153) – 2026-12-06
 
 ### Deutsch

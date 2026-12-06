@@ -112,7 +112,7 @@ struct ReleaseStory: Sendable, Identifiable {
         ReleaseStory(
             // Covers all TestFlight builds of 1.3 (the stable release, Elijá 06.12.2026); App Store users come from 1.2 (build 126).
             // At most five cards (concept "Update-Screen"); the rest is listed under "Also new".
-            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 153,
+            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 154,
             headline: "Everything at a glance.",
             thanks: "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
             fixCount: 9,
