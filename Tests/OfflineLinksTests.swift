@@ -44,6 +44,25 @@ final class OfflineLinksTests: XCTestCase {
         XCTAssertNil(DeepLink(url: URL(string: "publit://stop/x")!), "coordinates required")
     }
 
+    /// Links from the Shortcuts app: a destination name (or `lat,lon`), optionally a start; Google Maps names work too.
+    func testPlanLinkForShortcuts() {
+        guard case .plan(let from, let to)? = DeepLink(url: URL(string: "publit://plan?to=mega%20mall")!) else { return XCTFail() }
+        XCTAssertNil(from, "no start: from here")
+        XCTAssertEqual(to.text, "mega mall")
+        XCTAssertNil(to.at)
+        guard case .plan(let f2?, let t2)? = DeepLink(url: URL(string:
+            "publit://plan?api=1&origin=44.4268,%2026.1025&destination=SAS%20gym&travelmode=transit")!) else { return XCTFail() }
+        XCTAssertEqual(f2.at, LatLon(lat: 44.4268, lon: 26.1025))
+        XCTAssertEqual(t2.text, "SAS gym")
+        let link = DeepLink.plan(from: .init(text: "Wien Hbf"), to: .init(text: "48.2,16.37", at: LatLon(lat: 48.2, lon: 16.37)))
+        XCTAssertEqual(DeepLink(url: link.url), link)
+        XCTAssertEqual(DeepLink(url: ShareLinks.web(link)), link, "also as https://publit.eu/open/#plan?…")
+        XCTAssertNil(DeepLink(url: URL(string: "publit://plan?from=Wien")!), "a destination is required")
+        XCTAssertNil(DeepLink(url: URL(string: "publit://plan?to=")!))
+        XCTAssertTrue(AppState.sameSpot(LatLon(lat: 48.2, lon: 16.37), LatLon(lat: 48.2005, lon: 16.3708)))
+        XCTAssertFalse(AppState.sameSpot(LatLon(lat: 48.2, lon: 16.37), LatLon(lat: 48.21, lon: 16.37)))
+    }
+
     func testSharedRouteLinkCarriesTheWholeRoute() throws {
         let data = try Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/plan.json"))
         let it = try TransitousClient.makeDecoder().decode(PlanResponse.self, from: data).itineraries[0]
