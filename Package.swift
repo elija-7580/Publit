@@ -26,7 +26,7 @@ let core = [
     "Models/SmartRouting.swift",
     "Models/RoadTraffic.swift",
     "Models/DelayHistory.swift",
-    "Models/NSCrowding.swift",
+    "Models/Crowding.swift",
     "Models/TransferWalk.swift",
     "Models/TripLearning.swift",
     "Models/ChangeWatch.swift",
