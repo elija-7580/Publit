@@ -103,19 +103,47 @@ route list. A floating capsule never covers the thing it points to: it hides onc
 - Medium + large detents for map selections; background interaction up to medium.
 - Every sheet closes three ways: swipe down, a ✕ (`xmark`, top trailing) or Done, and — on maps — a tap on empty map. The live trip sheet is the exception: no swipe-to-close (too easy to lose the trip), only its close button.
 
+### One building block per job (Dec 2026)
+A screen never draws its own version of something below: it uses the shared piece, so one change reaches
+every screen (feedback 2026-12-06: "the map flows in on Nearby but is a window again on a stop"). A new need
+gets a new shared piece here first, then the screens use it. Android names in brackets (`ui/SharedComponents.kt`,
+`ui/Components.kt`).
+
+| Job | iOS | Android |
+|---|---|---|
+| Map at the top of a screen (edge to edge, fades into the cards, expand key, full map) | `MapHeroSpace` + `inkList(hero:)` | `MapHero` + `FullMap` |
+| Map of a stop (stop or platforms, you) | `StopMap` | `PublitMap` in `MapHero` |
+| Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
+| Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
+| A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
+| Departure row | `DepartureRow` | `DepartureRow` |
+| Line badge | `LineBadge` | `LineBadge` |
+| Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
+| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes |
+| Segment (2–3 choices) | `BevelSegmented` | `BevelSegmented` |
+| Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |
+| Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
+| Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
+| Warning in a card / in a row | `Notice` / `InlineNotice` | — |
+| Data gaps | `CoverageBanner` | `CoverageBanner` |
+| Offline / old times | `OfflineNote` | `OfflineNote` |
+
 ## 4. Screens
 
 ### Map (station map)
 - Top: white mode chips floating below the search bar; hints ("Zoom in to see stations") as white capsules under them.
-- Bottom trailing, one column: **layers** then **my location**, both `.mapControl`. Nothing in the nav bar except Done (trailing, system).
+- Bottom trailing, one column: **compass** (MapKit's `MKCompassButton`, only while the map is turned), **layers**, then **my location**, all inside the safe area. Never the system compass in the top corner (under the search bar, cut off by rounded screen corners, #335). Nothing in the nav bar except Done (trailing, system).
+- Look like Apple Maps' transit view (rules in `LiveMap`): muted base map, points of interest off by default. Zoomed out thin lines without edges (trains and metros 2.25 pt, trams 1.25 grey, buses 1), trains without a colour of their own in one rail blue (night shade on dark maps), small equal station dots (blue where trains stop), only the big stations named and one name bigger; vehicles as 8/6 pt dots. Close in 4/3/2.5 pt lines on a 1 pt edge, line badges never touching (a crowded one becomes a dot). Station symbols lifted on dark maps so they read at night.
 - Loading: the logo mark in a white circle in the middle, not blocking taps.
 - Selections open a sheet; the picked place's marker goes when the sheet closes.
 
 ### Plan
-- From / To card with the connector stroke; swap key on the right; search key (ink circle with a magnifier) right next to the destination.
-- Depart / Arrive as a large segment, the date and time below it, a soft "Now" button at the end of that row.
-- Results: network header ("Venice · ACTV"), route rows, "Later connections", footer with "Updated …". Floating "Recommended" capsule when that row is out of sight.
+- One card for the journey: From, the stops in between ("Via …", at most two) and To as rows on **one** stroke (`JourneyRail`: open ring, small rings, dot), drawn behind each row so it is exactly as tall as the row and runs on through the hairlines. Swap key on the right. Under the places: the "+ Add stop" chip and, on the right, "Plan in sections" ("Plan each part separately" once there are stops). A stop's stay is a small fill capsule (hourglass + "15 min") with a menu, removing is a small round x.
+- Depart / Arrive / Last as a segment, the date and time below it, a soft "Now" button at the end of that row.
+- Options are **one** horizontally scrolling row of chips (`PlanOptionsRow`): "Route options", "Anywhere nearby", a short divider, the one-tap filters. A set option is an ink chip showing its value. No tiles, no second filter row above the results. Then the wide ink "Search routes" key.
+- Results: network header ("Venice · ACTV"), route rows (a route through stops in between says "◉ Via …" in a footnote), "Later connections", footer with "Updated …". The floating "Recommended" capsule is a bottom safe-area inset (never over a row or the tab bar) and only appears once another route is on screen; over the form it is hidden.
 - "Other ways" (walk, bike, car) only when realistic; each opens in the chosen maps app.
+- Plan in sections: the journey at a glance on top (times, duration, the lines on one strip, changes, time at stops), then the time, then the itinerary on the same stroke: each place with its times there, each section with four mode chips (ink when chosen) and its way in a soft well. Empty and waiting states are footnotes in the place of the way ("Waiting for the section before."). "Show route" is an ink button in a bottom inset on the ground colour, no material.
 
 ### Route detail (layout A, Nov 2026)
 1. Overview: map preview, live status, leave card, line chain (more than four rides: lines only, no walks), time-zone and driving notes.
@@ -125,9 +153,9 @@ route list. A floating capsule never covers the thing it points to: it hides onc
 - Actions are a bar pinned to the bottom (`TripActionBar`): flat surface with a hairline on top; Save, Calendar, Share, Reminder as 46-pt soft square keys (symbol only, labelled for VoiceOver), Start trip as the ink button filling the rest. While the trip runs: Share and a red "End trip" (destructive). At accessibility text sizes the start button shows its symbol only.
 
 ### Live trip (layout A, Nov 2026)
-- Panel down: two cards, always in view: the stage card (what to do now, the minutes; swipe for other stages) and the next change (`NextChangeCard`: "Change at …", minutes to spare large, platforms, line, how sure, exit). No stage strip.
-- Panel up: the shown stage in detail, then "Trip overview" as a timeline: every stage, each change as its own row, the exit under the last ride. Tapping a row shows that stage.
-- Map with the current leg in full detail, the rest thinned; floating "Back to now / Trip overview" capsule top leading.
+- Panel down: the cards always in view: the stage card (what to do now, the minutes; swipe for other stages), on a ride or while waiting for one the **ride at a glance** (`RideGlanceCard`, Dec 2026: the line display above the doors as a card — line and direction, stops left; the stop behind you, where you are or the next stop with the yellow dot, the next ones, the rest counted "+3", the stop to get off ringed in ink with its time), and the next change (`NextChangeCard`: "Change at …", minutes to spare large, platforms, line, how sure, exit). No stage strip.
+- Panel up: the shown stage in detail, then "Trip overview" as **one line like ÖBB Scotty** (`TripLineDiagram`, Dec 2026): times in a fixed column on the left, a continuous rail (rides in line colour, travelled part faded, walks as dots), a ringed node for every station where you get on, change or get off with its platform, the ride's stops folded ("5 stops", tap to unfold; the ride under way is unfolded), each change as its own row with the time to spare, the exit under each ride, the flag at the destination. The yellow dot sits where you are. Tapping a row shows that stage.
+- Map with the current leg in full detail, the rest thinned; on a ride its stops as rings on the line (the ends larger), in the overview every station of the trip ringed with its name; floating "Back to now / Trip overview" capsule top leading.
 - Alternatives compare with the trip ("8 min later than your trip"); primary "Switch to this connection", soft "Other connections".
 - The live bar reserves its height at the bottom of every tab (`safeAreaPadding`), so nothing hides behind it.
 

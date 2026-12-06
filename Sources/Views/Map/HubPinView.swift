@@ -25,7 +25,6 @@ final class HubPinView: MKAnnotationView {
         collisionMode = .circle
         addSubview(dot)
         addSubview(label)
-        dot.layer.borderWidth = 1.5
         label.numberOfLines = 2
         label.layer.shadowOpacity = 1
         label.layer.shadowRadius = 2
@@ -36,17 +35,24 @@ final class HubPinView: MKAnnotationView {
 
     func show(_ hub: MapHub) {
         let dark = traitCollection.userInterfaceStyle == .dark
-        let size: CGFloat = hub.labeled ? 8 : 6
+        // As on Apple's transit map: small and all alike, blue where trains stop, light where only
+        // the metro does, each on a thin rim in the map's colour (Dec 2026; before white rings of 6–8 pt).
+        let size: CGFloat = hub.labeled ? 7 : 6
         dot.frame = CGRect(x: 0, y: 0, width: size, height: size)
         dot.layer.cornerRadius = size / 2
-        dot.backgroundColor = dark ? UIColor(white: 0.95, alpha: 1) : .white
-        dot.layer.borderColor = (dark ? UIColor(white: 0.25, alpha: 1) : UIColor(white: 0.35, alpha: 1)).cgColor
+        dot.layer.borderWidth = 1
+        if hub.rail {
+            dot.backgroundColor = UIColor(hex: LiveMap.strokeHex(LiveMap.railBlueHex, dark: dark))
+            dot.layer.borderColor = (dark ? UIColor(white: 0.1, alpha: 1) : UIColor.white).cgColor
+        } else {
+            dot.backgroundColor = dark ? UIColor(white: 0.88, alpha: 1) : .white
+            dot.layer.borderColor = (dark ? UIColor(white: 0.1, alpha: 1) : UIColor(white: 0.45, alpha: 1)).cgColor
+        }
         label.isHidden = !hub.labeled
         if hub.labeled {
-            // Bigger stations a little bigger, as on Apple's map ("Wien Hbf" over "Wien Meidling").
-            let big = hub.importance >= 0.05
+            // The main station a size bigger, as on Apple's map ("Wien Hbf" over "Wien Meidling").
             label.text = hub.name
-            label.font = .systemFont(ofSize: big ? 16 : 13, weight: big ? .bold : .semibold)
+            label.font = .systemFont(ofSize: hub.primary ? 17 : 13, weight: hub.primary ? .bold : .semibold)
             label.textColor = dark ? .white : UIColor(white: 0.1, alpha: 1)
             label.layer.shadowColor = (dark ? UIColor.black : UIColor.white).cgColor
             let fit = label.sizeThatFits(CGSize(width: 150, height: 60))
@@ -62,9 +68,11 @@ final class HubPinView: MKAnnotationView {
         }
         frame.size = CGSize(width: width, height: height)
         centerOffset = CGPoint(x: width / 2 - dot.frame.midX, y: height / 2 - dot.frame.midY)
-        displayPriority = hub.labeled ? MKFeatureDisplayPriority(rawValue: 700 + Float(min(hub.importance, 0.2) * 100))
+        displayPriority = hub.labeled ? MKFeatureDisplayPriority(rawValue: hub.primary ? 750 : 700 + Float(min(hub.importance, 0.2) * 100))
             : .init(rawValue: 300)
         zPriority = .init(rawValue: hub.labeled ? 400 : 300)
+        // A name takes its whole box: overlapping names give way to the bigger station.
+        collisionMode = hub.labeled ? .rectangle : .circle
         accessibilityLabel = hub.name
         isAccessibilityElement = hub.labeled
     }

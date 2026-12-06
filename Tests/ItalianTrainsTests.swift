@@ -56,14 +56,15 @@ final class ItalianTrainsTests: XCTestCase {
         XCTAssertEqual(LiveMap.tolerance(spanMeters: 2_000), 2.5)
     }
 
-    /// Zoomed out over a city (Apple Maps' transit view, wish 2.12.2026): every line, trams and buses
-    /// grey, trains without a colour of their own blue; only trains and metros move, as dots.
+    /// Zoomed out over a city (Dec 2026): every line in its own colour, trains in their badge colour,
+    /// and every vehicle moves as a dot (before only trains and metros, trams and buses grey).
     func testCityViewDrawsEveryLineButMovesOnlyTrains() throws {
         let snap = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: true)
-        XCTAssertEqual(Set(snap.tracks.map(\.id)), ["fr8809", "re6"])
+        XCTAssertTrue(Set(snap.tracks.map(\.id)).isSuperset(of: ["fr8809", "re6"]))
+        XCTAssertTrue(snap.tracks.contains { ModeGroup.of($0.mode) == .bus }, "buses move over a city too")
         XCTAssertTrue(snap.tracks.allSatisfy(\.compact))
-        XCTAssertEqual(snap.shapes.first { $0.mode == "BUS" }?.colorHex, LiveMap.cityGreyHex)
-        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, LiveMap.railBlueHex)
+        XCTAssertNotEqual(snap.shapes.first { $0.mode == "BUS" }?.colorHex, LiveMap.cityGreyHex, "buses in their own colour")
+        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, "17707F", "regional teal, as on its badge")
         let noBuses = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: false)
         XCTAssertFalse(noBuses.shapes.contains { $0.mode == "BUS" })
         XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .city), "E3000F", "metros keep their colour")

@@ -33,4 +33,9 @@ final class GetOffWatchTests: XCTestCase {
         XCTAssertFalse(GetOffWatch.isDue(.twoStopsBefore, progress: .atStop(index: 0), stopCount: 2, metresToExit: 800))
         XCTAssertTrue(GetOffWatch.isDue(.twoStopsBefore, progress: .between(index: 0, fraction: 0.3), stopCount: 2, metresToExit: 600))
     }
+
+    /// #300: the alert's title says what to do and where, so VoiceOver reads it first.
+    func testAlertTitleStartsWithWhatToDoAndTheStop() {
+        XCTAssertEqual(GetOffWatch.title(exit: "Odeonsplatz"), "Get off at Odeonsplatz")
+    }
 }

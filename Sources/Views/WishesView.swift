@@ -10,6 +10,7 @@ struct WishesView: View {
     @State private var busy: Set<Int> = []
     @State private var title = ""
     @State private var details = ""
+    @State private var email = ""
     @State private var sending = false
     @State private var message: (text: String, isError: Bool)?
     @FocusState private var focused: Bool
@@ -25,6 +26,12 @@ struct WishesView: View {
                 TextField(L10n.t("Details (optional)"), text: $details, axis: .vertical)
                     .lineLimit(2...6)
                     .accessibilityIdentifier("wishBody")
+                TextField(L10n.t("Your e-mail (optional)"), text: $email)
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("wishEmail")
                 Button {
                     Task { await send() }
                 } label: {
@@ -43,15 +50,18 @@ struct WishesView: View {
             } header: {
                 Text("Suggest a feature")
             } footer: {
-                Text("Check the list first: if your idea is there, vote for it instead.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Check the list first: if your idea is there, vote for it instead.")
+                    Text("Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.")
+                    Link(destination: URL(string: "https://publit.eu/privacy/#wishes-email")!) {
+                        Text("Privacy policy")
+                    }
+                }
             }
 
             Section {
-                Picker(L10n.t("Sort"), selection: $sort) {
-                    Text("Most votes").tag(WishesClient.Sort.top)
-                    Text("Newest").tag(WishesClient.Sort.new)
-                }
-                .pickerStyle(.segmented)
+                BevelSegmented(selection: $sort, options: [(WishesClient.Sort.top, L10n.t("Most votes")),
+                                                           (WishesClient.Sort.new, L10n.t("Newest"))])
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 if failed {
@@ -60,7 +70,7 @@ struct WishesView: View {
                         Button("Try again") { Task { await load() } }.buttonStyle(.soft)
                     }
                 } else if !loaded {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    LogoLoader()
                 } else if wishes.isEmpty {
                     EmptyState(title: L10n.t("No wishes yet"), systemImage: "lightbulb", message: L10n.t("Be the first!"))
                 }
@@ -153,8 +163,8 @@ struct WishesView: View {
         sending = true
         defer { sending = false }
         do {
-            try await client.suggest(title: title, body: details)
-            title = ""; details = ""; focused = false
+            try await client.suggest(title: title, body: details, email: email)
+            title = ""; details = ""; email = ""; focused = false
             message = (L10n.t("Thanks! Your wish is in."), false)
             if sort == .new { await load() } else { sort = .new }
         } catch {
@@ -166,6 +176,7 @@ struct WishesView: View {
         switch error as? WishesClient.Failure {
         case .tooShort: return L10n.t("Please describe the wish in at least 6 characters.")
         case .links: return L10n.t("At most two links, please.")
+        case .email: return L10n.t("This e-mail address does not look right. Leave the field empty or check it, please.")
         case .exists: return L10n.t("This wish already exists – just vote for it.")
         case .slowDown: return L10n.t("Too many requests. Please wait a moment.")
         default: return L10n.t("The wish list is not reachable right now. Please try again later.")

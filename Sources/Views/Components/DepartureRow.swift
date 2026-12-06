@@ -62,7 +62,7 @@ struct DepartureRow: View {
         }
     }
 
-    /// "Pl. 51 · 11:24 · +2 min", one grey line (footnote, never smaller).
+    /// "Pl. 51 · 11:22 · +2 min" (timetable time, then the delay), one grey line (footnote, never smaller).
     private var details: some View {
         let delayed = stopTime.delayMinutes > 0 && !stopTime.isCancelled
         return HStack(spacing: 0) {
@@ -85,7 +85,9 @@ struct DepartureRow: View {
         var parts: [String] = []
         if let detail = st.serviceDetail { parts.append(detail) }
         if let track = TransitLabels.clean(st.place.track) { parts.append(L10n.f("Pl. %@", track)) }
-        parts.append(Fmt.time(st.departureTime, tz: st.place.tz))
+        // Wish #54 (#344): like other apps, a late departure keeps its timetable time and the delay follows it ("11:22 · +2 min").
+        let late = st.delayMinutes > 0 && !st.isCancelled
+        parts.append(Fmt.time(late ? (st.scheduledDepartureTime ?? st.departureTime) : st.departureTime, tz: st.place.tz))
         // Last, so a narrow screen cuts this and not the time.
         if let next = st.nextStopName { parts.append(L10n.f("Next: %@", next)) }
         return parts.joined(separator: " · ")

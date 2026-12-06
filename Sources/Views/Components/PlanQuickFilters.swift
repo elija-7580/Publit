@@ -3,40 +3,49 @@
 
 import SwiftUI
 
-/// The row of one-tap filters above the routes in Plan (`PlanQuickFilter`): fill capsules,
-/// a switched-on filter in ink. A tap changes the route options and the routes are searched again.
-struct PlanQuickFilters: View {
+/// The one-tap filters of Plan (`PlanQuickFilter`): fill capsules, a switched-on filter in ink. A tap
+/// changes the route options and the routes are searched again. They sit in the form's options row
+/// (`PlanOptionsRow`), after "Route options" and "Anywhere nearby".
+struct PlanQuickFilterChips: View {
     @Environment(AppState.self) private var app
 
+    // Dec 2026: one "Filters" menu with a tick per filter, and the filters that are on as ink chips with an x.
+    // All six as chips either ran off a scrolling row or, wrapped, pushed the routes below the fold.
     var body: some View {
         let options = app.routeOptions
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(PlanQuickFilter.ordered(for: options)) { f in
-                    let on = f.isOn(options)
-                    Button {
-                        withAnimation(.snappy(duration: 0.2)) { app.setRouteOptions(f.toggled(app.routeOptions)) }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: f.symbol).font(.caption.weight(.semibold)).accessibilityHidden(true)
-                            Text(verbatim: f.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .frame(minHeight: 34)
-                        .foregroundStyle(on ? Color.onInk : Color.primary)
-                        .background(on ? Color.ink : Color.inkFill, in: Capsule())
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                    .accessibilityIdentifier("quickFilter-\(f.rawValue)")
+        let on = PlanQuickFilter.allCases.filter { $0.isOn(options) }
+        Menu {
+            ForEach(PlanQuickFilter.allCases) { f in
+                Toggle(isOn: Binding(get: { f.isOn(app.routeOptions) },
+                                     set: { _ in withAnimation(.snappy(duration: 0.2)) { app.setRouteOptions(f.toggled(app.routeOptions)) } })) {
+                    Label(f.title, systemImage: f.symbol)
                 }
             }
-            .padding(.vertical, 5)
+        } label: {
+            PlanOptionChip(symbol: "line.3.horizontal.decrease",
+                           title: on.isEmpty ? L10n.t("Filters") : "\(L10n.t("Filters")) · \(on.count)", active: false)
         }
-        .contentMargins(.horizontal, 0, for: .scrollContent)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(L10n.t("Filters"))
+        .menuActionDismissBehavior(.disabled)
+        .accessibilityIdentifier("quickFilterMenu")
+        ForEach(on) { f in
+            Button {
+                withAnimation(.snappy(duration: 0.2)) { app.setRouteOptions(f.toggled(app.routeOptions)) }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: f.symbol).font(.caption.weight(.semibold)).accessibilityHidden(true)
+                    Text(verbatim: f.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Image(systemName: "xmark").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                }
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .frame(minHeight: 36)
+                .foregroundStyle(Color.onInk)
+                .background(Color.ink, in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isSelected)
+            .accessibilityHint(Text("Remove"))
+            .accessibilityIdentifier("quickFilter-\(f.rawValue)")
+        }
     }
 }

@@ -60,8 +60,8 @@ struct SavedTripView: View {
                 }
             }
         } else {
-            ContentUnavailableView("Trip not found", systemImage: "bookmark.slash",
-                                   description: Text("It was removed from this device."))
+            EmptyState(title: L10n.t("Trip not found"), systemImage: "bookmark.slash",
+                       message: L10n.t("It was removed from this device."))
         }
     }
 
@@ -100,6 +100,7 @@ struct SavedTripView: View {
 /// One saved trip in a list, in the look of a route in Plan: where to and when, times and length,
 /// then the same coloured bar of its lines (no squeezed badges that wrapped mid-name).
 struct SavedTripRow: View {
+    @AppStorage("routeTimelines") private var showTimeline = true
     let trip: SavedTrip
 
     var body: some View {
@@ -124,8 +125,14 @@ struct SavedTripRow: View {
                 Text(verbatim: Fmt.duration(seconds: it.duration))
                     .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
             }
-            TimelineBar(itinerary: it, windowStart: it.startTime, windowEnd: it.endTime)
-                .frame(height: 24)
+            // Its lines as in Plan's route cards (chips and time strip; Dec 2026: the old proportional
+            // bar here looked like an earlier version of the app).
+            if it.legs.contains(where: \.isTransit) {
+                RouteStrip(itinerary: it, showsTime: showTimeline)
+            } else {
+                TimelineBar(itinerary: it, windowStart: it.startTime, windowEnd: it.endTime)
+                    .frame(height: 24)
+            }
             Text(verbatim: [L10n.f("from %@", trip.fromName), Fmt.changes(it.transfers)].joined(separator: " · "))
                 .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
         }

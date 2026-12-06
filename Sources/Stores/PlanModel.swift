@@ -56,6 +56,85 @@ struct PlanVia: Hashable, Sendable {
     static let stayChoices = [0, 5, 10, 15, 30, 60, 120, 180]
 
     var key: String { "|via\(stopId)-\(stayMinutes)" }
+    /// What the server is asked for.
+    var stop: PlanStops.Via { PlanStops.Via(stopId: stopId, stay: stayMinutes) }
+    /// "Stay 15 min" / "Ride through" in one short word group, for the compact menu in the From/To card.
+    static func stayShort(_ minutes: Int) -> String {
+        minutes == 0 ? L10n.t("Ride through") : L10n.f("Stay %@", Fmt.duration(seconds: minutes * 60))
+    }
+
+    /// Where a route passes this stop: a stop of one of its rides (getting on, off or riding through) or
+    /// the end of a walk, matched by stop ID (or its station) and else by name. nil when it does not.
+    func passage(in it: Itinerary) -> Place? {
+        let wanted = StopGrouping.normalizedName(place.name)
+        func matches(_ p: Place) -> Bool {
+            if p.stopId == stopId || p.parentId == stopId { return true }
+            return !wanted.isEmpty && StopGrouping.normalizedName(p.name) == wanted
+        }
+        for leg in it.legs {
+            if matches(leg.from) { return leg.from }
+            if let hit = (leg.intermediateStops ?? []).first(where: matches) { return hit }
+            if matches(leg.to) { return leg.to }
+        }
+        return nil
+    }
+
+    /// When a route is at this stop: arriving (the first time it gets there) and leaving again (the last
+    /// ride that leaves from it), so a stay shows as "11:15 – 11:47". nil when the route does not pass it.
+    func window(in it: Itinerary) -> (place: Place, arrival: Date?, departure: Date?)? {
+        let wanted = StopGrouping.normalizedName(place.name)
+        func matches(_ p: Place) -> Bool {
+            if p.stopId == stopId || p.parentId == stopId { return true }
+            return !wanted.isEmpty && StopGrouping.normalizedName(p.name) == wanted
+        }
+        var first: Place?
+        var arrival: Date?
+        var departure: Date?
+        for leg in it.legs {
+            if matches(leg.from) {
+                if first == nil { first = leg.from }
+                departure = leg.from.departure ?? leg.startTime
+            }
+            if let hit = (leg.intermediateStops ?? []).first(where: matches) {
+                if first == nil { first = hit }
+                if arrival == nil { arrival = hit.arrival }
+                departure = hit.departure ?? hit.arrival
+            }
+            if matches(leg.to) {
+                if first == nil { first = leg.to }
+                if arrival == nil { arrival = leg.to.arrival ?? leg.endTime }
+            }
+        }
+        guard let first else { return nil }
+        return (first, arrival, departure)
+    }
+
+    /// "11:15", or "11:15 – 11:47" with a stay of a minute or more.
+    static func times(_ w: (place: Place, arrival: Date?, departure: Date?)) -> String? {
+        let tz = w.place.tz
+        switch (w.arrival, w.departure) {
+        case let (a?, d?) where d.timeIntervalSince(a) >= 60: return "\(Fmt.time(a, tz: tz)) – \(Fmt.time(d, tz: tz))"
+        case let (a?, _): return Fmt.time(a, tz: tz)
+        case let (nil, d?): return Fmt.time(d, tz: tz)
+        default: return nil
+        }
+    }
+
+    /// The stops in between a route passes, each with its time, for the route row:
+    /// "St. Pölten Hbf 10:02 · Linz Hbf 11:15 – 11:47". nil when it passes none.
+    static func timedLine(_ vias: [PlanVia], on it: Itinerary) -> String? {
+        let parts = vias.compactMap { via -> String? in
+            guard let w = via.window(in: it) else { return nil }
+            return [via.place.name, times(w)].compactMap { $0 }.joined(separator: " ")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// "Via Linz Hbf" or "Via Linz Hbf, Wels Hbf" for a route row: the stops in between it passes, in order.
+    static func line(_ vias: [PlanVia], on it: Itinerary) -> String? {
+        let names = vias.filter { $0.passage(in: it) != nil }.map(\.place.name)
+        return names.isEmpty ? nil : L10n.f("Via %@", names.joined(separator: ", "))
+    }
 
     /// "Ride through", "Stay at least 15 min", "Stay at least 2 h".
     static func stayTitle(_ minutes: Int) -> String {
@@ -95,8 +174,9 @@ final class PlanModel {
             if let a = appointment, to?.key != CalendarTrips.placePrefix + a.id { appointment = nil }
         }
     }
-    /// A station the routes must pass through, with the time to stay there at least (wish #35).
-    var via: PlanVia?
+    /// Stations the routes must pass through, in order, each with the time to stay there at least
+    /// (wish #35). At most `PlanStops.maxVias`, what the server takes.
+    var vias: [PlanVia] = []
     /// "Anywhere within N km" of the start or the destination (#223); nil = the place itself. Another place
     /// starts exact again.
     var fromRadiusKm: Int?
@@ -203,7 +283,7 @@ final class PlanModel {
         let t = timeMode == .lastConnection ? LastConnection.dayKey(for: date)
             : isLive ? "now" : String(Int(date.timeIntervalSince1970 / 60))
         let area = isAreaSearch ? "|area\(fromRadiusKm ?? 0)-\(toRadiusKm ?? 0)" : ""
-        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)\(via?.key ?? "")"
+        return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)\(vias.map(\.key).joined())"
     }
 
     /// What was offered, to learn from the route that gets saved (smart routing).
@@ -220,6 +300,44 @@ final class PlanModel {
         to = from
         from = t
         (fromRadiusKm, toRadiusKm) = (toRadius, fromRadius)
+        // The way back passes the stops in between the other way round.
+        vias.reverse()
+    }
+
+    // MARK: Stops in between
+
+    var canAddVia: Bool { vias.count < PlanStops.maxVias }
+
+    /// A stop in between, after the others (the same station twice is ignored).
+    func addVia(_ via: PlanVia) {
+        guard !vias.contains(where: { $0.stopId == via.stopId }) else { return }
+        if canAddVia { vias.append(via) }
+    }
+
+    /// Another place for the stop at `index`, keeping its stay.
+    func replaceVia(at index: Int, with via: PlanVia) {
+        guard vias.indices.contains(index) else { return addVia(via) }
+        guard !vias.enumerated().contains(where: { $0.offset != index && $0.element.stopId == via.stopId }) else { return }
+        var new = via
+        new.stayMinutes = vias[index].stayMinutes
+        vias[index] = new
+    }
+
+    func removeVia(at index: Int) {
+        guard vias.indices.contains(index) else { return }
+        vias.remove(at: index)
+    }
+
+    func setViaStay(_ minutes: Int, at index: Int) {
+        guard vias.indices.contains(index) else { return }
+        vias[index].stayMinutes = max(0, minutes)
+    }
+
+    /// Moves a stop in between one place earlier (-1) or later (+1); nothing at either end.
+    func moveVia(at index: Int, by step: Int) {
+        let target = index + step
+        guard vias.indices.contains(index), vias.indices.contains(target) else { return }
+        vias.swapAt(index, target)
     }
 
     /// The way back after `outbound` (DB-style "Return trip"): start and destination swapped, leaving
@@ -237,7 +355,7 @@ final class PlanModel {
     func dayRoutes(current: LatLon?) async throws -> [Itinerary] {
         guard let to, let f = from.coordinate(current: current), let t = to.coordinate(current: current) else { return [] }
         let window = DayOverview.window(day: isLive ? .now : date)
-        let stops = PlanStops(from: from.stopId, to: to.stopId, via: via?.stopId, viaStay: via?.stayMinutes ?? 0)
+        let stops = PlanStops(from: from.stopId, to: to.stopId, vias: vias.map(\.stop))
             .forFirstMile(options.firstMile)
         let options = options
         return try await DayOverview.collect(start: window.start, end: window.end) { cursor in
@@ -279,7 +397,7 @@ final class PlanModel {
         let time: Date? = lastMode ? LastConnection.deadline(for: date) : isLive ? nil : date
         let arriveBy = timeMode.searchesBackwards
         let options = options
-        let stops = PlanStops(from: from.stopId, to: to.stopId, via: via?.stopId, viaStay: via?.stayMinutes ?? 0)
+        let stops = PlanStops(from: from.stopId, to: to.stopId, vias: vias.map(\.stop))
         if isAreaSearch {
             await areaSearch(from: f, to: t, time: time, arriveBy: arriveBy, token: myToken) {
                 if !silent { self.history.record(from: searchedFrom, to: to, mode: searchedMode, date: searchedDate, source: self.source) }
@@ -513,7 +631,7 @@ final class PlanModel {
     /// or via a stop). A refresh keeps the ones on screen until the new ones are in.
     private func addWaitingRoutes(token myToken: UUID, here: LatLon?) async {
         guard let req = lastRequest, !req.arriveBy, timeMode != .lastConnection, fromArea == nil, toArea == nil,
-              lastOptions.firstMile != .car, req.stops.via == nil else {
+              lastOptions.firstMile != .car, req.stops.vias.isEmpty else {
             (waitingRoutes, waitMarks) = ([], [:])
             return
         }
@@ -557,7 +675,7 @@ final class PlanModel {
     /// itself: it leaves earlier and arrives at the same time, so it looks like the worse route.
     private func addEarlierWays(token myToken: UUID) async {
         // Via a station: the earlier way is planned without it and could miss it.
-        guard timeMode != .lastConnection, lastRequest?.stops.via == nil else { return }
+        guard timeMode != .lastConnection, lastRequest?.stops.vias.isEmpty != false else { return }
         let now = Date()
         // One search per connection to catch: routes that only differ after it would find the same way there.
         var seen = Set<String>()
@@ -946,6 +1064,21 @@ final class AppState {
                                           lat: 46.6177, lon: 14.3113, stopId: nil))
             plan.to = .place(SavedPlace(id: "demo-villach", name: "Villach Hbf", subtitle: "Kärnten",
                                         lat: 46.6167, lon: 13.8483, stopId: nil))
+        case "vienna-via":
+            // Two stops on the way, one ridden through and one with a stay: how "Add stop" looks.
+            plan.from = .place(SavedPlace(id: "demo-wien-hbf", name: "Wien Hbf", subtitle: "Wien",
+                                          lat: 48.1852, lon: 16.3775, stopId: nil))
+            plan.to = .place(SavedPlace(id: "demo-salzburg", name: "Salzburg Hbf", subtitle: "Salzburg",
+                                        lat: 47.8128, lon: 13.0457, stopId: nil))
+            let stops = [(SavedPlace(id: "demo-stpoelten", name: "St. Pölten Hbf", subtitle: nil, lat: 48.2079, lon: 15.6248, stopId: nil), 0),
+                         (SavedPlace(id: "demo-linz", name: "Linz Hbf", subtitle: nil, lat: 48.2903, lon: 14.2913, stopId: nil), 30)]
+            Task { @MainActor in
+                for (place, stay) in stops {
+                    if let via = await PlanVia.resolve(place, stay: stay) { plan.addVia(via) }
+                }
+                plan.searchStarted = true
+            }
+            return
         default:
             return
         }

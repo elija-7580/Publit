@@ -12,11 +12,8 @@ struct TripPassesView: View {
         let list = store.passes(forTrip: tripId, at: at)
         Group {
             if list.isEmpty {
-                ContentUnavailableView {
-                    Label(L10n.t("No ticket for this trip"), systemImage: "ticket")
-                } description: {
-                    Text("Add the ticket from a PDF, a photo or a screenshot. Day, weekly and annual passes show up for every trip while they are valid.")
-                } actions: {
+                EmptyState(title: L10n.t("No ticket for this trip"), systemImage: "ticket",
+                           message: L10n.t("Add the ticket from a PDF, a photo or a screenshot. Day, weekly and annual passes show up for every trip while they are valid.")) {
                     Button(L10n.t("Add ticket")) { adding = true }.buttonStyle(.ink)
                 }
             } else {

@@ -116,6 +116,8 @@ struct Alert: Codable, Hashable, Sendable {
 }
 
 struct Leg: Codable, Sendable, RouteStyled {
+    var brandAgency: String? { agencyName }
+    var brandTripId: String? { tripId }
     let mode: String
     var from: Place
     var to: Place
@@ -477,6 +479,8 @@ extension StopTimesResponse {
 }
 
 struct StopTime: Decodable, Identifiable, Sendable, RouteStyled {
+    var brandAgency: String? { agencyName }
+    var brandTripId: String? { tripId }
     var place: Place
     let mode: String
     var realTime: Bool

@@ -521,6 +521,63 @@ final class PublitUITests: XCTestCase {
         }
     }
 
+    /// F45 Release check: the zoomed-out station map over Vienna (city, outskirts, region; light and dark)
+    /// and Plan with two stops on the way, for a look at a release candidate without a device.
+    func testF45ReleaseCheckMapLight() { releaseCheckMap(dark: false) }
+    func testF46ReleaseCheckMapDark() { releaseCheckMap(dark: true) }
+
+    private func releaseCheckMap(dark: Bool) {
+        do {
+            for meters in [12000, 25000, 60000] {
+                let app = XCUIApplication()
+                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                       "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+                app.launchEnvironment = ["PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0",
+                                         "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "\(meters)"]
+                app.launch()
+                allowLocation()
+                let map = app.buttons["Haltestellenkarte"]
+                if map.waitForExistence(timeout: 10) {
+                    map.tap()
+                    sleep(14) // lines, stations and vehicles of the zoomed-out map
+                    snap("rc-map-\(meters / 1000)km-\(dark ? "dark" : "light")")
+                }
+                app.terminate()
+            }
+        }
+    }
+
+    func testF47ReleaseCheckPlanVia() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+        app.launchEnvironment = ["PUBLIT_DEMO": "vienna-via", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
+        app.launch()
+        allowLocation()
+        sleep(4)
+        snap("rc-plan-form")
+        let row = app.descendants(matching: .any).matching(identifier: "routeRow").firstMatch
+        if row.waitForExistence(timeout: 40) {
+            sleep(3)
+            snap("rc-plan-results-top")
+            app.swipeUp()
+            sleep(1)
+            snap("rc-plan-results")
+            if openRoute(row, in: app) {
+                sleep(4)
+                snap("rc-plan-route")
+                app.swipeUp()
+                sleep(1)
+                snap("rc-plan-route-2")
+                app.swipeUp()
+                sleep(1)
+                snap("rc-plan-route-3")
+            }
+        } else {
+            snap("rc-plan-noroutes")
+        }
+    }
+
     func testF24WebsiteTripLight() { websiteTripShots(dark: false) }
     func testF25WebsiteTripDark() { websiteTripShots(dark: true) }
     func testF26WebsiteStartLight() { websiteStartShots(dark: false) }
@@ -586,7 +643,7 @@ final class PublitUITests: XCTestCase {
             snap("story-\(page)")
             page += 1
         }
-        // From build 65 the newest story is shown: 1.2 with five cards (build 119: only what is new since the last TestFlight).
+        // From build 65 the newest story is shown: 1.4 with five cards (as 1.2 before it).
         XCTAssertGreaterThanOrEqual(page, 8, "intro, five cards, fixes and community")
         XCTAssertTrue(app.buttons["storyDone"].waitForExistence(timeout: 5))
         app.buttons["storyDone"].tap()
@@ -983,7 +1040,9 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(bringUp(all, in: app), "no departure board loaded")
         all.tap()
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 10), "stop screen did not open")
-        app.segmentedControls.buttons["Lines"].tap()
+        // The stop has the same map at the top as Nearby, with the key to the full map.
+        XCTAssertTrue(app.buttons["mapHeroExpand"].waitForExistence(timeout: 10), "no map at the top of the stop")
+        app.buttons["Lines"].firstMatch.tap()
         // Lazy list: the rows exist only once scrolled near (the board starts with actions and filters).
         XCTAssertTrue(reveal(app.descendants(matching: .any)["lineAtStop"].firstMatch, in: app), "no lines at the station")
         sleep(1)
@@ -1006,9 +1065,10 @@ final class PublitUITests: XCTestCase {
         for _ in 0..<6 where !plan.buttons["routeOptions"].isHittable { plan.swipeDown() }
         sleep(1)   // let the list come to rest: a tap on a moving list is swallowed
         XCTAssertTrue(openSheet(plan.buttons["routeOptions"], sheet: plan.navigationBars["Route options"]), "route options did not open")
-        let bus = plan.switches["routeMode-bus"]
+        // Dec 2026: the modes are tiles (buttons), no longer switches.
+        let bus = plan.buttons["routeMode-bus"]
         XCTAssertTrue(bus.waitForExistence(timeout: 5))
-        bus.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        bus.tap()
         sleep(1)
         snap("route-options")
         plan.buttons["routeOptionsDone"].tap()

@@ -46,6 +46,8 @@ struct WishesClient: Sendable {
         case tooShort
         /// More than two links, or a link in the title.
         case links
+        /// The optional e-mail address does not look like one.
+        case email
         /// A wish with this title already exists.
         case exists
         /// Too many requests from this network; try later.
@@ -105,12 +107,30 @@ struct WishesClient: Sendable {
         return (r.votes, r.mine)
     }
 
-    /// Suggests a wish; it starts with your own vote.
-    func suggest(title: String, body: String) async throws {
+    /// A rough check of the optional contact address, the same idea as the server's: something@domain.tld,
+    /// no spaces. Empty counts as valid (no address).
+    static func isValidEmail(_ e: String) -> Bool {
+        let e = e.trimmingCharacters(in: .whitespacesAndNewlines)
+        if e.isEmpty { return true }
+        guard e.count <= 254, !e.contains(where: { $0.isWhitespace || "<>\"',;".contains($0) }) else { return false }
+        let parts = e.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, (1...64).contains(parts[0].count) else { return false }
+        let labels = parts[1].split(separator: ".", omittingEmptySubsequences: false)
+        return labels.count >= 2 && labels.allSatisfy { l in
+            !l.isEmpty && l.count <= 63 && l.first != "-" && l.last != "-"
+                && l.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        }
+    }
+
+    /// Suggests a wish; it starts with your own vote. `email` is optional and stays private on the
+    /// server (only Elija sees it, to ask what the wish means); it is never shown in the list.
+    func suggest(title: String, body: String, email: String = "") async throws {
         let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard t.count >= Self.minTitle else { throw Failure.tooShort }
+        let mail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Self.isValidEmail(mail) else { throw Failure.email }
         let (data, status) = try await post(base, [
-            "title": t, "body": body.trimmingCharacters(in: .whitespacesAndNewlines),
+            "title": t, "body": body.trimmingCharacters(in: .whitespacesAndNewlines), "email": mail,
             "lang": Self.language(), "voter": voter, "website": "",
         ])
         guard status == 201 || status == 200 else { throw Self.failure(status, data) }
@@ -121,7 +141,7 @@ struct WishesClient: Sendable {
         switch status {
         case 409: return .exists
         case 429: return .slowDown
-        case 422: return error == "links" ? .links : .tooShort
+        case 422: return error == "links" ? .links : error == "email" ? .email : .tooShort
         default: return .unavailable
         }
     }

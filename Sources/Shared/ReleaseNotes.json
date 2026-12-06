@@ -1,6 +1,1019 @@
 {
  "entries": [
   {
+   "build": 150,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "The whole city, live and in colour",
+      "de": "Die ganze Stadt, live und in Farbe",
+      "fr": "Toute la ville, en direct et en couleur",
+      "it": "Tutta la città, dal vivo e a colori",
+      "es": "Toda la ciudad, en directo y en color",
+      "pt-PT": "A cidade inteira, em direto e a cores",
+      "nl": "De hele stad, live en in kleur",
+      "pl": "Całe miasto na żywo i w kolorze",
+      "uk": "Усе місто наживо і в кольорі",
+      "ro": "Tot orașul, live și color",
+      "cs": "Celé město živě a barevně",
+      "sv": "Hela staden, live och i färg",
+      "el": "Όλη η πόλη, ζωντανά και έγχρωμα",
+      "hu": "Az egész város élőben és színesben",
+      "tr": "Tüm şehir canlı ve renkli"
+     },
+     "text": {
+      "en": "Zoomed out over a city, every bus and tram line now shows in its own colour with its vehicles moving, and the bar at the top hides what you don't need.",
+      "de": "Über einer ganzen Stadt zeigt die Karte jetzt jede Bus- und Straßenbahnlinie in ihrer Farbe mit fahrenden Fahrzeugen, und die Leiste oben blendet aus, was du nicht brauchst.",
+      "fr": "Sur toute une ville, chaque ligne de bus et de tram s'affiche désormais dans sa couleur avec ses véhicules en mouvement, et la barre du haut masque ce dont vous n'avez pas besoin.",
+      "it": "Su un'intera città, ogni linea di bus e tram ora appare nel suo colore con i veicoli in movimento, e la barra in alto nasconde ciò che non ti serve.",
+      "es": "Sobre toda una ciudad, cada línea de autobús y tranvía se ve ahora en su color con sus vehículos en marcha, y la barra superior oculta lo que no necesitas.",
+      "pt-PT": "Sobre uma cidade inteira, cada linha de autocarro e elétrico aparece agora na sua cor com os veículos em movimento, e a barra no topo esconde o que não precisa.",
+      "nl": "Boven een hele stad staat nu elke bus- en tramlijn in haar eigen kleur met rijdende voertuigen, en de balk bovenaan verbergt wat je niet nodig hebt.",
+      "pl": "Nad całym miastem każda linia autobusowa i tramwajowa ma teraz swój kolor i jadące pojazdy, a pasek u góry ukrywa to, czego nie potrzebujesz.",
+      "uk": "Над усім містом кожна лінія автобуса й трамвая тепер має свій колір і рухомі транспортні засоби, а панель угорі ховає те, що вам не потрібно.",
+      "ro": "Deasupra întregului oraș, fiecare linie de autobuz și tramvai apare acum în culoarea ei, cu vehiculele în mișcare, iar bara de sus ascunde ce nu-ți trebuie.",
+      "cs": "Nad celým městem má teď každá linka autobusu i tramvaje svou barvu a jedoucí vozy a lišta nahoře skryje, co nepotřebujete.",
+      "sv": "Över en hel stad visas nu varje buss- och spårvagnslinje i sin egen färg med fordonen i rörelse, och fältet överst döljer det du inte behöver.",
+      "el": "Πάνω από μια ολόκληρη πόλη, κάθε γραμμή λεωφορείου και τραμ εμφανίζεται πλέον στο χρώμα της με τα οχήματα σε κίνηση, και η μπάρα επάνω κρύβει ό,τι δεν χρειάζεστε.",
+      "hu": "Egy egész város fölött most minden busz- és villamosvonal a saját színében látszik, mozgó járművekkel, a felső sáv pedig elrejti, amire nincs szükséged.",
+      "tr": "Tüm şehrin üzerinde her otobüs ve tramvay hattı artık kendi renginde ve araçları hareket halinde görünüyor; üstteki çubuk ihtiyacın olmayanı gizliyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Map: over a whole city every bus and tram line in its own colour with live vehicles (no more grey network); areas without timetable data as a quiet veil with a label instead of light hatching."
+    ],
+    "de": [
+     "Karte: über einer ganzen Stadt jede Bus- und Straßenbahnlinie in ihrer Farbe mit Live-Fahrzeugen (kein graues Netz mehr); Gebiete ohne Fahrplandaten als ruhiger Schleier mit Etikett statt heller Schraffur."
+    ]
+   }
+  },
+  {
+   "build": 149,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "bookmark",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Saved trips like in Plan",
+      "de": "Gespeicherte Fahrten wie in Planen",
+      "fr": "Trajets enregistrés comme dans Planifier",
+      "it": "Viaggi salvati come in Pianifica",
+      "es": "Viajes guardados como en Planificar",
+      "pt-PT": "Viagens guardadas como em Planear",
+      "nl": "Bewaarde reizen zoals in Plannen",
+      "pl": "Zapisane podróże jak w Planowaniu",
+      "uk": "Збережені поїздки як у Плануванні",
+      "ro": "Călătorii salvate ca în Planificare",
+      "cs": "Uložené cesty jako v Plánování",
+      "sv": "Sparade resor som i Planera",
+      "el": "Αποθηκευμένα ταξίδια όπως στον Σχεδιασμό",
+      "hu": "Mentett utak, mint a Tervezésben",
+      "tr": "Kayıtlı yolculuklar Planla'daki gibi"
+     },
+     "text": {
+      "en": "Upcoming trips in Saved show their lines as chips, just like the routes in Plan.",
+      "de": "Anstehende Fahrten unter Gespeichert zeigen ihre Linien als Abzeichen, genau wie die Routen in Planen.",
+      "fr": "Les trajets à venir dans Enregistrés affichent leurs lignes en pastilles, comme les itinéraires dans Planifier.",
+      "it": "I viaggi in programma in Salvati mostrano le linee come badge, proprio come i percorsi in Pianifica.",
+      "es": "Los próximos viajes en Guardados muestran sus líneas como distintivos, igual que las rutas en Planificar.",
+      "pt-PT": "As próximas viagens em Guardados mostram as linhas como distintivos, tal como os percursos em Planear.",
+      "nl": "Komende reizen onder Bewaard tonen hun lijnen als labels, net als de routes in Plannen.",
+      "pl": "Nadchodzące podróże w Zapisanych pokazują linie jako plakietki, tak jak trasy w Planowaniu.",
+      "uk": "Майбутні поїздки в Збережених показують лінії значками, як маршрути в Плануванні.",
+      "ro": "Călătoriile viitoare din Salvate își arată liniile ca insigne, la fel ca rutele din Planificare.",
+      "cs": "Nadcházející cesty v Uložených ukazují linky jako štítky, stejně jako trasy v Plánování.",
+      "sv": "Kommande resor under Sparat visar sina linjer som märken, precis som rutterna i Planera.",
+      "el": "Τα επερχόμενα ταξίδια στα Αποθηκευμένα δείχνουν τις γραμμές τους ως σήματα, όπως οι διαδρομές στον Σχεδιασμό.",
+      "hu": "A Mentett alatti közelgő utak jelvényként mutatják a vonalaikat, akárcsak a Tervezés útvonalai.",
+      "tr": "Kaydedilenler'deki yaklaşan yolculuklar hatlarını Planla'daki rotalar gibi rozet olarak gösterir."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Saved: upcoming trips show their lines as chips with the time strip, like the routes in Plan, instead of the old proportional bar."
+    ],
+    "de": [
+     "Gespeichert: Anstehende Fahrten zeigen ihre Linien als Abzeichen mit Zeitstreifen wie die Routen in Planen statt des alten Balkens."
+    ]
+   }
+  },
+  {
+   "build": 148,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "square.grid.2x2",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Route options at a glance",
+      "de": "Routenoptionen auf einen Blick",
+      "fr": "Options d’itinéraire en un coup d’œil",
+      "it": "Opzioni di percorso a colpo d’occhio",
+      "es": "Opciones de ruta de un vistazo",
+      "pt-PT": "Opções de percurso num relance",
+      "nl": "Routeopties in één oogopslag",
+      "pl": "Opcje trasy w mgnieniu oka",
+      "uk": "Параметри маршруту з першого погляду",
+      "ro": "Opțiunile de rută dintr-o privire",
+      "cs": "Možnosti trasy na první pohled",
+      "sv": "Resealternativ i en blick",
+      "el": "Επιλογές διαδρομής με μια ματιά",
+      "hu": "Útvonal-beállítások egy pillantásra",
+      "tr": "Rota seçenekleri bir bakışta"
+     },
+     "text": {
+      "en": "Transport modes, changes, walking and extras are now tiles you tap, with far less text to read.",
+      "de": "Verkehrsmittel, Umstiege, Fußweg und Extras sind jetzt Kacheln zum Antippen, mit viel weniger Text.",
+      "fr": "Modes de transport, correspondances, marche et options sont désormais des tuiles à toucher, avec bien moins de texte.",
+      "it": "Mezzi, cambi, tratti a piedi ed extra ora sono riquadri da toccare, con molto meno testo.",
+      "es": "Medios de transporte, transbordos, caminata y extras son ahora mosaicos que se tocan, con mucho menos texto.",
+      "pt-PT": "Meios de transporte, transbordos, caminhada e extras são agora mosaicos para tocar, com muito menos texto.",
+      "nl": "Vervoersmiddelen, overstappen, lopen en extra’s zijn nu tegels om op te tikken, met veel minder tekst.",
+      "pl": "Środki transportu, przesiadki, dojście i dodatki to teraz kafelki do stuknięcia, z dużo mniejszą ilością tekstu.",
+      "uk": "Види транспорту, пересадки, пішки й додаткове тепер плитки, які можна торкнути, і набагато менше тексту.",
+      "ro": "Mijloacele de transport, schimbările, mersul pe jos și extrele sunt acum dale de atins, cu mult mai puțin text.",
+      "cs": "Druhy dopravy, přestupy, chůze a doplňky jsou teď dlaždice k klepnutí, s mnohem méně textu.",
+      "sv": "Färdmedel, byten, gång och tillval är nu rutor att trycka på, med mycket mindre text.",
+      "el": "Μέσα μεταφοράς, μετεπιβιβάσεις, περπάτημα και επιπλέον είναι τώρα πλακίδια που πατάς, με πολύ λιγότερο κείμενο.",
+      "hu": "A közlekedési módok, átszállások, gyaloglás és extrák most koppintható csempék, sokkal kevesebb szöveggel.",
+      "tr": "Ulaşım türleri, aktarmalar, yürüme ve ekstralar artık dokunulan kutucuklar, çok daha az yazıyla."
+     }
+    },
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Plan in sections, faster",
+      "de": "In Abschnitten planen, schneller",
+      "fr": "Planifier par étapes, plus vite",
+      "it": "Pianifica a tratte, più veloce",
+      "es": "Planificar por tramos, más rápido",
+      "pt-PT": "Planear por troços, mais rápido",
+      "nl": "Plannen in delen, sneller",
+      "pl": "Planowanie odcinkami, szybciej",
+      "uk": "Планування частинами, швидше",
+      "ro": "Planificare pe tronsoane, mai rapid",
+      "cs": "Plánování po úsecích, rychleji",
+      "sv": "Planera i etapper, snabbare",
+      "el": "Σχεδιασμός σε τμήματα, πιο γρήγορα",
+      "hu": "Tervezés szakaszokban, gyorsabban",
+      "tr": "Bölümler halinde planla, daha hızlı"
+     },
+     "text": {
+      "en": "Sections are found sooner, and tapping a stop sets how long you stay, when you leave or by when you must be there.",
+      "de": "Abschnitte sind schneller gefunden, und ein Tipp auf einen Halt legt fest, wie lange du bleibst, wann du weiterfährst oder bis wann du dort sein musst.",
+      "fr": "Les étapes sont trouvées plus vite, et un toucher sur un arrêt règle la durée du séjour, l’heure de départ ou l’heure d’arrivée voulue.",
+      "it": "Le tratte si trovano prima, e toccando una fermata scegli quanto resti, quando riparti o entro quando devi esserci.",
+      "es": "Los tramos se encuentran antes y al tocar una parada eliges cuánto te quedas, cuándo sales o a qué hora debes estar allí.",
+      "pt-PT": "Os troços são encontrados mais depressa e, ao tocar numa paragem, defines quanto tempo ficas, quando partes ou até quando tens de lá estar.",
+      "nl": "Delen zijn sneller gevonden, en met een tik op een stop kies je hoelang je blijft, wanneer je verder gaat of hoe laat je er moet zijn.",
+      "pl": "Odcinki znajdują się szybciej, a stuknięcie postoju ustala, jak długo zostajesz, kiedy ruszasz dalej lub na kiedy musisz tam być.",
+      "uk": "Частини знаходяться швидше, а дотик до зупинки задає, скільки ти там будеш, коли їдеш далі або до котрої маєш бути там.",
+      "ro": "Tronsoanele se găsesc mai repede, iar o atingere pe o oprire stabilește cât stai, când pleci sau până când trebuie să fii acolo.",
+      "cs": "Úseky se najdou rychleji a klepnutím na zastávku nastavíš, jak dlouho zůstaneš, kdy pojedeš dál nebo do kdy tam musíš být.",
+      "sv": "Etapper hittas snabbare, och ett tryck på ett stopp anger hur länge du stannar, när du åker vidare eller när du senast ska vara där.",
+      "el": "Τα τμήματα βρίσκονται πιο γρήγορα, και πατώντας μια στάση ορίζεις πόσο μένεις, πότε φεύγεις ή μέχρι πότε πρέπει να είσαι εκεί.",
+      "hu": "A szakaszok gyorsabban meglesznek, és egy megállóra koppintva beállítod, meddig maradsz, mikor indulsz tovább vagy mikorra kell odaérned.",
+      "tr": "Bölümler daha çabuk bulunuyor; bir durağa dokunarak ne kadar kalacağını, ne zaman devam edeceğini ya da en geç ne zaman orada olman gerektiğini seçersin."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route options are tiles and capsules instead of a long form; smart routing has its own page.",
+     "Plan in sections searches faster and each stop has its own sheet: stay, departure time, be there by."
+    ],
+    "de": [
+     "Routenoptionen sind Kacheln und Kapseln statt eines langen Formulars; Smart Routing hat eine eigene Seite.",
+     "In Abschnitten planen sucht schneller, und jeder Halt hat ein eigenes Blatt: Aufenthalt, Abfahrtszeit, Ankunft bis."
+    ]
+   }
+  },
+  {
+   "build": 146,
+   "version": "1.4",
+   "date": "2026-12-06",
+   "items": [
+    {
+     "symbol": "rectangle.stack",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Live trip in tiles",
+      "de": "Live-Fahrt in Kacheln",
+      "fr": "Trajet en direct en tuiles",
+      "it": "Viaggio live a schede",
+      "es": "Viaje en directo en tarjetas",
+      "pt-PT": "Viagem em direto em cartões",
+      "nl": "Live reis in tegels",
+      "pl": "Podróż na żywo w kafelkach",
+      "uk": "Поїздка наживо плитками",
+      "ro": "Călătoria live în carduri",
+      "cs": "Živá cesta v dlaždicích",
+      "sv": "Liveresan i kort",
+      "el": "Ζωντανό ταξίδι σε κάρτες",
+      "hu": "Élő utazás kártyákon",
+      "tr": "Canlı yolculuk kartlarla"
+     },
+     "text": {
+      "en": "Each ride and each change is now one tile to swipe through, with your stops, minutes left and platforms at a glance.",
+      "de": "Jede Fahrt und jeder Umstieg ist jetzt eine Kachel zum Wischen, mit Halten, Restminuten und Gleisen auf einen Blick.",
+      "fr": "Chaque trajet et chaque correspondance est désormais une tuile à faire défiler, avec arrêts, minutes restantes et voies d'un coup d'œil.",
+      "it": "Ogni corsa e ogni cambio è ora una scheda da scorrere, con fermate, minuti rimanenti e binari a colpo d'occhio.",
+      "es": "Cada trayecto y cada transbordo es ahora una tarjeta que se desliza, con paradas, minutos restantes y andenes de un vistazo.",
+      "pt-PT": "Cada viagem e cada transbordo é agora um cartão para deslizar, com paragens, minutos restantes e linhas num relance.",
+      "nl": "Elke rit en elke overstap is nu een tegel om door te vegen, met haltes, resterende minuten en sporen in één oogopslag.",
+      "pl": "Każdy przejazd i każda przesiadka to teraz kafelek do przesuwania, z przystankami, pozostałymi minutami i peronami na pierwszy rzut oka.",
+      "uk": "Кожна поїздка й кожна пересадка тепер окрема плитка, яку можна гортати, із зупинками, хвилинами й платформами одразу.",
+      "ro": "Fiecare cursă și fiecare schimbare este acum un card de glisat, cu stații, minute rămase și peroane dintr-o privire.",
+      "cs": "Každá jízda a každý přestup je teď dlaždice k listování, se zastávkami, zbývajícími minutami a nástupišti na první pohled.",
+      "sv": "Varje resa och varje byte är nu ett kort att svepa mellan, med hållplatser, minuter kvar och spår direkt.",
+      "el": "Κάθε διαδρομή και κάθε μετεπιβίβαση είναι τώρα μια κάρτα για σάρωση, με στάσεις, λεπτά που απομένουν και αποβάθρες με μια ματιά.",
+      "hu": "Minden út és minden átszállás most egy lapozható kártya, megállókkal, hátralévő percekkel és vágányokkal egy pillantásra.",
+      "tr": "Her yolculuk ve her aktarma artık kaydırılan bir kart; duraklar, kalan dakikalar ve peronlar bir bakışta."
+     }
+    },
+    {
+     "symbol": "bookmark",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Saved trips as one line",
+      "de": "Gespeicherte Fahrten als eine Linie",
+      "fr": "Trajets enregistrés en une ligne",
+      "it": "Viaggi salvati come una linea",
+      "es": "Viajes guardados en una línea",
+      "pt-PT": "Viagens guardadas numa linha",
+      "nl": "Bewaarde reizen als één lijn",
+      "pl": "Zapisane podróże jako jedna linia",
+      "uk": "Збережені поїздки однією лінією",
+      "ro": "Călătorii salvate pe o linie",
+      "cs": "Uložené cesty jako jedna linka",
+      "sv": "Sparade resor som en linje",
+      "el": "Αποθηκευμένα ταξίδια σε μία γραμμή",
+      "hu": "Mentett utak egy vonalként",
+      "tr": "Kayıtlı yolculuklar tek çizgide"
+     },
+     "text": {
+      "en": "Saved trips show their steps as the same clear line as the live trip.",
+      "de": "Gespeicherte Fahrten zeigen ihre Schritte als dieselbe klare Linie wie die Live-Fahrt.",
+      "fr": "Les trajets enregistrés affichent leurs étapes sur la même ligne claire que le trajet en direct.",
+      "it": "I viaggi salvati mostrano i passaggi sulla stessa linea chiara del viaggio live.",
+      "es": "Los viajes guardados muestran sus pasos en la misma línea clara que el viaje en directo.",
+      "pt-PT": "As viagens guardadas mostram os passos na mesma linha clara da viagem em direto.",
+      "nl": "Bewaarde reizen tonen hun stappen als dezelfde duidelijke lijn als de live reis.",
+      "pl": "Zapisane podróże pokazują kroki na tej samej przejrzystej linii co podróż na żywo.",
+      "uk": "Збережені поїздки показують кроки тією ж чіткою лінією, що й поїздка наживо.",
+      "ro": "Călătoriile salvate își arată pașii pe aceeași linie clară ca și călătoria live.",
+      "cs": "Uložené cesty ukazují kroky na stejné přehledné lince jako živá cesta.",
+      "sv": "Sparade resor visar stegen som samma tydliga linje som liveresan.",
+      "el": "Τα αποθηκευμένα ταξίδια δείχνουν τα βήματα στην ίδια καθαρή γραμμή με το ζωντανό ταξίδι.",
+      "hu": "A mentett utak lépései ugyanazon a tiszta vonalon jelennek meg, mint az élő utazásé.",
+      "tr": "Kayıtlı yolculuklar adımlarını canlı yolculuktaki aynı net çizgide gösterir."
+     }
+    },
+    {
+     "symbol": "paintpalette",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Line colours that match",
+      "de": "Linienfarben, die stimmen",
+      "fr": "Des couleurs de ligne cohérentes",
+      "it": "Colori delle linee coerenti",
+      "es": "Colores de línea que coinciden",
+      "pt-PT": "Cores de linha que coincidem",
+      "nl": "Lijnkleuren die kloppen",
+      "pl": "Zgodne kolory linii",
+      "uk": "Кольори ліній, що збігаються",
+      "ro": "Culori de linie care se potrivesc",
+      "cs": "Barvy linek, které sedí",
+      "sv": "Linjefärger som stämmer",
+      "el": "Χρώματα γραμμών που ταιριάζουν",
+      "hu": "Egyező vonalszínek",
+      "tr": "Uyumlu hat renkleri"
+     },
+     "text": {
+      "en": "Every train has the same colour on the map as in your lists and departures.",
+      "de": "Jeder Zug hat auf der Karte dieselbe Farbe wie in Listen und Abfahrten.",
+      "fr": "Chaque train a la même couleur sur la carte que dans vos listes et départs.",
+      "it": "Ogni treno ha sulla mappa lo stesso colore che negli elenchi e nelle partenze.",
+      "es": "Cada tren tiene en el mapa el mismo color que en tus listas y salidas.",
+      "pt-PT": "Cada comboio tem no mapa a mesma cor que nas listas e partidas.",
+      "nl": "Elke trein heeft op de kaart dezelfde kleur als in je lijsten en vertrektijden.",
+      "pl": "Każdy pociąg ma na mapie ten sam kolor co na listach i w odjazdach.",
+      "uk": "Кожен потяг має на мапі той самий колір, що й у списках і відправленнях.",
+      "ro": "Fiecare tren are pe hartă aceeași culoare ca în liste și plecări.",
+      "cs": "Každý vlak má na mapě stejnou barvu jako v seznamech a odjezdech.",
+      "sv": "Varje tåg har samma färg på kartan som i listor och avgångar.",
+      "el": "Κάθε τρένο έχει στον χάρτη το ίδιο χρώμα με τις λίστες και τις αναχωρήσεις.",
+      "hu": "Minden vonat ugyanolyan színű a térképen, mint a listákban és az indulásoknál.",
+      "tr": "Her tren haritada listelerdeki ve kalkışlardaki rengin aynısıyla görünür."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: tiles for start, each ride, each change and arrival instead of separate stage, ride and change cards; nothing shown twice, more map in view, softer number changes.",
+     "Saved trips: steps as the continuous line of the live trip.",
+     "Map: trains drawn in the colour of their line badge, zoomed out and close in.",
+     "Plan: network and update time moved from under \"Earlier connections\" to the end of the list."
+    ],
+    "de": [
+     "Live-Fahrt: Kacheln für Start, jede Fahrt, jeden Umstieg und die Ankunft statt getrennter Etappen-, Fahrt- und Umstiegskarten; nichts doppelt, mehr Karte sichtbar, weichere Zahlenwechsel.",
+     "Gespeicherte Fahrten: Schritte als durchgehende Linie wie in der Live-Fahrt.",
+     "Karte: Züge in der Farbe ihres Linien-Abzeichens, rausgezoomt und nah.",
+     "Planen: Netz und Aktualisierungszeit von unter „Earlier connections“ ans Ende der Liste verschoben."
+    ]
+   }
+  },
+  {
+   "build": 145,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "The map like Apple Maps",
+      "de": "Die Karte wie Apple Karten",
+      "fr": "La carte comme Plans",
+      "it": "La mappa come Mappe di Apple",
+      "es": "El mapa como Mapas de Apple",
+      "pt-PT": "O mapa como o Mapas da Apple",
+      "nl": "De kaart zoals Apple Kaarten",
+      "pl": "Mapa jak Mapy Apple",
+      "uk": "Мапа як в Apple Картах",
+      "ro": "Harta ca în Hărți Apple",
+      "cs": "Mapa jako Mapy Apple",
+      "sv": "Kartan som Apple Kartor",
+      "el": "Ο χάρτης όπως οι Χάρτες της Apple",
+      "hu": "A térkép, mint az Apple Térképek",
+      "tr": "Apple Haritalar gibi harita"
+     },
+     "text": {
+      "en": "Zoomed out over a city, metro and tram lines now stay on the map, calm and without vehicle dots.",
+      "de": "Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien jetzt auf der Karte, ruhig und ohne Fahrzeugpunkte.",
+      "fr": "En vue dézoomée sur une ville, les lignes de métro et de tram restent sur la carte, calmes et sans points de véhicules.",
+      "it": "Con lo zoom indietro su una città, le linee di metro e tram restano sulla mappa, pulite e senza punti dei veicoli.",
+      "es": "Al alejar el zoom sobre una ciudad, las líneas de metro y tranvía se quedan en el mapa, limpias y sin puntos de vehículos.",
+      "pt-PT": "Ao afastar o zoom sobre uma cidade, as linhas de metro e elétrico ficam no mapa, limpas e sem pontos de veículos.",
+      "nl": "Uitgezoomd boven een stad blijven metro- en tramlijnen nu op de kaart, rustig en zonder voertuigpunten.",
+      "pl": "Po oddaleniu nad miastem linie metra i tramwaju zostają teraz na mapie, spokojne i bez kropek pojazdów.",
+      "uk": "Якщо віддалити мапу над містом, лінії метро й трамвая тепер лишаються, спокійно й без точок транспорту.",
+      "ro": "Cu harta micșorată peste un oraș, liniile de metrou și tramvai rămân acum pe hartă, clare și fără puncte de vehicule.",
+      "cs": "Po oddálení nad městem teď linky metra a tramvají zůstávají na mapě, klidně a bez teček vozidel.",
+      "sv": "Utzoomat över en stad ligger tunnelbane- och spårvagnslinjer nu kvar på kartan, lugnt och utan fordonsprickar.",
+      "el": "Με σμίκρυνση πάνω από μια πόλη, οι γραμμές μετρό και τραμ μένουν πλέον στον χάρτη, καθαρά και χωρίς κουκκίδες οχημάτων.",
+      "hu": "Egy város fölött kicsinyítve a metró- és villamosvonalak most a térképen maradnak, nyugodtan, járműpöttyök nélkül.",
+      "tr": "Bir şehrin üzerinde uzaklaştırınca metro ve tramvay hatları artık haritada kalıyor; sade ve araç noktası olmadan."
+     }
+    },
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Stops on the way in full",
+      "de": "Zwischenhalte vollständig",
+      "fr": "Arrêts intermédiaires en entier",
+      "it": "Fermate intermedie per intero",
+      "es": "Paradas intermedias completas",
+      "pt-PT": "Paragens intermédias por inteiro",
+      "nl": "Tussenstops volledig",
+      "pl": "Przystanki pośrednie w całości",
+      "uk": "Проміжні зупинки повністю",
+      "ro": "Opriri intermediare complete",
+      "cs": "Mezizastávky celé",
+      "sv": "Delstopp i sin helhet",
+      "el": "Ενδιάμεσες στάσεις ολόκληρες",
+      "hu": "Köztes megállók teljes egészében",
+      "tr": "Ara duraklar eksiksiz"
+     },
+     "text": {
+      "en": "In Plan each stop on the way shows its full name, and every route shows when you are there.",
+      "de": "Beim Planen steht jeder Zwischenhalt mit vollem Namen da, und jede Route zeigt, wann du dort bist.",
+      "fr": "Dans Planifier, chaque arrêt intermédiaire affiche son nom complet et chaque itinéraire l’heure de passage.",
+      "it": "In Pianifica ogni fermata intermedia mostra il nome completo e ogni percorso quando ci sei.",
+      "es": "En Planificar cada parada intermedia muestra su nombre completo y cada ruta cuándo estarás allí.",
+      "pt-PT": "Em Planear cada paragem intermédia mostra o nome completo e cada rota quando lá estás.",
+      "nl": "Bij Plannen staat elke tussenstop met volledige naam en toont elke route wanneer je er bent.",
+      "pl": "W Planowaniu każdy przystanek pośredni ma pełną nazwę, a każda trasa pokazuje, kiedy tam będziesz.",
+      "uk": "У Плануванні кожна проміжна зупинка має повну назву, а кожен маршрут показує, коли ти там будеш.",
+      "ro": "La Planificare fiecare oprire intermediară apare cu numele complet, iar fiecare rută arată când ajungi acolo.",
+      "cs": "V Plánování má každá mezizastávka celý název a každá trasa ukazuje, kdy tam budeš.",
+      "sv": "I Planera visas varje delstopp med fullt namn och varje rutt visar när du är där.",
+      "el": "Στον Σχεδιασμό κάθε ενδιάμεση στάση δείχνει ολόκληρο το όνομά της και κάθε διαδρομή πότε θα είσαι εκεί.",
+      "hu": "A Tervezésben minden köztes megálló teljes névvel látszik, és minden útvonal mutatja, mikor érsz oda.",
+      "tr": "Planla’da her ara durak tam adıyla görünüyor, her rota orada ne zaman olacağını gösteriyor."
+     }
+    },
+    {
+     "symbol": "person.crop.circle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Publit account in beta",
+      "de": "Publit-Konto in der Beta",
+      "fr": "Compte Publit en bêta",
+      "it": "Account Publit in beta",
+      "es": "Cuenta Publit en beta",
+      "pt-PT": "Conta Publit em beta",
+      "nl": "Publit-account in bèta",
+      "pl": "Konto Publit w becie",
+      "uk": "Обліковий запис Publit у беті",
+      "ro": "Contul Publit în beta",
+      "cs": "Účet Publit v betě",
+      "sv": "Publit-konto i beta",
+      "el": "Λογαριασμός Publit σε beta",
+      "hu": "Publit-fiók bétában",
+      "tr": "Publit hesabı beta aşamasında"
+     },
+     "text": {
+      "en": "Signing in may not work for everyone yet; everything else in Publit works without an account.",
+      "de": "Die Anmeldung klappt noch nicht bei allen; alles andere in Publit geht auch ohne Konto.",
+      "fr": "La connexion peut ne pas encore fonctionner pour tout le monde ; tout le reste de Publit fonctionne sans compte.",
+      "it": "L’accesso potrebbe non funzionare ancora per tutti; tutto il resto di Publit funziona senza account.",
+      "es": "Puede que el inicio de sesión aún no funcione para todos; todo lo demás en Publit funciona sin cuenta.",
+      "pt-PT": "O início de sessão pode ainda não funcionar para todos; tudo o resto no Publit funciona sem conta.",
+      "nl": "Inloggen werkt misschien nog niet voor iedereen; al het andere in Publit werkt zonder account.",
+      "pl": "Logowanie może jeszcze nie działać u wszystkich; wszystko inne w Publit działa bez konta.",
+      "uk": "Вхід може ще працювати не в усіх; усе інше в Publit працює без облікового запису.",
+      "ro": "Conectarea s-ar putea să nu meargă încă pentru toți; tot restul din Publit funcționează fără cont.",
+      "cs": "Přihlášení zatím nemusí fungovat všem; vše ostatní v Publitu funguje bez účtu.",
+      "sv": "Inloggningen fungerar kanske inte för alla än; allt annat i Publit fungerar utan konto.",
+      "el": "Η σύνδεση ίσως δεν λειτουργεί ακόμη για όλους· όλα τα άλλα στο Publit λειτουργούν χωρίς λογαριασμό.",
+      "hu": "A bejelentkezés még nem mindenkinél működik; a Publit minden más része fiók nélkül is megy.",
+      "tr": "Giriş henüz herkes için çalışmayabilir; Publit’teki diğer her şey hesapsız çalışır."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Station map: zoomed out over a city, metro and tram lines stay on the map up to about 65 km (before about 40 km), like Apple Maps' transit view; vehicle dots only zoomed in (can be switched on in the map layers).",
+     "Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and the quick filters are picked from one \"Filters\" menu, the active ones shown as chips with an x.",
+     "Publit account marked as beta: signing in may not work for everyone yet."
+    ],
+    "de": [
+     "Haltestellenkarte: Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien bis etwa 65 km auf der Karte (vorher etwa 40 km), wie in der ÖV-Ansicht von Apple Karten; Fahrzeugpunkte nur hineingezoomt (in den Kartenebenen einschaltbar).",
+     "Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und die Schnellfilter wählt man in einem Menü „Filter“, die aktiven stehen als Kapseln mit x da.",
+     "Publit-Konto als Beta gekennzeichnet: Die Anmeldung klappt noch nicht bei allen."
+    ]
+   }
+  },
+  {
+   "build": 144,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "paintpalette",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Trains in their own colours",
+      "de": "Züge in ihren eigenen Farben",
+      "fr": "Les trains dans leurs couleurs",
+      "it": "Treni nei loro colori",
+      "es": "Trenes con sus colores",
+      "pt-PT": "Comboios com as suas cores",
+      "nl": "Treinen in hun eigen kleuren",
+      "pl": "Pociągi w swoich kolorach",
+      "uk": "Потяги у власних кольорах",
+      "ro": "Trenuri în culorile lor",
+      "cs": "Vlaky ve vlastních barvách",
+      "sv": "Tåg i sina egna färger",
+      "el": "Τρένα στα δικά τους χρώματα",
+      "hu": "Vonatok a saját színeikben",
+      "tr": "Trenler kendi renklerinde"
+     },
+     "text": {
+      "en": "S-Bahn Vienna is now blue, the S45 green and the Railjet ÖBB red, in lists and on the map.",
+      "de": "Die S-Bahn Wien ist jetzt blau, die S45 grün und der Railjet ÖBB-rot, in Listen und auf der Karte.",
+      "fr": "Le S-Bahn de Vienne est désormais bleu, la S45 verte et le Railjet rouge ÖBB, dans les listes et sur la carte.",
+      "it": "La S-Bahn di Vienna ora è blu, la S45 verde e il Railjet rosso ÖBB, negli elenchi e sulla mappa.",
+      "es": "El S-Bahn de Viena ahora es azul, la S45 verde y el Railjet rojo ÖBB, en las listas y en el mapa.",
+      "pt-PT": "O S-Bahn de Viena agora é azul, a S45 verde e o Railjet vermelho ÖBB, nas listas e no mapa.",
+      "nl": "De S-Bahn Wenen is nu blauw, de S45 groen en de Railjet ÖBB-rood, in lijsten en op de kaart.",
+      "pl": "S-Bahn w Wiedniu jest teraz niebieski, S45 zielona, a Railjet w czerwieni ÖBB, na listach i na mapie.",
+      "uk": "S-Bahn у Відні тепер синій, S45 зелена, а Railjet червоний ÖBB, у списках і на мапі.",
+      "ro": "S-Bahn Viena e acum albastru, S45 verde, iar Railjet roșu ÖBB, în liste și pe hartă.",
+      "cs": "S-Bahn ve Vídni je nyní modrá, S45 zelená a Railjet červený ÖBB, v seznamech i na mapě.",
+      "sv": "S-Bahn i Wien är nu blå, S45 grön och Railjet ÖBB-röd, i listor och på kartan.",
+      "el": "Το S-Bahn της Βιέννης είναι πλέον μπλε, η S45 πράσινη και το Railjet κόκκινο ÖBB, σε λίστες και στον χάρτη.",
+      "hu": "A bécsi S-Bahn mostantól kék, az S45 zöld, a Railjet ÖBB-piros, a listákban és a térképen.",
+      "tr": "Viyana S-Bahn artık mavi, S45 yeşil ve Railjet ÖBB kırmızısı; listelerde ve haritada."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Trains without colours in their data now show their operator's own: S-Bahn Vienna blue, S45 green, Railjet ÖBB red, Nightjet navy, German S-Bahn green; in lists and on the map."
+    ],
+    "de": [
+     "Züge ohne eigene Farbe in den Daten zeigen jetzt die ihres Betreibers: S-Bahn Wien blau, S45 grün, Railjet ÖBB-rot, Nightjet dunkelblau, deutsche S-Bahn grün; in Listen und auf der Karte."
+    ]
+   }
+  },
+  {
+   "build": 143,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Plan in sections, grown up",
+      "de": "Abschnitte planen, richtig",
+      "fr": "Planifier par étapes, en grand",
+      "it": "Pianifica a tappe, in grande",
+      "es": "Planificar por tramos, en serio",
+      "pt-PT": "Planear por troços, a sério",
+      "nl": "Plannen in delen, volwassen",
+      "pl": "Planowanie odcinkami, na serio",
+      "uk": "Планування частинами, по-дорослому",
+      "ro": "Planificare pe tronsoane, serios",
+      "cs": "Plánování po úsecích, pořádně",
+      "sv": "Planera i delar, på riktigt",
+      "el": "Σχεδιασμός σε τμήματα, ολοκληρωμένος",
+      "hu": "Szakaszos tervezés, komolyan",
+      "tr": "Bölüm bölüm planlama, tam haliyle"
+     },
+     "text": {
+      "en": "Set when you must be somewhere, stay overnight, keep a connection and pick options for each part of your trip.",
+      "de": "Leg fest, wann du wo sein musst, übernachte unterwegs, behalte eine Verbindung und wähle Optionen für jeden Teil deiner Reise.",
+      "fr": "Indique quand tu dois être quelque part, passe la nuit en route, garde une correspondance et choisis des options pour chaque étape.",
+      "it": "Indica quando devi essere in un posto, pernotta lungo il viaggio, tieni una coincidenza e scegli le opzioni per ogni tappa.",
+      "es": "Indica cuándo debes estar en un sitio, pasa la noche en ruta, conserva una conexión y elige opciones para cada tramo.",
+      "pt-PT": "Indica quando tens de estar num sítio, pernoita pelo caminho, mantém uma ligação e escolhe opções para cada troço.",
+      "nl": "Geef aan wanneer je ergens moet zijn, overnacht onderweg, houd een verbinding vast en kies opties per deel van je reis.",
+      "pl": "Ustal, kiedy musisz gdzieś być, nocuj po drodze, zachowaj połączenie i wybierz opcje dla każdego odcinka.",
+      "uk": "Вкажи, коли треба бути на місці, ночуй дорогою, збережи пересадку й обери параметри для кожної частини поїздки.",
+      "ro": "Stabilește când trebuie să fii undeva, înnoptează pe drum, păstrează o legătură și alege opțiuni pentru fiecare tronson.",
+      "cs": "Nastav, kdy musíš někde být, přenocuj po cestě, ponech si spoj a zvol možnosti pro každý úsek cesty.",
+      "sv": "Ange när du måste vara på plats, övernatta på vägen, behåll en förbindelse och välj alternativ för varje del av resan.",
+      "el": "Όρισε πότε πρέπει να είσαι κάπου, διανυκτέρευσε στη διαδρομή, κράτα μια ανταπόκριση και διάλεξε επιλογές για κάθε τμήμα.",
+      "hu": "Add meg, mikor kell valahol lenned, éjszakázz útközben, tarts meg egy csatlakozást, és válassz beállítást minden szakaszhoz.",
+      "tr": "Bir yerde ne zaman olman gerektiğini belirle, yolda konakla, bir aktarmayı sabitle ve her bölüm için seçenekleri seç."
+     }
+    },
+    {
+     "symbol": "clock.arrow.2.circlepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Time to change at a glance",
+      "de": "Umstiegszeit auf einen Blick",
+      "fr": "Temps de correspondance d'un coup d'œil",
+      "it": "Tempo di cambio a colpo d'occhio",
+      "es": "Tiempo de transbordo de un vistazo",
+      "pt-PT": "Tempo de transbordo num relance",
+      "nl": "Overstaptijd in één oogopslag",
+      "pl": "Czas na przesiadkę na pierwszy rzut oka",
+      "uk": "Час на пересадку з першого погляду",
+      "ro": "Timpul de schimbare dintr-o privire",
+      "cs": "Čas na přestup na první pohled",
+      "sv": "Bytestid i en blick",
+      "el": "Χρόνος μετεπιβίβασης με μια ματιά",
+      "hu": "Átszállási idő egy pillantással",
+      "tr": "Aktarma süresi tek bakışta"
+     },
+     "text": {
+      "en": "Each stop shows how long you have to change, warns when it gets tight, and your section plans are kept to open again later.",
+      "de": "Jeder Halt zeigt, wie viel Zeit du zum Umsteigen hast, warnt, wenn es knapp wird, und deine Abschnittspläne bleiben zum späteren Öffnen gespeichert.",
+      "fr": "Chaque arrêt indique le temps pour changer, prévient quand c'est juste, et tes plans par étapes sont gardés pour plus tard.",
+      "it": "Ogni fermata mostra quanto tempo hai per cambiare, avvisa quando è poco e i tuoi piani a tappe restano salvati per dopo.",
+      "es": "Cada parada muestra cuánto tiempo tienes para cambiar, avisa cuando va justo y tus planes por tramos se guardan para después.",
+      "pt-PT": "Cada paragem mostra quanto tempo tens para mudar, avisa quando fica apertado e os teus planos por troços ficam guardados.",
+      "nl": "Elke halte toont hoeveel tijd je hebt om over te stappen, waarschuwt als het krap wordt, en je plannen blijven bewaard.",
+      "pl": "Każdy przystanek pokazuje czas na przesiadkę, ostrzega, gdy robi się ciasno, a plany odcinków zostają zapisane na później.",
+      "uk": "Кожна зупинка показує час на пересадку, попереджає, коли його мало, а твої плани зберігаються на потім.",
+      "ro": "Fiecare oprire arată cât timp ai pentru schimbare, te avertizează când e strâns, iar planurile tale rămân salvate.",
+      "cs": "Každá zastávka ukáže čas na přestup, upozorní, když je ho málo, a tvoje plány po úsecích zůstanou uložené na později.",
+      "sv": "Varje hållplats visar hur lång tid du har för bytet, varnar när det blir snålt, och dina planer sparas till senare.",
+      "el": "Κάθε στάση δείχνει πόσο χρόνο έχεις για μετεπιβίβαση, προειδοποιεί όταν είναι λίγος και τα σχέδιά σου μένουν αποθηκευμένα.",
+      "hu": "Minden megálló mutatja az átszállási időt, figyelmeztet, ha szoros, és a szakaszos terveid megmaradnak későbbre.",
+      "tr": "Her durak aktarma için ne kadar vaktin olduğunu gösterir, sıkışınca uyarır ve bölüm planların sonra açmak için saklanır."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Plan in sections: be there by a set time at any stop, with a fix when the plan is too late.",
+     "Overnight stays and multi-day journeys with a header for each day.",
+     "Options for each section: no long-distance trains or buses, bike on board, step-free, number of changes.",
+     "Keep a connection while you change the rest; a warning when it can no longer be reached.",
+     "Time to change at every stop, earlier and later departures, insert a stop anywhere, reverse the journey.",
+     "Section plans are kept as drafts; total price for the whole journey."
+    ],
+    "de": [
+     "Abschnitte planen: an jedem Halt zu einer festen Zeit da sein, mit Lösungsvorschlag, wenn es zu spät wird.",
+     "Übernachten unterwegs und mehrtägige Reisen mit Überschrift für jeden Tag.",
+     "Optionen pro Abschnitt: ohne Fernzüge oder Fernbusse, Rad mitnehmen, stufenfrei, Anzahl Umstiege.",
+     "Eine Verbindung behalten, während du den Rest änderst; Warnung, wenn sie nicht mehr erreichbar ist.",
+     "Umstiegszeit an jedem Halt, frühere und spätere Abfahrten, Halt überall einfügen, Reise umkehren.",
+     "Abschnittspläne bleiben als Entwürfe gespeichert; Gesamtpreis für die ganze Reise."
+    ]
+   }
+  },
+  {
+   "build": 142,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "arrow.triangle.swap",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your change among the stops",
+      "de": "Der Umstieg zwischen den Halten",
+      "fr": "La correspondance parmi les arrêts",
+      "it": "Il cambio tra le fermate",
+      "es": "El transbordo entre las paradas",
+      "pt-PT": "O transbordo entre as paragens",
+      "nl": "Je overstap tussen de haltes",
+      "pl": "Przesiadka wśród przystanków",
+      "uk": "Пересадка серед зупинок",
+      "ro": "Schimbarea printre stații",
+      "cs": "Přestup mezi zastávkami",
+      "sv": "Bytet bland hållplatserna",
+      "el": "Η μετεπιβίβαση ανάμεσα στις στάσεις",
+      "hu": "Az átszállás a megállók között",
+      "tr": "Aktarma durakların arasında"
+     },
+     "text": {
+      "en": "Pull up the live trip and the change sits right after the stop you get off at, followed by the next line and its stops.",
+      "de": "Ziehst du die Live-Fahrt hoch, steht der Umstieg direkt nach deinem Ausstieg, gefolgt von der nächsten Linie und ihren Halten.",
+      "fr": "Fais glisser le trajet en direct vers le haut : la correspondance suit l'arrêt où tu descends, puis viennent la ligne suivante et ses arrêts.",
+      "it": "Trascina in alto il viaggio dal vivo: il cambio segue la fermata in cui scendi, poi la linea successiva con le sue fermate.",
+      "es": "Desliza hacia arriba el viaje en directo: el transbordo aparece tras la parada donde bajas, seguido de la siguiente línea y sus paradas.",
+      "pt-PT": "Puxa a viagem em direto para cima: o transbordo surge logo após a paragem onde sais, seguido da linha seguinte e das suas paragens.",
+      "nl": "Trek de live rit omhoog: de overstap staat direct na je uitstaphalte, gevolgd door de volgende lijn en haar haltes.",
+      "pl": "Przeciągnij podróż na żywo w górę: przesiadka jest zaraz po przystanku, na którym wysiadasz, a dalej następna linia i jej przystanki.",
+      "uk": "Потягни поїздку наживо вгору: пересадка йде одразу після зупинки, де ти виходиш, а далі наступна лінія та її зупинки.",
+      "ro": "Trage în sus călătoria live: schimbarea apare imediat după stația unde cobori, urmată de linia următoare și stațiile ei.",
+      "cs": "Vytáhni živou jízdu nahoru: přestup je hned za zastávkou, kde vystupuješ, a po něm další linka s jejími zastávkami.",
+      "sv": "Dra upp liveresan: bytet kommer direkt efter hållplatsen där du kliver av, följt av nästa linje och dess hållplatser.",
+      "el": "Σύρε προς τα πάνω τη ζωντανή διαδρομή: η μετεπιβίβαση εμφανίζεται αμέσως μετά τη στάση όπου κατεβαίνεις, και ακολουθεί η επόμενη γραμμή με τις στάσεις της.",
+      "hu": "Húzd fel az élő utazást: az átszállás közvetlenül a leszállási megállód után jön, utána a következő vonal és a megállói.",
+      "tr": "Canlı yolculuğu yukarı çek: aktarma indiğin duraktan hemen sonra gelir, ardından sonraki hat ve durakları."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: once the panel is pulled up, the ride glance and change cards leave the top; the ride's list becomes \"Stops and change\" with the change after the stop you get off at, then the next line and its stops."
+    ],
+    "de": [
+     "Live-Fahrt: Ist das Panel hochgezogen, verschwinden Überblicks- und Umstiegskarte oben; die Liste der Fahrt heißt „Halte und Umstieg“ und zeigt den Umstieg nach deinem Ausstieg, dann die nächste Linie mit ihren Halten."
+    ]
+   }
+  },
+  {
+   "build": 141,
+   "version": "1.3",
+   "date": "2026-12-05",
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your ride at a glance",
+      "de": "Deine Fahrt auf einen Blick",
+      "fr": "Ton trajet en un coup d'œil",
+      "it": "Il tuo viaggio a colpo d'occhio",
+      "es": "Tu viaje de un vistazo",
+      "pt-PT": "A tua viagem num relance",
+      "nl": "Je rit in één oogopslag",
+      "pl": "Twoja podróż w skrócie",
+      "uk": "Твоя поїздка з першого погляду",
+      "ro": "Călătoria ta dintr-o privire",
+      "cs": "Tvá jízda na první pohled",
+      "sv": "Din resa i en blick",
+      "el": "Η διαδρομή σου με μια ματιά",
+      "hu": "Az utad egy pillantással",
+      "tr": "Yolculuğun tek bakışta"
+     },
+     "text": {
+      "en": "During the live trip you see the stop you are at, the next stops and where to get off without scrolling, and the trip below reads like a line diagram.",
+      "de": "In der Live-Fahrt siehst du ohne Scrollen, wo du gerade bist, die nächsten Halte und wo du aussteigst, und die Fahrt darunter liest sich wie ein Linienplan.",
+      "fr": "Pendant le trajet en direct, tu vois sans faire défiler l'arrêt où tu es, les prochains arrêts et où descendre, et le trajet en dessous se lit comme un plan de ligne.",
+      "it": "Durante il viaggio dal vivo vedi senza scorrere dove sei, le prossime fermate e dove scendere, e il viaggio sotto si legge come uno schema di linea.",
+      "es": "Durante el viaje en directo ves sin desplazarte dónde estás, las próximas paradas y dónde bajarte, y el viaje de abajo se lee como un plano de línea.",
+      "pt-PT": "Durante a viagem em direto vês sem deslizar onde estás, as próximas paragens e onde sair, e a viagem abaixo lê-se como um esquema de linha.",
+      "nl": "Tijdens de live rit zie je zonder scrollen waar je bent, de volgende haltes en waar je uitstapt, en de rit eronder leest als een lijnschema.",
+      "pl": "Podczas podróży na żywo bez przewijania widzisz, gdzie jesteś, kolejne przystanki i gdzie wysiąść, a podróż poniżej czyta się jak schemat linii.",
+      "uk": "Під час поїздки наживо ти без прокручування бачиш, де ти зараз, наступні зупинки й де виходити, а поїздка нижче читається як схема лінії.",
+      "ro": "În călătoria live vezi fără derulare unde ești, următoarele stații și unde cobori, iar călătoria de dedesubt se citește ca o schemă de linie.",
+      "cs": "Během živé jízdy bez posouvání vidíš, kde právě jsi, další zastávky a kde vystoupit, a jízda pod tím se čte jako schéma linky.",
+      "sv": "Under liveresan ser du utan att skrolla var du är, nästa hållplatser och var du ska kliva av, och resan nedanför läses som en linjekarta.",
+      "el": "Στη ζωντανή διαδρομή βλέπεις χωρίς κύλιση πού βρίσκεσαι, τις επόμενες στάσεις και πού κατεβαίνεις, και η διαδρομή από κάτω διαβάζεται σαν διάγραμμα γραμμής.",
+      "hu": "Élő utazás közben görgetés nélkül látod, hol vagy, a következő megállókat és hol szállsz le, alatta pedig az út vonalrajzként olvasható.",
+      "tr": "Canlı yolculukta kaydırmadan nerede olduğunu, sonraki durakları ve nerede ineceğini görürsün; alttaki yolculuk bir hat şeması gibi okunur."
+     }
+    },
+    {
+     "symbol": "applewatch",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Live Activity and watch fixed",
+      "de": "Live-Aktivität und Watch repariert",
+      "fr": "Activité en direct et montre corrigées",
+      "it": "Attività live e orologio sistemati",
+      "es": "Actividad en directo y reloj arreglados",
+      "pt-PT": "Atividade em direto e relógio corrigidos",
+      "nl": "Live-activiteit en horloge hersteld",
+      "pl": "Poprawiona aktywność na żywo i zegarek",
+      "uk": "Виправлено Live Activity і годинник",
+      "ro": "Activitatea live și ceasul reparate",
+      "cs": "Opravená živá aktivita a hodinky",
+      "sv": "Liveaktivitet och klocka fixade",
+      "el": "Διορθώθηκαν η Ζωντανή δραστηριότητα και το ρολόι",
+      "hu": "Javított élő tevékenység és óra",
+      "tr": "Canlı Etkinlik ve saat düzeltildi"
+     },
+     "text": {
+      "en": "The countdown on the lock screen no longer gets stuck, the card on Apple Watch fits on one screen, and the watch complication works without fresh location.",
+      "de": "Der Countdown auf dem Sperrbildschirm bleibt nicht mehr hängen, die Karte auf der Apple Watch passt auf einen Bildschirm und die Komplikation funktioniert auch ohne frischen Standort.",
+      "fr": "Le compte à rebours sur l'écran verrouillé ne se bloque plus, la carte sur l'Apple Watch tient sur un écran et la complication fonctionne même sans position récente.",
+      "it": "Il conto alla rovescia sulla schermata di blocco non si blocca più, la scheda su Apple Watch sta in una schermata e la complicazione funziona anche senza posizione aggiornata.",
+      "es": "La cuenta atrás en la pantalla bloqueada ya no se queda parada, la tarjeta del Apple Watch cabe en una pantalla y la complicación funciona sin ubicación reciente.",
+      "pt-PT": "A contagem decrescente no ecrã bloqueado já não fica parada, o cartão no Apple Watch cabe num ecrã e a complicação funciona sem localização recente.",
+      "nl": "Het aftellen op het toegangsscherm blijft niet meer hangen, de kaart op de Apple Watch past op één scherm en de complicatie werkt ook zonder verse locatie.",
+      "pl": "Odliczanie na ekranie blokady już się nie zawiesza, karta na Apple Watch mieści się na jednym ekranie, a komplikacja działa bez świeżej lokalizacji.",
+      "uk": "Відлік на заблокованому екрані більше не зависає, картка на Apple Watch вміщується на один екран, а ускладнення працює без свіжого місцезнаходження.",
+      "ro": "Numărătoarea inversă de pe ecranul blocat nu se mai blochează, cardul de pe Apple Watch încape pe un ecran, iar complicația merge și fără locație recentă.",
+      "cs": "Odpočet na zamčené obrazovce se už nezasekává, karta na Apple Watch se vejde na jednu obrazovku a komplikace funguje i bez čerstvé polohy.",
+      "sv": "Nedräkningen på låsskärmen fastnar inte längre, kortet på Apple Watch ryms på en skärm och komplikationen fungerar utan färsk plats.",
+      "el": "Η αντίστροφη μέτρηση στην οθόνη κλειδώματος δεν κολλάει πια, η κάρτα στο Apple Watch χωράει σε μία οθόνη και η επιπλοκή λειτουργεί και χωρίς πρόσφατη τοποθεσία.",
+      "hu": "A lezárási képernyő visszaszámlálója már nem akad meg, az Apple Watch kártyája elfér egy képernyőn, a komplikáció pedig friss hely nélkül is működik.",
+      "tr": "Kilit ekranındaki geri sayım artık takılmıyor, Apple Watch'taki kart tek ekrana sığıyor ve komplikasyon güncel konum olmadan da çalışıyor."
+     }
+    },
+    {
+     "symbol": "door.left.hand.open",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Station exits you can rely on",
+      "de": "Verlässliche Ausgänge",
+      "fr": "Des sorties fiables",
+      "it": "Uscite affidabili",
+      "es": "Salidas fiables",
+      "pt-PT": "Saídas fiáveis",
+      "nl": "Betrouwbare uitgangen",
+      "pl": "Niezawodne wyjścia",
+      "uk": "Надійні виходи",
+      "ro": "Ieșiri de încredere",
+      "cs": "Spolehlivé východy",
+      "sv": "Pålitliga utgångar",
+      "el": "Αξιόπιστες έξοδοι",
+      "hu": "Megbízható kijáratok",
+      "tr": "Güvenilir çıkışlar"
+     },
+     "text": {
+      "en": "Exit numbers at metro and train stations are fetched when your trip starts and kept on your phone, so they also show underground without signal.",
+      "de": "Ausgangsnummern an U-Bahn- und Bahnhöfen werden beim Start der Fahrt geladen und auf dem Handy behalten, so erscheinen sie auch unter der Erde ohne Empfang.",
+      "fr": "Les numéros de sortie des stations de métro et de train sont chargés au début du trajet et gardés sur ton téléphone, ils s'affichent donc aussi sous terre sans réseau.",
+      "it": "I numeri delle uscite nelle stazioni della metro e dei treni vengono caricati all'inizio del viaggio e salvati sul telefono, così compaiono anche sottoterra senza segnale.",
+      "es": "Los números de salida de las estaciones de metro y tren se cargan al empezar el viaje y se guardan en tu móvil, así aparecen también bajo tierra sin cobertura.",
+      "pt-PT": "Os números das saídas nas estações de metro e comboio são carregados no início da viagem e guardados no telemóvel, por isso aparecem também no subsolo sem rede.",
+      "nl": "Uitgangsnummers op metro- en treinstations worden bij het begin van je rit geladen en op je telefoon bewaard, zodat ze ook ondergronds zonder bereik verschijnen.",
+      "pl": "Numery wyjść na stacjach metra i kolei są pobierane na starcie podróży i zapisywane w telefonie, więc widać je też pod ziemią bez zasięgu.",
+      "uk": "Номери виходів на станціях метро й поїздів завантажуються на початку поїздки й зберігаються в телефоні, тож видно їх і під землею без зв'язку.",
+      "ro": "Numerele ieșirilor din stațiile de metrou și tren se încarcă la începutul călătoriei și rămân pe telefon, așa că apar și sub pământ fără semnal.",
+      "cs": "Čísla východů ve stanicích metra a vlaků se načtou na začátku jízdy a zůstanou v telefonu, takže je uvidíš i v podzemí bez signálu.",
+      "sv": "Utgångsnummer på tunnelbane- och tågstationer hämtas när resan börjar och sparas i telefonen, så de syns även under jord utan täckning.",
+      "el": "Οι αριθμοί εξόδων σε σταθμούς μετρό και τρένου φορτώνονται στην αρχή της διαδρομής και μένουν στο κινητό, ώστε να φαίνονται και υπόγεια χωρίς σήμα.",
+      "hu": "A metró- és vasútállomások kijáratszámai az út elején betöltődnek és a telefonon maradnak, így a föld alatt térerő nélkül is látszanak.",
+      "tr": "Metro ve tren istasyonlarındaki çıkış numaraları yolculuk başlarken yüklenir ve telefonunda kalır, böylece yer altında çekim olmadan da görünür."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: a glance card under the current stage shows the previous stop, where you are now or the next stop, the stops after it and the stop to get off, without scrolling; the trip list below is a line diagram with stations, intermediate stops, changes with exit advice and walks; the map marks the stops of the current ride.",
+     "Live Activity: the countdown moves on to the next event by itself instead of stopping at 0:00, and the Apple Watch Smart Stack card is a fixed three-line layout that never wraps.",
+     "Widgets and the Live Activity use the app's own surface colour instead of system grey.",
+     "Apple Watch complication: uses the last known position for up to three hours or a saved stop when no fresh location comes in; the watch build is now signed with the shared app group.",
+     "Station exits: found exits are kept on the device for 30 days and loaded when a trip starts, with a second try when the map server does not answer."
+    ],
+    "de": [
+     "Live-Fahrt: Eine Überblickskarte unter der aktuellen Etappe zeigt ohne Scrollen den vorigen Halt, wo du gerade bist oder den nächsten Halt, die folgenden Halte und den Ausstieg; die Liste darunter ist ein Linienplan mit Stationen, Zwischenhalten, Umstiegen mit Ausgangstipp und Fußwegen; die Karte markiert die Halte der aktuellen Fahrt.",
+     "Live-Aktivität: Der Countdown springt von selbst zum nächsten Ereignis, statt bei 0:00 stehen zu bleiben, und die Karte im Smart Stack der Apple Watch ist ein festes dreizeiliges Layout ohne Umbruch.",
+     "Widgets und Live-Aktivität nutzen die eigene Flächenfarbe der App statt Systemgrau.",
+     "Apple-Watch-Komplikation: nutzt bis zu drei Stunden lang den letzten bekannten Standort oder eine gespeicherte Haltestelle, wenn kein frischer Standort kommt; der Watch-Build wird jetzt mit der gemeinsamen App Group signiert.",
+     "Ausgänge: Gefundene Ausgänge bleiben 30 Tage auf dem Gerät und werden beim Fahrtstart geladen, mit einem zweiten Versuch, wenn der Kartenserver nicht antwortet."
+    ]
+   }
+  },
+  {
+   "build": 140,
+   "version": "1.3",
+   "date": "2026-12-04",
+   "items": [
+    {
+     "symbol": "map.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "A calmer map",
+      "de": "Eine ruhigere Karte",
+      "fr": "Une carte plus calme",
+      "it": "Una mappa più calma",
+      "es": "Un mapa más tranquilo",
+      "pt-PT": "Um mapa mais calmo",
+      "nl": "Een rustigere kaart",
+      "pl": "Spokojniejsza mapa",
+      "uk": "Спокійніша мапа",
+      "ro": "O hartă mai liniștită",
+      "cs": "Klidnější mapa",
+      "sv": "En lugnare karta",
+      "el": "Πιο καθαρός χάρτης",
+      "hu": "Nyugodtabb térkép",
+      "tr": "Daha sade bir harita"
+     },
+     "text": {
+      "en": "Zoomed out, the map now shows the whole network in thin lines with only the big stations named, and the compass is always within reach.",
+      "de": "Herausgezoomt zeigt die Karte jetzt das ganze Netz in feinen Linien, nur die großen Stationen sind beschriftet, und der Kompass ist immer erreichbar.",
+      "fr": "En vue éloignée, la carte montre tout le réseau en traits fins avec seulement les grandes gares nommées, et la boussole reste à portée de main.",
+      "it": "Da lontano la mappa mostra ora tutta la rete con linee sottili e solo le grandi stazioni con il nome, e la bussola è sempre a portata di mano.",
+      "es": "Al alejar el mapa, ahora se ve toda la red con líneas finas y solo las grandes estaciones con nombre, y la brújula siempre queda a mano.",
+      "pt-PT": "Ao afastar, o mapa mostra agora toda a rede em linhas finas com só as grandes estações identificadas, e a bússola fica sempre ao alcance.",
+      "nl": "Uitgezoomd toont de kaart nu het hele net in dunne lijnen met alleen de grote stations bij naam, en het kompas is altijd binnen bereik.",
+      "pl": "Po oddaleniu mapa pokazuje teraz całą sieć cienkimi liniami, nazwane są tylko duże stacje, a kompas jest zawsze pod ręką.",
+      "uk": "Віддалена мапа тепер показує всю мережу тонкими лініями, підписані лише великі станції, а компас завжди під рукою.",
+      "ro": "La zoom depărtat, harta arată acum toată rețeaua în linii fine, doar marile stații au nume, iar busola e mereu la îndemână.",
+      "cs": "Při oddálení teď mapa ukazuje celou síť tenkými čarami, pojmenované jsou jen velké stanice a kompas je vždy po ruce.",
+      "sv": "Utzoomad visar kartan nu hela nätet med tunna linjer där bara de stora stationerna har namn, och kompassen är alltid nära till hands.",
+      "el": "Σε μακρινή προβολή ο χάρτης δείχνει πλέον όλο το δίκτυο με λεπτές γραμμές, μόνο οι μεγάλοι σταθμοί έχουν όνομα και η πυξίδα είναι πάντα προσβάσιμη.",
+      "hu": "Kicsinyítve a térkép most vékony vonalakkal mutatja az egész hálózatot, csak a nagy állomások neve látszik, és az iránytű mindig kéznél van.",
+      "tr": "Uzaklaştırınca harita artık tüm ağı ince çizgilerle gösteriyor, yalnızca büyük istasyonların adı yazıyor ve pusula hep elinin altında."
+     }
+    },
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Stops along the way",
+      "de": "Zwischenhalte",
+      "fr": "Arrêts en chemin",
+      "it": "Fermate intermedie",
+      "es": "Paradas intermedias",
+      "pt-PT": "Paragens intermédias",
+      "nl": "Tussenstops",
+      "pl": "Przystanki pośrednie",
+      "uk": "Проміжні зупинки",
+      "ro": "Opriri intermediare",
+      "cs": "Zastávky po cestě",
+      "sv": "Stopp på vägen",
+      "el": "Ενδιάμεσες στάσεις",
+      "hu": "Megállók útközben",
+      "tr": "Ara duraklar"
+     },
+     "text": {
+      "en": "Add up to two stops right in the From and To card, and plan each part of a trip separately with its own time and mode.",
+      "de": "Füge bis zu zwei Zwischenhalte direkt in der Von/Nach-Karte hinzu und plane jeden Teil einer Reise einzeln mit eigener Zeit und eigenem Verkehrsmittel.",
+      "fr": "Ajoute jusqu'à deux arrêts directement dans la carte Départ/Arrivée et planifie chaque partie d'un trajet séparément, avec son heure et son mode.",
+      "it": "Aggiungi fino a due fermate direttamente nella scheda Da/A e pianifica ogni parte del viaggio separatamente, con orario e mezzo propri.",
+      "es": "Añade hasta dos paradas directamente en la tarjeta Desde/Hasta y planifica cada parte del viaje por separado, con su hora y su medio.",
+      "pt-PT": "Adiciona até duas paragens diretamente no cartão De/Para e planeia cada parte da viagem em separado, com hora e meio próprios.",
+      "nl": "Voeg tot twee tussenstops toe in de Van/Naar-kaart en plan elk deel van een reis apart, met een eigen tijd en vervoermiddel.",
+      "pl": "Dodaj do dwóch przystanków bezpośrednio w karcie Skąd/Dokąd i planuj każdą część podróży osobno, z własną godziną i środkiem transportu.",
+      "uk": "Додай до двох зупинок прямо в картці Звідки/Куди і плануй кожну частину поїздки окремо з власним часом і видом транспорту.",
+      "ro": "Adaugă până la două opriri direct în cardul De la/Până la și planifică fiecare parte a călătoriei separat, cu ora și mijlocul ei.",
+      "cs": "Přidej až dvě zastávky přímo do karty Odkud/Kam a naplánuj každou část cesty zvlášť, s vlastním časem a dopravou.",
+      "sv": "Lägg till upp till två stopp direkt i Från/Till-kortet och planera varje del av resan för sig med egen tid och eget färdsätt.",
+      "el": "Πρόσθεσε έως δύο στάσεις απευθείας στην κάρτα Από/Προς και σχεδίασε κάθε τμήμα της διαδρομής χωριστά, με δική του ώρα και μέσο.",
+      "hu": "Adj hozzá legfeljebb két megállót közvetlenül a Honnan/Hová kártyán, és tervezd meg az út minden részét külön, saját idővel és közlekedési móddal.",
+      "tr": "Nereden/Nereye kartına doğrudan en fazla iki ara durak ekle ve yolculuğun her bölümünü kendi saati ve ulaşım türüyle ayrı planla."
+     }
+    },
+    {
+     "symbol": "forward.end.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Take the next one",
+      "de": "Den nächsten nehmen",
+      "fr": "Prendre le suivant",
+      "it": "Prendi il prossimo",
+      "es": "Tomar el siguiente",
+      "pt-PT": "Apanhar o seguinte",
+      "nl": "De volgende nemen",
+      "pl": "Weź następny",
+      "uk": "Наступний рейс",
+      "ro": "Ia-l pe următorul",
+      "cs": "Vzít další spoj",
+      "sv": "Ta nästa",
+      "el": "Πάρε το επόμενο",
+      "hu": "A következővel",
+      "tr": "Sonrakine bin"
+     },
+     "text": {
+      "en": "Won't make a bus or train in your route? Skip it and Publit plans on from that stop, and Nearby now has a stop search right on the screen.",
+      "de": "Erwischst du einen Bus oder Zug deiner Route nicht? Überspring ihn und Publit plant ab dieser Haltestelle weiter, und „In der Nähe“ hat jetzt direkt eine Stationssuche.",
+      "fr": "Tu ne pourras pas prendre un bus ou un train de ton trajet ? Passe-le et Publit replanifie depuis cet arrêt ; « À proximité » a aussi une recherche d'arrêt.",
+      "it": "Non farai in tempo a prendere un bus o un treno? Saltalo e Publit ripianifica da quella fermata; inoltre «Nelle vicinanze» ha ora una ricerca fermate.",
+      "es": "¿No llegarás a un bus o tren de tu ruta? Sáltalo y Publit replanifica desde esa parada; además, «Cerca» ya tiene búsqueda de paradas.",
+      "pt-PT": "Não vais apanhar um autocarro ou comboio da rota? Salta-o e o Publit volta a planear a partir dessa paragem; «Perto» tem agora pesquisa de paragens.",
+      "nl": "Haal je een bus of trein niet? Sla hem over en Publit plant verder vanaf die halte, en In de buurt heeft nu een haltezoekveld.",
+      "pl": "Nie zdążysz na autobus lub pociąg? Pomiń go, a Publit zaplanuje dalej od tego przystanku; „W pobliżu” ma teraz wyszukiwarkę przystanków.",
+      "uk": "Не встигаєш на автобус чи поїзд? Пропусти його, і Publit сплануює далі з цієї зупинки, а «Поруч» тепер має пошук зупинок.",
+      "ro": "Nu prinzi un autobuz sau tren? Sari peste el și Publit replanifică de la acea stație, iar „În apropiere” are acum căutare de stații.",
+      "cs": "Nestihneš autobus nebo vlak? Přeskoč ho a Publit naplánuje cestu dál z té zastávky; „Poblíž“ má teď i hledání zastávek.",
+      "sv": "Hinner du inte med en buss eller ett tåg? Hoppa över det så planerar Publit vidare från hållplatsen, och I närheten har nu hållplatssökning.",
+      "el": "Δεν προλαβαίνεις ένα λεωφορείο ή τρένο; Παράλειψέ το και το Publit σχεδιάζει ξανά από εκείνη τη στάση, ενώ το «Κοντά» έχει πλέον αναζήτηση στάσεων.",
+      "hu": "Nem éred el a buszt vagy vonatot? Hagyd ki, és a Publit attól a megállótól tervez tovább; a Közelben most megállókeresőt is kapott.",
+      "tr": "Rotandaki bir otobüse ya da trene yetişemeyecek misin? Atla, Publit o duraktan yeniden planlasın; Yakında ekranında artık durak araması da var."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Station map looks like a transit map: thin lines, the whole network zoomed out, only big stations named, readable symbols in dark mode, compass inside the controls (#335).",
+     "Up to two via stops with stay in the From/To card; routes show where they pass them.",
+     "Plan in sections rebuilt: journey summary, fixed departure per stop, mode per section.",
+     "Route options and quick filters in one compact row.",
+     "Route detail: take the next one instead of a ride you will miss (#324).",
+     "Nearby: search a stop right on the screen, also with location off (#337).",
+     "Live trip: tap the walk to see the way on the map (#322).",
+     "VoiceOver and TalkBack announce delays and when to get off (#300)."
+    ],
+    "de": [
+     "Stationskarte wie eine ÖV-Karte: feine Linien, herausgezoomt das ganze Netz, nur große Stationen beschriftet, gut lesbare Symbole im Dunkelmodus, Kompass bei den Knöpfen (#335).",
+     "Bis zu zwei Zwischenhalte mit Aufenthalt in der Von/Nach-Karte; Routen zeigen, wo sie vorbeikommen.",
+     "„In Abschnitten planen“ neu gebaut: Gesamtübersicht, feste Abfahrt pro Halt, Verkehrsmittel pro Abschnitt.",
+     "Routenoptionen und Schnellfilter in einer kompakten Zeile.",
+     "Routendetails: den nächsten nehmen statt einer Fahrt, die du verpasst (#324).",
+     "In der Nähe: Station direkt auf dem Bildschirm suchen, auch ohne Standort (#337).",
+     "Live-Fahrt: Fußweg antippen, um den Weg auf der Karte zu sehen (#322).",
+     "VoiceOver und TalkBack sagen Verspätungen und das Aussteigen an (#300)."
+    ]
+   }
+  },
+  {
    "build": 139,
    "version": "1.3",
    "date": "2026-12-03",

@@ -3,57 +3,48 @@
 
 import SwiftUI
 
-/// The Plan form's options in one row of three tiles: route options, "Anywhere nearby" (#223) and
-/// "Plan in sections" (#144). They used to be three full-width rows with a gap each, which made the
-/// form long (feedback on build 116). At accessibility text sizes the tiles would be too narrow, so
-/// the three rows come back there.
-struct PlanOptionsTiles: View {
+/// The Plan form's options as chips under the time, wrapped onto lines: "Route options" (its filters when set),
+/// "Anywhere nearby" (#223), then the one-tap filters (`PlanQuickFilterChips`: direct, less walking,
+/// step-free …). Before Dec 2026 these were three big tiles plus a second row of filters above the
+/// routes; one scrolling row keeps all of them one tap away with far less height. A set option is an
+/// ink chip, so a changed filter is seen without reading. "Plan in sections" moved into the From/To card.
+struct PlanOptionsRow: View {
     @Bindable var plan: PlanModel
-    let openSections: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(spacing: 8) {
-                RouteOptionsButton(compact: true)
-                AreaRadiusButton(plan: plan)
-                sections(tile: false)
-            }
-            .buttonStyle(.borderless)
-        } else {
-            HStack(alignment: .top, spacing: 8) {
-                RouteOptionsButton(tile: true)
-                AreaRadiusButton(plan: plan, tile: true)
-                sections(tile: true)
-            }
-            // Three keys in one list row: each answers only its own tap.
-            .buttonStyle(.borderless)
+        // Wrapped onto as many lines as it takes (Dec 2026): in one scrolling row the filters past
+        // "Anywhere nearby" were off screen, and "Anywhere nearby" itself was cut.
+        FlowRow(spacing: 8) {
+            RouteOptionsButton(chip: true)
+            AreaRadiusButton(plan: plan, chip: true)
+            PlanQuickFilterChips()
         }
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Several keys in one list row: each answers only its own tap.
+        .buttonStyle(.borderless)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L10n.t("Filters"))
     }
+}
 
-    private func sections(tile: Bool) -> some View {
-        Button(action: openSections) {
-            if tile {
-                PlanOptionTile(symbol: "point.topleft.down.to.point.bottomright.curvepath", title: L10n.t("Plan in sections"),
-                               value: L10n.t("Stop in between"), active: false)
-            } else {
-                // The same soft capsule row as "Route options" (docs/design: one row type).
-                HStack(spacing: 8) {
-                    Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.secondary)
-                        .accessibilityHidden(true)
-                    Text("Plan in sections").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 40)
-                .background(Color.inkFill, in: Capsule())
-                .contentShape(Capsule())
-            }
+/// A chip of the Plan form's options row: symbol and title in a fill capsule; set, it turns ink.
+struct PlanOptionChip: View {
+    let symbol: String
+    let title: String
+    let active: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: symbol).font(.caption.weight(.semibold)).accessibilityHidden(true)
+            Text(verbatim: title).font(.subheadline.weight(.semibold)).lineLimit(1)
         }
-        .accessibilityIdentifier("planInSections")
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .frame(minHeight: 36)
+        .foregroundStyle(active ? Color.onInk : Color.primary)
+        .background(active ? Color.ink : Color.inkFill, in: Capsule())
+        .contentShape(Capsule())
     }
 }
 

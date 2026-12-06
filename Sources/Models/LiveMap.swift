@@ -69,8 +69,11 @@ struct LiveVehicle: Identifiable, Hashable, Sendable {
     let nextStop: String
     let delayMinutes: Int
     let realTime: Bool
-    /// Zoomed out: drawn as a small dot in the line's colour, without the name.
+    /// Zoomed out: drawn as a small dot in the line's colour, without the name. Close in too, when
+    /// another badge is right next to it (`LiveMap.declutter`).
     var compact = false
+    /// Size of that dot in points (`LiveMap.dotSize`).
+    var dotSize: Double = 8
 }
 
 /// Part of a line's route, drawn once however many vehicles use it.
@@ -90,6 +93,20 @@ struct MapHub: Identifiable, Hashable, Sendable {
     let importance: Double
     /// Named on the map (the others are a dot only).
     let labeled: Bool
+    /// Served by trains (S-Bahn, regional, long-distance): a blue dot, as on Apple's map; metro only: white.
+    var rail = false
+    /// The most important station in view: its name a size bigger ("Wien Hbf" over "Wien Meidling").
+    var primary = false
+}
+
+/// A map segment's line as `RouteStyled`, so the map resolves colours like the badges do.
+private struct MapLineStyle: RouteStyled {
+    let mode: String
+    let routeColor: String?
+    var routeTextColor: String? { nil }
+    let routeShortName: String?
+    var displayName: String? { nil }
+    let brandTripId: String?
 }
 
 /// The way one vehicle takes through the visible area, stop to stop.
@@ -110,6 +127,8 @@ struct VehicleTrack: Sendable {
     let pieces: [Piece]
     /// Overview (zoomed out): the vehicle is drawn as a dot.
     var compact = false
+    /// Size of that dot (`LiveMap.dotSize`).
+    var dotSize: Double = 8
 
     /// Where the vehicle is at `t`; nil before it comes or after it has left the area.
     func vehicle(at t: Date) -> LiveVehicle? {
@@ -132,7 +151,7 @@ struct VehicleTrack: Sendable {
 
     private func make(_ pos: LatLon, heading: Double?, next: String, delay: Int) -> LiveVehicle {
         LiveVehicle(id: id, name: name, mode: mode, colorHex: colorHex, coordinate: pos, heading: heading,
-                    nextStop: next, delayMinutes: delay, realTime: realTime, compact: compact)
+                    nextStop: next, delayMinutes: delay, realTime: realTime, compact: compact, dotSize: dotSize)
     }
 }
 
@@ -146,8 +165,11 @@ enum LiveMap {
     /// and filtering on it hid every long-distance and high-speed train (Frecciarossa, Italo, ICE).
     static let maxSegmentMeters = 200_000.0
     /// Upper bounds that keep MapKit smooth on older phones.
-    static let maxShapes = 1500
-    static let maxVehicles = 300
+    /// 2500 since Dec 2026 (was 1500): buses over a whole city. Lines are drawn grouped by colour
+    /// (one overlay each), so the count costs memory, not overlays.
+    static let maxShapes = 2500
+    /// 500 since Dec 2026 (was 300): over a city view every bus and tram moves too, as small dots.
+    static let maxVehicles = 500
 
     struct Snapshot: Sendable {
         var shapes: [LineShape] = []
@@ -158,8 +180,8 @@ enum LiveMap {
     enum Tier: Sendable, Equatable {
         /// Close in: every line in its own colour, vehicles with names.
         case detail
-        /// A city as a whole, like Apple Maps' transit view: metro and trains in colour, trams (and
-        /// buses, closer in) as thin grey lines, the big stations named. Only trains and metros move.
+        /// A city as a whole: every line thin and in its own colour, the big stations named, every
+        /// vehicle moving as a small dot (Dec 2026: no more grey trams and buses).
         case city
         /// A region or more: trains only, as dots on thin lines.
         case overview
@@ -167,21 +189,20 @@ enum LiveMap {
 
     /// Zoomed out, trams and buses are a quiet grey web under the metro and train lines.
     static let cityGreyHex = "8E949C"
-    /// Zoomed out, trains whose feed gives no colour (most S-Bahn and regional trains) are drawn
-    /// in one railway blue, as on Apple's transit map, so the network reads as one.
+    /// Railway blue of the zoomed-out map until build 145; now each train keeps its badge colour
+    /// (`colorHex`). Kept for its night shade in `strokeHex`.
     static let railBlueHex = "3F7BE0"
 
     /// Colour of a line at a tier.
-    static func colorHex(_ routeColor: String?, mode: String, tier: Tier) -> String {
-        guard tier != .detail else { return colorHex(routeColor, mode: mode) }
-        if tier == .city, !isRail(mode), ModeGroup.of(mode) != .subway { return cityGreyHex }
-        let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-        if c.count == 6, c.allSatisfy(\.isHexDigit) { return colorHex(routeColor, mode: mode) }
-        switch ModeGroup.of(mode) {
-        case .suburban: return railBlueHex
-        case .train where mode == "REGIONAL_RAIL" || mode == "REGIONAL_FAST_RAIL" || mode == "RAIL": return railBlueHex
-        default: return colorHex(routeColor, mode: mode)
-        }
+    /// A line has one colour everywhere: on the map the same as on its badge (`RouteStyled.lineColors`),
+    /// the feed's own, else the operator's (`TrainBrand`: S-Bahn Wien blue, S45 green, Railjet red),
+    /// else the train's tier (regional teal, Intercity blue) or the mode's. Before build 146 the map
+    /// drew trains without a feed colour in one railway blue zoomed out and in the mode's colour close
+    /// in, so the same train was teal in the list and blue on the map.
+    /// Every tier, trams and buses included: since Dec 2026 (after build 146) the city view no longer
+    /// greys them out, Elijá wants the coloured network with its vehicles moving.
+    static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
+        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
     }
 
     /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
@@ -198,9 +219,122 @@ enum LiveMap {
         }
     }
 
-    /// Vehicles a tier moves: in the city view only trains and metros, as dots.
+    /// Vehicles a tier moves: over a city every vehicle as a dot (since Dec 2026, before only trains
+    /// and metros), over a region only trains.
     static func moves(_ mode: String, tier: Tier) -> Bool {
-        tier == .detail || isRail(mode) || (tier == .city && ModeGroup.of(mode) == .subway)
+        tier != .overview || isRail(mode)
+    }
+
+    // MARK: Look (Apple Maps' transit view, Dec 2026)
+
+    /// Railway blue on dark maps: a touch lighter, as Apple draws it at night.
+    static let railBlueDarkHex = "4C8DF6"
+    /// The grey web of trams and buses on dark maps: quieter than the light map's grey.
+    static let cityGreyDarkHex = "6F7782"
+
+    /// The colour a line is drawn in on a light or dark map: the zoomed-out blue and grey get their
+    /// night shades, every other colour is lifted only as far as it needs to stand out (`LineColors.strokeHex`).
+    static func strokeHex(_ hex: String, dark: Bool) -> String {
+        guard dark else { return LineColors.strokeHex(hex, dark: false) }
+        switch LineColors.normalized(hex) {
+        case railBlueHex: return railBlueDarkHex
+        case cityGreyHex: return cityGreyDarkHex
+        default: return LineColors.strokeHex(hex, dark: true)
+        }
+    }
+
+    /// Line width in points. Close in 4 pt for trains and metros, 3 for trams, 2.5 for buses (was 5/4/3,
+    /// with a 3 pt edge: the lines buried the streets and names). Zoomed out, as on Apple's transit map:
+    /// trains and metros 2.25 pt, trams 1.25, buses 1.
+    static func lineWidth(_ mode: String, tier: Tier) -> Double {
+        let group = ModeGroup.of(mode)
+        switch (tier, group) {
+        case (.detail, .train), (.detail, .suburban), (.detail, .subway): return 4
+        case (.detail, .tram): return 3
+        case (.detail, _): return 2.5
+        case (_, .train), (_, .suburban), (_, .subway): return 2.25
+        case (_, .tram), (_, .ferry): return 1.25
+        default: return 1
+        }
+    }
+
+    /// The edge under a line (light on a light map, dark on a dark one): close in a hairline on
+    /// each side (1 pt), so lines stay apart from streets; zoomed out none (Apple draws none).
+    static func casingWidth(_ mode: String, tier: Tier) -> Double? {
+        tier == .detail ? lineWidth(mode, tier: tier) + 2 : nil
+    }
+
+    /// Opacity of a line: the grey web zoomed out stays behind the coloured lines. Buses, drawn over
+    /// the whole city view since Dec 2026, a step quieter still, so the city's bus web reads as texture
+    /// under trams, metros and trains.
+    static func lineAlpha(_ hex: String, tier: Tier, mode: String = "") -> Double {
+        guard tier != .detail else { return 1 }
+        if LineColors.normalized(hex) == cityGreyHex { return ModeGroup.of(mode) == .bus ? 0.55 : 0.8 }
+        // Over a city every bus line in its own colour, a little lighter so trams and metros lead.
+        return tier == .city && ModeGroup.of(mode) == .bus ? 0.8 : 1
+    }
+
+    /// Diameter of a vehicle drawn as a dot: 8 pt over a city (and close in, when its badge would
+    /// crowd another), 6 pt over a region. Before, 12 pt with a white ring: dozens of them crowded
+    /// the lines.
+    static func dotSize(_ tier: Tier) -> Double { tier == .overview ? 6 : 8 }
+
+    /// A station's mode symbol fill: the mode's colour, on a dark map lifted towards white until it
+    /// stands clear of the map (#335: the dark blues and purples of trains, S-Bahn, metro and tram
+    /// sank into the dark map). Light maps keep the colour as it is.
+    static let minimumSymbolContrast = 2.4
+    static func symbolHex(_ mode: String, dark: Bool) -> String {
+        let hex = ModeStyle.defaultHex(mode)
+        guard dark, let c = LineColors.RGB(hex: hex) else { return hex }
+        let surface = LineColors.darkSurface
+        guard LineColors.contrast(c, surface) < minimumSymbolContrast else { return hex }
+        for step in 1...20 {
+            let f = Double(step) / 20
+            let m = LineColors.RGB(r: c.r + (1 - c.r) * f, g: c.g + (1 - c.g) * f, b: c.b + (1 - c.b) * f)
+            if LineColors.contrast(m, surface) >= minimumSymbolContrast { return m.hex }
+        }
+        return LineColors.white.hex
+    }
+
+    /// Seconds of trips asked for ahead of now. Close in 5 min (4 min on refresh: the lines are
+    /// already drawn). Zoomed out the lines are the point, and a few minutes leave gaps wherever no
+    /// train happens to run: the city view asks 15 min ahead, a region 30, countries 20. Measured
+    /// 4.12.2026, 22:20, Vienna and around (gzip): city 0.81 MB for 8 min, 0.96 MB for 18 min
+    /// (S-Bahn hops +40 %); region (zoom 8) 0.72 MB for 8 min, 0.88 MB for 33 min (rail hops x2.3);
+    /// Central Europe at zoom 6 1.83 MB for 8 min, 1.98 MB for 23 min.
+    static func window(tier: Tier, wide: Bool, first: Bool) -> TimeInterval {
+        switch tier {
+        case .detail: return first ? 5 * 60 : 4 * 60
+        case .city: return 15 * 60
+        case .overview: return wide ? 20 * 60 : 30 * 60
+        }
+    }
+
+    /// Close in, a line badge needs this much room (points): one that would touch a badge already
+    /// placed becomes a small dot in its line's colour, like Apple Maps thins out its labels.
+    static let badgeGapPoints = 40.0
+
+    /// Badges that keep their name: trains first, then metro, tram, bus; within a mode a fixed order
+    /// (by ID), so the same vehicles keep their badges from tick to tick. The rest become dots.
+    static func declutter(_ vehicles: [LiveVehicle], metersPerPoint: Double) -> [LiveVehicle] {
+        guard metersPerPoint.isFinite, metersPerPoint > 0, vehicles.count > 1 else { return vehicles }
+        let gap = badgeGapPoints * metersPerPoint
+        let order = vehicles.indices.sorted {
+            let a = vehicles[$0], b = vehicles[$1]
+            return rank(a.mode) != rank(b.mode) ? rank(a.mode) > rank(b.mode) : a.id < b.id
+        }
+        var placed: [LatLon] = []
+        var out = vehicles
+        for i in order where !vehicles[i].compact {
+            let p = vehicles[i].coordinate
+            if placed.contains(where: { abs($0.lat - p.lat) * 111_000 < gap && $0.distance(to: p) < gap }) {
+                out[i].compact = true
+                out[i].dotSize = dotSize(.city)
+            } else {
+                placed.append(p)
+            }
+        }
+        return out
     }
 
     /// Colour used for a line: the feed's, else the mode's.
@@ -243,9 +377,11 @@ enum LiveMap {
             guard s.from.coordinate.isValidCoordinate,
                   s.to.coordinate.isValidCoordinate, s.arrival >= s.departure,
                   let trip = s.trips.first else { continue }
-            let color = colorHex(s.routeColor, mode: s.mode, tier: tier)
+            let color = colorHex(s.routeColor, mode: s.mode, tier: tier,
+                                 line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId)
             let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
+            if isStrayStraight(s, followsTracks: way.followsTracks, tier: tier) { continue }
             let points = Polyline.simplify(raw, toleranceMeters: tolerance)
             guard points.count > 1 else { continue }
             let shapeKey = shapeKey(s, color: color, straight: !way.followsTracks)
@@ -267,51 +403,73 @@ enum LiveMap {
         let tracks = pieces.compactMap { id, list -> VehicleTrack? in
             guard let i = info[id] else { return nil }
             return VehicleTrack(id: id, name: i.name, mode: i.mode, colorHex: i.color, realTime: i.realTime,
-                                pieces: list.sorted { $0.departure < $1.departure }, compact: tier != .detail)
+                                pieces: list.sorted { $0.departure < $1.departure }, compact: tier != .detail,
+                                dotSize: dotSize(tier))
         }
-        let orderedShapes = shapes.values.sorted { rank($0.mode) != rank($1.mode) ? rank($0.mode) < rank($1.mode) : $0.id < $1.id }
-        return Snapshot(shapes: Array(orderedShapes.prefix(maxShapes)), tracks: tracks)
+        return Snapshot(shapes: capped(Array(shapes.values)), tracks: tracks)
+    }
+
+    /// At most `maxShapes` lines, in drawing order (buses at the bottom, rail on top). Over the cap the
+    /// lowest ranks go first: before, the cap kept the buses and trams and cut the trains off.
+    static func capped(_ shapes: [LineShape]) -> [LineShape] {
+        let kept = shapes.count <= maxShapes ? shapes
+            : Array(shapes.sorted { rank($0.mode) != rank($1.mode) ? rank($0.mode) > rank($1.mode) : $0.id < $1.id }.prefix(maxShapes))
+        return kept.sorted { rank($0.mode) != rank($1.mode) ? rank($0.mode) < rank($1.mode) : $0.id < $1.id }
     }
 
     /// Stations at most this close are one (feeds name the same station twice: "Wien Hbf" and
     /// "Wien Hauptbahnhof", with platforms apart).
     static let hubMergeMeters = 350.0
     static let maxHubs = 250
-    static let maxHubLabels = 14
+    /// Names on the city view: about as many as Apple Maps shows over a city (Vienna: ten to twelve).
+    static let maxHubLabels = 12
+    /// Over a region only the biggest stations, each a dot with its name, the rest stays line only.
+    static let maxOverviewHubs = 8
 
-    /// Train and metro stations of the city view, biggest first: each a dot, the biggest named,
-    /// as long as no bigger name is closer than about a ninth of the map (labels do not pile up).
-    static func hubs(_ segments: [TripSegment], filter: ModeFilter, spanMeters: Double) -> [MapHub] {
+    /// Train and metro stations of the zoomed-out map, biggest first: in the city view each a dot,
+    /// the biggest named as long as no bigger name is closer than an eighth of the map (labels do
+    /// not pile up); over a region (`overview`) only the few biggest, named, a sixth of the map apart.
+    /// The most important named one is `primary` (a bigger name); a station trains stop at is `rail`.
+    static func hubs(_ segments: [TripSegment], filter: ModeFilter, spanMeters: Double, tier: Tier = .city) -> [MapHub] {
         var best: [String: SegmentStop] = [:]
+        var railStops = Set<String>()
         for s in segments where !excludedModes.contains(s.mode) && filter.allows(s.mode)
             && (isRail(s.mode) || ModeGroup.of(s.mode) == .subway) {
             for p in [s.from, s.to] where p.coordinate.isValidCoordinate {
                 let key = p.stopId ?? "\(p.name)@\(p.lat),\(p.lon)"
                 if best[key] == nil { best[key] = p }
+                if isRail(s.mode) { railStops.insert(key) }
             }
         }
-        let sorted = best.values.sorted {
-            ($0.importance ?? 0) != ($1.importance ?? 0) ? ($0.importance ?? 0) > ($1.importance ?? 0) : $0.name < $1.name
+        let sorted = best.sorted {
+            ($0.value.importance ?? 0) != ($1.value.importance ?? 0) ? ($0.value.importance ?? 0) > ($1.value.importance ?? 0) : $0.value.name < $1.value.name
         }
-        var kept: [(stop: SegmentStop, name: String)] = []
-        for p in sorted {
+        var kept: [(stop: SegmentStop, name: String, rail: Bool)] = []
+        for (key, p) in sorted {
             if let i = kept.firstIndex(where: { $0.stop.coordinate.distance(to: p.coordinate) < hubMergeMeters }) {
                 // The shorter name of the same station ("Wien Hbf" rather than "Wien Hauptbahnhof").
                 if p.name.count < kept[i].name.count, p.name.count >= 3 { kept[i].name = p.name }
+                if railStops.contains(key) { kept[i].rail = true }
                 continue
             }
-            kept.append((p, p.name))
+            kept.append((p, p.name, railStops.contains(key)))
             if kept.count >= maxHubs { break }
         }
-        let gap = Swift.max(400, spanMeters / 9)
+        let overview = tier == .overview
+        let gap = Swift.max(400, spanMeters / (overview ? 6 : 8))
+        let maxLabels = overview ? maxOverviewHubs : maxHubLabels
         var named: [LatLon] = []
-        return kept.map { k in
-            let free = named.count < maxHubLabels && (k.stop.importance ?? 0) > 0
+        var list: [MapHub] = []
+        for k in kept {
+            let free = named.count < maxLabels && (k.stop.importance ?? 0) > 0
                 && !named.contains { $0.distance(to: k.stop.coordinate) < gap }
             if free { named.append(k.stop.coordinate) }
-            return MapHub(id: k.stop.stopId ?? k.name, name: k.name, coordinate: k.stop.coordinate,
-                          importance: k.stop.importance ?? 0, labeled: free)
+            // Over a region an unnamed station is no dot of its own: hundreds of them would be noise.
+            if overview, !free { continue }
+            list.append(MapHub(id: k.stop.stopId ?? k.name, name: k.name, coordinate: k.stop.coordinate,
+                               importance: k.stop.importance ?? 0, labeled: free, rail: k.rail, primary: free && named.count == 1))
         }
+        return list
     }
 
     /// A shape this many times longer than the straight line between its two stops (and at least
@@ -344,6 +502,19 @@ enum LiveMap {
         let a = s.from.stopId ?? s.from.name, b = s.to.stopId ?? s.to.name
         guard straight else { return "\(a)>\(b)|\(color)" }
         return a <= b ? "\(a)-\(b)|\(color)" : "\(b)-\(a)|\(color)"
+    }
+
+    /// Zoomed out, a bus or tram hop without a shape longer than this is left out: drawn it is a
+    /// straight grey stroke across blocks and parks (feedback Dec 2026, "white lines"), and over a
+    /// whole city view there are many. Close in it stays: there it joins two nearby stops.
+    static let maxStraightCityHopMeters = 2_500.0
+
+    static func isStrayStraight(_ s: TripSegment, followsTracks: Bool, tier: Tier) -> Bool {
+        guard tier != .detail, !followsTracks else { return false }
+        switch ModeGroup.of(s.mode) {
+        case .bus, .tram: return s.from.coordinate.distance(to: s.to.coordinate) > maxStraightCityHopMeters
+        default: return false
+        }
     }
 
     /// Trains of every kind: what the zoomed-out map still shows.

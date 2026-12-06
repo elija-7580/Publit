@@ -144,30 +144,29 @@ struct NearbyView: View {
                 ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
             }
             if location.isDenied {
-                ContentUnavailableView("Location is off",
-                                       systemImage: "location.slash",
-                                       description: Text("Allow location access in Settings to see departures near you. Trip planning works without it."))
+                EmptyState(title: L10n.t("Location is off"), systemImage: "location.slash",
+                           message: L10n.t("Allow location access in Settings to see departures near you. Trip planning works without it.")) {
+                    Button("Open Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    .buttonStyle(.soft)
+                }
+                // Wish #52 (#337): without location, any stop's departures right here, no detour via the map.
+                NearbyStopSearch { openedStop = $0 }
             } else if groups.isEmpty {
                 if let errorMessage {
-                    ContentUnavailableView("Departures unavailable", systemImage: "exclamationmark.triangle",
-                                           description: Text(errorMessage))
+                    EmptyState(title: L10n.t("Departures unavailable"), systemImage: "exclamationmark.triangle", message: errorMessage)
                 } else if isLoading || !location.hasFix {
                     LogoLoader()
                 } else if filter.isActive {
-                    ContentUnavailableView {
-                        Label("No departures for these modes", systemImage: "line.3.horizontal.decrease.circle")
-                    } description: {
-                        Text(verbatim: filter.summary ?? "")
-                    } actions: {
-                        Button("Show all modes") { storedModes = "" }
+                    EmptyState(title: L10n.t("No departures for these modes"), systemImage: "line.3.horizontal.decrease.circle",
+                               message: filter.summary) {
+                        Button("Show all modes") { storedModes = "" }.buttonStyle(.soft)
                     }
                 } else {
-                    ContentUnavailableView {
-                        Label("No departures nearby", systemImage: "tram")
-                    } description: {
-                        Text("No departures within 5 km. The station map shows stops further away.")
-                    } actions: {
-                        Button("Station map") { showMap = true }
+                    EmptyState(title: L10n.t("No departures nearby"), systemImage: "tram",
+                               message: L10n.t("No departures within 5 km. The station map shows stops further away.")) {
+                        Button("Station map") { showMap = true }.buttonStyle(.soft)
                     }
                 }
             }
@@ -210,6 +209,11 @@ struct NearbyView: View {
                 if lessOpen {
                     ForEach(shown.folded) { group in stopCard(group, nearest: false) }
                 }
+            }
+            // Another stop's departures, without the detour via the station map (#337). Under the board:
+            // "Where to now?" already heads it, and the stops around you come first.
+            if !location.isDenied {
+                NearbyStopSearch { openedStop = $0 }
             }
         }
         .readableWidth()
@@ -494,6 +498,13 @@ struct StopTarget: Hashable, Identifiable {
         exact = group.isPole
     }
 
+    /// A stop picked in Nearby's own search (#337).
+    init(id: String, name: String, coordinate: LatLon, exact: Bool) {
+        self.id = id; self.name = name
+        lat = coordinate.lat; lon = coordinate.lon
+        self.exact = exact
+    }
+
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }
 
     var place: SavedPlace {
@@ -589,6 +600,13 @@ struct StopDeparturesView: View {
     @State private var photos: [StopPhoto] = []
     /// "Departures by platform" opens first when it is switched on, once per visit.
     @State private var modeChosen = false
+    /// The platform tapped on the map or in the row of platform keys.
+    @State private var selectedPlatform: String?
+    @State private var showsMap = false
+    @Environment(WideMapState.self) private var wideMap: WideMapState?
+
+    /// The map at the top of the page, as on Nearby, a trip and a route (not on iPad: the big map is beside the panel).
+    private var hero: Bool { wideMap == nil }
 
     private var saved: SavedPlace {
         var p = SavedPlace(id: stopId, name: name, subtitle: nil, lat: coordinate.lat, lon: coordinate.lon, stopId: stopId)
@@ -602,8 +620,18 @@ struct StopDeparturesView: View {
     /// The station by platform, for the platform map and "Departures by platform".
     private var platforms: [PlatformGroup] { PlatformGrouping.groups(shown) }
 
+    private var modeOptions: [(Mode, String)] {
+        var options: [(Mode, String)] = [(.departures, L10n.t("Departures")), (.lines, L10n.t("Lines"))]
+        if byPlatform { options.append((.platforms, L10n.t("Platforms"))) }
+        return options
+    }
+
+    /// Platforms as pins on the stop's map: a station with several, with the platform map on.
+    private var mapPlatforms: [PlatformGroup] { platformMap && !exact ? platforms : [] }
+
     var body: some View {
         List {
+            if hero { MapHeroSpace() }
             // The board of a stop in an area with missing data can be only a part of what runs.
             if let notice = CoverageGuide.notice(at: coordinate) {
                 CoverageBanner(notices: [notice]).coverageRow()
@@ -643,13 +671,9 @@ struct StopDeparturesView: View {
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("shareDepartures")
                 }
-                Picker("View", selection: $mode) {
-                    Text("Departures").tag(Mode.departures)
-                    Text("Lines").tag(Mode.lines)
-                    if byPlatform { Text("Platforms").tag(Mode.platforms) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("stopViewMode")
+                // The design's segment (a raised key in a soft well), as Plan's Depart / Arrive.
+                BevelSegmented(selection: $mode, options: modeOptions)
+                    .accessibilityIdentifier("stopViewMode")
                 if available.count > 1 || filter.isActive {
                     ModeFilterBar(available: available, filter: $filter)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -657,9 +681,14 @@ struct StopDeparturesView: View {
             }
             // Where the platforms are: only for a station with more than one, not for a single street stop.
             let groups = platformMap || mode == .platforms ? platforms : []
-            // Not over the line summary: there it only pushes the lines down.
+            // Not over the line summary: there it only pushes the lines down. With the map at the top
+            // the platforms are pins on it; only their keys stay here.
             if platformMap, !exact, mode != .lines, groups.count > 1 {
-                PlatformMapSection(groups: groups)
+                if hero {
+                    PlatformChipsSection(groups: groups, selected: $selectedPlatform)
+                } else {
+                    PlatformMapSection(name: name, coordinate: coordinate, groups: groups, selected: $selectedPlatform)
+                }
             }
             Section {
                 OfflineNote()
@@ -727,7 +756,21 @@ struct StopDeparturesView: View {
             if stopPhotos { StopPhotosSection(photos: photos) }
         }
         .readableWidth()
-        .inkList()
+        .inkList(hero: hero, onExpand: { showsMap = true }) { insets in
+            StopMap(name: name, coordinate: coordinate, groups: mapPlatforms, selected: $selectedPlatform, preview: true)
+                .safeAreaPadding(insets)
+        }
+        .fullScreenCover(isPresented: $showsMap) {
+            NavigationStack {
+                StopMap(name: name, coordinate: coordinate, groups: mapPlatforms, selected: $selectedPlatform)
+                    .ignoresSafeArea(edges: .bottom)
+                    .navigationTitle(name)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { showsMap = false } }
+                    }
+            }
+        }
         .navigationTitle(name)
         .screenTrail("Stop departures")
         .navigationBarTitleDisplayMode(.inline)

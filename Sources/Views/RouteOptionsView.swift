@@ -18,31 +18,72 @@ struct RouteOptionsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Dec 2026: "more to see, less to read". Every option is a tile or a capsule that shows its
+                // state at a glance; the long explanations went, smart routing has its own page.
                 Section {
-                    ForEach(ModeGroup.allCases) { group in
-                        Toggle(isOn: Binding(get: { draft.modes.allows(group) },
-                                             set: { draft.modes.set(group, on: $0) })) {
-                            Label(group.title, systemImage: group.symbol)
+                    OptionTileGrid(columns: 4) {
+                        ForEach(ModeGroup.allCases) { group in
+                            // The last mode cannot be switched off: no mode means no routes.
+                            OptionTile(symbol: group.symbol, title: group.title, isOn: draft.modes.allows(group),
+                                       locked: draft.modes.isActive && draft.modes.included == [group]) {
+                                draft.modes.set(group, on: !draft.modes.allows(group))
+                            }
+                            .accessibilityIdentifier("routeMode-\(group.rawValue)")
                         }
-                        // The last mode cannot be switched off: no mode means no routes.
-                        .disabled(draft.modes.isActive && draft.modes.included == [group])
-                        .accessibilityIdentifier("routeMode-\(group.rawValue)")
                     }
-                    Toggle(isOn: $draft.regionalOnly) {
-                        Label("Without long-distance trains", systemImage: "train.side.rear.car")
+                    OptionTileGrid(columns: 2) {
+                        OptionTile(symbol: "train.side.rear.car", title: L10n.t("Without long-distance trains"),
+                                   isOn: draft.regionalOnly) { draft.regionalOnly.toggle() }
+                            .accessibilityIdentifier("routeRegionalOnly")
+                        OptionTile(symbol: "bus.doubledecker", title: L10n.t("Without long-distance buses"),
+                                   isOn: draft.noCoaches) { draft.noCoaches.toggle() }
+                            .accessibilityIdentifier("routeNoCoaches")
                     }
-                    .accessibilityIdentifier("routeRegionalOnly")
-                    Toggle(isOn: $draft.noCoaches) {
-                        Label("Without long-distance buses", systemImage: "bus.doubledecker")
-                    }
-                    .accessibilityIdentifier("routeNoCoaches")
                 } header: {
                     Text("Transport modes")
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Routes only use the modes that are switched on.")
-                        Text("Long-distance trains are high-speed, intercity and night trains (ICE, TGV, Railjet …).")
-                        Text("Long-distance buses are coaches between cities (FlixBus, BlaBlaCar …). City and regional buses stay.")
+                }
+
+                Section("To the first stop") {
+                    OptionTileGrid(columns: 3) {
+                        ForEach(FirstMile.allCases) { mile in
+                            OptionTile(symbol: mile.symbol, title: mile.summary, isOn: draft.firstMile == mile) {
+                                draft.firstMile = mile
+                            }
+                            .accessibilityIdentifier("firstMile-\(mile.rawValue)")
+                        }
+                    }
+                    .accessibilityIdentifier("routeFirstMile")
+                    if draft.firstMile == .car {
+                        Label("Park & Ride searches take longer.", systemImage: "hourglass")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                }
+
+                Section("Changes") {
+                    OptionChoiceRow(values: RouteOptions.transferChoices, selection: $draft.maxTransfers,
+                                    title: RouteOptions.transferTitle,
+                                    identifier: { "routeTransfers-\($0.map(String.init) ?? "any")" })
+                        .accessibilityIdentifier("routeTransfers")
+                }
+
+                Section("Walk to and from stops") {
+                    OptionChoiceRow(values: RouteOptions.walkChoices, selection: $draft.maxWalkMinutes,
+                                    title: { L10n.f("%lld min", $0) },
+                                    identifier: { "routeWalk-\($0)" })
+                }
+
+                Section {
+                    OptionTileGrid(columns: 2) {
+                        OptionTile(symbol: "figure.roll", title: L10n.t("Step-free"), isOn: draft.wheelchair) { draft.wheelchair.toggle() }
+                            .accessibilityIdentifier("routeStepFree")
+                        OptionTile(symbol: "bicycle", title: L10n.t("Bike on board"), isOn: draft.bikeAlong) { draft.bikeAlong.toggle() }
+                            .accessibilityIdentifier("routeBikeAlong")
+                        OptionTile(symbol: "scooter", title: L10n.t("Shared bikes and e-scooters"), isOn: draft.sharing) { draft.sharing.toggle() }
+                            .accessibilityIdentifier("routeSharing")
+                        OptionTile(symbol: "car.side", title: L10n.t("Compare with walking, cycling and driving"),
+                                   isOn: draft.compareStreetModes) { draft.compareStreetModes.toggle() }
+                            .accessibilityIdentifier("compareStreet")
                     }
                 }
 
@@ -57,77 +98,23 @@ struct RouteOptionsView: View {
                         }
                     }
                     .accessibilityIdentifier("routeOwnTickets")
+                    // The same settings as Settings → Smart routing, one tap away instead of a page of text here.
+                    NavigationLink {
+                        Form { SmartRoutingSettingsSection() }
+                            .inkList()
+                            .navigationTitle("Smart routing")
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        Label("Smart routing", systemImage: "sparkles")
+                    }
+                    .accessibilityIdentifier("routeSmartRouting")
                 } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.")
-                        if draft.tickets.isEmpty, let saved = OwnTicket.allCases.first(where: savedTickets.contains) {
-                            Text(verbatim: L10n.f("Your %@ is saved in Tickets.", saved.title))
-                        }
+                    if draft.tickets.isEmpty, let saved = OwnTicket.allCases.first(where: savedTickets.contains) {
+                        Text(verbatim: L10n.f("Your %@ is saved in Tickets.", saved.title))
                     }
-                }
-
-                Section {
-                    Picker("To the first stop", selection: $draft.firstMile) {
-                        ForEach(FirstMile.allCases) { m in
-                            Label(m.summary, systemImage: m.symbol).tag(m)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    .accessibilityIdentifier("routeFirstMile")
-                } header: {
-                    Text("To the first stop")
-                } footer: {
-                    Text("Bike & Ride: cycle to a station and park there. Park & Ride: drive to a car park at a station; this search can take up to half a minute. Walking routes stay in the list for comparison; buses, trams and trains are always included.")
-                }
-
-                // The same settings as Settings → Smart routing, right where routes are planned.
-                SmartRoutingSettingsSection()
-
-                Section("Changes") {
-                    Picker("Changes", selection: $draft.maxTransfers) {
-                        ForEach(RouteOptions.transferChoices, id: \.self) { n in
-                            Text(verbatim: RouteOptions.transferTitle(n)).tag(n)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .accessibilityIdentifier("routeTransfers")
-                }
-
-                Section {
-                    Picker("Walk to and from stops", selection: $draft.maxWalkMinutes) {
-                        ForEach(RouteOptions.walkChoices, id: \.self) { m in
-                            Text(verbatim: L10n.f("%lld min", m)).tag(m)
-                        }
-                    }
-                    Toggle(isOn: $draft.wheelchair) {
-                        Label("Step-free (wheelchair)", systemImage: "figure.roll")
-                    }
-                    Toggle(isOn: $draft.sharing) {
-                        Label("Shared bikes and e-scooters", systemImage: "scooter")
-                    }
-                    .accessibilityIdentifier("routeSharing")
-                    Toggle(isOn: $draft.bikeAlong) {
-                        Label("Bike on board", systemImage: "bicycle")
-                    }
-                    .accessibilityIdentifier("routeBikeAlong")
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.")
-                        Text("Bike on board: only rides that let you take your bike, as far as the operators' data says.")
-                    }
-                }
-
-                Section {
-                    Toggle(isOn: $draft.compareStreetModes) {
-                        Label("Compare with walking, cycling and driving", systemImage: "car.side")
-                    }
-                    .accessibilityIdentifier("compareStreet")
-                } footer: {
-                    Text("Driving times are without traffic and parking.")
                 }
             }
+            .animation(.snappy(duration: 0.22), value: draft)
             .inkList()
             .navigationTitle("Route options")
             .screenTrail("Route options")
@@ -160,15 +147,21 @@ struct RouteOptionsView: View {
 struct RouteOptionsButton: View {
     /// One small line (Plan): the options are there, but not in the way.
     var compact = false
-    /// A tile in the Plan form's options row (`PlanOptionsTiles`).
+    /// A tile (`PlanOptionTile`, the release story's picture of the Plan form).
     var tile = false
+    /// A chip in the Plan form's options row (`PlanOptionsRow`): the filters themselves when set.
+    var chip = false
     @Environment(AppState.self) private var app
     @State private var showing = false
 
     var body: some View {
         let options = app.routeOptions
         Button { showing = true } label: {
-            if tile {
+            if chip {
+                PlanOptionChip(symbol: options.isDefault ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill",
+                               title: options.isDefault ? L10n.t("Route options") : options.summary ?? L10n.t("Route options"),
+                               active: !options.isDefault)
+            } else if tile {
                 PlanOptionTile(symbol: options.isDefault ? "slider.horizontal.3" : "line.3.horizontal.decrease.circle.fill",
                                title: L10n.t("Route options"), value: options.summary ?? L10n.t("All modes"),
                                active: !options.isDefault)

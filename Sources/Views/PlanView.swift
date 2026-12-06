@@ -5,6 +5,7 @@ struct PlanView: View {
     @Environment(AppState.self) private var app
     @Environment(FavoritesStore.self) private var favorites
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isVisible = false
     @Environment(LocationManager.self) private var location
     @State private var picking: PickTarget?
@@ -22,10 +23,22 @@ struct PlanView: View {
     /// Live refresh interval while planning for "now".
     static var refreshInterval: Duration { Energy.duration(60) }
 
-    enum PickTarget: String, Identifiable { case from, to, via; var id: String { rawValue } }
-    /// The via station is being looked up (a place that is not a stop goes via the nearest one).
+    enum PickTarget: Identifiable, Hashable {
+        case from, to
+        /// A stop in between: its position, or nil for a new one ("Add stop").
+        case via(Int?)
+        var id: String {
+            switch self {
+            case .from: return "from"
+            case .to: return "to"
+            case .via(let index): return "via-" + (index.map(String.init) ?? "new")
+            }
+        }
+        var isVia: Bool { if case .via = self { return true } else { return false } }
+    }
+    /// A stop in between is being looked up (a place that is not a stop goes via the nearest one).
     @State private var resolvingVia = false
-    /// Said under "Add via station" when no stop was found near the picked place.
+    /// Said under "Add stop" when no stop was found near the picked place.
     @State private var viaMissing: String?
 
     var body: some View {
@@ -34,17 +47,24 @@ struct PlanView: View {
         ScrollViewReader { proxy in
         List {
             Section {
-                // From and To in one soft card, joined like the logo's stroke; the round swap key on the right.
+                // From, the stops in between and To in one card on one stroke (the logo's line: ring, small
+                // rings, dot), like "Add stop" in Apple Maps or Citymapper; the round swap key on the right.
                 HStack(spacing: 12) {
-                    EndpointConnector().frame(width: 12)
                     VStack(spacing: 0) {
                         endpointButton(label: "From", endpoint: plan.from, target: .from)
+                            .journeyRail(.start)
                             .accessibilityIdentifier("endpoint-from")
-                        Rectangle().fill(Color.inkFill).frame(height: 1)
+                        railHairline()
+                        ForEach(Array(plan.vias.enumerated()), id: \.element.stopId) { index, via in
+                            viaStopRow(plan, index: index, via: via)
+                                .journeyRail(.via)
+                            railHairline()
+                        }
                         endpointButton(label: "To", endpoint: plan.to, target: .to)
+                            .journeyRail(.end)
                             .accessibilityIdentifier("endpoint-to")
                     }
-                    Button { app.plan.swap() } label: {
+                    Button { withAnimation(.snappy(duration: 0.25)) { app.plan.swap() } } label: {
                         Image(systemName: "arrow.up.arrow.down")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.ink)
@@ -59,8 +79,9 @@ struct PlanView: View {
                 .tourTarget(.planEndpoints)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
-                // A station in between, with the time to stay there (wish #35 "Via").
-                viaRow(plan)
+                // Another stop on the way (wish #35 "Via", up to what the server takes), and the journey
+                // as sections of their own ways to travel (#144), both from the card.
+                addStopRow(plan)
                     .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
@@ -108,9 +129,9 @@ struct PlanView: View {
                         .listRowSeparator(.hidden)
                         .accessibilityIdentifier("lastConnectionHint")
                 }
-                // Route options, "Anywhere nearby" (#223) and "Plan in sections" (#144) as one row of
-                // three tiles instead of three full-width rows (feedback on build 116: "a bit much").
-                PlanOptionsTiles(plan: plan) { planningSections = true }
+                // Route options, "Anywhere nearby" (#223) and the one-tap filters as one row of chips
+                // (Dec 2026: the three tiles and the filter row above the routes were too much).
+                PlanOptionsRow(plan: plan)
                     .listRowSeparator(.hidden)
                 // One wide search key under the whole form (as in the ÖBB app), instead of a small
                 // round icon squeezed next to the destination.
@@ -141,10 +162,6 @@ struct PlanView: View {
                     }
                     .inkCard()
                 }
-                // One-tap filters (direct, less walking, step-free …) right above the routes.
-                Section {
-                    PlanQuickFilters().moreRoutesRow()
-                }
                 resultsSection(plan, pick: pick)
                 // Public transport next to walking, cycling and driving the whole way, each with its time:
                 // under the routes, so the first route stays in view after a search.
@@ -164,10 +181,18 @@ struct PlanView: View {
         }
         .readableWidth()
         .inkList()
+        // Dec 2026, "smoother, less jerky": new routes, the loader and the results fade and slide in with a
+        // short spring instead of appearing in one frame (off with Reduce Motion).
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: pick.list.map(\.routeKey))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: plan.isLoading)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: plan.searchStarted)
         // The suggested route out of sight (later in the list): a capsule jumps to it, the list stays put otherwise.
         // An inset, not an overlay: the list scrolls clear of it, so it never covers the last rows or notes.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if plan.searchStarted, plan.to != nil, let key = pick.key, !visibleRows.contains(key),
+            // Only once the routes are scrolled to (another route on screen): over the form it covered the
+            // first route under it and sat on the tab bar (Dec 2026), and the form already leads to the list.
+            if plan.searchStarted, plan.to != nil, let key = pick.key, !visibleRows.contains(key), !visibleRows.isEmpty,
+               !plan.isLoading,
                let it = pick.list.first(where: { $0.routeKey == key }) {
                 Button {
                     withAnimation(.snappy) { proxy.scrollTo(key, anchor: .center) }
@@ -211,7 +236,10 @@ struct PlanView: View {
         .navigationDestination(item: $opened) { route in detail(route.itinerary) }
         // Stops in between, each section its own way to travel (#144).
         .navigationDestination(isPresented: $planningSections) {
-            SectionPlanView(from: plan.from, to: plan.to, date: plan.timeMode == .arriveBy ? .now : plan.date)
+            // "Arrive by" carries over as "Be there by" at the destination.
+            SectionPlanView(model: SectionPlanModel.fromPlan(from: plan.from, vias: plan.vias, to: plan.to,
+                                                             date: plan.timeMode == .arriveBy ? .now : plan.date,
+                                                             arriveBy: plan.timeMode == .arriveBy ? plan.date : nil))
         }
         .toolbar {
             // Save this connection (#28): both ends are places, not "here".
@@ -274,13 +302,13 @@ struct PlanView: View {
             if phase == .active, isVisible { CalendarSuggestions.shared.refresh(here: location.coordinate) }
         }
         .sheet(item: $picking) { target in
-            PlaceSearchView(title: target == .from ? "From" : target == .via ? "Via" : "To",
-                            allowCurrentLocation: target != .via, chooseOnMap: true,
+            PlaceSearchView(title: target == .from ? "From" : target == .to ? "To" : "Via",
+                            allowCurrentLocation: !target.isVia, chooseOnMap: true,
                             onAppointment: target == .to ? openAppointment : nil) { endpoint in
                 switch target {
                 case .from: app.plan.from = endpoint
                 case .to: app.plan.to = endpoint; app.plan.source = .search
-                case .via: if case .place(let p) = endpoint { setVia(p) }
+                case .via(let index): if case .place(let p) = endpoint { setVia(p, at: index) }
                 }
             }
         }
@@ -310,83 +338,151 @@ struct PlanView: View {
         }
     }
 
-    /// "Via": an added station, its stay, and the key to remove it; otherwise one quiet "Add via" key.
-    @ViewBuilder
-    private func viaRow(_ plan: PlanModel) -> some View {
-        if let via = plan.via {
-            HStack(spacing: 10) {
-                Image(systemName: "smallcircle.filled.circle")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Button { picking = .via } label: {
-                        Text(verbatim: L10n.f("Via %@", via.place.name))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
+    /// A hairline between two places of the card, the stroke running on through it.
+    private func railHairline() -> some View {
+        Rectangle().fill(Color.inkFill).frame(height: 1).journeyRail(.line)
+    }
+
+    /// A stop in between as a row of its own on the stroke: "Via", the station (tap: another one), how long to
+    /// stay there (a compact menu, also to move it up or down), and the key to remove it.
+    private func viaStopRow(_ plan: PlanModel, index: Int, via: PlanVia) -> some View {
+        // Two lines (Dec 2026): the name in full on the first, the stay under it. On one line the stay and
+        // the remove key squeezed the station to "S…" and "Linz/D…".
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Button { picking = .via(index) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("Via").font(.subheadline).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+                            .frame(minWidth: 44, alignment: .leading)
+                        Text(verbatim: via.place.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                            .lineLimit(2).minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .accessibilityIdentifier("viaStation")
-                    Menu {
-                        Picker("Stay", selection: Binding(get: { plan.via?.stayMinutes ?? 0 },
-                                                          set: { app.plan.via?.stayMinutes = $0 })) {
-                            ForEach(PlanVia.stayChoices, id: \.self) { m in
-                                Text(verbatim: PlanVia.stayTitle(m)).tag(m)
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(verbatim: PlanVia.stayTitle(via.stayMinutes))
-                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
-                                .accessibilityHidden(true)
-                        }
-                        .font(.footnote)
-                        .foregroundStyle(Color.ink)
-                    }
-                    .accessibilityIdentifier("viaStay")
+                    .padding(.top, 10)
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 8)
-                Button { app.plan.via = nil } label: {
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(Text(verbatim: via.place.name))
+                .accessibilityIdentifier("viaStation")
+                Button { withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) } } label: {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 28, height: 28)
                         .background(Color.inkFill, in: Circle())
+                        .frame(width: 36, height: 40)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Remove via"))
                 .accessibilityIdentifier("viaRemove")
             }
-            .buttonStyle(.borderless)
-            .padding(.leading, 2)
-        } else {
-            Button { picking = .via } label: {
-                HStack(spacing: 6) {
-                    if resolvingVia { ProgressView().controlSize(.small) } else {
-                        Image(systemName: "plus.circle").accessibilityHidden(true)
+            Menu {
+                Picker("Stay", selection: Binding(get: { via.stayMinutes }, set: { app.plan.setViaStay($0, at: index) })) {
+                    ForEach(PlanVia.stayChoices, id: \.self) { m in
+                        Text(verbatim: PlanVia.stayTitle(m)).tag(m)
                     }
-                    Text("Add via station")
                 }
-                .font(.subheadline.weight(.semibold))
+                if plan.vias.count > 1 {
+                    Divider()
+                    if index > 0 {
+                        Button { withAnimation(.snappy(duration: 0.25)) { app.plan.moveVia(at: index, by: -1) } } label: {
+                            Label("Move up", systemImage: "arrow.up")
+                        }
+                    }
+                    if index < plan.vias.count - 1 {
+                        Button { withAnimation(.snappy(duration: 0.25)) { app.plan.moveVia(at: index, by: 1) } } label: {
+                            Label("Move down", systemImage: "arrow.down")
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "hourglass").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                    Text(verbatim: PlanVia.stayTitle(via.stayMinutes)).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                }
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.ink)
+                .padding(.horizontal, 9)
+                .frame(minHeight: 28)
+                .background(Color.inkFill, in: Capsule())
+                .fixedSize()
+                .frame(minHeight: 40)
+                .contentShape(Rectangle())
+            }
+            .padding(.leading, 52)
+            .accessibilityLabel(Text(verbatim: PlanVia.stayTitle(via.stayMinutes)))
+            .accessibilityIdentifier("viaStay")
+        }
+        .buttonStyle(.borderless)
+        .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+
+    /// Under the card's places: "Add stop" (while the server takes more) and "Plan in sections", which
+    /// takes the places as they are, each part its own way to travel.
+    @ViewBuilder
+    private func addStopRow(_ plan: PlanModel) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                if plan.canAddVia {
+                    Button { picking = .via(nil) } label: {
+                        HStack(spacing: 6) {
+                            if resolvingVia { ProgressView().controlSize(.small) } else {
+                                Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                            }
+                            Text("Add stop")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        // The chip look by hand: a custom button style in a list row with two keys lets a tap
+                        // anywhere in the row fire both.
+                        .foregroundStyle(Color.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(Color.inkFill, in: Capsule())
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .disabled(resolvingVia)
+                    .accessibilityIdentifier("viaAdd")
+                }
+                Button { planningSections = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                            .font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                        Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("planInSections")
+                // Both keys from the left (Dec 2026): with two stops (no more "Add stop") the other one stood
+                // alone on the right, under an empty gap.
+                Spacer(minLength: 0)
             }
             .buttonStyle(.borderless)
-            .disabled(resolvingVia)
-            .accessibilityIdentifier("viaAdd")
             if let viaMissing {
                 Text(verbatim: viaMissing).font(.footnote).foregroundStyle(.secondary)
             }
         }
+        .padding(.leading, 24)
     }
 
-    /// A station is used as it is; another place goes via the nearest stop.
-    private func setVia(_ place: SavedPlace) {
-        let stay = app.plan.via?.stayMinutes ?? 0
+    /// A station is used as it is; another place goes via the nearest stop. `index` nil: a new stop after the others.
+    private func setVia(_ place: SavedPlace, at index: Int?) {
+        let stay = index.flatMap { app.plan.vias.indices.contains($0) ? app.plan.vias[$0].stayMinutes : nil } ?? 0
         resolvingVia = true
         Task {
             let via = await PlanVia.resolve(place, stay: stay)
             resolvingVia = false
             viaMissing = via == nil ? L10n.f("No station found near “%@”.", place.name) : nil
-            if let via { app.plan.via = via }
+            guard let via else { return }
+            withAnimation(.snappy(duration: 0.25)) {
+                if let index { app.plan.replaceVia(at: index, with: via) } else { app.plan.addVia(via) }
+            }
         }
     }
 
@@ -481,6 +577,7 @@ struct PlanView: View {
         return ItineraryDetailView(itinerary: it,
                                    fromName: meeting?.side == .start ? meeting?.stopName ?? "" : app.plan.from.title,
                                    toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "",
+                                   vias: app.plan.vias,
                                    onReturnTrip: { returnTrip(after: it) })
     }
 
@@ -512,14 +609,13 @@ struct PlanView: View {
             Section {
                 // Centred like "Later connections", with the list's status centred in one line under it
                 // (feedback on build 119: the key must sit in the middle).
-                VStack(spacing: 6) {
-                    MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
-                                     detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
-                                     loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
-                        .accessibilityIdentifier("earlierConnections")
-                    routesStatus(plan, its: its)
-                }
-                .frame(maxWidth: .infinity)
+                // The network and "Updated …" moved to the end of the list (feedback on build 145: they
+                // got in the way under this key).
+                MoreRoutesButton(direction: .earlier, title: L10n.t("Earlier connections"),
+                                 detail: its.first.map { L10n.f("Before %@", Fmt.time($0.startTime, tz: $0.legs.first?.from.tz)) },
+                                 loading: plan.isLoadingMore, fill: false) { Task { await plan.loadEarlier() } }
+                    .accessibilityIdentifier("earlierConnections")
+                    .frame(maxWidth: .infinity)
                 .moreRoutesRow()
             }
         }
@@ -542,7 +638,8 @@ struct PlanView: View {
                     HStack(spacing: 8) {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
-                                     dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it))
+                                     dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it),
+                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.timedLine(plan.vias, on: it))
                     }
                     .contentShape(Rectangle())
                 }
@@ -560,8 +657,6 @@ struct PlanView: View {
                 }
             }
 
-        } header: {
-            if !plan.canLoadEarlier || its.isEmpty { routesHeading(plan, its: its) }
         } footer: {
             if !its.isEmpty, let zoneNote {
                 Label(zoneNote, systemImage: "clock").padding(.top, 8)
@@ -579,25 +674,20 @@ struct PlanView: View {
                     .accessibilityIdentifier("laterConnections")
             }
         }
-    }
 
-    /// "Venice · ACTV" on the left when all routes start in one network, and when the list was fetched
-    /// on the right: part of the list's heading, not a stray line under the card (feedback on build 116).
-    @ViewBuilder
-    private func routesHeading(_ plan: PlanModel, its: [Itinerary]) -> some View {
-        let region = Self.commonRegion(its)
-        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if let region {
-                    Text(verbatim: region.title).lineLimit(1).accessibilityIdentifier("resultsRegion")
-                }
-                Spacer(minLength: 8)
-                updatedLabel(plan, its: its)
+        // Where the routes come from and when they were fetched: quietly at the very end, out of the way
+        // of the routes and the keys (feedback on build 145).
+        if !its.isEmpty {
+            Section {
+                EmptyView()
+            } footer: {
+                routesStatus(plan, its: its)
+                    .padding(.top, 4)
             }
         }
     }
 
-    /// The same facts under "Earlier connections", centred in one line: "Venice · ACTV · Updated 9:12".
+    /// Under the last route, centred in one line: "Venice · ACTV · Updated 9:12".
     @ViewBuilder
     private func routesStatus(_ plan: PlanModel, its: [Itinerary]) -> some View {
         let region = Self.commonRegion(its)
@@ -681,17 +771,37 @@ struct DayChip: View {
 /// Set when a pulled refresh has finished its search.
 @MainActor private final class RefreshFlag { var value = false }
 
-/// The line between From and To: an open ring at the start, a full dot at the end, joined by a
-/// round-capped stroke (the logo's line).
-struct EndpointConnector: View {
+/// One piece of the Plan card's stroke, drawn behind a row so it is exactly as tall as the row: the
+/// start's open ring, a small ring for a stop in between, the destination's dot, or just the line
+/// (under a hairline between two rows). The line leaves a little air around each mark.
+struct JourneyRail: View {
+    enum Mark { case start, via, end, line }
+    let mark: Mark
+
     var body: some View {
-        VStack(spacing: 4) {
-            Circle().strokeBorder(Color.ink, lineWidth: 2.5).frame(width: 11, height: 11)
-            Capsule().fill(Color.ink.opacity(0.25)).frame(width: 2.5).frame(maxHeight: .infinity)
-            Circle().fill(Color.ink).frame(width: 11, height: 11)
+        let stroke = Color.ink.opacity(0.25)
+        let gap: CGFloat = mark == .line ? 0 : 9
+        VStack(spacing: 0) {
+            Rectangle().fill(mark == .start ? Color.clear : stroke).frame(width: 2.5).padding(.bottom, gap)
+            Rectangle().fill(mark == .end ? Color.clear : stroke).frame(width: 2.5).padding(.top, gap)
         }
-        .padding(.vertical, 18)
+        .frame(width: 12)
+        .overlay {
+            switch mark {
+            case .start: Circle().strokeBorder(Color.ink, lineWidth: 2.5).frame(width: 11, height: 11)
+            case .via: Circle().strokeBorder(Color.ink, lineWidth: 2).frame(width: 9, height: 9)
+            case .end: Circle().fill(Color.ink).frame(width: 11, height: 11)
+            case .line: EmptyView()
+            }
+        }
         .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// The row with its piece of the stroke on the left (`JourneyRail`), 24 pt in from the card's edge.
+    func journeyRail(_ mark: JourneyRail.Mark) -> some View {
+        padding(.leading, 24).background(alignment: .leading) { JourneyRail(mark: mark) }
     }
 }
 
@@ -713,6 +823,8 @@ struct ItineraryRow: View {
     var leaveAlways = false
     /// An earlier departure that only waits longer at a change (`LongerWait`): said, and the card steps back a little.
     var waitMark: LongerWait.Mark? = nil
+    /// "Via Linz Hbf": the stops in between the route was asked to pass (Plan's "Add stop").
+    var viaLine: String? = nil
 
     private var tz: String? { itinerary.legs.first?.from.tz }
 
@@ -812,6 +924,14 @@ struct ItineraryRow: View {
             // Where to get on (and how long the walk there is) on the left, the changes on the right:
             // two facts with their own symbol instead of one run of text joined by dots.
             RouteFacts(itinerary: itinerary)
+            if let viaLine {
+                // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
+                Label(viaLine, systemImage: "smallcircle.filled.circle")
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(2)
+                    .accessibilityIdentifier("routeVia")
+            }
             if let waitMark, warnings.isEmpty, !itinerary.isCancelled {
                 RouteNoteLine(text: waitMark.text, tint: .secondary, symbol: "hourglass")
                     .accessibilityIdentifier("longerWait")

@@ -185,10 +185,12 @@ final class TransitousClient: @unchecked Sendable {
         if options.bikeAlong { q.append(URLQueryItem(name: "requireBikeTransport", value: "true")) }
         if let time { q.append(URLQueryItem(name: "time", value: DateParsing.format(time))) }
         if let pageCursor { q.append(URLQueryItem(name: "pageCursor", value: pageCursor)) }
-        // Via a stop (wish #35): the server only lists routes through it, staying at least that long.
-        if let via = stops.via {
-            q.append(URLQueryItem(name: "via", value: via))
-            q.append(URLQueryItem(name: "viaMinimumStay", value: String(max(0, stops.viaStay))))
+        // Via stops (wish #35), in order: the server only lists routes through them, staying at least that
+        // long at each. MOTIS takes both as comma-separated lists of at most two (`explode: false`).
+        let vias = stops.vias.prefix(PlanStops.maxVias)
+        if !vias.isEmpty {
+            q.append(URLQueryItem(name: "via", value: vias.map(\.stopId).joined(separator: ",")))
+            q.append(URLQueryItem(name: "viaMinimumStay", value: vias.map { String(max(0, $0.stay)) }.joined(separator: ",")))
         }
         q += smart.queryItems(arriveBy: arriveBy)
         return q
@@ -819,19 +821,41 @@ enum SearchBias {
 
 /// Stop IDs for the start and destination of a route search, where they are stops (see `TransitousClient.plan`).
 struct PlanStops: Hashable, Sendable {
-    var from: String?
-    var to: String?
     /// A stop the routes must pass through (wish #35, MOTIS `via`), and how long to stay there at least
     /// (`viaMinimumStay`, minutes; 0 = riding through counts).
-    var via: String? = nil
-    var viaStay = 0
+    struct Via: Hashable, Sendable {
+        var stopId: String
+        var stay = 0
+    }
+
+    /// MOTIS `/plan` takes at most two via stops.
+    static let maxVias = 2
+
+    var from: String?
+    var to: String?
+    /// The stops in between, in the order they are passed.
+    var vias: [Via] = []
     static let none = PlanStops(from: nil, to: nil)
+
+    init(from: String?, to: String?, vias: [Via] = []) {
+        self.from = from
+        self.to = to
+        self.vias = vias
+    }
+
+    /// One stop in between (or none).
+    init(from: String?, to: String?, via: String?, viaStay: Int = 0) {
+        self.init(from: from, to: to, vias: via.map { [Via(stopId: $0, stay: viaStay)] } ?? [])
+    }
+
+    /// The first stop in between, if any.
+    var via: String? { vias.first?.stopId }
     var isEmpty: Bool { from == nil && to == nil }
-    /// Start and destination by their coordinates, the stop in between kept.
-    var viaOnly: PlanStops { PlanStops(from: nil, to: nil, via: via, viaStay: viaStay) }
+    /// Start and destination by their coordinates, the stops in between kept.
+    var viaOnly: PlanStops { PlanStops(from: nil, to: nil, vias: vias) }
     /// Cycling or driving to the first stop starts at a front door, not at a platform: no start stop then.
     func forFirstMile(_ mode: FirstMile) -> PlanStops {
-        mode == .walk ? self : PlanStops(from: nil, to: to, via: via, viaStay: viaStay)
+        mode == .walk ? self : PlanStops(from: nil, to: to, vias: vias)
     }
 }
 

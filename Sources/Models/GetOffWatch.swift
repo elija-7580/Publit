@@ -70,6 +70,9 @@ enum GetOffWatch {
         return value >= Double(milestone) && value < Double(exit) + 0.001
     }
 
+    /// The title of the alert: what to do and where first, so VoiceOver reads that before anything else (#300).
+    static func title(exit: String) -> String { L10n.f("Get off at %@", exit) }
+
     /// The text of the alert: "Get off at Odeonsplatz (next stop)" / "… in 2 stops".
     static func message(exit: String, stopsLeft: Int) -> String {
         switch stopsLeft {

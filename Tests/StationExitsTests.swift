@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @testable import Publit
 
 /// Station exits from OpenStreetMap ("Take exit B2"), for metro and railway stations.
@@ -129,4 +132,31 @@ final class StationExitsTests: XCTestCase {
         """
         XCTAssertEqual(try StationExits.parse(Data(json.utf8)).first?.ref, "4")
     }
+
+    /// Exit numbers found once are kept on disk: after a relaunch underground (no signal) or with Overpass
+    /// busy they are there at once, without a request.
+    func testFoundExitsAreKeptOnDisk() async throws {
+        let it = try munich()
+        let leg = it.legs[4]
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("exits-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let first = StationExits(cacheFile: file)
+        first.store([StationEntrance(id: 7, ref: "B2", coordinate: leg.from.coordinate)], for: leg)
+        first.flush()
+
+        // No network at all: a request would fail and leave nothing.
+        let offline = URLSessionConfiguration.ephemeral
+        offline.protocolClasses = [FailingProtocol.self]
+        let later = StationExits(session: URLSession(configuration: offline), cacheFile: file)
+        let arrived = await later.load(it)
+        XCTAssertFalse(arrived, "nothing new arrives: it was all on disk")
+        XCTAssertEqual(later.entrances(for: leg)?.first?.label, "B2")
+    }
+}
+
+private final class FailingProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() { client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)) }
+    override func stopLoading() {}
 }
