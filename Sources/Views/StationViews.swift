@@ -64,34 +64,39 @@ struct StopMap: View {
     }
 }
 
-/// One row of platform keys under the stop's map, and the tapped platform's lines and next stops.
+/// One row of platform keys under the stop's map ("All · A · B · 1 · 2"), and the tapped platform's
+/// lines and next stops. A tapped key also narrows the departures to that platform (wish #57, #348).
 struct PlatformChipsSection: View {
     let groups: [PlatformGroup]
     @Binding var selected: String?
+
+    /// The chosen platform, if it runs now; a remembered one that is not in the list means "All".
+    private var current: PlatformGroup? { groups.first { $0.id == selected } }
 
     var body: some View {
         Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
+                    Button { selected = nil } label: { Text("All") }
+                        .buttonStyle(.chip(selected: current == nil))
+                        .accessibilityAddTraits(current == nil ? AccessibilityTraits.isSelected : [])
+                        .accessibilityIdentifier("platformChipAll")
                     ForEach(groups) { g in
                         Button { selected = selected == g.id ? nil : g.id } label: {
                             Text(verbatim: g.pinText)
                         }
-                        .buttonStyle(.chip(selected: selected == g.id))
+                        .buttonStyle(.chip(selected: current?.id == g.id))
                         .accessibilityLabel(Text(verbatim: g.title))
-                        .accessibilityAddTraits(selected == g.id ? AccessibilityTraits.isSelected : [])
+                        .accessibilityAddTraits(current?.id == g.id ? AccessibilityTraits.isSelected : [])
                         .accessibilityIdentifier("platformChip")
                     }
                 }
             }
-            if let g = groups.first(where: { $0.id == selected }) {
+            if let g = current {
                 PlatformSummaryRow(group: g, selected: true)
             }
         } header: {
-            Text("Platform map")
-        }
-        .onChange(of: groups.map(\.id)) { _, _ in
-            if let s = selected, !groups.contains(where: { $0.id == s }) { selected = nil }
+            Text("Platforms")
         }
     }
 }
