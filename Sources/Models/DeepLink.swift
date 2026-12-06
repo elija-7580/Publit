@@ -22,6 +22,10 @@ enum DeepLink: Hashable, Identifiable {
     /// Other routes when a change is at risk: `publit://alternatives?tn=…&tlat=…&tlon=…[&fn=…&flat=…&flon=…&fs=…]`,
     /// from the change stop (or from here without `fn`) to the destination, leaving now.
     case alternatives(from: Spot?, to: Spot)
+    /// Routes typed into a link, leaving now (for the Shortcuts app and other apps):
+    /// `publit://plan?to=…[&from=…]`, also `destination`/`origin` as in Google Maps links.
+    /// Each end is a name to search (near the current location) or `lat,lon`; without `from`, from here.
+    case plan(from: PlanEnd?, to: PlanEnd)
 
     /// A place in a link (no dependency on `SavedPlace`, so the extensions that build links compile without it).
     struct Spot: Hashable, Sendable {
@@ -29,6 +33,23 @@ enum DeepLink: Hashable, Identifiable {
         var lat: Double
         var lon: Double
         var stopId: String?
+    }
+
+    /// One end of a `publit://plan` link: what was typed, and its coordinates when it was `lat,lon`.
+    struct PlanEnd: Hashable, Sendable {
+        var text: String
+        var at: LatLon?
+
+        init(text: String, at: LatLon? = nil) { self.text = text; self.at = at }
+
+        /// A value from a link: `48.2082,16.3738` (spaces allowed) or a name; nil when empty or too long.
+        init?(value: String?) {
+            guard let raw = value?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty, raw.count <= 200 else { return nil }
+            text = raw
+            at = LatLon(apiValue: raw.replacingOccurrences(of: " ", with: ""))
+        }
+
+        var linkValue: String { at?.apiValue ?? text }
     }
 
     static let scheme = "publit"
@@ -87,6 +108,13 @@ enum DeepLink: Hashable, Identifiable {
                 from = Spot(name: fn, lat: f.0, lon: f.1, stopId: value("fs"))
             }
             self = .alternatives(from: from, to: to)
+        case "plan":
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            func value(_ names: String...) -> String? {
+                names.lazy.compactMap { n in items.first { $0.name.lowercased() == n }?.value }.first { !$0.isEmpty }
+            }
+            guard let to = PlanEnd(value: value("to", "destination", "daddr")) else { return nil }
+            self = .plan(from: PlanEnd(value: value("from", "origin", "saddr")), to: to)
         default:
             return nil
         }
@@ -123,6 +151,10 @@ enum DeepLink: Hashable, Identifiable {
                 if let s = from.stopId { items.append(URLQueryItem(name: "fs", value: s)) }
             }
             c.queryItems = items
+        case .plan(let from, let to):
+            c.host = "plan"
+            c.queryItems = (from.map { [URLQueryItem(name: "from", value: $0.linkValue)] } ?? [])
+                + [URLQueryItem(name: "to", value: to.linkValue)]
         }
         return c.url!
     }
