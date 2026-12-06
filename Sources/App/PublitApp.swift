@@ -330,6 +330,8 @@ struct RootView: View {
                 HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
                 // Saved places and routes from other phones (Publit account, only with sync on).
                 Task { await AccountStore.shared.syncIfDue() }
+                // Tickets from Wallet passes that update themselves (#325), each at most every 6 hours.
+                Task { await WalletPassRefresher.refresh(passes) }
             case .inactive: HangLog.shared.note("app inactive")
             case .background:
                 HangLog.shared.note("app background"); HangLog.shared.scene(active: false)
