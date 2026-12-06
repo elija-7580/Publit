@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 struct LineBadge: View {
     let name: String
@@ -9,6 +10,10 @@ struct LineBadge: View {
     /// Raw background, for the edge check in dark and light mode.
     let hex: String
     @Environment(\.colorScheme) private var scheme
+    /// Home Screen widgets in tinted or clear mode (iOS 18/26) draw everything in one tint, alpha only:
+    /// a filled badge and its text would both turn into one solid blob (wish #56). There the badge is
+    /// the line name on a faint plate with an edge. In the app this is always `.fullColor`.
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     init(_ route: some RouteStyled, compact: Bool = false, detailed: Bool = false) {
         self.compact = compact
@@ -32,19 +37,43 @@ struct LineBadge: View {
         .padding(.horizontal, compact ? 6 : 8)
         .padding(.vertical, compact ? 2 : 4)
         .frame(minWidth: 44)
-        .foregroundStyle(textColor)
-        .background(color, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        // Near-black badges on dark backgrounds (and white ones on light) get a visible edge;
-        // the others the usual hairline.
-        .overlay {
-            if LineColors.blendsIn(hex, dark: scheme == .dark) {
-                RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.45), lineWidth: 1)
-            } else {
-                RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
-            }
-        }
+        .modifier(BadgeFill(color: color, textColor: textColor, hex: hex, dark: scheme == .dark,
+                            fullColor: renderingMode == .fullColor))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(ModeStyle.label(mode)) \(name)")
+    }
+}
+
+/// The badge's plate: the line's own colours in full colour; in a tinted or clear widget a faint plate
+/// with an edge and the name in the (accented) tint, so it stays readable.
+private struct BadgeFill: ViewModifier {
+    let color: Color
+    let textColor: Color
+    let hex: String
+    let dark: Bool
+    let fullColor: Bool
+
+    func body(content: Content) -> some View {
+        if fullColor {
+            content
+                .foregroundStyle(textColor)
+                .background(color, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                // Near-black badges on dark backgrounds (and white ones on light) get a visible edge;
+                // the others the usual hairline.
+                .overlay {
+                    if LineColors.blendsIn(hex, dark: dark) {
+                        RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.45), lineWidth: 1)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
+                    }
+                }
+        } else {
+            content
+                .foregroundStyle(.primary)
+                .background(Color.primary.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.5), lineWidth: 1) }
+                .widgetAccentable()
+        }
     }
 }
 

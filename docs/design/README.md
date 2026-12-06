@@ -118,6 +118,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
 | Line badge | `LineBadge` | `LineBadge` |
+| Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
 | Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
 | Segment (2–3 choices) | `BevelSegmented` | `BevelSegmented` |
