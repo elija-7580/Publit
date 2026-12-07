@@ -47,7 +47,7 @@ final class ICloudSyncTests: XCTestCase {
 
     func testFirstSyncIgnoresDeletionsOfItemsThisDeviceNeverSynced() {
         // Another device deleted Karlsplatz long ago; this device still has it and joins now.
-        let gone = CloudEntry<SavedPlace>(id: AccountSyncMapper.placeId(place("s1", "Karlsplatz")), at: t0.addingTimeInterval(3600), value: nil)
+        let gone = CloudEntry<SavedPlace>(id: CloudFavoriteIds.placeId(place("s1", "Karlsplatz")), at: t0.addingTimeInterval(3600), value: nil)
         var cloud = [gone]
         var d = Device(places: [place("s1", "Karlsplatz")])
         let r = sync(&d, &cloud, at: t0) // even with a deletion "in the future" (clock skew)

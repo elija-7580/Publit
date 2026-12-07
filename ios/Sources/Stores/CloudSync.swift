@@ -278,11 +278,28 @@ enum CloudSettings {
     static let kind = CloudKind<CloudSetting>(id: \.key, fingerprint: { SHA1.hex($0.plist) })
 }
 
+/// The ids that tell one saved place or connection from another across devices. The same spot saved on two phones gets
+/// the same id, whatever the phone's own id for it is.
+enum CloudFavoriteIds {
+    private static func sha(_ s: String) -> String { String(SHA1.hex(Data(s.utf8)).prefix(20)) }
+
+    static func coordKey(_ lat: Double, _ lon: Double) -> String {
+        String(format: "%.4f,%.4f", locale: Locale(identifier: "en_US_POSIX"), lat, lon)
+    }
+
+    static func placeId(_ p: SavedPlace) -> String {
+        "place-" + sha((p.role?.rawValue ?? "") + "|" + (p.stopId ?? coordKey(p.lat, p.lon)))
+    }
+
+    static func connectionId(_ c: SavedConnection) -> String {
+        "conn-" + sha(coordKey(c.from.lat, c.from.lon) + ">" + coordKey(c.to.lat, c.to.lon))
+    }
+}
+
 enum CloudFavorites {
-    /// Places are known by what they are (role and stop, else the spot), as in the Publit account's sync, so the same
-    /// place that came in through the account and through iCloud is one item. The local ID is left out of the fingerprint.
+    /// Places are known by what they are (role and stop, else the spot), so the same place saved on two phones is one item. The local ID is left out of the fingerprint.
     static let places = CloudKind<SavedPlace>(
-        id: AccountSyncMapper.placeId,
+        id: CloudFavoriteIds.placeId,
         fingerprint: { p in var q = p; q.id = ""; return CloudMerge.fingerprint(q) },
         adopt: { remote, local in
             var p = remote
@@ -293,7 +310,7 @@ enum CloudFavorites {
     static let lines = CloudKind<SavedLine>(id: \.id, fingerprint: { CloudMerge.fingerprint($0) })
 
     static let connections = CloudKind<SavedConnection>(
-        id: AccountSyncMapper.connectionId,
+        id: CloudFavoriteIds.connectionId,
         fingerprint: { c in
             var q = c
             q.from.id = ""
@@ -320,13 +337,13 @@ enum CloudFavorites {
             let holders = out.indices.filter { out[$0].role == role }
             guard holders.count > 1 else { continue }
             let keeper = holders.max { a, b in
-                (ledger[AccountSyncMapper.placeId(out[a])]?.at ?? .distantPast) < (ledger[AccountSyncMapper.placeId(out[b])]?.at ?? .distantPast)
+                (ledger[CloudFavoriteIds.placeId(out[a])]?.at ?? .distantPast) < (ledger[CloudFavoriteIds.placeId(out[b])]?.at ?? .distantPast)
             }!
             var drop: [Int] = []
             for i in holders where i != keeper {
                 out[i].role = nil
-                let id = AccountSyncMapper.placeId(out[i])
-                if out.indices.contains(where: { $0 != i && out[$0].role == nil && AccountSyncMapper.placeId(out[$0]) == id }) { drop.append(i) }
+                let id = CloudFavoriteIds.placeId(out[i])
+                if out.indices.contains(where: { $0 != i && out[$0].role == nil && CloudFavoriteIds.placeId(out[$0]) == id }) { drop.append(i) }
             }
             for i in drop.sorted(by: >) { out.remove(at: i) }
         }
@@ -338,7 +355,7 @@ enum CloudFavorites {
         return items.map { p in
             var q = p
             if !seen.insert(q.id).inserted {
-                q.id = "icloud|" + AccountSyncMapper.placeId(p)
+                q.id = "icloud|" + CloudFavoriteIds.placeId(p)
                 seen.insert(q.id)
             }
             return q

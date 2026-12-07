@@ -257,7 +257,7 @@ struct TripTicketSections: View {
             }
         }
         // Tickets Publit sells itself (tickets.publit.eu): only shown when there is one for this route.
-        PublitTicketBuySection(itinerary: itinerary)
+        // Publit-core removed (Sherlane merge): PublitTicketBuySection (tickets Publit sells itself).
         FareSection(itinerary: itinerary)
         if Features.tickets {
             TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {
@@ -270,7 +270,7 @@ struct TripTicketSections: View {
             TripPassSection(tripId: saved?.id, at: itinerary.startTime,
                             ensureTrip: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
         }
-        TicketShopSection(itinerary: itinerary, tripId: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
+        // Publit-core removed (Sherlane merge): TicketShopSection (the Publit ticket shop).
     }
 }
 
