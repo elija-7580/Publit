@@ -275,11 +275,6 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         if (!state.searched) item("calendar") { CalendarPlanSection(vm, saved) }
         if (!state.searched) item("recents") { RecentSearches(vm) }
         if (state.searched && state.appointment != null) item("appointment") { AppointmentBanner(state) }
-        item("coverage") {
-            fun pt(e: Endpoint?) = when (e) { is Endpoint.At -> e.point; Endpoint.Here -> vm.lastFix; null -> null }
-            val notices = io.github.elija7580.publit.data.CoverageGuide.notices(pt(state.from), pt(state.to))
-            CoverageBanner(notices)
-        }
         routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
     }
 }
@@ -558,7 +553,6 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         }
         // The route as the map at the top, like Nearby, a stop, a trip and a line (iOS route screen + MapHero).
         item("map") { MapHero(L10n.t("Route"), title ?: L10n.t("Route")) { m, _ -> RouteMap(it, m) } }
-        item("coverage") { CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(it)) }
         item("top") { top() }
         val changes = io.github.elija7580.publit.data.SmartRouting.changes(it)
         if (io.github.elija7580.publit.data.SmartRouting.isEnabled && !it.isDirect) item("felt") {
@@ -1087,7 +1081,6 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
             color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 56.dp))
         StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
-        CrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
         // Build your own connection (#142, #143): another way on from this ride, or change somewhere else.
         if (onChange != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1535,10 +1528,6 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
                     ?.let { k -> state.routes.firstOrNull { it.routeKey == k } } ?: state.sorted.firstOrNull { !it.isDirect })?.let { first -> item("map") {
                     MapHero(L10n.t("Routes"), state.to?.title ?: L10n.t("Route")) { m, _ -> RouteMap(first, m) }
                 } }
-                item("coverage") {
-                    val to = (state.to as? Endpoint.At)?.point
-                    CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(vm.lastFix, to))
-                }
                 item("from") {
                     Text(L10n.t("From your location").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp))
                 }

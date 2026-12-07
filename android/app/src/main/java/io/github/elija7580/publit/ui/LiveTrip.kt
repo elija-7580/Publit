@@ -329,7 +329,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                         DropdownMenuItem(text = { Text(L10n.t(if (turnMap) "Stop turning the map" else "Turn the map with you")) },
                             leadingIcon = { Icon(Icons.Filled.Explore, null) },
                             onClick = { menu = false; turnMap = !turnMap; prefs.edit().putBoolean("guideTurnMap", turnMap).apply() })
-                        listOf("muted" to "Transit", "standard" to "Standard", "satellite" to "Satellite").forEach { (k, t) ->
+                        listOf("muted" to "Transit", "standard" to "Standard").forEach { (k, t) ->
                             DropdownMenuItem(text = { Text(L10n.t(t)) }, leadingIcon = { Icon(Icons.Filled.Map, null) },
                                 trailingIcon = { if (mapBase == k) Icon(Icons.Filled.Check, null) },
                                 onClick = { mapBase = k; prefs.edit().putString("mapBase", k).apply(); menu = false })
@@ -674,7 +674,6 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
         PlatformLine(leg.from, big = true)
         if ((leg.mode == "BUS" || leg.mode == "COACH") && (leg.routeShortName ?: "").uppercase().let { n -> n.startsWith("SEV") || n.startsWith("EV") || n.contains("ERSATZ") }) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold)
         if (leg.cancelled == true) Text(L10n.t("This trip is cancelled."), color = ink.danger, fontWeight = FontWeight.SemiBold)
-        CrowdingLine(leg)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
         Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", leg.to.name)).joinToString(" · "), color = ink.muted, fontSize = 14.sp)

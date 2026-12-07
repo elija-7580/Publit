@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit
 
-import io.github.elija7580.publit.data.DelayHistory
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.LastConnection
 import io.github.elija7580.publit.data.LateTrains
@@ -59,17 +58,6 @@ class StabilityTest {
         assertEquals(100, s.trips.size)
         // What is on disk is what a new launch reads.
         assertEquals(100, TripStore(dir).trips.size)
-    }
-
-    @Test fun aForecastTableStartingAtZeroMinutesGivesNumbers() {
-        val table = DelayHistory.Table("H|SUBWAY|0|-1,0,1,2,3|50\nH|SUBWAY|0|-2,0,2,4,6|40\nH|SUBWAY|10|-3,0,3,6,9|30")
-        for (m in listOf(-5.0, 0.0, 5.0, 10.0, 30.0)) {
-            val (dist, n) = table.forecastError("SUBWAY", m)!!
-            assertTrue("at $m min: ${dist.q}", dist.q.all { it.isFinite() })
-            assertTrue(n > 0)
-        }
-        assertNull(table.forecastError("BUS", 5.0))
-        assertNull(DelayHistory.Table().forecastError("SUBWAY", 5.0))
     }
 
     @Test fun lateTrainsWithNothingToGoOn() {

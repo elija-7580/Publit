@@ -78,9 +78,8 @@ class MainActivity : ComponentActivity() {
         if (walletPass(i)) return
         // The way back from the browser's Sign in with Apple (Sherlane account, P6).
         if (i?.data?.let(io.github.elija7580.publit.data.SherlaneAuth::handleReturn) == true) return
-        // publit:// links and https://publit.eu/open/#… links from iPhone or Android.
-        val raw = i?.data ?: i?.getStringExtra(android.content.Intent.EXTRA_TEXT)?.let { t -> Regex("https://\\S+").find(t)?.value?.let(android.net.Uri::parse) }
-        val app = raw?.let { u -> if (u.scheme == "publit") u else io.github.elija7580.publit.data.ShareLinks.appUrl(u)?.let(android.net.Uri::parse) }
+        // publit:// links (the app's own scheme). Web links to publit.eu are no longer read.
+        val app = i?.data?.takeIf { it.scheme == "publit" }
         when (app?.host) {
             "route" -> { openTrip.value = "route:" + (app.encodedQuery ?: ""); return }
             "map" -> { openTrip.value = "map:"; return }

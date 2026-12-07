@@ -8,7 +8,6 @@ import io.github.elija7580.publit.data.HttpDeadline
 import io.github.elija7580.publit.data.ApiAnswer
 import io.github.elija7580.publit.data.GraphTransport
 import io.github.elija7580.publit.data.TransitousClient
-import io.github.elija7580.publit.live.LiveHTTP
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -110,18 +109,6 @@ class RequestDeadlineTest {
         }
         val tookMs = (System.nanoTime() - started) / 1_000_000
         assertTrue("ended after $tookMs ms", tookMs in 900..4_000)
-    }
-
-    @Test fun liveSourceEndsAtItsLimit() = runBlocking {
-        val s = server("y".repeat(2_000), trickle = true)
-        val started = System.nanoTime()
-        try {
-            LiveHTTP.text(s.base, limitMs = 1_000)
-            fail("the trickling answer should not complete")
-        } catch (e: IOException) {
-            assertTrue(e is DeadlineExceededException)
-        }
-        assertTrue((System.nanoTime() - started) / 1_000_000 < 4_000)
     }
 
     @Test fun routerWithoutCopyFailsLikeAnyLostConnection() = runBlocking {

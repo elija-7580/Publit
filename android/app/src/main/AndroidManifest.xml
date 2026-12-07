@@ -82,12 +82,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="publit-auth" android:host="apple" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="publit.eu" android:pathPrefix="/open" />
-            </intent-filter>
             <!-- Wallet passes (.pkpass) opened from mail, the browser or Files (iOS Publit#20) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
