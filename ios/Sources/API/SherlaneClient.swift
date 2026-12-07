@@ -113,6 +113,15 @@ final class SherlaneClient: @unchecked Sendable {
         try APITransport.decode(T.self, from: try await send("PUT", path, query: [], body: try encode(body), authorized: true))
     }
 
+    /// A PUT whose answer is only its status (204).
+    func putVoid<B: Encodable>(_ path: String, body: B) async throws {
+        _ = try await send("PUT", path, query: [], body: try encode(body), authorized: true)
+    }
+
+    func patch<B: Encodable, T: Decodable>(_ path: String, body: B) async throws -> T {
+        try APITransport.decode(T.self, from: try await send("PATCH", path, query: [], body: try encode(body), authorized: true))
+    }
+
     func delete(_ path: String) async throws {
         _ = try await send("DELETE", path, query: [], body: nil, authorized: true)
     }

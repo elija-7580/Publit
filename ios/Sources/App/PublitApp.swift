@@ -10,6 +10,9 @@ struct PublitApp: App {
     @State private var tickets = TicketStore()
     @State private var passes = PassStore()
     @State private var history = SearchHistoryStore.shared
+    @State private var showTransitousNotice = false
+    @State private var updateNotice: SherlaneUpdateNotice?
+    @Environment(\.scenePhase) private var scenePhase
     // Publit-core removed (Sherlane merge): the Publit account store is gone; the Sherlane account is SherlaneAuth.
 
     init() {
@@ -23,6 +26,12 @@ struct PublitApp: App {
         Task { @MainActor in AutoRideDetector.shared.resume() }
         // Offline copies older than a week are no use for departures or routes.
         DispatchQueue.global(qos: .utility).async { TransitousClient.shared.cache.prune(olderThan: 7 * 24 * 3600) }
+    }
+
+    /// Pushes the device's saved trips to the account when signed in (`SherlaneJourneySyncRunner`). Local deletions are not yet
+    /// passed on: `TripStore` keeps no record of them.
+    private func syncSherlaneJourneys() async {
+        await SherlaneJourneySyncRunner.sync(trips: trips.trips, deletedLocally: [])
     }
 
     @ViewBuilder
@@ -58,6 +67,31 @@ struct PublitApp: App {
                 .tint(Color.ink)
                 .toggleStyle(InkSwitchStyle())
                 .preferredColorScheme(Self.forcedScheme)
+                .onAppear {
+                    // P8 (Sherlane merge): Transitous ids are dropped once, here, and the notice says so when something went.
+                    if SherlaneTransitousMigration.runOnce(favorites: favorites, trips: trips) { showTransitousNotice = true }
+                }
+                .alert(SherlaneTransitousMigration.noticeText, isPresented: $showTransitousNotice) {
+                    Button("OK") {}
+                }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if let updateNotice {
+                        Text(updateNotice == .required
+                             ? L10n.t("This version of Publit is no longer supported. Update to keep using it.")
+                             : L10n.t("A new version of Publit is available."))
+                            .font(.footnote)
+                            .padding(8)
+                            .frame(maxWidth: .infinity)
+                            .background(Color.secondary.opacity(0.15))
+                    }
+                }
+                .task { updateNotice = await SherlaneAppVersion.check() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await syncSherlaneJourneys() } }
+                }
+                .onReceive(SherlaneAuth.shared.$isSignedIn) { signedIn in
+                    if signedIn { Task { await syncSherlaneJourneys() } }
+                }
                 .onOpenURL { app.open($0) }
                 .onAppear {
                     app.applyDemo(ProcessInfo.processInfo.environment["PUBLIT_DEMO"])
