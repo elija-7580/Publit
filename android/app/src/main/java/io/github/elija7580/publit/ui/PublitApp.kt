@@ -1,6 +1,7 @@
 package io.github.elija7580.publit.ui
 
 import kotlinx.coroutines.launch
+import io.github.elija7580.publit.ui.map.OurMapScreen
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.FilterList
@@ -273,14 +274,9 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenTrip = { st -> openTrip(TripTarget(st, a?.getString("name").orEmpty(), a?.getString("id").orEmpty(), st.place.coordinate)) },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") })
                 }
+                // The map is our map page in a web view (P4); the native StationMapScreen stays in the code until P5 removes it.
                 composable("stationmap") {
-                    StationMapScreen(client, vm.state.value.fix?.coordinate, onBack = { nav.popBackStack() }, onRoute = { name, at, to ->
-                        val e = Endpoint.At(name, at)
-                        if (to) plan.route(Endpoint.Here, e) else plan.route(e, null)
-                        openPlan()
-                    }, onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }) { id, name, exact ->
-                        nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=$exact")
-                    }
+                    OurMapScreen(onBack = { nav.popBackStack() })
                 }
                 composable("trip") { e ->
                     val t = tripTargets[e.id] ?: tripTarget?.also { tripTargets[e.id] = it }
