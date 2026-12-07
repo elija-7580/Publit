@@ -94,7 +94,7 @@ struct NearbyView: View {
             TripView(stopTime: t.stopTime, stationId: t.stationId, stationName: t.stationName, stationCoordinate: t.coordinate)
         }
         .sheet(isPresented: $showsAboard) { AboardView() }
-        .fullScreenCover(isPresented: $showMap) { StationMapView().modifier(MapZoomDestination(zoom: mapLayout ? mapZoom : nil)) }
+        .fullScreenCover(isPresented: $showMap) { OurMapScreen().modifier(MapZoomDestination(zoom: mapLayout ? mapZoom : nil)) }
         // "Route here/from here" on a map stop switches to Plan: the map closes so Plan is visible.
         .onChange(of: app.tab) { if app.tab != .nearby { showMap = false } }
         .refreshable {
