@@ -122,7 +122,8 @@ struct WideMapCanvas: View {
         ZStack {
             switch scene {
             case .explore:
-                StationMapView(embedded: true, leadingInset: leadingInset)
+                // The main map is the map page in a web view. The route scenes below stay native.
+                OurMapView()
                     .transition(.opacity)
             case .routes(let its, let selected):
                 WideRoutesMap(itineraries: its, selectedId: selected ?? its.first?.routeKey, leadingInset: leadingInset)
