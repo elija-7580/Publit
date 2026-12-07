@@ -114,10 +114,9 @@ import java.time.format.DateTimeFormatter
 /** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit, onOpenAccountTicket: (String) -> Unit = {}) {
+fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
-    val account by io.github.elija7580.publit.data.AccountStore.state.collectAsStateWithLifecycle()
     val now = Instant.now()
     // Wallet passes with an update address (Publit#325): newer versions from the operator, each at most every 6 hours;
     // pulling down asks again at once.
@@ -135,9 +134,8 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                     IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
                 }
             }
-            // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
-            if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
-            if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
+            // Publit-core removed (Sherlane merge): the tickets bought in the Publit account were listed here.
+            if (passes.isEmpty()) item {
                 EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
                     L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
                     InkButton(L10n.t("Add ticket"), onClick = onAdd)

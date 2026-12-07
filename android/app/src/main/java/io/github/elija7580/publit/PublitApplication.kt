@@ -46,17 +46,10 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
         Thread { runCatching { client.pruneDisk() } }.start()
-        // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
-        io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
-        // Back in the app: what other phones saved meanwhile (only with sync on, at most once a minute).
-        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
-            override fun onStart(owner: androidx.lifecycle.LifecycleOwner) = io.github.elija7580.publit.data.AccountStore.syncIfDue()
-        })
-        kotlinx.coroutines.MainScope().launch {
-            kotlinx.coroutines.flow.combine(favorites.state.map { it.items to it.connections }.distinctUntilChanged(),
-                trips.state.map { it.trips }.distinctUntilChanged()) { a, b -> a to b }
-                .drop(1).collect { io.github.elija7580.publit.data.AccountStore.syncSoon() }
-        }
+        // The app session (Play Integrity, P3) and the Sherlane account (P6): both keep their tokens sealed in the Keystore.
+        io.github.elija7580.publit.data.AppSession.init(this)
+        io.github.elija7580.publit.data.SherlaneAuth.init(this)
+        // Publit-core removed (Sherlane merge): the Publit account sync that stood here went with AccountStore.
         // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
         kotlinx.coroutines.MainScope().launch {
             favorites.state.map { it.items }.distinctUntilChanged().collect {
