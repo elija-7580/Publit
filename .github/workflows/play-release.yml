@@ -103,8 +103,9 @@ jobs:
           NAME=$(sed -n 's/^ *versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
           CODE=$(sed -n 's/^val releaseVersionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts | head -1)
           [ -n "$NAME" ] && [[ "$CODE" =~ ^[0-9]+$ ]] || { echo "::error::versionName/releaseVersionCode not found"; exit 1; }
-          # The watch counts 2000000 + N; N must grow with every upload and stay above the last one by hand (1300).
-          WEAR_N=$((1300 + GITHUB_RUN_NUMBER))
+          # The watch counts 2000000 + N; N must grow with every upload and stay above every earlier one: by hand 1300,
+          # from Publit-Android up to 1309 (run 9). Since the move to this repository (run numbers start again) 1400 + run.
+          WEAR_N=$((1400 + GITHUB_RUN_NUMBER))
           echo "Phone $NAME ($CODE), watch N=$WEAR_N"
           { echo "name=$NAME"; echo "code=$CODE"; echo "wear_n=$WEAR_N"; } >> "$GITHUB_OUTPUT"
 
