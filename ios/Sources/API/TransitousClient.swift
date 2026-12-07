@@ -144,13 +144,16 @@ final class TransitousClient: @unchecked Sendable {
         return (feedId, vehicleId)
     }
 
-    /// A saved stop's integer station id. Stops saved by the map carry it as text. A stop id that is not a whole number
-    /// came from the old routing service and cannot be read from the map: it is refused, never guessed.
-    static func stationId(fromSaved stopId: String) throws -> Int {
-        guard let id = Int(stopId), id > 0 else {
-            throw APIError(message: L10n.t("This saved stop comes from an older routing service. Choose the stop again."))
+    /// The map key of a saved stop: its station number as text, or its permanent GlobalId (`gt-…`); the map reads a station
+    /// and its board by either. Any other id came from the old routing service and cannot be read from the map: it is refused,
+    /// never guessed.
+    static func stationKey(fromSaved stopId: String) throws -> String {
+        if let id = Int(stopId), id > 0 { return String(id) }
+        if stopId.hasPrefix("gt-"), stopId.count > 3,
+           stopId.allSatisfy({ ($0.isASCII && ($0.isLowercase || $0.isNumber)) || $0 == "-" }) {
+            return stopId
         }
-        return id
+        throw APIError(message: L10n.t("This saved stop comes from an older routing service. Choose the stop again."))
     }
 
     /// One path segment, every character outside letters, digits and `-._~` encoded (so no `/` can split it).
@@ -202,7 +205,7 @@ final class TransitousClient: @unchecked Sendable {
         return object
     }
 
-    /// Departures at a saved stop: `stations/{id}/departures` for the stop's integer id (`stationId(fromSaved:)`). A stop id
+    /// Departures at a saved stop: `stations/{id}/departures` for the stop's number or permanent id (`stationKey(fromSaved:)`). A stop id
     /// that is not a whole number (an old Transitous id) is refused with a message, never read as another station.
     func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil) async throws -> StopTimesResponse {
         let station = try await savedStation(stopId)
@@ -354,11 +357,15 @@ final class TransitousClient: @unchecked Sendable {
 
     /// The station a saved stop id names, read from the map (`stations/{id}`).
     private func savedStation(_ stopId: String) async throws -> TransitGraphMapping.StationWire {
-        try await station(try Self.stationId(fromSaved: stopId))
+        try await station(key: try Self.stationKey(fromSaved: stopId))
     }
 
     private func station(_ id: Int) async throws -> TransitGraphMapping.StationWire {
-        let answer = try await asking { try await self.mapApi.getAnswer("stations/\(id)") }
+        try await station(key: String(id))
+    }
+
+    private func station(key: String) async throws -> TransitGraphMapping.StationWire {
+        let answer = try await asking { try await self.mapApi.getAnswer("stations/\(Self.pathSegment(key))") }
         return try TransitGraphMapping.decodeWire(TransitGraphMapping.StationWire.self, answer.data, decoder: decoder)
     }
 

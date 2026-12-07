@@ -194,11 +194,11 @@ final class TransitGraphMappingTests: XCTestCase {
     }
 
     func testSavedStopIdMustBeAWholeNumber() throws {
-        XCTAssertEqual(try TransitousClient.stationId(fromSaved: "123"), 123)
+        XCTAssertEqual(try TransitousClient.stationKey(fromSaved: "123"), "123")
         // A Transitous stop id (or any other text) is refused, never read as a station.
-        XCTAssertThrowsError(try TransitousClient.stationId(fromSaved: "de:09162:6"))
-        XCTAssertThrowsError(try TransitousClient.stationId(fromSaved: "gt-st-7"))
-        XCTAssertThrowsError(try TransitousClient.stationId(fromSaved: "0"))
+        XCTAssertThrowsError(try TransitousClient.stationKey(fromSaved: "de:09162:6"))
+        XCTAssertEqual(try TransitousClient.stationKey(fromSaved: "gt-st-7"), "gt-st-7")
+        XCTAssertThrowsError(try TransitousClient.stationKey(fromSaved: "0"))
     }
 
     func testVehicleTripIdRoundTrips() throws {

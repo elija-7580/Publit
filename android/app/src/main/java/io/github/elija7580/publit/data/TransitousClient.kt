@@ -77,8 +77,8 @@ class TransitousClient(
 
     /**
      * The departures of one station, by its permanent id (`stations/{id}/departures`, the board's own zone). The board already
-     * holds every platform of the station, so [radius] is not sent. The station must have been seen in a map answer in this run;
-     * otherwise the call says so, because the map gives no route from a permanent id to the board's number.
+     * holds every platform of the station, so [radius] is not sent. A station not seen in this run is read from the map first
+     * (`stations/{id}` takes the number or the permanent id).
      */
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
                            time: Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
@@ -211,14 +211,22 @@ class TransitousClient(
         return off { LegShape.tidy(itinerary) }
     }
 
-    /** A stop id of the app: the map's station number, or a permanent id seen in this run. */
-    private fun resolveStation(stopId: String): StationRef {
+    /**
+     * A stop id of the app: the map's station number or its permanent id (`gt-…`). One not seen in this run is read from the map
+     * (`stations/{id}`, which takes either). Any other id is an old Transitous id: refused, never read as another station.
+     */
+    private suspend fun resolveStation(stopId: String): StationRef {
         knownStationsById[stopId]?.let { return it }
         knownStations[stopId]?.let { return it }
-        if (stopId.toIntOrNull() == null) {
+        if (!isMapStationKey(stopId)) {
             throw ApiException(L10n.t("This stop comes from an old Transitous id. Search for it again."))
         }
-        throw ApiException(L10n.t("This stop's timetable is not available yet. Open it from search or the nearby list."))
+        val answer = get("stations/${pathSegment(stopId)}", emptyList(), 300)
+        val dto = apiJson.decodeFromString(StationDto.serializer(), answer.body.decodeToString())
+        val station = TransitGraphMapping.station(dto)
+            ?: throw ApiException(L10n.t("This stop's timetable is not available right now."))
+        remember(station)
+        return station
     }
 
     /** Gives each place of [itinerary] its board number, where the station has been seen in this run (the board then opens). */
@@ -231,6 +239,10 @@ class TransitousClient(
             leg.copy(from = board(leg.from), to = board(leg.to), intermediateStops = leg.intermediateStops?.map { board(it) })
         })
     }
+
+    /** The station number (a whole number above 0) or a permanent station id (`gt-` and lower-case letters, digits, hyphens). */
+    internal fun isMapStationKey(id: String): Boolean =
+        (id.toIntOrNull()?.let { it > 0 } ?: false) || Regex("^gt-[a-z0-9]+(-[a-z0-9]+)*$").matches(id)
 
     private fun pathSegment(text: String): String = java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")
 
