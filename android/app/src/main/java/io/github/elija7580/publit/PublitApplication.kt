@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class PublitApplication : Application() {
+    /** The app's data client, backed by TransitGraph (see [TransitousClient]). */
     lateinit var client: TransitousClient
     lateinit var location: LocationRepository
     lateinit var crashLog: CrashLog
@@ -29,8 +30,6 @@ class PublitApplication : Application() {
         crashLog = CrashLog(this).also { it.install() }
         runCatching { version()?.let { BuildConfigInfo.version = it } }
         runCatching { loadStrings() }
-        if (BuildConfig.DEMO_API.isNotEmpty()) demoDefaults()
-        io.github.elija7580.publit.live.LiveOverlay.enabled = getSharedPreferences("publit", MODE_PRIVATE).getBoolean("extraLiveSources", true)
         io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.DelayHistoryStore.init(this)
@@ -40,8 +39,7 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
-        client = if (BuildConfig.DEMO_API.isNotEmpty()) TransitousClient(base = BuildConfig.DEMO_API, cacheDir = null)
-            else TransitousClient(cacheDir = cacheDir)
+        client = TransitousClient(cacheDir = cacheDir)
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
@@ -62,15 +60,6 @@ class PublitApplication : Application() {
                 runCatching { io.github.elija7580.publit.widget.ShortcutsWidget.refreshAll(this@PublitApplication) }
             }
         }
-    }
-
-    /** Screenshot builds only (android/screenshots): skip onboarding, no extra live sources besides the demo server. */
-    private fun demoDefaults() {
-        val p = getSharedPreferences("publit", MODE_PRIVATE)
-        // Demo data has no onboarding and no "What's new" note or story in front of the views (publit://whatsnew opens it).
-        if (!p.contains("onboardingDone")) p.edit().putBoolean("onboardingDone", true).putBoolean("extraLiveSources", false)
-            .putInt(io.github.elija7580.publit.data.ReleaseNotes.SEEN_BUILD_KEY, Int.MAX_VALUE)
-            .putLong(io.github.elija7580.publit.data.ReleaseNotes.SEEN_VERSION_KEY, Long.MAX_VALUE).apply()
     }
 
     private fun version(): String? = packageManager.getPackageInfo(packageName, 0).versionName

@@ -12,7 +12,14 @@ object TransitGraphClient {
 
     /** The answer's bytes for a GET. */
     suspend fun getBytes(path: String, query: Map<String, String> = emptyMap()): ByteArray =
-        sessionCall { session -> apiCall(AppConfig.mapBaseUrl, "GET", path, query, mapOf(HEADER to session), null) }
+        getAnswer(path, query.entries.map { it.key to it.value }).body
+
+    /**
+     * The answer for a GET with its headers (the board's `X-Board-TimeZone`, the plan's `X-Plan-Partial`). A query key may
+     * repeat, as `stationIds` does.
+     */
+    suspend fun getAnswer(path: String, query: List<Pair<String, String>> = emptyList()): ApiAnswer =
+        sessionCall { session -> apiCallAnswer(AppConfig.mapBaseUrl, "GET", path, query, mapOf(HEADER to session), null) }
 
     suspend inline fun <reified T> get(path: String, query: Map<String, String> = emptyMap()): T =
         decodeJson(getBytes(path, query))
@@ -22,10 +29,13 @@ object TransitGraphClient {
         return decodeJson(postJson(path, json))
     }
 
-    @PublishedApi internal suspend fun postJson(path: String, json: String): ByteArray =
-        sessionCall { session -> apiCall(AppConfig.mapBaseUrl, "POST", path, emptyMap(), mapOf(HEADER to session), json) }
+    /** The answer for a POST of [json], with its headers. */
+    suspend fun postAnswer(path: String, json: String): ApiAnswer =
+        sessionCall { session -> apiCallAnswer(AppConfig.mapBaseUrl, "POST", path, emptyList(), mapOf(HEADER to session), json) }
 
-    @PublishedApi internal suspend fun sessionCall(block: suspend (String) -> ByteArray): ByteArray =
+    @PublishedApi internal suspend fun postJson(path: String, json: String): ByteArray = postAnswer(path, json).body
+
+    @PublishedApi internal suspend fun <T> sessionCall(block: suspend (String) -> T): T =
         retryOnAppSessionRefusal(
             session = { AppSession.token() },
             invalidate = { AppSession.invalidate() },
