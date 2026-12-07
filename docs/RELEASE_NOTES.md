@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 155) – 2026-12-07
+
+### Deutsch
+
+- Fahrzeuge auf der Karte rasen nach der Rückkehr in die App nicht mehr an ihre Position.
+- Abfahrtstafel: Link „In OpenStreetMap bearbeiten“, um Steige und Treppen zu korrigieren.
+
+### English
+
+- Vehicles on the map no longer race to their position when you return to the app.
+- Stop departures: "Edit in OpenStreetMap" link to fix platforms and stairs.
+
 ## Publit 1.3 (build 154) – 2026-12-06
 
 ### Deutsch
