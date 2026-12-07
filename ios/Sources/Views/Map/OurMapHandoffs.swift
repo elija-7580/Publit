@@ -500,3 +500,98 @@ enum OurMapTime {
         utc.string(from: date)
     }
 }
+
+/// The map's own planner prefill: from and to, with their labels. Coordinates are checked before they go in the URL.
+struct OurMapPlan: Equatable {
+    var fromLat: Double
+    var fromLon: Double
+    var fromLabel: String
+    var toLat: Double
+    var toLon: Double
+    var toLabel: String
+    /// The first leg's start on its origin's wall clock, `yyyy-MM-ddTHH:mm` (offsetless). Nil to plan from now.
+    var departAtLocal: String? = nil
+    /// The planner trip ids of the route's transit legs, in order. Nil when any is missing.
+    var pickTripIDs: [String]? = nil
+
+    var isValid: Bool {
+        [fromLat, toLat].allSatisfy { $0.isFinite && (-90...90).contains($0) }
+            && [fromLon, toLon].allSatisfy { $0.isFinite && (-180...180).contains($0) }
+    }
+}
+
+/// Everything that decides which page the web view loads. A change to it loads the page again (`.task(id:)`).
+struct OurMapRequest: Equatable {
+    var plan: OurMapPlan?
+    var flaggedStopIDs: [String]
+    var savedTripFragment: String?
+}
+
+/// Builds the map's URLs the way the MAUI app did (`ApiEndpoints.MapPageUrlForBase`, `WebSessionUrl`, `WithPlan`).
+enum OurMapURL {
+    /// RFC 3986 unreserved characters: what .NET's `Uri.EscapeDataString` leaves alone.
+    private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+    static func escape(_ value: String) -> String {
+        value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? value
+    }
+
+    /// `/map/public.html?…`, the page and its query. `host=app` says the app is hosting it, `askloc=1` and `prices=1`
+    /// say this build handles those handoffs. Nothing else is sent to the page.
+    static func pagePath(lang: String, flaggedStopIDs: [String], filters: String?, plan: OurMapPlan?) -> String {
+        var parts = ["lang=\(escape(lang))", "host=app", "askloc=1", "prices=1"]
+        let ids = flaggedStopIDs.filter { !$0.isEmpty }
+        if !ids.isEmpty {
+            parts.append("flagged=\(escape(ids.joined(separator: ",")))")
+        }
+        if let filters, !filters.isEmpty {
+            parts.append("filters=\(escape(filters))")
+        }
+        if let plan, plan.isValid {
+            parts += planParts(plan)
+        }
+        return "/map/public.html?" + parts.joined(separator: "&")
+    }
+
+    /// `app/session/web?ticket=…&next=<page>`, plus the saved trip's fragment after it (a browser keeps a fragment
+    /// through the redirect). Nil when the base is not https, or the ticket is empty.
+    static func webSession(base: URL, ticket: String, pagePath: String, fragment: String?) -> URL? {
+        guard !ticket.isEmpty, base.scheme?.lowercased() == "https", let host = base.host else { return nil }
+        let port = base.port.map { ":\($0)" } ?? ""
+        var text = "https://\(host)\(port)/app/session/web?ticket=\(escape(ticket))&next=\(escape(pagePath))"
+        if let fragment, fragment.hasPrefix("#gttrip=") {
+            text += fragment
+        }
+        return URL(string: text)
+    }
+
+    private static func planParts(_ plan: OurMapPlan) -> [String] {
+        var parts = [
+            "planfrom=\(coordinate(plan.fromLat, plan.fromLon))",
+            "planfromlabel=\(escape(plan.fromLabel))",
+            "planto=\(coordinate(plan.toLat, plan.toLon))",
+            "plantolabel=\(escape(plan.toLabel))",
+        ]
+        if let departAt = plan.departAtLocal,
+           departAt.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$", options: .regularExpression) != nil {
+            parts.append("planat=\(departAt)")
+        }
+        if let pick = pickValue(plan.pickTripIDs) {
+            parts.append("planpick=\(pick)")
+        }
+        return parts
+    }
+
+    private static func coordinate(_ lat: Double, _ lon: Double) -> String {
+        String(format: "%.6f,%.6f", lat, lon)
+    }
+
+    /// The trip ids escaped and comma-joined, or nil to leave the parameter out: none, any empty or with a comma,
+    /// more than 12, or longer than 1500 characters. The page then says so.
+    private static func pickValue(_ ids: [String]?) -> String? {
+        guard let ids, !ids.isEmpty, ids.count <= 12 else { return nil }
+        guard ids.allSatisfy({ !$0.trimmingCharacters(in: .whitespaces).isEmpty && !$0.contains(",") }) else { return nil }
+        let joined = ids.map { escape($0) }.joined(separator: ",")
+        return joined.count <= 1500 ? joined : nil
+    }
+}

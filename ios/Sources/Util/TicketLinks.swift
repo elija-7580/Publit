@@ -134,12 +134,10 @@ enum TicketLinks {
         leg.agencyName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? leg.lineName
     }
 
-    /// The link to open: for a shop search the finished search (through the partner program when there is one),
-    /// else the link itself. Falls back to the shop's start page when the search cannot be built.
-    static func resolve(_ link: TicketLink, session: URLSession = .shared) async -> URL {
-        guard let search = link.search, search.shop != .db else { return link.url }
-        guard let u = await search.resolve(session: session) else { return link.url }
-        return PartnerLinks.wrap(u) ?? u
+    /// The link to open. A shop search is already finished when the link is made (bahn.de takes its search in the
+    /// link's fragment), so nothing is requested here; the link is returned as it was built.
+    static func resolve(_ link: TicketLink) async -> URL {
+        link.url
     }
 }
 

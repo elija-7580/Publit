@@ -70,7 +70,7 @@ enum CarPlayBoard {
 extension CarPlayBoard {
     /// The trip card from the Live Activity the app keeps up to date: line, where to board, platform,
     /// delay, the next vehicle and the arrival. Empty values are left out.
-    static func facts(_ s: TripActivityAttributes.ContentState) -> [Fact] {
+    static func facts(_ s: TripActivityState) -> [Fact] {
         var out: [Fact] = []
         func add(_ title: String, _ value: String?) {
             if let v = value?.trimmingCharacters(in: .whitespaces), !v.isEmpty { out.append(Fact(title: title, value: v)) }
@@ -89,7 +89,7 @@ extension CarPlayBoard {
     }
 
     /// The start list's trip row: the headline ("Leave in 6 min") and a short line below it.
-    static func tripRow(_ s: TripActivityAttributes.ContentState) -> (text: String, detail: String) {
+    static func tripRow(_ s: TripActivityState) -> (text: String, detail: String) {
         var parts: [String] = []
         if let line = s.lineName { parts.append(title(line: line, direction: s.direction)) }
         if let p = s.platform, !p.isEmpty { parts.append(L10n.f("Pl. %@", p)) }

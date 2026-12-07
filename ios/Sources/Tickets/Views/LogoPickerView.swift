@@ -17,73 +17,20 @@ enum LogoImages {
             image.draw(in: CGRect(origin: .zero, size: size))
         }
     }
-
-    static func fetch(_ candidate: LogoCandidate) async -> Data? {
-        guard let raw = try? await OperatorLogos.download(candidate.url) else { return nil }
-        return await Task.detached(priority: .userInitiated) { prepare(raw) }.value
-    }
-
-    static var language: String { Locale.current.language.languageCode?.identifier ?? "en" }
-
-    /// The first logo of a known operator, for a new ticket. Unknown names are only looked up
-    /// when the user opens the logo picker.
-    static func suggestion(for operatorName: String?) async -> (png: Data, credit: String)? {
-        guard let name = operatorName, let op = KnownOperators.find(name), op.wikidata != nil else { return nil }
-        let list = await OperatorLogos.lookup(name: op.name, language: language) { try await OperatorLogos.download($0) }
-        for candidate in list.prefix(2) {
-            if let png = await fetch(candidate) { return (png, candidate.credit) }
-        }
-        return nil
-    }
 }
 
-/// Choose the operator's logo: suggestions from Wikimedia Commons and the operator's website,
-/// an image from Photos, or none.
+/// Choose the operator's logo from Photos, or none. Publit no longer searches Wikimedia for logos (no request
+/// leaves the phone for this); the operator's symbol stays the fallback on the ticket.
 struct LogoPickerView: View {
+    /// Shown for context only; nothing is looked up or sent for it.
     let operatorName: String
     let onPick: (_ png: Data?, _ credit: String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-    @State private var candidates: [LogoCandidate] = []
-    @State private var images: [String: Data] = [:]
-    @State private var loading = false
-    @State private var searched = false
     @State private var photo: PhotosPickerItem?
 
     var body: some View {
         List {
-            Section {
-                HStack {
-                    TextField(L10n.t("Operator"), text: $query)
-                        .submitLabel(.search)
-                        .onSubmit { Task { await search() } }
-                        .autocorrectionDisabled()
-                    Button { Task { await search() } } label: { Image(systemName: "magnifyingglass") }
-                        .accessibilityLabel(L10n.t("Search"))
-                        .disabled(query.trimmingCharacters(in: .whitespaces).count < 2)
-                }
-            }
-            Section {
-                if loading {
-                    LogoLoader()
-                } else if searched && shown.isEmpty {
-                    Text("No logo found. Try another name or choose an image.").foregroundStyle(.secondary)
-                }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
-                    ForEach(shown) { candidate in
-                        Button { pick(candidate) } label: { tile(candidate) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(candidate.title)
-                            .accessibilityHint(candidate.credit)
-                    }
-                }
-                .padding(.vertical, shown.isEmpty ? 0 : 6)
-            } header: {
-                Text("Suggestions")
-            } footer: {
-                Text("From Wikimedia Commons (via Wikidata) or the operator's website. Only the operator name is sent. Logos are trademarks of their owners.")
-            }
             Section {
                 PhotosPicker(selection: $photo, matching: .images) {
                     Label(L10n.t("Choose image"), systemImage: "photo")
@@ -94,6 +41,8 @@ struct LogoPickerView: View {
                 } label: {
                     Label(L10n.t("No logo"), systemImage: "nosign")
                 }
+            } footer: {
+                Text("Choose an image from Photos. Only the image stays on your iPhone; without one, the ticket shows the operator's symbol.")
             }
         }
         .inkList()
@@ -101,10 +50,6 @@ struct LogoPickerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-        }
-        .task {
-            if query.isEmpty { query = operatorName }
-            if !searched, query.count >= 2 { await search() }
         }
         .onChange(of: photo) { _, item in
             guard let item else { return }
@@ -116,47 +61,6 @@ struct LogoPickerView: View {
                 }
                 photo = nil
             }
-        }
-    }
-
-    /// Only candidates whose image loaded (broken links and non-images are left out).
-    private var shown: [LogoCandidate] { candidates.filter { images[$0.id] != nil } }
-
-    private func tile(_ candidate: LogoCandidate) -> some View {
-        VStack(spacing: 6) {
-            Group {
-                if let data = images[candidate.id], let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
-                }
-            }
-            .frame(height: 56)
-            .frame(maxWidth: .infinity)
-            .padding(10)
-            .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.primary.opacity(0.12)))
-            Text(verbatim: candidate.title).font(.caption.weight(.semibold)).lineLimit(1)
-            Text(verbatim: "Wikimedia Commons")
-                .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-        }
-    }
-
-    private func pick(_ candidate: LogoCandidate) {
-        guard let png = images[candidate.id] else { return }
-        onPick(png, candidate.credit)
-        dismiss()
-    }
-
-    private func search() async {
-        let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard name.count >= 2, !loading else { return }
-        loading = true
-        defer { loading = false; searched = true }
-        let found = await OperatorLogos.lookup(name: name, language: LogoImages.language) { try await OperatorLogos.download($0) }
-        candidates = found
-        images = [:]
-        await withTaskGroup(of: (String, Data?).self) { group in
-            for c in found.prefix(8) { group.addTask { (c.id, await LogoImages.fetch(c)) } }
-            for await (id, data) in group { if let data { images[id] = data } }
         }
     }
 }

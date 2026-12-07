@@ -11,6 +11,7 @@ struct SavedTripView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isVisible = false
     @State private var showMap = false
+    @State private var makingUsual = false
     @State private var errorMessage: String?
     @Environment(\.liveBarInset) private var liveInset
 
@@ -54,9 +55,15 @@ struct SavedTripView: View {
                 ToolbarItem(placement: .secondaryAction) {
                     Button(L10n.t("See on map")) { showMap = true }
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button(L10n.t("Make this a usual route")) { makingUsual = true }
+                }
             }
             .fullScreenCover(isPresented: $showMap) {
                 OurMapScreen(savedTripFragment: SherlaneTripFragment.build(trip.itinerary.legs.map { SherlaneLeg($0) }))
+            }
+            .sheet(isPresented: $makingUsual) {
+                NavigationStack { SherlaneUsualCreateView(trip: trip) }
             }
             .task(id: "\(tripId)|\(scenePhase)|\(isVisible)|\(showsGuide)") {
                 // The guide loads the live times itself, every 30 s (`LiveTripRefresher`).
