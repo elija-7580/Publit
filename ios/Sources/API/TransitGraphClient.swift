@@ -26,19 +26,33 @@ final class TransitGraphClient: @unchecked Sendable {
     }
 
     func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
-        try APITransport.decode(T.self, from: try await send("GET", path, query: query, body: nil))
+        try APITransport.decode(T.self, from: try await send("GET", path, query: query, body: nil).data)
     }
 
     func getData(_ path: String, query: [URLQueryItem] = []) async throws -> Data {
-        try await send("GET", path, query: query, body: nil)
+        try await send("GET", path, query: query, body: nil).data
+    }
+
+    /// The answer's body and its response headers (lower-cased names). The map's plan and board answers carry facts in
+    /// headers (`X-Plan-Partial`, `X-Board-TimeZone`), so a caller that needs them asks here.
+    func getAnswer(_ path: String, query: [URLQueryItem] = []) async throws -> (data: Data, headers: [String: String]) {
+        let answer = try await send("GET", path, query: query, body: nil)
+        return (answer.data, answer.headers)
     }
 
     func post<B: Encodable, T: Decodable>(_ path: String, body: B) async throws -> T {
         let data = try JSONEncoder().encode(body)
-        return try APITransport.decode(T.self, from: try await send("POST", path, query: [], body: data))
+        return try APITransport.decode(T.self, from: try await send("POST", path, query: [], body: data).data)
     }
 
-    private func send(_ method: String, _ path: String, query: [URLQueryItem], body: Data?, retried: Bool = false) async throws -> Data {
+    /// A POST with a JSON body already built, answering the body and its headers (see `getAnswer`).
+    func postAnswer(_ path: String, json: Data) async throws -> (data: Data, headers: [String: String]) {
+        let answer = try await send("POST", path, query: [], body: json)
+        return (answer.data, answer.headers)
+    }
+
+    private func send(_ method: String, _ path: String, query: [URLQueryItem], body: Data?,
+                      retried: Bool = false) async throws -> (data: Data, headers: [String: String]) {
         var request = URLRequest(url: try APITransport.url(base: baseURL(), path: path, query: query))
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -48,14 +62,38 @@ final class TransitGraphClient: @unchecked Sendable {
         }
         request.setValue(try await appSession.token(), forHTTPHeaderField: AppSession.headerName)
 
-        let (status, data) = try await APITransport.send(request, on: session)
-        if (200..<300).contains(status) { return data }
+        let answer = try await Self.answer(request, on: session)
+        if (200..<300).contains(answer.status) { return (answer.data, answer.headers) }
 
-        let problem = ApiProblem.decode(status: status, data: data)
-        if status == 401, problem.code == Self.sessionRequiredCode, !retried {
+        let problem = ApiProblem.decode(status: answer.status, data: answer.data)
+        if answer.status == 401, problem.code == Self.sessionRequiredCode, !retried {
             await appSession.invalidate()
             return try await send(method, path, query: query, body: body, retried: true)
         }
         throw problem
+    }
+
+    /// One call, as `APITransport.send` makes it, plus the response headers. Throws `ApiProblem` (status 0) when no answer came.
+    private static func answer(_ request: URLRequest, on session: URLSession) async throws
+        -> (status: Int, data: Data, headers: [String: String]) {
+        do {
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: nil)
+            }
+            var headers: [String: String] = [:]
+            for (name, value) in http.allHeaderFields {
+                if let name = name as? String, let value = value as? String { headers[name.lowercased()] = value }
+            }
+            return (http.statusCode, data, headers)
+        } catch let problem as ApiProblem {
+            throw problem
+        } catch let error as URLError where error.code == .cancelled {
+            throw error
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: error.localizedDescription)
+        }
     }
 }
