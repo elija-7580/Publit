@@ -576,3 +576,10 @@ enum LiveMap {
     /// Up to a few hundred metres zoomed out over a region, where a pixel is that much.
     static func tolerance(spanMeters: Double) -> Double { Swift.max(2, Swift.min(500, spanMeters / 800)) }
 }
+
+extension LiveVehicle: RouteStyled {
+    var routeColor: String? { colorHex }
+    var routeTextColor: String? { nil }
+    var routeShortName: String? { name }
+    var displayName: String? { nil }
+}

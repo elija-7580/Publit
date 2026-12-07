@@ -69,18 +69,3 @@ struct DisruptionSign: View {
 
     static func tint(_ warning: DisruptionMap.Warning) -> Color { warning.severe ? .danger : .delay }
 }
-
-extension GoogleMapContent {
-    /// The same marks on a Google map: red closures and a coloured pin per sign.
-    mutating func add(_ disruption: DisruptionMap, showsSigns: Bool = true) {
-        for closure in disruption.closures {
-            lines.append(.init(points: closure.path, color: .danger, width: 4))
-        }
-        guard showsSigns else { return }
-        for w in disruption.warnings {
-            pins.append(.init(coordinate: w.coordinate,
-                              kind: .marker(title: w.title.isEmpty ? w.kind : "\(w.kind): \(w.title)",
-                                            color: DisruptionSign.tint(w))))
-        }
-    }
-}

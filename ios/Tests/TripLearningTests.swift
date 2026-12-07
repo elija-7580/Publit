@@ -109,7 +109,7 @@ final class TripLearningTests: XCTestCase {
 
     // MARK: Change alerts
 
-    private func change(_ chance: Double, source: SmartRouting.Change.Source = .history(observations: 100), cancelled: Bool = false) throws -> SmartRouting.Change {
+    private func change(_ chance: Double, source: SmartRouting.Change.Source = .estimate, cancelled: Bool = false) throws -> SmartRouting.Change {
         let it = try trip(cancelled: cancelled)
         return SmartRouting.Change(stopName: "B", incoming: it.legs[0], outgoing: it.legs[2], outgoingIndex: 2, walkSeconds: 120,
                                    spareMinutes: 3, chance: chance, source: source)

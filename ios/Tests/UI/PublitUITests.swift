@@ -1246,7 +1246,7 @@ final class PublitUITests: XCTestCase {
     func testF19DropPinOnMap() {
         // Empty map under the finger: no station, vehicle or point-of-interest pins in central Munich
         // (CI's simulator location), which would open their own sheet instead of a dropped pin.
-        let app = launch(defaults: ["mapStations": "NO", "mapVehicles": "NO", "mapPOI": "NO", "mapSharing": "NO"])
+        let app = launch(defaults: ["mapStations": "NO", "mapPOI": "NO"])
         nudge(app)
         let mapButton = app.buttons["Station map"]
         XCTAssertTrue(mapButton.waitForExistence(timeout: 10))

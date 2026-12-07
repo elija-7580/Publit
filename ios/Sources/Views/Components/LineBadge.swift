@@ -81,7 +81,7 @@ private struct BadgeFill: ViewModifier {
 struct AttributionFooter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Link("Routing and timetables: Transitous and its data sources", destination: AppInfo.sourcesURL)
+            Link("Data sources", destination: AppConfig.mapBaseURL.appendingPathComponent("map/data-sources.html"))
             Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
         }
         .font(.footnote)

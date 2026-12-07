@@ -1,16 +1,16 @@
 import Foundation
 
-/// A suggestion from Apple Maps' or Google's autocomplete: a name without coordinates yet.
+/// A suggestion from Apple Maps' autocomplete: a name without coordinates yet.
 /// It is looked up when picked (`PlaceSearchModel.resolve`).
 struct PlaceSuggestion: Identifiable, Hashable, Sendable {
-    enum Source: Hashable, Sendable { case apple, google }
+    enum Source: Hashable, Sendable { case apple }
     let id: String
     let title: String
     let subtitle: String
     let source: Source
     /// A street address (with or without number), not a shop or sight.
     var isAddress = false
-    /// Google sometimes suggests stations; Apple's completer is asked for addresses and places only.
+    /// Apple's completer is asked for addresses and places only.
     var isStop = false
 }
 

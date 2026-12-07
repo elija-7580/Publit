@@ -628,8 +628,6 @@ struct ExitAdvice: Codable, Equatable, Sendable {
     var part: Part?
     /// The station door to take (its sign: "B2", "Nord"), when the walk after the ride leaves the station.
     var door: String? = nil
-    /// The user chose this door (remembered for the station and destination).
-    var doorSaved: Bool = false
     /// The part aims at the next train (a change in the station) rather than the way out.
     var forChange: Bool = false
     /// The user corrected the part ("Not right?"), remembered for this station, line and direction.
@@ -637,18 +635,17 @@ struct ExitAdvice: Codable, Equatable, Sendable {
 
     var isEmpty: Bool { part == nil && door == nil }
 
-    init(part: Part?, door: String? = nil, doorSaved: Bool = false, forChange: Bool = false, partSaved: Bool = false) {
-        self.part = part; self.door = door; self.doorSaved = doorSaved; self.forChange = forChange; self.partSaved = partSaved
+    init(part: Part?, door: String? = nil, forChange: Bool = false, partSaved: Bool = false) {
+        self.part = part; self.door = door; self.forChange = forChange; self.partSaved = partSaved
     }
 
     // Fields added later may be missing in what an older iPhone sends to the watch.
-    private enum CodingKeys: String, CodingKey { case part, door, doorSaved, forChange, partSaved }
+    private enum CodingKeys: String, CodingKey { case part, door, forChange, partSaved }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         part = try c.decodeIfPresent(Part.self, forKey: .part)
         door = try c.decodeIfPresent(String.self, forKey: .door)
-        doorSaved = try c.decodeIfPresent(Bool.self, forKey: .doorSaved) ?? false
         forChange = try c.decodeIfPresent(Bool.self, forKey: .forChange) ?? false
         partSaved = try c.decodeIfPresent(Bool.self, forKey: .partSaved) ?? false
     }

@@ -14,11 +14,6 @@ settings:
     CURRENT_PROJECT_VERSION: "154"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
-packages:
-  # Google's map, used instead of Apple's when chosen in Settings and an API key is set.
-  GoogleMaps:
-    url: https://github.com/googlemaps/ios-maps-sdk
-    from: 11.2.0
 targets:
   Publit:
     type: application
@@ -93,8 +88,6 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # Contact sent in the User-Agent, required by the Transitous usage policy.
         PublitContact: https://github.com/elija-7580/Publit
-        # Optional Google Places key for release builds (set GOOGLE_API_KEY as a build setting; empty otherwise).
-        GoogleAPIKey: $(GOOGLE_API_KEY)
         # Optional ticket shop (Publit-core/services/ticket-shop), e.g. https://shop.example.org. Empty: no "Buy tickets in Publit".
         # In an .xcconfig write the URL as https:/$()/shop.example.org, since // starts a comment there.
         PublitTicketShopURL: $(TICKET_SHOP_URL)
@@ -145,8 +138,6 @@ targets:
             /usr/bin/base64 -D -i "$SRC/$f.png.b64" -o "$DST/$f.png"
           done
     dependencies:
-      - package: GoogleMaps
-        product: GoogleMaps
       - target: PublitWidgets
       - target: PublitShare
       # The watch app installs with the iPhone app (Embed Watch Content).

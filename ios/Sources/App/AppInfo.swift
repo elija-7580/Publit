@@ -22,7 +22,6 @@ enum AppInfo {
     static var userAgent: String { "Publit/\(version) (iOS; +\(contact))" }
 
     static var repositoryURL: URL { URL(string: contact) ?? URL(string: "https://github.com")! }
-    static let sourcesURL = URL(string: "https://transitous.org/sources/")!
     static let websiteURL = URL(string: "https://publit.eu/")!
     /// Where "Report a problem → By email" goes.
     static let supportEmail = "support@publit.eu"

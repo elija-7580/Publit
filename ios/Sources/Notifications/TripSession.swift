@@ -20,14 +20,6 @@ enum TripSession {
         case .unavailable, .failed: note = L10n.t("Live tracking is active in the app. Lock screen updates may be unavailable.")
         }
         await GetOffReminder.scheduleAll(trip.itinerary)
-        // Exit numbers for the stations on the way, now while there is signal (kept on disk): the lock
-        // screen shows "Exit B2" on board, also underground.
-        let id = trip.id
-        Task {
-            if await StationExits.shared.load(trip.itinerary), let current = trips.trip(id) {
-                await LiveTripActivity.update(current)
-            }
-        }
         return note
     }
 
@@ -61,9 +53,6 @@ enum TripSession {
             }
         }
         let current = trips.trip(trip.id) ?? trip
-        // Knows which walks leave a station (from the disk cache, no request when found before), so the
-        // lock screen has the exit also after the app was relaunched in the background.
-        _ = await StationExits.shared.load(current.itinerary)
         if lastActivityUpdate[trip.id].map({ now.timeIntervalSince($0) > 30 }) ?? true {
             lastActivityUpdate[trip.id] = now
             await LiveTripActivity.update(current, now: now)

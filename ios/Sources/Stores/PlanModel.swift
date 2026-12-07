@@ -294,8 +294,6 @@ final class PlanModel {
     /// What was offered, to learn from the route that gets saved (smart routing).
     private func offerForLearning() {
         SmartRouting.offered = itineraries
-        // Past delays give the chance of each change, which a route shows with smart routing off too.
-        DelayHistoryStore.shared.refresh(for: itineraries)
         SmartRouting.offeredArriveBy = timeMode.searchesBackwards
     }
 
@@ -654,15 +652,12 @@ final class PlanModel {
         return long
     }
 
-    /// Live times and disruptions from other operators (ÖBB, Wiener Linien, search.ch, VRR, ACTV, SL, TfL) where
-    /// Transitous has none. The routes are already on screen; corrected copies replace them.
+    /// The earlier and later rides for the routes already on screen. Live data from other operators
+    /// is no longer merged here (only our own feeds are used).
     private func applyLiveSources(token myToken: UUID) {
-        let snapshot = itineraries
-        guard LiveOverlay.enabled, !snapshot.isEmpty else { return }
+        guard !itineraries.isEmpty else { return }
         Task { [weak self] in
-            let enriched = await LiveOverlay.apply(snapshot, budget: 5)
             guard let self, self.token == myToken else { return }
-            self.itineraries = LiveOverlay.replace(self.itineraries, with: enriched)
             await self.addEarlierWays(token: myToken)
             await self.addLateTrains(token: myToken)
         }
@@ -705,9 +700,8 @@ final class PlanModel {
         let candidates = LateTrains.candidates(res.itineraries.withoutDetours.uniqueRides, base: base,
                                                known: Set(itineraries.map(\.rideKey)))
         guard !candidates.isEmpty else { return }
-        let enriched = await LiveOverlay.apply(candidates, budget: 4)
         guard token == myToken else { return }
-        let late = LateTrains.stillReachable(enriched, base: base, now: Date(), known: Set(itineraries.map(\.rideKey)))
+        let late = LateTrains.stillReachable(candidates, base: base, now: Date(), known: Set(itineraries.map(\.rideKey)))
         guard !late.isEmpty else { return }
         itineraries = Self.timetableOrder(itineraries + RouteLineFilter.filter(late, line: line), arriveBy: false)
     }

@@ -71,18 +71,6 @@ struct WatchTripMapView: View {
         }
         .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
         .navigationTitle(title)
-        .overlay(alignment: .bottom) {
-            if let notice = CoverageGuide.notices(for: itinerary).first {
-                Label {
-                    Text("Not reliable here").font(.caption2.weight(.bold))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.delay)
-                }
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(.black.opacity(0.7), in: Capsule())
-                .accessibilityValue(Text(verbatim: notice.area.summary))
-            }
-        }
         .toolbar {
             if case .leg = page {
                 ToolbarItem(placement: .topBarTrailing) {

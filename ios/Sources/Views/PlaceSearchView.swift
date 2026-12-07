@@ -217,8 +217,6 @@ struct PlaceHitRow: View {
                 case .match(let m):
                     PlaceLabel(name: m.name, subtitle: m.subtitle, isStop: m.isStop, category: m.category)
                     Spacer(minLength: 0)
-                    // Data is missing around this place: said before it is picked.
-                    CoverageMark(point: LatLon(lat: m.lat, lon: m.lon))
                 case .suggestion(let s):
                     PlaceLabel(name: s.title, subtitle: s.subtitle, isStop: s.isStop)
                     Spacer(minLength: 0)

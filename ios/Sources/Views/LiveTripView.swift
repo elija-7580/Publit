@@ -229,8 +229,6 @@ struct LiveTripView: View {
             await refresher.run(tripId: trip.id, trips: trips)
         }
         .task(id: fasterKey) { await faster.look(key: fasterKey, from: here, trip: trip, options: app.routeOptions) }
-        // Exit numbers of the underground stations on the way ("Take exit B2"), from OpenStreetMap.
-        .task(id: it.id) { if await StationExits.shared.load(it) { now = Date() } }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in now = Date() }
         // At the destination the trip ends by itself.
         .onChange(of: finished) { _, done in
@@ -526,11 +524,10 @@ struct LiveTripView: View {
             }
             // Where to stand on the platform: the part of the train nearest the way out or the next train.
             if let advice = ExitAdvice.forRide(legIndex, in: it.legs) {
-                ExitAdviceRow(advice: advice, onCorrect: { ExitAdvice.correctAndReport(legIndex, in: it.legs, to: $0) })
+                ExitAdviceRow(advice: advice, onCorrect: { ExitAdvice.correct(legIndex, in: it.legs, to: $0) })
             }
             if changeGuide, let guide = ChangeGuideCard(before: legIndex, in: it) { guide }
             TrainDivisionNotice(leg: leg)
-            CrowdingRow(leg: leg)
             ServiceAlertsView(alerts: leg.serviceAlerts)
             Label(rideSummary, systemImage: "arrow.right.circle")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -937,7 +934,6 @@ private struct GuideMap: View {
     /// The whole trip or another stage is on the map: the key brings you back to now.
     var away = false
     var toggleOverview: () -> Void = {}
-    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @Environment(LocationManager.self) private var location
     /// The map's own turn when it last stopped moving, for the arrow on your position.
     @State private var mapHeading = 0.0
@@ -1038,15 +1034,7 @@ private struct GuideMap: View {
     }
 
     @ViewBuilder private var mapLayer: some View {
-        #if canImport(GoogleMaps)
-        if MapProvider.usesGoogle(mapProvider) {
-            GoogleMapView(content: googleContent, camera: googleCamera)
-        } else {
-            appleMap
-        }
-        #else
         appleMap
-        #endif
     }
 
     private var appleMap: some View {
@@ -1139,61 +1127,6 @@ private struct GuideMap: View {
         .publitMapStyle()
         .mapControls { MapUserLocationButton(); MapCompass() }
         .onMapCameraChange(frequency: .onEnd) { mapHeading = $0.camera.heading }
-    }
-
-    /// The same drawing as the Apple map, for Google's.
-    private var googleContent: GoogleMapContent {
-        let current = itinerary.legs[step.legIndex]
-        var content = GoogleMapContent()
-        for (i, leg) in itinerary.legs.enumerated() {
-            let active = overview || i == step.legIndex
-            let width: CGFloat = active ? 6 : 4
-            let part = detour?.legIndex == i ? TripTrace.Parts(done: [], ahead: detour?.points ?? [])
-                : TripTrace.split(i == step.legIndex ? leg.mapPath : leg.overviewPath, legIndex: i, at: trace)
-            content.lines.append(.init(points: part.done, color: Color.routeTraveled, width: width))
-            content.lines.append(.init(points: part.ahead, color: (leg.isTransit ? leg.lineStroke : Color.routeAhead).opacity(active ? 1 : 0.6),
-                                       width: leg.isTransit ? width : max(3, width - 1)))
-        }
-        content.add(DisruptionMap.of(itinerary))
-        if overview, let first = itinerary.legs.first {
-            content.pins.append(.init(coordinate: first.from.coordinate,
-                                      kind: .dot(color: Color.inkAction, border: .white, size: 16, borderWidth: 3)))
-        }
-        if overview, let last = itinerary.legs.last {
-            content.pins.append(.init(coordinate: last.to.coordinate,
-                                      kind: .marker(title: ItineraryDetailView.placeName(last.to), color: Color.danger)))
-        } else {
-            content.pins.append(.init(coordinate: (step.kind == .wait ? current.from : current.to).coordinate,
-                                      kind: .marker(title: current.isTransit && step.kind == .wait ? current.from.name
-                                                        : ItineraryDetailView.placeName(current.to),
-                                                    color: step.kind == .arrive ? Color.danger : Color.ink)))
-        }
-        if let vehicle {
-            content.pins.append(.init(coordinate: vehicle, kind: .dot(color: current.lineStroke, border: .white, size: 18, borderWidth: 3)))
-        }
-        if let focus {
-            content.pins.append(.init(coordinate: focus, kind: .dot(color: Color.signature, border: .black.opacity(0.6), size: 14, borderWidth: 2)))
-        }
-        if let exit {
-            content.pins.append(.init(coordinate: exit.point,
-                                      kind: .marker(title: exit.label.map { L10n.f("Take exit %@", $0) } ?? "", color: Color.ink)))
-        }
-        return content
-    }
-
-    private var googleCamera: GoogleCamera {
-        let leg = itinerary.legs[step.legIndex]
-        if overview {
-            return .fit(itinerary.legs.flatMap { $0.legGeometry.mapPoints + [$0.from.coordinate, $0.to.coordinate] })
-        }
-        let stage = leg.legGeometry.mapPoints + [leg.from.coordinate, leg.to.coordinate]
-        if followHeading { return .follow(heading: true, fallback: stage) }
-        switch step.kind {
-        case .walk: return followsYou ? .follow(heading: false, fallback: stage) : .fit(detour?.points ?? stage)
-        case .wait: return .around(leg.from.coordinate, meters: 900)
-        case .ride: return .fit(leg.legGeometry.mapPoints + leg.allStops.map(\.coordinate))
-        case .arrive: return .around(leg.to.coordinate, meters: 900)
-        }
     }
 
     static func overviewCamera(_ it: Itinerary) -> MapCameraPosition {
@@ -1409,8 +1342,7 @@ struct AlternativeRow: View {
         guard let res = try? await TransitousClient.shared.plan(from: from, to: dest.coordinate, time: time, arriveBy: false,
                                                                  options: app.routeOptions,
                                                                  stops: PlanStops(from: nil, to: dest.stopId)) else { failed = true; return }
-        let enriched = await LiveOverlay.apply(res.itineraries, budget: 3)
-        choices = TripAlternative.choices(enriched, at: .now)
+        choices = TripAlternative.choices(res.itineraries, at: .now)
         failed = choices.isEmpty
     }
 }
@@ -1690,9 +1622,8 @@ final class FasterWay {
             if self.key == key { self.key = "" }
             return
         }
-        let enriched = await LiveOverlay.apply(res.itineraries, budget: 3)
         guard self.key == key else { return }
-        options = enriched
+        options = res.itineraries
     }
 }
 
