@@ -173,11 +173,11 @@ private fun loadNotes(context: Context): List<ReleaseNotes.Entry> =
 
 /**
  * After an update (not on a fresh install): the story of the new version (ReleaseStory) when there is one, otherwise
- * what's new with the community card below (iOS WhatsNew, Publit#139). [freshInstall] is true when this start showed
+ * what's new (iOS WhatsNew, Publit#139). [freshInstall] is true when this start showed
  * the onboarding. "Try it" in the story closes it and calls [onTry] with the tab to open.
  */
 @Composable
-fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean, onWishes: () -> Unit, onSupport: () -> Unit,
+fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean,
                         onTry: (ReleaseStory.Target) -> Unit = {}) {
     val context = LocalContext.current
     var pending by remember { mutableStateOf<ReleaseNotes.Start?>(null) }
@@ -208,7 +208,7 @@ fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: 
         return
     }
     fun close() { record(prefs, start); pending = null }
-    WhatsNewSheet(start.show, onWishes = { close(); onWishes() }, onSupport = { close(); onSupport() }, onClose = ::close)
+    WhatsNewSheet(start.show, onClose = ::close)
 }
 
 private fun record(prefs: SharedPreferences, start: ReleaseNotes.Start) {
@@ -217,18 +217,18 @@ private fun record(prefs: SharedPreferences, start: ReleaseNotes.Start) {
 
 /** "What's new" from Settings: the newest items, whatever was seen. */
 @Composable
-fun WhatsNewFromSettings(onWishes: () -> Unit, onSupport: () -> Unit, onClose: () -> Unit) {
+fun WhatsNewFromSettings(onClose: () -> Unit) {
     val context = LocalContext.current
     var items by remember { mutableStateOf<List<ReleaseNotes.Item>?>(null) }
     LaunchedEffect(Unit) { items = withContext(Dispatchers.IO) { ReleaseNotes.newest(loadNotes(context)) } }
     val list = items ?: return
     if (list.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return }
-    WhatsNewSheet(list, onWishes = { onClose(); onWishes() }, onSupport = { onClose(); onSupport() }, onClose = onClose)
+    WhatsNewSheet(list, onClose = onClose)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onWishes: () -> Unit, onSupport: () -> Unit, onClose: () -> Unit) {
+private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onClose: () -> Unit) {
     val ink = LocalInk.current
     val langs = remember { languages() }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -237,7 +237,6 @@ private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onWishes: () -> Unit, 
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(L10n.t("What's new in Publit"), fontWeight = FontWeight.Bold, fontSize = 22.sp)
             items.forEach { item -> NoteRow(item, langs) }
-            CommunityCard(onWishes = onWishes, onSupport = onSupport)
             InkButton(L10n.t("Continue"), Modifier.fillMaxWidth().padding(bottom = 12.dp), onClick = onClose)
         }
     }

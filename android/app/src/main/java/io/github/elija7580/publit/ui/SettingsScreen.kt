@@ -99,7 +99,7 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS), the parts that exist on Android so far. */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -108,24 +108,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     if (page != null) androidx.activity.compose.BackHandler { page = null }
     var whatsNew by remember { mutableStateOf(false) }
-    var reportProblem by remember { mutableStateOf(false) }
-    val reportFooter = io.github.elija7580.publit.data.ProblemReport.footer(BuildConfigInfo.version,
-        "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}", android.os.Build.VERSION.RELEASE ?: "?")
-    val issueUrl = io.github.elija7580.publit.data.ProblemReport.issueUrl(reportFooter)
-    if (reportProblem) androidx.compose.material3.AlertDialog(onDismissRequest = { reportProblem = false },
-        title = { Text(L10n.t("Report a problem")) },
-        text = { Text(L10n.t("Tell us what went wrong. Version and device are filled in for you.")) },
-        confirmButton = {
-            TextButton({
-                reportProblem = false
-                val mail = Intent(Intent.ACTION_SENDTO, Uri.parse(io.github.elija7580.publit.data.ProblemReport.mailUri(BuildConfigInfo.version, reportFooter)))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                // No mail app: GitHub instead, so the tap still leads somewhere.
-                if (runCatching { context.startActivity(mail) }.isFailure) open(issueUrl)
-            }) { Text(L10n.t("By email")) }
-        },
-        dismissButton = { TextButton({ reportProblem = false; open(issueUrl) }) { Text(L10n.t("On GitHub (account needed)")) } })
-    if (whatsNew) WhatsNewFromSettings(onWishes, onSupport) { whatsNew = false }
+    if (whatsNew) WhatsNewFromSettings { whatsNew = false }
     /** The story of the newest version (ReleaseStory), or the plain note when there is none. */
     val openWhatsNew: () -> Unit = { if (io.github.elija7580.publit.data.ReleaseStory.all.isNotEmpty()) onStory() else { whatsNew = true } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -145,20 +128,13 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent))
                 }
                 if (query.isBlank()) {
-                item {
-                    Text(L10n.t("Community"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, top = 8.dp, bottom = 6.dp))
-                    CommunityCard(onWishes, onSupport, Modifier.padding(horizontal = 12.dp))
-                }
-                // As on iOS: what's new and the guided tour sit with the community card.
+                // What's new and the guided tour (as on iOS).
                 item {
                     Group(null) {
                         CommunityRow(Icons.Filled.AutoAwesome, L10n.t("What's new in Publit"), openWhatsNew)
                         Line()
                         // The guided tour of the first start, again: Settings closes and the tour begins.
                         CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
-                        Line()
-                        // Found at once, not only under Diagnostics: by email (no account) or on GitHub.
-                        CommunityRow(Icons.Filled.BugReport, L10n.t("Report a problem")) { reportProblem = true }
                     }
                 }
                 // The Publit account (optional): tickets bought in Publit and, if wanted, saved places and routes on publit.eu.
@@ -260,10 +236,6 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             if (page == SettingsCategory.MAP) {
                 item {
                     var dirApp by remember { mutableStateOf(io.github.elija7580.publit.DirectionsApp.current(context)) }
-                    var nearbyMap by remember { mutableStateOf(prefs.getBoolean(NEARBY_MAP_KEY, true)) }
-                    Group(L10n.t("Nearby"), footer = listOf(L10n.t("The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list."))) {
-                        SwitchRow(L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
-                    }
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
                     var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
                     val widgetScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -352,37 +324,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Group(L10n.t("Data"), footer = listOf(
                         L10n.t("Times marked live come from the operator's real-time feed; all others are timetable times."),
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
-                        LinkRow(L10n.t("Routing and timetables: Transitous and its data sources")) { open("https://transitous.org/sources/") }
-                        Line()
                         LinkRow(L10n.t("Map data © OpenStreetMap contributors")) { open("https://www.openstreetmap.org/copyright") }
-                        Line()
-                        var extra by remember { mutableStateOf(prefs.getBoolean("extraLiveSources", true)) }
-                        SwitchRow(L10n.t("Live data from more operators"), extra) {
-                            extra = it; prefs.edit().putBoolean("extraLiveSources", it).apply(); io.github.elija7580.publit.live.LiveOverlay.enabled = it
-                        }
-                        Line()
-                        var sources by remember { mutableStateOf(false) }
-                        LinkRow(L10n.t("Live data sources")) { sources = !sources }
-                        if (sources) Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Transitous" to ("Europe and beyond" to "Routes, timetables and live times where operators publish them"),
-                                "Wiener Linien" to ("Vienna" to "Live departures, disruptions, lifts out of service"),
-                                "ÖBB" to ("Austria" to "Trains, and buses and trams where reported: delays, cancellations, construction work"),
-                                "search.ch" to ("Switzerland" to "Delays, cancellations and track changes of trains, trams, buses and boats"),
-                                "VRR" to ("North Rhine-Westphalia" to "Live times of buses, trams and trains where Transitous has none"),
-                                "VBB" to ("Berlin and Brandenburg" to "Live times of buses, trams and trains where Transitous has none"),
-                                "RMV" to ("Hesse" to "Live times of buses, trams and trains where Transitous has none"),
-                                "VBN" to ("Lower Saxony and Bremen" to "Live times of buses, trams and trains where Transitous has none"),
-                                "NAH.SH" to ("Schleswig-Holstein" to "Live times of buses, trams and trains where Transitous has none"),
-                                "VRN" to ("Rhineland-Palatinate" to "Live times of buses, trams and trains where Transitous has none"),
-                                "ACTV" to ("Venice" to "Live times of waterbuses and buses"),
-                                "SL" to ("Stockholm" to "Live departures and disruptions"),
-                                "Carris Metropolitana" to ("Lisbon area" to "Live times of buses around Lisbon"),
-                                "TfL" to ("London" to "Line status and disruptions (Powered by TfL Open Data)"),
-                            ).forEach { (n, d) ->
-                                Column { Text(n + " · " + L10n.t(d.first), fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text(L10n.t(d.second), color = ink.muted, fontSize = 13.sp) }
-                            }
-                            Text(L10n.t("The extra operators only get the stop, line and time of a ride, never your location or account."), color = ink.muted, fontSize = 13.sp)
-                        }
                     }
                 }
                 item {
@@ -398,8 +340,6 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         Text(L10n.f("Crashes: %lld", crashes), modifier = Modifier.padding(16.dp))
                         Line()
                         LinkRow(L10n.t("Share diagnostics")) { io.github.elija7580.publit.DataExport.shareDiagnostics(context) }
-                        Line()
-                        LinkRow(L10n.t("Report a problem")) { open(issueUrl) }
                         Line()
                         LinkRow(L10n.t("Delete diagnostics")) { io.github.elija7580.publit.CrashLog(context).clear(); crashes = 0 }
                     }
@@ -467,8 +407,8 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
-    DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
-    DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
+    DATA("Data", Icons.Filled.Storage, listOf("Export my data")),
+    DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));
 
     val title: String get() = L10n.t(key)

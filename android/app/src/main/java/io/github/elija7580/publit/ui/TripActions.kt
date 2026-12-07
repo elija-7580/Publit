@@ -86,7 +86,6 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
     val blocked = if (active) null else TripStatus.startBlocked(it, Instant.now())
     val upcoming = it.endTime > Instant.now()
     val share = {
-        val link = io.github.elija7580.publit.data.ShareLinks.route(io.github.elija7580.publit.data.SharedRoute.of(it, fromName, toName))
         val text = (if (upcoming) L10n.f("I'm arriving at %@ at %@.", toName, Fmt.time(it.endTime, it.legs.lastOrNull()?.to?.tz))
             else "$fromName → $toName") + "\n" + link
         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)

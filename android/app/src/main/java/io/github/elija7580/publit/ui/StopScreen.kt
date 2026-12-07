@@ -111,8 +111,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             val ctx = androidx.compose.ui.platform.LocalContext.current
             if (shown.isNotEmpty()) IconButton(onClick = {
                 val text = name + "\n" + shown.take(8).joinToString("\n") { d -> Fmt.time(shownClockTime(d), d.place.tz) + "  " + d.lineName + (d.shownDirection?.let { " → $it" } ?: "") +
-                    (if (d.delayMinutes > 0) "  +${d.delayMinutes}" else "") } +
-                    (at?.let { c -> "\n" + io.github.elija7580.publit.data.ShareLinks.stop(stopId, name, c) } ?: "")
+                    (if (d.delayMinutes > 0) "  +${d.delayMinutes}" else "") }
                 ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text), L10n.t("Share departures")))
             }) { Icon(Icons.Filled.Share, L10n.t("Share departures")) }
             val saved by favorites.state.collectAsStateWithLifecycle()
@@ -138,7 +137,6 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
             } }
             item("offline") { OfflineNote(client) }
-            io.github.elija7580.publit.data.CoverageGuide.notice(at)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
             if (alerts.isNotEmpty()) item("alerts") {
                 Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

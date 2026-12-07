@@ -62,29 +62,8 @@ data class SharedRoute(val itineraryId: String?, val fromName: String, val from:
     }
 }
 
-/** Links for other people: `https://publit.eu/open/#route?…` (opens Publit on iPhone and Android, else maps). */
+/** The app's own publit:// links (a route opened from another app of ours, the stop share text). */
 object ShareLinks {
-    const val WEB_HOST = "publit.eu"
-    private const val WEB_PATH = "/open/"
-    private val legacyHosts = listOf("elija-7580.github.io")
-    private val legacyPaths = listOf("/publit-site/open/", "/Publit-/open/", "/Publit/open/")
-
-    fun web(appLink: String): String = "https://$WEB_HOST$WEB_PATH#" + appLink.removePrefix("publit://")
-    fun route(r: SharedRoute) = web("publit://route?" + r.query)
-    fun stop(id: String, name: String, at: LatLon) =
-        web("publit://stop/" + encode(id) + "?name=" + encode(name) + "&lat=" + at.lat + "&lon=" + at.lon)
-
-    /** The publit:// link inside a web share link. */
-    fun appUrl(fromWeb: Uri): String? {
-        if (fromWeb.scheme?.lowercase() != "https") return null
-        val host = fromWeb.host?.lowercase() ?: return null
-        if (host != WEB_HOST && host !in legacyHosts) return null
-        val path = fromWeb.path ?: return null
-        if ((listOf(WEB_PATH) + legacyPaths).none { path.startsWith(it.dropLast(1)) }) return null
-        val fragment = fromWeb.encodedFragment?.takeIf { it.isNotEmpty() } ?: return null
-        return "publit://$fragment"
-    }
-
     private const val UNRESERVED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
     fun encode(s: String): String = buildString {
         s.toByteArray(Charsets.UTF_8).forEach { b ->

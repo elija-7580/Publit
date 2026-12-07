@@ -74,7 +74,7 @@ sealed class MapCamera {
 fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modifier, description: String? = null,
               onTap: ((String?) -> Unit)? = null, onRegion: ((MapRegion) -> Unit)? = null, base: String = "muted", onLongPress: ((LatLon) -> Unit)? = null,
               onTapAt: ((LatLon) -> Unit)? = null, onUserMove: (() -> Unit)? = null,
-              moving: List<MapContent.Dot> = emptyList(), railNetwork: Boolean = false,
+              moving: List<MapContent.Dot> = emptyList(),
               bottomInset: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f),
               compassBottom: androidx.compose.ui.unit.Dp? = null) {
     val context = LocalContext.current
@@ -91,30 +91,10 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
         holder.compass(compassBottom?.let { (it.value * holder.density).toInt() })
         holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
         holder.update(content, camera, dark, moving)
-        holder.showRailNetwork(railNetwork)
     }
 }
 
-/**
- * OpenRailwayMap's rail network (standard style, CC BY-SA) over the base map when zoomed out to a country or
- * Europe (RailTiles on iOS): only zoom 3–10, the few tiles on screen, MapLibre's cache and its back-off on 429.
- */
-object RailTiles {
-    const val URL = "https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
-    const val MIN_ZOOM = 3f
-    const val MAX_ZOOM = 10f
-    /** Drawn while the map shows at least this much (degrees latitude, about 45 km). */
-    const val MIN_SPAN = 0.4
-    const val ATTRIBUTION = "Rail network © OpenRailwayMap (CC BY-SA), © OpenStreetMap contributors"
-    fun shows(span: Double) = !span.isNaN() && span >= MIN_SPAN
-}
 
-/** Cloud-free Sentinel-2 imagery (EOX, CC BY 4.0), glyphs from OpenFreeMap for the labels. */
-private val SATELLITE = """{"version":8,"glyphs":"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
- "sources":{"eox":{"type":"raster","tileSize":256,"maxzoom":17,
-   "tiles":["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg"],
-   "attribution":"Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020)"}},
- "layers":[{"id":"background","type":"background","paint":{"background-color":"#0b1a24"}},{"id":"eox","type":"raster","source":"eox"}]}""".trimIndent()
 
 private class MapHolder(ctx: Context) {
     val view: MapView
@@ -198,20 +178,7 @@ private class MapHolder(ctx: Context) {
     /** The map was moved by hand (a gesture, not the app). */
     var onUserMove: (() -> Unit)? = null
     var onRegion: ((MapRegion) -> Unit)? = null
-    private var railNetwork = false
-
-    /** Shows or hides the rail network layer (added with the style, hidden until asked for). */
-    fun showRailNetwork(on: Boolean) {
-        if (on == railNetwork) return
-        railNetwork = on
-        style?.let { s -> runCatching { applyRail(s) } }
-    }
-
-    private fun applyRail(s: Style) {
-        s.getLayer("pub-rail")?.setProperties(P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
-    }
-
-    /** "muted" (pale Transit look), "standard" (OSM Liberty) or "satellite" (Sentinel-2 imagery), as MapBase on iOS. */
+    /** "muted" (pale Transit look) or "standard" (OSM Liberty), as MapBase on iOS. */
     var base = "muted"
 
     init {
@@ -291,7 +258,6 @@ private class MapHolder(ctx: Context) {
     private fun refresh() {
         val m = map ?: return
         val url = when {
-            base == "satellite" -> SATELLITE
             dark -> "https://tiles.openfreemap.org/styles/dark"
             base == "standard" -> "https://tiles.openfreemap.org/styles/liberty"
             else -> "https://tiles.openfreemap.org/styles/positron"
@@ -299,7 +265,7 @@ private class MapHolder(ctx: Context) {
         if (url != styleUrl) {
             styleUrl = url
             style = null
-            m.setStyle(if (url == SATELLITE) Style.Builder().fromJson(SATELLITE) else Style.Builder().fromUri(url)) { s ->
+            m.setStyle(Style.Builder().fromUri(url)) { s ->
                 if (destroyed || styleUrl != url) return@setStyle
                 runCatching { setup(s) }
                 style = s
@@ -324,17 +290,6 @@ private class MapHolder(ctx: Context) {
     }.getOrNull()
 
     private fun setup(s: Style) {
-        val rail = org.maplibre.android.style.sources.TileSet("2.2.0", RailTiles.URL).apply {
-            minZoom = RailTiles.MIN_ZOOM; maxZoom = RailTiles.MAX_ZOOM; attribution = RailTiles.ATTRIBUTION
-        }
-        // 512 px tiles drawn as 256: sharp on dense screens, lines as wide as on their own map.
-        s.addSource(org.maplibre.android.style.sources.RasterSource("pub-rail", rail, 256))
-        val railLayer = org.maplibre.android.style.layers.RasterLayer("pub-rail", "pub-rail").withProperties(
-            // In grey and lighter: only the live trains and their lines on top carry colour.
-            P.rasterOpacity(0.6f), P.rasterSaturation(-1f), P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
-        // Under the base map's place names, as on iOS (above the roads, below the labels).
-        val firstLabel = s.layers.firstOrNull { it is org.maplibre.android.style.layers.SymbolLayer }?.id
-        if (firstLabel != null) s.addLayerBelow(railLayer, firstLabel) else s.addLayer(railLayer)
         s.addSource(GeoJsonSource("pub-areas"))
         s.addLayer(org.maplibre.android.style.layers.FillLayer("pub-areas", "pub-areas").withProperties(
             P.fillColor(toColor(get("fill"))), P.fillOutlineColor(toColor(get("edge")))))

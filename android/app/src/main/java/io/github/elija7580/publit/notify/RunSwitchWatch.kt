@@ -109,7 +109,7 @@ object RunSwitchWatch {
             window = 20 * 60, maxAge = 60)
         val deps = synchronized(lock) { board.stopTimes.filter { it.tripId !in refused } }
         val run = RunSwitch.pick(deps, leg, sighting) ?: return
-        val loaded = io.github.elija7580.publit.live.LiveOverlay.apply(client.trip(run.tripId), budget = 3000)
+        val loaded = client.trip(run.tripId)
         val tripLeg = loaded.legs.firstOrNull { it.isTransit } ?: return
         val (ride, from, to) = RunSwitch.ride(tripLeg, leg) ?: return
         if (!RunSwitch.confirms(ride, sighting)) return
@@ -123,7 +123,7 @@ object RunSwitchWatch {
                 client.plan(ride.to.coordinate, dest.coordinate, ride.endTime, false, o.maxWalkMinutes * 60, options = o,
                     fromStop = ride.to.stopId).itineraries
             }.getOrNull().orEmpty()
-            rest = RunSwitch.rest(io.github.elija7580.publit.live.LiveOverlay.apply(found, budget = 3000), ride, route, index)
+            rest = RunSwitch.rest(found, ride, route, index)
         }
         val new = RunSwitch.follow(route, index, ride, run.tripId, from, to, rest) ?: return
         val store = app.trips
