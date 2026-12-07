@@ -129,6 +129,32 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             passUpdateScope.launch { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(passes) }
             onPauseOrDispose { }
         }
+        // P8: saved Transitous ids are dropped once on the first start of this build, with a one-line notice.
+        var p8Notice by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            io.github.elija7580.publit.sherlane.TransitousMigration.runOnce(linkContext, trips, favorites)
+            p8Notice = io.github.elija7580.publit.sherlane.TransitousMigration.noticePending(linkContext)
+        }
+        // Trips saved on this phone are pushed to the account once it is signed in (the server's journeys).
+        val accountState = io.github.elija7580.publit.data.SherlaneAuth.state.collectAsStateWithLifecycle().value
+        LaunchedEffect(accountState) {
+            if (accountState is io.github.elija7580.publit.data.AuthState.SignedIn) {
+                io.github.elija7580.publit.sherlane.SherlaneJourneySync.pushMissing(trips.state.value.trips)
+                io.github.elija7580.publit.sherlane.UsualRouteAlarms.rearmAll(linkContext)
+            }
+        }
+        io.github.elija7580.publit.sherlane.UpdateNotice(build = io.github.elija7580.publit.BuildConfig.VERSION_CODE)
+        if (p8Notice) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { io.github.elija7580.publit.sherlane.TransitousMigration.noticeShown(linkContext); p8Notice = false },
+                text = { androidx.compose.material3.Text(L10n.t(io.github.elija7580.publit.sherlane.TransitousMigration.NOTICE_TEXT)) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        io.github.elija7580.publit.sherlane.TransitousMigration.noticeShown(linkContext); p8Notice = false
+                    }) { androidx.compose.material3.Text(L10n.t("OK")) }
+                },
+            )
+        }
         var sharedRoute by remember { mutableStateOf<io.github.elija7580.publit.data.SharedRoute?>(null) }
         var pendingPass by remember { mutableStateOf<PendingImport?>(null) }
         /** A Wallet pass from another app waits for the Tickets tab's screens before its editor opens. */
@@ -276,7 +302,47 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
                 // The map is our map page in a web view (P4); the native StationMapScreen stays in the code until P5 removes it.
                 composable("stationmap") {
-                    OurMapScreen(onBack = { nav.popBackStack() })
+                    val favouriteScope = androidx.compose.runtime.rememberCoroutineScope()
+                    // A "See on map" or "Show alternatives" request from a trip screen, handed over once.
+                    val mapInputs = androidx.compose.runtime.remember { io.github.elija7580.publit.sherlane.PendingMapInputs.take() }
+                    // The favourite stops of the account flag their stars on the map.
+                    var flagged by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<String>>(emptyList()) }
+                    androidx.compose.runtime.LaunchedEffect(Unit) {
+                        if (io.github.elija7580.publit.data.SherlaneAuth.state.value is io.github.elija7580.publit.data.AuthState.SignedIn) {
+                            flagged = try {
+                                io.github.elija7580.publit.sherlane.SherlaneFavourites.list().map { it.stationOnestopId }
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                emptyList()
+                            }
+                        }
+                    }
+                    OurMapScreen(onBack = { nav.popBackStack() },
+                        // The planner's chosen route opens its prices (P7, fares/price).
+                        onJourney = { legs -> io.github.elija7580.publit.sherlane.PendingJourneyLegs.json = legs; nav.navigate("journeyprice") },
+                        // The star: the server's favourite stops when signed in, else the app's own favourites on this phone.
+                        onStopStar = { stationId, onestopId, name, isDock ->
+                            if (io.github.elija7580.publit.data.SherlaneAuth.state.value is io.github.elija7580.publit.data.AuthState.SignedIn) {
+                                io.github.elija7580.publit.sherlane.SherlaneFavourites.launchToggle(favouriteScope, stationId, onestopId, name, isDock)
+                            } else {
+                                io.github.elija7580.publit.sherlane.GuestFavourites.launchToggle(favouriteScope, favorites, stationId, onestopId, name)
+                            }
+                        },
+                        onReport = { id -> nav.navigate("feedback?station=$id") },
+                        extraQuery = io.github.elija7580.publit.sherlane.MapLinks.pageQuery(flagged, mapInputs?.plan),
+                        fragment = mapInputs?.fragment.orEmpty())
+                }
+                composable("usual") {
+                    io.github.elija7580.publit.sherlane.UsualRoutesScreen(savedTrips = trips.state.collectAsStateWithLifecycle().value.trips, onBack = { nav.popBackStack() })
+                }
+                composable("importtickets") { io.github.elija7580.publit.sherlane.TicketImportScreen(onBack = { nav.popBackStack() }) }
+                composable("shop") { io.github.elija7580.publit.sherlane.ShopScreen(onBack = { nav.popBackStack() }) }
+                composable("feedback?station={station}") { e ->
+                    io.github.elija7580.publit.sherlane.FeedbackScreen(stationId = e.arguments?.getString("station")?.toIntOrNull(), onBack = { nav.popBackStack() })
+                }
+                composable("journeyprice") {
+                    io.github.elija7580.publit.sherlane.JourneyPriceScreen(legsJson = io.github.elija7580.publit.sherlane.PendingJourneyLegs.json, onBack = { nav.popBackStack() })
                 }
                 composable("trip") { e ->
                     val t = tripTargets[e.id] ?: tripTarget?.also { tripTargets[e.id] = it }
@@ -296,7 +362,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
                     SavedTripScreen(client, trips, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
                         detailsFirst = e.arguments?.getBoolean("details") ?: false,
-                        onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }) {
+                        onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") },
+                        // "See on map" and "Show alternatives" open the map on the nearby tab's map screen.
+                        onOpenMap = { request ->
+                            io.github.elija7580.publit.sherlane.PendingMapInputs.set(request)
+                            tab = "nearby"
+                            nearbyNav.navigate("stationmap") { launchSingleTop = true }
+                        }) {
                         TripPasses(passes, it.id, it.startTime, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=${it.id}") })
                     }
                 }
@@ -375,7 +447,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
                 composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
-                composable("account") { AccountScreen { nav.popBackStack() } }
+                composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onOpen = { route -> nav.navigate(route) }) }
                 composable("wishes") { WishesScreen(prefs) { nav.popBackStack() } }
                 composable("support") { SupportScreen { nav.popBackStack() } }
             }

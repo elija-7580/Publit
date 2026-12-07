@@ -166,9 +166,11 @@ object OurMapHandoffParser {
     }
 
     /** The entry URL the WebView loads: a web ticket, and the map page as `next`, as MAUI builds it. */
-    fun entryUrl(ticket: String, mapBase: String, lang: String): String {
-        val next = "/map/public.html?lang=${encode(lang)}&host=app&askloc=1&prices=1"
-        return "${mapBase.trimEnd('/')}/app/session/web?ticket=${encode(ticket)}&next=${encode(next)}"
+    fun entryUrl(ticket: String, mapBase: String, lang: String, extraQuery: String = "", fragment: String = ""): String {
+        val next = "/map/public.html?lang=${encode(lang)}&host=app&askloc=1&prices=1" +
+            (if (extraQuery.isEmpty()) "" else "&$extraQuery")
+        // The fragment (a saved trip's #gttrip=) goes after the session route, so the redirect keeps it.
+        return "${mapBase.trimEnd('/')}/app/session/web?ticket=${encode(ticket)}&next=${encode(next)}$fragment"
     }
 
     /** Query-string escaping for a value: spaces as %20, never `+`. */

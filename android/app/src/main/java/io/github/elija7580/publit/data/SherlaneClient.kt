@@ -21,6 +21,9 @@ object SherlaneClient {
     suspend inline fun <reified B, reified T> put(path: String, body: B): T =
         decodeJson(bearerCall("PUT", path, emptyMap(), encodeJson(body)))
 
+    suspend inline fun <reified B, reified T> patch(path: String, body: B): T =
+        decodeJson(bearerCall("PATCH", path, emptyMap(), encodeJson(body)))
+
     @PublishedApi internal suspend fun bearerCall(method: String, path: String, query: Map<String, String>, body: String?): ByteArray =
         retryOnceAfter401(
             token = { SherlaneAuth.accessTokenOrNull() },

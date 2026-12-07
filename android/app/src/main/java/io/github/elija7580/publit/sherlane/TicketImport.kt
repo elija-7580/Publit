@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+
+package io.github.elija7580.publit.sherlane
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import io.github.elija7580.publit.R
+import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiProblem
+import io.github.elija7580.publit.data.AppConfig
+import io.github.elija7580.publit.data.SherlaneAuth
+import io.github.elija7580.publit.data.SherlaneClient
+import io.github.elija7580.publit.data.apiJson
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+
+private const val TAG = "TicketImport"
+private const val CHANNEL = "imports"
+private const val PREFS = "publit-import"
+private const val CONSENT_KEY = "readingConsent"
+
+/** The largest photo or PDF the app uploads. The server has its own limit; this one fails early and says so. */
+const val TICKET_UPLOAD_MAX_BYTES = 10 * 1024 * 1024
+
+/** `SetTicketAiReadingRequest`: the rider's consent to have tickets read by the AI. */
+@Serializable
+data class SetTicketAiReading(val allowed: Boolean)
+
+/** The upload's answer: the blob key that names the file's reading (the rest is read when it is ready). */
+@Serializable
+data class TicketUploadAnswer(val blobKey: String = "", val contentType: String = "")
+
+/** The rider's ticket-reading consent (kept on the phone and sent to the server on every change). */
+object TicketReadingConsent {
+    fun get(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(CONSENT_KEY, false)
+
+    /** Saves the choice on the phone and on the account. A failed server call leaves the phone's choice as it was asked. */
+    suspend fun set(context: Context, allowed: Boolean) {
+        SherlaneClient.put<SetTicketAiReading, Unit>("importedtickets/ai-reading", SetTicketAiReading(allowed))
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(CONSENT_KEY, allowed).apply()
+    }
+}
+
+/** The photo or PDF upload (`POST importedtickets/upload`, multipart field `file`) and the poll of its reading. */
+object TicketImport {
+    /** The multipart body of one file. Pure: the boundary and the bytes are given. */
+    fun multipartBody(boundary: String, fileName: String, contentType: String, bytes: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream()
+        val safeName = fileName.replace(Regex("[\"\\r\\n]"), "_").ifBlank { "ticket" }
+        out.write("--$boundary\r\n".toByteArray(Charsets.UTF_8))
+        out.write("Content-Disposition: form-data; name=\"file\"; filename=\"$safeName\"\r\n".toByteArray(Charsets.UTF_8))
+        out.write("Content-Type: $contentType\r\n\r\n".toByteArray(Charsets.UTF_8))
+        out.write(bytes)
+        out.write("\r\n--$boundary--\r\n".toByteArray(Charsets.UTF_8))
+        return out.toByteArray()
+    }
+
+    /** Uploads one file. Refused locally when it is empty or over [TICKET_UPLOAD_MAX_BYTES]. A 401 refreshes the session once. */
+    suspend fun upload(fileName: String, contentType: String, bytes: ByteArray): TicketUploadAnswer {
+        require(bytes.isNotEmpty()) { "The file is empty." }
+        require(bytes.size <= TICKET_UPLOAD_MAX_BYTES) { "The file is larger than 10 MB." }
+        return try {
+            send(fileName, contentType, bytes, SherlaneAuth.accessTokenOrNull())
+        } catch (e: ApiProblem) {
+            if (e.status != 401) throw e
+            val token = SherlaneAuth.accessTokenOrNull()
+            if (!SherlaneAuth.refreshAfterRejection(token)) throw e
+            send(fileName, contentType, bytes, SherlaneAuth.accessTokenOrNull())
+        }
+    }
+
+    private suspend fun send(fileName: String, contentType: String, bytes: ByteArray, token: String?): TicketUploadAnswer {
+        val boundary = "publit-" + UUID.randomUUID().toString()
+        val body = multipartBody(boundary, fileName, contentType, bytes)
+        val reply = kotlinx.coroutines.withContext(Dispatchers.IO) {
+            val conn = URL(AppConfig.apiBaseUrl.trimEnd('/') + "/importedtickets/upload").openConnection() as HttpURLConnection
+            try {
+                conn.requestMethod = "POST"
+                conn.connectTimeout = 15_000
+                conn.readTimeout = 60_000
+                conn.instanceFollowRedirects = false
+                conn.doOutput = true
+                conn.setRequestProperty("Accept", "application/json")
+                conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+                if (token != null) conn.setRequestProperty("Authorization", "Bearer $token")
+                conn.setFixedLengthStreamingMode(body.size)
+                conn.outputStream.use { it.write(body) }
+                val status = conn.responseCode
+                val stream = if (status in 200..299) conn.inputStream else conn.errorStream
+                val answer = stream?.use { it.readBytes() } ?: ByteArray(0)
+                if (status !in 200..299) throw ApiProblem.from(status, answer.decodeToString())
+                answer
+            } finally {
+                conn.disconnect()
+            }
+        }
+        val parsed = apiJson.decodeFromString(TicketUploadAnswer.serializer(), reply.decodeToString())
+        if (parsed.blobKey.isBlank()) throw IOException("The upload gave no reading key.")
+        return parsed
+    }
+
+    /**
+     * True when the reading of [blobKey] is ready: the server's reading carries an extraction. A 404 means not yet, and is
+     * not an error. Any other failure is thrown.
+     */
+    suspend fun readingReady(blobKey: String): Boolean {
+        val reply: JsonObject = try {
+            SherlaneClient.get<JsonObject>("importedtickets/uploads/$blobKey/reading")
+        } catch (e: ApiProblem) {
+            if (e.status == 404) return false
+            throw e
+        }
+        val extraction: JsonElement? = reply["extraction"]
+        return extraction != null && extraction.toString() != "null"
+    }
+}
+
+/**
+ * Watches a reading in the background (a process-wide scope: the rider may leave the screen). Polls every 5 seconds for up to
+ * ten minutes, then notifies once: the reading is ready, or it could not be read. Nothing is notified for a reading that is
+ * still pending when the polls run out.
+ */
+object TicketReadingWatch {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private const val POLLS = 120
+    private const val EVERY_MS = 5_000L
+
+    fun watch(context: Context, blobKey: String) {
+        val app = context.applicationContext
+        scope.launch {
+            var ready = false
+            var failed = false
+            for (attempt in 0 until POLLS) {
+                try {
+                    if (TicketImport.readingReady(blobKey)) {
+                        ready = true
+                        break
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "reading poll failed: ${e.javaClass.simpleName}")
+                    failed = true
+                    break
+                }
+                delay(EVERY_MS)
+            }
+            when {
+                ready -> notify(app, L10n.t("Your ticket was read"), L10n.t("Open Publit to check the ticket before you use it."))
+                failed -> notify(app, L10n.t("Your ticket could not be read"), L10n.t("Try the import again, or add the ticket by hand."))
+                else -> Log.i(TAG, "reading still pending after the polls")
+            }
+        }
+    }
+
+    private fun notify(context: Context, title: String, text: String) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            context.getSystemService(NotificationManager::class.java)
+                ?.createNotificationChannel(NotificationChannel(CHANNEL, L10n.t("Imported tickets"), NotificationManager.IMPORTANCE_HIGH))
+        }
+        val manager = NotificationManagerCompat.from(context)
+        val granted = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!granted || !manager.areNotificationsEnabled()) return
+        val n = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setAutoCancel(true)
+            .build()
+        try {
+            manager.notify(title.hashCode(), n)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "notification refused")
+        }
+    }
+}
