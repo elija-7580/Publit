@@ -15,7 +15,7 @@
 
 <p align="center">
   <b>A free, open-source transit app for iPhone, Apple Watch and Android.</b><br>
-  Built on the open <a href="https://transitous.org">Transitous</a> routing service. No ads, no account, no tracking.
+  Routing and live data come from Sherlane's own APIs. No ads, no account, no tracking.
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@
 - **Smart routing.** Publit learns how fast you change trains from your own trips, on your phone, and warns you before a change won't work.
 - **Your trip, live.** When to leave, when to get off, on the lock screen, in the Dynamic Island and on your watch.
 - **Tickets in the app.** Add one from a PDF, a photo or a screenshot; Publit reads it on the device.
-- **Works abroad like at home.** Timetables and live data from [Transitous](https://transitous.org), wherever there is open data. [Coverage map](https://publit.eu/abdeckung/)
+- **Works abroad like at home.** Timetables and live data from Sherlane's own APIs, wherever there is open data. [Coverage map](https://publit.eu/abdeckung/)
 - **15 languages**, light and dark, widgets, Siri and Shortcuts.
 
 <p align="center">
@@ -61,7 +61,7 @@ Publit is built in the open and shaped by the people who use it.
 - ❤️ **Support Publit** with a monthly or one-time donation: [publit.eu/unterstuetzen](https://publit.eu/unterstuetzen/) or [GitHub Sponsors](https://github.com/sponsors/elija-7580)
 - 🌍 **Help translate** the app: [open a translation issue](https://github.com/elija-7580/Publit/issues/new?template=translation.md)
 
-**Source code:** everything is in this repository: iOS, watchOS and widgets in `Sources/`, `Watch/`, `Widgets/`; Android and Wear OS in [`android/`](android) (native Kotlin/Compose, MapLibre maps; see [android/README.md](android/README.md)). Android releases are tagged `android-vX.Y.Z`.
+**Source code:** everything is in this repository: iOS, watchOS and widgets in [`ios/`](ios); Android and Wear OS in [`android/`](android) (native Kotlin/Compose, MapLibre maps; see [android/README.md](android/README.md)); API descriptions and recorded answers shared by both in [`shared/`](shared). Android releases are tagged `android-vX.Y.Z`.
 
 ---
 
@@ -84,12 +84,13 @@ flowchart LR
     Share["Share extension"]
     Store[("JSON stores<br/>on device")]
   end
-  App -- "HTTPS, identifying User-Agent" --> T["Transitous API<br/>(MOTIS routing, GTFS + GTFS-RT)"]
+  App -- "HTTPS" --> TG["TransitGraph API<br/>(map, routing, live data)"]
+  App -- "HTTPS" --> SL["Sherlane API<br/>(accounts, tickets, fares)"]
   App -. "opt-in" .-> G["Google Places / Maps SDK"]
   App -. "optional" .-> S["pass-signer<br/>(Cloudflare Worker)"]
   App --- Store
   W --- Store
-  F["feeds/amtab-gtfsrt"] -- "GTFS-RT upstream" --> T
+  F["feeds/amtab-gtfsrt"] -- "GTFS-RT upstream" --> T["Transitous<br/>(not called by the app)"]
 ```
 
 | Target | Platform | What it is |
@@ -101,26 +102,21 @@ flowchart LR
 | `PublitTests` / UI tests | iOS | Unit tests with recorded fixtures, UI tests that also produce the screenshots |
 | `Package.swift` | Linux / macOS | The platform-independent core (API client, models, routing logic) as a SwiftPM package, so it builds and tests without Xcode |
 
-The Xcode project is generated from [`project.yml`](project.yml) with XcodeGen; there is no checked-in `.xcodeproj`.
+The Xcode project is generated from [`ios/project.yml`](ios/project.yml) with XcodeGen; there is no checked-in `.xcodeproj`.
 
 #### Source layout
 
 ```
-Sources/
-  App/            entry point, tabs, app info, privacy manifest, InfoPlist / shortcut strings
-  API/            TransitousClient, response + map stop caches, trip refresh, live source adapters, Google Places
-  Models/         transit models, routing (SmartRouting, TransferRisk), trip progress/trace, map layers, fares, alerts, coverage atlas (missing data), watch sync
-  Stores/         favourites, plan state, search history, JSON file store, data export
-  Location/       CoreLocation wrapper, walking pace
-  Notifications/  leave / get-off reminders, line alerts, trip change alerts, Live Activity session
-  Tickets/        ticket recognition, Apple Wallet passes
-  Intents/        App Intents (Siri, Shortcuts)
-  Shared/         code and String Catalog shared with widgets and watch
-  Util/           polyline decoder, formatting
-  Views/          SwiftUI screens
-Widgets/  Watch/  Share/     extension targets (Widgets/ too)
+ios/
+  Sources/        iOS app (under Sources/): App/, API/, Models/, Stores/, Location/, Notifications/, Tickets/, Intents/, Util/, Views/
+  Sources/Shared/ String Catalogs (`*.xcstrings`), read by both the iOS and Android builds
+  Widgets/  Watch/  WatchWidgets/  Share/   extension and watch targets
+  Tests/          unit tests + Fixtures/ (recorded API responses), UI/ (UI tests)
+  Config/  project.yml  Package.swift   XcodeGen project, build settings and the SwiftPM core
+android/          Kotlin/Compose phone app and Wear OS app
+shared/           api/ (the APIs' OpenAPI descriptions) and fixtures/ (recorded answers from our APIs)
+fastlane/         store metadata (Google Play texts and screenshots)
 tools/coverage/   generator of the coverage atlas (monthly)
-Tests/            unit tests + Fixtures/ (recorded API responses), UI/ (UI tests)
 feeds/            data converters contributed to Transitous
 services/         pass-signer (Cloudflare Worker for Wallet pass signatures)
 scripts/          CI signing helper
@@ -129,13 +125,13 @@ docs/             design, data sources, coverage, CI, localization notes
 
 #### Data
 
-- **Routing, timetables, real time:** [Transitous](https://transitous.org) (MOTIS API). Publit follows the [Transitous API policy](https://transitous.org/api/): open source, non-commercial, identifying User-Agent, visible attribution. Responses are cached (`ResponseCache`, `MapStopCache`) to keep load on the community servers low.
+- **Routing, timetables, real time:** Sherlane's two APIs, TransitGraph (map, routing, live data) and Sherlane (accounts, tickets, fares). The app no longer calls Transitous. Responses are cached (`ResponseCache`, `MapStopCache`) to keep load on the community servers low.
 - **Map:** Apple Maps by default; Google Maps SDK only if chosen in Settings and an API key is set.
-- **Place search:** Transitous geocoding by default; Google Places is opt-in (key via the `GOOGLE_API_KEY` build setting, empty otherwise).
+- **Place search:** TransitGraph's search; Google Places is opt-in (key via the `GOOGLE_API_KEY` build setting, empty otherwise).
 - **Storage:** everything (favourites, trips, tickets) stays on the device as JSON files. No account, no analytics, no backend except the optional pass signer.
 - **Upstream fixes:** where a city's feed is missing or broken, it is fixed upstream so every open app benefits, e.g. [`feeds/amtab-gtfsrt`](feeds/amtab-gtfsrt) converts the Bari city bus (AMTAB) real-time data into standard GTFS-Realtime.
 
-- **Missing data:** `Sources/Models/Coverage.swift` knows where Transitous has no or only partial data (generated atlas, offline) and the app says "Not reliable here" with what is missing: Plan, route, Nearby, stops, search and a map layer.
+- **Missing data:** `ios/Sources/Models/Coverage.swift` knows where Transitous has no or only partial data (generated atlas, offline) and the app says "Not reliable here" with what is missing: Plan, route, Nearby, stops, search and a map layer.
 
 Details: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md), [docs/COVERAGE.md](docs/COVERAGE.md), [docs/tickets.md](docs/tickets.md). Server code (ticket shop, pass signer, routing, delay history, MCP) is in a private repository.
 
@@ -145,15 +141,17 @@ Requirements: macOS, Xcode 15 or newer, [XcodeGen](https://github.com/yonaskolb/
 
 ```bash
 brew install xcodegen
+cd ios
 xcodegen generate
 open Publit.xcodeproj
 ```
 
-Set your Apple team under Signing & Capabilities (or `DEVELOPMENT_TEAM` in `project.yml`). Run the tests with ⌘U.
+Set your Apple team under Signing & Capabilities (or `DEVELOPMENT_TEAM` in `ios/project.yml`). Run the tests with ⌘U.
 
 Core only, no Xcode needed (also on Linux):
 
 ```bash
+cd ios
 swift test
 ```
 

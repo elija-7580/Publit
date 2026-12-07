@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List the Swift files of a project.yml target (directories expanded), one per line.
 
-Usage: target_files.py <repo root> <target>   (needs PyYAML)
+Usage: target_files.py <iOS project folder (ios)> <target>   (needs PyYAML)
 Used by .github/workflows/watch.yml to type-check a target quickly, without building the whole app.
 """
 import sys, os, yaml

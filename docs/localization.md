@@ -1,12 +1,12 @@
 # Localization
 
 English is the source language. The app, departures widget and Live Activity
-share `Sources/Shared/Localizable.xcstrings`. Supported languages: English,
+share `ios/Sources/Shared/Localizable.xcstrings`. Supported languages: English,
 German, French, Italian, Spanish, European Portuguese (`pt-PT`), Dutch, Polish,
 Ukrainian, Romanian, Czech, Swedish, Greek, Hungarian and Turkish.
 
-Siri invocation phrases are in `Sources/App/AppShortcuts.xcstrings`.
-Privacy permission descriptions are in `Sources/App/InfoPlist.xcstrings`.
+Siri invocation phrases are in `ios/Sources/App/AppShortcuts.xcstrings`.
+Privacy permission descriptions are in `ios/Sources/App/InfoPlist.xcstrings`.
 Preserve `${applicationName}` and `${stop}` exactly in invocation phrases.
 
 Translations marked `needs_review` are machine-translated drafts. German UI
@@ -27,5 +27,5 @@ English keys in model code go through `L10n`; SwiftUI literals are localized
 by the shared catalog. Dynamic route/stop names must stay verbatim.
 
 New strings: put the English text and the 14 translations in a JSON file and add them with
-`python3 tools/l10n/add_strings.py Sources/Shared/Localizable.xcstrings strings.json`. The script checks the
+`python3 tools/l10n/add_strings.py ios/Sources/Shared/Localizable.xcstrings strings.json`. The script checks the
 languages and the placeholders and stores translations as `needs_review` (drafts, see above).

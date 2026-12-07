@@ -6,12 +6,12 @@ existing app: saved places, trips, lines and history stay on the phone.
 ## Steps
 
 1. Get the latest code: `git pull` (branch `main`). The [CI](../.github/workflows/ci.yml) run for that commit should be green.
-2. Regenerate the project, since files were added: `xcodegen generate`.
-3. Open `Publit.xcodeproj`, connect the iPhone by cable (or the same Wi-Fi after the first cable install) and pick it as the run destination.
+2. Regenerate the project, since files were added: `cd ios && xcodegen generate`.
+3. Open `ios/Publit.xcodeproj`, connect the iPhone by cable (or the same Wi-Fi after the first cable install) and pick it as the run destination.
 4. Check *Signing & Capabilities* for both targets (`Publit`, `PublitWidgets`): your team, automatic signing.
 5. For real-world speed use the Release configuration: *Product → Scheme → Edit Scheme… → Run → Build Configuration → Release*.
    Debug builds are slower and include demo screens for the UI tests. Switch back to Debug for development.
-6. *Product → Run* (⌘R). The app's settings (gear button) show the version from `project.yml` (now 0.5.1, build 6).
+6. *Product → Run* (⌘R). The app's settings (gear button) show the version from `ios/project.yml` (now 0.5.1, build 6).
 
 ## Good to know
 
@@ -29,6 +29,6 @@ Dark Mode, larger text, VoiceOver.
 
 ## Releasing the next version
 
-- Raise `MARKETING_VERSION` (user-visible, e.g. 0.3.0) and `CURRENT_PROJECT_VERSION` (build, +1) in `project.yml`.
+- Raise `MARKETING_VERSION` (user-visible, e.g. 0.3.0) and `CURRENT_PROJECT_VERSION` (build, +1) in `ios/project.yml`.
 - Add a section to [CHANGELOG.md](../CHANGELOG.md).
 - Push, wait for green CI, then install as above.

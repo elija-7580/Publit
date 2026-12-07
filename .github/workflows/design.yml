@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Generate project
-        run: brew install xcodegen && xcodegen generate
+        run: brew install xcodegen && (cd ios && xcodegen generate)
       - name: Simulator
         id: sim
         run: |
@@ -30,11 +30,11 @@ jobs:
         run: |
           mkdir -p ci/screenshots
           set -o pipefail
-          xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
+          xcodebuild build-for-testing -project ios/Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" ci/build.log
-          xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+          xcodebuild test-without-building -project ios/Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \
             -only-testing:PublitUITests/PublitUITests/testF45ReleaseCheckMapLight \

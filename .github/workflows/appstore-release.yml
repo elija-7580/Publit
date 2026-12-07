@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 name: App Store release
 
-# Prepares the App Store version for MARKETING_VERSION with build CURRENT_PROJECT_VERSION (project.yml):
+# Prepares the App Store version for MARKETING_VERSION with build CURRENT_PROJECT_VERSION (ios/project.yml):
 # waits for the TestFlight upload to be processed, attaches the build and writes "What's New"
 # (scripts/release_notes.py --store). With "submit" it sends the version to App Review
 # (tools/appstore/release_submit.py). Run by hand after the TestFlight workflow; Elija decides on submit.

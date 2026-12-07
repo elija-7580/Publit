@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 name: Android im Emulator testen
 
-# The app (one build, no Google services, Publit#226) on a real Android emulator (API 35):
+# The app on a real Android emulator (API 35):
 # 1. Device tests (app/src/androidTest): ticket import reads text, QR and Aztec codes from an image and a PDF.
 # 2. The four main views and the first page of the "What's new" story with demo data (screenshots/capture.py),
 #    checked by OCR in German and English.
@@ -35,7 +35,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Strings from the iOS catalog
         run: |
-          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
+          python3 android/tools/strings.py ios/Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
       - name: Build (x86_64)
         working-directory: android
         run: gradle --no-daemon -Ppublit.emulatorAbi=true :app:assembleScreenshots :app:assembleDebug :app:assembleDebugAndroidTest

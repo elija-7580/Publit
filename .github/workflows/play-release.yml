@@ -12,8 +12,7 @@ name: Google Play test release
 #   PLAY_UPLOAD_KEYSTORE_BASE64   the Play upload keystore as base64 (base64 -i ~/.publit/upload-keystore.jks | pbcopy).
 #   PLAY_UPLOAD_PASSWORD          its store and key password.
 #   PLAY_UPLOAD_ALIAS             optional, the key alias (default upload).
-# Separate from PUBLIT_UPLOAD_* (GitHub/Obtainium APKs), so a Play upload-key change never changes the GitHub APK signature.
-# Runs on every android-vX.Y.Z tag (together with the GitHub release) and by hand (Actions > Run workflow;
+# This is the one Android release path. Runs on every android-vX.Y.Z tag and by hand (Actions > Run workflow;
 # workflow_dispatch only shows up once this file is on the default branch, the tag trigger works from any branch).
 # A tag play-vX.Y.Z[-N] runs only this upload again (no GitHub release), e.g. after a failed upload: it builds the
 # app sources of android-vX.Y.Z with this workflow, so the tag can sit on a newer commit.
@@ -74,7 +73,7 @@ jobs:
             case "${t,,}" in production|*:production) echo "::error::This workflow only uploads to test tracks, not '$t'."; exit 1;; esac
           done
 
-      # play-vX.Y.Z[-N] builds the app sources of android-vX.Y.Z (the GitHub release), so Play and GitHub get the same code.
+      # play-vX.Y.Z[-N] builds the app sources of android-vX.Y.Z (the tag), so a rerun uploads the same code.
       - name: Source
         id: source
         env: { REF: '${{ github.ref_name }}' }
@@ -94,7 +93,7 @@ jobs:
 
       - name: Strings from the iOS catalog
         run: |
-          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
+          python3 android/tools/strings.py ios/Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
 
       - name: Version
         id: version

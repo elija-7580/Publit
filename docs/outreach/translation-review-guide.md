@@ -1,9 +1,9 @@
 # Übersetzung prüfen — kurze Anleitung für Muttersprachler
 
 Publit ist eine freie ÖPNV-App fürs iPhone. Die Texte liegen in
-`Sources/Shared/Localizable.xcstrings` (App, Widget, Live Activity).
-Ergänzend: Siri-Phrasen in `Sources/App/AppShortcuts.xcstrings`,
-Berechtigungstexte in `Sources/App/InfoPlist.xcstrings`.
+`ios/Sources/Shared/Localizable.xcstrings` (App, Widget, Live Activity).
+Ergänzend: Siri-Phrasen in `ios/Sources/App/AppShortcuts.xcstrings`,
+Berechtigungstexte in `ios/Sources/App/InfoPlist.xcstrings`.
 
 ## Sprachen
 

@@ -3,7 +3,7 @@
 Flat, matte and platform-neutral. One language for iOS, Android and the web. Values live in
 `tokens.json`, a clickable preview (sample data) in `prototype.html`. This document is the
 reference for every screen; the code names below are the iOS implementation
-(`Sources/Views/Components/Design.swift`, `Sources/Util/Palette.swift`).
+(`ios/Sources/Views/Components/Design.swift`, `ios/Sources/Util/Palette.swift`).
 
 ---
 

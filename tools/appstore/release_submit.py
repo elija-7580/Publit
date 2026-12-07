@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 """Prepare the App Store version of the current release and, with SUBMIT=1, send it to App Review.
 
-Reads MARKETING_VERSION and CURRENT_PROJECT_VERSION from project.yml. Finds (or creates) the iOS
+Reads MARKETING_VERSION and CURRENT_PROJECT_VERSION from ios/project.yml. Finds (or creates) the iOS
 App Store version with that version string, waits until the build with that number is processed,
 attaches it, writes "What's New" for every store language (German for de-*, else English, from
 scripts/release_notes.py --store) and, only with SUBMIT=1, adds the version to a review submission
@@ -54,7 +54,7 @@ def rel(t, i):
 
 
 def project_value(key):
-    m = re.search(rf'{key}:\s*"?([^"\n]+)"?', open("project.yml").read())
+    m = re.search(rf'{key}:\s*"?([^"\n]+)"?', open("ios/project.yml").read())
     return m.group(1).strip()
 
 

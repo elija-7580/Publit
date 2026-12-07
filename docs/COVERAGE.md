@@ -17,7 +17,7 @@ Publit says **where timetable data is missing and what is missing**, instead of 
 | Station map | Layer "Data gaps" in Map layers (on by default) draws the areas in orange: filled solid = no data at all, dashed edge = only a part missing. A card over the map names the area in the middle of the map and what is missing; a tap opens the explanation and the link |
 | Apple Watch | The same short card in Nearby and when planning a trip |
 
-The check works offline and nothing about where someone is leaves the phone. The app (and the watch) download the newest atlas once a day at most from `https://publit.eu/abdeckung/data/atlas.txt` (`CoverageAtlasStore`, cached in Caches); until then, and whenever the download fails, the copy built into the app is used (`Sources/Models/CoverageAtlasData.swift`).
+The check works offline and nothing about where someone is leaves the phone. The app (and the watch) download the newest atlas once a day at most from `https://publit.eu/abdeckung/data/atlas.txt` (`CoverageAtlasStore`, cached in Caches); until then, and whenever the download fails, the copy built into the app is used (`ios/Sources/Models/CoverageAtlasData.swift`).
 
 ### Where the areas come from
 

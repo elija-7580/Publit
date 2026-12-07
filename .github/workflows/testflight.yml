@@ -35,7 +35,7 @@ jobs:
         # The app also downloads it from publit.eu by itself; a failed download keeps the old copy.
         run: python3 tools/coverage/make_atlas.py
       - name: Generate project
-        run: brew install xcodegen && xcodegen generate
+        run: brew install xcodegen && (cd ios && xcodegen generate)
       - name: API key
         env:
           P8: ${{ secrets.ASC_KEY_P8 }}
@@ -128,7 +128,7 @@ jobs:
         run: |
           set -o pipefail
           case "$TICKET_SHOP_URL" in ""|https://*) ;; *) echo "::error::ticket_shop_url must start with https://"; exit 1;; esac
-          xcodebuild archive -project Publit.xcodeproj -scheme Publit -configuration Release \
+          xcodebuild archive -project ios/Publit.xcodeproj -scheme Publit -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Publit.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" TICKET_SHOP_URL="$TICKET_SHOP_URL" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/archive.log" | sort -u | head -30; exit 1; }

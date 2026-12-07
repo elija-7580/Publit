@@ -7,7 +7,7 @@
 import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DIRS = ["Sources", "Watch", "Widgets", "Share"]
+DIRS = ["ios/Sources", "ios/Watch", "ios/Widgets", "ios/Share"]
 OUT = ROOT / "docs" / "FUNKTIONEN-INVENTAR.md"
 DOC = ROOT / "docs" / "FUNKTIONEN.md"
 TYPE = re.compile(r"^\s*(?:public |private |fileprivate )?struct (\w+)\s*:\s*([\w ,]+)\{", re.M)

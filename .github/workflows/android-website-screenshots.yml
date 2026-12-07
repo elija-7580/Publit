@@ -54,7 +54,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Strings from the iOS catalog
         run: |
-          python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
+          python3 android/tools/strings.py ios/Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
       - name: Build the screenshot APK (x86_64)
         working-directory: android
         run: gradle --no-daemon -Ppublit.emulatorAbi=true :app:assembleScreenshots 2>&1 | tee build.log; exit ${PIPESTATUS[0]}

@@ -4,9 +4,9 @@ name: Feature docs
 on:
   push:
     branches: [main]
-    paths: ["Sources/**", "Watch/**", "Widgets/**", "Share/**", "scripts/feature_inventory.py"]
+    paths: ["ios/Sources/**", "ios/Watch/**", "ios/Widgets/**", "ios/Share/**", "scripts/feature_inventory.py"]
   pull_request:
-    paths: ["Sources/**", "Watch/**", "Widgets/**", "Share/**", "docs/FUNKTIONEN.md"]
+    paths: ["ios/Sources/**", "ios/Watch/**", "ios/Widgets/**", "ios/Share/**", "docs/FUNKTIONEN.md"]
   workflow_dispatch:
 
 permissions:

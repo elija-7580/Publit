@@ -3,7 +3,7 @@
 **One app for local and long-distance public transport across Europe.** The Android version of
 [Publit](https://github.com/elija-7580/Publit), in the same repository as the iOS app: free, open source, no ads, no tracking.
 Website: [publit.eu](https://publit.eu) · Downloads: [Google Play test](https://play.google.com/apps/testing/io.github.elija7580.publit),
-[GitHub Releases](https://github.com/elija-7580/Publit/releases) (also for Obtainium).
+[GitHub Releases](https://github.com/elija-7580/Publit/releases).
 
 ![Android 8+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-black)
 ![target 36](https://img.shields.io/badge/targetSdk-36-black)
@@ -20,21 +20,18 @@ same screens, same design, same 15 languages). Since 06.12.2026 the code lives h
 | --- | --- |
 | `app/` | Phone app: `core/` (strings, formatting, geo), `data/` (models, Transitous/MOTIS client, routing logic, live sources, account), `ui/` (screens), `tickets/`, `watch/`, widgets |
 | `wear/` | Wear OS app (nearby departures, live trip and map from the phone over Bluetooth LE) |
-| `tools/` | Build helpers (strings from the iOS catalog, release notes, FOSS check) |
+| `tools/` | Build helpers (strings from the iOS catalog, release notes) |
 | Google Wallet signer | Optional signing service for Google Wallet export; server code, kept in the private Publit-core |
-| `../fastlane/metadata/android/` | Store texts and screenshots (repository root, where F-Droid looks) |
-| `fdroid/` | F-Droid build recipe (draft) |
-| `../Sources/` | The iOS app (reference for every feature) and the shared string catalog `Sources/Shared/Localizable.xcstrings` |
+| `../fastlane/metadata/android/` | Store texts and screenshots (Google Play) |
+| `../ios/Sources/` | The iOS app (reference for every feature) and the shared string catalog `ios/Sources/Shared/Localizable.xcstrings` |
 
 Porting status and architecture rules: [PORTING.md](PORTING.md).
 
-## One build without Google services
+## Google Play services
 
-The phone app is a single build without any Google library: platform location, Tesseract and ZXing for tickets,
-support only via publit.eu (no Play Billing), the trip under way goes to the watch over Bluetooth LE.
-CI fails if a Google service library or class gets in (`android/tools/check-foss-apk.sh`).
-The same build goes to Google Play, GitHub Releases and F-Droid. The Wear OS app still uses Google Play services.
-Details (German): [docs/android/ANDROID_OHNE_GOOGLE.md](../docs/android/ANDROID_OHNE_GOOGLE.md).
+The phone app may use Google Play services (Play Integrity, the fused location provider). Google Play is the one
+release path: `.github/workflows/play-release.yml`. Older notes about a build without Google services are in
+[docs/android/ANDROID_OHNE_GOOGLE.md](../docs/android/ANDROID_OHNE_GOOGLE.md) and no longer apply.
 
 ## Building
 
@@ -42,12 +39,12 @@ CI builds and tests every pull request that touches `android/` (`.github/workflo
 Locally (JDK 21, Android SDK):
 
 ```sh
-python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
+python3 android/tools/strings.py ios/Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
 cd android && gradle :app:assembleDebug :app:testDebugUnitTest
 ```
 
 Release builds take the upload key from the environment (`PUBLIT_UPLOAD_KEYSTORE`, `PUBLIT_UPLOAD_PASSWORD`);
-a tag `android-vX.Y.Z` publishes the signed APK through `.github/workflows/android-foss-release.yml`.
+a tag `android-vX.Y.Z` starts `.github/workflows/play-release.yml`, the one release path.
 `android/app/publit-test.jks` (password `publit-test`) is a deliberately public **test key** for CI builds
 only; it signs nothing that is distributed. Store release steps: [docs/android/PLAY_RELEASE.md](../docs/android/PLAY_RELEASE.md).
 

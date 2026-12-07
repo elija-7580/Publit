@@ -21,7 +21,7 @@ Everything the iPhone has sent stays on the watch, so these screens work without
 
 ## How it is connected
 
-`Sources/Models/WatchSync.swift` and `WatchTrip.swift` hold the data and the rules (pure Swift, tested on Linux in `Tests/WatchSyncTests.swift`). The transport is WatchConnectivity between the two devices; nothing goes to a server.
+`ios/Sources/Models/WatchSync.swift` and `WatchTrip.swift` hold the data and the rules (pure Swift, tested on Linux in `ios/Tests/WatchSyncTests.swift`). The transport is WatchConnectivity between the two devices; nothing goes to a server.
 
 * **iPhone to watch**: one `WatchSnapshot` (JSON file via `transferFile`): up to 8 trips (the started one, then the next ones), saved places, up to 12 tickets without their documents. A new snapshot goes out at once when something that is listed changes, and with refreshed times at most every 90 seconds. Older snapshots still waiting are cancelled. The snapshot is slimmed (`forWatch()`): no walking steps, alternatives or fare data, notices cut to two headlines; of a ticket, the document, notes, logo and the content of the code stay on the iPhone (the watch gets the picture of the code).
 * **Code pictures**: CoreImage does not exist on watchOS, so the iPhone draws every code (`WatchCodeImage`, same renderer as the ticket view): black on a white plate as wide as the watch screen, every module a whole number of pixels, nothing smoothed. The watch tells the iPhone its screen width once (`resend` request), so the size fits every watch. Codes that cannot be drawn again (EAN, ITF …) are cut out of the original page.
@@ -36,14 +36,14 @@ Everything the iPhone has sent stays on the watch, so these screens work without
 
 ## Coverage warnings on the watch
 
-The same atlas and the same words as on the iPhone (`Sources/Models/Coverage.swift`, see [COVERAGE.md](COVERAGE.md)): "Not reliable here", the area, what is missing. Shown in Nearby (also when nothing is found), in the planner when From or To lies in such an area, in a trip's overview, and in a stop's departures.
+The same atlas and the same words as on the iPhone (`ios/Sources/Models/Coverage.swift`, see [COVERAGE.md](COVERAGE.md)): "Not reliable here", the area, what is missing. Shown in Nearby (also when nothing is found), in the planner when From or To lies in such an area, in a trip's overview, and in a stop's departures.
 
 ## Testing
 
 * `swift test` (Linux CI): `WatchComplicationTests` (complication stops, line filter, trip countdown, departure links), `WatchSyncTests` (snapshot, trimming, requests, acks, sync policy, trip pages, map box, route lists) and `CoverageTests`.
-* `Tests/WatchCodeImageTests.swift` (iOS): the plate has the width the watch asks for and the code can be read back by the system's code detector.
+* `ios/Tests/WatchCodeImageTests.swift` (iOS): the plate has the width the watch asks for and the code can be read back by the system's code detector.
 * CI workflow `watch.yml` (branches `feature/watch**` and `watch/**`, or by hand): type-checks the watch and iPhone targets, builds the `PublitWatch` target for the watchOS simulator and runs the demo screens there (screenshots on the branch `watch-results`), and builds the iPhone app (which embeds the watch app) and takes screenshots of the coverage warnings on iPhone and iPad (branch `iphone-results`).
-* Demo screens, debug builds only: start the watch app with `PUBLIT_WATCH_DEMO=<screen>` (`home`, `trip`, `leg`, `leg-s8`, `tripmap`, `legmap`, `tickets`, `ticket`, `saved`, `plan`, `plan-gap`, `nearby`, `gap`). They use made-up trips and a made-up ticket (`Watch/WatchDemo.swift`, `Sources/App/DesignSampleTrip.swift`); nothing is saved or sent.
+* Demo screens, debug builds only: start the watch app with `PUBLIT_WATCH_DEMO=<screen>` (`home`, `trip`, `leg`, `leg-s8`, `tripmap`, `legmap`, `tickets`, `ticket`, `saved`, `plan`, `plan-gap`, `nearby`, `gap`). They use made-up trips and a made-up ticket (`ios/Watch/WatchDemo.swift`, `ios/Sources/App/DesignSampleTrip.swift`); nothing is saved or sent.
 
 ## Not covered yet
 

@@ -25,5 +25,5 @@ Manual runs: Actions → CI → Run workflow (field "UI tests": `all`, `none` or
 
 ## Even faster
 
-- Run the tests on a Mac: `xcodegen generate`, then ⌘U in Xcode (seconds for unit tests once built).
+- Run the tests on a Mac: `cd ios && xcodegen generate`, then ⌘U in Xcode (seconds for unit tests once built).
 - Larger GitHub runners (`macos-15-xlarge`, paid) build about twice as fast.

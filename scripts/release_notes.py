@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-"""Release notes from Sources/Shared/ReleaseNotes.json (#138).
+"""Release notes from ios/Sources/Shared/ReleaseNotes.json (#138).
 
   python3 scripts/release_notes.py            # writes docs/RELEASE_NOTES.md (all releases, DE + EN)
   python3 scripts/release_notes.py --store en # prints the App Store / Play "What's new" text of the newest release
@@ -12,7 +12,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILE = ROOT / "Sources/Shared/ReleaseNotes.json"
+FILE = ROOT / "ios/Sources/Shared/ReleaseNotes.json"
 OUT = ROOT / "docs/RELEASE_NOTES.md"
 LANGUAGES = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk"]
 STORE_LIMIT = 4000  # App Store "What's New" field
@@ -58,7 +58,7 @@ def store_text(entries, language):
 
 
 def markdown(entries):
-    out = ["# Release notes", "", "Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.", ""]
+    out = ["# Release notes", "", "Generated from `ios/Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.", ""]
     for e in entries:
         if not e.get("notes"):
             continue

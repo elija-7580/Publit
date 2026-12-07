@@ -125,7 +125,7 @@ Abfahrt!'s licence column is coarse ("Open Data"): verify each licence before us
 
 ## 5. Extra live sources (build 47)
 
-Transitous stays the router. Where its feed has no live time for a ride, `LiveOverlay` (Sources/API/LiveSources.swift) asks the operator's own system for the same ride (same line, timetable time within 90 s) and takes over the live departure, a cancellation and the platform; the arrival is estimated from the departure delay, and walks after the ride move with it. Alerts (diversions, closures, construction, disruptions) are added in any case, without duplicates. A live time from Transitous always wins. Lookups run side by side with a time budget (routes: shown first, corrected about a second later; boards: 2 s; live trip refresh: 3 s), answers are cached for 30–90 s, a failing server is left alone for a minute. Only the stop, line and time of a ride are sent; no account, no key.
+Transitous stays the router. Where its feed has no live time for a ride, `LiveOverlay` (ios/Sources/API/LiveSources.swift) asks the operator's own system for the same ride (same line, timetable time within 90 s) and takes over the live departure, a cancellation and the platform; the arrival is estimated from the departure delay, and walks after the ride move with it. Alerts (diversions, closures, construction, disruptions) are added in any case, without duplicates. A live time from Transitous always wins. Lookups run side by side with a time budget (routes: shown first, corrected about a second later; boards: 2 s; live trip refresh: 3 s), answers are cached for 30–90 s, a failing server is left alone for a minute. Only the stop, line and time of a ride are sent; no account, no key.
 
 | Area | Source | What | Terms |
 |---|---|---|---|

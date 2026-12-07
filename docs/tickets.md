@@ -68,16 +68,16 @@ screens, and every pass says that only the operator's ticket is valid.
 
 | Part | File | Runs on |
 | --- | --- | --- |
-| Model, validity, grouping | `Sources/Tickets/TicketPass.swift` | iOS, Linux |
-| Colours with WCAG AA text and labels | `Sources/Tickets/PassStyle.swift` | iOS, Linux |
-| Explicit field assignment | `Sources/Tickets/TicketFieldMapping.swift` | iOS, Linux |
-| Text rules, known operators | `Sources/Tickets/TicketTextParser.swift` | iOS, Linux |
-| Store, documents, legacy import | `Sources/Tickets/PassStore.swift` | iOS, Linux |
-| pass.json, manifest, package, signer client | `Sources/Tickets/WalletPass.swift`, `Sources/Util/SHA1.swift`, `Sources/Util/ZipWriter.swift` | iOS, Linux |
-| Vision and PDF reading | `Sources/Tickets/TicketRecognizer.swift` | iOS |
-| Drawing codes again | `Sources/Tickets/BarcodeRenderer.swift` | iOS |
-| Screens | `Sources/Tickets/Views/*` | iOS |
-| Demo data for screenshots | `Sources/Tickets/PassSamples.swift` (DEBUG only) | iOS |
+| Model, validity, grouping | `ios/Sources/Tickets/TicketPass.swift` | iOS, Linux |
+| Colours with WCAG AA text and labels | `ios/Sources/Tickets/PassStyle.swift` | iOS, Linux |
+| Explicit field assignment | `ios/Sources/Tickets/TicketFieldMapping.swift` | iOS, Linux |
+| Text rules, known operators | `ios/Sources/Tickets/TicketTextParser.swift` | iOS, Linux |
+| Store, documents, legacy import | `ios/Sources/Tickets/PassStore.swift` | iOS, Linux |
+| pass.json, manifest, package, signer client | `ios/Sources/Tickets/WalletPass.swift`, `ios/Sources/Util/SHA1.swift`, `ios/Sources/Util/ZipWriter.swift` | iOS, Linux |
+| Vision and PDF reading | `ios/Sources/Tickets/TicketRecognizer.swift` | iOS |
+| Drawing codes again | `ios/Sources/Tickets/BarcodeRenderer.swift` | iOS |
+| Screens | `ios/Sources/Tickets/Views/*` | iOS |
+| Demo data for screenshots | `ios/Sources/Tickets/PassSamples.swift` (DEBUG only) | iOS |
 | Signing service | `Publit-core/services/pass-signer` | Cloudflare Workers |
 
 Codes are stored with their text, raw bytes when the text does not carry them (binary rail codes), the
@@ -101,7 +101,7 @@ row offers all suggestions, a search by name, an image from Photos, or none. Onl
 sent, with Publit's User-Agent. Logos are stored as PNG (max. 480 × 160 px) next to the documents and used on
 the card and in Wallet (`logo.png`, `icon.png` on a white plate). Logos are trademarks of their owners.
 
-Tests: `Tests/TicketPassTests.swift` (parser, validity, styles, SHA-1, CRC-32, ZIP, pass.json, store) and
+Tests: `ios/Tests/TicketPassTests.swift` (parser, validity, styles, SHA-1, CRC-32, ZIP, pass.json, store) and
 `testF12TicketPassScreens` in the UI tests (screenshots `pass-*.png` in the `ci-results` branch).
 
 ## Apple Wallet

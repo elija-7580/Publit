@@ -1,10 +1,10 @@
 # Publit native Android — porting plan and status
 
-> Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../Sources/`, the string catalog is `../Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
+> Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../ios/Sources/`, the string catalog is `../ios/Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
 Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and fast as possible.
-The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
-The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
+The iOS app (Swift, `ios/Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
+The old Skip Gradle project (`Android/`) is removed; `ios/Sources/` stays as the read-only iOS reference until porting is finished.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
@@ -38,7 +38,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 | 8 | Live trip, notifications, reminders | LiveTripView, Notifications/* | done (saved + past trips, trip actions, leave/get-off reminders, live notification, restored after reboot; live guide: stages, cues with vibration and spoken directions, missed/off-route/risky change with alternatives and switch; saved-line alerts every ~30 min) |
 | 9 | Live sources overlay, offline cache | LiveSources*, ResponseCache | done (offline copies + note; all extra live sources: ÖBB, Wiener Linien, search.ch, VRR, VBB, RMV, VBN, NAH.SH, VRN, ACTV, SL, Carris Metropolitana, TfL; settings toggle and source list) |
 | 10 | Tickets, widget, Wear OS | Tickets/*, DroidWidget.kt, Android/wear | done: tickets as passes (on-device recognition with ML Kit + the full TicketTextParser, ZXing redraw, wallet, detail at full brightness, editor with field assignment, archive, trip tickets), widget (Glance), Wear OS (module `wear/`; the trip under way from the phone over Bluetooth LE (`watch/WatchLink` → `wear/PhoneLinkService`, Publit#242; before Publit#226 via the Data Layer item `/live-trip`): live screen `LiveTripActivity` with labelled countdown, vehicle, progress and stages, map `LiveMapActivity` (MapLibre, OpenFreeMap dark, legs in line colours, walks dotted, stops, own position; opens on the leg under way), an ongoing activity on the watch face, opens by itself when a trip starts and once each time the app comes to the front), operator logos (Wikidata/Wikimedia Commons, website icon fallback), Google Wallet export via services/google-wallet-signer (hidden until the repo variable WALLET_SIGNER_URL is set) |
-| 11 | Switch app ID to `io.github.elija7580.publit`, release signing, remove Skip port | – | app ID switched, Skip Gradle project and its workflow removed; open: Play upload key as CI secret (owner), then remove `Sources/` |
+| 11 | Switch app ID to `io.github.elija7580.publit`, release signing, remove Skip port | – | app ID switched, Skip Gradle project and its workflow removed; open: Play upload key as CI secret (owner), then remove `ios/Sources/` |
 
 ## Nur ein Steig auf der Abfahrtstafel (2026-12-06, iOS `PlatformGrouping`/`PlatformChoice`/`PlatformChipsSection`, Publit#348, Wunsch #57)
 - [x] `data/PlatformGrouping.kt` (Port von `StationGuide.swift`): Steige einer Station (gleicher Name + Gleis = ein Steig, ohne Gleis je Haltestellen-ID, natürliche Reihenfolge), `departures(list, platform)` (ohne Wahl oder wenn vom gewählten Steig gerade nichts fährt: alles), `PlatformChoice` (gewählter Steig je Haltestelle in den Prefs `publit`/`stationPlatformChoice`, höchstens 200).
@@ -134,7 +134,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 - [x] „Plan in sections“ (`SectionPlanScreen`, `SectionPlan.summary`, `SectionPlan.earliest` mit `leaveAt`): Die Reise auf einen Blick oben (Ab–An, Dauer, Linien, Umstiege, „%@ at stops“, „Show route“), Reiseplan auf dem Strich mit Zeiten je Ort, Verkehrsmittel als Ink-Kapseln mit Symbol, Aufenthalt oder „Set a departure time“ je Zwischenstopp, Wartezustände („Waiting for the section before.“, „Choose a place for each stop.“); Halte aus Planen werden zu Zwischenstopps samt Aufenthalt. Test `PlanViaSectionsTest`.
 - Anders als iOS: keine Zeile „Via …“ mit Zeiten in den Routendetails (`ViaPassageRow`), kein Verschieben der Orte per Ziehen und kein „Change at…“ im Abschnittsplaner (wie bisher). Neue Texte bis zum nächsten IOS_COMMIT auch in `tools/strings-android.json`. Nicht am Gerät getestet, nicht lokal gebaut.
 
-## Publit-Konto: Login, Tickets, Kauf, Sync (2026-12-01, iOS `Sources/Account/*`, Publit#284)
+## Publit-Konto: Login, Tickets, Kauf, Sync (2026-12-01, iOS `ios/Sources/Account/*`, Publit#284)
 - [x] `data/PublitAccount.kt` (Port von `PublitAccount.swift`): Modelle des Ticket-Dienstes (tickets.publit.eu), `AccountSyncMapper` (gleiche Ids wie iOS), `LiveTicketCode` (inkl. DER → r‖s), `TicketCoverage`, `AccountClient` (HttpURLConnection, blockierend).
 - [x] `data/AccountStore.kt`: Anmelden mit E-Mail/Passwort, 2FA, Google/Apple über den Browser (`publit://auth/oidc`, `bind` = SHA-256 eines Geheimnisses), Abmelden, Konto löschen. Sitzungstoken AES-GCM-verschlüsselt mit Keystore-Schlüssel (ein Backup auf anderem Gerät ist abgemeldet). Gerätekey P-256 im Android Keystore (`DeviceTicketKey`), Live-Code alle 10 s. Kauf: `/v1/coverage` → `/v1/orders` (`app:true`) → Stripe im Browser → `publit://account/order/…` → `/pay` (12× 2,5 s). Sync (Opt-in): Orte, Verbindungen, Fahrten nach `/v1/account/sync`, 4 s nach jeder Änderung; Ausschalten löscht sie im Konto.
 - [x] `ui/AccountScreens.kt`: Konto-Zeile oben in Einstellungen → Konto-Seite (Anmelden oder Profil, Sync-Schalter, publit.eu, Abmelden, Löschen); „My Publit tickets“ im Tickets-Tab; Ticket-Seite mit QR (ZXing); „Tickets from Publit“ in den Verbindungsdetails (`ConnectionTickets`) mit Kauf-Sheet.
@@ -251,7 +251,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 - DONE: Home/Work shortcuts in the Plan form; Nearby "Where to now?", route-here; settings on every tab; launch animation.
 - DONE: Website screenshots (workflow "Website-Screenshots erstellen", `screenshots/README.md`): build type `screenshots` (demo data server on 10.0.2.2, no extra live sources, onboarding skipped), link `publit://map` opens the station map. Status: the workflow runs green on `native-android` (emulator Pixel 8 Pro screen, API 35, 4 views × DE/EN, framed + posters + WebP; also on `main` for "Run workflow"). The AVD lives in `~/.android/avd` (explicit `ANDROID_AVD_HOME`), checks use destination names, not the white-on-colour line badges that OCR cannot read.
 - OPEN: siehe „Weiterhin offen“ oben (Stand 2026-11-16). Alte Liste:
-  1. LiveTripView map-first port (StagePager/StageStrip, TripPanel, GuideMap, GuideStopRow, TransferCard) from `Sources/Views/LiveTripView.swift`.
+  1. LiveTripView map-first port (StagePager/StageStrip, TripPanel, GuideMap, GuideStopRow, TransferCard) from `ios/Sources/Views/LiveTripView.swift`.
   2. Load-time investigation (LiveOverlay budget per call, MapLibre init).
   3. Full iOS feature audit: GoNowView, LinesView/LineDetailView, SharedRouteView, ConnectionGuideView, RecentSearches, WalkThereRow, ArrivalUpdates, DataExport, Diagnostics, ServiceAlertsView, "Open in maps".
   4. Better satellite imagery: needs a decision and key from the owner (Google Maps SDK, MapTiler or Esri).
@@ -274,7 +274,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 2. Ladezeiten: nicht untersucht (LiveOverlay-Budget pro Aufruf, MapLibre-Start auf älteren Geräten wie dem Mate 20 Lite). Neu hinzugekommen: Atlas-Download beim Start (im Hintergrund-Thread, ≤1×/20 h).
 3. Vollständiger Abgleich mit iOS: nur per Textsuche gegen `docs/FUNKTIONEN.md` (Stand #44) und die Build-Commits; kein Schirm-für-Schirm-Vergleich. Bekannt fehlend: Fußweg-Umweg über Karten-App, „Choose on map“ auch im Von-Feld von Go Now (Android-Go-Now hat kein Von-Feld).
 4. Nichts davon wurde auf einem echten Gerät getestet (nur Unit-Tests und CI-Build).
-5. Besseres Satellitenbild (Entscheidung und Schlüssel vom Owner), Play-Upload-Key als CI-Secret, danach `Sources/` entfernen.
+5. Besseres Satellitenbild (Entscheidung und Schlüssel vom Owner), Play-Upload-Key als CI-Secret, danach `ios/Sources/` entfernen.
 
 ## iOS Build 82 (2026-11-16) – Meine Tickets
 - [x] Routenoptionen → „My tickets“ (`OwnTicketsScreen`, `data/OwnTickets.kt`, Port von `OwnTicket.swift`): Deutschlandticket, BahnCard 100, KlimaTicket Ö, VOR MetropolRegion/Region, Jahreskarte Wien, KlimaTickets OÖ/Salzburg/Tirol/Steiermark/Kärnten/VMOBIL, GA; Mehrfachauswahl, gespeicherte Pässe am Titel erkannt.
@@ -462,7 +462,7 @@ So läuft es:
 - Nicht übernommen: die 1.2-„What's new“-Story und die Kacheln im Plan-Formular (das Android-Formular ist anders aufgebaut). Nicht am Gerät getestet.
 
 ## Geführte Tour für neue Nutzer (2026-11-30, iOS #262)
-- Port von `Sources/Views/Tour/GuidedTour.swift`, `TourOverlay.swift` und dem neuen `OnboardingView` (iOS PR #262).
+- Port von `ios/Sources/Views/Tour/GuidedTour.swift`, `TourOverlay.swift` und dem neuen `OnboardingView` (iOS PR #262).
 - `ui/GuidedTour.kt`: `TourTarget`, `TourStep` (9 Schritte: Standort, Wohin jetzt, Live-Abfahrten, Karte, Planen, Live-Fahrt mit Mini-Demo, Tickets, Zuhause/Arbeit, fertig), `TourGuide` (Compose-State), `Modifier.tourTarget` (Lage über `boundsInRoot`), `TourOverlay` (Schleier mit Loch per EvenOdd-Pfad, gelber Ring, vier Blöcke fangen Taps außerhalb des Lochs ab, dunkle Karte mit Story-Balken, kleine Leiste während man das Element ausprobiert).
 - `OnboardingScreen` (SettingsScreen.kt): zwei dunkle Seiten (Willkommen, Angebot der Tour). „Skip“ fragt den Standort sofort, die Tour fragt ihn im ersten Schritt. Einstellungen → Community → „Take the tour“ (vor 1.2: About) startet sie erneut.
 - „Report a problem“ (Einstellungen → Community, unter „Take the tour“, wie iOS #297): Dialog „By email“ (Mail an support@publit.eu, Version/Gerät/Android vorausgefüllt, `data/ProblemReport.kt`; ohne Mail-App GitHub) oder „On GitHub (account needed)“ (Issue mit denselben Angaben; auch unter Diagnostics).

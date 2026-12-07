@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refreshes Sources/Models/CoverageAtlasData.swift, the copy of the coverage atlas built into the app.
+"""Refreshes ios/Sources/Models/CoverageAtlasData.swift, the copy of the coverage atlas built into the app.
 
 The atlas itself is made on the website: publit-site/tools/coverage/make_atlas.py runs every week
 (workflow "Abdeckung aktualisieren") on all Transitous sources worldwide and publishes
@@ -15,7 +15,7 @@ If the download fails the existing file is kept (exit code 0), so a build never 
 import argparse, sys, urllib.request
 
 URL = 'https://publit.eu/abdeckung/data/atlas.txt'
-OUT = 'Sources/Models/CoverageAtlasData.swift'
+OUT = 'ios/Sources/Models/CoverageAtlasData.swift'
 
 
 def main():

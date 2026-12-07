@@ -11,9 +11,9 @@ node_modules/
 .wrangler/
 *.trace/
 
-# Decoded at build time from Config/AppIcon/*.png.b64
-Sources/App/Assets.xcassets/AppIcon.appiconset/*.png
-Watch/Assets.xcassets/AppIcon.appiconset/*.png
+# Decoded at build time from ios/Config/AppIcon/*.png.b64
+ios/Sources/App/Assets.xcassets/AppIcon.appiconset/*.png
+ios/Watch/Assets.xcassets/AppIcon.appiconset/*.png
 
 # Local and CI build logs (published to the ci-results branch, not to main)
 ci/

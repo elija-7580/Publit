@@ -23,7 +23,8 @@ jobs:
     container: swift:6.0
     steps:
       - uses: actions/checkout@v4
-      - run: swift test -Xlinker --allow-shlib-undefined
+      - working-directory: ios
+        run: swift test -Xlinker --allow-shlib-undefined
 
   feeds:
     name: Feed converters
@@ -48,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Generate project
-        run: brew install xcodegen && xcodegen generate
+        run: brew install xcodegen && (cd ios && xcodegen generate)
       - name: Simulator
         id: sim
         run: |
@@ -63,7 +64,7 @@ jobs:
         run: |
           mkdir -p ci
           set -o pipefail
-          xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
+          xcodebuild build-for-testing -project ios/Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
           if ! grep -q "TEST BUILD SUCCEEDED" ci/build.log; then
@@ -74,7 +75,7 @@ jobs:
       - name: Unit tests
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+          xcodebuild test-without-building -project ios/Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitTests 2>&1 | tee ci/unit.log | grep -E "Test Case|error:|Executed" || true
           grep -q "TEST EXECUTE SUCCEEDED" ci/unit.log
@@ -83,7 +84,7 @@ jobs:
           UI_ONLY: ${{ github.event.inputs.ui_only }}
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+          xcodebuild test-without-building -project ios/Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests${UI_ONLY:+/PublitUITests/$UI_ONLY} \
             -retry-tests-on-failure -test-iterations 2 \
