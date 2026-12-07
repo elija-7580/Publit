@@ -10,6 +10,9 @@ coroutines = "1.10.2"
 serialization = "1.9.0"
 playLocation = "21.3.0"
 junit = "4.13.2"
+playIntegrity = "1.4.0"
+credentials = "1.5.0"
+googleId = "1.1.1"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -31,6 +34,10 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playLocation" }
+play-integrity = { module = "com.google.android.play:integrity", version.ref = "playIntegrity" }
+androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+google-identity-googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

@@ -75,6 +75,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="publit" />
             </intent-filter>
+            <!-- The way back from Sign in with Apple (the server's callback redirects here, SherlaneAuth.handleReturn). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="publit-auth" android:host="apple" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

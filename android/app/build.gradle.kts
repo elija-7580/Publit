@@ -44,8 +44,8 @@ android {
         buildConfigField("String", "DEMO_API", "\"\"")
     }
 
-    // One build for Google Play, GitHub Releases and F-Droid, without any Google library (Publit#226):
-    // platform location, ZXing for codes, Tesseract for text, support via publit.eu, the watch over Bluetooth LE.
+    // Google services are used for the app session (Play Integrity), sign-in (Credential Manager) and the fused
+    // location provider (P2 of the Publit merge plan). The rest is unchanged: ZXing, Tesseract, the watch over BLE.
 
     // The Bluetooth protocol shared with the Wear OS app (Publit#242): plain Kotlin, no Google library.
     sourceSets["main"].java.srcDir("../watchlink/src")
@@ -73,6 +73,15 @@ android {
 
     buildTypes {
         release {
+            // Our two APIs (Sherlane account, TransitGraph map). Https only: the manifest refuses cleartext.
+            buildConfigField("String", "MAP_BASE_URL", "\"https://api.transitgraph.unseenhorizonshq.com/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://api.sherlane.unseenhorizonshq.com/\"")
+            // Web client ID for Credential Manager Google sign-in (placeholder until the owner sets it).
+            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"\"")
+            // Apple Services ID for the Android web sign-in (placeholder until the owner sets it).
+            buildConfigField("String", "APPLE_SERVICES_ID", "\"\"")
+            // Google Cloud project number for Play Integrity (placeholder 0 = not sent).
+            buildConfigField("long", "PLAY_CLOUD_PROJECT_NUMBER", "0L")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -84,6 +93,11 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("test")
+            buildConfigField("String", "MAP_BASE_URL", "\"https://api.transitgraph.unseenhorizonshq.com/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://api.sherlane.unseenhorizonshq.com/\"")
+            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"\"")
+            buildConfigField("String", "APPLE_SERVICES_ID", "\"\"")
+            buildConfigField("long", "PLAY_CLOUD_PROJECT_NUMBER", "0L")
         }
         // Only for the "Website-Screenshots erstellen" workflow (android/screenshots): reproducible demo data
         // from a local server on the emulator host (10.0.2.2), no extra live sources. Never published.
@@ -128,6 +142,12 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.opengl)
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.play.integrity)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.google.identity.googleid)
     implementation("androidx.glance:glance-appwidget:1.1.1")
     // Tickets, read on the device: Tesseract (Apache-2.0) for text, models in src/main/assets/tessdata;
     // ZXing (Apache-2.0) reads and draws codes.
