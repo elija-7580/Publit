@@ -67,6 +67,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, onBack: () -> Unit, detailsFirst: Boolean = false,
                     onPlanFromVehicle: ((io.github.elija7580.publit.data.Leg, String) -> Unit)? = null,
+                    onOpenMap: ((io.github.elija7580.publit.sherlane.TripMapRequest) -> Unit)? = null,
                     tickets: @Composable (SavedTrip) -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
@@ -130,6 +131,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OfflineNote(client)
                 StatusCard(trip, error)
+                onOpenMap?.let { open -> io.github.elija7580.publit.sherlane.TripMapActions(trip, open) }
             }
         },
         tickets = {

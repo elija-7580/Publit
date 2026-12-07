@@ -74,7 +74,7 @@ fun AccountSettingsRow(onClick: () -> Unit) {
 /** Sign in, create an account, sign out, set or change the password, delete the account. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountScreen(onBack: () -> Unit) {
+fun AccountScreen(onBack: () -> Unit, onOpen: (String) -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val activity = ctx as? Activity
@@ -157,6 +157,13 @@ fun AccountScreen(onBack: () -> Unit) {
                         OutlinedButton({ attempt { SherlaneAuth.logout() } }, Modifier.fillMaxWidth(), enabled = !busy) {
                             Text(L10n.t("Sign out"), color = ink.ink)
                         }
+                    }
+                }
+            }
+            item {
+                Card {
+                    Column(Modifier.padding(16.dp)) {
+                        io.github.elija7580.publit.sherlane.RiderServicesCard(onOpen)
                     }
                 }
             }

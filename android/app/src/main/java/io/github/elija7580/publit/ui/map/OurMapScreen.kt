@@ -94,6 +94,10 @@ fun OurMapScreen(
     onStopStar: (Int, String, String, Boolean) -> Unit = { _, _, _, _ -> },
     onCompare: (String) -> Unit = {},
     onReport: (Int) -> Unit = {},
+    /** The page's query inputs (`flagged=`, `planfrom=`… `planpick=`), already encoded; empty for none. */
+    extraQuery: String = "",
+    /** The URL fragment for the page (`#gttrip=…` for "See on map"); empty for none. */
+    fragment: String = "",
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -112,7 +116,7 @@ fun OurMapScreen(
     LaunchedEffect(attempt) {
         load = MapLoad.Loading
         load = try {
-            MapLoad.Ready(OurMapHandoffParser.entryUrl(AppSession.webTicket(), mapBase, lang))
+            MapLoad.Ready(OurMapHandoffParser.entryUrl(AppSession.webTicket(), mapBase, lang, extraQuery, fragment))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -159,7 +163,7 @@ fun OurMapScreen(
         scope.launch {
             try {
                 AppSession.invalidate()
-                val url = OurMapHandoffParser.entryUrl(AppSession.webTicket(), mapBase, lang)
+                val url = OurMapHandoffParser.entryUrl(AppSession.webTicket(), mapBase, lang, extraQuery, fragment)
                 val view = webView
                 if (view != null) {
                     view.loadUrl(url)
