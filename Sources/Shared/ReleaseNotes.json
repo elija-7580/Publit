@@ -1,6 +1,100 @@
 {
  "entries": [
   {
+   "build": 155,
+   "version": "1.3",
+   "date": "2026-12-07",
+   "items": [
+    {
+     "symbol": "tram",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Calm vehicles on the map",
+      "de": "Ruhige Fahrzeuge auf der Karte",
+      "fr": "Véhicules calmes sur la carte",
+      "it": "Veicoli tranquilli sulla mappa",
+      "es": "Vehículos tranquilos en el mapa",
+      "pt-PT": "Veículos calmos no mapa",
+      "nl": "Rustige voertuigen op de kaart",
+      "pl": "Spokojne pojazdy na mapie",
+      "uk": "Спокійний транспорт на мапі",
+      "ro": "Vehicule liniștite pe hartă",
+      "cs": "Klidná vozidla na mapě",
+      "sv": "Lugna fordon på kartan",
+      "el": "Ήρεμα οχήματα στον χάρτη",
+      "hu": "Nyugodt járművek a térképen",
+      "tr": "Haritada sakin araçlar"
+     },
+     "text": {
+      "en": "When you come back to the app, trains and buses appear right where they are instead of racing there.",
+      "de": "Kommst du zurück in die App, stehen Züge und Busse gleich an ihrer Stelle, statt dorthin zu rasen.",
+      "fr": "Quand vous revenez dans l’app, trains et bus apparaissent directement à leur place au lieu d’y foncer.",
+      "it": "Quando torni nell’app, treni e autobus compaiono subito al loro posto invece di correrci.",
+      "es": "Al volver a la app, trenes y autobuses aparecen donde están en lugar de correr hasta allí.",
+      "pt-PT": "Quando volta à app, comboios e autocarros aparecem logo onde estão, em vez de correrem até lá.",
+      "nl": "Kom je terug in de app, dan staan treinen en bussen meteen op hun plek in plaats van erheen te racen.",
+      "pl": "Po powrocie do aplikacji pociągi i autobusy od razu są na swoim miejscu, zamiast tam pędzić.",
+      "uk": "Коли повертаєтеся в застосунок, потяги й автобуси одразу на своєму місці, а не мчать туди.",
+      "ro": "Când revii în aplicație, trenurile și autobuzele apar direct unde sunt, în loc să gonească acolo.",
+      "cs": "Když se vrátíte do aplikace, vlaky a autobusy jsou hned na svém místě, místo aby tam uháněly.",
+      "sv": "När du kommer tillbaka till appen står tåg och bussar direkt på rätt plats i stället för att rusa dit.",
+      "el": "Όταν επιστρέφεις στην εφαρμογή, τρένα και λεωφορεία εμφανίζονται κατευθείαν στη θέση τους αντί να τρέχουν εκεί.",
+      "hu": "Ha visszatérsz az appba, a vonatok és buszok azonnal a helyükön vannak, nem száguldanak oda.",
+      "tr": "Uygulamaya döndüğünde trenler ve otobüsler oraya yarışmak yerine hemen yerlerinde görünür."
+     }
+    },
+    {
+     "symbol": "map",
+     "title": {
+      "en": "Edit in OpenStreetMap",
+      "de": "In OpenStreetMap bearbeiten",
+      "fr": "Modifier dans OpenStreetMap",
+      "it": "Modifica su OpenStreetMap",
+      "es": "Editar en OpenStreetMap",
+      "pt-PT": "Editar no OpenStreetMap",
+      "nl": "Bewerken in OpenStreetMap",
+      "pl": "Edytuj w OpenStreetMap",
+      "uk": "Редагувати в OpenStreetMap",
+      "ro": "Editează în OpenStreetMap",
+      "cs": "Upravit v OpenStreetMap",
+      "sv": "Redigera i OpenStreetMap",
+      "el": "Επεξεργασία στο OpenStreetMap",
+      "hu": "Szerkesztés az OpenStreetMapen",
+      "tr": "OpenStreetMap'te düzenle"
+     },
+     "text": {
+      "en": "Wrong platforms or stairs at a stop? Fix them with your own OpenStreetMap account, right from the departures.",
+      "de": "Falsche Steige oder Treppen an einer Haltestelle? Korrigiere sie mit deinem OpenStreetMap-Konto, direkt von der Abfahrtstafel.",
+      "fr": "Quais ou escaliers erronés à un arrêt ? Corrigez-les avec votre compte OpenStreetMap, depuis les départs.",
+      "it": "Binari o scale sbagliati a una fermata? Correggili con il tuo account OpenStreetMap, direttamente dalle partenze.",
+      "es": "¿Andenes o escaleras incorrectos en una parada? Corrígelos con tu cuenta de OpenStreetMap, desde las salidas.",
+      "pt-PT": "Plataformas ou escadas erradas numa paragem? Corrija-as com a sua conta OpenStreetMap, a partir das partidas.",
+      "nl": "Verkeerde perrons of trappen bij een halte? Verbeter ze met je OpenStreetMap-account, direct vanuit de vertrektijden.",
+      "pl": "Złe perony lub schody na przystanku? Popraw je kontem OpenStreetMap, prosto z odjazdów.",
+      "uk": "Неправильні платформи чи сходи на зупинці? Виправте їх своїм обліковим записом OpenStreetMap просто з табло.",
+      "ro": "Peroane sau scări greșite la o stație? Corectează-le cu contul tău OpenStreetMap, direct din plecări.",
+      "cs": "Špatná nástupiště nebo schody na zastávce? Opravte je svým účtem OpenStreetMap přímo z odjezdů.",
+      "sv": "Fel plattformar eller trappor vid en hållplats? Rätta dem med ditt OpenStreetMap-konto direkt från avgångarna.",
+      "el": "Λάθος αποβάθρες ή σκάλες σε στάση; Διόρθωσέ τα με τον λογαριασμό σου στο OpenStreetMap, από τις αναχωρήσεις.",
+      "hu": "Rossz peronok vagy lépcsők egy megállóban? Javítsd őket az OpenStreetMap-fiókoddal, közvetlenül az indulásokból.",
+      "tr": "Bir duraktaki peronlar veya merdivenler yanlış mı? OpenStreetMap hesabınla doğrudan kalkışlardan düzelt."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Vehicles on the map no longer race to their position when you return to the app.",
+     "Stop departures: \"Edit in OpenStreetMap\" link to fix platforms and stairs."
+    ],
+    "de": [
+     "Fahrzeuge auf der Karte rasen nach der Rückkehr in die App nicht mehr an ihre Position.",
+     "Abfahrtstafel: Link „In OpenStreetMap bearbeiten“, um Steige und Treppen zu korrigieren."
+    ]
+   }
+  },
+  {
    "build": 154,
    "version": "1.3",
    "date": "2026-12-06",
