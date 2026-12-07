@@ -4,6 +4,8 @@ import io.github.elija7580.publit.BuildConfigInfo
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -215,47 +217,114 @@ class TransitousClient(
         for (f in files) { total += f.length(); if (total > 60L * 1024 * 1024 || f.lastModified() < weekAgo) f.delete() }
     }
 
-    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): String = withContext(Dispatchers.IO) {
+    /** Identical requests that overlap share one download (two screens, a quick reload; RequestCoalescer on iOS). */
+    private val running = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<String>>()
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): String {
         val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
         val url = "$base$path?$qs"
-        memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return@withContext it.body }
+        memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
+        // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
+        val job = running.computeIfAbsent(url) {
+            scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+                try { download(url, maxAgeSeconds, readTimeoutMs) } finally { running.remove(url) }
+            }
+        }
+        job.start()
+        return job.await()
+    }
+
+    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int): String {
+        val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
+        val (status, body) = try {
+            withRetry { gate.withPermit { fetch(url, readTimeoutMs) } }
+        } catch (e: IOException) {
+            // No connection: the last copy on disk, however old, with a note on screen.
+            return offlineCopy(disk) ?: throw e
+        }
+        if (status !in 200..299) {
+            // Busy (429) or down (5xx) even after the retry: the last copy rather than an empty screen (as iOS).
+            if (status == 429 || status >= 500) {
+                memory[url]?.let { return it.body }
+                offlineCopy(disk)?.let { return it }
+            }
+            if (status == 429) throw ApiException(L10n.t("Transitous is busy right now. Try again in a moment."))
+            val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
+            throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
+        }
+        if (memory.size > 40) memory.clear()
+        val now = System.currentTimeMillis()
+        memory[url] = Entry(url, body, now)
+        offlineFrom.value = null
+        // Offline copy, at most every 2 min per request (live boards change every few seconds).
+        if (disk != null && now - (diskWritten[url] ?: 0) > 120_000) {
+            diskWritten[url] = now
+            runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeText(body); tmp.renameTo(disk) }
+        }
+        return body
+    }
+
+    private fun offlineCopy(disk: File?): String? {
+        val copy = disk?.takeIf { it.exists() } ?: return null
+        offlineFrom.value = copy.lastModified()
+        return runCatching { copy.readText() }.getOrNull()
+    }
+
+    /** One request; the status and body, whatever the status. */
+    private fun fetch(url: String, readTimeoutMs: Int): Pair<Int, String> {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = readTimeoutMs
             setRequestProperty("User-Agent", BuildConfigInfo.userAgent)
             setRequestProperty("Accept", "application/json")
         }
-        val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
         try {
-            val (status, body) = HttpDeadline.within(conn, deadlineMs) {
+            return HttpDeadline.within(conn, deadlineMs) {
                 val code = conn.responseCode
                 val stream = if (code in 200..299) conn.inputStream else conn.errorStream
                 code to (stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: "")
             }
-            if (status !in 200..299) {
-                val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
-                throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
-            }
-            if (memory.size > 40) memory.clear()
-            val now = System.currentTimeMillis()
-            memory[url] = Entry(url, body, now)
-            offlineFrom.value = null
-            // Offline copy, at most every 2 min per request (live boards change every few seconds).
-            if (disk != null && now - (diskWritten[url] ?: 0) > 120_000) {
-                diskWritten[url] = now
-                runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeText(body); tmp.renameTo(disk) }
-            }
-            body
-        } catch (e: IOException) {
-            if (e is ApiException) throw e
-            // No connection: the last copy on disk, however old, with a note on screen.
-            val copy = disk?.takeIf { it.exists() } ?: throw e
-            offlineFrom.value = copy.lastModified()
-            copy.readText()
         } finally {
             conn.disconnect()
         }
     }
 
     @Serializable private data class ServerError(val error: String)
+
+    companion object {
+        /**
+         * At most this many requests to Transitous at once from the whole app (Nearby, map, widgets, route search):
+         * bursts of parallel requests were answered with HTTP 429 and Nearby stayed empty.
+         */
+        const val MAX_PARALLEL = 6
+        private val gate = kotlinx.coroutines.sync.Semaphore(MAX_PARALLEL)
+
+        /** Pause before the one retry: longer for a busy server (429), as `withRetry` on iOS. */
+        const val RETRY_MS = 800L
+        const val BUSY_RETRY_MS = 2_000L
+
+        /** One retry for a busy server (429), a gateway error (502–504) or a dropped connection. */
+        suspend fun withRetry(op: suspend () -> Pair<Int, String>): Pair<Int, String> {
+            var wait = RETRY_MS
+            try {
+                val r = op()
+                if (r.first == 429) wait = BUSY_RETRY_MS else if (r.first !in setOf(502, 503, 504)) return r
+            } catch (e: java.net.SocketTimeoutException) {
+                throw e // already waited long enough
+            } catch (e: ApiException) {
+                throw e
+            } catch (e: IOException) {
+                // A dropped or refused connection: once more.
+            }
+            kotlinx.coroutines.delay(wait)
+            return op()
+        }
+
+        /** Words for the screen: the server's own message, otherwise [fallback] (never a bare "timeout" or class name). */
+        fun message(e: Throwable, fallback: String): String = when (e) {
+            is ApiException -> e.message ?: fallback
+            else -> fallback
+        }
+    }
 }

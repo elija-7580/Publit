@@ -421,7 +421,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 // Publit is a community project: what comes next is voted on, so this comes first.
                 item {
                     Group(L10n.t("About"), footer = listOf(
-                        L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device."),
+                        // Licence changed from MIT to AGPL-3.0 (LICENSING.md); the catalog key keeps the old text, as on iOS.
+                        L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.").replace("MIT", "AGPL-3.0"),
                         "Publit ${BuildConfigInfo.version}")) {
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                         Line()
