@@ -30,6 +30,9 @@ class ApiProblem(val status: Int, val code: String?, val title: String?) : Excep
     }
 }
 
+/** A success answer: its bytes and its response headers (names lower-cased; the first value of each). */
+class ApiAnswer(val body: ByteArray, val headers: Map<String, String>)
+
 /** The one JSON setup for both servers: unknown fields ignored (the servers add fields), nulls left out of what we send. */
 @PublishedApi internal val apiJson: Json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
@@ -57,7 +60,19 @@ private const val OVERALL_MS = 30_000L
     query: Map<String, String>,
     headers: Map<String, String>,
     body: String?,
-): ByteArray = withContext(Dispatchers.IO) {
+): ByteArray = apiCallAnswer(base, method, path, query.entries.map { it.key to it.value }, headers, body).body
+
+/**
+ * [apiCall] that also returns the answer's headers, and takes a query whose key may repeat (`stationIds=1&stationIds=2`).
+ */
+@PublishedApi internal suspend fun apiCallAnswer(
+    base: String,
+    method: String,
+    path: String,
+    query: List<Pair<String, String>>,
+    headers: Map<String, String>,
+    body: String?,
+): ApiAnswer = withContext(Dispatchers.IO) {
     val url = URL(base.trimEnd('/') + "/" + path.trimStart('/') + queryString(query))
     val conn = url.openConnection() as HttpURLConnection
     try {
@@ -77,15 +92,18 @@ private const val OVERALL_MS = 30_000L
             val stream = if (status in 200..299) conn.inputStream else conn.errorStream
             val bytes = stream?.use { it.readBytes() } ?: ByteArray(0)
             if (status !in 200..299) throw ApiProblem.from(status, bytes.decodeToString())
-            bytes
+            val answerHeaders = conn.headerFields
+                .mapNotNull { (name, values) -> name?.let { it.lowercase() to values.firstOrNull().orEmpty() } }
+                .toMap()
+            ApiAnswer(bytes, answerHeaders)
         }
     } finally {
         conn.disconnect()
     }
 }
 
-private fun queryString(query: Map<String, String>): String =
+private fun queryString(query: List<Pair<String, String>>): String =
     if (query.isEmpty()) ""
-    else "?" + query.entries.joinToString("&") { (k, v) ->
+    else "?" + query.joinToString("&") { (k, v) ->
         URLEncoder.encode(k, "UTF-8") + "=" + URLEncoder.encode(v, "UTF-8")
     }

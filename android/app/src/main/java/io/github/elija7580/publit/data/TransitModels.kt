@@ -79,6 +79,8 @@ data class Place(
     /** MOTIS: what the time is based on (NO_RT_DATA, PREDICTED …); see [TripLive] (wish #58). */
     val arrivalTimestampReason: String? = null,
     val departureTimestampReason: String? = null,
+    /** The station's permanent id (GlobalId) when the map gives one; the board is asked by [stopId] (the map's station number). */
+    val globalId: String? = null,
 ) {
     val coordinate get() = LatLon(lat, lon)
     val alertsList get() = alerts.orEmpty()

@@ -52,6 +52,8 @@ data class Leg(
     val steps: List<StepInstruction>? = null,
     /** Train number where the feed has one ("3024" for NS), see `Crowding`. */
     val tripShortName: String? = null,
+    /** The operator's permanent id: `journeys/status` checks the ride by it. */
+    val operatorGlobalId: String? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId
@@ -132,6 +134,10 @@ data class PlanResponse(
     val itineraries: List<Itinerary> = emptyList(),
     val previousPageCursor: String? = null,
     val nextPageCursor: String? = null,
+    /** Some routes the answer had could not be read, or the server flagged the answer partial: the screen says so. */
+    val partial: Boolean = false,
+    /** The server's cap on the answer, when it cut it short (`X-Plan-Truncated`). */
+    val truncated: String? = null,
 ) {
     /** The same answer without routes that run from the destination to the start (`Itinerary.runsBackwards`); paging cursors stay. */
     fun facing(from: io.github.elija7580.publit.core.LatLon, to: io.github.elija7580.publit.core.LatLon): PlanResponse {

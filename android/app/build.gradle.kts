@@ -40,8 +40,6 @@ android {
         // Optional Google Wallet export: the signing service's HTTPS URL (services/google-wallet-signer).
         // Without it the button stays hidden. The issuer key never goes into the app.
         manifestPlaceholders["walletSignerUrl"] = (project.findProperty("publit.walletSignerUrl") as String?) ?: ""
-        // Demo data server for website screenshots; empty = the real Transitous API (every normal build).
-        buildConfigField("String", "DEMO_API", "\"\"")
     }
 
     // Google services are used for the app session (Play Integrity), sign-in (Credential Manager) and the fused
@@ -106,7 +104,6 @@ android {
             applicationIdSuffix = ".screenshots"
             versionNameSuffix = "-screenshots"
             matchingFallbacks += listOf("debug")
-            buildConfigField("String", "DEMO_API", "\"http://10.0.2.2:8765\"")
         }
     }
 

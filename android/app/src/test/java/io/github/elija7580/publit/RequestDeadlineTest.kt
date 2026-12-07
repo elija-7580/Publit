@@ -5,6 +5,8 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.DeadlineExceededException
 import io.github.elija7580.publit.data.HttpDeadline
+import io.github.elija7580.publit.data.ApiAnswer
+import io.github.elija7580.publit.data.GraphTransport
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.live.LiveHTTP
 import kotlinx.coroutines.runBlocking
@@ -66,6 +68,23 @@ class RequestDeadlineTest {
     private val board = """{"stopTimes":[],"place":{"name":"Test","lat":48.2,"lon":16.37},"previousPageCursor":"","nextPageCursor":""}"""
     private val near = LatLon(48.2, 16.37)
 
+    /** The map's answers for the nearby board: one station and its departures. Fails as a lost connection when [failing]. */
+    private class FakeTransport(var failing: Boolean = false) : GraphTransport {
+        override suspend fun get(path: String, query: List<Pair<String, String>>): ApiAnswer {
+            if (failing) throw IOException("connection lost")
+            return when (path) {
+                "stations" -> ApiAnswer(stationList.toByteArray(), emptyMap())
+                "stations/departures/batch" -> ApiAnswer(batch.toByteArray(), emptyMap())
+                else -> throw IOException("unexpected $path")
+            }
+        }
+        override suspend fun post(path: String, json: String): ApiAnswer = throw IOException("not used here")
+
+        private val stationList = """{"data":[{"id":7,"globalId":"gt-st-test","name":"Test","latitude":48.2,"longitude":16.37}]}"""
+        private val batch = """[{"stationId":7,"stationGlobalId":"gt-st-test","found":true,"timeZone":"Europe/Zagreb",""" +
+            """"departures":[{"tripId":"t1","routeName":"5","direction":"Centar","scheduledDepartureUtc":"2026-12-07T10:00:00Z","routeType":"Bus","isCancelled":false}]}]"""
+    }
+
     @Test fun limitsMatchIos() {
         assertEquals(90_000L, HttpDeadline.ROUTER_MS)
         assertEquals(20_000L, HttpDeadline.LIVE_MS)
@@ -106,28 +125,25 @@ class RequestDeadlineTest {
     }
 
     @Test fun routerWithoutCopyFailsLikeAnyLostConnection() = runBlocking {
-        val s = server(board, trickle = true)
-        val client = TransitousClient(base = s.base, cacheDir = Files.createTempDirectory("deadline").toFile(), deadlineMs = 1_000)
+        val client = TransitousClient(cacheDir = Files.createTempDirectory("deadline").toFile(), transport = FakeTransport(failing = true))
         val started = System.nanoTime()
         try {
             client.departures(near, radius = 300, count = 10)
-            fail("the trickling answer should not complete")
+            fail("a lost connection with no copy should not answer")
         } catch (e: IOException) {
-            assertTrue(e is DeadlineExceededException)
+            assertTrue(e !is DeadlineExceededException)
         }
         assertTrue((System.nanoTime() - started) / 1_000_000 < 4_000)
     }
 
     @Test fun routerFallsBackToTheOfflineCopy() = runBlocking {
-        val s = server(board, trickle = false)
         val cache = Files.createTempDirectory("deadline").toFile()
-        // A first, quick answer leaves the offline copy on disk.
-        TransitousClient(base = s.base, cacheDir = cache, deadlineMs = 1_000).departures(near, radius = 300, count = 10)
-        s.trickle = true
-        // A new client (empty memory, as after a restart) gets a trickling answer: the copy comes back, with its note.
-        val client = TransitousClient(base = s.base, cacheDir = cache, deadlineMs = 1_000)
+        // A first, good answer leaves the offline copy on disk.
+        TransitousClient(cacheDir = cache, transport = FakeTransport()).departures(near, radius = 300, count = 10)
+        // A new client (empty memory, as after a restart) finds the connection lost: the copy comes back, with its note.
+        val client = TransitousClient(cacheDir = cache, transport = FakeTransport(failing = true))
         val res = client.departures(near, radius = 300, count = 10)
-        assertEquals("Test", res.place?.name)
+        assertEquals(1, res.stopTimes.size)
         assertNotNull(client.offlineFrom.value)
     }
 }
