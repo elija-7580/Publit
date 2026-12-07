@@ -29,7 +29,6 @@ let core = [
     "Models/TripProgress.swift",
     "Models/WalkGuide.swift",
     "Models/StationExits.swift",
-    "Models/StopPhotos.swift",
     "Models/ExitAdvice.swift",
     "Models/TripGuide.swift",
     "Models/TripTiles.swift",
@@ -98,7 +97,6 @@ let core = [
     "Models/LiveMap.swift",
     "Models/TripLive.swift",
     "Models/Aboard.swift",
-    "Models/StationExits.swift",
     "Shared/WhatsNew.swift",
     "Models/CalendarTrips.swift",
     "Models/ReleaseStory.swift",
@@ -113,7 +111,6 @@ let core = [
     "Tickets/PassStore.swift",
     "Tickets/TicketImportPolicy.swift",
     "Tickets/WalletPass.swift",
-    "Tickets/OperatorLogos.swift",
     "Util/SHA1.swift",
     "Util/ZipWriter.swift",
     "Util/HangLog.swift",
@@ -136,6 +133,11 @@ let core = [
     "API/SherlaneTokens.swift",
     "API/AppSession.swift",
     "API/TransitGraphClient.swift",
+    // Linux-safe pieces the core tests and core files read (no UIKit, SwiftUI, UserNotifications or Combine).
+    "API/TransitGraphMapping.swift",
+    "Sherlane/SherlaneLeg.swift",
+    "Views/Map/OurMapHandoffs.swift",
+    "Shared/TripActivityState.swift",
 ]
 
 let package = Package(
@@ -147,7 +149,8 @@ let package = Package(
             name: "PublitTests",
             dependencies: ["Publit"],
             path: "Tests",
-            exclude: ["UI"],
+            // Tests that need UIKit, SwiftUI, ActivityKit or the app's own (non-core) files run in the Xcode target only.
+            exclude: ["UI", "CarPlayBoardTests.swift", "CommunityWishesTests.swift", "NativeLayoutTests.swift", "SherlaneTests.swift", "TicketRecognitionTests.swift", "TourStepsTests.swift", "WatchCodeImageTests.swift", "WidgetLookTests.swift"],
             resources: [.copy("Fixtures")]
         ),
     ]

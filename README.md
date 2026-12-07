@@ -86,7 +86,6 @@ flowchart LR
   end
   App -- "HTTPS" --> TG["TransitGraph API<br/>(map, routing, live data)"]
   App -- "HTTPS" --> SL["Sherlane API<br/>(accounts, tickets, fares)"]
-  App -. "opt-in" .-> G["Google Places / Maps SDK"]
   App -. "optional" .-> S["pass-signer<br/>(Cloudflare Worker)"]
   App --- Store
   W --- Store
@@ -125,13 +124,13 @@ docs/             design, data sources, coverage, CI, localization notes
 
 #### Data
 
-- **Routing, timetables, real time:** Sherlane's two APIs, TransitGraph (map, routing, live data) and Sherlane (accounts, tickets, fares). The app no longer calls Transitous. Responses are cached (`ResponseCache`, `MapStopCache`) to keep load on the community servers low.
-- **Map:** Apple Maps by default; Google Maps SDK only if chosen in Settings and an API key is set.
+- **Routing, timetables, real time:** Sherlane's two APIs, TransitGraph (map, routing, live data) and Sherlane (accounts, tickets, fares). The app calls no other server, and no longer calls Transitous. Responses are cached (`ResponseCache`, `MapStopCache`) to keep load on our servers low.
+- **Map:** Apple Maps (MapKit) for the native map screens, and TransitGraph's map page in a web view. No Google Maps SDK.
 - **Place search:** TransitGraph's search; no Google services (the Google Places and Google Maps SDK paths were removed from iOS).
 - **Storage:** everything (favourites, trips, tickets) stays on the device as JSON files. No account, no analytics, no backend except the optional pass signer.
 - **Upstream fixes:** where a city's feed is missing or broken, it is fixed upstream so every open app benefits, e.g. [`feeds/amtab-gtfsrt`](feeds/amtab-gtfsrt) converts the Bari city bus (AMTAB) real-time data into standard GTFS-Realtime.
 
-- **Missing data:** `ios/Sources/Models/Coverage.swift` knows where Transitous has no or only partial data (generated atlas, offline) and the app says "Not reliable here" with what is missing: Plan, route, Nearby, stops, search and a map layer.
+- **Missing data:** the app shows what the servers answer. When a request fails, the screen says so and offers a retry; it never substitutes another source. The former Transitous coverage atlas (`Coverage.swift`) is removed.
 
 Details: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md), [docs/COVERAGE.md](docs/COVERAGE.md), [docs/tickets.md](docs/tickets.md). Server code (ticket shop, pass signer, routing, delay history, MCP) is in a private repository.
 
@@ -175,7 +174,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Publit is an independent project and doe
 
 ## Data and attribution
 
-Routing and timetables: [Transitous and its data sources](https://transitous.org/sources/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Routing, timetables and live data come from Publit's own servers, which use the open data listed in [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ## License
 

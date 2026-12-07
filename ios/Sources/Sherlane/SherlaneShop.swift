@@ -50,6 +50,22 @@ enum SherlaneShop {
         let offer: Offer
     }
 
+    /// One place of the shop's place search (`ShopPlaceSearchItem`): a Sherlane station or city whose `globalId` names a search end.
+    struct Place: Decodable, Equatable, Sendable, Identifiable {
+        var id: String { globalId }
+        let globalId: String
+        let name: String
+        let level: String
+        let kind: String?
+        let countryIso: String
+        let parentName: String?
+    }
+
+    /// `GET shop/places/search?q=`: the places the rider can search from and to. Signed in only (the server's own rule).
+    static func placeSearch(_ text: String) async throws -> [Place] {
+        try await SherlaneClient.shared.get("shop/places/search", query: [URLQueryItem(name: "q", value: text)])
+    }
+
     /// `ShopSearchRequest`. The place ids come from the shop's place search (`shop/places/search`).
     struct SearchRequest: Encodable, Equatable, Sendable {
         let fromPlaceId: String?

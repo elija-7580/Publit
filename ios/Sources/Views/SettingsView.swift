@@ -24,7 +24,6 @@ struct SettingsView: View {
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
     @AppStorage(StationViews.byPlatformKey) private var byPlatform = false
     @AppStorage(StationViews.changeGuideKey) private var changeGuide = true
-    @AppStorage(StopPhotos.enabledKey) private var stationPhotos = true
     @AppStorage(NearbyMap.defaultsKey) private var nearbyMap = true
     @State private var exportURL: URL?
     @State private var summary: HangLog.Summary?
@@ -416,14 +415,6 @@ struct SettingsView: View {
             Text(L10n.t("Stations"))
         } footer: {
             Text(L10n.t("Platform map: where each platform of a station is, with its lines and next stops. Departures by platform: the stop board grouped by platform, with where the vehicles go next. Change guide: during a trip, a map from platform to platform with stairs, lifts and exits."))
-        }
-        Section {
-            Toggle(isOn: $stationPhotos) {
-                Label(L10n.t("Station photos"), systemImage: "photo.on.rectangle")
-            }
-            .accessibilityIdentifier("settingStationPhotos")
-        } footer: {
-            Text(L10n.t("Freely licensed photos of the stop from Wikimedia Commons, with author and licence, at the end of the stop board. Wikimedia sees your IP address and the stop you open. Turn off to save data; in Low Data Mode no photos are loaded."))
         }
         // Wishes #38 and #39: what Nearby folds away or leaves out. Routes still use everything.
         Section {

@@ -107,11 +107,12 @@ enum SherlaneHandoff {
 }
 
 extension SherlaneLeg {
-    /// A planner leg from a saved or planned trip, in the servers' shape. Our operator and station ids are not on the planner's
-    /// legs yet (the data-layer move, plan P5), so they stay nil; pricing and the usual-route check need them and say so.
+    /// A planner leg from a saved or planned trip, in the servers' shape. The agency's GlobalId comes from the map's plan
+    /// (`Leg.operatorGlobalId`) and each end's station GlobalId from the map's place (`Place.globalId`); a leg saved before the
+    /// map gave them has nil, and pricing and the usual-route check then say so instead of guessing.
     init(_ leg: Leg) {
         self.init(
-            operatorGlobalId: nil,
+            operatorGlobalId: leg.operatorGlobalId,
             mode: leg.mode,
             isTransit: leg.isTransit,
             startTime: SherlaneDates.string(leg.startTime),
@@ -127,8 +128,8 @@ extension SherlaneLeg {
             toName: leg.to.name,
             fromStopName: leg.from.name,
             toStopName: leg.to.name,
-            fromStationGlobalId: nil,
-            toStationGlobalId: nil,
+            fromStationGlobalId: leg.from.globalId,
+            toStationGlobalId: leg.to.globalId,
             fromCountry: nil,
             toCountry: nil,
             fromTimeZone: leg.from.tz,

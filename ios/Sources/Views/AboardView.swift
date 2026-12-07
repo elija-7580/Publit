@@ -96,7 +96,12 @@ struct AboardView: View {
         opening = c.id
         defer { opening = nil }
         do {
-            guard let leg = try await TransitousClient.shared.trip(id: c.vehicle.id).legs.first(where: \.isTransit),
+            // A live vehicle's ride is opened by its feed and vehicle ids (`vehicleTripId`), never by the track's own id.
+            guard let rideId = c.vehicle.rideId else {
+                errorMessage = L10n.t("The map did not say which vehicle this is, so its ride cannot be opened.")
+                return
+            }
+            guard let leg = try await TransitousClient.shared.trip(id: rideId).legs.first(where: \.isTransit),
                   OnBoardPlan.position(stops: leg.allStops, now: .now) != nil else {
                 errorMessage = L10n.t("This ride has ended.")
                 return

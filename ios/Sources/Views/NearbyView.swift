@@ -591,9 +591,6 @@ struct StopDeparturesView: View {
     @State private var available: [ModeGroup] = []
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
     @AppStorage(StationViews.byPlatformKey) private var byPlatform = false
-    @AppStorage(StopPhotos.enabledKey) private var stopPhotos = true
-    /// Free photos of the stop from Wikimedia Commons (#240), loaded once per visit.
-    @State private var photos: [StopPhoto] = []
     /// "Departures by platform" opens first when it is switched on, once per visit.
     @State private var modeChosen = false
     /// The platform tapped on the map or in the row of platform keys.
@@ -750,7 +747,6 @@ struct StopDeparturesView: View {
                     }
                 }
             }
-            if stopPhotos { StopPhotosSection(photos: photos) }
         }
         .readableWidth()
         .inkList(hero: hero, onExpand: { showsMap = true }) { insets in
@@ -791,9 +787,6 @@ struct StopDeparturesView: View {
         // The chosen platform opens again next time at this stop (a tap on "All" forgets it).
         .onChange(of: selectedPlatform) { _, id in if !exact { PlatformChoice.set(id, stopId: stopId) } }
         .onDisappear { isVisible = false }
-        .task(id: stopPhotos) {
-            photos = await StopPhotosSection.load(name: name, coordinate: coordinate, exact: exact, enabled: stopPhotos)
-        }
         .task(id: "\(filter)|\(scenePhase)|\(app.tab)|\(isVisible)") {
             guard isVisible, scenePhase == .active else { return }
             while !Task.isCancelled {

@@ -70,21 +70,27 @@ enum SherlaneImport {
         return try APITransport.decode(Upload.self, from: answer)
     }
 
-    static func reading(blobKey: String) async throws -> Reading {
+    /// The caller's uploads whose AI reading is waiting, ready or failed (`uploads/readings`, light; the app polls it).
+    static func readings() async throws -> [Reading] {
+        try await SherlaneClient.shared.get("importedtickets/uploads/readings")
+    }
+
+    /// The form of an upload whose reading has ended (`uploads/{blobKey}/reading`). The server answers 409 while it still waits.
+    static func readingForm(blobKey: String) async throws -> Upload {
         try await SherlaneClient.shared.get("importedtickets/uploads/\(blobKey)/reading")
     }
 
-    /// Polls the reading until it is Ready or Failed, every `interval` seconds, at most `attempts` times. A reading still waiting
-    /// after that is returned as Waiting, not guessed.
+    /// Polls the list until this upload is no longer Waiting, every `interval`, at most `attempts` times. A reading still waiting
+    /// after that is returned as Waiting, never guessed. An upload missing from the list is reported as Waiting too.
     static func waitForReading(blobKey: String, attempts: Int = 40, interval: Duration = .seconds(5)) async throws -> Reading {
-        var last = try await reading(blobKey: blobKey)
         var tries = 1
-        while last.state == "Waiting", tries < attempts {
+        while true {
+            let list = try await readings()
+            if let found = list.first(where: { $0.blobKey == blobKey }), found.state != "Waiting" { return found }
+            guard tries < attempts else { return Reading(blobKey: blobKey, state: "Waiting", failure: nil) }
             try await Task.sleep(for: interval)
-            last = try await reading(blobKey: blobKey)
             tries += 1
         }
-        return last
     }
 
     /// The local notification that the reading is done. The text never claims a ticket was made.

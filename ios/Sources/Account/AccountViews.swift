@@ -33,6 +33,7 @@ struct SherlaneAccountView: View {
     }
 
     @ObservedObject private var auth = SherlaneAuth.shared
+    @State private var shopShown = false
     @State private var mode: Mode = .signIn
     @State private var email = ""
     @State private var password = ""
@@ -132,7 +133,21 @@ struct SherlaneAccountView: View {
             } label: {
                 Text(L10n.t("Usual routes"))
             }
+            NavigationLink {
+                SherlaneImportView()
+            } label: {
+                Text(L10n.t("Import a ticket"))
+            }
+            // The Shop only while the server's switch is on (`shop/status`); any failure hides it.
+            if shopShown {
+                NavigationLink {
+                    SherlaneShopView()
+                } label: {
+                    Text(L10n.t("Shop"))
+                }
+            }
         }
+        .task { shopShown = await SherlaneShop.isShown() }
         Section {
             LabeledContent(L10n.t("Email"), value: auth.email ?? "")
         }
