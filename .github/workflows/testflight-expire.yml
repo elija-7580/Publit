@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+# Lists TestFlight versions and, with "expire", expires every build of one version (e.g. a 1.4 train that
+# should not be tested). Never touches the current MARKETING_VERSION. Without "expire" it only reports.
+name: TestFlight – expire a version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version whose TestFlight builds go away (e.g. 1.4)"
+        required: true
+      expire:
+        description: "Expire them (otherwise only list)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q pyjwt cryptography requests
+      - name: Expire
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          VERSION: ${{ inputs.version }}
+          EXPIRE: ${{ inputs.expire && '1' || '' }}
+        run: python3 tools/appstore/expire_builds.py
+      - name: Report
+        if: always()
+        run: |
+          cat report.txt >> "$GITHUB_STEP_SUMMARY" || true
+          grep -q "ERROR" report.txt && exit 1 || exit 0
