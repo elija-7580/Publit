@@ -127,7 +127,7 @@ docs/             design, data sources, coverage, CI, localization notes
 - **Routing, timetables, real time:** Sherlane's two APIs, TransitGraph (map, routing, live data) and Sherlane (accounts, tickets, fares). The app calls no other server, and no longer calls Transitous. Responses are cached (`ResponseCache`, `MapStopCache`) to keep load on our servers low.
 - **Map:** Apple Maps (MapKit) for the native map screens, and TransitGraph's map page in a web view. No Google Maps SDK.
 - **Place search:** TransitGraph's search; no Google services (the Google Places and Google Maps SDK paths were removed from iOS).
-- **Storage:** everything (favourites, trips, tickets) stays on the device as JSON files. No account, no analytics, no backend except the optional pass signer.
+- **Storage:** everything (favourites, trips, tickets) stays on the device as JSON files. Signing in to a Sherlane account is optional and syncs saved trips and favourites. No analytics.
 - **Upstream fixes:** where a city's feed is missing or broken, it is fixed upstream so every open app benefits, e.g. [`feeds/amtab-gtfsrt`](feeds/amtab-gtfsrt) converts the Bari city bus (AMTAB) real-time data into standard GTFS-Realtime.
 
 - **Missing data:** the app shows what the servers answer. When a request fails, the screen says so and offers a retry; it never substitutes another source. The former Transitous coverage atlas (`Coverage.swift`) is removed.

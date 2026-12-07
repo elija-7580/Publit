@@ -33,7 +33,7 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
-        // Exit numbers found once stay on disk: there at once, underground without signal, with Overpass busy.
+        // Exit numbers found before stay on disk (no outside server is asked for them any more).
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"

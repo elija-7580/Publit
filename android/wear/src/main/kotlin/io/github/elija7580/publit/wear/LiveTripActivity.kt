@@ -57,7 +57,6 @@ class LiveTripActivity : ComponentActivity() {
                         item {
                             // The phone out of reach for a while: the last state stays, said plainly (Publit#242).
                             val away = lostSince
-                            // Times the watch got from Transitous itself count as fresh (TripFollower).
                             if (away != null && LinkRules.isStale(now, away, refreshedAt)) Text(stringResource(R.string.phone_away, clock(LinkRules.asOf(away, refreshedAt))),
                                 color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                             else Text("● " + stringResource(R.string.live), color = Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)

@@ -3,10 +3,6 @@ package io.github.elija7580.publit
 import android.content.Intent
 import android.net.Uri
 import io.github.elija7580.publit.core.LatLon
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * A place shared from another app (Share/ShareViewController and DeepLink on iOS): Google Maps (also short
@@ -45,24 +41,9 @@ object SharedPlace {
         return Found(name, LatLon(lat, lon))
     }
 
-    /** Follows a short link (maps.app.goo.gl, goo.gl/maps) to the full URL with coordinates. */
-    suspend fun resolve(text: String): Found? {
-        parse(text)?.let { return it }
-        val url = Regex("""https?://\S+""").find(text)?.value ?: return null
-        return withContext(Dispatchers.IO) {
-            runCatching {
-                var u = url
-                repeat(5) {
-                    val c = URL(u).openConnection() as HttpURLConnection
-                    c.instanceFollowRedirects = false; c.connectTimeout = 8000; c.readTimeout = 8000
-                    c.setRequestProperty("User-Agent", "Publit Android")
-                    val loc = c.getHeaderField("Location"); c.disconnect()
-                    if (loc == null) return@runCatching null
-                    u = loc
-                    parse(u)?.let { f -> return@runCatching f }
-                }
-                null
-            }.getOrNull()
-        }
-    }
+    /**
+     * The place a shared text names. A short link (maps.app.goo.gl, goo.gl/maps) is not followed: that would be a request
+     * to Google's link service, and Publit calls no outside server (owner's rule). Such a link gives no place.
+     */
+    suspend fun resolve(text: String): Found? = parse(text)
 }

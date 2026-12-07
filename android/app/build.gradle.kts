@@ -39,7 +39,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Optional Google Wallet export: the signing service's HTTPS URL (services/google-wallet-signer).
         // Without it the button stays hidden. The issuer key never goes into the app.
-        manifestPlaceholders["walletSignerUrl"] = (project.findProperty("publit.walletSignerUrl") as String?) ?: ""
     }
 
     // Google services are used for the app session (Play Integrity), sign-in (Credential Manager) and the fused

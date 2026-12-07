@@ -18,7 +18,7 @@ same screens, same design, same 15 languages). Since 06.12.2026 the code lives h
 
 | Folder | What |
 | --- | --- |
-| `app/` | Phone app: `core/` (strings, formatting, geo), `data/` (models, Transitous/MOTIS client, routing logic, live sources, account), `ui/` (screens), `tickets/`, `watch/`, widgets |
+| `app/` | Phone app: `core/` (strings, formatting, geo), `data/` (models, the TransitGraph client, routing logic, boards), `ui/` (screens), `tickets/`, `watch/`, widgets |
 | `wear/` | Wear OS app (nearby departures, live trip and map from the phone over Bluetooth LE) |
 | `tools/` | Build helpers (strings from the iOS catalog, release notes) |
 | Google Wallet signer | Optional signing service for Google Wallet export; server code, kept in the private Publit-core |
@@ -50,10 +50,11 @@ only; it signs nothing that is distributed. Store release steps: [docs/android/P
 
 ## Data and privacy
 
-Routing and departures from [Transitous](https://transitous.org) (MOTIS API) plus operators' public live feeds,
-map tiles from [OpenFreeMap](https://openfreemap.org), nearby places from the [Overpass API](https://overpass-api.de)
-(OpenStreetMap). Map data © OpenStreetMap contributors. No tracking; the optional Publit account is only used for
-tickets. Privacy policy: [publit.eu/privacy](https://publit.eu/privacy).
+Publit is a client of two servers only: our map (TransitGraphAPI: routing, stations, boards, live data) and
+our business API (SherlaneAPI: accounts, fares, journeys, tickets, the shop). It calls no other server, and the
+watch calls none. Map tiles come from [OpenFreeMap](https://openfreemap.org), in our map page. Sources and
+credits: the data-sources page of the map. Map data © OpenStreetMap contributors. No ads and no tracking.
+Privacy policy: [publit.eu/privacy](https://publit.eu/privacy).
 
 ## License
 

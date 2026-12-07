@@ -142,8 +142,8 @@ object LiveTripStore {
     val refreshedAt: StateFlow<Long?> get() = refreshed
 
     /**
-     * The phone's last state with the times the watch got from Transitous while the phone is out of reach
-     * (TripFollower). Not stored: the phone's own state stays the base, and its next one replaces this.
+     * The phone's last state, with the times the watch has since shifted by. Not stored: the phone's own state
+     * stays the base, and its next one replaces this. (The watch fetches no times itself any more.)
      */
     fun follow(ctx: Context, tripId: String, times: TripFollow.Times, at: Long) {
         val base = phoneState(ctx)?.takeIf { it.id == tripId } ?: return
