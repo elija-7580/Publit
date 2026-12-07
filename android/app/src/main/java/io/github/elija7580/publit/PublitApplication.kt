@@ -32,8 +32,6 @@ class PublitApplication : Application() {
         runCatching { loadStrings() }
         io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
-        io.github.elija7580.publit.data.DelayHistoryStore.init(this)
-        io.github.elija7580.publit.data.CrowdingStore.init(this)
         io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
         // Exit numbers found once stay on disk: there at once, underground without signal, with Overpass busy.
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
@@ -42,7 +40,6 @@ class PublitApplication : Application() {
         client = TransitousClient(cacheDir = cacheDir)
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
-        Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
         Thread { runCatching { client.pruneDisk() } }.start()
         // The app session (Play Integrity, P3) and the Sherlane account (P6): both keep their tokens sealed in the Keystore.
         io.github.elija7580.publit.data.AppSession.init(this)
