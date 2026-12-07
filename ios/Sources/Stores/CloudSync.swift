@@ -259,7 +259,7 @@ struct CloudSetting: Codable, Hashable, Sendable {
 enum CloudSettings {
     /// Settings that mean the same on every device. Left out on purpose: anything that needs a permission on the
     /// device (location always, notifications, calendar, Health), the Apple Watch (paired with one iPhone), learned
-    /// or measured values, the Google API key (a credential), and screen state (filters, onboarding, hidden bars).
+    /// or measured values, and screen state (filters, onboarding, hidden bars).
     static let keys: [String] = [
         // General
         "startTab", "startStop", "tabBarTickets",
@@ -267,12 +267,10 @@ enum CloudSettings {
         "getOffAlert", "rideCheck", "estimateUnderground", "routeTimelines", "routeOptions",
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",
         // Map
-        "nearbyMap", "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
-        "mapOverviewLines", "mapOverviewVehiclesOn", "mapSharing", "directionsApp",
+        "nearbyMap", "mapBase", "map3D", "mapPOI", "mapTraffic", "directionsApp",
         // Stations
         "stationPlatformMap", "stationBoardByPlatform", "stationChangeGuide", "stationPhotos", "nearbyLessModes", "nearbyHiddenStops",
         // Search and data
-        "searchProvider", "extraLiveSources", "stationExitNumbers",
     ]
 
     static let kind = CloudKind<CloudSetting>(id: \.key, fingerprint: { SHA1.hex($0.plist) })

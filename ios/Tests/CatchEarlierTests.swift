@@ -32,7 +32,7 @@ final class CatchEarlierTests: XCTestCase {
     }
 
     private func changes(_ it: Itinerary, at now: Date) -> [SmartRouting.Change] {
-        SmartRouting.changes(it, at: now, history: { _ in nil }, walkModel: .prior, extraSeconds: 0, learned: nil)
+        SmartRouting.changes(it, at: now, walkModel: .prior, extraSeconds: 0, learned: nil)
     }
 
     /// Walk to S1, subway to S2 (6 min late), train from S2 at 18 to S3.

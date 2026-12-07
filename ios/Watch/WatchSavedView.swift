@@ -100,9 +100,6 @@ struct WatchStopView: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             List {
-                if let notice = CoverageGuide.notice(at: place.coordinate) {
-                    WatchCoverageNote(notices: [notice]).listRowBackground(Color.clear)
-                }
                 if !loaded {
                     HStack { Spacer(); ProgressView(); Spacer() }.listRowBackground(Color.clear)
                 } else if times.isEmpty {

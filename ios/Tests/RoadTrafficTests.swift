@@ -35,13 +35,8 @@ final class RoadTrafficTests: XCTestCase {
         RoadTraffic.Reading(trafficSeconds: traffic, quietSeconds: quiet, routeMeters: meters, measuredAt: at ?? now)
     }
 
-    private let table = DelayHistory.Table(text: """
-    D|2026-11-17|30|2026-10-19
-    M|BUS|w|-30,0,60,120,240|-30,0,30,90,180|0|5000
-    """)
-
-    private func changes(_ it: Itinerary, traffic: Double?, history: DelayHistory.Table? = nil) -> [SmartRouting.Change] {
-        SmartRouting.changes(it, at: now, history: { _ in history }, walkModel: .prior, extraSeconds: 0, learned: nil,
+    private func changes(_ it: Itinerary, traffic: Double?) -> [SmartRouting.Change] {
+        SmartRouting.changes(it, at: now, walkModel: .prior, extraSeconds: 0, learned: nil,
                              traffic: { _ in traffic })
     }
 
@@ -132,24 +127,6 @@ final class RoadTrafficTests: XCTestCase {
         let with = try XCTUnwrap(changes(it, traffic: 600).first)
         XCTAssertEqual(with.chance, without.chance)
         XCTAssertNil(with.trafficMinutes)
-    }
-
-    func testOnlyTrafficBeyondMeasuredDelaysCounts() throws {
-        let bus = try leg("BUS", "A", "B", start: 0, end: 20)
-        let train = try leg("BUS", "B", "C", start: 26, end: 60, route: "de-T_R8")
-        let it = itinerary([bus, train])
-        let measured = try XCTUnwrap(changes(it, traffic: nil, history: table).first)
-        guard case .history = measured.source else { return XCTFail("expected measured chance, got \(measured.source)") }
-        // The measured median delay of buses here is 60 s: 60 s of traffic is nothing new.
-        let usual = try XCTUnwrap(changes(it, traffic: 60, history: table).first)
-        XCTAssertEqual(usual.chance, measured.chance)
-        XCTAssertNil(usual.trafficMinutes)
-        XCTAssertEqual(usual.source, measured.source)
-        // 360 s: 300 s more than usual, and the chance becomes an estimate.
-        let jam = try XCTUnwrap(changes(it, traffic: 360, history: table).first)
-        XCTAssertLessThan(jam.chance, measured.chance)
-        XCTAssertEqual(jam.trafficMinutes, 5)
-        XCTAssertTrue(jam.isEstimate)
     }
 
     func testTransferRiskWarnsOnlyTightAndMarksTheEstimate() throws {

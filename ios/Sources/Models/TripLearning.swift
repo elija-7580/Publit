@@ -44,7 +44,19 @@ enum TripLearning {
 
     static func key(_ c: SmartRouting.Change) -> String {
         let tz = c.incoming.to.tz.flatMap(TimeZone.init(identifier:)) ?? .current
-        return "\(c.incoming.to.stationId)|\(c.outgoing.routeId ?? c.outgoing.lineName)|\(DelayHistory.window(c.outgoing.scheduledStartTime, timeZone: tz))"
+        return "\(c.incoming.to.stationId)|\(c.outgoing.routeId ?? c.outgoing.lineName)|\(timeWindow(c.outgoing.scheduledStartTime, timeZone: tz))"
+    }
+
+    /// p weekday peak, w weekday other, e weekend, n night: the part of the day a departure falls in.
+    private static func timeWindow(_ date: Date, timeZone: TimeZone) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        let h = cal.component(.hour, from: date)
+        let weekday = cal.component(.weekday, from: date)   // 1 Sunday … 7 Saturday
+        if h >= 22 || h < 5 { return "n" }
+        if weekday == 1 || weekday == 7 { return "e" }
+        if (6..<9).contains(h) || (16..<19).contains(h) { return "p" }
+        return "w"
     }
 
     // MARK: Personal walking model (Bayesian linear regression)

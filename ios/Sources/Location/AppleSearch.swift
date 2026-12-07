@@ -39,6 +39,21 @@ enum AppleSearch {
                                 areas: mark.locality.map { [GeocodeArea(name: $0, adminLevel: 8, default: true)] } ?? [],
                                 category: nil)
         }
-        return TransitMapView.Coordinator.match(item, name: name, at: point)
+        return picked(item, name: name, at: point)
+    }
+
+    /// Apple's place in the same shape as a search hit; the position stays the tapped one, so the ID does not change.
+    static func picked(_ item: MKMapItem, name: String, at point: LatLon) -> GeocodeMatch {
+        let mark = item.placemark
+        return .picked(name: name, at: point, street: mark.thoroughfare, houseNumber: mark.subThoroughfare,
+                       locality: mark.locality, country: mark.isoCountryCode,
+                       category: item.pointOfInterestCategory.map(category))
+    }
+
+    /// Apple's point-of-interest categories as short words for the place sheet ("museum", "beach").
+    static func category(_ c: MKPointOfInterestCategory) -> String {
+        var raw = c.rawValue
+        if raw.hasPrefix("MKPOICategory") { raw.removeFirst("MKPOICategory".count) }
+        return raw.lowercased()
     }
 }

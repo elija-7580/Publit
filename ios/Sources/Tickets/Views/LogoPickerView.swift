@@ -135,7 +135,7 @@ struct LogoPickerView: View {
             .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.primary.opacity(0.12)))
             Text(verbatim: candidate.title).font(.caption.weight(.semibold)).lineLimit(1)
-            Text(verbatim: candidate.source == .website ? L10n.t("Website icon") : "Wikimedia Commons")
+            Text(verbatim: "Wikimedia Commons")
                 .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
     }

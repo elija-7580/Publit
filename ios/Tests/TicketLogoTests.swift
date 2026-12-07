@@ -22,7 +22,7 @@ final class TicketLogoTests: XCTestCase {
         XCTAssertNotNil(found["Q83822"]?.website)
     }
 
-    func testCandidatesUseCommonsPNGAndWebsiteIcon() throws {
+    func testCandidatesUseCommonsPNGOnly() throws {
         let found = OperatorLogos.entities(try Fixtures.data("wikidata_entities"), language: "de")
         let list = OperatorLogos.candidates(found, order: ["Q83822"])
         let first = try XCTUnwrap(list.first)
@@ -30,7 +30,7 @@ final class TicketLogoTests: XCTestCase {
         XCTAssertEqual(first.url.host, "commons.wikimedia.org")
         XCTAssertTrue(first.url.absoluteString.contains("Special:FilePath/Logo_%C3%96BB.svg"), first.url.absoluteString)
         XCTAssertTrue(first.url.absoluteString.hasSuffix("width=320"))
-        XCTAssertEqual(list.last?.source, .website)
+        XCTAssertTrue(list.allSatisfy { $0.source == .wikimedia })
         XCTAssertEqual(Set(list.map(\.id)).count, list.count)
     }
 
@@ -38,14 +38,6 @@ final class TicketLogoTests: XCTestCase {
         let ids = OperatorLogos.ids(fromSearch: try Fixtures.data("wikidata_search"))
         XCTAssertEqual(ids.first, "Q668849")
         XCTAssertEqual(OperatorLogos.ids(fromSearch: Data("nonsense".utf8)), [])
-    }
-
-    func testWebsiteIconDomain() {
-        XCTAssertEqual(OperatorLogos.websiteIconURL("https://www.oebb.at/")?.absoluteString,
-                       "https://www.google.com/s2/favicons?domain=oebb.at&sz=256")
-        XCTAssertEqual(OperatorLogos.websiteIconURL("bahn.de")?.absoluteString,
-                       "https://www.google.com/s2/favicons?domain=bahn.de&sz=256")
-        XCTAssertNil(OperatorLogos.websiteIconURL("not a site"))
     }
 
     func testKnownOperatorSkipsTheSearch() async throws {
@@ -72,9 +64,9 @@ final class TicketLogoTests: XCTestCase {
         XCTAssertTrue(requests.all[0].absoluteString.contains("wbsearchentities"))
     }
 
-    func testOfflineLookupFallsBackToTheKnownWebsite() async {
+    func testOfflineLookupGivesNoCandidates() async {
         let list = await OperatorLogos.lookup(name: "FlixBus", language: "en") { _ in throw URLError(.notConnectedToInternet) }
-        XCTAssertEqual(list.map(\.source), [.website])
+        XCTAssertTrue(list.isEmpty)
         let none = await OperatorLogos.lookup(name: "x", language: "en") { _ in Data() }
         XCTAssertTrue(none.isEmpty)
     }

@@ -5,18 +5,18 @@ import FoundationNetworking
 
 /// A logo Publit can offer for a ticket's operator.
 struct LogoCandidate: Identifiable, Hashable, Sendable {
-    enum Source: String, Sendable { case wikimedia, website }
+    enum Source: String, Sendable { case wikimedia }
     let url: URL
     /// The organisation, e.g. "Österreichische Bundesbahnen".
     let title: String
-    /// Shown under the logo: the Commons file name or the website.
+    /// Shown under the logo: the Commons file name.
     let credit: String
     let source: Source
     var id: String { url.absoluteString }
 }
 
 /// Finds operator logos: the logo image (P154) of the operator's Wikidata item, drawn by
-/// Wikimedia Commons as PNG, then the website's app icon. Only the operator's name or
+/// Wikimedia Commons as PNG. No website icon service is used. Only the operator's name or
 /// Wikidata ID is sent, never anything from the ticket itself.
 enum OperatorLogos {
     static let api = URL(string: "https://www.wikidata.org/w/api.php")!
@@ -44,16 +44,6 @@ enum OperatorLogos {
         c.path += name
         c.queryItems = [.init(name: "width", value: String(width))]
         return c.url!
-    }
-
-    /// The website's icon in a usable size (many sites have no apple-touch-icon at a fixed place).
-    static func websiteIconURL(_ website: String) -> URL? {
-        let host = (URLComponents(string: website)?.host ?? website).lowercased()
-        let domain = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-        guard domain.contains("."), !domain.contains(" ") else { return nil }
-        var c = URLComponents(string: "https://www.google.com/s2/favicons")!
-        c.queryItems = [.init(name: "domain", value: domain), .init(name: "sz", value: "256")]
-        return c.url
     }
 
     static func ids(fromSearch data: Data) -> [String] {
@@ -106,8 +96,8 @@ enum OperatorLogos {
         return scored.sorted { ($0.score, -$0.index) > ($1.score, -$1.index) }.map(\.file)
     }
 
-    /// Candidates for the entities in `order`: each one's logos, then its website icon.
-    static func candidates(_ entities: [String: Entity], order: [String], fallbackDomain: String? = nil) -> [LogoCandidate] {
+    /// Candidates for the entities in `order`: each one's logos.
+    static func candidates(_ entities: [String: Entity], order: [String]) -> [LogoCandidate] {
         var out: [LogoCandidate] = []
         var seen = Set<String>()
         func add(_ c: LogoCandidate) { if seen.insert(c.id).inserted { out.append(c) } }
@@ -117,12 +107,6 @@ enum OperatorLogos {
             for file in e.logos.prefix(3) {
                 add(LogoCandidate(url: commonsURL(file: file), title: title, credit: "Wikimedia Commons: \(file)", source: .wikimedia))
             }
-        }
-        let websites = order.compactMap { entities[$0]?.website } + (fallbackDomain.map { [$0] } ?? [])
-        for site in websites.prefix(2) {
-            guard let url = websiteIconURL(site) else { continue }
-            let host = URLComponents(string: site)?.host ?? site
-            add(LogoCandidate(url: url, title: host, credit: host, source: .website))
         }
         return out
     }
@@ -137,15 +121,11 @@ enum OperatorLogos {
         if ids.isEmpty, let data = try? await fetch(searchURL(trimmed, language: language)) {
             ids = Array(Self.ids(fromSearch: data).prefix(4))
         }
-        guard !ids.isEmpty, let data = try? await fetch(entitiesURL(ids, language: language)) else {
-            return known?.domain.flatMap(websiteIconURL).map {
-                [LogoCandidate(url: $0, title: known?.name ?? trimmed, credit: known?.domain ?? "", source: .website)]
-            } ?? []
-        }
+        guard !ids.isEmpty, let data = try? await fetch(entitiesURL(ids, language: language)) else { return [] }
         let found = entities(data, language: language)
         // Search hits without a logo or website are people, places or vehicles of the same name.
         let useful = ids.filter { found[$0].map { !$0.logos.isEmpty || $0.website != nil } ?? false }
-        return candidates(found, order: useful, fallbackDomain: known?.domain)
+        return candidates(found, order: useful)
     }
 
     /// Download with Wikimedia's required identifying User-Agent; images only, at most 2 MB.

@@ -93,7 +93,7 @@ enum CatchEarlier {
         guard let res = try? await TransitousClient.shared.plan(
             from: start.coordinate, to: to.coordinate, time: target.latestArrival, arriveBy: true, options: options,
             stops: PlanStops(from: start.stopId, to: to.stopId)) else { return nil }
-        let ways = await LiveOverlay.apply(res.itineraries, now: now, budget: 3)
+        let ways = res.itineraries
         guard let rescued = pick(ways, for: route, target: target, at: now, changes: { SmartRouting.changes($0, at: now) })
         else { return nil }
         let earlier = minutesEarlier(rescued, than: route)

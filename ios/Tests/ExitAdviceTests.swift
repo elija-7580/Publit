@@ -47,46 +47,6 @@ final class ExitAdviceTests: XCTestCase {
         XCTAssertNotNil(out.boardText)
     }
 
-    func testTheExitNumberJoinsTheAdvice() throws {
-        let it = try munich()
-        let walk = it.legs[4]
-        let exitAt = try XCTUnwrap(WalkRoute(leg: walk, exits: StationExits()).maneuvers.first { $0.level == 0 }?.coordinate)
-        let exits = StationExits(defaults: defaults())
-        exits.store([StationEntrance(id: 1, ref: "A1", coordinate: LatLon(lat: exitAt.lat + 0.003, lon: exitAt.lon)),
-                     StationEntrance(id: 2, ref: "B2", coordinate: LatLon(lat: exitAt.lat + 0.0001, lon: exitAt.lon))], for: walk)
-        let a = try XCTUnwrap(ExitAdvice.forRide(3, in: it.legs, exits: exits))
-        XCTAssertEqual(a.door, "B2")
-        XCTAssertFalse(a.doorSaved)
-        XCTAssertEqual(a.reason, "Closest to exit B2")
-        XCTAssertTrue(try XCTUnwrap(a.short).hasSuffix("Exit B2"))
-    }
-
-    func testAnExitPickedByTheUserIsRememberedForStationAndDestination() throws {
-        let it = try munich()
-        let walk = it.legs[4]
-        let exitAt = try XCTUnwrap(WalkRoute(leg: walk, exits: StationExits()).maneuvers.first { $0.level == 0 }?.coordinate)
-        let store = defaults()
-        let exits = StationExits(defaults: store)
-        let far = StationEntrance(id: 1, ref: "A1", coordinate: LatLon(lat: exitAt.lat + 0.002, lon: exitAt.lon))
-        exits.store([far, StationEntrance(id: 2, ref: "B2", coordinate: LatLon(lat: exitAt.lat + 0.0001, lon: exitAt.lon)),
-                     StationEntrance(id: 3, ref: "B2", coordinate: exitAt),
-                     StationEntrance(id: 4, ref: nil, coordinate: exitAt)], for: walk)
-        XCTAssertEqual(exits.choices(for: walk).compactMap(\.label), ["A1", "B2"], "one per sign, unsigned doors left out")
-        exits.setPreferred(far, for: walk)
-        let a = try XCTUnwrap(ExitAdvice.forRide(3, in: it.legs, exits: exits))
-        XCTAssertEqual(a.door, "A1")
-        XCTAssertTrue(a.doorSaved)
-        XCTAssertEqual(WalkRoute(leg: walk, exits: exits).exitDoor?.label, "A1", "the walking directions use it too")
-        // Kept across launches (another instance, same defaults), and found again by its sign if the node changed.
-        let later = StationExits(defaults: store)
-        later.store([StationEntrance(id: 99, ref: "A1", coordinate: far.coordinate)], for: walk)
-        XCTAssertEqual(later.preferred(for: walk)?.id, 99)
-        // Another destination from the same station: not this choice.
-        XCTAssertNotEqual(StationExits.preferenceKey(walk), StationExits.preferenceKey(it.legs[2]))
-        exits.setPreferred(nil, for: walk)
-        XCTAssertEqual(ExitAdvice.forRide(3, in: it.legs, exits: exits)?.door, "B2", "back to the automatic choice")
-    }
-
     func testPartOfTheTrainAlongTheDirectionOfTravel() throws {
         let ride = try munich().legs[3]
         let h = try heading(ride)
@@ -124,21 +84,13 @@ final class ExitAdviceTests: XCTestCase {
         XCTAssertTrue(ExitAdvice.all(it.legs, exits: StationExits(defaults: defaults())).isEmpty)
     }
 
-    func testNotRightIsRememberedForStationLineAndDirectionAndReportedWithoutPersonalData() throws {
+    func testNotRightIsRememberedForStationLineAndDirection() throws {
         let it = try munich()
         let store = defaults()
         let exits = StationExits(defaults: store)
         let said = try XCTUnwrap(ExitAdvice.forRide(1, in: it.legs, exits: exits)?.part)
         let right: ExitAdvice.Part = said == .back ? .front : .back
-        let report = try XCTUnwrap(ExitAdvice.correct(1, in: it.legs, to: right, exits: exits))
-        XCTAssertEqual(report.said, said.rawValue)
-        XCTAssertEqual(report.right, right.rawValue)
-        XCTAssertTrue(report.change)
-        XCTAssertEqual(report.station, it.legs[1].to.name)
-        XCTAssertEqual(report.line, it.legs[1].lineName)
-        XCTAssertEqual(report.lat, (report.lat * 1000).rounded() / 1000, "position rounded to about 100 m")
-        let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(report)) as? [String: Any])
-        XCTAssertEqual(Set(sent.keys), ["station", "line", "headsign", "mode", "said", "right", "change", "lat", "lon", "platform", "app"])
+        ExitAdvice.correct(1, in: it.legs, to: right, exits: exits)
         // Shown from now on, also by another instance (next launch), and only for this ride.
         let a = try XCTUnwrap(ExitAdvice.forRide(1, in: it.legs, exits: StationExits(defaults: store)))
         XCTAssertEqual(a.part, right)
@@ -146,9 +98,9 @@ final class ExitAdviceTests: XCTestCase {
         XCTAssertTrue(a.forChange)
         XCTAssertFalse(ExitAdvice.forRide(3, in: it.legs, exits: exits)?.partSaved ?? false)
         XCTAssertEqual(ExitAdvice.forRide(1, in: it.legs, exits: exits, corrected: false)?.part, said)
-        // Agreeing with Publit sends nothing; going back to Publit's suggestion forgets it.
-        XCTAssertNil(ExitAdvice.correct(1, in: it.legs, to: said, exits: exits))
-        XCTAssertNil(ExitAdvice.correct(1, in: it.legs, to: nil, exits: exits))
+        // Going back to Publit's suggestion forgets the correction.
+        ExitAdvice.correct(1, in: it.legs, to: said, exits: exits)
+        ExitAdvice.correct(1, in: it.legs, to: nil, exits: exits)
         XCTAssertEqual(ExitAdvice.forRide(1, in: it.legs, exits: exits)?.partSaved, false)
     }
 

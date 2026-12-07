@@ -93,8 +93,8 @@ final class AppleCompleter: NSObject, MKLocalSearchCompleterDelegate {
 }
 
 /// The place search shared by Plan (From/To), Nearby ("Where to now?"), saved places and the map:
-/// stops from Transitous, addresses and places from Apple Maps' autocomplete (or Google's, when it
-/// is switched on in Settings), in one list ordered like Apple Maps (`PlaceSearchRanking`).
+/// stops from Transitous, addresses and places from Apple Maps' autocomplete, in one list ordered
+/// like Apple Maps (`PlaceSearchRanking`).
 @MainActor
 @Observable
 final class PlaceSearchModel {
@@ -107,8 +107,6 @@ final class PlaceSearchModel {
     private(set) var resolving: String?
 
     @ObservationIgnored private let apple = AppleCompleter()
-    @ObservationIgnored private var google: [String: GooglePlaces.Suggestion] = [:]
-    @ObservationIgnored private var googleSession = UUID().uuidString
     @ObservationIgnored private var token = UUID()
 
     static func key(_ text: String, _ scope: PlaceSearchScope) -> String {
@@ -151,10 +149,8 @@ final class PlaceSearchModel {
         }
 
         let near = SearchBias.position(for: query, location: location)
-        let useGoogle = GooglePlaces.isActive && scope != .stops
         let transitTask = Task { try await Self.transit(query, near: near, scope: scope) }
         let suggestions: [PlaceSuggestion] = await withTaskCancellationHandler {
-            if useGoogle { return await googleSuggestions(query, near: location, scope: scope) }
             return await apple.complete(query, near: near, scope: scope)
         } onCancel: { transitTask.cancel() }
         guard !Task.isCancelled, token == mine else { transitTask.cancel(); return }
@@ -173,8 +169,8 @@ final class PlaceSearchModel {
         switch transit {
         case .success(let found):
             var fallback: [GeocodeMatch] = []
-            // Neither Apple nor Google suggested anything: one full Apple search before giving up.
-            if suggestions.isEmpty, scope != .stops, !useGoogle {
+            // Apple suggested nothing: one full Apple search before giving up.
+            if suggestions.isEmpty, scope != .stops {
                 fallback = await AppleSearch.places(query, near: near, addresses: scope != .places, places: scope != .addresses)
                 guard !Task.isCancelled, token == mine else { return }
             }
@@ -184,7 +180,7 @@ final class PlaceSearchModel {
             searched = key
         case .failure(let error):
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-            // Transitous failed: Apple's or Google's addresses and places still help (not the stops).
+            // Transitous failed: Apple's addresses and places still help (not the stops).
             if !suggestions.isEmpty {
                 hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
                 errorMessage = nil
@@ -223,18 +219,6 @@ final class PlaceSearchModel {
         return r
     }
 
-    private func googleSuggestions(_ text: String, near: LatLon?, scope: PlaceSearchScope) async -> [PlaceSuggestion] {
-        guard let list = try? await GooglePlaces.autocomplete(text, near: near, session: googleSession) else { return [] }
-        var out: [PlaceSuggestion] = []
-        for g in list where !g.isStop {
-            if scope == .addresses, !g.isAddress { continue }
-            if scope == .places, g.isAddress { continue }
-            google[g.id] = g
-            out.append(PlaceSuggestion(id: g.id, title: g.name, subtitle: g.subtitle, source: .google, isAddress: g.isAddress))
-        }
-        return out
-    }
-
     /// The place behind a suggestion, with coordinates; nil (and a message) when it cannot be found.
     func resolve(_ s: PlaceSuggestion) async -> GeocodeMatch? {
         resolving = s.id
@@ -245,12 +229,6 @@ final class PlaceSearchModel {
             // The completion is gone (a newer search): ask Apple by its words.
             let text = s.subtitle.isEmpty ? s.title : s.title + ", " + s.subtitle
             if let m = await AppleSearch.places(text, near: nil).first { return m }
-        case .google:
-            if let g = google[s.id], let m = try? await GooglePlaces.place(g, session: googleSession) {
-                // The session ends with the pick; the next typing starts a new one.
-                googleSession = UUID().uuidString
-                return m
-            }
         }
         errorMessage = L10n.t("No matches.")
         return nil

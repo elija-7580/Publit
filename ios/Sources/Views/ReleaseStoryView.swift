@@ -2,7 +2,7 @@ import MapKit
 import SwiftUI
 
 /// The interactive "What's new" (`ReleaseStory`): an intro, one card per feature with a small live
-/// demo and "Try it", the fixes, and the community card last. Swipe or use the buttons; nothing
+/// demo and "Try it", and the fixes last. Swipe or use the buttons; nothing
 /// moves on by itself. Shown full screen after an update, and again from Settings.
 struct ReleaseStoryView: View {
     let story: ReleaseStory
@@ -11,8 +11,6 @@ struct ReleaseStoryView: View {
     let onClose: () -> Void
 
     @State private var page = 0
-    @State private var openWishes = false
-    @State private var openSupport = false
 
     init(story: ReleaseStory, onTry: ((ReleaseStory.Target) -> Void)? = nil, onClose: @escaping () -> Void) {
         self.story = story
@@ -21,11 +19,11 @@ struct ReleaseStoryView: View {
     }
 
     private enum Page: Hashable {
-        case intro, card(ReleaseStory.Card), fixes, community
+        case intro, card(ReleaseStory.Card), fixes
     }
 
     private var pages: [Page] {
-        [.intro] + story.cards.map { .card($0) } + [.fixes, .community]
+        [.intro] + story.cards.map { .card($0) } + [.fixes]
     }
 
     var body: some View {
@@ -51,8 +49,6 @@ struct ReleaseStoryView: View {
                 footer
             }
             .background(Color.ground.ignoresSafeArea())
-            .navigationDestination(isPresented: $openWishes) { WishesView() }
-            .navigationDestination(isPresented: $openSupport) { SupportView() }
             .toolbar(.hidden, for: .navigationBar)
         }
         .accessibilityIdentifier("releaseStory")
@@ -131,7 +127,6 @@ struct ReleaseStoryView: View {
         case .intro: intro
         case .card(let card): cardPage(card, active: active)
         case .fixes: fixes
-        case .community: community
         }
     }
 
@@ -204,18 +199,6 @@ struct ReleaseStoryView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-    }
-
-    private var community: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            StoryChip(text: L10n.t("Publit is a community project"), highlighted: true)
-            Text("What should come next?")
-                .font(.largeTitle.weight(.heavy))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            CommunityCard(open: { openWishes = true }, support: { openSupport = true })
-        }
-        .accessibilityIdentifier("storyCommunity")
     }
 
     private func chip(_ credit: ReleaseStory.Credit) -> String {

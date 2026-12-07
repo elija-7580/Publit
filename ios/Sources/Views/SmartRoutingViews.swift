@@ -92,7 +92,6 @@ struct ChangeChanceRow: View {
     /// Where the chance comes from, in small print under the change.
     static func sourceText(_ source: SmartRouting.Change.Source) -> String {
         switch source {
-        case .history(let n): return L10n.f("Based on %lld past trips", n)
         case .estimate: return L10n.t("Estimate")
         case .throughRun: return L10n.t("Same vehicle continues")
         }

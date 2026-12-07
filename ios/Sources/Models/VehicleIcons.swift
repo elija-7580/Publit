@@ -3,14 +3,10 @@
 
 import Foundation
 
-/// Publit's own vehicle pictures for the live map (#32, layer "Vehicles as icons", off by default):
-/// one small side view per kind of vehicle, in the line's colour. The drawings are in
-/// `VehicleIconArt` (app only); this is which picture a MOTIS mode gets.
+/// The kind of vehicle a MOTIS mode is (for its picture). The "Vehicles as icons" map layer that drew
+/// these pictures was removed with the native map.
 enum VehicleIconKind: String, CaseIterable, Sendable {
     case subway, tram, bus, coach, regional, longDistance, ferry, cableCar, funicular
-
-    /// `@AppStorage` key of the layer; false (the usual line badges) until it is switched on.
-    static let defaultsKey = "mapVehicleIcons"
 
     /// - "METRO" is the S-Bahn in MOTIS (old name of SUBURBAN), so it is a train here too.
     /// - "CABLE_CAR" is MOTIS' old name for funiculars (GTFS 5, cable tram), not for gondolas.

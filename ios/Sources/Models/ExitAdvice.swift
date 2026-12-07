@@ -64,11 +64,10 @@ extension ExitAdvice {
         var advice = ExitAdvice(part: nil)
         var target: LatLon?
         if let walk = legs[safe: index + 1], !walk.isTransit {
-            let route = WalkRoute(leg: walk, exits: exits)
+            let route = WalkRoute(leg: walk)
             if StationExits.leavesStation(legs, at: index + 1) {
                 if let door = route.exitDoor {
                     advice.door = door.label
-                    advice.doorSaved = door.label != nil && exits.preferred(for: walk)?.label == door.label
                 }
             } else {
                 advice.forChange = legs[safe: index + 2]?.isTransit ?? false
@@ -107,39 +106,12 @@ extension ExitAdvice {
         return [StationExits.areaKey(ride.to.coordinate), ride.lineName, ride.headsign ?? "", target].joined(separator: "|")
     }
 
-    /// Remembers the part the user says is right for this ride (nil: back to what Publit works out)
-    /// and returns the anonymous report for publit.eu, when Publit had said something else.
-    @discardableResult
-    static func correct(_ index: Int, in legs: [Leg], to part: Part?, exits: StationExits = .shared) -> TrainPartReport? {
-        guard let key = correctionKey(index, in: legs), let ride = legs[safe: index] else { return nil }
-        let said = forRide(index, in: legs, exits: exits, corrected: false)
+    /// Remembers the part the user says is right for this ride (nil: back to what Publit works out).
+    /// Stays on the device: nothing is sent anywhere.
+    static func correct(_ index: Int, in legs: [Leg], to part: Part?, exits: StationExits = .shared) {
+        guard let key = correctionKey(index, in: legs), legs[safe: index] != nil else { return }
         exits.setCorrectedPart(part, for: key)
-        guard let part, part != said?.part else { return nil }
-        var forChange = said?.forChange ?? false
-        if !forChange, let next = legs[safe: index + 1] {
-            forChange = next.isTransit || (legs[safe: index + 2]?.isTransit == true && !StationExits.leavesStation(legs, at: index + 1))
-        }
-        return TrainPartReport(station: ride.to.name, line: ride.lineName, headsign: ride.headsign ?? "", mode: ride.mode,
-                               said: said?.part?.rawValue ?? "", right: part.rawValue, change: forChange,
-                               lat: (ride.to.coordinate.lat * 1000).rounded() / 1000,
-                               lon: (ride.to.coordinate.lon * 1000).rounded() / 1000)
     }
-}
-
-/// "Board at the back" was right, not "at the front": sent to publit.eu without anything about the
-/// person or the device (station, line, direction, what was said and what is right, rounded position).
-struct TrainPartReport: Codable, Equatable, Sendable {
-    let station: String
-    let line: String
-    let headsign: String
-    let mode: String
-    let said: String
-    let right: String
-    let change: Bool
-    let lat: Double
-    let lon: Double
-    var platform = "ios"
-    var app = AppInfo.version
 }
 
 extension StationExits {

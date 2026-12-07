@@ -15,8 +15,7 @@ enum ChangeRiskNotifier {
         if let here {
             let pace = speed ?? (UserDefaults.standard.object(forKey: SmartRouting.measuredSpeedKey) as? Double ?? 1.3)
             changes = changes.map { c in
-                let table = DelayHistoryStore.shared.table(country: DelayHistory.country(ofId: c.outgoing.routeId))
-                guard let p = ChangeWatch.onFoot(c, here: here, now: now, speed: pace, table: table) else { return c }
+                guard let p = ChangeWatch.onFoot(c, here: here, now: now, speed: pace) else { return c }
                 return SmartRouting.Change(stopName: c.stopName, incoming: c.incoming, outgoing: c.outgoing, outgoingIndex: c.outgoingIndex,
                                            walkSeconds: c.walkSeconds, spareMinutes: c.spareMinutes, chance: min(c.chance, p),
                                            source: c.source, walk: c.walk)

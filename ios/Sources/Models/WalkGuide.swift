@@ -108,8 +108,7 @@ struct WalkRoute: Sendable {
     /// A new instruction needs this much walking since the last one (no zigzag in passages).
     static let minSpacing = 10.0
 
-    /// - Parameter exits: exit numbers of underground stations (see `StationExits`).
-    init(leg: Leg, exits: StationExits = .shared) {
+    init(leg: Leg) {
         var path: [LatLon] = []
         var marks: [(along: Double, step: StepInstruction)] = []
         var walked = 0.0
@@ -188,16 +187,7 @@ struct WalkRoute: Sendable {
         let scale = leg.distance.map { walked > 0 ? $0 / walked : 1 }.flatMap { (0.7...1.6).contains($0) ? $0 : nil } ?? 1
         self.scale = scale
         for i in out.indices.dropLast() { out[i].distance = max(0, out[i + 1].along - out[i].along) * scale }
-        let exitAt = Self.markExit(&out, startLevel: marks.first?.step.fromLevel, start: leg.from.coordinate)
-        if let entrances = exits.entrances(for: leg) {
-            let nodes = Set((leg.steps ?? []).flatMap { [$0.fromOsmNode, $0.toOsmNode] }.compactMap { $0 })
-            // The user's own exit for this station and destination comes first.
-            if let e = exits.preferred(for: leg)
-                ?? StationExits.pick(entrances, path: path, exit: exitAt.map { (out[$0].coordinate, out[$0].along) }, nodes: nodes) {
-                out[exitAt ?? 0].exitRef = e.label
-                out[exitAt ?? 0].exitPoint = e.coordinate
-            }
-        }
+        _ = Self.markExit(&out, startLevel: marks.first?.step.fromLevel, start: leg.from.coordinate)
         maneuvers = out
     }
 
