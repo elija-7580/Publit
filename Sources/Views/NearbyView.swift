@@ -759,6 +759,15 @@ struct StopDeparturesView: View {
                 }
             }
             if stopPhotos { StopPhotosSection(photos: photos) }
+            // Wish #60: something wrong at this stop (platforms, stairs)? Fix it in OpenStreetMap with your own account.
+            Section {
+                Link(destination: OSMEdit.url(at: coordinate)) {
+                    Label(L10n.t("Edit in OpenStreetMap"), systemImage: "pencil")
+                        .font(.subheadline.weight(.semibold))
+                }
+            } footer: {
+                Text(L10n.t("Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too."))
+            }
         }
         .readableWidth()
         .inkList(hero: hero, onExpand: { showsMap = true }) { insets in

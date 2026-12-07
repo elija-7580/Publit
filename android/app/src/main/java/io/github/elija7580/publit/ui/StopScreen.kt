@@ -190,6 +190,19 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     }
                 }
             }
+            // Wish #60: something wrong at this stop (platforms, stairs)? Fix it in OpenStreetMap with your own account.
+            at?.let { c -> item("osm") {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 6.dp)) {
+                    Text(L10n.t("Edit in OpenStreetMap"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                        modifier = Modifier.clickable {
+                            runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(io.github.elija7580.publit.data.ShareLinks.osmEdit(c))).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        }.padding(vertical = 6.dp))
+                    Text(L10n.t("Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too."),
+                        color = ink.muted, fontSize = 13.sp)
+                }
+            } }
         }
     }
 }

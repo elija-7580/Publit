@@ -572,6 +572,17 @@ enum LiveMap {
     /// vehicles move in hops, "like pigeons", Munich, 18.11.2026). Each target is where the vehicle
     /// will be when the glide ends (`now + glide`), so the pin is on time instead of a tick behind.
     static func glide(tick: TimeInterval) -> TimeInterval { tick + Swift.max(0.5, tick * 0.25) }
+    /// Fastest a vehicle pin may appear to glide (m/s, about 430 km/h). Anything faster is a jump.
+    static let maxGlideSpeed = 120.0
+    /// Whether a pin should glide from `from` to `to`, or jump there at once. After the app or the map
+    /// was away (background, another tab, a pan that held the updates back), the first update would
+    /// otherwise race every vehicle across minutes of travel in one glide ("trains move fast for a few
+    /// seconds", #368). So: jump when the last update is more than a few glides old, or when the glide
+    /// would be faster than any train.
+    static func shouldGlide(from: LatLon, to: LatLon, glide: TimeInterval, sinceLastUpdate: TimeInterval?) -> Bool {
+        guard glide > 0, let gap = sinceLastUpdate, gap <= 3 * glide else { return false }
+        return from.distance(to: to) / glide <= maxGlideSpeed
+    }
     /// Simplification for a map showing `spanMeters` across: about a pixel or two.
     /// Up to a few hundred metres zoomed out over a region, where a pixel is that much.
     static func tolerance(spanMeters: Double) -> Double { Swift.max(2, Swift.min(500, spanMeters / 800)) }

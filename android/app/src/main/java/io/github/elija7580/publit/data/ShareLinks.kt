@@ -71,6 +71,8 @@ object ShareLinks {
 
     fun web(appLink: String): String = "https://$WEB_HOST$WEB_PATH#" + appLink.removePrefix("publit://")
     fun route(r: SharedRoute) = web("publit://route?" + r.query)
+    /** "Edit in OpenStreetMap" at a stop (wish #60, OSMEdit on iOS): openstreetmap.org's editor, own OSM account. */
+    fun osmEdit(at: LatLon): String = String.format(java.util.Locale.ROOT, "https://www.openstreetmap.org/edit#map=19/%.6f/%.6f", at.lat, at.lon)
     fun stop(id: String, name: String, at: LatLon) =
         web("publit://stop/" + encode(id) + "?name=" + encode(name) + "&lat=" + at.lat + "&lon=" + at.lon)
 

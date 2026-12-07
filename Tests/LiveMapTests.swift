@@ -419,4 +419,13 @@ final class LiveMapTests: XCTestCase {
         XCTAssertTrue(LiveMap.shows("BUS", tier: .city, buses: true))
         XCTAssertFalse(LiveMap.shows("COACH", tier: .city, buses: true))
     }
+
+    func testPinsJumpAfterAPauseInsteadOfRacing() {
+        // #368: back from the background, vehicles raced minutes of travel in one glide.
+        let a = LatLon(lat: 48.20, lon: 16.37), near = LatLon(lat: 48.2001, lon: 16.37), far = LatLon(lat: 48.22, lon: 16.37)
+        XCTAssertTrue(LiveMap.shouldGlide(from: a, to: near, glide: 2.5, sinceLastUpdate: 2), "a normal tick glides")
+        XCTAssertFalse(LiveMap.shouldGlide(from: a, to: near, glide: 2.5, sinceLastUpdate: 90), "after a pause the pin jumps")
+        XCTAssertFalse(LiveMap.shouldGlide(from: a, to: near, glide: 2.5, sinceLastUpdate: nil), "the first update jumps")
+        XCTAssertFalse(LiveMap.shouldGlide(from: a, to: far, glide: 2.5, sinceLastUpdate: 2), "2 km in 2.5 s is a jump, not a train")
+    }
 }
