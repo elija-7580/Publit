@@ -23,6 +23,9 @@ import java.time.Instant
  * when it reads correctly; 304 and every error keep it.
  */
 object WalletPassUpdates {
+    /** Off: see [refresh]. */
+    const val UPDATES_FROM_ISSUERS = false
+
     /** At most one automatic check per pass in this time. */
     val INTERVAL: Duration = Duration.ofHours(6)
     /** Pull to refresh asks again sooner, but not more than once a minute per pass. */
@@ -127,7 +130,12 @@ object WalletPassUpdates {
         }
     }
 
+    /**
+     * Not called: a pass's update address belongs to its issuer, a third-party server, and Publit calls no outside server
+     * (owner's rule, 2026-12-07). The pass keeps the copy it was imported with.
+     */
     private suspend fun refresh(store: PassStore, p: TicketPass): Boolean {
+        if (!UPDATES_FROM_ISSUERS) return false
         val ws = p.webService ?: return false
         val request = request(ws) ?: return false
         // Offline or failed to connect: nothing reached the server, so the next opening tries again.

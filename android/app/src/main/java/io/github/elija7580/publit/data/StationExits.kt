@@ -1,13 +1,9 @@
 package io.github.elija7580.publit.data
 
-import io.github.elija7580.publit.BuildConfigInfo
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -16,8 +12,9 @@ data class StationEntrance(val id: Long, val ref: String, val coordinate: LatLon
 
 /**
  * The signed exit number for walks that come up from an underground station: "Take exit B2" (StationExits on iOS).
- * OpenStreetMap has it as `ref` on `railway=subway_entrance`; asked from Overpass once per station, kept on disk
- * for 30 days ([cacheFile]).
+ * OpenStreetMap has it as `ref` on `railway=subway_entrance`. Publit asks no outside server for it any more (the
+ * public Overpass servers are not used, owner's rule): the entrances found before stay in the disk copy ([cacheFile]),
+ * and an area with none gives no exit number, so the walk says only the part.
  */
 object StationExits {
     const val RADIUS = 250.0
@@ -27,8 +24,6 @@ object StationExits {
     const val MAX_DETOUR = 150.0
     /** Where the walk heads, for that: this far along it (or its end). */
     const val HEADING_AHEAD = 300.0
-    private val endpoints = listOf("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-        "https://overpass.private.coffee/api/interpreter")
 
     private val areas = ConcurrentHashMap<String, List<StationEntrance>>()
     /** When each area was looked up, for [CACHE_LIFETIME]. */
@@ -42,7 +37,6 @@ object StationExits {
     const val EMPTY_LIFETIME = 3L * 24 * 3600 * 1000
     const val CACHE_LIMIT = 400
     private val walks = ConcurrentHashMap<String, String>()
-    private val failed = ConcurrentHashMap<String, Long>()
 
     /** The walk after a ride that ends underground, unless it only changes to another underground platform. */
     fun leavesUnderground(legs: List<Leg>, i: Int): Boolean {
@@ -69,7 +63,7 @@ object StationExits {
         walks[walkKey(leg)] = area; areas[area] = entrances; fetchedAt[area] = at
     }
 
-    fun clear() { areas.clear(); walks.clear(); failed.clear(); fetchedAt.clear(); cacheLoaded = false }
+    fun clear() { areas.clear(); walks.clear(); fetchedAt.clear(); cacheLoaded = false }
 
     @Synchronized
     private fun loadCache() {
@@ -109,75 +103,22 @@ object StationExits {
         }
     }
 
-    /** Looks up the stations the itinerary leaves on foot; true when it has exit numbers. */
+    /** Whether the stations the itinerary leaves on foot have exit numbers in the disk copy; no request is made. */
     suspend fun load(it: Itinerary): Boolean = withContext(Dispatchers.IO) {
         loadCache()
         var found = false
-        var changed = false
         val now = System.currentTimeMillis()
         for (i in it.legs.indices) {
             if (!leavesUnderground(it.legs, i)) continue
             val leg = it.legs[i]
             val area = areaKey(leg.from.coordinate)
             walks[walkKey(leg)] = area
-            val kept = areas[area]
-            if (kept != null) {
-                found = found || kept.isNotEmpty()
-                val age = now - (fetchedAt[area] ?: now)
-                if (age < (if (kept.isEmpty()) EMPTY_LIFETIME else CACHE_LIFETIME)) continue
-            }
-            val f = failed[area]
-            if (f != null && now - f < 300_000) continue
-            // Failed: what is kept from before stays in use.
-            val result = requestWithRetry(leg.from.coordinate)
-            if (result == null) failed[area] = now
-            else { areas[area] = result; fetchedAt[area] = now; changed = true; found = found || result.isNotEmpty() }
+            val kept = areas[area] ?: continue
+            val age = now - (fetchedAt[area] ?: now)
+            if (age >= (if (kept.isEmpty()) EMPTY_LIFETIME else CACHE_LIFETIME)) continue
+            found = found || kept.isNotEmpty()
         }
-        if (changed) saveCache()
         found
-    }
-
-    fun query(p: LatLon): String {
-        val at = String.format(Locale.ROOT, "%d,%.6f,%.6f", RADIUS.toInt(), p.lat, p.lon)
-        return "[out:json][timeout:10];" +
-            "(node(around:$at)[\"railway\"~\"^(subway_entrance|train_station_entrance)$\"][\"ref\"];" +
-            "node(around:$at)[\"public_transport\"=\"entrance\"][\"ref\"];);out;"
-    }
-
-    private fun request(p: LatLon, servers: List<String> = endpoints): List<StationEntrance>? {
-        val body = "data=" + URLEncoder.encode(query(p), "UTF-8")
-        for (e in servers) {
-            val text = runCatching {
-                val conn = (URL(e).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 15_000
-                    setRequestProperty("Content-Type", "application/x-www-form-urlencoded"); setRequestProperty("User-Agent", BuildConfigInfo.userAgent)
-                }
-                try { conn.outputStream.use { it.write(body.toByteArray()) }; if (conn.responseCode != 200) null else conn.inputStream.bufferedReader().use { it.readText() } }
-                finally { conn.disconnect() }
-            }.getOrNull() ?: continue
-            return runCatching { parse(text) }.getOrNull() ?: continue
-        }
-        return null
-    }
-
-    /** Each server once, then the main one again after a short wait: it is often only busy for a moment
-     *  (429, 504), and the other public servers are down for days at times (04.12.2026 both answered "200"
-     *  with an error page), so one busy answer used to mean no exit numbers at all. */
-    private suspend fun requestWithRetry(p: LatLon): List<StationEntrance>? {
-        request(p)?.let { return it }
-        kotlinx.coroutines.delay(2_000)
-        return request(p, endpoints.take(1))
-    }
-
-    fun parse(text: String): List<StationEntrance> {
-        val els = JSONObject(text).getJSONArray("elements")
-        return (0 until els.length()).mapNotNull { i ->
-            val el = els.optJSONObject(i) ?: return@mapNotNull null
-            if (!el.has("lat") || !el.has("lon")) return@mapNotNull null
-            val tags = el.optJSONObject("tags")
-            val ref = (tags?.optString("ref")?.let(::clean) ?: tags?.optString("local_ref")?.let(::clean)) ?: return@mapNotNull null
-            StationEntrance(el.optLong("id"), ref, LatLon(el.getDouble("lat"), el.getDouble("lon")))
-        }
     }
 
     /** Exit numbers are short ("A", "B2", "12"); longer refs are internal codes, not signs. */

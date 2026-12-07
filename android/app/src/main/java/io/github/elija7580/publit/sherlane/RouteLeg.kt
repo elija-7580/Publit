@@ -49,10 +49,14 @@ object RouteLegs {
     const val MAX_LEGS = 50
 
     /**
-     * A Publit leg as the price and journey calls send it. The operator's GlobalId is not on a Publit leg yet, so it is
-     * left out: the server then prices by name and station only, and says so when it cannot price a leg.
+     * A Publit leg as the price and journey calls send it. The operator's GlobalId comes from the map's plan
+     * (`Leg.operatorGlobalId`), and each end's station GlobalId from the map's place (`Place.globalId`), so the server
+     * can price the ride by its agency and stations. A leg without them is sent without them, and the server says so.
      */
     fun fromLeg(leg: Leg): RouteLeg = RouteLeg(
+        operatorGlobalId = leg.operatorGlobalId,
+        fromStationGlobalId = leg.from.globalId,
+        toStationGlobalId = leg.to.globalId,
         mode = leg.mode,
         isTransit = leg.isTransit,
         startTime = leg.startTime.toString(),

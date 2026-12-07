@@ -186,15 +186,13 @@ data class ShopSearch(
         "https://shop.flixbus.com/search?departureCity=${URLEncoder.encode(fromCity, "UTF-8")}" +
             "&arrivalCity=${URLEncoder.encode(toCity, "UTF-8")}&rideDate=${format("dd.MM.yyyy")}&adult=1"
 
-    /** The finished search link; for FlixBus this looks up both cities (only the stop names go to FlixBus). */
+    /**
+     * The finished search link. DB has one. FlixBus needs its city ids from FlixBus' own city search, which Publit no longer
+     * asks (the app calls no outside server, owner's rule): null, and the caller opens the operator's own page instead.
+     */
     suspend fun resolve(): String? = when (shop) {
         Shop.DB -> dbURL
-        Shop.FLIX -> coroutineScope {
-            val a = async { FlixCities.id(from, fromName) }
-            val b = async { FlixCities.id(to, toName) }
-            val fromCity = a.await(); val toCity = b.await()
-            if (fromCity != null && toCity != null && fromCity != toCity) flixURL(fromCity, toCity) else null
-        }
+        Shop.FLIX -> null
     }
 
     companion object {
@@ -236,25 +234,4 @@ object FlixCities {
             .filter { it.second <= 50_000 }.minByOrNull { it.second }?.first
 
     fun decode(body: String): List<City> = json.decodeFromString(ListSerializer(City.serializer()), body)
-
-    suspend fun id(near: LatLon, name: String): String? = withContext(Dispatchers.IO) {
-        val key = "$name@${Math.round(near.lat * 100)},${Math.round(near.lon * 100)}"
-        cache[key]?.let { return@withContext it }
-        for (q in queries(name)) {
-            val url = "https://global.api.flixbus.com/search/autocomplete/cities?q=" + URLEncoder.encode(q, "UTF-8") +
-                "&lang=en&flixbus_cities_only=false"
-            val body = try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 6_000; readTimeout = 6_000
-                    setRequestProperty("User-Agent", BuildConfigInfo.userAgent)
-                    setRequestProperty("Accept", "application/json")
-                }
-                try { if (conn.responseCode == 200) conn.inputStream.bufferedReader().readText() else null } finally { conn.disconnect() }
-            } catch (_: Exception) { null } ?: continue
-            val city = runCatching { nearest(decode(body), near) }.getOrNull() ?: continue
-            cache[key] = city.id
-            return@withContext city.id
-        }
-        null
-    }
 }

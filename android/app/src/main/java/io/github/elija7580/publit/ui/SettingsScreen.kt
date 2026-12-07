@@ -324,6 +324,7 @@ fun SettingsScreen(prefs: SharedPreferences, onStory: () -> Unit = {}, onAccount
                     Group(L10n.t("Data"), footer = listOf(
                         L10n.t("Times marked live come from the operator's real-time feed; all others are timetable times."),
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
+                        LinkRow(L10n.t("Data sources")) { open(io.github.elija7580.publit.data.AppConfig.mapBaseUrl + "map/data-sources.html") }
                         LinkRow(L10n.t("Map data © OpenStreetMap contributors")) { open("https://www.openstreetmap.org/copyright") }
                     }
                 }

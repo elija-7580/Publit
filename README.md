@@ -125,13 +125,13 @@ docs/             design, data sources, coverage, CI, localization notes
 
 #### Data
 
-- **Routing, timetables, real time:** Sherlane's two APIs, TransitGraph (map, routing, live data) and Sherlane (accounts, tickets, fares). The app no longer calls Transitous. Responses are cached (`ResponseCache`, `MapStopCache`) to keep load on the community servers low.
+- **Routing, timetables, real time:** Sherlane's two APIs, TransitGraph (map, routing, live data) and Sherlane (accounts, tickets, fares). The app no longer calls Transitous or any other outside server: it calls only the two APIs above.
 - **Map:** Apple Maps by default; Google Maps SDK only if chosen in Settings and an API key is set.
 - **Place search:** TransitGraph's search; no Google services (the Google Places and Google Maps SDK paths were removed from iOS).
 - **Storage:** everything (favourites, trips, tickets) stays on the device as JSON files. No account, no analytics, no backend except the optional pass signer.
 - **Upstream fixes:** where a city's feed is missing or broken, it is fixed upstream so every open app benefits, e.g. [`feeds/amtab-gtfsrt`](feeds/amtab-gtfsrt) converts the Bari city bus (AMTAB) real-time data into standard GTFS-Realtime.
 
-- **Missing data:** `ios/Sources/Models/Coverage.swift` knows where Transitous has no or only partial data (generated atlas, offline) and the app says "Not reliable here" with what is missing: Plan, route, Nearby, stops, search and a map layer.
+- **Missing data:** a region with no data says so ("Not covered here yet"); Publit no longer keeps a coverage atlas.
 
 Details: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md), [docs/COVERAGE.md](docs/COVERAGE.md), [docs/tickets.md](docs/tickets.md). Server code (ticket shop, pass signer, routing, delay history, MCP) is in a private repository.
 
@@ -175,7 +175,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Publit is an independent project and doe
 
 ## Data and attribution
 
-Routing and timetables: [Transitous and its data sources](https://transitous.org/sources/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Routing and timetables: our map, with its data sources on the map's data-sources page. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ## License
 

@@ -132,6 +132,8 @@ object TripNotifications {
         val it = trip.itinerary
         val s = TripStatus.at(now, it, countdown = false)
         if (s.phase == TripStatus.Phase.ARRIVED && now > trip.endTime.plusSeconds(300)) { endLive(ctx); return }
+        // Tracking stops 2 hours after the planned arrival, with "Tracking stopped", unless the rider arrived or ended it (TrackingRules).
+        if (io.github.elija7580.publit.sherlane.TrackingRules.isTrackingOver(now, trip.endTime)) { endLive(ctx); return }
         val legs = it.legs
         val leg = legs.firstOrNull { l -> l.isTransit && l.endTime > now } ?: it.transitLegs.firstOrNull()
         val riding = leg?.let { l -> l.startTime <= now } ?: false
@@ -212,8 +214,7 @@ object TripNotifications {
                 .put("stages", stageList)
                 .put("legs", watchShapes(it))
                 .put("current", steps.getOrNull(current)?.legIndex ?: 0)
-                // Each ride's Transitous trip id and stops, so the watch can keep the times live by itself while
-                // this phone is out of reach (watchlink/TripFollow, Publit#242).
+                // Each ride's trip id and stops, as the watch's copy of the trip (watchlink/TripFollow, Publit#242).
                 .put("refs", watchRefs(it))
             leg?.takeIf { live }?.let { l ->
                 payload.put("line", l.lineName).put("lineColor", l.lineColors.background).put("lineText", l.lineColors.text)

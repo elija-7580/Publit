@@ -51,7 +51,15 @@ object RunSwitchWatch {
     private val refused = HashSet<String>()
     private val kept = HashSet<String>()
 
+    /**
+     * Off until the map gives a live vehicle's id with each departure. The switch loads the other run's whole trip with
+     * `trip(id)`, which takes only `veh:{feedId}:{vehicleId}` ids; a departure carries the scheduled trip id, which the
+     * map has no route for. Until then no switch is made (no LiveOverlay, no Transitous).
+     */
+    const val SWITCH_AVAILABLE = false
+
     fun handle(ctx: Context, fix: Location, trip: SavedTrip, now: Instant = Instant.now()) {
+        if (!SWITCH_AVAILABLE) return
         if (!RideWatch.isEnabled(ctx) || !fix.hasAccuracy() || now.toEpochMilli() - fix.time >= 30_000) return
         val app = ctx.applicationContext as? PublitApplication ?: return
         val job: Pair<RunSwitch.Sighting, Leg>
