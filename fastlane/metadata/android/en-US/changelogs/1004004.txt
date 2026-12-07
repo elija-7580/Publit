@@ -1,0 +1,1 @@
+Publit 1.3: See how full trains are in the Netherlands, Switzerland and Norway. Filter by one line and one platform at a stop. Lost time sums up your delays. Live data of transit networks now also in the trip course and on the map. Route links for shortcuts, Edit in OpenStreetMap at a stop, calmer vehicles on the map and many fixes.
