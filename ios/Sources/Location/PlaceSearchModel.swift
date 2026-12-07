@@ -137,7 +137,7 @@ final class PlaceSearchModel {
         // A pasted link from Google Maps, Apple Maps or OpenStreetMap: the place it points to.
         var query = text
         if let link = MapLink.parse(text: text) {
-            let place = await MapLink.resolve(link)
+            let place = MapLink.resolve(link)
             guard !Task.isCancelled, token == mine else { return }
             if let place, let lat = place.lat, let lon = place.lon {
                 hits = [.match(GeocodeMatch.picked(name: place.name ?? L10n.t("Place from the link"), at: LatLon(lat: lat, lon: lon)))]

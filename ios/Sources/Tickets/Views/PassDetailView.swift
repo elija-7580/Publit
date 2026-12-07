@@ -60,9 +60,6 @@ struct PassDetailView: View {
                         .buttonStyle(.soft)
                         .accessibilityIdentifier("planAroundTicket")
                     }
-                    if WalletPassConfig.current != nil, pass.barcode?.walletReady == true {
-                        AddToWalletButton(pass: pass, logo: PassLogoCache.image(pass, store: store))
-                    }
                 }
 
                 if let notes = pass.notes, !notes.isEmpty {

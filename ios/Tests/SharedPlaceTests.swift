@@ -53,7 +53,7 @@ final class SharedPlaceTests: XCTestCase {
         XCTAssertNil(MapLink.parse(text: "Hauptbahnhof"))
     }
 
-    func testGoogleShortLinkWithNameIsFollowedLater() throws {
+    func testGoogleShortLinkKeepsItsName() throws {
         let link = try XCTUnwrap(MapLink.parse(text: "Caffè Cannaregio\nhttps://maps.app.goo.gl/AbCdEf123"))
         XCTAssertEqual(link.shortLink?.host, "maps.app.goo.gl")
         XCTAssertEqual(link.name, "Caffè Cannaregio")
@@ -78,10 +78,11 @@ final class SharedPlaceTests: XCTestCase {
         XCTAssertNil(MapLink.parse(text: "95.0, 12.0"))
     }
 
-    func testCoordinatesInAGoogleMapsPage() throws {
-        let page = #"<meta content="https://maps.google.com/maps/api/staticmap?center=45.4436%2C12.3264&amp;zoom=17" property="og:image">"#
-        let c = try XCTUnwrap(MapLink.coordinatesInPage(page))
-        XCTAssertEqual(c.0, 45.4436, accuracy: 1e-6)
+    func testAShortLinkIsNotFollowed() throws {
+        let link = try XCTUnwrap(MapLink.parse(text: "https://maps.app.goo.gl/AbCdEf123"))
+        XCTAssertNil(MapLink.resolve(link))
+        let full = MapLink(name: "Pier", lat: 45.4436, lon: 12.3264)
+        XCTAssertEqual(MapLink.resolve(full), full)
     }
 
     func testSharedPlaceOpensRoutesThroughADeepLink() throws {
