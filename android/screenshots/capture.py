@@ -81,7 +81,10 @@ def map_filled(img):
     _, counts = np.unique(keys, return_counts=True)
     dominant = counts.max() / counts.sum()
     edges = float((np.abs(np.diff(a.astype(np.int16), axis=1)).sum(axis=2) > 40).mean())
-    return dominant < 0.75 and len(counts) > 40 and edges > 0.01, {"dominant": round(float(dominant), 3), "colours": int(len(counts)), "edges": round(edges, 4)}
+    # The dark map is mostly one near-black colour even when loaded (dominant ~0.78); there the lines
+    # and street outlines (edges) tell a filled map from an empty one.
+    filled = (dominant < 0.75 or (dominant < 0.9 and edges > 0.03)) and len(counts) > 40 and edges > 0.01
+    return filled, {"dominant": round(float(dominant), 3), "colours": int(len(counts)), "edges": round(edges, 4)}
 
 
 def check_text(text, groups, forbid):
