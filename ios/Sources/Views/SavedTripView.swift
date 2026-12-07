@@ -10,6 +10,7 @@ struct SavedTripView: View {
     @Environment(TripStore.self) private var trips
     @Environment(\.scenePhase) private var scenePhase
     @State private var isVisible = false
+    @State private var showMap = false
     @State private var errorMessage: String?
     @Environment(\.liveBarInset) private var liveInset
 
@@ -48,6 +49,15 @@ struct SavedTripView: View {
                 if runningWhenOpened == nil { runningWhenOpened = trips.activeTrip?.id == tripId }
             }
             .onDisappear { isVisible = false }
+            .toolbar {
+                // "See on map" draws the saved route as saved, through the map page's `#gttrip=` fragment (no re-planning).
+                ToolbarItem(placement: .secondaryAction) {
+                    Button(L10n.t("See on map")) { showMap = true }
+                }
+            }
+            .fullScreenCover(isPresented: $showMap) {
+                OurMapScreen(savedTripFragment: SherlaneTripFragment.build(trip.itinerary.legs.map { SherlaneLeg($0) }))
+            }
             .task(id: "\(tripId)|\(scenePhase)|\(isVisible)|\(showsGuide)") {
                 // The guide loads the live times itself, every 30 s (`LiveTripRefresher`).
                 if showsGuide { errorMessage = nil }

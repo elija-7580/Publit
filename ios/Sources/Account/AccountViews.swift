@@ -127,6 +127,13 @@ struct SherlaneAccountView: View {
     @ViewBuilder
     private var signedInSections: some View {
         Section {
+            NavigationLink {
+                SherlaneUsualRoutesView()
+            } label: {
+                Text(L10n.t("Usual routes"))
+            }
+        }
+        Section {
             LabeledContent(L10n.t("Email"), value: auth.email ?? "")
         }
         Section {

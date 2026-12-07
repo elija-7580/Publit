@@ -67,17 +67,50 @@ struct OurMapView: View {
 }
 
 /// The map page full screen, closed with Done: what the Nearby "Station map" cover shows.
+/// "More details" on a planned route opens its tickets and prices (`SherlaneTripPricesView`, the server's `fares/price`).
 struct OurMapScreen: View {
+    /// "Show alternatives" passes the planner prefill; "See on map" passes the saved trip's fragment. Both are nil by default.
+    var plan: OurMapPlan? = nil
+    var savedTripFragment: String? = nil
+
     @Environment(\.dismiss) private var dismiss
+    @State private var pricedTrip: SherlanePricedTrip?
+    @State private var reportDraft: SherlaneReportDraft?
 
     var body: some View {
         NavigationStack {
-            OurMapView()
+            OurMapView(
+                plan: plan,
+                savedTripFragment: savedTripFragment,
+                onJourney: { json in
+                    guard let legs = try? SherlaneHandoff.legs(fromJSON: json), !legs.isEmpty else { return }
+                    pricedTrip = SherlanePricedTrip(legs: legs)
+                },
+                onStopStar: { star in
+                    // Signed in: the favourite goes to the account. Signed out: nothing is kept (the star handoff has no
+                    // coordinates, which the device's own favourites need).
+                    Task { @MainActor in
+                        guard SherlaneAuth.shared.isSignedIn, let onestop = star.onestop, let raw = star.id,
+                              let stationId = Int(raw) else { return }
+                        let kind = star.kind == "dock" ? SherlaneFavouriteStops.dockKind : SherlaneFavouriteStops.stopKind
+                        try? await SherlaneFavouriteStops.add(SherlaneCreateFavouriteStop(
+                            stationOnestopId: onestop, stationId: stationId, name: star.name ?? onestop, kind: kind))
+                    }
+                },
+                onReport: { report in
+                    reportDraft = SherlaneReportDraft(stationName: report.name)
+                })
                 .ignoresSafeArea(edges: .bottom)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
+        }
+        .sheet(item: $pricedTrip) { trip in
+            NavigationStack { SherlaneTripPricesView(legs: trip.legs) }
+        }
+        .sheet(item: $reportDraft) { draft in
+            NavigationStack { SherlaneFeedbackSheet(stationName: draft.stationName) }
         }
     }
 }
