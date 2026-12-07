@@ -1,620 +1,366 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
-import SwiftUI
 import AuthenticationServices
+import CryptoKit
+import SwiftUI
 import UIKit
 
 // MARK: - Entry in Settings
 
-/// First row in Settings: who is signed in, or that an account is possible (and optional).
+/// The row in Settings that opens the Sherlane account.
 struct AccountSettingsRow: View {
-    @Environment(AccountStore.self) private var account
+    @ObservedObject private var auth = SherlaneAuth.shared
 
     var body: some View {
-        NavigationLink { AccountView() } label: {
-            HStack(spacing: 12) {
-                Image(systemName: account.isSignedIn ? "person.crop.circle.fill" : "person.crop.circle")
-                    .font(.title2)
-                    .foregroundStyle(Color.ink)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(account.user?.shownName ?? L10n.t("Publit account"))
-                            .foregroundStyle(Color.ink)
-                        BetaBadge()
-                    }
-                    Text(account.isSignedIn ? L10n.t("Signed in · tickets, saved routes") : L10n.t("Sign in (optional)"))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .accessibilityIdentifier("settingsAccount")
-    }
-}
-
-// MARK: - Beta
-
-/// The account is still being finished (Dec 2026: signing in does not work for everyone yet), so it says so.
-struct BetaBadge: View {
-    var body: some View {
-        Text("Beta")
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(Color.onInk)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Color.ink, in: Capsule())
-            .accessibilityIdentifier("accountBeta")
-    }
-}
-
-/// The first section of the account screens: what "beta" means here, and that Publit works without it.
-struct AccountBetaNotice: View {
-    var body: some View {
-        Section {
-            HStack(alignment: .top, spacing: 10) {
-                BetaBadge()
-                Text(L10n.t("The Publit account is still in beta: signing in may not work yet. Everything else in Publit works without an account."))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
+        NavigationLink {
+            SherlaneAccountView()
+        } label: {
+            Label(auth.isSignedIn ? (auth.email ?? L10n.t("Account")) : L10n.t("Sign in to Sherlane"),
+                  systemImage: "person.crop.circle")
         }
     }
 }
 
 // MARK: - The account screen
 
-struct AccountView: View {
-    @Environment(AccountStore.self) private var account
-    @State private var confirmSignOut = false
-    @State private var confirmDelete = false
+/// Sign-in and register (email and password, Sign in with Apple), and, once signed in, the email, the password, sign-out
+/// and account deletion. Google is a stub until the app decides on Google's SDK (see `googleButton`).
+struct SherlaneAccountView: View {
+    enum Mode: String, CaseIterable, Identifiable {
+        case signIn, register
+        var id: String { rawValue }
+    }
+
+    @ObservedObject private var auth = SherlaneAuth.shared
+    @State private var mode: Mode = .signIn
+    @State private var email = ""
+    @State private var password = ""
+    @State private var fullName = ""
+    @State private var currentPassword = ""
+    @State private var newPassword = ""
     @State private var deletePassword = ""
-    @State private var problem: String?
+    @State private var confirmDelete = false
+    @State private var busy = false
+    @State private var message: String?
 
     var body: some View {
-        List {
-            AccountBetaNotice()
-            if account.isSignedIn {
-                signedIn
+        Form {
+            if auth.isSignedIn {
+                signedInSections
             } else {
-                Section {
-                    Text(L10n.t("With a Publit account your tickets are kept safe and also show on publit.eu and on another phone. If you like, your saved places and routes too. Publit works the same without an account."))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-                SignInForm()
+                signedOutSections
+            }
+            if let message {
+                Section { Text(message).foregroundStyle(.red) }
             }
         }
-        .inkList()
-        .navigationTitle(L10n.t("Publit account"))
-        .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await account.refresh() }
-        .task { await account.refresh() }
+        .navigationTitle(L10n.t("Sherlane account"))
+        .disabled(busy)
+        .task { if auth.isSignedIn { await loadProfile() } }
+        .confirmationDialog(L10n.t("Delete the account and what it holds? This cannot be undone."),
+                            isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L10n.t("Delete account"), role: .destructive) { deleteAccount() }
+            Button(L10n.t("Cancel"), role: .cancel) {}
+        }
     }
 
+    // MARK: Signed out
+
     @ViewBuilder
-    private var signedIn: some View {
+    private var signedOutSections: some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(account.user?.shownName ?? "").font(.headline)
-                if let email = account.user?.email, email != account.user?.shownName {
-                    Text(verbatim: email).font(.subheadline).foregroundStyle(.secondary)
+            Picker("", selection: $mode) {
+                Text(L10n.t("Sign in")).tag(Mode.signIn)
+                Text(L10n.t("Create account")).tag(Mode.register)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+        }
+        Section {
+            TextField(L10n.t("Email"), text: $email)
+                .textContentType(.emailAddress)
+                .keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if mode == .register {
+                TextField(L10n.t("Name"), text: $fullName)
+                    .textContentType(.name)
+            }
+            SecureField(L10n.t("Password"), text: $password)
+                .textContentType(mode == .register ? .newPassword : .password)
+            Button(mode == .register ? L10n.t("Create account") : L10n.t("Sign in")) {
+                let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
+                let secret = password
+                let name = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
+                let registering = mode == .register
+                run {
+                    if registering {
+                        try await auth.register(email: address, password: secret, fullName: name)
+                    } else {
+                        try await auth.login(email: address, password: secret)
+                    }
                 }
             }
-            .padding(.vertical, 4)
+            .disabled(email.isEmpty || password.isEmpty || (mode == .register && fullName.isEmpty))
         }
-        AccountTicketsSection()
-        AccountSyncSection()
         Section {
-            Link(destination: PublitAccount.webAccountURL) {
-                Label(L10n.t("Manage on publit.eu"), systemImage: "safari")
-            }
-            Button { confirmSignOut = true } label: {
-                Label(L10n.t("Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
-            }
-            .accessibilityIdentifier("accountSignOut")
-            Button(role: .destructive) { confirmDelete = true } label: {
-                Label(L10n.t("Delete account"), systemImage: "trash")
-            }
+            AppleSignInButton { signInWithApple() }
+                .frame(height: 44)
+                .listRowInsets(EdgeInsets())
+            googleButton
         } footer: {
-            if let problem { Text(problem).foregroundStyle(Color.danger) }
+            Text(L10n.t("Your tickets and saved places stay with your account on every phone you sign in on."))
         }
-        .confirmationDialog(L10n.t("Sign out on this iPhone?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button(L10n.t("Sign out"), role: .destructive) { Task { await account.signOut() } }
-        } message: {
-            Text(L10n.t("Your tickets stay in your account and come back when you sign in again."))
+    }
+
+    /// Google sign-in is not built yet. The app needs a decision on Google's SDK first; when it lands, this button calls
+    /// `SherlaneAuth.signInWithGoogle(idToken:)` with the ID token the SDK returns.
+    // TODO: Google sign-in (SDK decision pending). Calls auth.signInWithGoogle(idToken:) once there is a token.
+    private var googleButton: some View {
+        Button(L10n.t("Continue with Google")) {}
+            .disabled(true)
+    }
+
+    // MARK: Signed in
+
+    @ViewBuilder
+    private var signedInSections: some View {
+        Section {
+            LabeledContent(L10n.t("Email"), value: auth.email ?? "")
         }
-        .alert(L10n.t("Delete account?"), isPresented: $confirmDelete) {
-            if account.security?.password == true {
-                SecureField(L10n.t("Password"), text: $deletePassword)
+        Section {
+            if auth.profile?.hasPassword == false {
+                SecureField(L10n.t("New password"), text: $newPassword)
+                    .textContentType(.newPassword)
+                Button(L10n.t("Set password")) {
+                    let secret = newPassword
+                    run {
+                        try await auth.setPassword(new: secret)
+                        await loadProfileQuietly()
+                        newPassword = ""
+                    }
+                }
+                .disabled(newPassword.count < 12)
+            } else {
+                SecureField(L10n.t("Current password"), text: $currentPassword)
+                    .textContentType(.password)
+                SecureField(L10n.t("New password"), text: $newPassword)
+                    .textContentType(.newPassword)
+                Button(L10n.t("Change password")) {
+                    let current = currentPassword
+                    let secret = newPassword
+                    run {
+                        try await auth.changePassword(current: current, new: secret)
+                        currentPassword = ""
+                        newPassword = ""
+                    }
+                }
+                .disabled(currentPassword.isEmpty || newPassword.count < 12)
             }
-            Button(L10n.t("Delete"), role: .destructive) {
+        } header: {
+            Text(L10n.t("Password"))
+        } footer: {
+            Text(L10n.t("At least 12 characters."))
+        }
+        Section {
+            Button(L10n.t("Sign out"), role: .destructive) {
+                busy = true
                 Task {
-                    do { try await account.deleteAccount(password: deletePassword) } catch { problem = error.localizedDescription }
-                    deletePassword = ""
+                    await auth.logout()
+                    busy = false
                 }
             }
-            Button(L10n.t("Cancel"), role: .cancel) { deletePassword = "" }
-        } message: {
-            Text(L10n.t("Your account, its saved places and routes are deleted for good. Tickets you bought stay valid on the phone that shows them."))
         }
-    }
-}
-
-// MARK: - Signing in
-
-struct SignInForm: View {
-    @Environment(AccountStore.self) private var account
-    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    @State private var busy = false
-    @State private var problem: String?
-
-    var body: some View {
         Section {
-            Button { Task { await signIn(register: false) } } label: {
-                HStack {
-                    Label(L10n.t("Sign in on publit.eu"), systemImage: "person.crop.circle.badge.checkmark")
-                    if busy { Spacer(); ProgressView() }
-                }
+            if auth.profile?.hasPassword != false {
+                SecureField(L10n.t("Password"), text: $deletePassword)
+                    .textContentType(.password)
             }
-            .disabled(busy)
-            .accessibilityIdentifier("signInWeb")
-            Button { Task { await signIn(register: true) } } label: {
-                Label(L10n.t("Create account"), systemImage: "person.crop.circle.badge.plus")
+            Button(L10n.t("Delete account"), role: .destructive) {
+                confirmDelete = true
             }
-            .disabled(busy)
+            .disabled(auth.profile?.hasPassword != false && deletePassword.isEmpty)
         } header: {
-            Text(L10n.t("Sign in"))
+            Text(L10n.t("Delete account"))
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.t("You sign in on publit.eu: with e-mail, Google, Apple, a passkey or the code from your authenticator app. Then you come straight back here."))
-                if let problem { Text(problem).foregroundStyle(Color.danger) }
-            }
+            Text(L10n.t("Deleting the account removes it and what it holds on Sherlane. Confirm with your password, or with Sign in with Apple when the account has no password."))
         }
     }
 
-    private func signIn(register: Bool) async {
+    // MARK: Actions
+
+    private func run(_ work: @escaping () async throws -> Void) {
         busy = true
-        problem = nil
-        defer { busy = false }
+        message = nil
+        Task {
+            do {
+                try await work()
+            } catch AppleSignInFlow.Failure.cancelled {
+                // The rider closed the Apple sheet: nothing to report.
+            } catch {
+                message = AccountMessage.text(for: error)
+            }
+            busy = false
+        }
+    }
+
+    private func loadProfile() async {
         do {
-            try await account.signInOnWeb(register: register) { url in
-                // A private sheet: no "wants to use publit.eu to sign in" prompt; passwords and passkeys still fill in.
-                try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: PublitAccount.callbackScheme,
-                                                                preferredBrowserSession: .ephemeral)
-            }
-        } catch let error as AccountError where error.error == "cancelled" {
-            // Closed by the person: nothing to say.
+            try await auth.refreshProfile()
         } catch {
-            problem = error.localizedDescription
+            message = AccountMessage.text(for: error)
         }
     }
-}
 
-/// Signing in as a sheet, from places that need an account (buying a ticket).
-struct SignInSheet: View {
-    @Environment(AccountStore.self) private var account
-    @Environment(\.dismiss) private var dismiss
+    private func loadProfileQuietly() async {
+        try? await auth.refreshProfile()
+    }
 
-    var body: some View {
-        NavigationStack {
-            List {
-                AccountBetaNotice()
-                Section {
-                    Text(L10n.t("Tickets you buy are kept in your Publit account, so they are safe and also on publit.eu."))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-                SignInForm()
-            }
-            .inkList()
-            .navigationTitle(L10n.t("Publit account"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.t("Cancel")) { dismiss() } } }
-            .onChange(of: account.isSignedIn) { _, now in if now { dismiss() } }
+    private func signInWithApple() {
+        run {
+            let credential = try await AppleSignInFlow.shared.signIn()
+            try await auth.signInWithApple(identityToken: credential.identityToken,
+                                           authorizationCode: credential.authorizationCode,
+                                           rawNonce: credential.rawNonce,
+                                           fullName: credential.fullName)
         }
     }
-}
 
-// MARK: - Saved places and routes in the account
-
-struct AccountSyncSection: View {
-    @Environment(AccountStore.self) private var account
-
-    var body: some View {
-        Section {
-            Toggle(isOn: Binding(get: { account.syncOn }, set: { on in Task { await account.setSync(on) } })) {
-                Label(L10n.t("Keep saved places and routes in my account"), systemImage: "arrow.triangle.2.circlepath")
-            }
-            .accessibilityIdentifier("accountSync")
-            if account.syncOn {
-                Link(destination: PublitAccount.webAccountURL) {
-                    Label(L10n.t("See them on publit.eu"), systemImage: "safari")
-                }
-                if let last = account.lastSync {
-                    Text(L10n.f("Last synced %@", last.formatted(date: .abbreviated, time: .shortened)))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text(L10n.t("Saved places and routes"))
-        } footer: {
-            if let problem = account.syncProblem {
-                Text(problem).foregroundStyle(Color.danger)
+    private func deleteAccount() {
+        let hasPassword = auth.profile?.hasPassword != false
+        let secret = deletePassword
+        run {
+            if hasPassword {
+                try await auth.deleteAccount(password: secret)
             } else {
-                Text(L10n.t("Off by default. When on, Home, Work, saved stops, places, connections and trips with all their details are kept in your account and shown on publit.eu. Turning it off deletes them there.")
-                     + " " + L10n.t("Your other phones with the same account get them too."))
+                let credential = try await AppleSignInFlow.shared.signIn()
+                try await auth.deleteAccount(password: nil, appleIdToken: credential.identityToken, appleRawNonce: credential.rawNonce)
             }
+            deletePassword = ""
         }
     }
 }
 
-// MARK: - Tickets of the account
-
-struct AccountTicketsSection: View {
-    @Environment(AccountStore.self) private var account
-
-    var body: some View {
-        let current = account.currentTickets()
-        let past = account.pastTickets()
-        Section {
-            if current.isEmpty {
-                Text(L10n.t("No valid ticket right now. You buy tickets at a connection in the route planner."))
-                    .font(.subheadline).foregroundStyle(.secondary)
-            }
-            ForEach(current) { entry in AccountTicketLink(entry: entry) }
-        } header: {
-            HStack {
-                Text(L10n.t("My Publit tickets"))
-                if account.loadingTickets { Spacer(); ProgressView().controlSize(.mini) }
-            }
-        }
-        if !past.isEmpty {
-            Section(L10n.t("Past tickets")) {
-                ForEach(past.prefix(30)) { entry in AccountTicketLink(entry: entry) }
-            }
+/// What to say when a call fails. Known codes get a sentence; anything else shows the server's title.
+enum AccountMessage {
+    static func text(for error: Error) -> String {
+        guard let problem = error as? ApiProblem else { return L10n.t("Something went wrong. Please try again.") }
+        switch problem.code {
+        case ApiProblem.networkCode: return L10n.t("Could not reach the server.")
+        case "ACCOUNT_EXISTS_USE_OTHER_SIGNIN": return L10n.t("An account with this address already exists. Sign in another way.")
+        case "APPLE_EMAIL_UNVERIFIED", "GOOGLE_EMAIL_UNVERIFIED": return L10n.t("That address is not verified with the sign-in provider.")
+        default: return problem.title ?? L10n.t("Something went wrong. Please try again.")
         }
     }
 }
 
-struct AccountTicketLink: View {
-    let entry: AccountTicketEntry
+// MARK: - Sign in with Apple
 
-    var body: some View {
-        NavigationLink { AccountTicketView(ticketId: entry.ticket.id) } label: {
-            AccountTicketRow(ticket: entry.ticket)
-        }
-    }
-}
+/// One Sign in with Apple at a time. The request carries the SHA-256 of a random raw nonce; the raw nonce goes to the server,
+/// which checks the pair against the Apple token.
+@MainActor
+final class AppleSignInFlow: NSObject, @preconcurrency ASAuthorizationControllerDelegate, @preconcurrency ASAuthorizationControllerPresentationContextProviding {
+    static let shared = AppleSignInFlow()
 
-struct AccountTicketRow: View {
-    let ticket: AccountTicket
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "ticket.fill")
-                .foregroundStyle(ticket.isCurrent() ? Color.signature : Color.secondary)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ticket.name.text).foregroundStyle(Color.ink)
-                Text(verbatim: "\(ticket.operator) · \(AccountTicketView.validity(ticket))")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
-    }
-}
-
-/// One ticket: its code for the inspection (live from this phone where it is bound to it), what it is valid for.
-struct AccountTicketView: View {
-    let ticketId: String
-    @Environment(AccountStore.self) private var account
-    @State private var moving = false
-    @State private var problem: String?
-
-    private var entry: AccountTicketEntry? { account.tickets.first { $0.ticket.id == ticketId } }
-
-    var body: some View {
-        List {
-            if let ticket = entry?.ticket {
-                Section {
-                    VStack(spacing: 12) {
-                        codeView(ticket)
-                        Text(ticket.name.text).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-                        Text(verbatim: ticket.operator).foregroundStyle(.secondary)
-                        Text(verbatim: Self.validity(ticket)).font(.subheadline)
-                        if ticket.isRevoked {
-                            Text(L10n.t("Refunded, no longer valid")).font(.subheadline.weight(.semibold)).foregroundStyle(Color.danger)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                }
-                if let text = ticket.description?.text, !text.isEmpty {
-                    Section(L10n.t("Valid for")) { Text(text).font(.subheadline) }
-                }
-                Section {
-                    LabeledContent(L10n.t("Ticket number"), value: ticket.id)
-                    if let amount = ticket.amount, let currency = ticket.currency {
-                        LabeledContent(L10n.t("Price"), value: TicketMoney.text(amount, currency))
-                    }
-                    Link(destination: PublitAccount.webAccountURL) {
-                        Label(L10n.t("Print, Wallet or pass on: on publit.eu"), systemImage: "safari")
-                    }
-                } footer: {
-                    if let problem { Text(problem).foregroundStyle(Color.danger) }
-                }
-            }
-        }
-        .inkList()
-        .navigationTitle(L10n.t("Ticket"))
-        .navigationBarTitleDisplayMode(.inline)
+    struct Credential {
+        let identityToken: String
+        let authorizationCode: String
+        let rawNonce: String
+        let fullName: PersonNameComponents?
     }
 
-    @ViewBuilder
-    private func codeView(_ ticket: AccountTicket) -> some View {
-        if !ticket.isCurrent() {
-            EmptyView()
-        } else if ticket.live == true, !account.isOnThisPhone(ticket) {
-            VStack(spacing: 10) {
-                Image(systemName: "iphone.and.arrow.forward").font(.largeTitle).foregroundStyle(.secondary)
-                Text(L10n.t("This ticket is shown on another phone or in the browser. Bring it here to show it on this iPhone; the other copy then stops counting."))
-                    .font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.secondary)
-                Button {
-                    Task {
-                        moving = true
-                        defer { moving = false }
-                        do { try await account.moveHere(ticket) } catch { problem = error.localizedDescription }
-                    }
-                } label: {
-                    HStack { Text(L10n.t("Show on this iPhone")); if moving { ProgressView() } }
-                }
-                .buttonStyle(.ink)
-                .disabled(moving)
-            }
+    enum Failure: Error {
+        case cancelled
+        case incomplete
+    }
+
+    private var rawNonce: String?
+    private var controller: ASAuthorizationController?
+    private var continuation: CheckedContinuation<Credential, Error>?
+
+    func signIn() async throws -> Credential {
+        let raw = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+            + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        request.requestedScopes = [.fullName, .email]
+        request.nonce = SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+
+        let authorization = ASAuthorizationController(authorizationRequests: [request])
+        authorization.delegate = self
+        authorization.presentationContextProvider = self
+        rawNonce = raw
+        controller = authorization
+
+        return try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+            authorization.performRequests()
+        }
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let apple = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let tokenData = apple.identityToken, let identityToken = String(data: tokenData, encoding: .utf8),
+              let codeData = apple.authorizationCode, let code = String(data: codeData, encoding: .utf8),
+              let raw = rawNonce else {
+            finish(.failure(Failure.incomplete))
+            return
+        }
+        finish(.success(Credential(identityToken: identityToken, authorizationCode: code, rawNonce: raw, fullName: apple.fullName)))
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        if let apple = error as? ASAuthorizationError, apple.code == .canceled {
+            finish(.failure(Failure.cancelled))
         } else {
-            // A live code changes every 10 seconds, so a screenshot of it stops working.
-            TimelineView(.periodic(from: .now, by: 10)) { context in
-                if let text = account.code(for: ticket, at: context.date),
-                   let image = BarcodeRenderer.image(TicketPass.Barcode(format: Self.format(ticket.symbology), message: text)) {
-                    VStack(spacing: 6) {
-                        Image(uiImage: image)
-                            .interpolation(.none)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: 260)
-                            .padding(12)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
-                            .accessibilityLabel(L10n.t("Ticket code"))
-                        if ticket.live == true {
-                            Label(L10n.t("Live code, renewed every 10 seconds"), systemImage: "dot.radiowaves.left.and.right")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
+            finish(.failure(error))
         }
     }
 
-    static func format(_ symbology: String?) -> TicketPass.Barcode.Format {
-        switch symbology?.lowercased() {
-        case "aztec": .aztec
-        case "pdf417": .pdf417
-        case "code128": .code128
-        case "datamatrix", "data_matrix": .dataMatrix
-        default: .qr
-        }
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? ASPresentationAnchor()
     }
 
-    static func validity(_ ticket: AccountTicket) -> String {
-        let from = ticket.validFrom.formatted(date: .abbreviated, time: .shortened)
-        let until = ticket.validUntil.formatted(date: Calendar.current.isDate(ticket.validFrom, inSameDayAs: ticket.validUntil) ? .omitted : .abbreviated, time: .shortened)
-        return "\(from) – \(until)"
-    }
-}
-
-enum TicketMoney {
-    static func text(_ amount: Int, _ currency: String) -> String {
-        (Decimal(amount) / 100).formatted(.currency(code: currency))
-    }
-}
-
-/// Publit tickets of the account on the Tickets tab (only when signed in and there is one).
-struct AccountTicketsCard: View {
-    @Environment(AccountStore.self) private var account
-
-    var body: some View {
-        let current = account.currentTickets()
-        if account.isSignedIn, !current.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.t("My Publit tickets")).font(.headline).padding(.top, 8)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(current) { entry in
-                    NavigationLink { AccountTicketView(ticketId: entry.ticket.id) } label: {
-                        HStack {
-                            AccountTicketRow(ticket: entry.ticket)
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                        }
-                        .padding(14)
-                        .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+    private func finish(_ result: Result<Credential, Error>) {
+        let waiting = continuation
+        continuation = nil
+        rawNonce = nil
+        controller = nil
+        switch result {
+        case .success(let credential): waiting?.resume(returning: credential)
+        case .failure(let error): waiting?.resume(throwing: error)
         }
     }
 }
 
-// MARK: - Buying from a route
+/// Apple's own button (`ASAuthorizationAppleIDButton`), with the tap handed to `action`.
+struct AppleSignInButton: UIViewRepresentable {
+    let action: () -> Void
 
-/// On a route: "Buy ticket · €2.40" when Publit sells a ticket for its rides. Shows nothing otherwise.
-struct PublitTicketBuySection: View {
-    let itinerary: Itinerary
-    @Environment(AccountStore.self) private var account
-    @State private var offers: [TicketOffer] = []
-    @State private var total: TicketPrice?
-    @State private var buying = false
-
-    var body: some View {
-        Group {
-            if !offers.isEmpty {
-                Section {
-                    Button { buying = true } label: {
-                        Label(total.map { L10n.f("Buy ticket · %@", TicketMoney.text($0.amount, $0.currency)) } ?? L10n.t("Buy ticket"),
-                              systemImage: "ticket.fill")
-                    }
-                    .accessibilityIdentifier("buyPublitTicket")
-                } header: {
-                    Text(L10n.t("Tickets from Publit"))
-                } footer: {
-                    Text(offers.map { "\($0.name.text) (\($0.operator))" }.joined(separator: ", "))
-                }
-                .sheet(isPresented: $buying) { BuyTicketSheet(offers: offers, itinerary: itinerary) }
-            }
-        }
-        .task(id: itinerary.id) {
-            guard !itinerary.transitLegs.isEmpty else { return }
-            let found = await account.offers(for: itinerary)
-            offers = found.offers
-            total = found.total
-        }
-    }
-}
-
-struct BuyTicketSheet: View {
-    let offers: [TicketOffer]
-    let itinerary: Itinerary
-    @Environment(AccountStore.self) private var account
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    @State private var products: [String: TicketProduct] = [:]
-    @State private var travellers = 1
-    @State private var holderName = ""
-    @State private var holderBorn = ""
-    @State private var busy = false
-    @State private var problem: String?
-    @State private var bought: [AccountTicket] = []
-    @State private var signingIn = false
-
-    private var needsHolder: Bool { products.values.contains(where: \.needsHolder) }
-    private var anyGroup: Bool { products.values.contains(where: \.isGroup) }
-    private var sum: Int { offers.reduce(0) { $0 + $1.price.amount * (products[$1.productId]?.isGroup == true ? 1 : travellers) } }
-    private var holderOK: Bool { !needsHolder || (holderName.trimmingCharacters(in: .whitespaces).count >= 3 && Int(holderBorn).map { $0 >= 1900 } == true) }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                if !bought.isEmpty {
-                    Section {
-                        Label(L10n.t("Bought. The ticket is in your account and on the Tickets tab."), systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(Color.ink)
-                        ForEach(bought) { t in
-                            NavigationLink { AccountTicketView(ticketId: t.id) } label: { AccountTicketRow(ticket: t) }
-                        }
-                    }
-                } else {
-                    Section {
-                        ForEach(offers) { offer in
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack {
-                                    Text(offer.name.text).font(.headline)
-                                    Spacer()
-                                    Text(TicketMoney.text(offer.price.amount, offer.price.currency)).monospacedDigit()
-                                }
-                                Text(offer.operator).font(.subheadline).foregroundStyle(.secondary)
-                                if let od = offer.od, let from = od.from.name, let to = od.to.name {
-                                    Text(verbatim: "\(from) → \(to)").font(.footnote).foregroundStyle(.secondary)
-                                }
-                                if let text = products[offer.productId]?.description?.text, !text.isEmpty {
-                                    Text(text).font(.footnote).foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.vertical, 2)
-                        }
-                    } header: {
-                        Text(offers.count == 1 ? L10n.t("Ticket") : L10n.t("Tickets"))
-                    }
-                    if !anyGroup || offers.count > 1 {
-                        Section {
-                            Stepper(value: $travellers, in: 1...9) {
-                                Text(L10n.f("Travellers: %d", travellers))
-                            }
-                        }
-                    }
-                    if needsHolder {
-                        Section {
-                            TextField(L10n.t("Full name"), text: $holderName).textContentType(.name)
-                            TextField(L10n.t("Year of birth"), text: $holderBorn).keyboardType(.numberPad)
-                        } header: {
-                            Text(L10n.t("Personal ticket"))
-                        } footer: {
-                            Text(L10n.t("The name is printed on the ticket and checked against an ID."))
-                        }
-                    }
-                    Section {
-                        Button {
-                            if account.isSignedIn { Task { await buy() } } else { signingIn = true }
-                        } label: {
-                            HStack {
-                                Text(account.isSignedIn ? L10n.f("Pay %@", TicketMoney.text(sum, offers.first?.price.currency ?? "EUR"))
-                                     : L10n.t("Sign in to buy"))
-                                if busy { Spacer(); ProgressView() }
-                            }
-                        }
-                        .disabled(busy || !holderOK || products.count < offers.count)
-                        .accessibilityIdentifier("payPublitTicket")
-                    } footer: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(L10n.t("You pay on Stripe's secure page (card, Apple Pay). The ticket is bound to this iPhone and shows a live code."))
-                            if let problem { Text(problem).foregroundStyle(Color.danger) }
-                        }
-                    }
-                }
-            }
-            .inkList()
-            .navigationTitle(L10n.t("Buy ticket"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(bought.isEmpty ? L10n.t("Cancel") : L10n.t("Done")) { dismiss() } } }
-            .sheet(isPresented: $signingIn) { SignInSheet() }
-            .task {
-                for offer in offers where products[offer.productId] == nil {
-                    do { products[offer.productId] = try await account.product(offer.productId) } catch { problem = error.localizedDescription }
-                }
-            }
-        }
+    func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
+        let button = ASAuthorizationAppleIDButton(type: .signIn, style: .black)
+        button.addTarget(context.coordinator, action: #selector(Coordinator.tapped), for: .touchUpInside)
+        return button
     }
 
-    private func between(_ offer: TicketOffer) -> OrderRequest.Between? {
-        guard let od = offer.od else { return nil }
-        return OrderRequest.Between(from: OrderRequest.Stop(id: od.from.id, name: od.from.name), to: OrderRequest.Stop(id: od.to.id, name: od.to.name))
+    func updateUIView(_ uiView: ASAuthorizationAppleIDButton, context: Context) {
+        context.coordinator.action = action
     }
 
-    /// One order per ticket, one after the other; each pays on its own page.
-    private func buy() async {
-        busy = true
-        problem = nil
-        defer { busy = false }
-        let departure = itinerary.firstTransitLeg?.startTime ?? itinerary.startTime
-        do {
-            for offer in offers {
-                guard let product = products[offer.productId] else { continue }
-                var start: Date?
-                if product.start == "chosen", departure > Date.now.addingTimeInterval(5 * 60) {
-                    start = product.wholeDays && Calendar.current.isDateInToday(departure) ? nil
-                        : product.wholeDays ? Calendar.current.startOfDay(for: departure) : departure
-                }
-                let request = OrderRequest(
-                    productId: offer.productId, travellers: product.isGroup ? 1 : travellers, start: start,
-                    od: product.needsRoute ? between(offer) : nil,
-                    holder: product.needsHolder ? OrderRequest.Holder(name: holderName.trimmingCharacters(in: .whitespaces), birthYear: Int(holderBorn) ?? 0) : nil,
-                    deviceKey: account.deviceKey, locale: AccountStore.language)
-                let ticket = try await account.buy(request) { url in
-                    try await webAuthenticationSession.authenticate(using: url, callbackURLScheme: PublitAccount.callbackScheme,
-                                                                    preferredBrowserSession: .shared)
-                }
-                bought.append(ticket)
-            }
-        } catch {
-            problem = error.localizedDescription
+    func makeCoordinator() -> Coordinator {
+        Coordinator(action: action)
+    }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+
+        init(action: @escaping () -> Void) {
+            self.action = action
+        }
+
+        @objc func tapped() {
+            action()
         }
     }
 }

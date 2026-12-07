@@ -93,8 +93,6 @@ let core = [
     "Models/TripStatus.swift",
     "Util/TicketLinks.swift",
     "Util/ShopSearch.swift",
-    "Shop/TicketShop.swift",
-    "Shop/CheckoutModel.swift",
     "Stores/MapStations.swift",
     "Stores/NearbyStops.swift",
     "Models/TransitFilter.swift",
@@ -141,7 +139,13 @@ let core = [
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
     "Tickets/WalletPassUpdates.swift",
-    "Account/PublitAccount.swift",
+    // The Sherlane session and clients (the app's data layer; the Sherlane account screen itself is app-only).
+    "API/AppConfig.swift",
+    "API/SecretStore.swift",
+    "API/SherlaneClient.swift",
+    "API/SherlaneTokens.swift",
+    "API/AppSession.swift",
+    "API/TransitGraphClient.swift",
 ]
 
 let package = Package(
