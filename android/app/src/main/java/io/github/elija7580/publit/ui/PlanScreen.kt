@@ -1273,9 +1273,13 @@ private fun GetOffCard(it: Itinerary) {
                     note = if (at == null) L10n.t("This stop is less than two minutes away.") else L10n.t("Reminder set") + " – " + L10n.f("We'll notify you at %@.", Fmt.time(at, leg.to.tz))
                     tick++
                 }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LineBadge(leg); Spacer(Modifier.width(10.dp))
-                    Text(if (set) L10n.t("Reminder set") else L10n.t("Remind me to get off"), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(leg.to.name, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
+                    // Badge, then label over stop: a long badge ("FlixBus N532") no longer squeezes the label into one letter per line.
+                    Box(Modifier.widthIn(max = 140.dp)) { LineBadge(leg) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (set) L10n.t("Reminder set") else L10n.t("Remind me to get off"), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(leg.to.name, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
             note?.let { n -> Text(n, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) }

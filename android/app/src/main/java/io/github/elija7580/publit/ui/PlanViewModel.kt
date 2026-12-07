@@ -455,10 +455,9 @@ class PlanViewModel(
                     }
                     found = if (qa) found.sortedBy { it.endTime } else found.sortedBy { it.startTime }
                 }
-                val late = lateSearch?.await()?.itineraries?.filter { !it.isDetour }?.let {
-                    io.github.elija7580.publit.data.LateTrains.stillReachable(lineFilter.filter(it, line), lateBase, java.time.Instant.now(), found.map { r -> r.routeKey }.toSet())
-                }.orEmpty()
-                if (late.isNotEmpty()) found = (found + late).sortedBy { it.startTime }
+                // Late trains and the cycling/driving comparison follow once the routes are on screen (as PlanModel on
+                // iOS): waiting for them first made every search as slow as the slowest of four requests (driving
+                // through a big city can take ten seconds) and could end in "timeout" with routes already found.
                 // Last connection: only rides that have not left yet.
                 val fetched = found
                 if (s.lastConnection) found = io.github.elija7580.publit.data.LastConnection.upcoming(found)
@@ -476,9 +475,10 @@ class PlanViewModel(
                 if (io.github.elija7580.publit.data.SmartRouting.isEnabled) Thread { runCatching { io.github.elija7580.publit.data.DelayHistoryStore.refresh(found) } }.start()
                 io.github.elija7580.publit.data.SmartRouting.offeredArriveBy = qa
                 val best = found.filter { !it.isDirect }.minOfOrNull { it.duration }
-                val comparisons = io.github.elija7580.publit.data.StreetComparison.from(res?.direct.orEmpty() + street.flatMap { it.await() })
+                fun comparisonsWith(more: List<Itinerary>) = io.github.elija7580.publit.data.StreetComparison.from(res?.direct.orEmpty() + more)
                     // Walking appears once: in the list when it is a choice, otherwise in the comparison.
                     .filter { it.isRealistic(best) && !(it.mode == "WALK" && listedWalk != null) }
+                val comparisons = comparisonsWith(emptyList())
                 log.note("plan: ${found.size} routes")
                 _state.update {
                     it.copy(loading = false, routes = found, note = note, noteIsWalk = walkNote != null, nextCursor = nextCursor, previousCursor = res?.previousPageCursor, street = comparisons,
@@ -490,9 +490,23 @@ class PlanViewModel(
                         else if (found.isEmpty() && (s.lastConnection || res?.direct.isNullOrEmpty())) (if (o.ownTickets.isNotEmpty()) L10n.t("No connection is fully covered by your tickets. Change them in Route options to see all.") else L10n.t("No connections found.")) else null)
                 }
                 addWaitingRoutes(found, a, qt, qa, s.vias.isNotEmpty())
+                // Now the extras. This job is cancelled by a new search, so nothing lands on a newer list.
+                val late = lateSearch?.await()?.itineraries?.filter { !it.isDetour }?.let {
+                    io.github.elija7580.publit.data.LateTrains.stillReachable(lineFilter.filter(it, line), lateBase, java.time.Instant.now(), found.map { r -> r.routeKey }.toSet())
+                }.orEmpty()
+                if (late.isNotEmpty() && found.isNotEmpty()) {
+                    val withLate = (found + late).sortedBy { it.startTime }
+                    io.github.elija7580.publit.data.SmartRouting.offered = withLate
+                    _state.update {
+                        it.copy(routes = withLate, badges = withLast(if (io.github.elija7580.publit.data.SmartRouting.isEnabled) io.github.elija7580.publit.data.SmartRouting.badges(withLate, qa) else emptyMap(), withLate, s.lastConnection))
+                    }
+                }
+                val more = street.flatMap { it.await() }
+                if (more.isNotEmpty()) _state.update { it.copy(street = comparisonsWith(more)) }
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 log.note("plan error ${e.javaClass.simpleName}")
-                _state.update { it.copy(loading = false, error = e.message ?: e.javaClass.simpleName) }
+                // A search that failed with routes already on screen (only an extra request failed) keeps them.
+                _state.update { if (it.routes.isNotEmpty() && !it.loading) it else it.copy(loading = false, error = io.github.elija7580.publit.data.TransitousClient.message(e, L10n.t("Could not load the connections. Try again in a moment."))) }
             }
         }
     }

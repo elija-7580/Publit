@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.elija7580.publit.CrashLog
+import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
@@ -213,6 +214,9 @@ class NearbyViewModel(
         }
     }
 
+    /** Failed loads in a row, for the back-off above. */
+    private var failures = 0
+
     private suspend fun load(force: Boolean = false) {
         val here = _state.value.fix?.coordinate ?: return
         val modes = _state.value.filter.apiValue
@@ -240,14 +244,17 @@ class NearbyViewModel(
                 it.copy(groups = grouped, farDistance = far(grouped), error = null,
                     seen = if (filter.isActive) it.seen + present else present)
             }
-            loadedCenter = here; loadedModes = modes; loadedAt = System.currentTimeMillis()
+            loadedCenter = here; loadedModes = modes; loadedAt = System.currentTimeMillis(); failures = 0
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             log.note("nearby error: ${e.javaClass.simpleName}")
-            _state.update { it.copy(error = e.message ?: e.javaClass.simpleName) }
-            // Try again soon, not after the full refresh interval.
-            loadedAt = System.currentTimeMillis() - REFRESH_MS + 10_000
+            _state.update { it.copy(error = io.github.elija7580.publit.data.TransitousClient.message(e, L10n.t("Transitous is busy right now. Try again in a moment."))) }
+            // Try again soon, then less often while it keeps failing (10, 20, 40, 60 s): retrying every 10 s
+            // kept a busy server (HTTP 429) busy and the board never came back.
+            failures++
+            val wait = minOf(60_000L, 10_000L shl minOf(failures - 1, 3))
+            loadedAt = System.currentTimeMillis() - REFRESH_MS + wait
         } finally {
             _state.update { it.copy(loading = false) }
         }

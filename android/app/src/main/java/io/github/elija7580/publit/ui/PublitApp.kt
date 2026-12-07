@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -251,7 +252,9 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             // Back on a tab's top screen goes to Nearby, as leaving a tab on iOS.
             androidx.activity.compose.BackHandler(enabled = tab != "nearby" && entry?.destination?.route == tab) { tab = "nearby" }
             androidx.compose.runtime.key(tab) {
-            androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding)) {
+            // consumeWindowInsets: the tab bar already sits above the system navigation bar, so screens that add
+            // navigationBarsPadding() (trip action bar, settings …) must not add that gap a second time.
+            androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable("nearby") {
                     NearbyScreen(vm, onOpenMap = { nav.navigate("stationmap") }, onSettings = { nav.navigate("settings") },
                         pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,

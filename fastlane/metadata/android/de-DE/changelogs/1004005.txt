@@ -1,0 +1,1 @@
+Publit 1.3.5: Routensuche schneller (Routen erscheinen sofort, Rad und Auto folgen), Nearby lädt wieder, wenn der Server kurz ausgelastet ist, und viele Darstellungsfehler behoben: umbrechende Texte, „Fertig“ auf der Vollbild-Karte, Abstand der Leiste unten bei Fahrten. Publit ist Open Source unter AGPL-3.0.

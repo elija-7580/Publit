@@ -8,6 +8,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -95,12 +97,14 @@ fun FullMap(title: String, onDone: () -> Unit, map: @Composable BoxScope.() -> U
     Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(ink.ground)) {
             map()
-            Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Title on the left, "Done" pinned to the right edge (two weighted children split the row in half and left "Done" in the middle).
+            Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = RoundedCornerShape(50), color = ink.surface, modifier = Modifier.weight(1f, fill = false).shadow(5.dp, RoundedCornerShape(50))) {
                     Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                 }
-                Box(Modifier.weight(1f))
+                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
                 Surface(shape = RoundedCornerShape(50), color = ink.surface, modifier = Modifier.shadow(5.dp, RoundedCornerShape(50))) {
                     TextButton(onClick = onDone) { Text(L10n.t("Done"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
                 }

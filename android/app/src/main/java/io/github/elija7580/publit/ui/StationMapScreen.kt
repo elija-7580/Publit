@@ -476,11 +476,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         if (layers) Surface(Modifier.align(Alignment.BottomEnd).padding(end = 64.dp, bottom = 28.dp).width(260.dp), shape = RoundedCornerShape(14.dp), color = ink.surface, shadowElevation = 4.dp) {
             Column(Modifier.padding(vertical = 8.dp)) {
                 fun set(key: String, v: Boolean) = prefs.edit().putBoolean(key, v).apply()
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("muted" to "Transit", "standard" to "Standard", "satellite" to "Satellite").forEach { (k, t) ->
-                        androidx.compose.material3.FilterChip(base == k, { base = k; prefs.edit().putString("mapBase", k).apply() }, { Text(L10n.t(t), fontSize = 12.sp) })
-                    }
-                }
+                // The shared segment control (one line per label, no "Satellit/e" wrap in narrow chips).
+                BevelSegmented(base, listOf("muted" to L10n.t("Transit"), "standard" to L10n.t("Standard"), "satellite" to L10n.t("Satellite")),
+                    Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { k -> base = k; prefs.edit().putString("mapBase", k).apply() }
                 SwitchRow(L10n.t("Stations"), showStations) { showStations = it; set("mapStations", it) }
                 SwitchRow(L10n.t("Lines"), showLines) { showLines = it; set("mapLines", it) }
                 SwitchRow(L10n.t("Vehicles"), showVehicles) { showVehicles = it; set("mapVehicles", it) }
