@@ -96,4 +96,10 @@ final class SharedPlaceTests: XCTestCase {
         XCTAssertNil(DeepLink(url: URL(string: "publit://place?lat=95&lon=12")!))
         XCTAssertEqual(DeepLink(url: DeepLink.place(name: "X", lat: 1, lon: 2).url), .place(name: "X", lat: 1, lon: 2))
     }
+
+    func testEditInOpenStreetMapLink() {
+        // Wish #60: the OSM editor at the stop, dot as decimal separator whatever the locale.
+        XCTAssertEqual(OSMEdit.url(at: LatLon(lat: 48.1985, lon: 16.3721)).absoluteString,
+                       "https://www.openstreetmap.org/edit#map=19/48.198500/16.372100")
+    }
 }

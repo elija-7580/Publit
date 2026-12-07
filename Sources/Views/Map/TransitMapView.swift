@@ -191,6 +191,8 @@ struct TransitMapView: UIViewRepresentable {
     final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var parent: TransitMapView
         private var versions = (stations: -1, shapes: -1, vehicles: -1, rentals: -1, hubs: -1)
+        /// When vehicle positions last reached the map; a long gap means jump, not glide (#368).
+        private var lastVehicleUpdate: Date?
         private var stationPins: [String: StationPin] = [:]
         private var vehiclePins: [String: VehiclePin] = [:]
         private var rentalPins: [String: RentalPin] = [:]
@@ -357,12 +359,21 @@ struct TransitMapView: UIViewRepresentable {
             if !moving, versions.vehicles != c.vehiclesVersion {
                 versions.vehicles = c.vehiclesVersion
                 let glide = parent.glide
+                let now = Date()
+                let sinceLast = lastVehicleUpdate.map { now.timeIntervalSince($0) }
+                lastVehicleUpdate = now
                 diff(c.vehicles.filter { $0.coordinate.isValidCoordinate }.map { ($0.id, $0) }, into: &vehiclePins, map: map, make: VehiclePin.init) { pin, v in
                     let changedLook = pin.vehicle.name != v.name || pin.vehicle.colorHex != v.colorHex || pin.vehicle.compact != v.compact || pin.vehicle.dotSize != v.dotSize
                     pin.vehicle = v
                     let target = v.coordinate.clCoordinate
                     if abs(pin.coordinate.latitude - target.latitude) > 1e-7 || abs(pin.coordinate.longitude - target.longitude) > 1e-7 {
-                        UIView.animate(withDuration: glide, delay: 0, options: [.curveLinear, .allowUserInteraction, .beginFromCurrentState]) {
+                        // Back from the background or a pause: jump to the live position instead of racing there (#368).
+                        if LiveMap.shouldGlide(from: LatLon(lat: pin.coordinate.latitude, lon: pin.coordinate.longitude), to: v.coordinate,
+                                               glide: glide, sinceLastUpdate: sinceLast) {
+                            UIView.animate(withDuration: glide, delay: 0, options: [.curveLinear, .allowUserInteraction, .beginFromCurrentState]) {
+                                pin.coordinate = target
+                            }
+                        } else {
                             pin.coordinate = target
                         }
                     }
