@@ -3,6 +3,7 @@ package io.github.elija7580.publit.ui
 import android.app.Activity
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -40,7 +41,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
@@ -61,7 +62,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -73,6 +76,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,10 +97,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.AuthState
+import io.github.elija7580.publit.data.SherlaneAuth
+import io.github.elija7580.publit.sherlane.ReadingCard
+import io.github.elija7580.publit.sherlane.ReadingCardKind
+import io.github.elija7580.publit.sherlane.ReadingCards
+import io.github.elija7580.publit.sherlane.ReadingForm
+import io.github.elija7580.publit.sherlane.ReadingMemory
+import io.github.elija7580.publit.sherlane.TicketReadings
 import io.github.elija7580.publit.tickets.PassArchive
 import io.github.elija7580.publit.tickets.PassFormat
 import io.github.elija7580.publit.tickets.PassStore
 import io.github.elija7580.publit.tickets.TicketVision
+import io.github.elija7580.publit.tickets.WalletRules
+import io.github.elija7580.publit.tickets.WalletSort
+import io.github.elija7580.publit.tickets.WalletViewMemory
 import io.github.elija7580.publit.tickets.PassStyle
 import io.github.elija7580.publit.tickets.TicketField
 import io.github.elija7580.publit.tickets.TicketImportPolicy
@@ -103,6 +119,7 @@ import io.github.elija7580.publit.tickets.TicketPass
 import io.github.elija7580.publit.tickets.TicketRecognizer
 import io.github.elija7580.publit.tickets.TicketScan
 import io.github.elija7580.publit.tickets.TicketTextParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -111,67 +128,201 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
+private const val TAG_READINGS = "TicketReadings"
+
+/**
+ * The wallet of the Tickets tab (PassWalletView on iOS): the notices of the AI readings, the search and filter, the tickets
+ * in their groups, the archive, and the round "+" that adds a ticket.
+ */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit,
-                     /** Shown under the title (the Tickets | Shop switch of the tab). */
+fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit,
+                     onOpenReading: (ReadingForm) -> Unit,
+                     /** Shown above the list (the Tickets | Shop switch of the tab). */
                      top: (@Composable () -> Unit)? = null) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
+    val view by WalletViewMemory.state.collectAsStateWithLifecycle()
     val now = Instant.now()
+    var query by rememberSaveable { mutableStateOf("") }
+    var sheet by remember { mutableStateOf(false) }
+    var refreshing by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var cards by remember { mutableStateOf<List<ReadingCard>>(emptyList()) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = LocalContext.current
+    val memory = remember { ReadingMemory(context) }
+    val signedIn = SherlaneAuth.state.collectAsStateWithLifecycle().value is AuthState.SignedIn
+
+    // The notices of the AI readings: read when the tab opens and on pulling down. A failed read shows no notice (never the last
+    // list as current); the log says why.
+    fun reloadReadings() {
+        scope.launch {
+            cards = try {
+                ReadingCards.of(TicketReadings.list(), memory.opened(), memory.dismissed())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG_READINGS, "reading list failed: ${e.javaClass.simpleName}")
+                emptyList()
+            }
+        }
+    }
+    LaunchedEffect(signedIn) {
+        if (signedIn) reloadReadings() else { cards = emptyList() }
+    }
+    // A ready reading opens the ticket editor with what the reading gave (the rider checks it there, as a new ticket).
+    fun openReading(card: ReadingCard) {
+        scope.launch {
+            try {
+                val form = TicketReadings.form(card.blobKey)
+                memory.markOpened(card.blobKey)
+                cards = cards.filterNot { it.blobKey == card.blobKey }
+                note = null
+                onOpenReading(form)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG_READINGS, "reading form failed: ${e.javaClass.simpleName}")
+                note = L10n.t("Couldn't do that just now. Try again.")
+            }
+        }
+    }
+    fun readAgain(card: ReadingCard) {
+        scope.launch {
+            try {
+                TicketReadings.readAgain(card.blobKey)
+                note = null
+                reloadReadings()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG_READINGS, "read again failed: ${e.javaClass.simpleName}")
+                note = L10n.t("Couldn't do that just now. Try again.")
+            }
+        }
+    }
+    fun dismiss(card: ReadingCard) {
+        memory.dismiss(card.blobKey)
+        cards = cards.filterNot { it.blobKey == card.blobKey }
+    }
+
     // Wallet passes with an update address (Publit#325): newer versions from the operator, each at most every 6 hours;
     // pulling down asks again at once.
-    val refreshScope = androidx.compose.runtime.rememberCoroutineScope()
-    var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store) }
-    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, modifier = Modifier.fillMaxSize(), onRefresh = {
-        refreshScope.launch { refreshing = true; try { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store, manual = true) } finally { refreshing = false } }
-    }) {
-        LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(L10n.t("Tickets"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
-                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
-                    IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, modifier = Modifier.fillMaxSize(), onRefresh = {
+            scope.launch { refreshing = true; try { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store, manual = true) } finally { refreshing = false } }
+            reloadReadings()
+        }) {
+            LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                top?.let { content -> item("top") { content() } }
+                note?.let { text -> item("note") { Text(text, color = ink.danger, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp)) } }
+                cards.forEach { card ->
+                    item("reading-${card.blobKey}") {
+                        ReadingNoticeCard(card, onOpen = { openReading(card) }, onReadAgain = { readAgain(card) }, onDismiss = { dismiss(card) })
+                    }
                 }
-            }
-            top?.let { content -> item("top") { content() } }
-            // Publit-core removed (Sherlane merge): the tickets bought in the Publit account were listed here.
-            if (passes.isEmpty()) item {
-                EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
-                    L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
-                    InkButton(L10n.t("Add ticket"), onClick = onAdd)
+                if (passes.isNotEmpty()) item("search") {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(query, { query = it }, Modifier.weight(1f), singleLine = true,
+                            placeholder = { Text(L10n.t("Search tickets")) }, shape = RoundedCornerShape(14.dp))
+                        // Filled when a kind or an order other than the default is chosen.
+                        IconButton(onClick = { sheet = true },
+                            modifier = Modifier.padding(start = 8.dp).background(if (view.isFiltered) ink.ink else Color.Transparent, CircleShape)) {
+                            Icon(Icons.Filled.FilterList, L10n.t("Filter"), tint = if (view.isFiltered) ink.onInk else ink.muted)
+                        }
+                    }
                 }
-            } else {
-                val groups = PassGroup_grouped(passes, now)
-                if (groups.isEmpty() && passes.isNotEmpty()) item { Text(L10n.t("No current tickets"), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
-                groups.forEach { (g, list) ->
-                    item("h" + g.name) { Text(g.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
-                    list.forEach { p -> item(p.id) { PassCardItem(store, p, now, onOpen) } }
-                }
-                val archived = store.archived(now).size
-                if (archived > 0) item {
-                    Surface(onClick = onArchive, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Archive, null); Spacer(Modifier.width(10.dp))
-                            Text(L10n.t("Archive"), modifier = Modifier.weight(1f)); Text("$archived", color = ink.muted)
+                if (passes.isEmpty()) item {
+                    EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
+                        L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
+                        InkButton(L10n.t("Add ticket"), onClick = onAdd)
+                    }
+                } else {
+                    val groups = WalletRules.groups(passes, query, view.kind, view.sort, now)
+                    if (groups.isEmpty()) item("nomatch") {
+                        val unfiltered = query.isBlank() && !view.isFiltered
+                        Text(if (unfiltered) L10n.t("No current tickets") else L10n.t("No tickets match"), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp))
+                    }
+                    groups.forEach { (g, list) ->
+                        item("h" + g.name) { Text(g.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+                        list.forEach { p -> item(p.id) { PassCardItem(store, p, now, onOpen) } }
+                    }
+                    val archived = store.archived(now).size
+                    if (archived > 0) item {
+                        Surface(onClick = onArchive, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.Archive, null); Spacer(Modifier.width(10.dp))
+                                Text(L10n.t("Archive"), modifier = Modifier.weight(1f)); Text("$archived", color = ink.muted)
+                            }
                         }
                     }
                 }
             }
         }
+        Box(Modifier.align(Alignment.BottomEnd).padding(16.dp).tourTarget(TourTarget.ADD_TICKET)) {
+            FloatingActionButton(onClick = onAdd, containerColor = ink.ink, contentColor = ink.onInk, shape = CircleShape) {
+                Icon(Icons.Filled.Add, L10n.t("Add ticket"))
+            }
+        }
+    }
+    if (sheet) ModalBottomSheet(onDismissRequest = { sheet = false }) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+            Text(L10n.t("Kind"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 6.dp))
+            FilterOption(L10n.t("All"), view.kind == null) { WalletViewMemory.set(view.copy(kind = null)) }
+            WalletRules.kinds(passes, now).forEach { k -> FilterOption(k.title, view.kind == k) { WalletViewMemory.set(view.copy(kind = k)) } }
+            Text(L10n.t("Sort"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+            WalletSort.entries.forEach { s -> FilterOption(s.title, view.sort == s) { WalletViewMemory.set(view.copy(sort = s)) } }
+        }
     }
 }
 
-private fun PassGroup_grouped(passes: List<TicketPass>, now: Instant) = io.github.elija7580.publit.tickets.PassGroup.grouped(passes, now)
+/** One choice of the filter sheet: a radio and its label; the whole row is the button. */
+@Composable
+private fun FilterOption(label: String, selected: Boolean, onPick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onPick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(8.dp))
+        Text(label)
+    }
+}
 
 /**
- * The Tickets tab: the wallet, and the Shop beside it (Tickets | Shop) while the business API says the shop is on.
+ * A notice of an AI reading: a ticket to check (tapping it opens the editor with what was read), or a reading that failed
+ * (read it again, or dismiss the notice).
+ */
+@Composable
+private fun ReadingNoticeCard(card: ReadingCard, onOpen: () -> Unit, onReadAgain: () -> Unit, onDismiss: () -> Unit) {
+    val ink = LocalInk.current
+    val ready = card.kind == ReadingCardKind.READY
+    val body: @Composable () -> Unit = {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("AI", color = ink.onInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.background(ink.ink, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (ready) L10n.t("Your ticket is ready to check") else L10n.t("We couldn't read your ticket"), fontWeight = FontWeight.SemiBold)
+            }
+            if (ready) Text(L10n.t("Read by AI, check it before you travel"), color = ink.muted, fontSize = 14.sp)
+            if (!ready) Row {
+                TextButton(onClick = onReadAgain) { Text(L10n.t("Read again")) }
+                TextButton(onClick = onDismiss) { Text(L10n.t("Dismiss")) }
+            }
+        }
+    }
+    val modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+    if (ready) Surface(onClick = onOpen, modifier = modifier, shape = RoundedCornerShape(14.dp), color = ink.surface) { body() }
+    else Surface(modifier = modifier, shape = RoundedCornerShape(14.dp), color = ink.surface) { body() }
+}
+
+/**
+ * The Tickets tab: the wallet, and the Shop beside it (My tickets | Shop) while the business API says the shop is on.
  * Without the shop the tab is the wallet alone.
  */
 @Composable
-fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onOpenReading: (ReadingForm) -> Unit) {
     var shopOn by remember { mutableStateOf(false) }
     var shop by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -184,7 +335,7 @@ fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, on
         }
     }
     val switch: @Composable () -> Unit = {
-        BevelSegmented(selection = shop, options = listOf(false to L10n.t("Tickets"), true to L10n.t("Shop")),
+        BevelSegmented(selection = shop, options = listOf(false to L10n.t("My tickets"), true to L10n.t("Shop")),
             modifier = Modifier.padding(horizontal = 12.dp)) { shop = it }
     }
     if (shop && shopOn) {
@@ -193,7 +344,7 @@ fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, on
             Box(Modifier.weight(1f)) { io.github.elija7580.publit.sherlane.ShopScreen(onBack = { shop = false }) }
         }
     } else {
-        PassWalletScreen(store, onOpen, onAdd, onArchive, onSettings, top = if (shopOn) switch else null)
+        PassWalletScreen(store, onOpen, onAdd, onArchive, onOpenReading, top = if (shopOn) switch else null)
     }
 }
 

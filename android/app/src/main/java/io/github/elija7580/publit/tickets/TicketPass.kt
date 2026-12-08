@@ -10,6 +10,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.UUID
 
 /**
@@ -237,6 +238,49 @@ object PassArchive {
         return words.all { fold(it) in hay }
     }
     private fun fold(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+}
+
+/** The wallet's order (session only, see [WalletViewMemory]). */
+enum class WalletSort {
+    VALID_FROM, DATE_ADDED, NAME;
+
+    val title: String get() = L10n.t(when (this) { VALID_FROM -> "Valid from"; DATE_ADDED -> "Date added"; NAME -> "Name" })
+}
+
+/** What the wallet shows of its tickets: one kind (null is all) and the order. */
+data class WalletView(val kind: TicketPass.Symbol? = null, val sort: WalletSort = WalletSort.VALID_FROM) {
+    val isFiltered: Boolean get() = kind != null || sort != WalletSort.VALID_FROM
+}
+
+/** The wallet's search view is kept for the session only: not stored, lost when the app closes. */
+object WalletViewMemory {
+    val state = MutableStateFlow(WalletView())
+
+    fun set(view: WalletView) {
+        state.value = view
+    }
+}
+
+/** The wallet's search and filter rules (the same search as the archive: [PassArchive.matches]). */
+object WalletRules {
+    /** The kinds (symbols) of the tickets on the wallet, in the order of the symbols. */
+    fun kinds(passes: List<TicketPass>, now: Instant): List<TicketPass.Symbol> =
+        TicketPass.Symbol.entries.filter { s -> passes.any { !it.isArchived(now) && it.symbol == s } }
+
+    /** The wallet's tickets that the search text and the kind keep, without the archived ones. */
+    fun filtered(passes: List<TicketPass>, query: String, kind: TicketPass.Symbol?, now: Instant): List<TicketPass> =
+        passes.filter { !it.isArchived(now) && (kind == null || it.symbol == kind) && PassArchive.matches(it, query) }
+
+    /** Inside a group, the order the wallet shows: valid from (no date last), date added (newest first) or name. */
+    fun sorted(passes: List<TicketPass>, sort: WalletSort): List<TicketPass> = when (sort) {
+        WalletSort.VALID_FROM -> passes.sortedWith(compareBy<TicketPass> { it.validFrom == null }.thenBy { it.validFrom }.thenBy { it.createdAt })
+        WalletSort.DATE_ADDED -> passes.sortedByDescending { it.createdAt }
+        WalletSort.NAME -> passes.sortedBy { it.displayTitle.lowercase() }
+    }
+
+    /** The groups of the wallet (valid now, upcoming, no dates, expired) with the tickets that match, each group sorted. */
+    fun groups(passes: List<TicketPass>, query: String, kind: TicketPass.Symbol?, sort: WalletSort, now: Instant): List<Pair<PassGroup, List<TicketPass>>> =
+        PassGroup.grouped(filtered(passes, query, kind, now), now).map { (g, list) -> g to sorted(list, sort) }
 }
 
 object PassFormat {

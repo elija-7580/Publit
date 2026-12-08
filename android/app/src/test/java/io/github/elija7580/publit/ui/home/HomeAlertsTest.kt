@@ -23,6 +23,12 @@ class HomeAlertsTest {
     }
 
     @Test
+    fun alertsComeBeforeSavedStopsAndNearby() {
+        val shown = HomeRules.sections(HomeFacts(savedAlerts = true, savedStops = 1))
+        assertEquals(listOf(HomeSection.SAVED_ALERTS, HomeSection.SAVED_STOPS, HomeSection.NEARBY), shown)
+    }
+
+    @Test
     fun aSecondStopOfTheSameAgencyJoinsItsGroupAndASharedNoticeShowsOnce() {
         val groups = listOf(
             StopNoticeGroup("gt-a", "Agency A", listOf(notice("Works", "https://x"), notice("Closed"))),
