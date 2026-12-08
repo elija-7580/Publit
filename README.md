@@ -113,7 +113,6 @@ ios/
 android/          Kotlin/Compose phone app and Wear OS app
 shared/           api/ (the APIs' OpenAPI descriptions) and fixtures/ (recorded answers from our APIs)
 fastlane/         store metadata (Google Play texts and screenshots)
-tools/coverage/   generator of the coverage atlas (monthly)
 scripts/          CI signing helper
 docs/             design, data sources, coverage, CI, localization notes
 ```

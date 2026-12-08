@@ -14,7 +14,7 @@ enum AppInfo {
     }
     static var build: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?" }
 
-    /// Contact required by the Transitous usage policy. Set `PublitContact` in project.yml.
+    /// Contact sent in the User-Agent. Set `PublitContact` in project.yml.
     static var contact: String {
         Bundle.main.infoDictionary?["PublitContact"] as? String ?? "https://github.com"
     }
