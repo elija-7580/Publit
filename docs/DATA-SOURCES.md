@@ -1,11 +1,13 @@
 # Data sources beyond Transitous
 
+> [Superseded 2026-12-08: This is a set of dated research notes (14 October to December 2026) from the time the app asked Transitous. The app no longer does. It is a client of two APIs only: the TransitGraph API (map, routing, live data, search, stations, delay facts) and the Sherlane API (accounts, tickets, fares, shop), and it calls no other server: not Transitous, not Overpass, not the operator systems of section 5, and none of Publit's own earlier servers. Tables and findings below are kept as a record of what was checked then; where a sentence says "the app" asks a source, read it as a past state unless it says otherwise. The "In the app" section is rewritten to the present state.]
+
 Research notes (checked from a server in Europe, 14 Oct 2026). "Works" means the endpoint answered with data without a key at that time. Feeds change; check again before relying on one.
 
 ## 1. Bike, scooter, moped and car sharing
 
 ### What Publit already gets
-Transitous (`/api/v1/rentals`, used by the app) imports GBFS feeds listed in its feed config (mostly via transitland-atlas ids). Coverage by city (30 × 30 km box around the centre):
+Transitous (`/api/v1/rentals`, used by the app until December 2026) imports GBFS feeds listed in its feed config (mostly via transitland-atlas ids). Coverage by city (30 × 30 km box around the centre):
 
 | City | In Transitous today |
 |---|---|
@@ -52,7 +54,7 @@ Not usable without an agreement or key: StadtRAD Hamburg (DB API Marketplace "Sh
 - **CityBikes** – `https://api.citybik.es/v2/networks`: docked bike share worldwide, free, no key (own format, not GBFS).
 
 ### Recommendation
-1. **Upstream first:** add the missing feeds to Transitous (pull request to `public-transport/transitous`, `feeds/<country>.json`, entries with `"spec": "gbfs"` and the auto-discovery URL). Publit then gets them on the map and in routing without app changes, and so does everyone else.
+1. **Upstream first:** add the missing feeds to Transitous (pull request to `public-transport/transitous`, `feeds/<country>.json`, entries with `"spec": "gbfs"` and the auto-discovery URL). That helps everyone who uses Transitous. [Superseded 2026-12-08: Publit itself no longer reads Transitous; a feed missing in the app's map is a matter for the TransitGraph API's feed list.]
 2. **Optional app-side fallback:** fetch GBFS `free_bike_status` / `vehicle_status` and `station_status` directly for the visible map area from a small curated list (above), only where Transitous has nothing. Cache 60 s, respect `ttl`.
 
 ## 2. Backup timetable and journey APIs (if Transitous is down or thin)
@@ -86,13 +88,9 @@ Not usable without an agreement or key: StadtRAD Hamburg (DB API Marketplace "Sh
 | Transitland, Mobility Database API | worldwide feed catalogues | free key | – | for finding feeds, not routing |
 
 ### In the app
-**Transitous only.** Build 29 briefly failed over to `https://europe.motis-project.de` (the MOTIS project's demo instance); that was removed again in build 42 (commit 939b386, `TransitousClient(backups: [])`), because the Transitous policy does not allow other MOTIS servers as a fallback. Publit talks to `api.transitous.org` and nothing else for routing, departures, map and search. The list of backup servers still exists in the client (empty, and `backupServer` for tests), so an own MOTIS instance could be added later.
+The app asks two servers and nothing else: the TransitGraph API for the map, routing, departures, search, stations, live data and delay facts, and the Sherlane API for accounts, tickets, fares and the shop. When a request fails, the screen says so and offers a retry; the app never fills the gap from another source.
 
-Since build 66 two more hosts, both outside routing: **Overpass** (`overpass-api.de`, fallback `overpass.kumi.systems`) for numbered station exits (only the exit's coordinate, `StationExits`, can be turned off in Settings), and **publit.eu/api/wishes** for the in-app wish list (only when that screen is opened).
-
-### Recommendation
-- Keep Transitous as the only source for routing. Add a small **fallback layer** used only when Transitous fails or returns nothing: per country one adapter (Entur, opendata.ch, TfL, Wiener Linien, SL, VBB/BVG, iRail) for departures first, journeys later. Services that need a key must not ship the key in the app (proxy or user-supplied).
-- Longer term the most robust backup is a second MOTIS instance with the Transitous configuration.
+[Superseded 2026-12-08: Until then the app asked `api.transitous.org` for routing, departures, map and search, and two more hosts outside routing: Overpass for numbered station exits and a website address for the in-app wish list. All three are gone from the app. The MOTIS demo instance mentioned above was removed from the app earlier, in build 42. The class `TransitousClient` keeps its name but is backed by the TransitGraph API. The notes on backup APIs above are research only; no fallback layer is planned.]
 
 ## 3. Other useful data
 
@@ -125,6 +123,8 @@ Abfahrt!'s licence column is coarse ("Open Data"): verify each licence before us
 
 ## 5. Extra live sources (build 47)
 
+[Superseded 2026-12-08: `LiveOverlay` and the operator-system lookups below are no longer in the app, which now takes live times only from the TransitGraph API. Kept as a record of what was built and which terms applied.]
+
 Transitous stays the router. Where its feed has no live time for a ride, `LiveOverlay` (ios/Sources/API/LiveSources.swift) asks the operator's own system for the same ride (same line, timetable time within 90 s) and takes over the live departure, a cancellation and the platform; the arrival is estimated from the departure delay, and walks after the ride move with it. Alerts (diversions, closures, construction, disruptions) are added in any case, without duplicates. A live time from Transitous always wins. Lookups run side by side with a time budget (routes: shown first, corrected about a second later; boards: 2 s; live trip refresh: 3 s), answers are cached for 30–90 s, a failing server is left alone for a minute. Only the stop, line and time of a ride are sent; no account, no key.
 
 | Area | Source | What | Terms |
@@ -147,7 +147,9 @@ Checked but not used (build 58): bahn.de's web API (blocks non-browser clients, 
 
 ## 6. Delay history for change chances (checked 17 Nov 2026)
 
-Smart Routing's change chances use measured delays (`Publit-core/services/delay-history`). What can be used, and under which licence:
+[Superseded 2026-12-08: A separate delay-history service of Publit's own is no longer used. Delay facts now come from the TransitGraph API's recorded history (its reliability read on a journey's legs): a leg's usual delay at its boarding stop, or "not enough history", worded as a fact with its source and never as a chance or a percentage. The app computes none of it. The notes below are the November research on which feeds could be recorded.]
+
+What can be used for measured delays, and under which licence:
 
 ### Live feeds the service records itself
 

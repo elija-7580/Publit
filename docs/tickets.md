@@ -59,7 +59,7 @@ but scanner compatibility still needs real-ticket/device testing.
    Tapping the code opens it full screen on white; brightness goes to 100 % while a code is shown and comes
    back when it leaves the screen or the app goes to the background. "Show original" opens the PDF (PDFKit)
    or image (pinch and double-tap zoom).
-6. **Apple Wallet (optional)** (`AddToWalletButton`, `WalletPassBuilder`): see below.
+6. **Apple Wallet:** there is no "Add to Apple Wallet" button any more; see below. Importing a `.pkpass` file into Publit still works.
 
 Codes that change every few seconds (many operator apps) cannot be copied. Publit says so on the import and check
 screens, and every pass says that only the operator's ticket is valid.
@@ -73,12 +73,11 @@ screens, and every pass says that only the operator's ticket is valid.
 | Explicit field assignment | `ios/Sources/Tickets/TicketFieldMapping.swift` | iOS, Linux |
 | Text rules, known operators | `ios/Sources/Tickets/TicketTextParser.swift` | iOS, Linux |
 | Store, documents, legacy import | `ios/Sources/Tickets/PassStore.swift` | iOS, Linux |
-| pass.json, manifest, package, signer client | `ios/Sources/Tickets/WalletPass.swift`, `ios/Sources/Util/SHA1.swift`, `ios/Sources/Util/ZipWriter.swift` | iOS, Linux |
+| pass.json, manifest and package builder (unused, no signer) | `ios/Sources/Tickets/WalletPass.swift`, `ios/Sources/Util/SHA1.swift`, `ios/Sources/Util/ZipWriter.swift` | iOS, Linux |
 | Vision and PDF reading | `ios/Sources/Tickets/TicketRecognizer.swift` | iOS |
 | Drawing codes again | `ios/Sources/Tickets/BarcodeRenderer.swift` | iOS |
 | Screens | `ios/Sources/Tickets/Views/*` | iOS |
 | Demo data for screenshots | `ios/Sources/Tickets/PassSamples.swift` (DEBUG only) | iOS |
-| Signing service | `Publit-core/services/pass-signer` | Cloudflare Workers |
 
 Codes are stored with their text, raw bytes when the text does not carry them (binary rail codes), the
 archived `CIBarcodeDescriptor`, and their position on the page:
@@ -106,24 +105,14 @@ Tests: `ios/Tests/TicketPassTests.swift` (parser, validity, styles, SHA-1, CRC-3
 
 ## Apple Wallet
 
-Wallet only accepts passes signed with a Pass Type ID certificate (paid Apple Developer Program). The private key
-must not ship in an open-source app, so `Publit-core/services/pass-signer` holds it. The app sends only pass.json and
-manifest.json (no document, no image of the ticket); the service checks Pass Type ID, Team ID, file names and the
-pass.json hash, refuses web-service fields, and returns the detached signature. Export is hidden until these
-Info.plist keys are set:
+[Superseded 2026-12-08: Publit used to send pass.json and manifest.json to a signing service of its own (`RemoteWalletPassSigner`, Info.plist key `PublitPassSignerURL`) to get a Wallet pass. That service and the client are removed. The app now calls no server except the TransitGraph and Sherlane APIs, and neither signs passes, so the "Add to Apple Wallet" button is gone.]
 
-| Key | Example |
-| --- | --- |
-| `PublitPassTypeIdentifier` | `pass.io.github.publit.ticket` |
-| `PublitTeamIdentifier` | your 10-character Team ID |
-| `PublitPassSignerURL` | `https://publit-pass-signer.<account>.workers.dev/sign` (HTTPS only) |
-
-Wallet passes are `sharingProhibited` and have no web service, so they are never updated remotely.
+What is left in the code: `WalletPassBuilder` still builds the pass.json, manifest and package files (`WalletPassSigning` is the protocol a signer would implement), but no signer is wired in and nothing in the app calls it. Wallet only accepts passes signed with a Pass Type ID certificate (paid Apple Developer Program), and that private key must not ship in an open-source app. Importing is separate and unchanged: a `.pkpass` file opened in Publit becomes a Publit ticket (`WalletPassImport`), and one with an update address is kept current (`WalletPassUpdates`).
 
 ## Wiring it in (when the design is approved)
 
 - [x] Inject a `PassStore` in `PublitApp` and run `importLegacy` for existing tickets.
-- [x] Tickets tab (`TicketsTabView`, Wallet | Shop switch) with `PassWalletView`; ticket deep links open `PassDetailView` or the trip's tickets.
+- [x] Tickets tab (`TicketsTabView`, Tickets | Shop switch; the Shop is Sherlane's and shows only when the server switches it on) with `PassWalletView`; ticket deep links open `PassDetailView` or the trip's tickets.
 - [x] Trip screens: `passes(forTrip:at:)` with "Show ticket" (one ticket with a code opens the code directly).
 - [x] Live Activity "Show ticket" with the new store.
 - [ ] Siri "Show ticket".
@@ -131,4 +120,4 @@ Wallet passes are `sharingProhibited` and have no web service, so they are never
 - [ ] Remove `TicketStore`, `TicketsView`, `TicketCard`, `Features.tickets` after the migration release.
 - [ ] Test on a device: recognition of real tickets (ÖBB, DB, Deutschlandticket, KlimaTicket, Wiener Linien),
       gate scanners with the redrawn codes, brightness, VoiceOver, large text.
-- [ ] Wallet: Apple Developer Program, Pass Type ID, deploy the signer, add the Info.plist keys, test on a device.
+- [ ] Wallet export: dropped. [Superseded 2026-12-08: the signing service is gone; see "Apple Wallet" above.]

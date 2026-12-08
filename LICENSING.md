@@ -24,7 +24,7 @@ As an additional permission under section 7 of the GNU AGPL v3, you may link or 
 
 ## Third-party components
 
-Third-party libraries and data keep their own licenses. Routing and timetable data come from [Transitous](https://transitous.org/sources/) and its sources and are subject to their terms. Map data © OpenStreetMap contributors (ODbL).
+Third-party libraries and data keep their own licenses. Routing and timetable data come from the TransitGraph API, which is built on open timetable and live feeds published by transport operators and national access points; each feed is subject to its own terms. Map data © OpenStreetMap contributors (ODbL).
 
 ## Name and logo
 

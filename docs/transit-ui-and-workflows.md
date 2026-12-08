@@ -34,7 +34,7 @@ An explicitly advertised SEV bus is labelled Rail replacement bus. Text that
 mentions replacement service is presented as information, not as a guarantee
 that a particular replacement bus is running.
 
-Coverage depends on the operator's realtime feed and Transitous. Missing alerts
+Coverage depends on the operator's realtime feed and on what the TransitGraph API holds. Missing alerts
 are not a claim that the route is disruption-free. Cached data can be outdated.
 
 ## Fares

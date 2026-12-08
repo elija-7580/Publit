@@ -1,5 +1,7 @@
 # Publit native Android — porting plan and status
 
+> [Superseded 2026-12-08: This log was written while the app still asked Transitous (MOTIS) and Publit's own servers. The Android app is now a client of two APIs only, TransitGraph (map, routing, live data, search, stations) and Sherlane (accounts, tickets, fares, shop), and calls no other server. Entries below that name Transitous, `publit.eu` or the old ticket shop describe the state at the time. The class `TransitousClient` keeps its name but is backed by the TransitGraph API.]
+
 > Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../ios/Sources/`, the string catalog is `../ios/Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
 Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and fast as possible.

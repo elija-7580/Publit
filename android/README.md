@@ -21,7 +21,6 @@ same screens, same design, same 15 languages). Since 06.12.2026 the code lives h
 | `app/` | Phone app: `core/` (strings, formatting, geo), `data/` (models, the TransitGraph client, routing logic, boards), `ui/` (screens), `tickets/`, `watch/`, widgets |
 | `wear/` | Wear OS app (nearby departures, live trip and map from the phone over Bluetooth LE) |
 | `tools/` | Build helpers (strings from the iOS catalog, release notes) |
-| Google Wallet signer | Optional signing service for Google Wallet export; server code, kept in the private Publit-core |
 | `../fastlane/metadata/android/` | Store texts and screenshots (Google Play) |
 | `../ios/Sources/` | The iOS app (reference for every feature) and the shared string catalog `ios/Sources/Shared/Localizable.xcstrings` |
 

@@ -1,7 +1,7 @@
 # CI
 
 The iOS job is the slow part: a GitHub macOS runner installs XcodeGen, builds the app and the tests from
-scratch, boots a simulator and runs the UI tests against the live Transitous API (several minutes each).
+scratch, boots a simulator and runs the UI tests against the live servers the app talks to (the TransitGraph and Sherlane APIs; several minutes each).
 
 ## Faster workflow
 

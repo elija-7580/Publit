@@ -47,7 +47,7 @@ Benachrichtigungen, Schriftgröße 1,0, 24-Stunden-Format, heller Modus, Gestenn
 `fixtures/munich/` enthält einmal aufgezeichnete, echte Transitous-Antworten (MOTIS) für München vom
 3. 11. 2026, 09:41, gekürzt. Keine persönlichen Daten: Standort ist der U-Bahnhof Universität, Ziel der Flughafen.
 `mock_server.py` beantwortet damit alle Anfragen der App und verschiebt alle Zeiten auf den Tag des Laufs, so
-passen Uhr und Abfahrten immer zusammen. Nur der Build-Typ `screenshots` spricht mit dem Demo-Server
+passen Uhr und Abfahrten immer zusammen. [Überholt 2026-12-08: Die Aufnahmen stammen von Transitous, bevor die App auf die TransitGraph-API umgestellt wurde; die App fragt Transitous nicht mehr. Ob der Demo-Server die Antworten der TransitGraph-API noch nachbildet, ist hier nicht geprüft.] Nur der Build-Typ `screenshots` spricht mit dem Demo-Server
 (`BuildConfig.DEMO_API`, Klartext nur zu 10.0.2.2/localhost); normale Builds sind unverändert.
 
 **Ansichten anpassen:** `scenes.json` – je Ansicht die Schritte (`start` oder Deep Link `link`, z. B.
