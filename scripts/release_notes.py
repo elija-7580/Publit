@@ -42,19 +42,26 @@ def check(entries):
 
 
 def store_text(entries, language):
-    """All notes of the newest release's version, oldest build first (the store shows the whole
-    version, not only its last build), cut at a whole line to fit the store field."""
+    """The App Store / Play "What's new" text of the newest release's version, cut at a whole line to
+    fit the store field. First the highlights (the What's-new items of every build of the version,
+    newest first, as "Title: text"), then all notes, newest build first. Until 1.3 the notes came
+    oldest first, so a long version lost its biggest changes at the 4000-character cut."""
     newest = next(e for e in entries if e.get("notes"))
     version = newest.get("version")
     same = [e for e in entries if e.get("notes") and version and e.get("version") == version] or [newest]
-    lines = [f"• {line}" for e in sorted(same, key=lambda e: e["build"]) for line in e["notes"][language]]
+    same = sorted(same, key=lambda e: e["build"], reverse=True)
+    pick = lambda d: d.get(language) or d.get("en", "")
+    highlights = [f"• {pick(i['title'])}: {pick(i['text'])}"
+                  for e in entries if e.get("version") == version or e in same for i in e.get("items", [])]
+    notes = [f"• {line}" for e in same for line in e["notes"][language]]
+    lines = highlights + ([""] if highlights and notes else []) + notes
     text = ""
     for line in lines:
         candidate = f"{text}\n{line}" if text else line
         if len(candidate) > STORE_LIMIT:
             break
         text = candidate
-    return text
+    return text.rstrip()
 
 
 def markdown(entries):
