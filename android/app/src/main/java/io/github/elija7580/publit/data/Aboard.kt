@@ -16,8 +16,6 @@ object Aboard {
     /** Vehicles farther away than this are not the one you sit in (GPS and estimated positions both drift). */
     const val RADIUS = 400.0
     const val MAX_SHOWN = 8
-    /** Zoom asked from `/map/trips`: close in, with buses and fine shapes. */
-    const val ZOOM = 16
 
     data class Candidate(val vehicle: LiveVehicle, val meters: Double) { val id: String get() = vehicle.id }
 
@@ -36,11 +34,15 @@ object Aboard {
             if (d <= radius) Candidate(v, d) else null
         }.sortedWith(compareBy<Candidate>({ it.meters }, { it.id })).take(MAX_SHOWN)
 
-    /** Asks the server for the vehicles around [here] now. */
+    /**
+     * Asks the server for the vehicles around [here] now. Airplanes are not on the list, as on the live map; the mode filter
+     * is the one the live map starts with (all modes).
+     */
     suspend fun load(client: TransitousClient, here: LatLon, now: Instant = Instant.now()): List<Candidate> {
         val (lo, hi) = box(here, RADIUS * 1.5)
-        val segments = client.mapTrips(lo, hi, ZOOM, now.minusSeconds(LiveMap.LOOK_BACK_SECONDS), now.plusSeconds(300))
-        val snapshot = LiveMap.build(segments, ModeFilter(), precision = 5, tolerance = 2.0)
-        return candidates(snapshot.tracks, here, now)
+        val filter = ModeFilter()
+        val tracks = client.mapTrips(lo, hi, now.minusSeconds(LiveMap.LOOK_BACK_SECONDS), now.plusSeconds(300))
+            .filter { it.mode != "AIRPLANE" && filter.allows(it.mode) }
+        return candidates(tracks, here, now)
     }
 }

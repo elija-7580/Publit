@@ -95,6 +95,12 @@ import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.location.LocationAccess
 import kotlinx.coroutines.delay
 import java.time.Instant
+import io.github.elija7580.publit.ui.home.HomeActions
+import io.github.elija7580.publit.ui.home.HomeScreen
+import io.github.elija7580.publit.ui.profile.ProfileScreen
+import io.github.elija7580.publit.ui.trips.TripsActions
+import io.github.elija7580.publit.ui.trips.TripsScreen
+import androidx.compose.material.icons.filled.Person
 
 @Composable
 fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7580.publit.data.TransitousClient,
@@ -102,23 +108,43 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
               openTrip: kotlinx.coroutines.flow.MutableStateFlow<String?>, crashReport: String?, goNow: PlanViewModel = plan) {
     PublitTheme {
         val ink = LocalInk.current
-        // One back stack per tab, as the tabs on iOS: a tab keeps its own screens, tapping it again goes to its top.
-        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (prefs.getString(START_TAB_KEY, "nearby") == "plan") "plan" else "nearby") }
-        val nearbyNav = androidx.navigation.compose.rememberNavController()
-        val planNav = androidx.navigation.compose.rememberNavController()
+        // Five tabs (Home, Trips, Map, Tickets, Profile), one back stack each: a tab keeps its own screens, tapping it again goes to its top.
+        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(PublitTab.HOME.id) }
+        val homeNav = androidx.navigation.compose.rememberNavController()
+        val tripsNav = androidx.navigation.compose.rememberNavController()
+        val mapNav = androidx.navigation.compose.rememberNavController()
         val ticketsNav = androidx.navigation.compose.rememberNavController()
-        val savedNav = androidx.navigation.compose.rememberNavController()
-        val nav = when (tab) { "plan" -> planNav; "tickets" -> ticketsNav; "saved" -> savedNav; else -> nearbyNav }
+        val profileNav = androidx.navigation.compose.rememberNavController()
+        fun navOf(id: String) = when (PublitTab.of(id)) {
+            PublitTab.HOME -> homeNav
+            PublitTab.TRIPS -> tripsNav
+            PublitTab.MAP -> mapNav
+            PublitTab.TICKETS -> ticketsNav
+            PublitTab.PROFILE -> profileNav
+        }
+        val nav = navOf(tab)
         val entry by nav.currentBackStackEntryAsState()
         val route = entry?.destination?.route ?: tab
-        /** Plan with the search set up: the Plan tab at its top. */
-        fun openPlan() { tab = "plan"; runCatching { planNav.popBackStack("plan", false) } }
+        // A route on another tab waits until that tab's screens are shown (its navigation graph is set when it is composed).
+        var queued by remember { mutableStateOf<Pair<String, (androidx.navigation.NavController) -> Unit>?>(null) }
+        /** Opens a tab, then runs [then] on its back stack. */
+        fun openTab(id: String, then: (androidx.navigation.NavController) -> Unit = {}) { tab = PublitTab.of(id).id; queued = PublitTab.of(id).id to then }
+        LaunchedEffect(queued) {
+            val q = queued ?: return@LaunchedEffect
+            queued = null
+            q.second(navOf(q.first))
+        }
+        /** Plan, the native planner, on Home's stack: from "Where to?", an appointment, a planned connection. */
+        fun openPlan() = openTab(PublitTab.HOME.id) { c ->
+            runCatching { c.popBackStack(PublitTab.HOME.id, false) }
+            c.navigate("plan") { launchSingleTop = true }
+        }
         var savedLine by remember { mutableStateOf<io.github.elija7580.publit.data.SavedLine?>(null) }
         var pickFor by remember { mutableStateOf<Pair<String, (io.github.elija7580.publit.data.SavedPlace) -> Unit>?>(null) }
         var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false)) }
         /** A fresh install gets the onboarding, not the "What's new" note. */
         val freshInstall = remember { onboarding }
-        /** The "What's new" story opened from Settings or publit://whatsnew (without "Try it", as on iOS). */
+        /** The "What's new" story opened from Profile, Settings or publit://whatsnew (without "Try it", as on iOS). */
         var storyOpen by remember { mutableStateOf(false) }
         val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
         val tripLink by openTrip.collectAsStateWithLifecycle()
@@ -160,7 +186,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         /** A Wallet pass from another app waits for the Tickets tab's screens before its editor opens. */
         var openPassEditor by remember { mutableStateOf(false) }
         LaunchedEffect(tab, openPassEditor) {
-            if (openPassEditor && tab == "tickets") { openPassEditor = false; runCatching { ticketsNav.navigate("passedit?new=true") } }
+            if (openPassEditor && tab == PublitTab.TICKETS.id) { openPassEditor = false; runCatching { ticketsNav.navigate("passedit?new=true") } }
         }
         val planScope = androidx.compose.runtime.rememberCoroutineScope()
         /** Plan around a ticket (iOS Publit#23, #24): to its start, arriving before it leaves, or on from its end. */
@@ -196,11 +222,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }.also { file.delete() } else null
                 val r = read?.getOrNull()
                 if (r != null) {
-                    pendingPass = PendingImport(r.pass, null, null, 0, null); tab = "tickets"; openPassEditor = true
+                    pendingPass = PendingImport(r.pass, null, null, 0, null); openTab(PublitTab.TICKETS.id); openPassEditor = true
                 } else android.widget.Toast.makeText(linkContext, read?.exceptionOrNull()?.message ?: L10n.t("This file is not a Wallet pass Publit can read."), android.widget.Toast.LENGTH_LONG).show()
             } else if (link.startsWith("route:")) {
                 sharedRoute = io.github.elija7580.publit.data.SharedRoute.parse(link.removePrefix("route:"))
-                if (sharedRoute != null) nav.navigate("sharedroute") { launchSingleTop = true }
+                if (sharedRoute != null) openTab(PublitTab.HOME.id) { it.navigate("sharedroute") { launchSingleTop = true } }
             } else if (link.startsWith("place:")) {
                 val parts = link.removePrefix("place:").split("|")
                 if (parts.size == 3) {
@@ -218,18 +244,17 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             } else if (link.startsWith("go:")) {
                 val role = if (link == "go:work") io.github.elija7580.publit.data.PlaceRole.WORK else io.github.elija7580.publit.data.PlaceRole.HOME
                 val p = favorites.state.value.place(role)
-                if (p == null) tab = "saved" else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
+                if (p == null) openTab(PublitTab.HOME.id) else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
             } else if (link == "whatsnew:") {
                 // publit://whatsnew: the story of this version, as from Settings (e.g. for the CI view check).
                 storyOpen = true
             } else if (link == "map:") {
-                // publit://map: the station map (as the map button on Nearby), e.g. for the website screenshots.
-                tab = "nearby"
-                runCatching { nearbyNav.navigate("stationmap") { launchSingleTop = true } }
+                // publit://map: the Map tab, e.g. for the website screenshots.
+                openTab(PublitTab.MAP.id)
             } else if (link.startsWith("stop:")) {
                 val (id, name) = link.removePrefix("stop:").split("|", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-                nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=false")
-            } else nav.navigate("savedtrip?id=$link") { launchSingleTop = true }
+                openTab(PublitTab.HOME.id) { it.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=false") }
+            } else openTab(PublitTab.TRIPS.id) { it.navigate("savedtrip?id=$link") { launchSingleTop = true } }
         }
         var tripTarget by remember { mutableStateOf<TripTarget?>(null) }
         /** The ride you are on and its line, for "Plan from this vehicle". */
@@ -237,23 +262,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val openTrip = { t: TripTarget -> tripTarget = t; nav.navigate("trip") }
         // Each open trip screen keeps its own trip: a stop's departures opened from a trip can open another trip, and back returns to the first.
         val tripTargets = remember { mutableMapOf<String, TripTarget>() }
-        // Wish #44: the Tickets tab can be left out (Settings → General); a ticket opened from outside still shows it.
-        var showsTicketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
-        val tabListener = remember {
-            android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
-                if (key == TAB_TICKETS_KEY) showsTicketsTab = p.getBoolean(TAB_TICKETS_KEY, true)
-            }
-        }
-        androidx.compose.runtime.DisposableEffect(prefs) {
-            prefs.registerOnSharedPreferenceChangeListener(tabListener)
-            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(tabListener) }
-        }
-        val tabs = listOfNotNull(
-            Triple("nearby", L10n.t("Nearby"), androidx.compose.material.icons.Icons.Filled.NearMe),
-            Triple("plan", L10n.t("Plan"), androidx.compose.material.icons.Icons.Filled.Route),
-            Triple("tickets", L10n.t("Tickets"), androidx.compose.material.icons.Icons.Filled.ConfirmationNumber)
-                .takeIf { showsTicketsTab || tab == "tickets" },
-            Triple("saved", L10n.t("Saved"), androidx.compose.material.icons.Icons.Filled.Star),
+        val tabs = listOf(
+            Triple(PublitTab.HOME.id, L10n.t("Home"), androidx.compose.material.icons.Icons.Filled.Home),
+            Triple(PublitTab.TRIPS.id, L10n.t("Trips"), androidx.compose.material.icons.Icons.Filled.DateRange),
+            Triple(PublitTab.MAP.id, L10n.t("Map"), androidx.compose.material.icons.Icons.Filled.Map),
+            Triple(PublitTab.TICKETS.id, L10n.t("Tickets"), androidx.compose.material.icons.Icons.Filled.ConfirmationNumber),
+            Triple(PublitTab.PROFILE.id, L10n.t("Profile"), androidx.compose.material.icons.Icons.Filled.Person),
         )
         androidx.compose.material3.Scaffold(
             containerColor = ink.ground,
@@ -275,24 +289,36 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
             } },
         ) { padding ->
-            // Back on a tab's top screen goes to Nearby, as leaving a tab on iOS.
-            androidx.activity.compose.BackHandler(enabled = tab != "nearby" && entry?.destination?.route == tab) { tab = "nearby" }
+            // Back on a tab's top screen goes to Home, as leaving a tab on iOS.
+            androidx.activity.compose.BackHandler(enabled = tab != PublitTab.HOME.id && entry?.destination?.route == tab) { tab = PublitTab.HOME.id }
             androidx.compose.runtime.key(tab) {
             androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding)) {
-                composable("nearby") {
-                    NearbyScreen(vm, onOpenMap = { nav.navigate("stationmap") }, onSettings = { nav.navigate("settings") },
-                        pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,
-                        saved = favorites.state.collectAsStateWithLifecycle().value.items,
+                composable(PublitTab.HOME.id) {
+                    HomeScreen(vm, client, favorites, trips, passes, HomeActions(
+                        onWhereTo = { goNow.route(Endpoint.Here, null); nav.navigate("gonow") { launchSingleTop = true } },
+                        onAboard = { nav.navigate("aboard") { launchSingleTop = true } },
+                        onOpenMap = { tab = PublitTab.MAP.id },
+                        onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } },
+                        onOpenStop = { id, name, exact -> nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=$exact") },
+                        onOpenDeparture = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) },
+                        onOpenTrip = { id -> nav.navigate("savedtrip?id=$id") },
+                        onOpenPass = { id -> openTab(PublitTab.TICKETS.id) { it.navigate("pass?id=$id") } },
+                        onOpenLine = { l -> savedLine = l; nav.navigate("line") },
+                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() },
                         // The next calendar event: Plan opens with the route that arrives a little early (CalendarRouting.open on iOS).
                         onAppointment = { a ->
                             openPlan()
                             planScope.launch { if (!plan.routeTo(a)) plan.showError(L10n.f("No place found for “%@”.", a.placeName)) }
                         },
-                        onWhereTo = { goNow.route(Endpoint.Here, null); nav.navigate("gonow") { launchSingleTop = true } },
-                        onAboard = { nav.navigate("aboard") { launchSingleTop = true } },
-                        nextTrip = trips.state.collectAsStateWithLifecycle().value.let { st -> st.trips.filter { t -> t.id != st.activeId && t.startTime > java.time.Instant.now() }.minByOrNull { it.startTime } },
-                        onOpenSaved = { id -> nav.navigate("savedtrip?id=$id") },
-                        onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } }, onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
+                        onSearch = { title, done -> pickFor = title to done; nav.navigate("placepick") { launchSingleTop = true } },
+                        onOpenUsual = { nav.navigate("usual") { launchSingleTop = true } },
+                    ))
+                }
+                composable("placepick") {
+                    val pick = pickFor
+                    if (pick == null) LaunchedEffect(Unit) { nav.popBackStack() } else
+                    PlaceSearch(plan, allowHere = false, onBack = { pickFor = null; nav.popBackStack() },
+                        onMatch = { m -> pick.second(io.github.elija7580.publit.data.SavedPlace.of(m)); pickFor = null; nav.popBackStack() }) { }
                 }
                 composable("stop?id={id}&name={name}&exact={exact}") { e ->
                     val a = e.arguments
@@ -300,8 +326,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenTrip = { st -> openTrip(TripTarget(st, a?.getString("name").orEmpty(), a?.getString("id").orEmpty(), st.place.coordinate)) },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") })
                 }
-                // The station map is our map page in a web view.
-                composable("stationmap") {
+                // The Map tab: our map page in a web view (its planner, stops and vehicles).
+                composable(PublitTab.MAP.id) {
                     val favouriteScope = androidx.compose.runtime.rememberCoroutineScope()
                     // A "See on map" or "Show alternatives" request from a trip screen, handed over once.
                     val mapInputs = androidx.compose.runtime.remember { io.github.elija7580.publit.sherlane.PendingMapInputs.take() }
@@ -318,7 +344,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                             }
                         }
                     }
-                    OurMapScreen(onBack = { nav.popBackStack() },
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().tourTarget(TourTarget.STATION_MAP)) {
+                    OurMapScreen(onBack = { tab = PublitTab.HOME.id },
                         // The planner's chosen route opens its prices (P7, fares/price).
                         onJourney = { legs -> io.github.elija7580.publit.sherlane.PendingJourneyLegs.json = legs; nav.navigate("journeyprice") },
                         // The star: the server's favourite stops when signed in, else the app's own favourites on this phone.
@@ -332,6 +359,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onReport = { id -> nav.navigate("feedback?station=$id") },
                         extraQuery = io.github.elija7580.publit.sherlane.MapLinks.pageQuery(flagged, mapInputs?.plan),
                         fragment = mapInputs?.fragment.orEmpty())
+                    }
                 }
                 composable("usual") {
                     io.github.elija7580.publit.sherlane.UsualRoutesScreen(savedTrips = trips.state.collectAsStateWithLifecycle().value.trips, onBack = { nav.popBackStack() })
@@ -363,17 +391,29 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     SavedTripScreen(client, trips, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
                         detailsFirst = e.arguments?.getBoolean("details") ?: false,
                         onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") },
-                        // "See on map" and "Show alternatives" open the map on the nearby tab's map screen.
+                        // "See on map" and "Show alternatives" open the Map tab with the trip's request.
                         onOpenMap = { request ->
                             io.github.elija7580.publit.sherlane.PendingMapInputs.set(request)
-                            tab = "nearby"
-                            nearbyNav.navigate("stationmap") { launchSingleTop = true }
+                            openTab(PublitTab.MAP.id) { it.navigate(PublitTab.MAP.id) { launchSingleTop = true } }
                         }) {
                         TripPasses(passes, it.id, it.startTime, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=${it.id}") })
                     }
                 }
-                composable("tickets") {
-                    PassWalletScreen(passes, onOpen = { nav.navigate("pass?id=$it") }, onAdd = { nav.navigate("passimport?trip=") },
+                composable(PublitTab.TRIPS.id) {
+                    TripsScreen(trips, TripsActions(
+                        onOpenTrip = { id -> nav.navigate("savedtrip?id=$id&details=true") },
+                        onOpenUsual = { nav.navigate("usual") },
+                        onPlanTrip = { openPlan() },
+                        onFromTickets = { tab = PublitTab.TICKETS.id },
+                        // A dated journey with no trip saved on this phone: its prices (the legs travel as the price screen reads them).
+                        onOpenJourney = { journey ->
+                            io.github.elija7580.publit.sherlane.PendingJourneyLegs.json = io.github.elija7580.publit.sherlane.RouteLegs.toJson(journey.routeLegs)
+                            nav.navigate("journeyprice")
+                        },
+                    ))
+                }
+                composable(PublitTab.TICKETS.id) {
+                    TicketsTab(passes, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=") },
                         onArchive = { nav.navigate("passarchive") }, onSettings = { nav.navigate("settings") })
                 }
                 composable("pass?id={id}") { e ->
@@ -415,21 +455,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     val t = tripTarget
                     if (t == null) LaunchedEffect(Unit) { nav.popBackStack() } else VehicleTrackingScreen(client, t) { nav.popBackStack() }
                 }
-                composable("pasttrips") {
-                    PastTripsScreen(trips, onBack = { nav.popBackStack() }) { id -> nav.navigate("savedtrip?id=$id") }
-                }
-                composable("saved") {
-                    val pick = pickFor
-                    if (pick != null) PlaceSearch(plan, allowHere = false, onBack = { pickFor = null },
-                        onMatch = { m -> pick.second(io.github.elija7580.publit.data.SavedPlace.of(m)); pickFor = null }) { }
-                    else SavedScreen(favorites, trips, onOpenTrip = { id -> nav.navigate("savedtrip?id=$id&details=true") }, onPastTrips = { nav.navigate("pasttrips") },
-                        onRoute = { p -> plan.route(Endpoint.Here, Endpoint.At(p.name, p.coordinate)); openPlan() },
-                        onOpenStop = { p -> nav.navigate("stop?id=${Uri.encode(p.stopId ?: p.id)}&name=${Uri.encode(p.name)}&exact=${p.exact == true}") },
-                        onOpenLine = { l -> savedLine = l; nav.navigate("line") },
-                        onSearch = { title, done -> pickFor = title to done },
-                        onSettings = { nav.navigate("settings") },
-                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() })
-                }
                 composable("line") {
                     val l = savedLine
                     if (l == null) LaunchedEffect(Unit) { nav.popBackStack() } else
@@ -446,7 +471,16 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
-                composable("settings") { SettingsScreen(prefs, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
+                composable(PublitTab.PROFILE.id) {
+                    ProfileScreen(onOpen = { r -> nav.navigate(r) { launchSingleTop = true } }, onWhatsNew = { storyOpen = true },
+                        onTour = { TourGuide.start() })
+                }
+                composable("settings?page={page}", arguments = listOf(
+                    androidx.navigation.navArgument("page") { type = androidx.navigation.NavType.StringType; defaultValue = "" })) { e ->
+                    val page = e.arguments?.getString("page").orEmpty()
+                    SettingsScreen(prefs, initialPage = SettingsCategory.entries.firstOrNull { it.name == page }, onStory = { storyOpen = true },
+                        onAccount = { nav.navigate("account") }) { nav.popBackStack() }
+                }
                 composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onOpen = { route -> nav.navigate(route) }) }
             }
             }
@@ -454,9 +488,9 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val requestLocation = { askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
         val nearbyAccess by vm.state.collectAsStateWithLifecycle()
         val needsLocation = nearbyAccess.access == LocationAccess.NOT_ASKED
-        // The guided tour (onboarding, or again from Settings) over the tabs; it opens the tabs itself.
+        // The guided tour (onboarding, or again from Profile) over the tabs; it opens the tabs itself.
         LaunchedEffect(Unit) {
-            TourGuide.showTab = { t -> tab = t; runCatching { (when (t) { "plan" -> planNav; "tickets" -> ticketsNav; "saved" -> savedNav; else -> nearbyNav }).popBackStack(t, false) } }
+            TourGuide.showTab = { t -> openTab(t) { c -> runCatching { c.popBackStack(t, false) } } }
             TourGuide.onEnd = {
                 prefs.edit().putBoolean(TourGuide.DONE_KEY, true).apply()
                 // Ended before its location step: the location is asked now.
@@ -480,12 +514,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         CrashDialog(crashReport)
         // After each update: what's new; never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
-            onTry = { target -> if (target == io.github.elija7580.publit.data.ReleaseStory.Target.PLAN) openPlan() else { tab = "nearby"; runCatching { nearbyNav.popBackStack("nearby", false) } } })
+            onTry = { _ -> openTab(PublitTab.HOME.id) })
         if (storyOpen) io.github.elija7580.publit.data.ReleaseStory.all.firstOrNull()?.let { story ->
             ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
         }
     }
 }
+
 
 @Composable
 private fun CrashDialog(report: String?) {
@@ -508,258 +543,6 @@ private fun CrashDialog(report: String?) {
     )
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: () -> Unit = {}, onWhereTo: () -> Unit = {}, onAboard: () -> Unit = {},
-                 onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit = { _, _ -> },
-                 saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit = {},
-                 pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> }, onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
-    val ink = LocalInk.current
-    val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(15_000) } }
-
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
-
-    // Position and board run only while the screen is in front.
-    LifecycleResumeEffect(Unit) {
-        vm.setActive(true)
-        onPauseOrDispose { vm.setActive(false) }
-    }
-
-    // The next calendar event with a place, when it starts within a few hours (turned on in Plan or Settings;
-    // NearbyView on iOS). Read again each time the screen comes to the front, at most once a minute.
-    val appointments by io.github.elija7580.publit.location.CalendarSuggestions.appointments.collectAsStateWithLifecycle()
-    val calendarOn by io.github.elija7580.publit.location.CalendarSuggestions.enabled.collectAsStateWithLifecycle()
-    val calendarScope = androidx.compose.runtime.rememberCoroutineScope()
-    LifecycleResumeEffect(saved) {
-        calendarScope.launch { io.github.elija7580.publit.location.CalendarSuggestions.refresh(context, vm.state.value.fix?.coordinate, saved) }
-        onPauseOrDispose { }
-    }
-    val appointment = if (calendarOn) io.github.elija7580.publit.data.CalendarTrips.next(appointments, now) else null
-
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(L10n.t("Nearby"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
-            androidx.compose.material3.IconButton(onClick = onOpenMap, modifier = Modifier.tourTarget(TourTarget.STATION_MAP)) {
-                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Station map"))
-            }
-            androidx.compose.material3.IconButton(onClick = onSettings, modifier = Modifier.padding(end = 8.dp)) {
-                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Settings, L10n.t("Settings"))
-            }
-        }
-        when {
-            state.access == LocationAccess.NOT_ASKED -> Message(
-                title = L10n.t("Allow location"),
-                text = L10n.t("Allow location access in Settings to see departures near you. Trip planning works without it."),
-                button = L10n.t("Allow location"),
-                // Wish #52 (Publit#337): or any stop's departures right here, without the detour via the map.
-                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop) },
-            ) { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
-
-            !state.servicesOn -> Message(
-                title = L10n.t("Location is off"),
-                text = "Schalte den Standort in den Schnelleinstellungen ein.",
-                button = L10n.t("Settings"),
-                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop) },
-            ) { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-
-            else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
-                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
-                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    })
-                }
-            }
-        }
-    }
-}
-
-/** The board (iOS: the List of NearbyView): where to, next trip, Home/Work, chips, notes and the stations.
- *  With the map the "Where to now?" row heads the sheet instead (`onWhereTo` null). */
-private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, state: NearbyState, vm: NearbyViewModel, now: Instant,
-                        pinned: List<io.github.elija7580.publit.data.SavedPlace>, nextTrip: io.github.elija7580.publit.data.SavedTrip?,
-                        appointment: io.github.elija7580.publit.data.CalendarAppointment?, onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit,
-                        onWhereTo: (() -> Unit)?, onAboard: (() -> Unit)?, onOpenSaved: (String) -> Unit,
-                        onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
-                        onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
-                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit) = with(scope) {
-    if (onWhereTo != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
-        val ink = LocalInk.current
-        // "Where to now?", Home and Work: a route from here in one tap (goSection on iOS).
-        Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-            Column {
-                var first = onWhereTo == null
-                if (onWhereTo != null) WhereToRow(onWhereTo, onAboard)
-                nextTrip?.let { t ->
-                    if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    first = false
-                    Row(Modifier.fillMaxWidth().clickable { onOpenSaved(t.id) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.DateRange, null, Modifier.width(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(L10n.f("Next trip: %@", t.toName), fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text(io.github.elija7580.publit.data.TripStatus.at(java.time.Instant.now(), t.itinerary).headline, color = ink.muted, fontSize = 14.sp)
-                        }
-                    }
-                }
-                appointment?.let { a ->
-                    if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    first = false
-                    Row(Modifier.fillMaxWidth().clickable { onAppointment(a) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.CalendarMonth, null, Modifier.width(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(L10n.f("Next appointment: %@", a.displayTitle), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            Text(io.github.elija7580.publit.data.CalendarTrips.nearbyDetail(io.github.elija7580.publit.core.Fmt.time(a.start), a.placeName),
-                                color = ink.muted, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-                pinned.forEach { p ->
-                    if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    first = false
-                    Row(Modifier.fillMaxWidth().clickable { onRoute(p.name, p.coordinate) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(ShortcutSymbol.of(p), null, Modifier.width(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Text(p.keyTitle, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Spacer(Modifier.weight(1f))
-                        if (p.role != null) Text(p.name, color = ink.muted, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(start = 12.dp))
-                    }
-                }
-            }
-        }
-    }
-    if (state.available.size > 1 || state.filter.isActive) item("chips") {
-        ModeChips(state.available, state.filter.included, state.filter.isActive) { vm.setFilter(state.filter.toggleOnly(it)) }
-    }
-    if (state.groups.isEmpty()) item("status") {
-        Status(state, onShowAll = { vm.setFilter(ModeFilter()) }, onSettings = onSettingsApp)
-    }
-    state.farDistance?.let { d -> if (state.groups.isNotEmpty()) item("far") {
-        val ink = LocalInk.current
-        Text(Reach.farNote(d), color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
-    } }
-    if (state.groups.isNotEmpty() && state.error != null) item("stale") {
-        val ink = LocalInk.current
-        Text(L10n.t("Couldn't refresh. Times may be out of date."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
-    }
-    val (main, folded) = state.shown
-    val stopCard: @Composable (io.github.elija7580.publit.data.StopGroup, Boolean) -> Unit = { group, nearest ->
-        val ink = LocalInk.current
-        Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-            Column {
-                Row(Modifier.tourTarget(if (nearest) TourTarget.DEPARTURES else null), verticalAlignment = Alignment.CenterVertically) {
-                    // Wishes #38 and #39: hide the stop, or show a kind of transport less (⋮ or touch and hold).
-                    var menu by remember { mutableStateOf(false) }
-                    Column(Modifier.weight(1f).combinedClickable(onLongClick = { menu = true }, onClick = { onOpenStop(group) })) {
-                        StationHeader(group, nearest = nearest)
-                    }
-                    Box {
-                        androidx.compose.material3.IconButton(onClick = { menu = true }) {
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.MoreVert, L10n.t("More"))
-                        }
-                        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            io.github.elija7580.publit.data.NearbyPrefs.kinds(group).filter { it !in state.less && it != ModeGroup.OTHER }.forEach { kind ->
-                                androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.f("Show %@ less", kind.title)) },
-                                    onClick = { menu = false; vm.setLess(state.less + kind) })
-                            }
-                            androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.t("Hide this stop")) }, onClick = { menu = false; vm.hide(group) })
-                        }
-                    }
-                    // The arrow plans a route there from here, now.
-                    androidx.compose.material3.IconButton(onClick = { onRoute(group.name, group.coordinate) }, modifier = Modifier.padding(end = 8.dp)) {
-                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Directions, L10n.t("Route here"),
-                            Modifier.background(ink.fill, androidx.compose.foundation.shape.CircleShape).padding(8.dp))
-                    }
-                }
-                group.departures.take(5).forEachIndexed { i, st ->
-                    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    DepartureRow(st, now) { onOpenTrip(st, group) }
-                }
-                HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                Text(L10n.t("All departures"), fontWeight = FontWeight.Medium, fontSize = 15.sp,
-                    modifier = Modifier.fillMaxWidth().clickable { onOpenStop(group) }.padding(16.dp))
-            }
-        }
-    }
-    items(main, key = { it.id }) { group -> stopCard(group, group.id == main.first().id) }
-    // Wish #39: stops served only by kinds shown less, folded into one row below the others.
-    if (folded.isNotEmpty()) {
-        item("lessRow") {
-            val ink = LocalInk.current
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                Column {
-                    Row(Modifier.fillMaxWidth().clickable { vm.toggleLessOpen() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(if (state.lessOpen) androidx.compose.material.icons.Icons.Filled.ExpandMore else androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(L10n.f("%lld more stops: %@", folded.size, ModeGroup.entries.filter { it in state.less }.joinToString(", ") { it.title }),
-                            fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                    }
-                    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    Text(L10n.t("Show normally"), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { vm.setLess(emptySet()) }.padding(16.dp))
-                }
-            }
-        }
-        if (state.lessOpen) items(folded, key = { "less-" + it.id }) { group -> stopCard(group, false) }
-    }
-    // Another stop's departures, without the detour via the station map (Publit#337). Under the board:
-    // "Where to now?" already heads it, and the stops around you come first. Also with location denied.
-    item("stopSearch") { NearbyStopSearch(vm, onOpenStop = onOpenStop) }
-}
-
-@Composable
-private fun Status(state: NearbyState, onShowAll: () -> Unit, onSettings: () -> Unit) {
-    val ink = LocalInk.current
-    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        when {
-            state.error != null && !state.loading -> {
-                EmptyState(L10n.t("Departures unavailable"), androidx.compose.material.icons.Icons.Filled.Warning, state.error)
-            }
-            state.fix == null -> {
-                LogoLoader()
-                Text(L10n.t("Waiting for your location…"), color = ink.muted)
-                if (state.locatingSeconds >= 15) {
-                    Text("Das dauert ungewöhnlich lange. Gehe ans Fenster oder nach draußen und prüfe, dass der Standort auf „Genau“ steht.",
-                        color = ink.muted, textAlign = TextAlign.Center, fontSize = 13.sp)
-                    TextButton(onClick = onSettings) { Text(L10n.t("Settings")) }
-                }
-            }
-            state.loading -> LogoLoader()
-            state.filter.isActive -> {
-                EmptyState(L10n.t("No departures for these modes"), androidx.compose.material.icons.Icons.Filled.FilterList, state.filter.summary) {
-                    SoftButton(L10n.t("Show all modes"), onClick = onShowAll)
-                }
-            }
-            else -> {
-                EmptyState(L10n.t("No departures nearby"), androidx.compose.material.icons.Icons.Filled.Tram,
-                    L10n.t("No departures within 5 km. The station map shows stops further away."))
-            }
-        }
-    }
-}
-
-@Composable
-private fun Message(title: String, text: String, button: String, below: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
-    val ink = LocalInk.current
-    // Scrolls with the stop search under it (its hits and the keyboard need the room).
-    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Column(Modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-            Spacer(Modifier.height(8.dp))
-            Text(text, color = ink.muted, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(20.dp))
-            InkButton(button, onClick = onClick)
-        }
-        if (below != null) {
-            Spacer(Modifier.height(28.dp))
-            below()
-        }
-    }
-}
 
 /**
  * The bar above the tabs while a saved trip is on (LiveTripBar on iOS): 30 min before leaving until

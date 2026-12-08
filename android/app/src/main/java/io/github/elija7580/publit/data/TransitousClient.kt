@@ -3,6 +3,9 @@ package io.github.elija7580.publit.data
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -156,9 +159,19 @@ class TransitousClient(
         }
     }
 
-    /** Vehicle segments on the live map. Our map has no route for them yet, so this says so. */
-    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: Instant, end: Instant): List<TripSegment> {
-        throw ApiException(L10n.t("Live vehicles on the map are not available yet."))
+    /**
+     * The live vehicles in a box (`realtime/vehicles`, the four bounds rounded to two decimals as the map rounds them). Each
+     * vehicle is one track held at its reported position from [start] to [end]; see [TransitGraphMapping.vehicleTrack].
+     */
+    suspend fun mapTrips(min: LatLon, max: LatLon, start: Instant, end: Instant): List<VehicleTrack> {
+        val answer = get("realtime/vehicles", listOf(
+            "minLat" to coarse(minOf(min.lat, max.lat)),
+            "minLon" to coarse(minOf(min.lon, max.lon)),
+            "maxLat" to coarse(maxOf(min.lat, max.lat)),
+            "maxLon" to coarse(maxOf(min.lon, max.lon)),
+        ), maxAgeSeconds = 15)
+        val vehicles = apiJson.decodeFromString(ListSerializer(VehicleResponseDto.serializer()), answer.body.decodeToString())
+        return off { vehicles.mapNotNull { TransitGraphMapping.vehicleTrack(it, start, end) } }
     }
 
     /** Bike and scooter stations and free vehicles in a box (`mobility/stations`, `mobility/vehicles`). */
@@ -192,23 +205,74 @@ class TransitousClient(
     }
 
     /**
-     * A live vehicle's whole trip (`realtime/vehicles/{feedId}/{vehicleId}/trip`). The id is the key `veh:{feedId}:{vehicleId}`.
-     * A planned ride is refreshed by [refresh] instead; an id of any other form is refused.
+     * The delay facts of a planned route (`POST journeys/status`, its reliability read): the usual departure delay of each
+     * transit leg with its recorded runs, quoted as the server gives them. Nothing is computed here, and no chance is read.
+     * A route with no operator leg asks nothing and has no facts.
+     */
+    suspend fun delayFacts(itinerary: Itinerary): DelayFacts {
+        val (request, indices) = TransitGraphMapping.journeyStatusRequest(itinerary)
+        if (indices.isEmpty()) return DelayFacts(badge = null, legs = emptyList())
+        val answer = call { transport.post("journeys/status", encodeJson(request)) }
+        val status = apiJson.decodeFromString(JourneyStatusResponseDto.serializer(), answer.body.decodeToString())
+        return off { TransitGraphMapping.delayFacts(status, indices) }
+    }
+
+    /**
+     * The notices of a station, one group per agency (`stations/{id}/notices`, cached for two minutes). A station the
+     * app has not seen is read from the map first, as the departures are. Empty when no agency has a notice there.
+     */
+    suspend fun stopNotices(stopId: String): List<StopNoticeGroup> {
+        val station = resolveStation(stopId)
+        val answer = get("stations/${station.id}/notices", emptyList(), maxAgeSeconds = 120)
+        val groups = apiJson.decodeFromString(ListSerializer(AgencyNoticesDto.serializer()), answer.body.decodeToString())
+        return off { TransitGraphMapping.stopNotices(groups) }
+    }
+
+    /**
+     * A ride's whole trip: a live vehicle by its key `veh:{feedId}:{vehicleId}` (`realtime/vehicles/{feedId}/{vehicleId}/trip`),
+     * or a planned leg by its MOTIS trip id (`realtime/rides?tripId=`). Any other id is refused; a timetable that no longer
+     * holds the trip says so. The planned route itself is refreshed by [refresh].
      */
     suspend fun trip(id: String): Itinerary {
+        if (id.startsWith(VEHICLE_KEY)) return vehicleTrip(id)
+        if (!TransitGraphMapping.isMotisTripId(id)) {
+            throw ApiException(L10n.t("This ride can't be followed by its old id. Start it again."))
+        }
+        val answer = get("realtime/rides", listOf("tripId" to id), maxAgeSeconds = 15)
+        return tripFrom(answer, id, L10n.t("This ride's stops are not available right now."))
+    }
+
+    private suspend fun vehicleTrip(id: String): Itinerary {
         val body = id.removePrefix(VEHICLE_KEY)
         val colon = body.indexOf(':')
-        if (!id.startsWith(VEHICLE_KEY) || colon <= 0 || colon == body.length - 1) {
+        if (colon <= 0 || colon == body.length - 1) {
             throw ApiException(L10n.t("This ride can't be followed by its old id. Start it again."))
         }
         val feedId = body.substring(0, colon)
         val vehicleId = body.substring(colon + 1)
         val path = "realtime/vehicles/${pathSegment(feedId)}/${pathSegment(vehicleId)}/trip"
         val answer = get(path, emptyList(), maxAgeSeconds = 15)
+        return tripFrom(answer, id, L10n.t("This vehicle's trip is not available right now."))
+    }
+
+    /** One VehicleTripResponse as a ride. [unavailable] is the message when its stops cannot be shown. */
+    private suspend fun tripFrom(answer: ApiAnswer, key: String, unavailable: String): Itinerary {
         val dto = apiJson.decodeFromString(VehicleTripDto.serializer(), answer.body.decodeToString())
-        val itinerary = off { TransitGraphMapping.vehicleTrip(dto, id, knownStationsById) }
-            ?: throw ApiException(L10n.t("This vehicle's trip is not available right now."))
+        if (!dto.found && dto.reason == "TripNotInTimetable") {
+            throw ApiException(L10n.t("The timetable changed. Plan this trip again."))
+        }
+        resolveStations(dto)
+        val itinerary = off { TransitGraphMapping.vehicleTrip(dto, key, knownStationsById) }
+            ?: throw ApiException(unavailable)
         return off { LegShape.tidy(itinerary) }
+    }
+
+    /** The stops' stations this run has not seen are read from the map (their numbers, in parallel), so each stop can be placed. */
+    private suspend fun resolveStations(dto: VehicleTripDto) {
+        val unseen = dto.stops.filter { !it.skipped }.mapNotNull { it.stationId }.distinct()
+            .filter { knownStationsById[it.toString()] == null }
+        if (unseen.isEmpty()) return
+        coroutineScope { unseen.map { async { resolveStation(it.toString()) } }.awaitAll() }
     }
 
     /**
@@ -245,6 +309,9 @@ class TransitousClient(
         (id.toIntOrNull()?.let { it > 0 } ?: false) || Regex("^gt-[a-z0-9]+(-[a-z0-9]+)*$").matches(id)
 
     private fun pathSegment(text: String): String = java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+
+    /** A coordinate as the map page sends it in a box: rounded to two decimals. */
+    private fun coarse(value: Double): String = LatLon.format(Math.round(value * 100) / 100.0, 2)
 
     /**
      * Parsing and shaping answers off the main thread. `get` only moved the download to IO: the

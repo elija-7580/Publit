@@ -114,7 +114,9 @@ import java.time.format.DateTimeFormatter
 /** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit,
+                     /** Shown under the title (the Tickets | Shop switch of the tab). */
+                     top: (@Composable () -> Unit)? = null) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
     val now = Instant.now()
@@ -134,6 +136,7 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                     IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
                 }
             }
+            top?.let { content -> item("top") { content() } }
             // Publit-core removed (Sherlane merge): the tickets bought in the Publit account were listed here.
             if (passes.isEmpty()) item {
                 EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
@@ -162,6 +165,37 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
 }
 
 private fun PassGroup_grouped(passes: List<TicketPass>, now: Instant) = io.github.elija7580.publit.tickets.PassGroup.grouped(passes, now)
+
+/**
+ * The Tickets tab: the wallet, and the Shop beside it (Tickets | Shop) while the business API says the shop is on.
+ * Without the shop the tab is the wallet alone.
+ */
+@Composable
+fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+    var shopOn by remember { mutableStateOf(false) }
+    var shop by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        shopOn = try {
+            io.github.elija7580.publit.sherlane.SherlaneShop.status().enabled
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+    val switch: @Composable () -> Unit = {
+        BevelSegmented(selection = shop, options = listOf(false to L10n.t("Tickets"), true to L10n.t("Shop")),
+            modifier = Modifier.padding(horizontal = 12.dp)) { shop = it }
+    }
+    if (shop && shopOn) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Box(Modifier.padding(vertical = 12.dp)) { switch() }
+            Box(Modifier.weight(1f)) { io.github.elija7580.publit.sherlane.ShopScreen(onBack = { shop = false }) }
+        }
+    } else {
+        PassWalletScreen(store, onOpen, onAdd, onArchive, onSettings, top = if (shopOn) switch else null)
+    }
+}
 
 /** A compact card that opens the pass; long press moves it to the archive or back. */
 @OptIn(ExperimentalFoundationApi::class)

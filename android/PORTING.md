@@ -316,7 +316,7 @@ Quelle: elija-7580/publit `docs/FUNKTIONEN.md`. Per Textsuche fehlende Funktione
 - [x] Live-Benachrichtigung wie die iOS Live Activity (Linie, Countdown, Gleis, "Then", Etappen mit Halten; Android 16 Live Update mit Fortschritt je Abschnitt; Show ticket, End trip)
 - [x] Live-Leiste wie iOS (▶ Start, dunkle Live-Leiste mit Ring und Countdown, Hochwischen öffnet, Live-Zeiten alle 90 s)
 - [x] Ortssuche: Home/Work ("Set Home/Work" wenn leer), Current location, Saved
-- [x] Eigener Navigations-Stapel pro Tab (Tabs öffnen das Richtige, erneutes Tippen → oberste Seite, Zurück auf Tab-Start → In der Nähe); vorher teilten sich alle Tabs einen Stapel
+- [x] Eigener Navigations-Stapel pro Tab (Tabs öffnen das Richtige, erneutes Tippen → oberste Seite, Zurück auf Tab-Start → Home); vorher teilten sich alle Tabs einen Stapel
 - [x] Live-Fahrt: "Back to now" als Knopf über dem Panel
 - [x] Nearby: Karte als Bildschirm, ganze Liste als Sheet darüber (startet halb, oben bleibt ein Kartenstreifen), „Where to now?“ als fester Kopf; Einstellungen, Standort und Stationskarte (mit Suche) als Knöpfe oben; abschaltbar unter Einstellungen → Nearby → Map, wie iOS PR #61 (`NearbyMap.kt`; Hinweistext bis zum nächsten IOS_COMMIT englisch)
 - [x] Live-Fahrt: Ausgangsnummer beim Aufgang aus der U-Bahn ("Take exit B2", OpenStreetMap über Overpass, `StationExits`), wie iOS #8 (iOS-Strings kommen mit dem nächsten IOS_COMMIT-Update, bis dahin englisch)
@@ -548,3 +548,13 @@ So läuft es:
 ## Echtzeit der Verbünde im Fahrtverlauf und auf der Karte (2026-12-06, Wunsch #58, Port von iOS `TripLive`)
 - `data/TripLive.kt`: eine Fahrt ist live, sobald ein Halt live ist (`arrival/departureTimestampReason` OBSERVED/PREDICTED/PROPAGATED, neu in `Place`); MOTIS' `realTime` schaut nur auf Start und Ziel der Fahrt. Die Abfahrt, aus der die Fahrt geöffnet wurde (auch mit VRR-/EFA-Korrektur aus `LiveOverlay`), gibt Live-Gleis und Verspätung an die folgenden Halte ohne eigene Live-Zeit (nur später). In `TripScreen`, `VehicleTracking`, Fahrzeug der Karte (Plan from this vehicle).
 - `LiveTripMemory`: Korrekturen aus `LiveOverlay` (Tafel, Routen) 20 min je Fahrt; `LiveMap.build(known = …)` verschiebt Fahrzeuge ohne Transitous-Live-Zeit um diese Verspätung (`knownShift`). Keine zusätzlichen Abfragen. Test `TripLiveTest`.
+
+## Fünf Tabs: Home, Trips, Map, Tickets, Profile (2026-12-08, Publit-Zusammenführung, Teil „UI“)
+- Die Tableiste hat fünf feste Tabs in dieser Reihenfolge: **Home**, **Trips**, **Map**, **Tickets**, **Profile**. Die Einstellungen „Tickets-Tab ausblenden“ und „Starttab“ sind weg; gespeicherte Werte werden ignoriert. „Nearby“ und „Saved“ sind in **Home** aufgegangen, „Plan“ ist kein Tab mehr (Planen über „Where to now?“ auf Home und über „+“ in Trips).
+- `ui/PublitApp.kt`: Tab-Ids `home`, `trips`, `map`, `tickets`, `profile` (`ui/PublitTabs.kt`); Deep-Links und Startzustände folgen den neuen Ids.
+- `ui/home/HomeScreen.kt` (Regeln in `ui/home/HomeRules.kt`): Meldungen zu gespeicherten Haltestellen (je Betreiber eine einklappbare Karte, nur wenn ein Halt Meldungen hat), nächste Fahrt, gültige Tickets, gespeicherte Haltestellen, übliche Strecken (nur die Karte auf dem Bildschirm wird geprüft, neu nach 3 min; Fehler mit „Try again“), Nähe, Wohin, Gespeichert.
+- `ui/trips/TripsScreen.kt` (Regeln in `ui/trips/TripsRules.kt`): Upcoming und Past, Suche, „+“ für Plan a trip und From tickets. Ein Konto-Eintrag ohne Fahrt auf dem Telefon öffnet die Preise der Fahrt, mit Fahrt auf dem Telefon öffnet er diese. Tests: `TripsRulesTest`, `HomeRulesTest`.
+- Planned rides: Die Fahrtdetails zeigen je Bahn-/Busetappe den Verlauf aus `journeys/status` (`DelayFactText`: „Usually … at the boarding stop, from N recorded runs“, sonst nichts; „Not enough history yet“ nur bei fehlenden Daten). Keine Wahrscheinlichkeit und kein Prozentwert.
+- Live-Fahrzeuge (Aboard): „Couldn't load live vehicles“ mit „Try again“ bei einem Fehler; „No live vehicles here right now.“ bei einer leeren Antwort.
+- Was ist neu: `assets/ReleaseNotes.json` hat einen neuen Eintrag mit `build` 155 (der nächste iOS-Build nach 154, der schon die iCloud-Meldung trägt); der Android-Versionscode hängt nicht daran. Texte in `tools/strings-android.json` (76 Schlüssel, je 15 Sprachen, Entwürfe, die noch nicht im iOS-Katalog stehen).
+- Nicht am Gerät getestet; nicht gebaut (kein Gradle auf diesem PC).

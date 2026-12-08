@@ -1,6 +1,134 @@
 {
  "entries": [
   {
+   "build": 155,
+   "items": [
+    {
+     "symbol": "location",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Home",
+      "de": "Zuhause",
+      "fr": "Domicile",
+      "it": "Home",
+      "es": "Casa",
+      "pt-PT": "Início",
+      "nl": "Home",
+      "pl": "Start",
+      "uk": "Головна",
+      "ro": "Acasă",
+      "cs": "Domů",
+      "sv": "Hem",
+      "el": "Αρχική",
+      "hu": "Kezdőlap",
+      "tr": "Ev"
+     },
+     "text": {
+      "en": "Home has your next trip, your saved and nearby stops and Where to now?, with Nearby and Saved folded in.",
+      "de": "Zuhause zeigt deine nächste Fahrt, gespeicherte und nahe Haltestellen und Wohin jetzt?, mit In der Nähe und Gespeichert darin.",
+      "fr": "Domicile affiche ton prochain trajet, tes arrêts enregistrés et proches et Où allez-vous ?, avec À proximité et Enregistrés intégrés.",
+      "it": "Home mostra il prossimo viaggio, le fermate salvate e vicine e Dove vai?, con Vicino a te e Salvati integrati.",
+      "es": "Casa muestra tu próximo viaje, tus paradas guardadas y cercanas y ¿Adónde vas?, con Cerca y Guardados dentro.",
+      "pt-PT": "Início mostra a tua próxima viagem, as paragens guardadas e próximas e Para onde vais?, com Perto e Guardados incluídos.",
+      "nl": "Home toont je volgende reis, opgeslagen en nabije haltes en Waarheen nu?, met Nabij en Bewaard erin.",
+      "pl": "Start pokazuje następną podróż, zapisane i pobliskie przystanki oraz Dokąd teraz?, z Pobliskimi i Zapisanymi w środku.",
+      "uk": "Головна показує наступну поїздку, збережені й найближчі зупинки та Куди зараз?, з Поруч і Збереженим у ній.",
+      "ro": "Acasă arată următoarea călătorie, stațiile salvate și apropiate și Unde mergi acum?, cu În apropiere și Salvate incluse.",
+      "cs": "Domů ukazuje tvou příští cestu, uložené a blízké zastávky a Kam teď?, s Poblíž a Uloženými uvnitř.",
+      "sv": "Hem visar din nästa resa, sparade och närliggande hållplatser samt Vart nu?, med Nära och Sparat inbakat.",
+      "el": "Η Αρχική δείχνει το επόμενο ταξίδι σου, τις αποθηκευμένες και κοντινές στάσεις και το Πού πας τώρα;, με τα Κοντά και Αποθηκευμένα μέσα.",
+      "hu": "A Kezdőlapon látod a következő utad, a mentett és közeli megállókat, valamint a Hová most?-t, a Közel és a Mentettek nézetekkel.",
+      "tr": "Ana sayfada bir sonraki yolculuğun, kayıtlı ve yakın duraklar ile Şimdi nereye? yer alır; Yakında ve Kaydedilenler de burada."
+     }
+    },
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Trips and Map",
+      "de": "Fahrten und Karte",
+      "fr": "Trajets et carte",
+      "it": "Viaggi e mappa",
+      "es": "Viajes y mapa",
+      "pt-PT": "Viagens e mapa",
+      "nl": "Reizen en kaart",
+      "pl": "Podróże i mapa",
+      "uk": "Поїздки і карта",
+      "ro": "Călătorii și harta",
+      "cs": "Cesty a mapa",
+      "sv": "Resor och karta",
+      "el": "Ταξίδια και χάρτης",
+      "hu": "Utazások és térkép",
+      "tr": "Yolculuklar ve harita"
+     },
+     "text": {
+      "en": "Trips lists your upcoming and past trips in one place, and the map has a tab of its own.",
+      "de": "Fahrten zeigt deine kommenden und vergangenen Fahrten an einer Stelle, und die Karte hat einen eigenen Reiter.",
+      "fr": "Trajets regroupe tes trajets à venir et passés, et la carte a son propre onglet.",
+      "it": "Viaggi raccoglie in un solo posto i viaggi futuri e passati, e la mappa ha una scheda tutta sua.",
+      "es": "Viajes reúne en un solo sitio tus viajes próximos y pasados, y el mapa tiene su propia pestaña.",
+      "pt-PT": "Viagens reúne num só lugar as tuas viagens futuras e passadas, e o mapa tem um separador próprio.",
+      "nl": "Reizen toont je komende en vroegere reizen op één plek, en de kaart heeft een eigen tabblad.",
+      "pl": "Podróże zbiera w jednym miejscu nadchodzące i minione podróże, a mapa ma własną zakładkę.",
+      "uk": "Поїздки збирає в одному місці майбутні й минулі поїздки, а карта має власну вкладку.",
+      "ro": "Călătorii adună într-un singur loc călătoriile viitoare și trecute, iar harta are un tab propriu.",
+      "cs": "Cesty na jednom místě ukazují tvé nadcházející a minulé cesty a mapa má vlastní záložku.",
+      "sv": "Resor samlar dina kommande och tidigare resor på ett ställe, och kartan har en egen flik.",
+      "el": "Τα Ταξίδια συγκεντρώνουν σε ένα μέρος τα επερχόμενα και τα παλιά σου ταξίδια, και ο χάρτης έχει δική του καρτέλα.",
+      "hu": "A Utazások egy helyen mutatja a közelgő és a régi utazásaidat, a térképnek pedig saját füle van.",
+      "tr": "Yolculuklar yaklaşan ve geçmiş yolculuklarını tek yerde gösterir; harita kendi sekmesinde yer alır."
+     }
+    },
+    {
+     "symbol": "ticket",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Tickets and Profile",
+      "de": "Tickets und Profil",
+      "fr": "Billets et profil",
+      "it": "Biglietti e profilo",
+      "es": "Billetes y perfil",
+      "pt-PT": "Bilhetes e perfil",
+      "nl": "Tickets en profiel",
+      "pl": "Bilety i profil",
+      "uk": "Квитки і профіль",
+      "ro": "Bilete și profil",
+      "cs": "Jízdenky a profil",
+      "sv": "Biljetter och profil",
+      "el": "Εισιτήρια και προφίλ",
+      "hu": "Jegyek és profil",
+      "tr": "Biletler ve profil"
+     },
+     "text": {
+      "en": "Tickets holds your pass wallet and the shop, and Profile your account, usual routes, settings and feedback.",
+      "de": "Tickets enthält deine Wallet-Pässe und den Shop, Profil dein Konto, übliche Strecken, Einstellungen und Feedback.",
+      "fr": "Billets regroupe tes titres de transport et la boutique, Profil ton compte, tes trajets habituels, les réglages et les avis.",
+      "it": "Biglietti contiene i tuoi titoli e il negozio, Profilo il tuo account, i percorsi abituali, le impostazioni e i feedback.",
+      "es": "Billetes guarda tus pases y la tienda, y Perfil tu cuenta, rutas habituales, ajustes y comentarios.",
+      "pt-PT": "Bilhetes guarda os teus passes e a loja, e Perfil a tua conta, rotas habituais, definições e feedback.",
+      "nl": "Tickets bevat je pasjes en de winkel, en Profiel je account, vaste routes, instellingen en feedback.",
+      "pl": "Bilety zawiera twoje bilety i sklep, a Profil konto, stałe trasy, ustawienia i opinie.",
+      "uk": "Квитки містять ваші проїзні та магазин, а Профіль — обліковий запис, звичні маршрути, налаштування та відгуки.",
+      "ro": "Bilete ține pasele tale și magazinul, iar Profil contul, rutele uzuale, setările și feedback-ul.",
+      "cs": "Jízdenky obsahují tvé průkazy a obchod, Profil účet, časté trasy, nastavení a zpětnou vazbu.",
+      "sv": "Biljetter innehåller dina pass och butiken, och Profil ditt konto, vanliga rutter, inställningar och feedback.",
+      "el": "Τα Εισιτήρια περιέχουν τα πάσα σου και το κατάστημα, και το Προφίλ τον λογαριασμό σου, τις συνήθεις διαδρομές, τις ρυθμίσεις και τα σχόλια.",
+      "hu": "A Jegyekben vannak a bérleteid és a bolt, a Profilban a fiókod, a gyakori útvonalak, a beállítások és a visszajelzés.",
+      "tr": "Biletler geçiş kartlarını ve mağazayı, Profil hesabını, sık kullanılan rotaları, ayarları ve geri bildirimi tutar."
+     }
+    }
+   ]
+  },
+  {
    "build": 153,
    "version": "1.3",
    "date": "2026-12-06",

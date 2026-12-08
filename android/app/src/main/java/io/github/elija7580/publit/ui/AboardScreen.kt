@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,16 +66,21 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
     val scope = rememberCoroutineScope()
     var candidates by remember { mutableStateOf(emptyList<Aboard.Candidate>()) }
     var loaded by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var loadFailed by remember { mutableStateOf(false) }
+    var attempt by remember { mutableStateOf(0) }
+    // A failed load is said as one, with Try again; an empty answer is said as empty.
+    var openError by remember { mutableStateOf<String?>(null) }
     var opening by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(here == null) {
+    LaunchedEffect(here == null, attempt) {
         val at = here ?: return@LaunchedEffect
+        loaded = false
         try {
             candidates = Aboard.load(client, at)
-            error = null
+            loadFailed = false
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            error = e.message ?: e.javaClass.simpleName
+            candidates = emptyList()
+            loadFailed = true
         }
         loaded = true
     }
@@ -92,14 +98,16 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                         val message = when {
                             here == null -> L10n.t("Waiting for your location…")
                             !loaded -> null
-                            error != null -> error
-                            candidates.isEmpty() -> L10n.t("No vehicles near you right now.")
+                            loadFailed -> L10n.t("Couldn't load live vehicles")
+                            candidates.isEmpty() -> L10n.t("No live vehicles here right now.")
                             else -> null
                         }
                         if (here != null && !loaded) Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                             LogoLoader()
                         }
                         message?.let { Text(it, color = ink.muted, modifier = Modifier.padding(16.dp)) }
+                        if (loadFailed) TextButton(onClick = { attempt += 1 }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(L10n.t("Try again")) }
+                        openError?.let { Text(it, color = ink.danger, fontSize = 13.sp, modifier = Modifier.padding(16.dp)) }
                         candidates.forEachIndexed { i, c ->
                             if (i > 0 || message != null) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                             Row(Modifier.fillMaxWidth().clickable(enabled = opening == null) {
@@ -107,9 +115,9 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                                 scope.launch {
                                     try {
                                         val ride = OnBoardPlan.vehicleRide(client.trip(c.id), Instant.now())
-                                        if (ride == null) error = L10n.t("This ride has ended.") else onPick(ride, c.vehicle.name)
+                                        if (ride == null) openError = L10n.t("This ride has ended.") else onPick(ride, c.vehicle.name)
                                     } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                                        error = e.message ?: e.javaClass.simpleName
+                                        openError = e.message ?: e.javaClass.simpleName
                                     } finally { opening = null }
                                 }
                             }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -112,6 +112,13 @@ object UsualRouteChecks {
         return price.tickets.map { UsualPriceFact(it.productId, it.nameEn.ifBlank { it.nameHr }, it.priceState, it.amount, it.currency) }
     }
 
+    /** A usual route's check older than this is checked again when its card is on screen. */
+    const val MAX_AGE_SECONDS = 180L
+
+    /** True when the route was never checked, or its last check is at least [MAX_AGE_SECONDS] old. */
+    fun isStale(checkedAt: Instant?, now: Instant): Boolean =
+        checkedAt == null || Duration.between(checkedAt, now).seconds >= MAX_AGE_SECONDS
+
     /** The fares a route was saved with, as the same facts. */
     fun savedPrices(journey: JourneyDto): List<UsualPriceFact> =
         journey.priceSnapshot?.tickets.orEmpty().map { UsualPriceFact(it.productId, it.nameEn.ifBlank { it.nameHr }, it.priceState, it.amount, it.currency) }
