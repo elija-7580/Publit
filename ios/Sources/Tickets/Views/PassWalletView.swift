@@ -5,13 +5,24 @@ struct PassRoute: Hashable {
 }
 
 /// All tickets as passes: valid now first, then upcoming, without dates and just expired;
-/// older ones in the archive.
+/// older ones in the archive. A search field and a filter (kind, sort) sit above the list; while either narrows
+/// or orders it the list is flat, and "No tickets match" when nothing is left. AI reading notices (signed in) come
+/// first. The add key floats bottom trailing.
 /// Expects a NavigationStack around it and a PassStore in the environment.
 struct PassWalletView: View {
     @Environment(PassStore.self) private var store
     // Publit-core removed (Sherlane merge): the Publit account's tickets are not shown here.
+    /// The search, kind and sort, held by the tickets tab for the session.
+    @Binding var filter: WalletFilter
     @State private var importing = false
+    @State private var showsFilter = false
+    @State private var refreshID = 0
     var now: Date = .now
+
+    init(now: Date = .now, filter: Binding<WalletFilter> = .constant(WalletFilter())) {
+        self.now = now
+        _filter = filter
+    }
 
     var body: some View {
         Group {
@@ -23,18 +34,21 @@ struct PassWalletView: View {
         }
         .liveBarPadding()
         .background(Color.ground)
-        .navigationTitle(L10n.t("Tickets"))
+        .navigationTitle(L10n.t("My tickets"))
         .screenTrail("Tickets")
-        .withSettingsButton()
         .navigationDestination(for: PassRoute.self) { PassDetailView(passId: $0.id) }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
-                    .accessibilityIdentifier("addPass")
-                    .tourTarget(.addTicket)
-            }
+        .overlay(alignment: .bottomTrailing) {
+            Button { importing = true } label: { FloatingAddLabel("Add ticket") }
+                .buttonStyle(.plain)
+                .padding(.trailing, 20)
+                .padding(.bottom, 16)
+                .accessibilityIdentifier("addPass")
+                .tourTarget(.addTicket)
         }
         .sheet(isPresented: $importing) { PassImportView() }
+        .sheet(isPresented: $showsFilter) {
+            WalletFilterSheet(filter: $filter, kinds: WalletList.kinds(in: store.passes))
+        }
         // Wallet passes with an update address (#325): newer versions from the operator, each at most every 6 hours.
         .task { await WalletPassRefresher.refresh(store) }
     }
@@ -42,16 +56,28 @@ struct PassWalletView: View {
     private var list: some View {
         let groups = store.grouped(at: now)
         let archived = store.archived(at: now).count
+        let wallet = store.passes.filter { !$0.isArchived(at: now) }
+        let shown = WalletList.apply(wallet, filter: filter)
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                // Publit-core removed (Sherlane merge): AccountTicketsCard (tickets bought in Publit) is gone.
-                if groups.isEmpty {
-                    Text("No current tickets").font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
-                }
-                ForEach(groups, id: \.group) { section in
-                    Text(verbatim: section.group.title).font(.headline).padding(.top, 8)
-                        .accessibilityAddTraits(.isHeader)
-                    PassCards(passes: section.passes, now: now)
+                TicketReadingCards(refreshID: refreshID)
+                if filter.isFlat {
+                    if shown.isEmpty {
+                        EmptyState(title: L10n.t("No tickets match"), systemImage: "magnifyingglass")
+                            .padding(.top, 24)
+                    } else {
+                        PassCards(passes: shown, now: now)
+                    }
+                } else {
+                    // Publit-core removed (Sherlane merge): AccountTicketsCard (tickets bought in Publit) is gone.
+                    if groups.isEmpty {
+                        Text("No current tickets").font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
+                    }
+                    ForEach(groups, id: \.group) { section in
+                        Text(verbatim: section.group.title).font(.headline).padding(.top, 8)
+                            .accessibilityAddTraits(.isHeader)
+                        PassCards(passes: section.passes, now: now)
+                    }
                 }
                 if archived > 0 {
                     NavigationLink {
@@ -75,7 +101,35 @@ struct PassWalletView: View {
             }
             .padding()
         }
-        .refreshable { await WalletPassRefresher.refresh(store, manual: true) }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack(spacing: 10) {
+                TabSearchField(text: $filter.query, prompt: "Search tickets")
+                    .accessibilityIdentifier("walletSearch")
+                filterButton
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(Color.ground)
+        }
+        .refreshable {
+            await WalletPassRefresher.refresh(store, manual: true)
+            refreshID += 1
+        }
+    }
+
+    /// Filled when a kind or a sort is chosen, so the list is seen to be narrowed.
+    private var filterButton: some View {
+        Button { showsFilter = true } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(filter.isFilterSet ? Color.onInk : Color.ink)
+                .frame(width: 44, height: 44)
+                .background(filter.isFilterSet ? Color.ink : Color.inkFill, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Filter"))
+        .accessibilityIdentifier("walletFilter")
     }
 
     private var empty: some View {
@@ -85,6 +139,60 @@ struct PassWalletView: View {
                 .buttonStyle(.ink)
         }
         .frame(maxHeight: .infinity)
+    }
+}
+
+/// The wallet's filter: the kind (all, or one of the kinds the wallet has) and the sort. Kept for the session; Reset clears it.
+private struct WalletFilterSheet: View {
+    @Binding var filter: WalletFilter
+    let kinds: [TicketPass.Symbol]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Picker("Kind", selection: $filter.kind) {
+                        Text("All").tag(TicketPass.Symbol?.none)
+                        ForEach(kinds, id: \.self) { kind in
+                            Text(kindTitle(kind)).tag(TicketPass.Symbol?.some(kind))
+                        }
+                    }
+                    .pickerStyle(.inline)
+                }
+                Section {
+                    Picker("Sort", selection: $filter.sort) {
+                        Text("Valid from").tag(WalletFilter.Sort.validFrom)
+                        Text("Date added").tag(WalletFilter.Sort.dateAdded)
+                        Text("Name").tag(WalletFilter.Sort.name)
+                    }
+                    .pickerStyle(.inline)
+                }
+            }
+            .inkList()
+            .navigationTitle("Filter")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Reset") { filter.kind = nil; filter.sort = .validFrom }
+                        .disabled(!filter.isFilterSet)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func kindTitle(_ kind: TicketPass.Symbol) -> LocalizedStringKey {
+        switch kind {
+        case .train: return "Train"
+        case .tram: return "Tram"
+        case .metro: return "Metro"
+        case .bus: return "Bus"
+        case .ferry: return "Ferry"
+        case .ticket: return "Ticket"
+        }
     }
 }
 

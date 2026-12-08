@@ -41,6 +41,23 @@ enum TripsRules {
         rows.filter { $0.end < now }.sorted { $0.start > $1.start }
     }
 
+    /// The next trip: the followed one when it is among the upcoming trips, else the soonest. `upcoming` is in start order.
+    static func nextTrip<T>(_ upcoming: [T], followedId: String?, id: (T) -> String) -> T? {
+        if let followedId, let followed = upcoming.first(where: { id($0) == followedId }) { return followed }
+        return upcoming.first
+    }
+
+    /// The Upcoming list's order: the next trip first, then the rest in start order.
+    static func nextFirst(_ upcoming: [TripsRow], followedId: String?) -> [TripsRow] {
+        guard let next = nextTrip(upcoming, followedId: followedId, id: { $0.id }) else { return upcoming }
+        return [next] + upcoming.filter { $0.id != next.id }
+    }
+
+    /// The ticket offered with the next trip: only when exactly one is valid for it.
+    static func singleTicket<T>(_ tickets: [T]) -> T? {
+        tickets.count == 1 ? tickets[0] : nil
+    }
+
     /// The search: every word of the query must appear in one of the texts, ignoring case and accents.
     static func matches(_ query: String, in texts: [String]) -> Bool {
         let words = query.split(whereSeparator: { $0.isWhitespace }).map { fold(String($0)) }

@@ -130,6 +130,8 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Data gaps | `CoverageBanner` | `CoverageBanner` |
 | Offline / old times | `OfflineNote` | `OfflineNote` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| Round "+" over a tab's list (Trips, Tickets) | `FloatingAddLabel` (as a button or menu label) | — (Dec 2026, iOS first) |
+| Search field on a tab screen (soft well, magnifier, clear) | `TabSearchField` | — (Dec 2026, iOS first) |
 
 ## 4. Screens
 

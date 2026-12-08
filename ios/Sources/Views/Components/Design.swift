@@ -402,6 +402,54 @@ struct WhereToField: View {
     }
 }
 
+/// The round "+" of a tab's list (Trips, Tickets): an ink circle with an `onInk` plus, floating over the list above the
+/// tab bar. Use it as a button's or a menu's label; it carries the accessibility label.
+struct FloatingAddLabel: View {
+    let label: LocalizedStringKey
+
+    init(_ label: LocalizedStringKey) { self.label = label }
+
+    var body: some View {
+        Image(systemName: "plus")
+            .font(.title2.weight(.semibold))
+            .foregroundStyle(Color.onInk)
+            .frame(width: 56, height: 56)
+            .background(Color.ink, in: Circle())
+            .mapShadow()
+            .contentShape(Circle())
+            .accessibilityLabel(Text(label))
+    }
+}
+
+/// The search field of a tab screen: a flat soft well with a magnifier, the prompt, and a clear key while it holds text.
+struct TabSearchField: View {
+    @Binding var text: String
+    let prompt: LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField(prompt, text: $text)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Clear"))
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
 extension View {
     /// Rows that are links as a whole need no chevron (Ink & Dot: no repeated marks). iOS 26 and later;
     /// earlier systems keep their chevron.
