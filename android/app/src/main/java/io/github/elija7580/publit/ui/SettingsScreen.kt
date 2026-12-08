@@ -85,6 +85,7 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.FavoritesStore
 import io.github.elija7580.publit.data.PlaceRole
 import io.github.elija7580.publit.data.SavedPlace
+import io.github.elija7580.publit.ui.profile.PublitLinks
 
 const val ONBOARDING_DONE_KEY = "onboardingDone"
 private const val REPOSITORY = "https://github.com/elija-7580/Publit"
@@ -98,7 +99,7 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS). [initialPage] opens one of its pages directly (About from Profile). */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = null, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = null, onStory: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -135,8 +136,6 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                         CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
                     }
                 }
-                // The Publit account (optional): tickets bought in Publit and, if wanted, saved places and routes on publit.eu.
-                item { AccountSettingsRow(onAccount) }
                     item {
                         Group(null) {
                             SettingsCategory.entries.forEachIndexed { i, c ->
@@ -341,7 +340,7 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                         "Publit ${BuildConfigInfo.version}")) {
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                         Line()
-                        LinkRow(L10n.t("Privacy policy")) { open("https://elija-7580.github.io/publit-site/privacy/") }
+                        LinkRow(L10n.t("Privacy policy")) { open(PublitLinks.PRIVACY) }
                     }
                 }
             }

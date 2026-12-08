@@ -58,7 +58,7 @@ object WalkingPace {
 class HealthRationaleActivity : android.app.Activity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
-        runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://elija-7580.github.io/publit-site/privacy/"))) }
+        runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(io.github.elija7580.publit.ui.profile.PublitLinks.PRIVACY))) }
         finish()
     }
 }

@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class PublitApplication : Application() {
+    /** The phone's own language, read before any language of Publit's is set (for "Same as phone"). */
+    private val phoneLocale: Locale = Locale.getDefault()
+
     /** The app's data client, backed by TransitGraph (see [TransitousClient]). */
     lateinit var client: TransitousClient
     lateinit var location: LocationRepository
@@ -29,7 +32,9 @@ class PublitApplication : Application() {
         super.onCreate()
         crashLog = CrashLog(this).also { it.install() }
         runCatching { version()?.let { BuildConfigInfo.version = it } }
-        runCatching { loadStrings() }
+        // The language and appearance the rider chose (Profile), before any text is shown.
+        io.github.elija7580.publit.ui.profile.AppPreferences.init(this)
+        runCatching { reloadStrings() }
         io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
@@ -61,9 +66,19 @@ class PublitApplication : Application() {
 
     private fun version(): String? = packageManager.getPackageInfo(packageName, 0).versionName
 
+    /**
+     * Installs the strings of the chosen language (Profile → Language), or of the phone's language for "Same as phone".
+     * Called at start and again when the language changes; the caller recreates the screen after it.
+     */
+    fun reloadStrings() {
+        val locale = io.github.elija7580.publit.ui.profile.AppLanguages.localeFor(io.github.elija7580.publit.ui.profile.AppPreferences.language)
+            ?: phoneLocale
+        Locale.setDefault(locale)
+        loadStrings(locale)
+    }
+
     /** Translations: assets/strings/<lang>.json from the iOS string catalog (tools/strings.py). */
-    private fun loadStrings() {
-        val locale = Locale.getDefault()
+    private fun loadStrings(locale: Locale) {
         val available = assets.list("strings")?.map { it.removeSuffix(".json") }?.toSet().orEmpty()
         val candidates = listOf(locale.toLanguageTag(), locale.language + "-" + locale.country, locale.language)
         val lang = candidates.firstOrNull { it in available } ?: return

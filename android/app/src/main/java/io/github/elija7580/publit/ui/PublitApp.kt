@@ -97,8 +97,14 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import io.github.elija7580.publit.ui.home.HomeActions
 import io.github.elija7580.publit.ui.home.HomeScreen
+import io.github.elija7580.publit.ui.profile.AppearanceScreen
+import io.github.elija7580.publit.ui.profile.ChangePasswordScreen
+import io.github.elija7580.publit.ui.profile.LanguageScreen
+import io.github.elija7580.publit.ui.profile.PersonalInfoScreen
 import io.github.elija7580.publit.ui.profile.ProfileScreen
 import io.github.elija7580.publit.sherlane.toDraft
+import io.github.elija7580.publit.ui.profile.SavedTravellersScreen
+import io.github.elija7580.publit.ui.profile.SignInMethodsScreen
 import io.github.elija7580.publit.ui.trips.TripsActions
 import io.github.elija7580.publit.ui.trips.TripsScreen
 import androidx.compose.material.icons.filled.Person
@@ -472,10 +478,15 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("settings?page={page}", arguments = listOf(
                     androidx.navigation.navArgument("page") { type = androidx.navigation.NavType.StringType; defaultValue = "" })) { e ->
                     val page = e.arguments?.getString("page").orEmpty()
-                    SettingsScreen(prefs, initialPage = SettingsCategory.entries.firstOrNull { it.name == page }, onStory = { storyOpen = true },
-                        onAccount = { nav.navigate("account") }) { nav.popBackStack() }
+                    SettingsScreen(prefs, initialPage = SettingsCategory.entries.firstOrNull { it.name == page }, onStory = { storyOpen = true }) { nav.popBackStack() }
                 }
-                composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onOpen = { route -> nav.navigate(route) }) }
+                composable("account") { AccountScreen(onBack = { nav.popBackStack() }) }
+                composable("personal") { PersonalInfoScreen(onBack = { nav.popBackStack() }) }
+                composable("password") { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
+                composable("travellers") { SavedTravellersScreen(onBack = { nav.popBackStack() }) }
+                composable("signinmethods") { SignInMethodsScreen(onBack = { nav.popBackStack() }) }
+                composable("language") { LanguageScreen(onBack = { nav.popBackStack() }) }
+                composable("appearance") { AppearanceScreen(onBack = { nav.popBackStack() }) }
             }
             }
         }

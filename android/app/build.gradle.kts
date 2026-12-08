@@ -73,8 +73,10 @@ android {
             // Our two APIs (Sherlane account, TransitGraph map). Https only: the manifest refuses cleartext.
             buildConfigField("String", "MAP_BASE_URL", "\"https://api.transitgraph.unseenhorizonshq.com/\"")
             buildConfigField("String", "API_BASE_URL", "\"https://api.sherlane.unseenhorizonshq.com/\"")
-            // Web client ID for Credential Manager Google sign-in (placeholder until the owner sets it).
-            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"\"")
+            // The web client ID the server accepts for Google sign-in (SherlaneAPI's Google:ClientId; public, not a secret).
+            // Credential Manager asks Google for its token for this audience. The owner adds an Android OAuth client for
+            // io.github.elija7580.publit with the signing SHA-1 in the same Google Cloud project; until then sign-in refuses.
+            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"100518381218-fo0qortfr1r0a0dulqfca0fdnm0cfnqu.apps.googleusercontent.com\"")
             // Apple Services ID for the Android web sign-in (placeholder until the owner sets it).
             buildConfigField("String", "APPLE_SERVICES_ID", "\"\"")
             // Google Cloud project number for Play Integrity (placeholder 0 = not sent).
@@ -92,7 +94,7 @@ android {
             signingConfig = signingConfigs.getByName("test")
             buildConfigField("String", "MAP_BASE_URL", "\"https://api.transitgraph.unseenhorizonshq.com/\"")
             buildConfigField("String", "API_BASE_URL", "\"https://api.sherlane.unseenhorizonshq.com/\"")
-            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"\"")
+            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"100518381218-fo0qortfr1r0a0dulqfca0fdnm0cfnqu.apps.googleusercontent.com\"")
             buildConfigField("String", "APPLE_SERVICES_ID", "\"\"")
             buildConfigField("long", "PLAY_CLOUD_PROJECT_NUMBER", "0L")
         }
