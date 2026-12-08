@@ -20,6 +20,18 @@ enum SherlaneFeedback {
         try await SherlaneClient.shared.postVoid("feedback", body: request, authorized: false)
     }
 
+    /// A crash report the rider chose to send (`PendingCrashReportSheet`): category "Crash", no address.
+    static func sendCrash(text: String) async throws {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+        try await send(SherlaneFeedbackRequest(
+            message: text,
+            subject: "Crash",
+            email: nil,
+            category: "Crash",
+            appVersion: version,
+            platform: "ios"))
+    }
+
     /// The subject for a report about a station, or nil when the station has no name.
     static func stationSubject(name: String?) -> String? {
         guard let name, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
