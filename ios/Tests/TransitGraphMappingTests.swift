@@ -251,4 +251,84 @@ final class TransitGraphMappingTests: XCTestCase {
         """.utf8)
         XCTAssertThrowsError(try TransitGraphMapping.vehicleTrip(trip, id: "veh:1:v", stations: [:], decoder: decoder))
     }
+
+    func testPlannedRideBecomesOneLegUnderItsMotisId() throws {
+        let trip = Data("""
+        { "vehicleId": "", "feedId": "", "found": true, "routeShortName": "2", "routeType": "Tram", "hasRealtime": false,
+          "cancelled": false,
+          "stops": [
+            { "stationId": 1, "name": "A", "sequence": 1, "scheduledArrivalUtc": "2026-12-07T09:00:00Z",
+              "scheduledDepartureUtc": "2026-12-07T09:00:00Z", "timeZone": "Europe/Zagreb" },
+            { "stationId": 2, "name": "B", "sequence": 2, "scheduledArrivalUtc": "2026-12-07T09:10:00Z",
+              "scheduledDepartureUtc": "2026-12-07T09:10:00Z", "timeZone": "Europe/Zagreb" }
+          ] }
+        """.utf8)
+        let stations: [Int: TransitGraphMapping.StationWire] = [
+            1: try decoder.decode(TransitGraphMapping.StationWire.self, from: Data(#"{"id":1,"name":"A","latitude":45.8,"longitude":15.9}"#.utf8)),
+            2: try decoder.decode(TransitGraphMapping.StationWire.self, from: Data(#"{"id":2,"name":"B","latitude":45.81,"longitude":15.98}"#.utf8)),
+        ]
+        let motis = "20261207_09:00_tram_12:v1"
+        let itinerary = try TransitGraphMapping.vehicleTrip(trip, id: motis, stations: stations, decoder: decoder, ride: true)
+        XCTAssertEqual(itinerary.legs.first?.tripId, motis)
+        XCTAssertEqual(itinerary.legs.first?.mode, "TRAM")
+        XCTAssertFalse(itinerary.legs.first?.realTime ?? true)
+    }
+
+    func testRideWhoseTimetableChangedSaysSoAndVehicleTripKeepsItsWords() throws {
+        let gone = Data(#"{ "found": false, "reason": "TripNotInTimetable", "stops": [] }"#.utf8)
+        XCTAssertThrowsError(try TransitGraphMapping.vehicleTrip(gone, id: "20261207_09:00_tram_12:v1", stations: [:], decoder: decoder, ride: true)) { error in
+            XCTAssertEqual((error as? APIError)?.message, L10n.t("The timetable changed. Plan this trip again."))
+        }
+        XCTAssertThrowsError(try TransitGraphMapping.vehicleTrip(gone, id: "veh:12:v1", stations: [:], decoder: decoder)) { error in
+            XCTAssertEqual((error as? APIError)?.message, L10n.t("The map has no trip for this vehicle right now."))
+        }
+    }
+
+    func testLiveVehiclesBecomeTheAppsVehiclesWithTheirOwnIds() throws {
+        let list = Data("""
+        [
+          { "vehicleId": "42", "feedId": "12", "tripId": "t1", "routeShortName": "2", "routeType": "Tram",
+            "routeColor": "E4002B", "isRealtime": true, "realtimeExpired": false, "delaySeconds": 150,
+            "latitude": 45.81, "longitude": 15.98, "heading": 90 },
+          { "vehicleId": "7", "feedId": "12", "routeType": "Airplane", "isRealtime": false,
+            "latitude": 45.8, "longitude": 15.9 },
+          { "vehicleId": "8", "routeShortName": "9", "routeType": "Bus", "isRealtime": true, "realtimeExpired": true,
+            "latitude": 45.82, "longitude": 15.99 }
+        ]
+        """.utf8)
+        let vehicles = try TransitGraphMapping.liveVehicles(list, decoder: decoder)
+        XCTAssertEqual(vehicles.count, 2, "an airplane is left out, as the live map leaves it")
+        let tram = vehicles[0]
+        XCTAssertEqual(tram.mode, "TRAM")
+        XCTAssertEqual(tram.name, "2")
+        XCTAssertEqual(tram.delayMinutes, 3)
+        XCTAssertTrue(tram.realTime)
+        XCTAssertEqual(tram.rideId, TransitousClient.vehicleTripId(feedId: "12", vehicleId: "42"))
+        XCTAssertFalse(vehicles[1].realTime, "an expired realtime is not live")
+        XCTAssertNil(vehicles[1].rideId, "a vehicle without a feed id has no trip to open")
+    }
+
+    func testDelayFactsQuoteTheMapsHabitsAndWordThemOnly() throws {
+        let status = Data("""
+        { "legs": [], "reliability": { "legs": [
+            { "legIndex": 0, "routeShortName": "2", "operatorName": "ZET", "state": "Habit", "delay": "Late",
+              "minutesLow": 3, "minutesHigh": 8, "basis": "StopHour", "notable": true, "observations": 40 },
+            { "legIndex": 1, "state": "NotEnoughHistory", "notable": false },
+            { "legIndex": 2, "state": "Habit", "delay": "Early", "minutesLow": 1, "notable": false }
+        ] } }
+        """.utf8)
+        let facts = try TransitGraphMapping.delayFacts(status, asked: [4, 7, 9], decoder: decoder)
+        XCTAssertEqual(facts.map(\.legIndex), [4, 7, 9], "each fact names its itinerary leg, not the request position")
+        XCTAssertEqual(facts[0].state, TransitGraphMapping.DelayFact.State.habit)
+        XCTAssertEqual(facts[0].text, L10n.f("Usually %lld–%lld min late", 3, 8))
+        XCTAssertEqual(facts[0].basisText, L10n.f("From %lld recorded runs", 40))
+        XCTAssertEqual(facts[1].text, L10n.t("Not enough history yet"))
+        XCTAssertNil(facts[1].basisText)
+        XCTAssertEqual(facts[2].text, L10n.f("Usually %lld min early", 1))
+    }
+
+    func testDelayFactWithAnUnknownStateSaysNothingRatherThanGuessing() {
+        let fact = TransitGraphMapping.DelayFact(legIndex: 0, state: nil, delay: "Late", minutesLow: 5, minutesHigh: nil, observations: nil)
+        XCTAssertNil(fact.text)
+    }
 }

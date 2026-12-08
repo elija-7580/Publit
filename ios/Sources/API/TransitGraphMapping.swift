@@ -139,6 +139,41 @@ enum TransitGraphMapping {
 
     struct JourneyStatusWire: Decodable {
         let legs: [JourneyStatusLegWire]
+        let reliability: ReliabilityWire?
+    }
+
+    /// The reliability read of a journey: each transit leg's usual behaviour, as facts from the map's recorded runs.
+    struct ReliabilityWire: Decodable {
+        let legs: [LegHabitWire]
+    }
+
+    struct LegHabitWire: Decodable {
+        /// The position of the leg in the request (`journeys/status` answers the legs in their order).
+        let legIndex: Int
+        let routeShortName: String?
+        let operatorName: String?
+        let state: String
+        let delay: String?
+        let minutesLow: Int?
+        let minutesHigh: Int?
+        let observations: Int?
+    }
+
+    /// A live vehicle of `realtime/vehicles` (the map's `VehicleResponse`).
+    struct VehicleWire: Decodable {
+        let vehicleId: String
+        let feedId: String?
+        let tripId: String?
+        let routeShortName: String?
+        let routeLongName: String?
+        let routeType: String?
+        let routeColor: String?
+        let isRealtime: Bool?
+        let realtimeExpired: Bool?
+        let delaySeconds: Int?
+        let latitude: Double
+        let longitude: Double
+        let heading: Double?
     }
 
     // MARK: Problems
@@ -348,6 +383,8 @@ enum TransitGraphMapping {
 
     struct VehicleTripWire: Decodable {
         let found: Bool
+        /// Why `found` is false: `NoTrip`, `TripNotInTimetable` or `LiveOnly`.
+        let reason: String?
         let routeType: String?
         let routeShortName: String?
         let routeLongName: String?
@@ -379,12 +416,12 @@ enum TransitGraphMapping {
         return ids
     }
 
-    /// A live vehicle's trip as one transit leg from its first stop to its last. Times are the schedule with the stop's
-    /// delay, or the map's estimate where it gives one; `realTime` says whether a live source was used.
-    static func vehicleTrip(_ data: Data, id: String, stations: [Int: StationWire], decoder: JSONDecoder) throws -> Itinerary {
+    /// A live vehicle's trip, or a planned ride's trip (`ride`), as one transit leg from its first stop to its last. Times are
+    /// the schedule with the stop's delay, or the map's estimate where it gives one; `realTime` says whether a live source was used.
+    static func vehicleTrip(_ data: Data, id: String, stations: [Int: StationWire], decoder: JSONDecoder, ride: Bool = false) throws -> Itinerary {
         let trip = try decodeWire(VehicleTripWire.self, data, decoder: decoder)
         guard trip.found, trip.stops.count >= 2 else {
-            throw APIError(message: L10n.t("The map has no trip for this vehicle right now."))
+            throw APIError(message: notFoundMessage(reason: trip.reason, ride: ride))
         }
         var places: [(place: [String: Any], arrival: Date, departure: Date, scheduledArrival: Date, scheduledDeparture: Date)] = []
         for stop in trip.stops {
@@ -442,6 +479,37 @@ enum TransitGraphMapping {
             "legs": [leg],
         ]
         return try decodeModel(Itinerary.self, object, decoder: decoder)
+    }
+
+    /// What a trip that has no stops to show says. A planned ride whose timetable changed is told to plan it again.
+    static func notFoundMessage(reason: String?, ride: Bool) -> String {
+        if ride && reason == "TripNotInTimetable" { return L10n.t("The timetable changed. Plan this trip again.") }
+        if ride { return L10n.t("The map has no live trip for this ride right now.") }
+        return L10n.t("The map has no trip for this vehicle right now.")
+    }
+
+    /// The live vehicles of `realtime/vehicles` as the app's `LiveVehicle`s. A vehicle keeps its feed and vehicle ids, so its
+    /// trip opens through `TransitousClient.vehicleTripId`. A vehicle the map gave no position for is left out; airplanes are
+    /// left out as the live map leaves them. Its next stop is not in the list answer, so it is empty.
+    static func liveVehicles(_ data: Data, decoder: JSONDecoder) throws -> [LiveVehicle] {
+        let wire = try decodeWire([VehicleWire].self, data, decoder: decoder)
+        return wire.compactMap { vehicle -> LiveVehicle? in
+            let coordinate = LatLon(lat: vehicle.latitude, lon: vehicle.longitude)
+            guard coordinate.isValidCoordinate else { return nil }
+            let modeName = TransitGraphMapping.mode(forRouteType: vehicle.routeType)
+            guard !LiveMap.excludedModes.contains(modeName) else { return nil }
+            let line = TransitLabels.clean(vehicle.routeShortName)
+            let name = line ?? TransitLabels.clean(vehicle.routeLongName) ?? ModeStyle.label(modeName)
+            let delay = Int((Double(vehicle.delaySeconds ?? 0) / 60).rounded())
+            return LiveVehicle(
+                id: "\(vehicle.feedId ?? ""):\(vehicle.vehicleId)", name: name, mode: modeName,
+                colorHex: LiveMap.colorHex(vehicle.routeColor, mode: modeName, tier: .detail, line: line, tripId: vehicle.tripId),
+                coordinate: coordinate, heading: vehicle.heading, nextStop: "",
+                delayMinutes: delay,
+                realTime: (vehicle.isRealtime ?? false) && !(vehicle.realtimeExpired ?? false),
+                compact: false, dotSize: LiveMap.dotSize(.detail),
+                feedId: vehicle.feedId, vehicleId: vehicle.vehicleId)
+        }
     }
 
     /// The search answer as the app's `GeocodeMatch` list (search rows: stations, settlements, addresses, places).
@@ -512,6 +580,67 @@ enum TransitGraphMapping {
         var updated = itinerary
         updated.legs = legs
         return updated
+    }
+
+    // MARK: Delay facts
+
+    /// A transit leg's usual delay at its boarding stop, as the map's reliability read gives it (`journeys/status`). The app
+    /// never computes it and never shows a chance or a percentage: `text` only words the map's facts.
+    struct DelayFact: Equatable, Sendable {
+        enum State: String, Sendable {
+            case habit = "Habit"
+            case notEnoughHistory = "NotEnoughHistory"
+            case delayNotReported = "DelayNotReported"
+            case notSeenRunningNow = "NotSeenRunningNow"
+        }
+
+        /// The leg's position in the itinerary.
+        let legIndex: Int
+        let state: State?
+        /// `Late` or `Early`, as the map gives it.
+        let delay: String?
+        /// Minutes late (typical and bad-day) for `Late`; the minutes early for `Early` (`minutesLow` only).
+        let minutesLow: Int?
+        let minutesHigh: Int?
+        /// Recorded runs behind the fact, when the map gives the count.
+        let observations: Int?
+
+        /// The fact in words, or nil when there is nothing to say (an unknown state, or an early or late band without minutes).
+        var text: String? {
+            switch state {
+            case .notEnoughHistory?:
+                return L10n.t("Not enough history yet")
+            case .delayNotReported?:
+                return L10n.t("The operator does not report delays for this run.")
+            case .notSeenRunningNow?:
+                return L10n.t("Not seen in the operator's live data right now.")
+            case .habit?:
+                guard let low = minutesLow else { return nil }
+                if delay == "Early" { return L10n.f("Usually %lld min early", low) }
+                guard delay == "Late" else { return nil }
+                if let high = minutesHigh, high > low { return L10n.f("Usually %lld–%lld min late", low, high) }
+                return L10n.f("Usually %lld min late", low)
+            case nil:
+                return nil
+            }
+        }
+
+        /// How many recorded runs the fact rests on, in words, or nil when the map gave no count.
+        var basisText: String? {
+            guard let observations, observations > 0 else { return nil }
+            return L10n.f("From %lld recorded runs", observations)
+        }
+    }
+
+    /// The delay facts of the transit legs `asked` names (request positions mapped to itinerary legs by `asked`).
+    static func delayFacts(_ data: Data, asked: [Int], decoder: JSONDecoder) throws -> [DelayFact] {
+        let status = try decodeWire(JourneyStatusWire.self, data, decoder: decoder)
+        return (status.reliability?.legs ?? []).compactMap { habit -> DelayFact? in
+            guard asked.indices.contains(habit.legIndex) else { return nil }
+            return DelayFact(legIndex: asked[habit.legIndex], state: DelayFact.State(rawValue: habit.state),
+                             delay: habit.delay, minutesLow: habit.minutesLow, minutesHigh: habit.minutesHigh,
+                             observations: habit.observations)
+        }
     }
 
     // MARK: Decoding helpers

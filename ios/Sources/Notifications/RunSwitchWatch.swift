@@ -112,9 +112,14 @@ final class RunSwitchWatch {
                 stopId: stopId, time: sighting.leftBoarding.addingTimeInterval(-10 * 60), window: 20 * 60,
                 modes: leg.mode, count: 40, maxAge: 60) else { return }
         let deps = board.stopTimes.filter { !refused.contains($0.tripId) }
-        guard let run = RunSwitch.pick(deps, for: leg, sighting: sighting),
-              let loaded = try? await TransitousClient.shared.trip(id: run.tripId) else { return }
-        let fresh = loaded
+        guard let run = RunSwitch.pick(deps, for: leg, sighting: sighting) else { return }
+        let fresh: Itinerary
+        do {
+            fresh = try await TransitousClient.shared.trip(id: run.tripId)
+        } catch {
+            HangLog.shared.note("run switch: \(run.tripId) not loaded (\(error.localizedDescription))")
+            return
+        }
         guard let tripLeg = fresh.legs.first(where: \.isTransit),
               let cut = RunSwitch.ride(in: tripLeg, like: leg),
               RunSwitch.confirms(cut.leg, sighting: sighting) else {
