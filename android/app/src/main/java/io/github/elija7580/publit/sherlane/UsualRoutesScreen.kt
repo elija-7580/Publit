@@ -164,7 +164,8 @@ fun UsualRoutesScreen(savedTrips: List<SavedTrip>, onBack: () -> Unit) {
     }
 }
 
-private fun scheduleText(route: JourneyDto): String {
+/** The days, leave time and reminder of a usual route, as its card and Home and Trips show them. */
+internal fun scheduleText(route: JourneyDto): String {
     val s = route.usualSchedule ?: return L10n.t("No schedule")
     val days = DayOfWeek.values().filter { UsualRouteRules.runsOn(s.days, it) }
         .joinToString(", ") { it.name.lowercase().replaceFirstChar { c -> c.uppercase() }.take(3) }

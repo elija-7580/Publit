@@ -7,6 +7,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.NoAccounts
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.NearMe
@@ -84,9 +86,6 @@ import io.github.elija7580.publit.data.FavoritesStore
 import io.github.elija7580.publit.data.PlaceRole
 import io.github.elija7580.publit.data.SavedPlace
 
-const val START_TAB_KEY = "startTab"
-/** Wish #44: whether the tab bar shows Tickets (on by default). */
-const val TAB_TICKETS_KEY = "tabBarTickets"
 const val ONBOARDING_DONE_KEY = "onboardingDone"
 private const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
@@ -97,14 +96,13 @@ fun PublitAppIcon(size: Dp) {
     }
 }
 
-/** Settings (SettingsView on iOS), the parts that exist on Android so far. */
+/** Settings (SettingsView on iOS). [initialPage] opens one of its pages directly (About from Profile). */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = null, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    var startTab by remember { mutableStateOf(prefs.getString(START_TAB_KEY, "nearby") ?: "nearby") }
-    var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
+    var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SettingsCategory?>(initialPage) }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     if (page != null) androidx.activity.compose.BackHandler { page = null }
     var whatsNew by remember { mutableStateOf(false) }
@@ -159,29 +157,6 @@ fun SettingsScreen(prefs: SharedPreferences, onStory: () -> Unit = {}, onAccount
                                     Text(c.title, color = ink.muted, fontSize = 13.sp)
                                 }
                             }
-                        }
-                    }
-                }
-            }
-            if (page == SettingsCategory.GENERAL) {
-                item {
-                    Group(L10n.t("General")) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(L10n.t("Start screen"), fontSize = 16.sp)
-                            BevelSegmented(startTab, listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan"))) { k ->
-                                startTab = k; prefs.edit().putString(START_TAB_KEY, k).apply()
-                            }
-                        }
-                    }
-                }
-                // Wish #44: people without tickets in Publit leave the Tickets tab out.
-                item {
-                    var ticketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
-                    Group(L10n.t("Tab bar"), listOf(L10n.t("Without the tab, your tickets are in Settings → Tickets."))) {
-                        SwitchRow(L10n.t("Tickets tab"), ticketsTab) { ticketsTab = it; prefs.edit().putBoolean(TAB_TICKETS_KEY, it).apply() }
-                        if (!ticketsTab) {
-                            Line()
-                            LinkRow(L10n.t("Tickets")) { onTickets() }
                         }
                     }
                 }
@@ -404,7 +379,6 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
-    GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
@@ -480,8 +454,8 @@ fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
                 Text(L10n.t("One minute, right in the app: Publit points at the important places and you try them out. Skip it any time."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)
                 Surface(shape = RoundedCornerShape(22.dp), color = ink.surface) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        listOf(Icons.Filled.NearMe to "Nearby", Icons.Filled.Map to "Map", Icons.Filled.Route to "Plan",
-                            Icons.Filled.Sensors to "On the way", Icons.Filled.ConfirmationNumber to "Tickets", Icons.Filled.Star to "Saved").forEachIndexed { i, (icon, title) ->
+                        listOf(Icons.Filled.Home to "Home", Icons.Filled.DateRange to "Trips", Icons.Filled.Map to "Map",
+                            Icons.Filled.ConfirmationNumber to "Tickets", Icons.Filled.Person to "Profile").forEachIndexed { i, (icon, title) ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(icon, null, Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(if (i == 0) Signature else ink.fill).padding(7.dp),
                                     tint = if (i == 0) Color(0xFF121212) else ink.ink)
