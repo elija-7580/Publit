@@ -36,4 +36,19 @@ object SherlaneFeedback {
             ),
         )
     }
+
+    /** A crash report the rider chose to send: the text is cleaned of addresses and paths first (CrashReportText). */
+    suspend fun sendCrash(text: String) {
+        SherlaneClient.post<FeedbackBody, Unit>(
+            "feedback",
+            FeedbackBody(
+                message = io.github.elija7580.publit.core.CrashReportText.clean(text),
+                subject = "Crash",
+                category = "Crash",
+                email = null,
+                appVersion = BuildConfig.VERSION_NAME,
+                platform = "android ${Build.VERSION.SDK_INT}",
+            ),
+        )
+    }
 }

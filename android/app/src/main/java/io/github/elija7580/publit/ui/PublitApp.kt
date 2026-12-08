@@ -522,24 +522,59 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
 }
 
 
+/**
+ * The report of the last crash, shown at the next start. Send posts the cleaned text to the business API and
+ * deletes the file; Don't send deletes it. Dismissing without answering keeps the file, so it is asked again.
+ */
 @Composable
 private fun CrashDialog(report: String?) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var shown by remember { mutableStateOf(report != null) }
+    var sending by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     if (!shown || report == null) return
-    val clipboard = LocalClipboardManager.current
+    val text = remember(report) { io.github.elija7580.publit.core.CrashReportText.clean(report) }
     AlertDialog(
         onDismissRequest = { shown = false },
-        title = { Text("Publit ist abgestürzt") },
+        title = { Text(L10n.t("Publit closed unexpectedly")) },
         text = {
             Column {
-                Text("Kopiere den Bericht und schick ihn dem Entwickler.", fontSize = 14.sp)
+                Text(L10n.t("Send a crash report so we can fix it? You can read it first."), fontSize = 14.sp)
                 Spacer(Modifier.height(8.dp))
-                Text(report.take(1200), fontSize = 10.sp, lineHeight = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                Text(text, fontSize = 10.sp, lineHeight = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     modifier = Modifier.height(220.dp).verticalScroll(rememberScrollState()))
+                if (failed) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(L10n.t("Couldn't send the report. We'll ask again next time."), fontSize = 14.sp)
+                }
             }
         },
-        confirmButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(report)); shown = false }) { Text("Kopieren") } },
-        dismissButton = { TextButton(onClick = { shown = false }) { Text("Schließen") } },
+        confirmButton = {
+            TextButton(enabled = !sending, onClick = {
+                sending = true
+                failed = false
+                scope.launch {
+                    try {
+                        io.github.elija7580.publit.sherlane.SherlaneFeedback.sendCrash(report)
+                        io.github.elija7580.publit.CrashLog(context).delete()
+                        shown = false
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failed = true
+                    } finally {
+                        sending = false
+                    }
+                }
+            }) { Text(L10n.t("Send")) }
+        },
+        dismissButton = {
+            TextButton(enabled = !sending, onClick = {
+                io.github.elija7580.publit.CrashLog(context).delete()
+                shown = false
+            }) { Text(L10n.t("Don't send")) }
+        },
     )
 }
 
