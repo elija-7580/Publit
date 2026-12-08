@@ -10,6 +10,8 @@ struct PublitApp: App {
     @State private var tickets = TicketStore()
     @State private var passes = PassStore()
     @State private var history = SearchHistoryStore.shared
+    /// Profile → Appearance: the phone's choice, or light or dark (`AppearanceChoice`).
+    @AppStorage(AppearanceChoice.defaultsKey) private var appearance = AppearanceChoice.system.rawValue
     @State private var showTransitousNotice = false
     @State private var updateNotice: SherlaneUpdateNotice?
     @Environment(\.scenePhase) private var scenePhase
@@ -66,7 +68,8 @@ struct PublitApp: App {
                 // Publit-core removed (Sherlane merge): .environment(account)
                 .tint(Color.ink)
                 .toggleStyle(InkSwitchStyle())
-                .preferredColorScheme(Self.forcedScheme)
+                // The screenshot override first; otherwise Profile → Appearance (nil follows the phone).
+                .preferredColorScheme(Self.forcedScheme ?? AppearanceChoice.stored(appearance).colorScheme)
                 .onAppear {
                     // P8 (Sherlane merge): Transitous ids are dropped once, here, and the notice says so when something went.
                     if SherlaneTransitousMigration.runOnce(favorites: favorites, trips: trips) { showTransitousNotice = true }
