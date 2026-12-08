@@ -10,10 +10,6 @@ import Foundation
 /// 27 Nov 2026): U1 → U4 → REX to Krems, the U4 runs late and misses the REX at Heiligenstadt;
 /// an earlier U1 and U4 still make it.
 enum CatchEarlier {
-    /// Below this chance a change is worth rescuing (as `SmartRouting.changeAtRisk`).
-    static let rescueBelow = 0.5
-    /// A way there counts as safe from this chance on (`SmartRouting.Change.Level.likely`).
-    static let safeFrom = 0.7
     /// Arrive at the connection's platform this long before it leaves.
     static let platformMargin: TimeInterval = 120
 
@@ -23,7 +19,8 @@ enum CatchEarlier {
         let outgoingIndex: Int
         let outgoing: Leg
         let stopName: String
-        let chance: Double
+        /// Minutes left after the walk at the connection as planned (negative: missed).
+        let spareMinutes: Double
         /// When the way as planned reaches the connection's platform (live arrival plus the walk).
         var readyAt: Date? = nil
         var latestArrival: Date { outgoing.startTime.addingTimeInterval(-platformMargin) }
@@ -33,38 +30,33 @@ enum CatchEarlier {
         }
     }
 
-    /// The first change ahead that no longer works or is unlikely, while the route has not started
-    /// yet. Nil when every change holds, the route is already under way, or the vehicle goes on.
+    /// The first change ahead that is missed or tight, while the route has not started yet. Nil when every
+    /// change holds, the route is already under way, or the vehicle goes on.
     static func target(_ route: Itinerary, changes: [SmartRouting.Change], at now: Date) -> Target? {
         guard route.startTime > now, route.legs.count > 1 else { return nil }
-        guard let c = changes.first(where: { $0.source != .throughRun && ($0.spareMinutes < 0 || $0.chance < rescueBelow) }),
+        guard let c = changes.first(where: { $0.state == .missed || $0.state == .tight }),
               c.outgoingIndex > 0, c.outgoing.startTime.addingTimeInterval(-platformMargin) > now else { return nil }
-        return Target(outgoingIndex: c.outgoingIndex, outgoing: c.outgoing, stopName: c.stopName, chance: c.chance,
+        return Target(outgoingIndex: c.outgoingIndex, outgoing: c.outgoing, stopName: c.stopName, spareMinutes: c.spareMinutes,
                       readyAt: c.incoming.endTime.addingTimeInterval(TimeInterval(c.walkSeconds)))
     }
 
-    /// Out of the ways found to the connection's platform: the route that takes one of them and then
-    /// goes on as before. The latest way that makes every change up to the connection safely; when
-    /// none does, the surest one, if it is clearly better than the route as it is. Nil when no way
-    /// fits, or each leaves before `now`.
+    /// Out of the ways found to the connection's platform: the route that takes one of them and then goes on
+    /// as before. A way is offered only when every change up to the connection leaves at least 2 minutes
+    /// (`SmartRouting.tightMinutes`) and 2 minutes more than the change it rescues. Of those, the latest one.
+    /// Nil when no way fits, or each leaves before `now`.
     static func pick(_ ways: [Itinerary], for route: Itinerary, target: Target, at now: Date,
                      changes: (Itinerary) -> [SmartRouting.Change]) -> Itinerary? {
-        let candidates: [(route: Itinerary, worst: Double)] = ways.compactMap { way in
+        let needed = max(SmartRouting.tightMinutes, target.spareMinutes + SmartRouting.tightMinutes)
+        let candidates: [Itinerary] = ways.compactMap { way in
             guard way.startTime >= now, way.endTime <= target.outgoing.startTime,
                   let joined = RouteBuilder.lead(way, into: route, at: target.outgoingIndex),
                   joined.rideKey != route.rideKey else { return nil }
             // Up to and including the change onto the connection; what follows is as before.
             let ahead = changes(joined).filter { $0.outgoingIndex <= way.legs.count }
-            guard ahead.allSatisfy({ $0.spareMinutes >= 0 }) else { return nil }
-            return (joined, ahead.map(\.chance).min() ?? 1)
+            guard ahead.allSatisfy({ $0.spareMinutes >= needed }) else { return nil }
+            return joined
         }
-        let safe = candidates.filter { $0.worst >= safeFrom }
-        if let latest = safe.max(by: { ($0.route.startTime, $0.worst) < ($1.route.startTime, $1.worst) }) {
-            return latest.route
-        }
-        guard let surest = candidates.max(by: { $0.worst < $1.worst }),
-              surest.worst >= rescueBelow, surest.worst >= target.chance + 0.2 else { return nil }
-        return surest.route
+        return candidates.max { $0.startTime < $1.startTime }
     }
 
     /// The route that still makes it, and the connection it catches.

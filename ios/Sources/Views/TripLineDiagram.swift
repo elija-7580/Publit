@@ -55,12 +55,11 @@ struct TripLineDiagram: View {
         let stops = leg.allStops
         let open = ridingThis ? !folded.contains(i) : unfolded.contains(i)
         let color = leg.lineStroke
-        // A change into this ride: one row before it, with the time to spare and how sure.
+        // A change into this ride: one row before it, with the minutes to change and the walk.
         if let info = TransferInfo(before: i, in: itinerary) {
             Button { if let wait { onShow(wait) } } label: {
                 DiagramRow(time: nil, top: .dots, bottom: .dots, node: .none, color: color, done: doneBefore) {
-                    LiveChangeRow(info: info, chance: LiveChanges.chance(into: i, in: itinerary),
-                                  exit: LiveChanges.exit(before: i, in: itinerary), done: false)
+                    LiveChangeRow(info: info, exit: LiveChanges.exit(before: i, in: itinerary), done: false)
                 }
             }
             .buttonStyle(.plain)

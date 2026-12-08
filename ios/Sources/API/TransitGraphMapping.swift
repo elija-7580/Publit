@@ -585,7 +585,7 @@ enum TransitGraphMapping {
     // MARK: Delay facts
 
     /// A transit leg's usual delay at its boarding stop, as the map's reliability read gives it (`journeys/status`). The app
-    /// never computes it and never shows a chance or a percentage: `text` only words the map's facts.
+    /// never computes it and adds no number of its own: `text` only words the map's facts.
     struct DelayFact: Equatable, Sendable {
         enum State: String, Sendable {
             case habit = "Habit"

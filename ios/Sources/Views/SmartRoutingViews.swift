@@ -41,19 +41,16 @@ struct RouteTagLine: View {
     }
 }
 
-/// On a route: each change with how likely it works and the vehicle that takes over if it does not.
-/// Shown with smart routing off too (feedback on build 98: "no probabilities with smart routing
-/// off"): the chance of a change is information about the route, smart routing only decides
-/// which route is suggested and in which order they are listed.
+/// On a route: each change with its minutes to change, the walk and the vehicle that takes over if it is missed.
+/// Shown with smart routing off too (feedback on build 98): the changes are information about the route,
+/// smart routing only decides which route is suggested and in which order they are listed.
 struct SmartChangesSection: View {
     let itinerary: Itinerary
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
-    /// Bumped when road traffic for a bus arrives (`RoadTrafficStore.changed`), so the chances are computed again.
-    @State private var trafficReadings = 0
 
     var body: some View {
         if !itinerary.isDirect {
-            let changes = trafficReadings >= 0 ? SmartRouting.changes(itinerary) : []
+            let changes = SmartRouting.changes(itinerary)
             let lastRide = itinerary.legs.lastIndex(where: \.isTransit)
             Section {
                 if changes.isEmpty {
@@ -62,7 +59,8 @@ struct SmartChangesSection: View {
                         .foregroundStyle(Color.live)
                 }
                 ForEach(Array(changes.enumerated()), id: \.offset) { _, change in
-                    ChangeChanceRow(change: change, isLastRide: change.outgoingIndex == lastRide)
+                    ChangeFactsRow(change: change, isLastRide: change.outgoingIndex == lastRide,
+                                   record: TripLearning.isEnabled ? TripLearning.record(of: change, in: TripLearning.observations) : nil)
                 }
             } header: {
                 Text(enabled ? L10n.t("Smart routing") : L10n.t("Changes"))
@@ -72,72 +70,47 @@ struct SmartChangesSection: View {
                                 Fmt.duration(seconds: Int(SmartRouting.feltMinutes(itinerary) * 60))))
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: RoadTrafficStore.changed)) { _ in trafficReadings += 1 }
         }
     }
 }
 
-struct ChangeChanceRow: View {
+struct ChangeFactsRow: View {
     let change: SmartRouting.Change
     let isLastRide: Bool
+    /// The rider's own record of this change, once made 3 times or more ("You made this change 4 of 5 times").
+    var record: (made: Int, of: Int)? = nil
 
     private var tint: Color {
-        switch change.level {
-        case .safe: return .live
-        case .likely: return .delay
-        case .risky: return .danger
-        }
-    }
-
-    /// Where the chance comes from, in small print under the change.
-    static func sourceText(_ source: SmartRouting.Change.Source) -> String {
-        switch source {
-        case .estimate: return L10n.t("Estimate")
-        case .throughRun: return L10n.t("Same vehicle continues")
-        }
-    }
-
-    private var verdict: String {
-        if change.source == .throughRun { return L10n.t("Stay on board") }
-        switch change.level {
-        case .safe: return L10n.t("Safe change")
-        case .likely: return L10n.t("Change should work")
-        case .risky: return L10n.t("Risky change")
+        switch change.state {
+        case .cancelled, .missed: return .danger
+        case .tight: return .delay
+        case .throughRun, .ok: return .secondary
         }
     }
 
     var body: some View {
-        let spare = change.spareMinutes >= 1 ? L10n.f("%@ to spare", Fmt.duration(seconds: Int(change.spareMinutes * 60)))
-            : L10n.t("Very tight change")
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: change.level == .risky ? "exclamationmark.triangle.fill" : "arrow.triangle.swap")
-                    .foregroundStyle(tint)
+                Image(systemName: change.state == .cancelled || change.state == .missed ? "exclamationmark.triangle.fill" : "arrow.triangle.swap")
+                    .foregroundStyle(tint == .secondary ? Color.ink : tint)
                 Text(L10n.f("Change at %@", change.stopName)).font(.subheadline.weight(.semibold))
                 Spacer(minLength: 8)
-                // Estimates too, marked "≈" (their source line below says "Estimate").
-                if change.source != .throughRun {
-                    Text(verbatim: "\(change.isEstimate ? "≈ " : "")\(change.percent) %")
-                        .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(tint)
-                }
             }
-            Text(verbatim: "\(verdict) · \(spare)")
-                .font(.footnote).foregroundStyle(.secondary)
-            Text(Self.sourceText(change.source))
-                .font(.footnote).foregroundStyle(.secondary)
-            if let minutes = change.trafficMinutes {
-                Label(L10n.f("Traffic on the road: the bus may be up to %lld min late (estimate)", minutes), systemImage: "car.side")
-                    .font(.footnote).foregroundStyle(Color.delay)
+            Text(verbatim: change.factText)
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(tint)
+            if let record {
+                Text(L10n.f("You made this change %lld of %lld times", record.made, record.of))
+                    .font(.footnote).foregroundStyle(.secondary)
             }
-            if let backup = SmartRouting.backup(for: change.outgoing) {
+            if let backup = SmartRouting.backup(for: change.outgoing), change.source != .throughRun {
                 let then = isLastRide ? L10n.f("Arrive %@", Fmt.time(backup.arrival, tz: change.outgoing.to.tz))
                     : L10n.t("still makes the next change")
                 Label(L10n.f("If missed: %@ at %@", backup.leg.lineName, Fmt.time(backup.leg.startTime, tz: backup.leg.from.tz)) + " · " + then,
                       systemImage: "arrow.uturn.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.ink)
-            } else if change.level != .safe {
+            } else if change.state != .ok && change.source != .throughRun {
                 Text(L10n.t("No backup found if you miss it.")).font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -158,7 +131,6 @@ struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.measuredCyclingSpeedKey) private var measuredCyclingSpeed = 0.0
     @State private var measuringBike = false
     @AppStorage(SmartRouting.flatWalksKey) private var flatWalks = false
-    @AppStorage(RoadTraffic.enabledKey) private var roadTraffic = false
     @AppStorage(SmartRouting.learnKey) private var learn = true
     @AppStorage(SmartRouting.learnTripsKey) private var learnTrips = false
     @AppStorage(ChangeWatch.enabledKey) private var changeAlerts = true
@@ -251,14 +223,6 @@ struct SmartRoutingSettingsSection: View {
                     }
                 }
                 Toggle(L10n.t("Avoid steep walks"), isOn: $flatWalks)
-                Toggle(isOn: $roadTraffic) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.t("Road traffic for buses"))
-                        Text(L10n.t("For buses without live times, Apple Maps' car traffic on the same road counts as an extra risk for the next change. Only an estimate; asks Apple Maps twice per bus."))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                .accessibilityIdentifier("roadTraffic")
                 Toggle(L10n.t("Learn from my choices"), isOn: $learn)
                 Toggle(isOn: $learnTrips) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -284,7 +248,7 @@ struct SmartRoutingSettingsSection: View {
             Text(L10n.t("Smart routing"))
         } footer: {
             Text(L10n.t(enabled
-                ? "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows how likely it works and what to take if you miss it. Your choices tune this on your iPhone only."
+                ? "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows the minutes to change and what to take if you miss it. Your choices tune this on your iPhone only."
                 : "Routes are listed by departure, as the planner returns them."))
         }
         .task {

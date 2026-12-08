@@ -7,7 +7,7 @@ import Foundation
 /// walk really took, whether the connection was caught, how much time was really left, and how late
 /// both vehicles were. The location points themselves are never stored – only these values per change.
 /// From them a personal walking model is estimated (Bayesian, starting from `WalkModel.prior`) that also
-/// applies to changes never made before; for changes made often the own success rate counts too.
+/// applies to changes never made before; for changes made often the own record is shown as a fact.
 enum TripLearning {
     static let fileName = "trip-learning.json"
     static let maxObservations = 300
@@ -125,13 +125,13 @@ enum TripLearning {
 
     // MARK: Changes made before
 
-    /// For a change made at least 3 times: the model's chance moved towards the own success rate
-    /// (Beta prior worth five changes, centred on the model).
-    static func adjusted(_ chance: Double, key: String, observations: [Observation]) -> Double {
-        let same = observations.filter { $0.key == key }
-        guard same.count >= 3 else { return chance }
-        let made = Double(same.filter(\.made).count), k = 5.0
-        return ((k * chance + made) / (k + Double(same.count))).clamped(to: 0.01...0.99)
+    /// The rider's own record of a change made at least 3 times: how often it was made, out of the times it
+    /// came up (shown as "You made this change 4 of 5 times"). Nil below 3.
+    static func record(of c: SmartRouting.Change, in observations: [Observation]) -> (made: Int, of: Int)? {
+        let k = key(c)
+        let same = observations.filter { $0.key == k }
+        guard same.count >= 3 else { return nil }
+        return (same.filter(\.made).count, same.count)
     }
 
     // MARK: Storage (Application Support, on the device only)

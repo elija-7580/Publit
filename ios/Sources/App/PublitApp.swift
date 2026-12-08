@@ -495,7 +495,7 @@ struct RootView: View {
                     await GetOffReminder.follow(from: trip.itinerary, to: updated.itinerary)
                     await TripChangeAlert.follow(trip.id, from: trip.itinerary, to: updated.itinerary)
                     await ArrivalUpdates.follow(updated)
-                    // Changes recomputed with the new live data; warns when one becomes unlikely.
+                    // Changes recomputed with the new live data; warns when one is missed or tight.
                     await ChangeRiskNotifier.follow(updated, here: trips.activeTripId == trip.id ? location.location.map {
                         LatLon(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) } : nil)
                 }

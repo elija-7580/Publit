@@ -265,7 +265,7 @@ enum CloudSettings {
         "startStop",
         // Travel
         "getOffAlert", "rideCheck", "estimateUnderground", "routeTimelines", "routeOptions",
-        "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",
+        "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks",
         // Map
         "nearbyMap", "mapBase", "map3D", "mapPOI", "mapTraffic", "directionsApp",
         // Stations

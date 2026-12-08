@@ -2,16 +2,25 @@ import XCTest
 @testable import Publit
 
 final class SmartRoutingTests: XCTestCase {
-    private func leg(_ mode: String, _ from: String, _ to: String, start: Int, end: Int, realTime: Bool = false) throws -> Leg {
+    private func leg(_ mode: String, _ from: String, _ to: String, start: Int, end: Int, realTime: Bool = false,
+                     trip: String? = nil, cancelled: Bool = false) throws -> Leg {
         let t0 = 1_791_360_000.0
         func iso(_ m: Int) -> String { DateParsing.format(Date(timeIntervalSince1970: t0 + Double(m) * 60)) }
+        let tripId = trip ?? "\(mode)-\(from)-\(start)"
         let json = """
         {"mode":"\(mode)","from":{"name":"\(from)","lat":48,"lon":11},"to":{"name":"\(to)","lat":48,"lon":11},
          "duration":\((end - start) * 60),"startTime":"\(iso(start))","endTime":"\(iso(end))",
          "scheduledStartTime":"\(iso(start))","scheduledEndTime":"\(iso(end))",
-         "realTime":\(realTime),"tripId":"\(mode)-\(from)-\(start)","legGeometry":{"points":"","precision":6,"length":0}}
+         "realTime":\(realTime),"tripId":"\(tripId)","cancelled":\(cancelled),"legGeometry":{"points":"","precision":6,"length":0}}
         """
         return try TransitousClient.makeDecoder().decode(Leg.self, from: Data(json.utf8))
+    }
+
+    /// Subway A → B (arrives 15), walk 2 min to the bus at B, bus leaves `spare` minutes after the walk.
+    private func changeTrip(spare: Int, busCancelled: Bool = false, sameTrip: Bool = false) throws -> Itinerary {
+        itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 15, trip: sameTrip ? "t" : nil),
+                   try leg("WALK", "B", "B", start: 15, end: 17),
+                   try leg("BUS", "B", "C", start: 17 + spare, end: 28 + spare, trip: sameTrip ? "t" : nil, cancelled: busCancelled)])
     }
 
     private func itinerary(_ legs: [Leg]) -> Itinerary {
@@ -22,31 +31,68 @@ final class SmartRoutingTests: XCTestCase {
 
     private let w = SmartRouting.Weights()
 
-    func testChanceGrowsWithSpareTimeAndDependsOnTheVehicle() throws {
-        let subway = try leg("SUBWAY", "A", "B", start: 0, end: 10)
-        let train = try leg("REGIONAL_RAIL", "A", "B", start: 0, end: 10)
-        let tight = SmartRouting.chance(spareMinutes: 0, walkSeconds: 120, incoming: subway)
-        let roomy = SmartRouting.chance(spareMinutes: 5, walkSeconds: 120, incoming: subway)
-        XCTAssertLessThan(tight, roomy)
-        XCTAssertGreaterThan(roomy, 0.95)
-        // Trains run late more often than the underground: the same 2 minutes are less sure.
-        XCTAssertLessThan(SmartRouting.chance(spareMinutes: 2, walkSeconds: 60, incoming: train),
-                          SmartRouting.chance(spareMinutes: 2, walkSeconds: 60, incoming: subway))
-        XCTAssertLessThan(SmartRouting.chance(spareMinutes: -3, walkSeconds: 60, incoming: train), 0.1)
+    func testChangeStateComesFromTheMinutesAndTheLegs() throws {
+        func state(_ spare: Int, cancelled: Bool = false) throws -> SmartRouting.ChangeState {
+            let c = try XCTUnwrap(SmartRouting.changes(try changeTrip(spare: spare, busCancelled: cancelled), walkModel: .prior, extraSeconds: 0).first)
+            return c.state
+        }
+        XCTAssertEqual(try state(5), .ok)
+        XCTAssertEqual(try state(1), .tight)
+        XCTAssertEqual(try state(-1), .missed)
+        XCTAssertEqual(try state(5, cancelled: true), .cancelled)
     }
 
-    func testChangesAndReliability() throws {
+    func testThroughRunHasNoMinutesToChange() throws {
+        let it = try changeTrip(spare: 5, sameTrip: true)
+        let c = try XCTUnwrap(SmartRouting.changes(it, walkModel: .prior, extraSeconds: 0).first)
+        XCTAssertEqual(c.source, .throughRun)
+        XCTAssertEqual(c.state, .throughRun)
+        XCTAssertEqual(c.factText, L10n.t("Stay on board"))
+    }
+
+    func testChangeWordsShowTheMinutesOnly() throws {
+        let c = try XCTUnwrap(SmartRouting.changes(try changeTrip(spare: 5), walkModel: .prior, extraSeconds: 0).first)
+        XCTAssertEqual(c.spareMinutes, 5, accuracy: 0.01)
+        // 5 min left after a 2 min walk: 7 min from the arrival to the departure.
+        XCTAssertEqual(c.factText, L10n.f("%lld min to change", 7) + " · " + L10n.f("%lld min walk", 2))
+        let words = [SmartRouting.ChangeState.ok, .tight, .missed, .cancelled, .throughRun].map {
+            SmartRouting.changeText($0, gapMinutes: 1, walkSeconds: 120)
+        }
+        for w in words { XCTAssertFalse(w.contains("%"), w) }
+        XCTAssertEqual(SmartRouting.changeText(.missed, gapMinutes: -1, walkSeconds: 120), L10n.t("Missed: arrives after the next one leaves"))
+        XCTAssertEqual(SmartRouting.changeText(.cancelled, gapMinutes: 5, walkSeconds: 0), L10n.t("Cancelled"))
+    }
+
+    func testTheRidersExtraMinutesMoveTheState() throws {
+        let it = try changeTrip(spare: 5)
+        let plain = try XCTUnwrap(SmartRouting.changes(it, walkModel: .prior, extraSeconds: 0).first)
+        let extra = try XCTUnwrap(SmartRouting.changes(it, walkModel: .prior, extraSeconds: 300).first)
+        XCTAssertEqual(plain.spareMinutes - extra.spareMinutes, 5, accuracy: 0.01)
+        XCTAssertEqual(plain.state, .ok)
+        XCTAssertEqual(extra.state, .tight)
+    }
+
+    func testChangesCarryTheMinutesLeft() throws {
         let it = itinerary([try leg("WALK", "Home", "A", start: 0, end: 5),
                             try leg("SUBWAY", "A", "B", start: 5, end: 15),
                             try leg("WALK", "B", "B", start: 15, end: 17),
                             try leg("BUS", "B", "C", start: 19, end: 30)])
-        let changes = SmartRouting.changes(it)
+        let changes = SmartRouting.changes(it, walkModel: .prior, extraSeconds: 0)
         XCTAssertEqual(changes.count, 1)
         XCTAssertEqual(changes[0].stopName, "B")
         XCTAssertEqual(changes[0].spareMinutes, 2, accuracy: 0.01)
         XCTAssertEqual(changes[0].outgoingIndex, 3)
-        XCTAssertEqual(SmartRouting.reliability(it), changes[0].chance, accuracy: 0.0001)
-        XCTAssertLessThan(changes[0].percent, 100)
+        XCTAssertEqual(changes[0].state, .ok)
+    }
+
+    func testTheRouteWithTheMoreTimeToChangeIsSaidSo() throws {
+        let fast = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 15),
+                              try leg("WALK", "B", "B", start: 15, end: 17),
+                              try leg("BUS", "B", "C", start: 18, end: 30)])        // 1 min to change: tight
+        let roomy = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 15),
+                               try leg("WALK", "B", "B", start: 15, end: 17),
+                               try leg("BUS", "B", "C", start: 23, end: 35)])       // 6 min to change
+        XCTAssertEqual(SmartRouting.reason(for: roomy, in: [fast, roomy]), L10n.t("More time to change"))
     }
 
     func testRecommendsTheDirectRideOverASlightlyFasterOneWithAChange() throws {
