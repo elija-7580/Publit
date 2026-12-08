@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -20,7 +19,7 @@ fun versionCodeOf(name: String): Int {
 
 android {
     namespace = "io.github.elija7580.publit"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         // The real app ID: the native app replaces the old Skip build (uninstall that once: other signing key).
@@ -45,7 +44,7 @@ android {
     // location provider (P2 of the Publit merge plan). The rest is unchanged: ZXing, Tesseract, the watch over BLE.
 
     // The Bluetooth protocol shared with the Wear OS app (Publit#242): plain Kotlin, no Google library.
-    sourceSets["main"].java.srcDir("../watchlink/src")
+    sourceSets["main"].kotlin.srcDir("../watchlink/src")
 
     signingConfigs {
         // A fixed test key (committed, not secret) so every test build installs over the previous one.
@@ -146,16 +145,16 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.identity.googleid)
-    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-appwidget:1.2.0")
     // Tickets, read on the device: Tesseract (Apache-2.0) for text, models in src/main/assets/tessdata;
     // ZXing (Apache-2.0) reads and draws codes.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.google.zxing:core:3.5.4")
     // Walking speed for smart routing, only when switched on.
     implementation("androidx.health.connect:connect-client:1.1.0")
-    implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
 }

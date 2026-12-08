@@ -1,18 +1,18 @@
 [versions]
-agp = "8.11.1"
-kotlin = "2.2.0"
-composeBom = "2025.07.00"
-activityCompose = "1.10.1"
-lifecycle = "2.9.1"
-navigation = "2.9.1"
-coreKtx = "1.16.0"
-coroutines = "1.10.2"
-serialization = "1.9.0"
-playLocation = "21.3.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
+activityCompose = "1.13.0"
+lifecycle = "2.11.1"
+navigation = "2.10.2"
+coreKtx = "1.19.1"
+coroutines = "1.11.0"
+serialization = "1.13.0"
+playLocation = "21.4.0"
 junit = "4.13.2"
-playIntegrity = "1.4.0"
-credentials = "1.5.0"
-googleId = "1.1.1"
+playIntegrity = "1.6.0"
+credentials = "1.6.0"
+googleId = "1.2.1"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -21,9 +21,9 @@ androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-ru
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
-maplibre = { module = "org.maplibre.gl:android-sdk", version = "13.7.1" }
+maplibre = { module = "org.maplibre.gl:android-sdk", version = "13.8.0" }
 # The phone app draws with OpenGL ES (Publit#187: the Vulkan renderer hung on teardown); same library, licence BSD-2-Clause.
-maplibre-opengl = { module = "org.maplibre.gl:android-sdk-opengl", version = "13.7.1" }
+maplibre-opengl = { module = "org.maplibre.gl:android-sdk-opengl", version = "13.8.0" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
@@ -42,6 +42,5 @@ junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
