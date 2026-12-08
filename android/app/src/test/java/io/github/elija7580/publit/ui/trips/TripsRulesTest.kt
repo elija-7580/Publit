@@ -46,6 +46,34 @@ class TripsRulesTest {
         assertFalse(TripsRules.matches("wien", "Zagreb → Split"))
     }
 
+    private data class PhoneTrip(val id: String, val start: Instant, val end: Instant)
+
+    @Test
+    fun theFollowedTripIsTheNextTripWhileItHasNotEnded() {
+        val trips = listOf(PhoneTrip("a", now.plusSeconds(3600), now.plusSeconds(7200)), PhoneTrip("b", now.minusSeconds(600), now.plusSeconds(600)))
+        assertEquals("b", TripsRules.nextTrip(trips, { it.id }, { it.start }, { it.end }, activeId = "b", now = now)?.id)
+    }
+
+    @Test
+    fun withoutAFollowedTripTheSoonestTripThatHasNotStartedIsNext() {
+        val trips = listOf(PhoneTrip("late", now.plusSeconds(7200), now.plusSeconds(9000)),
+            PhoneTrip("soon", now.plusSeconds(600), now.plusSeconds(1200)),
+            PhoneTrip("past", now.minusSeconds(7200), now.minusSeconds(6000)))
+        assertEquals("soon", TripsRules.nextTrip(trips, { it.id }, { it.start }, { it.end }, activeId = null, now = now)?.id)
+    }
+
+    @Test
+    fun withNothingToComeThereIsNoNextTrip() {
+        val trips = listOf(PhoneTrip("past", now.minusSeconds(7200), now.minusSeconds(6000)))
+        assertNull(TripsRules.nextTrip(trips, { it.id }, { it.start }, { it.end }, activeId = null, now = now))
+    }
+
+    @Test
+    fun theNextTripIsNotListedAgainInTheRestOfUpcoming() {
+        assertEquals(listOf("b", "c"), TripsRules.withoutNext(listOf("a", "b", "c"), "a") { it })
+        assertEquals(listOf("a", "b"), TripsRules.withoutNext(listOf("a", "b"), null) { it })
+    }
+
     @Test
     fun listStateTellsEmptyFromNoMatchAndLoadingFromFailed() {
         assertEquals(TripsListState.ROWS, TripsRules.listState(loading = false, failed = false, rowsShown = 2, rowsBeforeSearch = 2))

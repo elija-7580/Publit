@@ -15,6 +15,19 @@ enum class TripsListState { ROWS, LOADING, FAILED, EMPTY, NO_MATCH }
 
 object TripsRules {
     /**
+     * The trip Upcoming shows first (the Next trip card, moved from Home): the trip being followed while it has not ended,
+     * else the soonest trip saved on this phone that has not started yet. Generic so the rule is tested with plain values.
+     */
+    fun <T> nextTrip(trips: List<T>, id: (T) -> String, start: (T) -> Instant, end: (T) -> Instant, activeId: String?, now: Instant): T? {
+        val followed = trips.firstOrNull { id(it) == activeId && end(it) >= now }
+        return followed ?: trips.filter { start(it) > now }.minByOrNull { start(it) }
+    }
+
+    /** The rows of Upcoming without the trip the Next trip card shows, which has its own section first. */
+    fun <T> withoutNext(rows: List<T>, next: String?, id: (T) -> String?): List<T> =
+        if (next == null) rows else rows.filter { id(it) != next }
+
+    /**
      * The account's dated journeys that are not a trip saved on this phone. A journey made from a phone trip carries
      * the trip's id as its client id, so the two lists are one list without the duplicate.
      */

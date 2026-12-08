@@ -12,29 +12,20 @@ class HomeRulesTest {
         StopGroup(id = id, name = id, coordinate = LatLon(47.0, 15.0), stopIds = stopIds, departures = emptyList(), distance = distance)
 
     @Test
-    fun nothingSavedAndNothingNearShowsOnlyTheFixedSections() {
-        assertEquals(listOf(HomeSection.NEARBY, HomeSection.WHERE_TO, HomeSection.STOP_SEARCH), HomeRules.sections(HomeFacts()))
+    fun nothingSavedShowsOnlyNearby() {
+        assertEquals(listOf(HomeSection.NEARBY), HomeRules.sections(HomeFacts()))
     }
 
     @Test
-    fun everySectionInTheOrderOfTheTopToBottomList() {
-        val all = HomeFacts(needsLocation = true, nextTrip = true, validTickets = 2, savedStops = 1, usualRoutes = true, savedOther = 3)
-        assertEquals(
-            listOf(HomeSection.LOCATION, HomeSection.NEXT_TRIP, HomeSection.TICKETS_NOW, HomeSection.SAVED_STOPS, HomeSection.USUAL_ROUTES,
-                HomeSection.NEARBY, HomeSection.WHERE_TO, HomeSection.SAVED_OTHER, HomeSection.STOP_SEARCH),
-            HomeRules.sections(all),
-        )
+    fun homeIsExactlyAlertsSavedStopsAndNearbyInThatOrder() {
+        val all = HomeFacts(savedAlerts = true, savedStops = 2)
+        assertEquals(listOf(HomeSection.SAVED_ALERTS, HomeSection.SAVED_STOPS, HomeSection.NEARBY), HomeRules.sections(all))
     }
 
     @Test
-    fun locationCardLeadsWhenLocationIsNeeded() {
-        assertEquals(HomeSection.LOCATION, HomeRules.sections(HomeFacts(needsLocation = true)).first())
-    }
-
-    @Test
-    fun ticketsSectionNeedsAValidTicket() {
-        assertEquals(false, HomeRules.sections(HomeFacts(validTickets = 0)).contains(HomeSection.TICKETS_NOW))
-        assertEquals(true, HomeRules.sections(HomeFacts(validTickets = 1)).contains(HomeSection.TICKETS_NOW))
+    fun savedStopsSectionNeedsAStop() {
+        assertEquals(false, HomeRules.sections(HomeFacts(savedStops = 0)).contains(HomeSection.SAVED_STOPS))
+        assertEquals(true, HomeRules.sections(HomeFacts(savedStops = 1)).contains(HomeSection.SAVED_STOPS))
     }
 
     @Test

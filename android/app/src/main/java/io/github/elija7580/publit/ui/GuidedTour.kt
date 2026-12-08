@@ -82,7 +82,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** Places on the screens the guided tour points at (TourTarget on iOS). A composable marks itself with `Modifier.tourTarget`. */
-enum class TourTarget { WHERE_TO, DEPARTURES, STATION_MAP, PLAN_ENDPOINTS, ADD_TICKET, HOME_WORK }
+enum class TourTarget { DEPARTURES, STATION_MAP, PLAN_ENDPOINTS, ADD_TICKET }
 
 /** One stop of the guided tour (TourStep on iOS). Texts are English keys, as in the iOS catalog. */
 data class TourStep(val id: String, val tab: String?, val kind: Kind, val target: TourTarget?,
@@ -93,7 +93,7 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
         val all = listOf(
             TourStep("location", "home", Kind.LOCATION, null, "Home", "Departures where you are",
                 "Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared.", null),
-            TourStep("whereTo", "home", Kind.SPOTLIGHT, TourTarget.WHERE_TO, "Home", "Where to now?",
+            TourStep("whereTo", "map", Kind.SPOTLIGHT, TourTarget.STATION_MAP, "Map", "Where to now?",
                 "Type any address, stop or place. Publit finds the way from where you are, leaving now.", "Tap the field to try it."),
             TourStep("departures", "home", Kind.SPOTLIGHT, TourTarget.DEPARTURES, "Home", "Live departures",
                 "The stations around you with their next departures, always up to date. Tap a station for its full board.", "Tap a station to open it."),
@@ -103,7 +103,7 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
                 "Start a route and Publit follows along: delays, platforms, changes and where to get off, also in the notification and on your watch.", null),
             TourStep("tickets", "tickets", Kind.SPOTLIGHT, TourTarget.ADD_TICKET, "Tickets", "All your tickets",
                 "Add a ticket from a PDF, a photo or a screenshot. It stays on your phone, ready for inspections, even offline.", "Tap + to add one."),
-            TourStep("saved", "home", Kind.SPOTLIGHT, TourTarget.HOME_WORK, "Home", "Home and Work",
+            TourStep("saved", "map", Kind.SPOTLIGHT, TourTarget.STATION_MAP, "Map", "Home and Work",
                 "One tap to get home or to work, from anywhere. Set them now or any time later.", "Tap a row to set it."),
             TourStep("done", "home", Kind.DONE, null, "Publit", "You're all set",
                 "You can take this tour again any time in Settings.", null),

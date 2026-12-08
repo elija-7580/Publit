@@ -98,6 +98,7 @@ import java.time.Instant
 import io.github.elija7580.publit.ui.home.HomeActions
 import io.github.elija7580.publit.ui.home.HomeScreen
 import io.github.elija7580.publit.ui.profile.ProfileScreen
+import io.github.elija7580.publit.sherlane.toDraft
 import io.github.elija7580.publit.ui.trips.TripsActions
 import io.github.elija7580.publit.ui.trips.TripsScreen
 import androidx.compose.material.icons.filled.Person
@@ -294,24 +295,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             androidx.compose.runtime.key(tab) {
             androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding)) {
                 composable(PublitTab.HOME.id) {
-                    HomeScreen(vm, client, favorites, trips, passes, HomeActions(
-                        onWhereTo = { goNow.route(Endpoint.Here, null); nav.navigate("gonow") { launchSingleTop = true } },
-                        onAboard = { nav.navigate("aboard") { launchSingleTop = true } },
+                    HomeScreen(vm, client, favorites, HomeActions(
                         onOpenMap = { tab = PublitTab.MAP.id },
                         onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } },
                         onOpenStop = { id, name, exact -> nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=$exact") },
                         onOpenDeparture = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) },
-                        onOpenTrip = { id -> nav.navigate("savedtrip?id=$id") },
-                        onOpenPass = { id -> openTab(PublitTab.TICKETS.id) { it.navigate("pass?id=$id") } },
-                        onOpenLine = { l -> savedLine = l; nav.navigate("line") },
-                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() },
-                        // The next calendar event: Plan opens with the route that arrives a little early (CalendarRouting.open on iOS).
-                        onAppointment = { a ->
-                            openPlan()
-                            planScope.launch { if (!plan.routeTo(a)) plan.showError(L10n.f("No place found for “%@”.", a.placeName)) }
-                        },
-                        onSearch = { title, done -> pickFor = title to done; nav.navigate("placepick") { launchSingleTop = true } },
-                        onOpenUsual = { nav.navigate("usual") { launchSingleTop = true } },
                     ))
                 }
                 composable("placepick") {
@@ -400,11 +388,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     }
                 }
                 composable(PublitTab.TRIPS.id) {
-                    TripsScreen(trips, TripsActions(
+                    TripsScreen(trips, passes, TripsActions(
                         onOpenTrip = { id -> nav.navigate("savedtrip?id=$id&details=true") },
                         onOpenUsual = { nav.navigate("usual") },
                         onPlanTrip = { openPlan() },
                         onFromTickets = { tab = PublitTab.TICKETS.id },
+                        onOpenPass = { id -> openTab(PublitTab.TICKETS.id) { it.navigate("pass?id=$id") } },
                         // A dated journey with no trip saved on this phone: its prices (the legs travel as the price screen reads them).
                         onOpenJourney = { journey ->
                             io.github.elija7580.publit.sherlane.PendingJourneyLegs.json = io.github.elija7580.publit.sherlane.RouteLegs.toJson(journey.routeLegs)
@@ -414,7 +403,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
                 composable(PublitTab.TICKETS.id) {
                     TicketsTab(passes, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=") },
-                        onArchive = { nav.navigate("passarchive") }, onSettings = { nav.navigate("settings") })
+                        onArchive = { nav.navigate("passarchive") },
+                        // A ready AI reading: the ticket editor opens with what the reading gave, to be checked and saved as a new ticket.
+                        onOpenReading = { form ->
+                            pendingPass = PendingImport(io.github.elija7580.publit.tickets.TicketPass.of(form.toDraft(), null), null, null, 0, null)
+                            nav.navigate("passedit?new=true")
+                        })
                 }
                 composable("pass?id={id}") { e ->
                     PassDetailScreen(passes, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
