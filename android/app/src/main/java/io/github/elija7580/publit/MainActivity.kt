@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as PublitApplication
-        val crash = if (savedInstanceState == null) app.crashLog.take() else null
+        val crash = if (savedInstanceState == null) app.crashLog.peek() else null
         intent?.getStringExtra(io.github.elija7580.publit.notify.TripNotifications.EXTRA_TRIP)?.let { openTrip.value = it }
         stopLink(intent)?.let { openTrip.value = it }
         if (savedInstanceState == null) shared(intent)

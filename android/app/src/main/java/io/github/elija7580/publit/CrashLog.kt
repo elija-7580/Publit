@@ -44,11 +44,12 @@ class CrashLog(private val context: Context) {
         }
     }
 
-    /** The report of the last crash, once. */
+    /** The report of the last crash. The file is kept until [delete]: the rider may dismiss the dialog unanswered. */
     fun peek(): String? = runCatching { file.takeIf { it.exists() }?.readText() }.getOrNull()
-    fun clear() { runCatching { file.delete() } }
 
-    fun take(): String? = runCatching {
-        file.takeIf { it.exists() }?.readText()?.also { file.delete() }
-    }.getOrNull()
+    /** Deletes the crash report (after it was sent, or the rider said not to send it). */
+    fun delete() { runCatching { file.delete() } }
+
+    /** Settings' "Delete diagnostics". */
+    fun clear() = delete()
 }
