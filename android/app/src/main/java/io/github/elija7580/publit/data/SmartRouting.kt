@@ -6,8 +6,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
-import kotlin.math.exp
-import kotlin.math.roundToInt
 
 /** How to get to the first stop (MOTIS preTransitModes). Bus, tram and train are always part of the route. */
 @Serializable
@@ -197,8 +195,8 @@ data class StreetComparison(val mode: String, val itinerary: Itinerary) {
 }
 
 /**
- * Smart routing (SmartRouting on iOS): routes ranked by how long they feel, changes rated by how
- * likely they work, a backup for each change. Weights from transport research: waiting feels about
+ * Smart routing (SmartRouting on iOS): routes ranked by how long they feel, changes shown by the minutes they
+ * leave, a backup for each change. Weights from transport research: waiting feels about
  * 1.7× and walking 1.65× as long as riding; a change costs about 15 minutes of riding. On the device only.
  */
 object SmartRouting {
@@ -222,7 +220,7 @@ object SmartRouting {
     val learns get() = prefs?.getBoolean(LEARN, true) ?: true
 
     data class Weights(val transferMinutes: Double = DEFAULT_TRANSFER_MINUTES, val wait: Double = 1.7, val walk: Double = DEFAULT_WALK_WEIGHT,
-                       val lateness: Double = 0.5, val missedChangeMinutes: Double = 20.0)
+                       val lateness: Double = 0.5)
 
     val weights: Weights get() {
         val p = prefs ?: return Weights()
@@ -239,8 +237,7 @@ object SmartRouting {
             if (leg.isTransit) ride += m else if (leg.mode == "WALK") walk += m else other += m
             if (i > 0) { val gap = (leg.startTime.epochSecond - it.legs[i - 1].endTime.epochSecond) / 60.0; if (gap > 0) wait += gap }
         }
-        val risk = (1 - reliability(it)) * w.missedChangeMinutes
-        return ride + other + w.walk * walk + w.wait * wait + w.transferMinutes * transitChanges(it) + risk
+        return ride + other + w.walk * walk + w.wait * wait + w.transferMinutes * transitChanges(it)
     }
 
     fun transitChanges(it: Itinerary) = maxOf(0, it.transitLegs.size - 1)
@@ -339,33 +336,51 @@ object SmartRouting {
         if (fastest.routeKey == rec.routeKey) return null
         val fewer = transitChanges(fastest) - transitChanges(rec)
         if (fewer > 0) return if (fewer == 1) L10n.t("One change fewer") else L10n.f("%lld changes fewer", fewer)
-        if (reliability(rec) - reliability(fastest) >= 0.1) return L10n.t("Safer change")
+        if (moreTimeToChange(rec, fastest)) return L10n.t("More time to change")
         val saved = (RouteSort.walkSeconds(fastest) - RouteSort.walkSeconds(rec)) / 60
         return if (saved >= 3) L10n.f("%lld min less walking", saved) else null
     }
 
+    /**
+     * One change, as facts: the minutes between the two vehicles, the walk, and whether the same vehicle goes on.
+     * Nothing here is a chance or a percentage; [state] is decided from the numbers and only sets warnings and colours.
+     */
     data class Change(val stopName: String, val incoming: Leg, val outgoing: Leg, val outgoingIndex: Int, val walkSeconds: Int,
-                      val spareMinutes: Double, val chance: Double, val source: Source = Source.Estimate, val walk: TransferWalk? = null) {
-        enum class Level { SAFE, LIKELY, RISKY }
-        /** Measured delays (with how many observations), the old rule of thumb, or the same vehicle going on. */
-        sealed class Source { data class History(val observations: Int) : Source(); data object Estimate : Source(); data object ThroughRun : Source() }
-        val level get() = if (chance >= 0.9) Level.SAFE else if (chance >= 0.7) Level.LIKELY else Level.RISKY
-        /** Whole percent, never 100 (nothing is certain) and at least 1. */
-        val percent get() = minOf(99, maxOf(1, (chance * 100).roundToInt()))
-        /** The old rule of thumb, not measured: shown with "≈" before its percentage. */
-        val isEstimate get() = source == Source.Estimate
-        /**
-         * The chance as the route details show it (SmartChangesSection on iOS, build 99): estimates too, marked "≈"
-         * (their source line below says "Estimate"); none when the same vehicle goes on ("Stay on board" says it).
-         */
-        val percentLabel: String? get() = if (source == Source.ThroughRun) null else (if (isEstimate) "≈ " else "") + "$percent %"
+                      /** Minutes left after the walk (negative: the walk is longer than the time left). */
+                      val spareMinutes: Double, val source: Source = Source.Planned, val walk: TransferWalk? = null) {
+        /** The same vehicle goes on, or a change is planned. */
+        enum class Source { Planned, ThroughRun }
+        /** What the change says, decided from its numbers and its legs only. */
+        enum class State { ThroughRun, Cancelled, Missed, Tight, Ok }
+
+        val isCancelled get() = incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true
+        val state: State get() = when {
+            source == Source.ThroughRun -> State.ThroughRun
+            isCancelled -> State.Cancelled
+            spareMinutes < 0 -> State.Missed
+            spareMinutes < SmartRouting.TIGHT_MINUTES -> State.Tight
+            else -> State.Ok
+        }
+        /** Minutes from the arriving vehicle to the leaving one, the walk included (what riders read as "to change"). */
+        val minutesToChange: Long get() = Math.floorDiv(outgoing.startTime.epochSecond - incoming.endTime.epochSecond, 60L).coerceAtLeast(0)
+        val walkMinutes: Long get() = Math.round(walkSeconds / 60.0)
+        /** What riders read on a change: its minutes, or what its state says. Never a chance or a percentage. */
+        fun text(): String = when (state) {
+            State.ThroughRun -> L10n.t("Stay on board")
+            State.Cancelled -> L10n.t("Cancelled")
+            State.Missed -> L10n.t("Missed: arrives after the next one leaves")
+            State.Tight, State.Ok -> listOfNotNull(L10n.f("%lld min to change", minutesToChange),
+                walkSeconds.takeIf { it > 0 }?.let { L10n.f("%lld min walk", walkMinutes) }).joinToString(" · ")
+        }
     }
+
+    /** Under this many minutes left after the walk a change is tight (its own line, not a warning of its own). */
+    const val TIGHT_MINUTES = 2.0
 
     private val extraSeconds: Double get() = (prefs?.getInt(EXTRA_TRANSFER, 0) ?: 0) * 60.0
 
     fun changes(it: Itinerary, now: Instant = Instant.now(),
-                walkModel: WalkModel = WalkModel.current(), extra: Double = extraSeconds,
-                learned: List<TripLearning.Observation>? = if (TripLearning.isEnabled) TripLearning.observations() else null): List<Change> {
+                walkModel: WalkModel = WalkModel.current(), extra: Double = extraSeconds): List<Change> {
         val out = ArrayList<Change>(); val legs = it.legs
         var i = 0
         while (i < legs.size) {
@@ -373,12 +388,10 @@ object SmartRouting {
             var j = i + 1; var walk = 0
             while (j < legs.size && !legs[j].isTransit) { walk += legs[j].duration; j++ }
             if (j >= legs.size) break
-            val spare = (legs[j].startTime.epochSecond - legs[i].endTime.epochSecond - walk) / 60.0
             val tw = TransferWalk.of(legs[i], legs.subList(i + 1, j), legs[j])
-            val (p, src) = chance(legs[i], legs[j], tw, walkModel, extra)
-            var c = Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, p, src, tw)
-            if (learned != null && src != Change.Source.ThroughRun) c = c.copy(chance = TripLearning.adjusted(p, TripLearning.key(c), learned))
-            out += c
+            val spare = spareMinutes(legs[i], legs[j], tw, walkModel, extra)
+            val src = if (isThroughRun(legs[i], legs[j])) Change.Source.ThroughRun else Change.Source.Planned
+            out += Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, src, tw)
             i = j
         }
         return out
@@ -388,39 +401,13 @@ object SmartRouting {
     fun isThroughRun(a: Leg, b: Leg) = a.tripId != null && a.tripId == b.tripId
 
     /**
-     * Chance a change works, from the rule of thumb only (no measured delays): a cancelled trip is 1 %, a vehicle
-     * that goes on is certain, the rest is the logistic curve over the minutes left after the walk. Always an estimate.
+     * Minutes left after the walk, with the rider's own walking model and extra minutes taken off. Live times on the
+     * legs (when present) move it, as the planned times do not.
      */
-    fun chance(incoming: Leg, outgoing: Leg, walk: TransferWalk, walkModel: WalkModel = WalkModel.PRIOR, extra: Double = 0.0): Pair<Double, Change.Source> {
-        if (isThroughRun(incoming, outgoing)) return 1.0 to Change.Source.ThroughRun
-        if (incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true) return 0.01 to Change.Source.Estimate
+    fun spareMinutes(incoming: Leg, outgoing: Leg, walk: TransferWalk, walkModel: WalkModel = WalkModel.PRIOR, extra: Double = 0.0): Double {
         val extras = walkModel.expectedSeconds(walk) - walkModel.factor * walk.plannedSeconds
-        val spare = (outgoing.startTime.epochSecond - incoming.endTime.epochSecond - walk.plannedSeconds - extras - extra) / 60.0
-        return chance(spare, walk.plannedSeconds.toInt(), incoming) to Change.Source.Estimate
+        return (outgoing.startTime.epochSecond - incoming.endTime.epochSecond - walk.plannedSeconds - extras - extra) / 60.0
     }
-
-    fun cap(p: Double, n: Int): Double { val lo = 1.0 / (n + 2); return p.coerceIn(lo, 1 - lo) }
-
-    /** How spread out arrivals of this kind of vehicle are, in minutes (rule of thumb without history). */
-    fun spread(mode: String) = when (mode) {
-        "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "AIRPLANE" -> 4.0
-        "RAIL", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "SUBURBAN", "METRO", "COACH" -> 2.5
-        "BUS", "FERRY", "FLEX", "ODM" -> 2.0
-        "TRAM", "CABLE_CAR", "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT" -> 1.5
-        "SUBWAY" -> 1.0
-        else -> 2.0
-    }
-
-    /** The rule of thumb used before measured delays: a logistic curve over the minutes left. */
-    fun chance(spareMinutes: Double, walkSeconds: Int, incoming: Leg): Double {
-        var s = spread(incoming.mode)
-        if (incoming.realTime) s *= 0.6
-        val margin = spareMinutes - walkSeconds / 60.0 * 0.1
-        val x = (margin + 0.5 - s / 2) / (s * 0.6)
-        return (1 / (1 + exp(-x))).coerceIn(0.01, 0.995)
-    }
-
-    fun reliability(it: Itinerary) = changes(it).fold(1.0) { acc, c -> acc * c.chance }
 
     /** The next vehicle that can replace a leg if its change is missed (from numLegAlternatives). */
     data class Backup(val leg: Leg, val arrival: Instant)
@@ -430,9 +417,28 @@ object SmartRouting {
         if (ride.startTime <= leg.startTime.plusSeconds(59) || ride.cancelled == true) null else Backup(ride, alt.lastOrNull()?.endTime ?: ride.endTime)
     }.minByOrNull { it.leg.startTime }
 
-    /** A change still ahead that has become unlikely: time to look for another way. */
+    /**
+     * A change still ahead that will not work from the facts: missed or cancelled, or tight on live times.
+     * Time to look for another way.
+     */
     fun changeAtRisk(it: Itinerary, now: Instant): Change? =
-        changes(it, now).firstOrNull { c -> c.outgoing.startTime > now && c.incoming.endTime > now.minusSeconds(120) && c.chance < 0.5 }
+        changes(it, now).firstOrNull { c ->
+            c.outgoing.startTime > now && c.incoming.endTime > now.minusSeconds(120) && when (c.state) {
+                Change.State.Missed, Change.State.Cancelled -> true
+                Change.State.Tight -> c.incoming.realTime || c.outgoing.realTime
+                else -> false
+            }
+        }
+
+    /**
+     * "More time to change" (ranking reason): the suggested route's shortest change leaves 3+ minutes more than the
+     * fastest route's, and the fastest one has a tight change.
+     */
+    fun moreTimeToChange(rec: Itinerary, fastest: Itinerary): Boolean {
+        val recSpare = changes(rec).minOfOrNull { it.spareMinutes } ?: return false
+        val fastestSpare = changes(fastest).minOfOrNull { it.spareMinutes } ?: return false
+        return recSpare - fastestSpare >= 3 && changes(fastest).any { it.state == Change.State.Tight }
+    }
 
     /**
      * What smart routing adds to the search. "Arrive by" asks without the slower direct rides: with them

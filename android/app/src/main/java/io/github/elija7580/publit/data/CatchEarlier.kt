@@ -12,32 +12,31 @@ import java.time.Instant
  * at the same time. Example (27 Nov 2026): U1 → U4 → REX to Krems, the U4 late at Heiligenstadt.
  */
 object CatchEarlier {
-    /** Below this chance a change is worth rescuing. */
-    const val RESCUE_BELOW = 0.5
-    /** A way there counts as safe from this chance on (Change.Level.LIKELY). */
-    const val SAFE_FROM = 0.7
     /** Arrive at the connection's platform this long before it leaves. */
     const val PLATFORM_MARGIN_SECONDS = 120L
+    /** A way that is not safe on its own is offered only when its changes leave this many minutes more than the target's. */
+    const val MARGIN_MINUTES = 2.0
 
     /** [readyAt]: when the way as planned reaches the connection's platform (live arrival plus the walk). */
-    data class Target(val outgoingIndex: Int, val outgoing: Leg, val stopName: String, val chance: Double, val readyAt: Instant? = null) {
+    data class Target(val outgoingIndex: Int, val outgoing: Leg, val stopName: String, val spareMinutes: Double, val readyAt: Instant? = null) {
         val latestArrival: Instant get() = outgoing.startTime.minusSeconds(PLATFORM_MARGIN_SECONDS)
     }
 
     /** The route that still makes it, the connection it catches, and how many minutes earlier it leaves. */
     data class Rescue(val route: Itinerary, val connection: Leg, val minutesEarlier: Int)
 
-    /** The first change ahead that no longer works or is unlikely, while the route has not started yet. */
+    /** The first change ahead that is missed or tight, while the route has not started yet. */
     fun target(route: Itinerary, changes: List<SmartRouting.Change>, now: Instant): Target? {
         if (!route.startTime.isAfter(now) || route.legs.size < 2) return null
-        val c = changes.firstOrNull { it.source != SmartRouting.Change.Source.ThroughRun && (it.spareMinutes < 0 || it.chance < RESCUE_BELOW) } ?: return null
+        val c = changes.firstOrNull { it.state == SmartRouting.Change.State.Missed || it.state == SmartRouting.Change.State.Tight } ?: return null
         if (c.outgoingIndex <= 0 || !c.outgoing.startTime.minusSeconds(PLATFORM_MARGIN_SECONDS).isAfter(now)) return null
-        return Target(c.outgoingIndex, c.outgoing, c.stopName, c.chance, c.incoming.endTime.plusSeconds(c.walkSeconds.toLong()))
+        return Target(c.outgoingIndex, c.outgoing, c.stopName, c.spareMinutes, c.incoming.endTime.plusSeconds(c.walkSeconds.toLong()))
     }
 
     /**
      * Out of the ways found to the connection's platform: the route that takes one and then goes on as before.
-     * The latest way that makes every change up to the connection safely; else the surest one, if clearly better.
+     * The latest way on which every change up to the connection leaves at least the tight line; else the one with
+     * the most minutes left, if its changes leave [MARGIN_MINUTES] more than the target's.
      */
     fun pick(ways: List<Itinerary>, route: Itinerary, target: Target, now: Instant, changes: (Itinerary) -> List<SmartRouting.Change>): Itinerary? {
         val candidates = ways.mapNotNull { way ->
@@ -46,11 +45,11 @@ object CatchEarlier {
             if (joined.routeKey == route.routeKey) return@mapNotNull null
             val ahead = changes(joined).filter { it.outgoingIndex <= way.legs.size }
             if (ahead.any { it.spareMinutes < 0 }) return@mapNotNull null
-            joined to (ahead.minOfOrNull { it.chance } ?: 1.0)
+            joined to (ahead.minOfOrNull { it.spareMinutes } ?: Double.MAX_VALUE)
         }
-        candidates.filter { it.second >= SAFE_FROM }.maxWithOrNull(compareBy({ it.first.startTime }, { it.second }))?.let { return it.first }
-        val surest = candidates.maxByOrNull { it.second } ?: return null
-        return if (surest.second >= RESCUE_BELOW && surest.second >= target.chance + 0.2) surest.first else null
+        candidates.filter { it.second >= SmartRouting.TIGHT_MINUTES }.maxWithOrNull(compareBy({ it.first.startTime }, { it.second }))?.let { return it.first }
+        val most = candidates.maxByOrNull { it.second } ?: return null
+        return if (most.second >= target.spareMinutes + MARGIN_MINUTES) most.first else null
     }
 
     fun minutesEarlier(rescued: Itinerary, route: Itinerary): Int =

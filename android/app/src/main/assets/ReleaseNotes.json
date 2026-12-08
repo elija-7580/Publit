@@ -125,6 +125,47 @@
       "hu": "A Jegyekben vannak a bérleteid és a bolt, a Profilban a fiókod, a gyakori útvonalak, a beállítások és a visszajelzés.",
       "tr": "Biletler geçiş kartlarını ve mağazayı, Profil hesabını, sık kullanılan rotaları, ayarları ve geri bildirimi tutar."
      }
+    },
+    {
+     "symbol": "clock",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Changes show the minutes you have",
+      "de": "Umstiege zeigen die Minuten, die du hast",
+      "fr": "Les correspondances affichent les minutes dont vous disposez",
+      "it": "I cambi mostrano i minuti che hai",
+      "es": "Los transbordos muestran los minutos que tienes",
+      "pt-PT": "As mudanças mostram os minutos que tem",
+      "nl": "Overstappen tonen de minuten die je hebt",
+      "pl": "Przesiadki pokazują, ile masz minut",
+      "uk": "Пересадки показують хвилини, які у вас є",
+      "ro": "Schimbările arată minutele pe care le ai",
+      "cs": "Přestupy ukazují minuty, které máte",
+      "sv": "Byten visar de minuter du har",
+      "el": "Οι αλλαγές δείχνουν τα λεπτά που έχεις",
+      "hu": "Az átszállások a rendelkezésre álló perceket mutatják",
+      "tr": "Aktarmalar sahip olduğun dakikaları gösterir"
+     },
+     "text": {
+      "en": "A change now shows the minutes you have, or whether it is missed or cancelled.",
+      "de": "Ein Umstieg zeigt jetzt die Minuten, die du hast, oder ob er verpasst oder gestrichen ist.",
+      "fr": "Une correspondance affiche désormais les minutes dont vous disposez, ou si elle est manquée ou annulée.",
+      "it": "Un cambio ora mostra i minuti che hai, o se è perso o cancellato.",
+      "es": "Un transbordo ahora muestra los minutos que tienes, o si se ha perdido o cancelado.",
+      "pt-PT": "Uma mudança mostra agora os minutos que tem, ou se foi perdida ou cancelada.",
+      "nl": "Een overstap toont nu de minuten die je hebt, of dat hij gemist of geannuleerd is.",
+      "pl": "Przesiadka pokazuje teraz, ile masz minut, albo czy jest przegapiona lub odwołana.",
+      "uk": "Пересадка тепер показує хвилини, які у вас є, або чи її пропущено чи скасовано.",
+      "ro": "O schimbare arată acum minutele pe care le ai, sau dacă este ratată ori anulată.",
+      "cs": "Přestup nyní ukazuje minuty, které máte, nebo zda je zmeškaný či zrušený.",
+      "sv": "Ett byte visar nu de minuter du har, eller om det missas eller ställs in.",
+      "el": "Μια αλλαγή δείχνει πλέον τα λεπτά που έχεις, ή αν χάνεται ή ακυρώνεται.",
+      "hu": "Az átszállás most a rendelkezésre álló perceket mutatja, vagy hogy lekésik vagy törlik.",
+      "tr": "Bir aktarma artık sahip olduğun dakikaları gösterir; kaçırıldığı ya da iptal edildiği de belli olur."
+     }
     }
    ]
   },

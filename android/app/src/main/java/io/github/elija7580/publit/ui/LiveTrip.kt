@@ -103,8 +103,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         check == TripGuide.Check.OFF_ROUTE -> L10n.t("You seem to be off the route.")
         check == TripGuide.Check.MISSED -> L10n.t("Missed it?")
         cancelled -> L10n.t("Connection cancelled")
-        risk != null -> (if (risk.isEstimate) L10n.f("Your change at %@ may not work.", risk.stopName)
-            else L10n.f("Your change at %@ may not work (%lld %%).", risk.stopName, risk.percent)) +
+        risk != null -> (if (risk.state == SmartRouting.Change.State.Tight) L10n.f("Change at %@: %lld min to change", risk.stopName, risk.minutesToChange)
+            else L10n.f("Change at %@ no longer works", risk.stopName)) +
             (SmartRouting.backup(risk.outgoing)?.let { b -> " " + L10n.f("Backup: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) } ?: "")
         else -> null
     }
@@ -683,10 +683,20 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
 @Composable
 private fun ChangeLine(c: SmartRouting.Change) {
     val ink = LocalInk.current
-    val tight = c.spareMinutes < 1
-    Text(if (tight) L10n.t("Very tight change") else if (c.isEstimate) L10n.f("Change at %@ may be tight", c.stopName)
-        else L10n.f("Change at %@: %lld %% chance", c.stopName, c.percent),
-        color = if (c.percent < 50) ink.danger else if (c.percent < 80) ink.delay else ink.muted, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    val text = when (c.state) {
+        SmartRouting.Change.State.ThroughRun -> L10n.t("Stay on board")
+        SmartRouting.Change.State.Cancelled -> L10n.t("Cancelled")
+        SmartRouting.Change.State.Missed -> L10n.t("Missed: arrives after the next one leaves")
+        else -> L10n.f("Change at %@: %lld min to change", c.stopName, c.minutesToChange)
+    }
+    Text(text, color = stateColor(c.state, ink), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+}
+
+/** Red for a change that will not work, orange when tight, the normal text colour otherwise (no "safe" green). */
+private fun stateColor(state: SmartRouting.Change.State, ink: Ink): Color = when (state) {
+    SmartRouting.Change.State.Missed, SmartRouting.Change.State.Cancelled -> ink.danger
+    SmartRouting.Change.State.Tight -> ink.delay
+    else -> ink.muted
 }
 
 @Composable
@@ -814,9 +824,9 @@ private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: In
 }
 
 
-/** A change on the live trip (NextChangeCard / LiveChanges on iOS): where, minutes to spare, platforms, line, how sure. */
+/** A change on the live trip (NextChangeCard / LiveChanges on iOS): where, minutes to spare, platforms, line, its facts. */
 private data class LiveChange(val index: Int, val stop: String, val spareSeconds: Int, val fromTrack: String?, val toTrack: String?,
-                              val toLine: String, val cancelled: Boolean, val chance: SmartRouting.Change?,
+                              val toLine: String, val cancelled: Boolean, val change: SmartRouting.Change?,
                               /** Where to ride and which way out of the ride that ends here ("Front of the train · Exit B2"). */
                               val exit: String? = null) {
     val missed get() = spareSeconds < 0
@@ -844,18 +854,10 @@ private data class LiveChange(val index: Int, val stop: String, val spareSeconds
         }
     }
 
-    fun verdict(): String? = chance?.let { c ->
-        if (c.source == SmartRouting.Change.Source.ThroughRun) L10n.t("Stay on board") else when (c.level) {
-            SmartRouting.Change.Level.SAFE -> L10n.t("Safe change")
-            SmartRouting.Change.Level.LIKELY -> L10n.t("Change should work")
-            SmartRouting.Change.Level.RISKY -> L10n.t("Risky change")
-        }
-    }
-
-    /** "Pl. 2 → Pl. 3 · R 1990 · Safe change". */
+    /** "Pl. 2 → Pl. 3 · R 1990 · 6 min to change · 3 min walk". */
     fun detail(): String {
         val platforms = io.github.elija7580.publit.data.LiveTripText.platforms(fromTrack, toTrack)
-        return io.github.elija7580.publit.data.LiveTripText.joined(platforms, toLine, verdict(), exit)
+        return io.github.elija7580.publit.data.LiveTripText.joined(platforms, toLine, change?.text(), exit)
     }
 
     fun spare(): String = when {
@@ -866,14 +868,13 @@ private data class LiveChange(val index: Int, val stop: String, val spareSeconds
     }
 }
 
-/** Green, orange or red only when it means something: sure, tight, broken. */
+/** Red or orange only when it means something: missed or cancelled, tight. Otherwise the normal ink (no "safe" green). */
 @Composable
 private fun changeTint(c: LiveChange): Color {
     val ink = LocalInk.current
     return when {
-        c.cancelled || c.missed || c.chance?.level == SmartRouting.Change.Level.RISKY -> ink.danger
-        c.tight || c.chance?.level == SmartRouting.Change.Level.LIKELY -> ink.delay
-        c.chance?.level == SmartRouting.Change.Level.SAFE -> ink.live
+        c.cancelled || c.missed -> ink.danger
+        c.tight -> ink.delay
         else -> ink.ink
     }
 }

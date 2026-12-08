@@ -286,7 +286,7 @@ class PlanViewModel(
         // Via a station: the earlier way is planned without it and could miss it.
         if (_state.value.vias.isNotEmpty()) return null
         val o = _state.value.options
-        // Off the main thread: the chances of every change, decoding and live times would hold up taps.
+        // Off the main thread: the facts of every change, decoding and live times would hold up taps.
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             io.github.elija7580.publit.data.CatchEarlier.search(route, { from, to, at ->
                 client.plan(from.coordinate, to.coordinate, at, true, o.maxWalkMinutes * 60, options = o, fromStop = from.stopId).itineraries

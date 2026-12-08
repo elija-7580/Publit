@@ -20,7 +20,7 @@ object LiveTripText {
         return when { f != null && t != null -> "$f → $t"; t != null -> "→ $t"; else -> f }
     }
 
-    /** The parts of a change's detail line, empty ones left out ("Pl. 2 → Pl. 3 · R 1990 · Safe change"). */
+    /** The parts of a change's detail line, empty ones left out ("Pl. 2 → Pl. 3 · R 1990 · 6 min to change"). */
     fun joined(vararg parts: String?): String = parts.mapNotNull { it?.trim()?.takeIf { p -> p.isNotEmpty() } }.joinToString(" · ")
 
     /** Base heights (dp at 100 % text size) of the sheet's cards; they grow with the text so nothing is cut. */

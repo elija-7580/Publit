@@ -31,7 +31,7 @@ class CatchEarlierTest {
         Itinerary(id = id, duration = (legs.last().endTime.epochSecond - legs.first().startTime.epochSecond).toInt(),
             startTime = legs.first().startTime, endTime = legs.last().endTime, legs = legs)
     private fun changes(it: Itinerary, now: Instant) =
-        SmartRouting.changes(it, now, history = { null }, walkModel = WalkModel.PRIOR, extra = 0.0, learned = null)
+        SmartRouting.changes(it, now, walkModel = WalkModel.PRIOR, extra = 0.0)
 
     /** Walk to S1, subway to S2 (6 min late), train from S2 at 18 to S3. */
     private val broken = route("A", listOf(leg("WALK", 0, 1, 0, 4), leg("SUBWAY", 1, 2, 5, 15, delay = 6), leg("REGIONAL_RAIL", 2, 3, 18, 50)))

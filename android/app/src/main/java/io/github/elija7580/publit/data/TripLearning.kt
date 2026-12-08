@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -88,12 +89,14 @@ object TripLearning {
         return inv
     }
 
-    /** Made at least 3 times: the chance moved towards the own success rate (Beta prior worth five changes). */
-    fun adjusted(chance: Double, key: String, observations: List<Observation>): Double {
+    /**
+     * The rider's own record of one change, as a fact: "You made this change 4 of 5 times". Shown only from three
+     * observations of the same change; below that, null.
+     */
+    fun ownRecordText(key: String, observations: List<Observation>): String? {
         val same = observations.filter { it.key == key }
-        if (same.size < 3) return chance
-        val made = same.count { it.made }.toDouble(); val k = 5.0
-        return ((k * chance + made) / (k + same.size)).coerceIn(0.01, 0.99)
+        if (same.size < 3) return null
+        return L10n.f("You made this change %lld of %lld times", same.count { it.made }, same.size)
     }
 
     @Synchronized fun observations(): List<Observation> {
@@ -169,53 +172,78 @@ object TripLearning {
     }
 }
 
-/** When to warn about a change (port of iOS `ChangeWatch.swift`): once per change, again only when clearly worse. */
+/**
+ * When to warn about a change (port of iOS `ChangeWatch.swift`), from its facts: a change that is tight, missed or
+ * cancelled is warned about once; again only when it gets worse by state (tight to missed) or 2+ minutes less.
+ */
 object ChangeWatch {
     const val ENABLED = "smartChangeAlerts"
-    const val THRESHOLD = 0.7
-    const val WORSE = 0.15
+    /** A warning again only when the minutes left dropped by this much more. */
+    const val WORSE_MINUTES = 2.0
     private const val WARNED = "changeWatchWarned"
+
+    /** What was last warned about one change: its state and the minutes it had left then. */
+    data class Warned(val state: SmartRouting.Change.State, val spareMinutes: Double)
 
     val isEnabled get() = SmartRouting.prefs?.getBoolean(ENABLED, true) ?: true
 
     fun key(c: SmartRouting.Change) =
         "${(c.outgoing.scheduledStartTime ?: c.outgoing.startTime).epochSecond}|${c.incoming.to.stationId}|${c.outgoing.tripId ?: c.outgoing.lineName}"
 
-    fun isCancelled(c: SmartRouting.Change) = c.outgoing.cancelled == true || c.outgoing.from.cancelled == true || c.incoming.cancelled == true
-
-    fun due(changes: List<SmartRouting.Change>, warned: Map<String, Double>, now: Instant) = changes.filter { c ->
-        if (c.source == SmartRouting.Change.Source.ThroughRun || c.outgoing.startTime <= now) return@filter false
-        if (!isCancelled(c) && c.chance >= THRESHOLD) return@filter false
-        val last = warned[key(c)] ?: return@filter true
-        c.chance <= last - WORSE
+    /** How bad a state is for a warning: tight below missed and cancelled. */
+    private fun rank(s: SmartRouting.Change.State) = when (s) {
+        SmartRouting.Change.State.Tight -> 1
+        SmartRouting.Change.State.Missed, SmartRouting.Change.State.Cancelled -> 2
+        else -> 0
     }
 
-    /** On foot between the vehicles: the chance from here at this pace (m/s). Null outside the walk. */
-    fun onFoot(c: SmartRouting.Change, here: LatLon, now: Instant, speed: Double): Double? {
-        if (now < c.incoming.endTime.minusSeconds(60) || now >= c.outgoing.startTime.plusSeconds(120) || speed <= 0.2) return null
+    fun due(changes: List<SmartRouting.Change>, warned: Map<String, Warned>, now: Instant) = changes.filter { c ->
+        val s = c.state
+        if (s == SmartRouting.Change.State.ThroughRun || s == SmartRouting.Change.State.Ok || c.outgoing.startTime <= now) return@filter false
+        val last = warned[key(c)] ?: return@filter true
+        rank(s) > rank(last.state) || c.spareMinutes <= last.spareMinutes - WORSE_MINUTES
+    }
+
+    /** The walk from [now] has to start inside this window (from a minute before the arriving vehicle to two after the leaving one). */
+    fun onFootWindow(c: SmartRouting.Change, now: Instant) =
+        now >= c.incoming.endTime.minusSeconds(60) && now < c.outgoing.startTime.plusSeconds(120)
+
+    /**
+     * On foot between the vehicles: the change measured from here at this pace (m/s), its walk and the minutes left
+     * after it. Missed when the walk is longer than the time left. Null outside the walk.
+     */
+    fun onFoot(c: SmartRouting.Change, here: LatLon, now: Instant, speed: Double): SmartRouting.Change? {
+        if (!onFootWindow(c, now) || speed <= 0.2) return null
         val seconds = here.distanceTo(c.outgoing.from.coordinate) * 1.3 / speed
         val spare = (c.outgoing.startTime.epochSecond - now.epochSecond - seconds) / 60.0
-        return SmartRouting.chance(spare, seconds.toInt(), c.incoming)
+        return c.copy(walkSeconds = seconds.toInt(), spareMinutes = spare)
     }
 
-    fun alternatives(c: SmartRouting.Change) = c.outgoing.alternatives.orEmpty().count { alt ->
-        alt.firstOrNull { it.isTransit }?.let { it.startTime > c.outgoing.startTime.plusSeconds(59) && it.cancelled != true } ?: false
+    /**
+     * The warning text, with numbers: "Change at X: 5 min to change", "Missed: arrives after the next one leaves",
+     * or, on foot and missed, "2 min left for a 3 min walk". Never a chance.
+     */
+    fun message(c: SmartRouting.Change, onFoot: Boolean = false): String = when (c.state) {
+        SmartRouting.Change.State.Cancelled -> L10n.f("Your connection at %@ is cancelled – tap for other routes", c.stopName)
+        SmartRouting.Change.State.Missed ->
+            if (onFoot) L10n.f("%lld min left for a %lld min walk", Math.round(c.spareMinutes + c.walkSeconds / 60.0).coerceAtLeast(0), c.walkMinutes)
+            else "${c.stopName} · ${L10n.t("Missed: arrives after the next one leaves")}"
+        else -> L10n.f("Change at %@: %lld min to change", c.stopName, c.minutesToChange)
     }
 
-    fun message(c: SmartRouting.Change): String {
-        if (isCancelled(c)) return io.github.elija7580.publit.core.L10n.f("Your connection at %@ is cancelled – tap for other routes", c.stopName)
-        val n = alternatives(c)
-        return if (n > 0) io.github.elija7580.publit.core.L10n.f("Your connection at %@ is unlikely – %lld alternatives", c.stopName, n)
-        else io.github.elija7580.publit.core.L10n.f("Your connection at %@ is unlikely – tap for other routes", c.stopName)
-    }
-
-    fun warned(): Map<String, Double> = SmartRouting.prefs?.getStringSet(WARNED, emptySet()).orEmpty()
-        .mapNotNull { e -> e.substringAfterLast('=').toDoubleOrNull()?.let { e.substringBeforeLast('=') to it } }.toMap()
+    /** Stored as "key=STATE:minutes"; older entries (a chance) are unreadable here and drop out. */
+    fun warned(): Map<String, Warned> = SmartRouting.prefs?.getStringSet(WARNED, emptySet()).orEmpty().mapNotNull { e ->
+        val parts = e.substringAfterLast('=').split(':')
+        if (parts.size != 2) return@mapNotNull null
+        val state = runCatching { SmartRouting.Change.State.valueOf(parts[0]) }.getOrNull() ?: return@mapNotNull null
+        val spare = parts[1].toDoubleOrNull() ?: return@mapNotNull null
+        e.substringBeforeLast('=') to Warned(state, spare)
+    }.toMap()
 
     fun markWarned(c: SmartRouting.Change) {
         val w = warned().toMutableMap()
-        w[key(c)] = if (isCancelled(c)) 0.0 else c.chance
-        val kept = w.entries.sortedBy { it.key }.takeLast(100).map { "${it.key}=${it.value}" }.toSet()
+        w[key(c)] = Warned(c.state, c.spareMinutes)
+        val kept = w.entries.sortedBy { it.key }.takeLast(100).map { "${it.key}=${it.value.state.name}:${it.value.spareMinutes}" }.toSet()
         SmartRouting.prefs?.edit()?.putStringSet(WARNED, kept)?.apply()
     }
 }

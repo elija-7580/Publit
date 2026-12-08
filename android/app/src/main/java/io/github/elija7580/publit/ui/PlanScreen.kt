@@ -28,7 +28,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.AssistChip
 import kotlinx.coroutines.launch
-import io.github.elija7580.publit.data.SmartRouting.Change.Level as ChangeLevel
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
@@ -707,35 +706,32 @@ private fun CatchEarlierCard(r: io.github.elija7580.publit.data.CatchEarlier.Res
     }
 }
 
-/** Where a change's chance comes from, in small print. */
-fun changeSource(s: io.github.elija7580.publit.data.SmartRouting.Change.Source): String = when (s) {
-    is io.github.elija7580.publit.data.SmartRouting.Change.Source.History -> L10n.f("Based on %lld past trips", s.observations)
-    io.github.elija7580.publit.data.SmartRouting.Change.Source.Estimate -> L10n.t("Estimate")
-    io.github.elija7580.publit.data.SmartRouting.Change.Source.ThroughRun -> L10n.t("Same vehicle continues")
-}
-
 @Composable
 private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouting.Change>) {
     val ink = LocalInk.current
+    val learned = if (io.github.elija7580.publit.data.TripLearning.isEnabled) io.github.elija7580.publit.data.TripLearning.observations() else emptyList()
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             changes.forEachIndexed { i, c ->
-                val color = when (c.level) { ChangeLevel.SAFE -> ink.live; ChangeLevel.LIKELY -> ink.delay; ChangeLevel.RISKY -> ink.danger }
-                val verdict = L10n.t(when (c.level) { ChangeLevel.SAFE -> "Safe change"; ChangeLevel.LIKELY -> "Change should work"; ChangeLevel.RISKY -> "Risky change" })
-                val spare = if (c.spareMinutes >= 1) L10n.f("%@ to spare", Fmt.duration((c.spareMinutes * 60).toInt())) else L10n.t("Very tight change")
+                val state = c.state
+                val color = when (state) {
+                    io.github.elija7580.publit.data.SmartRouting.Change.State.Missed, io.github.elija7580.publit.data.SmartRouting.Change.State.Cancelled -> ink.danger
+                    io.github.elija7580.publit.data.SmartRouting.Change.State.Tight -> ink.delay
+                    else -> ink.muted
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(L10n.f("Change at %@", c.stopName), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        c.percentLabel?.let { Text(it, color = color, fontWeight = FontWeight.Bold) }
+                    Text(L10n.f("Change at %@", c.stopName), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(c.text(), color = color, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    if (state != io.github.elija7580.publit.data.SmartRouting.Change.State.ThroughRun) {
+                        io.github.elija7580.publit.data.TripLearning.ownRecordText(io.github.elija7580.publit.data.TripLearning.key(c), learned)
+                            ?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
                     }
-                    val v = if (c.source == io.github.elija7580.publit.data.SmartRouting.Change.Source.ThroughRun) L10n.t("Stay on board") else verdict
-                    Text("$v · $spare", color = ink.muted, fontSize = 12.sp)
-                    Text(changeSource(c.source), color = ink.muted, fontSize = 11.sp)
                     val b = io.github.elija7580.publit.data.SmartRouting.backup(c.outgoing)
                     if (b != null) {
                         val then = if (i == changes.lastIndex) L10n.f("Arrive %@", Fmt.time(b.arrival, c.outgoing.to.tz)) else L10n.t("still makes the next change")
                         Text(L10n.f("If missed: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) + " · " + then, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    } else if (c.level != ChangeLevel.SAFE) Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 12.sp)
+                    } else if (state != io.github.elija7580.publit.data.SmartRouting.Change.State.Ok && state != io.github.elija7580.publit.data.SmartRouting.Change.State.ThroughRun)
+                        Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 12.sp)
                 }
             }
         }

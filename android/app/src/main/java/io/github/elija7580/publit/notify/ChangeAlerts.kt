@@ -17,9 +17,9 @@ import io.github.elija7580.publit.data.TripLearning
 import java.time.Instant
 
 /**
- * "Your connection at … is unlikely" (port of iOS `ChangeRiskNotifier`): when a change of a started or
- * followed trip drops below "likely" or its connection is cancelled. Tapping opens routes from the change
- * stop (still on the feeder) or from here, to the destination, leaving now. On the device only.
+ * "Change at risk" (port of iOS `ChangeRiskNotifier`): when a change of a started or followed trip is tight, missed
+ * or cancelled, from its minutes. On foot the change is measured from the rider's position. Tapping opens routes
+ * from the change stop (still on the feeder) or from here, to the destination, leaving now. On the device only.
  */
 object ChangeRiskNotifier {
     fun follow(ctx: Context, trip: SavedTrip, here: LatLon? = null, speed: Double? = null, now: Instant = Instant.now()) {
@@ -27,9 +27,7 @@ object ChangeRiskNotifier {
         var changes = SmartRouting.changes(trip.itinerary, now)
         if (here != null) {
             val pace = speed ?: SmartRouting.prefs?.getFloat(SmartRouting.MEASURED_SPEED, 0f)?.toDouble()?.takeIf { it > 0.3 } ?: 1.3
-            changes = changes.map { c ->
-                ChangeWatch.onFoot(c, here, now, pace)?.let { p -> c.copy(chance = minOf(c.chance, p)) } ?: c
-            }
+            changes = changes.map { c -> ChangeWatch.onFoot(c, here, now, pace) ?: c }
         }
         for (c in ChangeWatch.due(changes, ChangeWatch.warned(), now)) {
             ChangeWatch.markWarned(c)
@@ -50,7 +48,8 @@ object ChangeRiskNotifier {
         val open = Intent(Intent.ACTION_VIEW, link.build(), ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val key = ChangeWatch.key(c)
         val tap = PendingIntent.getActivity(ctx, key.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = TripNotifications.builder(ctx, "reminders", L10n.t("Change at risk"), ChangeWatch.message(c), trip.id).setContentIntent(tap).build()
+        val onFoot = here != null && ChangeWatch.onFootWindow(c, now)
+        val n = TripNotifications.builder(ctx, "reminders", L10n.t("Change at risk"), ChangeWatch.message(c, onFoot), trip.id).setContentIntent(tap).build()
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(("changerisk|$key").hashCode(), n) }
     }
 }

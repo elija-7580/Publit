@@ -41,7 +41,7 @@ class LiveTripTextTest {
 
     @Test fun emptyPartsLeaveNoStrayDots() {
         assertEquals("Very tight change", LiveTripText.joined("Very tight change", ""))
-        assertEquals("Pl. 2 → Pl. 3 · R 1990 · Safe change", LiveTripText.joined("Pl. 2 → Pl. 3", "R 1990", null, "Safe change", " "))
+        assertEquals("Pl. 2 → Pl. 3 · R 1990 · 6 min to change", LiveTripText.joined("Pl. 2 → Pl. 3", "R 1990", null, "6 min to change", " "))
         assertEquals("", LiveTripText.joined(null, ""))
     }
 
