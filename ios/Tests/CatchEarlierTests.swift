@@ -32,7 +32,7 @@ final class CatchEarlierTests: XCTestCase {
     }
 
     private func changes(_ it: Itinerary, at now: Date) -> [SmartRouting.Change] {
-        SmartRouting.changes(it, at: now, walkModel: .prior, extraSeconds: 0, learned: nil)
+        SmartRouting.changes(it, at: now, walkModel: .prior, extraSeconds: 0)
     }
 
     /// Walk to S1, subway to S2 (6 min late), train from S2 at 18 to S3.
@@ -89,6 +89,7 @@ final class CatchEarlierTests: XCTestCase {
         XCTAssertEqual(picked.builtFrom?.first?.itineraryId, "good")
         XCTAssertEqual(CatchEarlier.minutesEarlier(picked, than: a), 2)
         XCTAssertNil(CatchEarlier.pick([ways[0]], for: a, target: target, at: now) { self.changes($0, at: now) })
+        XCTAssertNil(CatchEarlier.pick([ways[3]], for: a, target: target, at: now) { self.changes($0, at: now) }, "tight: not 2 minutes better")
     }
 
     // MARK: A line that runs often (feedback 2 Dec 2026: "an hour earlier to catch the U4")

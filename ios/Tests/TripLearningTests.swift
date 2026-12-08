@@ -50,11 +50,18 @@ final class TripLearningTests: XCTestCase {
         XCTAssertGreaterThan(m.expectedSeconds(unknown), WalkModel.prior.expectedSeconds(unknown) + 120)
     }
 
-    func testOwnSuccessRateForChangesMadeOften() {
-        let missed = (0..<5).map { _ in obs(planned: 120, actual: 150, made: false, key: "A") }
-        XCTAssertLessThan(TripLearning.adjusted(0.9, key: "A", observations: missed), 0.5)
-        XCTAssertEqual(TripLearning.adjusted(0.9, key: "B", observations: missed), 0.9)
-        XCTAssertEqual(TripLearning.adjusted(0.9, key: "A", observations: Array(missed.prefix(2))), 0.9, "fewer than 3: not used")
+    func testOwnRecordIsShownFromThreeTimes() throws {
+        let c = try change(spare: 3)
+        let k = TripLearning.key(c)
+        let made = (0..<4).map { i in obs(planned: 120, actual: 150, made: i < 3, key: k) }
+        let record = try XCTUnwrap(TripLearning.record(of: c, in: made))
+        XCTAssertEqual(record.made, 3)
+        XCTAssertEqual(record.of, 4)
+        XCTAssertNil(TripLearning.record(of: c, in: Array(made.prefix(2))), "fewer than 3: not shown")
+        XCTAssertNil(TripLearning.record(of: c, in: made.map { TripLearning.Observation(date: $0.date, key: "other", walk: $0.walk,
+                                                                                         walkSeconds: $0.walkSeconds, made: $0.made,
+                                                                                         spareSeconds: $0.spareSeconds, feederDelay: 0,
+                                                                                         connectionDelay: 0) }))
     }
 
     func testInvert() throws {
@@ -109,38 +116,46 @@ final class TripLearningTests: XCTestCase {
 
     // MARK: Change alerts
 
-    private func change(_ chance: Double, source: SmartRouting.Change.Source = .estimate, cancelled: Bool = false) throws -> SmartRouting.Change {
+    private func change(spare: Double, cancelled: Bool = false, source: SmartRouting.Change.Source = .planned) throws -> SmartRouting.Change {
         let it = try trip(cancelled: cancelled)
         return SmartRouting.Change(stopName: "B", incoming: it.legs[0], outgoing: it.legs[2], outgoingIndex: 2, walkSeconds: 120,
-                                   spareMinutes: 3, chance: chance, source: source)
+                                   spareMinutes: spare, source: source)
     }
 
-    func testAlertThresholdCancellationAndThroughRun() throws {
+    func testWarnsOnlyWhenMissedCancelledOrTight() throws {
         let now = at(5)
-        XCTAssertTrue(ChangeWatch.due([try change(0.8)], warned: [:], now: now).isEmpty)
-        XCTAssertEqual(ChangeWatch.due([try change(0.6)], warned: [:], now: now).count, 1)
-        XCTAssertEqual(ChangeWatch.due([try change(0.01, cancelled: true)], warned: [:], now: now).count, 1)
-        XCTAssertTrue(ChangeWatch.due([try change(0.2, source: .throughRun)], warned: [:], now: now).isEmpty)
-        XCTAssertTrue(ChangeWatch.due([try change(0.6)], warned: [:], now: at(16)).isEmpty, "connection already gone")
+        XCTAssertTrue(ChangeWatch.due([try change(spare: 5)], warned: [:], now: now).isEmpty)
+        XCTAssertEqual(ChangeWatch.due([try change(spare: 1)], warned: [:], now: now).count, 1, "tight")
+        XCTAssertEqual(ChangeWatch.due([try change(spare: -1)], warned: [:], now: now).count, 1, "missed")
+        XCTAssertEqual(ChangeWatch.due([try change(spare: 5, cancelled: true)], warned: [:], now: now).count, 1, "cancelled")
+        XCTAssertTrue(ChangeWatch.due([try change(spare: -1, source: .throughRun)], warned: [:], now: now).isEmpty)
+        XCTAssertTrue(ChangeWatch.due([try change(spare: 1)], warned: [:], now: at(16)).isEmpty, "connection already gone")
     }
 
-    func testNoDoubleAlertsUnlessClearlyWorse() throws {
-        let c = try change(0.6)
-        let warned = [ChangeWatch.key(c): 0.6]
-        XCTAssertTrue(ChangeWatch.due([try change(0.55)], warned: warned, now: at(5)).isEmpty)
-        XCTAssertEqual(ChangeWatch.due([try change(0.4)], warned: warned, now: at(5)).count, 1)
-        XCTAssertEqual(ChangeWatch.due([try change(0.01, cancelled: true)], warned: warned, now: at(5)).count, 1)
-        XCTAssertTrue(ChangeWatch.due([try change(0.01, cancelled: true)], warned: [ChangeWatch.key(c): 0], now: at(5)).isEmpty)
+    func testNoSecondWarningUnlessWorseByStateOrTwoMinutes() throws {
+        let c = try change(spare: 1)
+        let tight = [ChangeWatch.key(c): ChangeWatch.Warned(state: .tight, spareMinutes: 1)]
+        XCTAssertTrue(ChangeWatch.due([try change(spare: 0.5)], warned: tight, now: at(5)).isEmpty, "less than 2 minutes less")
+        XCTAssertEqual(ChangeWatch.due([try change(spare: -1)], warned: tight, now: at(5)).count, 1, "tight, then missed")
+        let missed = [ChangeWatch.key(c): ChangeWatch.Warned(state: .missed, spareMinutes: -1)]
+        XCTAssertEqual(ChangeWatch.due([try change(spare: -3)], warned: missed, now: at(5)).count, 1, "2 minutes less")
+        XCTAssertTrue(ChangeWatch.due([try change(spare: -2)], warned: missed, now: at(5)).isEmpty)
     }
 
-    func testOnFootSlowerThanPlanned() throws {
-        let c = try change(0.9)
-        // 1 min before the connection, still 500 m away at walking pace: unlikely. At the stop: fine.
-        let far = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.046, lon: 11), now: at(14), speed: 1.3, table: nil, model: .prior))
-        let there = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(14), speed: 1.3, table: nil, model: .prior))
-        XCTAssertLessThan(far, 0.1)
-        XCTAssertGreaterThan(there, 0.9)
-        XCTAssertNil(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(2), speed: 1.3, table: nil), "still on the bus")
+    func testMessagesStateTheMinutes() throws {
+        XCTAssertEqual(ChangeWatch.message(try change(spare: 1.4)), L10n.f("Change at %@: %lld min to change", "B", 1))
+        XCTAssertEqual(ChangeWatch.message(try change(spare: -1)), L10n.f("Change at %@ no longer works", "B"))
+        XCTAssertEqual(ChangeWatch.message(try change(spare: 4), foot: (left: 2, walk: 3)), L10n.f("%lld min left for a %lld min walk", 2, 3))
+    }
+
+    func testOnFootGivesTheWalkStillToDo() throws {
+        let c = try change(spare: 5)
+        // 1 min before the connection, about 500 m away at walking pace: more walking than the time left.
+        let far = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.046, lon: 11), now: at(14), speed: 1.3))
+        let there = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(14), speed: 1.3))
+        XCTAssertGreaterThan(far, 5)
+        XCTAssertLessThan(there, 1)
+        XCTAssertNil(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(2), speed: 1.3), "still on the bus")
     }
 
     func testAlternativesLinkRoundTrip() throws {

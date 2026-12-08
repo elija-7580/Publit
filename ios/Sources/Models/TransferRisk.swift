@@ -7,13 +7,10 @@ struct TransferWarning: Hashable, Sendable {
     /// Minutes between arrival of the incoming and departure of the outgoing vehicle (can be negative).
     let bufferMinutes: Int
     let level: Level
-    /// Only road traffic on the bus before (no live times) makes it tight: an estimate (`RoadTraffic`).
-    var byTraffic = false
 
     var message: String {
         switch level {
         case .missed: return L10n.f("Change at %@ no longer works", stopName)
-        case .tight where byTraffic: return L10n.f("Change at %@ may be tight: traffic on the road (estimate)", stopName)
         case .tight: return bufferMinutes <= 0 ? L10n.f("Very tight change at %@", stopName)
                                                : L10n.f("Tight change at %@ (%lld min)", stopName, bufferMinutes)
         }
@@ -26,10 +23,8 @@ enum TransferRisk {
 
     /// Uses real-time times where available. A change is flagged when the time left is
     /// shorter than the walk between the vehicles, or under `tightMinutes` while the
-    /// incoming leg is running late. Road traffic (`traffic`, seconds a bus without live times may lose)
-    /// only adds a "tight" warning, never "missed": it is an estimate, not a forecast.
-    static func warnings(for itinerary: Itinerary,
-                         traffic: (Leg) -> Double? = { RoadTrafficStore.shared.extraSeconds(for: $0, at: .now) }) -> [TransferWarning] {
+    /// incoming leg is running late.
+    static func warnings(for itinerary: Itinerary) -> [TransferWarning] {
         var out: [TransferWarning] = []
         let legs = itinerary.legs
         var i = 0
@@ -47,9 +42,6 @@ enum TransferRisk {
                 out.append(TransferWarning(stopName: incoming.to.name, bufferMinutes: buffer, level: .missed))
             } else if late && buffer < tightMinutes {
                 out.append(TransferWarning(stopName: incoming.to.name, bufferMinutes: buffer, level: .tight))
-            } else if !incoming.realTime, let jam = traffic(incoming),
-                      Int(((gap - Double(walkSeconds) - jam) / 60).rounded(.down)) < tightMinutes {
-                out.append(TransferWarning(stopName: incoming.to.name, bufferMinutes: buffer, level: .tight, byTraffic: true))
             }
             i = j
         }

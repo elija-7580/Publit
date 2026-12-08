@@ -101,8 +101,6 @@ struct ItineraryDetailView: View {
     @State private var showsAll = false
     /// Counts the user's "Not right?" corrections of a boarding part: the advice under the rides is worked out again.
     @State private var exitsChanged = 0
-    /// Bumped when road traffic for a bus on this route arrives (`RoadTrafficProvider`), so warnings are computed again.
-    @State private var trafficReadings = 0
     @State private var addingTicket = false
     /// A change no longer works: leaving earlier still catches the same connection (`CatchEarlier`).
     @State private var earlier: CatchEarlier.Rescue?
@@ -141,7 +139,7 @@ struct ItineraryDetailView: View {
     }
 
     var body: some View {
-        let warnings = trafficReadings >= 0 ? TransferRisk.warnings(for: itinerary) : []
+        let warnings = TransferRisk.warnings(for: itinerary)
         List {
             // 1. What matters first: the way at a glance, when, how long, which lines, live state and warnings.
             // The route as the picture at the top (iPad: it is on the big map next to this panel already).
@@ -320,19 +318,13 @@ struct ItineraryDetailView: View {
                 TripActionBar(itinerary: itinerary, fromName: resolvedFrom, toName: resolvedTo)
             }
         }
-        // A broken or unlikely change before the trip has started: look for an earlier way to the same connection.
+        // A broken or tight change before the trip has started: look for an earlier way to the same connection.
         .task(id: liveTimesKey) {
             guard allowsLegChange, !isBikeOrCar else { earlier = nil; return }
             earlier = await CatchEarlier.search(itinerary, options: RouteOptions.load())
         }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in exitsChanged += 1 }
         .task(id: itinerary.id) { await loadDelayFacts() }
-        // Road traffic on bus legs without live times (Settings → Smart routing, off by default).
-        .task(id: itinerary.id) {
-            guard !isBikeOrCar else { return }
-            await RoadTrafficProvider.load(itinerary)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: RoadTrafficStore.changed)) { _ in trafficReadings += 1 }
         .task {
             guard !mapReady || !showsAll else { return }
             try? await Task.sleep(for: .milliseconds(60))
@@ -1245,7 +1237,7 @@ enum TimelineTime {
 /// A stop in between in the route detail: a small ring like in the Plan card, "Via Linz Hbf", and the
 /// times there ("10:13 – 10:45", or the time riding through) with the stay asked for.
 /// A ride's usual delay as the map gives it, under the ride: its words and, when the map counts them, the runs behind them.
-/// No percentage or chance is ever shown.
+/// The map's words only: no number of our own is added.
 struct DelayFactNote: View {
     let text: String
     let basis: String?

@@ -2,76 +2,78 @@ import Foundation
 
 /// Watches the changes of a started or remembered trip and decides when to warn (notification in
 /// `ChangeRiskNotifier`). Recomputed on the device whenever live data or the user's position moves;
-/// no server push. At most one warning per change, a second one only if it gets clearly worse
-/// (or the connection is cancelled). None for through-runs.
+/// no server push. Warns when a change is missed, cancelled or tight, once per change, and again only
+/// when it got worse by state or 2 or more minutes less are left. None for through-runs.
 enum ChangeWatch {
     static let enabledKey = "smartChangeAlerts"
     static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
-    /// Below "likely": risky.
-    static let threshold = 0.7
-    /// A second warning only after the chance fell this much more.
-    static let worse = 0.15
-    private static let warnedKey = "changeWatchWarned"
+    /// A second warning for the same change only when this many minutes less are left.
+    static let lessMinutes = 2.0
+    private static let warnedKey = "changeWatchWarnedFacts"
+
+    /// The state and the minutes left at the last warning of a change.
+    struct Warned: Codable, Equatable, Sendable {
+        let state: SmartRouting.ChangeState
+        let spareMinutes: Double
+    }
 
     static func key(_ c: SmartRouting.Change) -> String {
         // Time first: sorting the keys sorts by time (old ones are dropped first).
         "\(Int64(c.outgoing.scheduledStartTime.timeIntervalSince1970))|\(c.incoming.to.stationId)|\(c.outgoing.tripId ?? c.outgoing.lineName)"
     }
 
-    static func isCancelled(_ c: SmartRouting.Change) -> Bool {
-        c.outgoing.cancelled == true || c.outgoing.from.cancelled == true || c.incoming.cancelled == true
-    }
-
-    /// The changes still ahead that need a warning now. `warned`: chance at the last warning, by key.
-    static func due(_ changes: [SmartRouting.Change], warned: [String: Double], now: Date) -> [SmartRouting.Change] {
-        changes.filter { c in
-            guard c.source != .throughRun, c.outgoing.startTime > now else { return false }
-            let cancelled = isCancelled(c)
-            guard cancelled || c.chance < threshold else { return false }
-            guard let last = warned[key(c)] else { return true }
-            return c.chance <= last - worse
+    /// How bad a state is for the rider, for "worse than before": tight, then missed, then cancelled.
+    static func rank(_ state: SmartRouting.ChangeState) -> Int {
+        switch state {
+        case .tight: return 1
+        case .missed: return 2
+        case .cancelled: return 3
+        case .throughRun, .ok: return 0
         }
     }
 
-    /// On foot between the two vehicles: the chance from where the user is now, at their pace
-    /// (metres per second), with the connection's live departure delay. nil outside the walk.
-    /// The feeder is taken as on time; the connection leaves `late` seconds after its schedule, so the
-    /// chance is the share of walks that arrive by then.
-    static func onFoot(_ c: SmartRouting.Change, here: LatLon, now: Date, speed: Double, model: WalkModel = .current) -> Double? {
+    /// The changes still ahead that need a warning now. `warned`: state and minutes left at the last warning, by key.
+    static func due(_ changes: [SmartRouting.Change], warned: [String: Warned], now: Date) -> [SmartRouting.Change] {
+        changes.filter { c in
+            guard c.source != .throughRun, c.outgoing.startTime > now else { return false }
+            guard rank(c.state) > 0 else { return false }
+            guard let last = warned[key(c)] else { return true }
+            return rank(c.state) > rank(last.state) || c.spareMinutes <= last.spareMinutes - lessMinutes
+        }
+    }
+
+    /// On foot between the two vehicles: the minutes the rider still needs to walk to the connection from where
+    /// they are now, at their pace (metres per second). Nil outside the walk.
+    static func onFoot(_ c: SmartRouting.Change, here: LatLon, now: Date, speed: Double) -> Double? {
         guard now >= c.incoming.endTime.addingTimeInterval(-60), now < c.outgoing.startTime.addingTimeInterval(120), speed > 0.2 else { return nil }
         // Straight line to the stop × 1.3 for the real path.
-        let seconds = here.distance(to: c.outgoing.from.coordinate) * 1.3 / speed
-        let late = c.outgoing.startTime.timeIntervalSince(c.outgoing.scheduledStartTime)
-        let walk = WalkModel.z.map { seconds * exp(model.sigma * $0) }
-        guard !walk.isEmpty else { return nil }
-        let gap = c.outgoing.scheduledStartTime.timeIntervalSince(now)
-        return Double(walk.filter { $0 <= gap + late }.count) / Double(walk.count)
+        return here.distance(to: c.outgoing.from.coordinate) * 1.3 / speed / 60
     }
 
-    /// Later vehicles the router offered for the connection (`numLegAlternatives`).
-    static func alternatives(_ c: SmartRouting.Change) -> Int {
-        (c.outgoing.alternatives ?? []).filter { alt in
-            alt.first(where: \.isTransit).map { $0.startTime > c.outgoing.startTime.addingTimeInterval(59) && $0.cancelled != true } ?? false
-        }.count
-    }
-
-    static func message(_ c: SmartRouting.Change) -> String {
-        if isCancelled(c) { return L10n.f("Your connection at %@ is cancelled – tap for other routes", c.stopName) }
-        let n = alternatives(c)
-        return n > 0 ? L10n.f("Your connection at %@ is unlikely – %lld alternatives", c.stopName, n)
-            : L10n.f("Your connection at %@ is unlikely – tap for other routes", c.stopName)
+    /// The notification text: the walk from where the rider is, else the change's own words.
+    static func message(_ c: SmartRouting.Change, foot: (left: Double, walk: Double)? = nil) -> String {
+        if let foot, c.state != .cancelled {
+            return L10n.f("%lld min left for a %lld min walk", Int(max(0, foot.left).rounded(.down)), Int(foot.walk.rounded(.up)))
+        }
+        switch c.state {
+        case .cancelled: return L10n.f("Your connection at %@ is cancelled – tap for other routes", c.stopName)
+        case .missed: return L10n.f("Change at %@ no longer works", c.stopName)
+        case .throughRun, .ok, .tight:
+            return L10n.f("Change at %@: %lld min to change", c.stopName, Int(max(0, c.spareMinutes).rounded(.down)))
+        }
     }
 
     // MARK: State
 
-    static var warned: [String: Double] {
-        (UserDefaults.standard.dictionary(forKey: warnedKey) as? [String: Double]) ?? [:]
+    static var warned: [String: Warned] {
+        guard let data = UserDefaults.standard.data(forKey: warnedKey) else { return [:] }
+        return (try? JSONDecoder().decode([String: Warned].self, from: data)) ?? [:]
     }
 
     static func markWarned(_ c: SmartRouting.Change) {
         var w = warned
-        w[key(c)] = isCancelled(c) ? 0 : c.chance
+        w[key(c)] = Warned(state: c.state, spareMinutes: c.spareMinutes)
         if w.count > 100 { w = Dictionary(uniqueKeysWithValues: w.sorted { $0.key < $1.key }.suffix(100).map { ($0.key, $0.value) }) }
-        UserDefaults.standard.set(w, forKey: warnedKey)
+        if let data = try? JSONEncoder().encode(w) { UserDefaults.standard.set(data, forKey: warnedKey) }
     }
 }

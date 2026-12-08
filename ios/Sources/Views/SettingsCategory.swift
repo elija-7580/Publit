@@ -43,7 +43,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var settings: [String] {
         switch self {
         case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
-                              "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations"]
+                              "Smart routing", "Changes", "Calendar", "Appointments as destinations"]
         case .map: return ["Nearby", "Map style", "Points of interest",
                            "Open directions in"]
         case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]

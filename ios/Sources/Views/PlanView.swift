@@ -841,20 +841,18 @@ struct ItineraryRow: View {
 
     var body: some View {
         let warnings = TransferRisk.warnings(for: itinerary)
-        // The weakest change, when it is not sure to work (the warnings above already cover broken ones).
-        // With smart routing off too: how likely a change works is part of the route (feedback on build 98).
-        let shaky = warnings.isEmpty
-            ? SmartRouting.changes(itinerary).filter { $0.chance < 0.8 }.min { $0.chance < $1.chance } : nil
+        // The tightest change, when it leaves little time (the warnings above already cover missed ones).
+        // With smart routing off too: the minutes at a change are part of the route (feedback on build 98).
+        let tight = warnings.isEmpty
+            ? SmartRouting.changes(itinerary).filter { $0.state == .tight }.min { $0.spareMinutes < $1.spareMinutes } : nil
         let overnight = Fmt.dayOffset(from: itinerary.startTime, to: itinerary.endTime, tz: itinerary.legs.last?.to.tz)
         // One calm card per route: label line, times, the bar, one line of facts, at most one note.
         // (It used to stack chips, two text lines and a note per warning: too much to compare routes.)
         let note: (text: String, tint: Color)? = {
             if let w = warnings.first { return (w.message, w.level == .missed ? Color.danger : Color.delay) }
             if itinerary.isCancelled { return (L10n.t("Cancelled"), Color.danger) }
-            if let shaky {
-                return (shaky.isEstimate ? L10n.f("Change at %@ may be tight", shaky.stopName)
-                            : L10n.f("Change at %@: %lld %% chance", shaky.stopName, shaky.percent),
-                        shaky.level == .risky ? Color.danger : Color.delay)
+            if let tight {
+                return (L10n.f("Change at %@: %lld min to change", tight.stopName, Int(max(0, tight.spareMinutes).rounded(.down))), Color.delay)
             }
             if itinerary.transitLegs.contains(where: { !$0.serviceAlerts.isEmpty || $0.isReplacementBus }) {
                 return (L10n.t("Service changes on this route"), Color.delay)

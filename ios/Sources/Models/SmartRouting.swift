@@ -1,7 +1,7 @@
 import Foundation
 
-/// Smart routing (Settings → Smart routing): routes ranked by how long they feel, changes rated
-/// by how likely they work, a backup for each change, and the user's own walking speed.
+/// Smart routing (Settings → Smart routing): routes ranked by how long they feel, changes shown by
+/// their minutes (time to change, walk, what breaks), a backup for each change, and the user's own walking speed.
 ///
 /// The weights come from transport research: waiting feels about 1.7 times and walking about
 /// 1.65 times as long as riding (UK meta-analysis, Abrantes & Wardman 2011), and a change on its
@@ -48,8 +48,6 @@ enum SmartRouting {
         var walk = SmartRouting.defaultWalkWeight
         /// Arriving later than the earliest route (or leaving earlier, when arriving by a time).
         var lateness = 0.5
-        /// What a broken change costs on average: the wait for the next vehicle and the uncertainty.
-        var missedChangeMinutes = 20.0
     }
 
     static var weights: Weights {
@@ -71,8 +69,7 @@ enum SmartRouting {
             }
         }
         let changes = Double(transitChanges(it))
-        let risk = (1 - reliability(it)) * w.missedChangeMinutes
-        return ride + other + w.walk * walk + w.wait * wait + w.transferMinutes * changes + risk
+        return ride + other + w.walk * walk + w.wait * wait + w.transferMinutes * changes
     }
 
     /// Changes between vehicles (the planner's `transfers` can count a stay-seated through-run).
@@ -204,13 +201,34 @@ enum SmartRouting {
               fastest.routeKey != rec.routeKey else { return nil }
         let fewer = transitChanges(fastest) - transitChanges(rec)
         if fewer > 0 { return fewer == 1 ? L10n.t("One change fewer") : L10n.f("%lld changes fewer", fewer) }
-        if reliability(rec) - reliability(fastest) >= 0.1 { return L10n.t("Safer change") }
+        // The suggested route leaves more time at its changes, where the fastest one has a tight change.
+        if let recSpare = minimumSpare(rec), let fastSpare = minimumSpare(fastest), recSpare - fastSpare >= 3,
+           changes(fastest).contains(where: { $0.state == .tight }) {
+            return L10n.t("More time to change")
+        }
         let walkSaved = (RouteSort.walkSeconds(fastest) - RouteSort.walkSeconds(rec)) / 60
         if walkSaved >= 3 { return L10n.f("%lld min less walking", walkSaved) }
         return nil
     }
 
-    // MARK: Changes: chance and backup
+    // MARK: Changes: facts and backup
+
+    /// What a change means, decided from its numbers and its legs' status only.
+    enum ChangeState: String, Codable, Sendable {
+        /// The vehicle goes on as the next leg: nothing to miss.
+        case throughRun
+        /// A leg of the change is cancelled.
+        case cancelled
+        /// Less time is left than the walk takes: the next vehicle leaves first.
+        case missed
+        /// Under `tightMinutes` left after the walk.
+        case tight
+        /// Everything else.
+        case ok
+    }
+
+    /// Minutes left after the walk below which a change is tight.
+    static let tightMinutes = 2.0
 
     struct Change: Sendable {
         let stopName: String
@@ -219,32 +237,51 @@ enum SmartRouting {
         /// Index of the outgoing leg in the itinerary.
         let outgoingIndex: Int
         let walkSeconds: Int
-        /// Minutes left after the walk (negative: already broken).
+        /// Minutes left after the walk (negative: already missed). Live times when the legs have them.
         let spareMinutes: Double
-        let chance: Double
-        var source: Source = .estimate
+        var source: Source = .planned
         var walk: TransferWalk? = nil
-        /// Minutes the bus before the change may lose in road traffic (`RoadTraffic`), counted in `chance`; an estimate.
-        var trafficMinutes: Int? = nil
 
-        enum Level: Sendable { case safe, likely, risky }
-        /// Where the number comes from: the rule of thumb (no measured delays are kept on the device), or a
-        /// through-run (the vehicle continues: nothing to miss).
+        /// The vehicle goes on as the next leg (a through-run, nothing to change), or the change is planned.
         enum Source: Equatable, Sendable {
-            case estimate
+            case planned
             case throughRun
         }
-        var level: Level { chance >= 0.9 ? .safe : chance >= 0.7 ? .likely : .risky }
-        /// Whole percent, never 100 (nothing is certain) and at least 1.
-        var percent: Int { min(99, max(1, Int((chance * 100).rounded()))) }
-        /// Only measured chances are shown as a percentage; estimates show their level only.
-        var isEstimate: Bool { source == .estimate }
+
+        var state: ChangeState {
+            if source == .throughRun { return .throughRun }
+            if incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true { return .cancelled }
+            if spareMinutes < 0 { return .missed }
+            return spareMinutes < SmartRouting.tightMinutes ? .tight : .ok
+        }
+
+        /// The change in words: "6 min to change · 3 min walk", or what its state says.
+        /// Minutes from the arriving vehicle to the leaving one, the walk included (live times when the legs have them).
+        var gapMinutes: Double { outgoing.startTime.timeIntervalSince(incoming.endTime) / 60 }
+        var factText: String { SmartRouting.changeText(state, gapMinutes: gapMinutes, walkSeconds: walkSeconds) }
+    }
+
+    /// The words for a change, from its numbers: the minutes to change and the walk (rounded up), or the state's words.
+    /// `gapMinutes`: from the arriving vehicle to the leaving one, the walk included ("6 min to change · 3 min walk").
+    static func changeText(_ state: ChangeState, gapMinutes: Double, walkSeconds: Int) -> String {
+        switch state {
+        case .throughRun: return L10n.t("Stay on board")
+        case .cancelled: return L10n.t("Cancelled")
+        case .missed: return L10n.t("Missed: arrives after the next one leaves")
+        case .tight, .ok:
+            let left = L10n.f("%lld min to change", Int(max(0, gapMinutes).rounded(.down)))
+            guard walkSeconds > 0 else { return left }
+            return left + " · " + L10n.f("%lld min walk", Int((Double(walkSeconds) / 60).rounded(.up)))
+        }
+    }
+
+    /// The smallest time left after the walk over the changes of a route (nil without a change).
+    static func minimumSpare(_ it: Itinerary) -> Double? {
+        changes(it).filter { $0.source != .throughRun }.map(\.spareMinutes).min()
     }
 
     static func changes(_ it: Itinerary, at now: Date = .now,
-                        walkModel: WalkModel = .current, extraSeconds: Double = Double(Request.current.extraTransferMinutes) * 60,
-                        learned: [TripLearning.Observation]? = TripLearning.isEnabled ? TripLearning.observations : nil,
-                        traffic: (Leg) -> Double? = { RoadTrafficStore.shared.extraSeconds(for: $0, at: .now) }) -> [Change] {
+                        walkModel: WalkModel = .current, extraSeconds: Double = Double(Request.current.extraTransferMinutes) * 60) -> [Change] {
         var out: [Change] = []
         let legs = it.legs
         var i = 0
@@ -254,22 +291,11 @@ enum SmartRouting {
             var walk = 0
             while j < legs.count, !legs[j].isTransit { walk += legs[j].duration; j += 1 }
             guard j < legs.count else { break }
-            let spare = (legs[j].startTime.timeIntervalSince(legs[i].endTime) - Double(walk)) / 60
             let tw = TransferWalk(incoming: legs[i], walks: Array(legs[(i + 1)..<j]), outgoing: legs[j])
-            // Road traffic only for a bus without live times (the operator's forecast already has it).
-            let jam = legs[i].realTime ? nil : traffic(legs[i])
-            let est = chanceWithTraffic(incoming: legs[i], outgoing: legs[j], walk: tw,
-                                        walkModel: walkModel, extraSeconds: extraSeconds, trafficSeconds: jam ?? 0)
-            let trafficMinutes = est.traffic >= 60 ? Int((est.traffic / 60).rounded()) : nil
-            var c = Change(stopName: legs[i].to.name, incoming: legs[i], outgoing: legs[j], outgoingIndex: j, walkSeconds: walk,
-                           spareMinutes: spare, chance: est.chance, source: est.source, walk: tw, trafficMinutes: trafficMinutes)
-            // Made this change several times before: the own success rate counts too.
-            if let learned, est.source != .throughRun {
-                c = Change(stopName: c.stopName, incoming: c.incoming, outgoing: c.outgoing, outgoingIndex: j, walkSeconds: walk, spareMinutes: spare,
-                           chance: TripLearning.adjusted(est.chance, key: TripLearning.key(c), observations: learned), source: est.source, walk: tw,
-                           trafficMinutes: trafficMinutes)
-            }
-            out.append(c)
+            let source: Change.Source = isThroughRun(legs[i], legs[j]) ? .throughRun : .planned
+            out.append(Change(stopName: legs[i].to.name, incoming: legs[i], outgoing: legs[j], outgoingIndex: j, walkSeconds: walk,
+                              spareMinutes: spare(incoming: legs[i], outgoing: legs[j], walk: tw, walkModel: walkModel, extraSeconds: extraSeconds),
+                              source: source, walk: tw))
             i = j
         }
         return out
@@ -282,48 +308,12 @@ enum SmartRouting {
         return a == b
     }
 
-    /// Chance a change works: the rule of thumb (`chance(spareMinutes:walkSeconds:incoming:)`) with the walk
-    /// from `WalkModel`, the user's extra minutes and the road traffic the bus before the change may lose
-    /// (`trafficSeconds`, `RoadTraffic`; never with live times). Traffic shortens the time left. Routes with a
-    /// through-run or a cancelled leg are decided at once.
-    static func chanceWithTraffic(incoming: Leg, outgoing: Leg, walk: TransferWalk,
-                                  walkModel: WalkModel = .prior, extraSeconds: Double = 0,
-                                  trafficSeconds: Double = 0) -> (chance: Double, source: Change.Source, traffic: Double) {
-        if isThroughRun(incoming, outgoing) { return (1, .throughRun, 0) }
-        if incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true { return (0.01, .estimate, 0) }
-        // Live times win: the operator's forecast already has the traffic.
-        let jam = incoming.realTime ? 0 : max(0, trafficSeconds)
-        // What the model adds beyond the router's walk (lifts, platform change, …) and the user's extra time.
+    /// Minutes left after the walk: the planned or live gap, less the walk the user's own model expects
+    /// beyond the router's (lifts, platform change, …) and the user's extra time for changes.
+    static func spare(incoming: Leg, outgoing: Leg, walk: TransferWalk, walkModel: WalkModel, extraSeconds: Double) -> Double {
         let extras = walkModel.expectedSeconds(walk) - walkModel.factor * walk.plannedSeconds
-        let spare = (outgoing.startTime.timeIntervalSince(incoming.endTime) - walk.plannedSeconds - extras - extraSeconds - jam) / 60
-        return (chance(spareMinutes: spare, walkSeconds: Int(walk.plannedSeconds), incoming: incoming), .estimate, jam)
+        return (outgoing.startTime.timeIntervalSince(incoming.endTime) - walk.plannedSeconds - extras - extraSeconds) / 60
     }
-
-    /// How spread out arrivals of this kind of vehicle are, in minutes (rule of thumb).
-    static func spread(_ mode: String) -> Double {
-        switch mode {
-        case "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "AIRPLANE": return 4
-        case "RAIL", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "SUBURBAN", "COACH": return 2.5
-        case "BUS", "FERRY", "FLEX", "ODM": return 2
-        case "TRAM", "CABLE_CAR", "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT": return 1.5
-        case "SUBWAY", "METRO": return 1
-        default: return 2
-        }
-    }
-
-    /// The rule of thumb: a logistic curve over
-    /// the minutes left, wider for vehicles that run late more often, narrower with live times.
-    static func chance(spareMinutes: Double, walkSeconds: Int, incoming: Leg) -> Double {
-        var s = spread(incoming.mode)
-        if incoming.realTime { s *= 0.6 }
-        // Walks take a little longer than planned now and then.
-        let margin = spareMinutes - Double(walkSeconds) / 60 * 0.1
-        let x = (margin + 0.5 - s / 2) / (s * 0.6)
-        return (1 / (1 + exp(-x))).clamped(to: 0.01...0.995)
-    }
-
-    /// Chance the whole route works as planned.
-    static func reliability(_ it: Itinerary) -> Double { changes(it).reduce(1) { $0 * $1.chance } }
 
     /// The next vehicle that can replace a leg if its change is missed (from `numLegAlternatives`).
     struct Backup: Sendable {
@@ -343,9 +333,16 @@ enum SmartRouting {
 
     // MARK: Live trip
 
-    /// A change still ahead that has become unlikely (or broken): time to look for another way.
+    /// A change still ahead that is missed or cancelled, or tight on live times: time to look for another way.
     static func changeAtRisk(_ it: Itinerary, at now: Date) -> Change? {
-        changes(it, at: now).first { $0.outgoing.startTime > now && $0.incoming.endTime > now.addingTimeInterval(-120) && $0.chance < 0.5 }
+        changes(it, at: now).first { c in
+            guard c.outgoing.startTime > now, c.incoming.endTime > now.addingTimeInterval(-120) else { return false }
+            switch c.state {
+            case .missed, .cancelled: return true
+            case .tight: return c.incoming.realTime || c.outgoing.realTime
+            case .throughRun, .ok: return false
+            }
+        }
     }
 
     // MARK: Request

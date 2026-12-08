@@ -74,7 +74,7 @@ struct LiveTripView: View {
         let check = index == live ? TripGuide.check(step, it, at: now, location: here, accuracy: location.accuracy, walk: walk) : .fine
         let cue = index == live ? GuideCues.current(step, it, at: now, walk: walk, position: walkPos, progress: ride?.progress) : nil
         let needed = index == live && TripAlternative.needed(check, it, at: now)
-        // Smart routing: a change ahead that is unlikely to work is a reason to look for another way now.
+        // Smart routing: a change ahead that is missed, cancelled or tight on live times is a reason to look for another way now.
         let risk = index == live && !needed && SmartRouting.isEnabled ? SmartRouting.changeAtRisk(it, at: now) : nil
         // Wrong vehicle or past the stop (#235, #236), from the fixes on board: replaces the general notice.
         let rideNotice = index == live ? RideWatch.shared.notice(for: trip.id) : nil
@@ -623,8 +623,7 @@ struct LiveTripView: View {
                 } label: {
                     HStack(spacing: 12) {
                         ChangeDots().frame(width: 16)
-                        LiveChangeRow(info: change, chance: LiveChanges.chance(into: nextRide, in: it),
-                                      exit: LiveChanges.exit(before: nextRide, in: it), done: false)
+                        LiveChangeRow(info: change, exit: LiveChanges.exit(before: nextRide, in: it), done: false)
                     }
                     .contentShape(Rectangle())
                 }
@@ -752,14 +751,12 @@ struct LiveTripView: View {
         }
     }
 
-    /// "Your change at Ostbahnhof may not work (40 %). Backup: S7 at 13:27"
+    /// "Change at Ostbahnhof: 1 min to change. Backup: S7 at 13:27" (the words of `ChangeWatch.message`)
     static func riskMessage(_ r: SmartRouting.Change) -> String {
         let backup = SmartRouting.backup(for: r.outgoing).map { b -> String in
             " " + L10n.f("Backup: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, tz: b.leg.from.tz))
         } ?? ""
-        let text = r.isEstimate ? L10n.f("Your change at %@ may not work.", r.stopName)
-            : L10n.f("Your change at %@ may not work (%lld %%).", r.stopName, r.percent)
-        return text + backup
+        return ChangeWatch.message(r) + "." + backup
     }
 
     static func departure(_ leg: Leg, now: Date) -> String {
@@ -1511,13 +1508,13 @@ private struct TilePager: View {
         }
     }
 
-    /// One line of facts under the title: platforms and minutes to spare at a change, the platform and time of
+    /// One line of facts under the title: platforms and minutes to change, the platform and time of
     /// the next departure, the time of arrival.
     @ViewBuilder
     private func facts(_ tile: TripTile, change: TransferInfo?, next: Leg?) -> some View {
         HStack(spacing: 6) {
             if let change {
-                let tint = LiveChanges.tint(change, chance: LiveChanges.chance(into: tile.legIndex, in: itinerary))
+                let tint = LiveChanges.tint(change)
                 Text(verbatim: LiveChanges.spare(change)).fontWeight(.semibold)
                     .foregroundStyle(tint == .secondary ? Color.secondary : tint)
                 if let platforms = Self.platforms(change) {

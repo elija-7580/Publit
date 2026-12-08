@@ -167,7 +167,7 @@ struct TransferInfo: Equatable, Sendable {
         return "\(WalkManeuver.levelName(a)) → \(WalkManeuver.levelName(b))"
     }
 
-    var isTight: Bool { spareSeconds < 120 }
+    var isTight: Bool { Double(spareSeconds) < SmartRouting.tightMinutes * 60 }
 }
 
 /// Something worth saying (and a short vibration) during a started trip. The key makes sure

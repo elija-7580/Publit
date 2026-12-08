@@ -22,7 +22,6 @@ let core = [
     "Models/ModeStyle.swift",
     "Models/TransferRisk.swift",
     "Models/SmartRouting.swift",
-    "Models/RoadTraffic.swift",
     "Models/TransferWalk.swift",
     "Models/TripLearning.swift",
     "Models/ChangeWatch.swift",
