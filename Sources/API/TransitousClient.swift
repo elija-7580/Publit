@@ -115,33 +115,46 @@ final class TransitousClient: @unchecked Sendable {
     ///   e.g. saved before a yearly feed change) or one that finds nothing falls back to the coordinates.
     func plan(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, pageCursor: String? = nil,
               maxWalk: Int = TransitousClient.walkLimits.prePost, options: RouteOptions = RouteOptions(),
-              stops: PlanStops = .none) async throws -> PlanResponse {
+              stops: PlanStops = .none, legAlternatives: Bool? = nil) async throws -> PlanResponse {
+        let legAlternatives = legAlternatives ?? Self.wantsLegAlternatives(time: time)
         if !stops.isEmpty {
             do {
                 let res = try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: pageCursor,
-                                                maxWalk: maxWalk, options: options, stops: stops)
+                                                maxWalk: maxWalk, options: options, stops: stops, legAlternatives: legAlternatives)
                 if !res.itineraries.isEmpty || pageCursor != nil { return res }
             } catch {
                 if error is CancellationError || (error as? URLError)?.code == .cancelled { throw error }
             }
             // A cursor belongs to the stop-ID query; the coordinate query starts on its own first page.
             return try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: nil,
-                                         maxWalk: maxWalk, options: options, stops: stops.viaOnly)
+                                         maxWalk: maxWalk, options: options, stops: stops.viaOnly, legAlternatives: legAlternatives)
         }
         return try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: pageCursor,
-                                     maxWalk: maxWalk, options: options, stops: stops.viaOnly)
+                                     maxWalk: maxWalk, options: options, stops: stops.viaOnly, legAlternatives: legAlternatives)
+    }
+
+    /// Dec 2026, "requests time out, planning got slow": the next vehicles per ride (`numLegAlternatives`) made every
+    /// answer nearly three times as large, and Plan in sections asks several at once. They serve the live trip
+    /// (missed change: the next one), so only a search leaving within `legAlternativesWindow` asks for them.
+    static let legAlternativesWindow: TimeInterval = 2 * 3600
+
+    static func wantsLegAlternatives(time: Date?, now: Date = Date()) -> Bool {
+        guard let time else { return true }
+        return time.timeIntervalSince(now) < legAlternativesWindow
     }
 
     private func planRequest(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, pageCursor: String?,
-                             maxWalk: Int, options: RouteOptions, stops: PlanStops) async throws -> PlanResponse {
+                             maxWalk: Int, options: RouteOptions, stops: PlanStops, legAlternatives: Bool) async throws -> PlanResponse {
         // "Now" searches change by the minute; planned ones can be reused a little longer.
         let res: PlanResponse = try await get("/api/v6/plan", Self.planQuery(from: from, to: to, time: time, arriveBy: arriveBy,
-                                                     pageCursor: pageCursor, maxWalk: maxWalk, options: options, stops: stops),
+                                                     pageCursor: pageCursor, maxWalk: maxWalk, options: options, stops: stops,
+                                                     legAlternatives: legAlternatives),
                       cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true),
                       timeout: options.isSlowSearch ? 45 : nil)
         // "Arrive by" with slower direct rides: the server adds routes from the destination to the start (#188).
         // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here.
-        return Self.usable(res, from: from, to: to, options: options)
+        let list = Self.usable(res, from: from, to: to, options: options)
+        return legAlternatives ? list : list.replacingItineraries(list.itineraries.map(\.withoutAskedAlternatives))
     }
 
     /// The server's answer without what must never be listed: routes that run the wrong way round
@@ -156,7 +169,8 @@ final class TransitousClient: @unchecked Sendable {
     static func planQuery(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool,
                           pageCursor: String? = nil, maxWalk: Int = walkLimits.prePost,
                           options: RouteOptions = RouteOptions(),
-                          smart: SmartRouting.Request = .current, stops: PlanStops = .none) -> [URLQueryItem] {
+                          smart: SmartRouting.Request = .current, stops: PlanStops = .none,
+                          legAlternatives: Bool = true) -> [URLQueryItem] {
         var q = [
             URLQueryItem(name: "fromPlace", value: TransitLabels.clean(stops.from) ?? from.apiValue),
             URLQueryItem(name: "toPlace", value: TransitLabels.clean(stops.to) ?? to.apiValue),
@@ -192,17 +206,19 @@ final class TransitousClient: @unchecked Sendable {
             q.append(URLQueryItem(name: "via", value: vias.map(\.stopId).joined(separator: ",")))
             q.append(URLQueryItem(name: "viaMinimumStay", value: vias.map { String(max(0, $0.stay)) }.joined(separator: ",")))
         }
-        q += smart.queryItems(arriveBy: arriveBy)
+        q += smart.queryItems(arriveBy: arriveBy, legAlternatives: legAlternatives)
         return q
     }
 
     /// "Anywhere within N km" (#223): the usual plan search with the area ends' street legs (`AreaPlan.query`).
     func planArea(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, legs: AreaPlan.StreetLegs,
                   options: RouteOptions = RouteOptions()) async throws -> PlanResponse {
-        let base = Self.planQuery(from: from, to: to, time: time, arriveBy: arriveBy, options: options)
+        let alternatives = Self.wantsLegAlternatives(time: time)
+        let base = Self.planQuery(from: from, to: to, time: time, arriveBy: arriveBy, options: options, legAlternatives: alternatives)
         let res: PlanResponse = try await get("/api/v6/plan", AreaPlan.query(base, legs: legs),
                                               cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true), timeout: 45)
-        return Self.usable(res, from: from, to: to, options: options)
+        let list = Self.usable(res, from: from, to: to, options: options)
+        return alternatives ? list : list.replacingItineraries(list.itineraries.map(\.withoutAskedAlternatives))
     }
 
     /// Cycling or driving the whole way, for the comparison under the routes. Without transit
@@ -233,10 +249,18 @@ final class TransitousClient: @unchecked Sendable {
     /// Without fares: they do not change, `TripStore.update` keeps the ones saved with the trip,
     /// and the answer is smaller (this runs every minute or two for a Live Activity).
     func refresh(itineraryId: String) async throws -> Itinerary {
-        let fresh: Itinerary = try await get("/api/v6/refresh-itinerary", [URLQueryItem(name: "itineraryId", value: itineraryId),
-                                                                            URLQueryItem(name: "withFares", value: "false")], cache: .noStore)
+        let fresh: Itinerary = try await get("/api/v6/refresh-itinerary", Self.refreshQuery(itineraryId: itineraryId), cache: .noStore)
         // Where the feed has no live times (Austria, Venice, Stockholm …), other operators' data.
         return await LiveOverlay.apply(fresh.tidyingShapes(), budget: 3)
+    }
+
+    /// With smart routing the next vehicles per ride come with the refresh (searches far ahead and Plan in
+    /// sections leave them out, `wantsLegAlternatives`), so a missed change still shows its backup (before,
+    /// the first refresh dropped them). About 85 instead of 26 KB compressed for a route with one change.
+    static func refreshQuery(itineraryId: String, smart: Bool = SmartRouting.isEnabled) -> [URLQueryItem] {
+        var q = [URLQueryItem(name: "itineraryId", value: itineraryId), URLQueryItem(name: "withFares", value: "false")]
+        if smart { q.append(URLQueryItem(name: "numLegAlternatives", value: "2")) }
+        return q
     }
 
     /// Stops inside a map rectangle, for the interactive station map.

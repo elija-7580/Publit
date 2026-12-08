@@ -480,9 +480,11 @@ object SmartRouting {
      * the stops in between and their times in reverse; Publit#188, reported again 30.11.2026). In "Arrive by"
      * they add no other route (checked 30.11.2026 in eight cities), so nothing is lost (iOS build 122).
      */
-    fun queryItems(arriveBy: Boolean = false): List<Pair<String, String>> {
+    fun queryItems(arriveBy: Boolean = false, legAlternatives: Boolean = true): List<Pair<String, String>> {
         if (!isEnabled) return emptyList()
-        val q = mutableListOf("numLegAlternatives" to "2")
+        // The next vehicles per ride (for [backup]) nearly triple the answer (Dec 2026: 0.33 → 0.9 MB compressed for
+        // Vienna–Munich): only searches leaving soon ask for them (TransitousClient.wantsLegAlternatives, as iOS).
+        val q = if (legAlternatives) mutableListOf("numLegAlternatives" to "2") else mutableListOf()
         if (!arriveBy) q += listOf("slowDirect" to "true", "fastestSlowDirectFactor" to "1.5")
         val p = prefs
         if (p != null && p.getBoolean(OWN_SPEED, false)) p.getFloat(MEASURED_SPEED, 0f).toDouble().takeIf { it in 0.6..2.2 }?.let {

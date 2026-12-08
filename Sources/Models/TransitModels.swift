@@ -220,6 +220,16 @@ struct RoutePart: Codable, Hashable, Sendable {
     var legCount: Int
 }
 
+extension Itinerary {
+    /// Searched without the next vehicles per ride (`TransitousClient.wantsLegAlternatives`): the server still sends
+    /// an empty list for each ride, which would read as "no backup". Nil says "not asked"; the live refresh fills it.
+    var withoutAskedAlternatives: Itinerary {
+        var it = self
+        for i in it.legs.indices { it.legs[i].alternatives = nil }
+        return it
+    }
+}
+
 struct Itinerary: Codable, Identifiable, Sendable {
     let id: String
     var duration: Int

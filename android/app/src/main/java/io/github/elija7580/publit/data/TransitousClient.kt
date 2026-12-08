@@ -79,7 +79,8 @@ class TransitousClient(
     /** Routes; `maxWalk` (s) to the first and from the last stop. `time` null = now. */
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
                      pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
-                     vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null): PlanResponse {
+                     vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null,
+                     legAlternatives: Boolean = wantsLegAlternatives(time)): PlanResponse {
         var q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
             "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
@@ -100,7 +101,7 @@ class TransitousClient(
         q += PlanVia.query(vias)
         // "Arrive by" without slower direct rides: with them the server adds routes from the destination to the start
         // (Publit#188); `facing` below stays as a safety net.
-        q += SmartRouting.queryItems(arriveBy)
+        q += SmartRouting.queryItems(arriveBy, legAlternatives)
         // "Anywhere nearby" (Publit#223): the area ends' street legs in place of the usual walk.
         area?.let { q = AreaPlan.query(q, it).toMutableList() }
         val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch || area != null) 45_000 else 20_000)
@@ -109,7 +110,9 @@ class TransitousClient(
         // so do long-distance trains by name with "Without long-distance trains".
         val covered = if (!options.filtersRides) res.itineraries else res.itineraries.filter(options::allows)
         // The line of each ride without the server's detours over other tracks (LegShape, Publit#114).
-        val tidy = off { covered.map { LegShape.tidy(it) } }
+        // Not asked for the next vehicles per ride: the server still sends an empty list each, which would read as
+        // "no backup". Null says "not asked"; the live refresh fills them in.
+        val tidy = off { covered.map { LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })) } }
         return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(tidy))
     }
 
@@ -157,7 +160,7 @@ class TransitousClient(
     }
 
     private suspend fun refreshPlanned(itineraryId: String): Itinerary {
-        val body = get("/api/v6/refresh-itinerary", listOf("itineraryId" to itineraryId, "withFares" to "false"), 0)
+        val body = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
         val tidy = off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
         return io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
     }
@@ -298,6 +301,24 @@ class TransitousClient(
          * bursts of parallel requests were answered with HTTP 429 and Nearby stayed empty.
          */
         const val MAX_PARALLEL = 6
+
+        /**
+         * Dec 2026, "requests time out, planning got slow": the next vehicles per ride (numLegAlternatives) made every
+         * answer nearly three times as large, and Plan in sections asks several at once. They serve the live trip (a
+         * missed change: the next one), so only a search leaving within this window asks for them (as iOS).
+         */
+        const val LEG_ALTERNATIVES_WINDOW_SECONDS = 2 * 3600L
+
+        fun wantsLegAlternatives(time: java.time.Instant?, now: java.time.Instant = java.time.Instant.now()): Boolean =
+            time == null || time.isBefore(now.plusSeconds(LEG_ALTERNATIVES_WINDOW_SECONDS))
+
+        /**
+         * A saved route's live refresh. With smart routing the next vehicles per ride come with it (far-ahead searches
+         * and Plan in sections leave them out), so a missed change still shows its backup; before, the first refresh
+         * dropped them. About 85 instead of 26 KB compressed for a route with one change.
+         */
+        fun refreshQuery(itineraryId: String, smart: Boolean): List<Pair<String, String>> =
+            listOf("itineraryId" to itineraryId, "withFares" to "false") + (if (smart) listOf("numLegAlternatives" to "2") else emptyList())
         private val gate = kotlinx.coroutines.sync.Semaphore(MAX_PARALLEL)
 
         /** Pause before the one retry: longer for a busy server (429), as `withRetry` on iOS. */

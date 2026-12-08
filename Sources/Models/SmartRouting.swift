@@ -444,9 +444,12 @@ enum SmartRouting {
         ///   also plans routes from the destination back to the start: boarding and getting off swapped,
         ///   the stops in between and their times in reverse (#188; reported again 30.11.2026). In
         ///   "Arrive by" they add no other route (checked 30.11.2026 in eight cities), so nothing is lost.
-        func queryItems(arriveBy: Bool) -> [URLQueryItem] {
+        /// - Parameter legAlternatives: the next vehicles per ride (`numLegAlternatives`, for `backup`). They nearly
+        ///   triple the answer (Dec 2026: 0.33 → 0.9 MB compressed for Vienna–Munich), so only searches that leave
+        ///   soon ask for them (`TransitousClient.wantsLegAlternatives`); a saved trip gets them with its live refresh.
+        func queryItems(arriveBy: Bool, legAlternatives: Bool = true) -> [URLQueryItem] {
             guard enabled else { return [] }
-            var q = [URLQueryItem(name: "numLegAlternatives", value: "2")]
+            var q = legAlternatives ? [URLQueryItem(name: "numLegAlternatives", value: "2")] : []
             if !arriveBy {
                 // Direct rides that a faster route with changes overtakes; `pruned` drops the useless ones.
                 q += [URLQueryItem(name: "slowDirect", value: "true"),

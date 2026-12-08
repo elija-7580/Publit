@@ -730,7 +730,7 @@ private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouti
                     if (b != null) {
                         val then = if (i == changes.lastIndex) L10n.f("Arrive %@", Fmt.time(b.arrival, c.outgoing.to.tz)) else L10n.t("still makes the next change")
                         Text(L10n.f("If missed: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) + " · " + then, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    } else if (c.level != ChangeLevel.SAFE) Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 12.sp)
+                    } else if (c.level != ChangeLevel.SAFE && c.outgoing.alternatives != null) Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 12.sp)
                 }
             }
         }
