@@ -14,6 +14,7 @@ struct PublitApp: App {
     @AppStorage(AppearanceChoice.defaultsKey) private var appearance = AppearanceChoice.system.rawValue
     @State private var showTransitousNotice = false
     @State private var updateNotice: SherlaneUpdateNotice?
+    @State private var showCrashReport = false
     @Environment(\.scenePhase) private var scenePhase
     // Publit-core removed (Sherlane merge): the Publit account store is gone; the Sherlane account is SherlaneAuth.
 
@@ -73,10 +74,12 @@ struct PublitApp: App {
                 .onAppear {
                     // P8 (Sherlane merge): Transitous ids are dropped once, here, and the notice says so when something went.
                     if SherlaneTransitousMigration.runOnce(favorites: favorites, trips: trips) { showTransitousNotice = true }
+                    if PendingCrashReport.hasReport { showCrashReport = true }
                 }
                 .alert(SherlaneTransitousMigration.noticeText, isPresented: $showTransitousNotice) {
                     Button("OK") {}
                 }
+                .sheet(isPresented: $showCrashReport) { PendingCrashReportSheet() }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if let updateNotice {
                         Text(updateNotice == .required
@@ -91,6 +94,7 @@ struct PublitApp: App {
                 .task { updateNotice = await SherlaneAppVersion.check() }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { Task { await syncSherlaneJourneys() } }
+                    if phase == .active, PendingCrashReport.hasReport { showCrashReport = true }
                 }
                 .onReceive(SherlaneAuth.shared.$isSignedIn) { signedIn in
                     if signedIn { Task { await syncSherlaneJourneys() } }

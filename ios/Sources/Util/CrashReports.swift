@@ -58,7 +58,10 @@ final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendab
                 if #available(iOS 17.0, *), let objc = c.exceptionReason {
                     text += "\n\(objc.className): \(objc.composedMessage)"
                 }
-                HangLog.shared.report("CRASH", text, at: p.timeStampEnd, steps: [], stack: Self.stack(c.callStackTree, build: c.metaData.applicationBuildVersion))
+                let stack = Self.stack(c.callStackTree, build: c.metaData.applicationBuildVersion)
+                HangLog.shared.report("CRASH", text, at: p.timeStampEnd, steps: [], stack: stack)
+                // Kept until the rider answers PendingCrashReportSheet: nothing is sent without a tap on Send.
+                PendingCrashReport.save(text + "\n" + stack)
             }
             for h in p.hangDiagnostics ?? [] {
                 let seconds = h.hangDuration.converted(to: .seconds).value
