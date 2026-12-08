@@ -15,7 +15,7 @@ object CrashReportText {
     private val url = Regex("""\b[a-zA-Z][a-zA-Z0-9+.\-]*://(?:[^/\s?#@<>"']*@)?([^/\s?#:<>"']+)(?::\d+)?[^\s<>"']*""")
     private val email = Regex("""[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}""")
     private val coordinates = Regex("""(?<![\w.])-?\d{1,3}\.\d{4,}(?:\s*,\s*|\s+)-?\d{1,3}\.\d{4,}""")
-    private val path = Regex("""(?<![\w/])/(?:data|storage|sdcard|mnt)/[^\s"'<>()]*|\b[A-Za-z]:\[^\s"'<>()]*""")
+    private val path = Regex("""(?<![\w/])/(?:data|storage|sdcard|mnt)/[^\s"'<>()]*|\b[A-Za-z]:\\[^\s"'<>()]*""")
     private val uuid = Regex("""\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b""")
     private val longHex = Regex("""\b[0-9a-fA-F]{32,}\b""")
 

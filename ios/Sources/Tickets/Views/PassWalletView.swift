@@ -15,6 +15,9 @@ struct PassWalletView: View {
     /// The search, kind and sort, held by the tickets tab for the session.
     @Binding var filter: WalletFilter
     @State private var importing = false
+    /// Signed in: the AI reading of a photo or PDF, offered beside Add ticket.
+    @State private var readingImport = false
+    @ObservedObject private var auth = SherlaneAuth.shared
     @State private var showsFilter = false
     @State private var refreshID = 0
     var now: Date = .now
@@ -38,7 +41,16 @@ struct PassWalletView: View {
         .screenTrail("Tickets")
         .navigationDestination(for: PassRoute.self) { PassDetailView(passId: $0.id) }
         .overlay(alignment: .bottomTrailing) {
-            Button { importing = true } label: { FloatingAddLabel("Add ticket") }
+            Group {
+                if auth.isSignedIn {
+                    Menu {
+                        Button(L10n.t("Add ticket")) { importing = true }
+                        Button(L10n.t("Import a ticket")) { readingImport = true }
+                    } label: { FloatingAddLabel("Add ticket") }
+                } else {
+                    Button { importing = true } label: { FloatingAddLabel("Add ticket") }
+                }
+            }
                 .buttonStyle(.plain)
                 .padding(.trailing, 20)
                 .padding(.bottom, 16)
@@ -46,6 +58,7 @@ struct PassWalletView: View {
                 .tourTarget(.addTicket)
         }
         .sheet(isPresented: $importing) { PassImportView() }
+        .sheet(isPresented: $readingImport) { NavigationStack { SherlaneImportView() } }
         .sheet(isPresented: $showsFilter) {
             WalletFilterSheet(filter: $filter, kinds: WalletList.kinds(in: store.passes))
         }

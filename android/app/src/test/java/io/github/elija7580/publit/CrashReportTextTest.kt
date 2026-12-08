@@ -39,7 +39,7 @@ class CrashReportTextTest {
     }
 
     @Test fun windowsPathsBecomePath() {
-        assertEquals("open [path] now", CrashReportText.clean("open C:\Users\rider\a.txt now"))
+        assertEquals("open [path] now", CrashReportText.clean("open C:\\Users\\rider\\a.txt now"))
     }
 
     @Test fun uuidsBecomeId() {

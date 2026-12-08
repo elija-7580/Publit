@@ -138,6 +138,8 @@ private const val TAG_READINGS = "TicketReadings"
 @Composable
 fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit,
                      onOpenReading: (ReadingForm) -> Unit,
+                     /** Signed in: the AI reading of a photo or PDF, offered beside Add ticket. Null hides it. */
+                     onAddFromPhoto: (() -> Unit)? = null,
                      /** Shown above the list (the Tickets | Shop switch of the tab). */
                      top: (@Composable () -> Unit)? = null) {
     val ink = LocalInk.current
@@ -263,8 +265,14 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
             }
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(16.dp).tourTarget(TourTarget.ADD_TICKET)) {
-            FloatingActionButton(onClick = onAdd, containerColor = ink.ink, contentColor = ink.onInk, shape = CircleShape) {
+            var addMenu by remember { mutableStateOf(false) }
+            FloatingActionButton(onClick = { if (onAddFromPhoto == null) onAdd() else addMenu = true },
+                containerColor = ink.ink, contentColor = ink.onInk, shape = CircleShape) {
                 Icon(Icons.Filled.Add, L10n.t("Add ticket"))
+            }
+            if (onAddFromPhoto != null) DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+                DropdownMenuItem(text = { Text(L10n.t("Add ticket")) }, onClick = { addMenu = false; onAdd() })
+                DropdownMenuItem(text = { Text(L10n.t("Import a ticket")) }, onClick = { addMenu = false; onAddFromPhoto() })
             }
         }
     }
@@ -322,7 +330,8 @@ private fun ReadingNoticeCard(card: ReadingCard, onOpen: () -> Unit, onReadAgain
  * Without the shop the tab is the wallet alone.
  */
 @Composable
-fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onOpenReading: (ReadingForm) -> Unit) {
+fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onOpenReading: (ReadingForm) -> Unit,
+              onAddFromPhoto: (() -> Unit)? = null) {
     var shopOn by remember { mutableStateOf(false) }
     var shop by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -344,7 +353,7 @@ fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, on
             Box(Modifier.weight(1f)) { io.github.elija7580.publit.sherlane.ShopScreen(onBack = { shop = false }) }
         }
     } else {
-        PassWalletScreen(store, onOpen, onAdd, onArchive, onOpenReading, top = if (shopOn) switch else null)
+        PassWalletScreen(store, onOpen, onAdd, onArchive, onOpenReading, onAddFromPhoto, top = if (shopOn) switch else null)
     }
 }
 

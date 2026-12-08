@@ -103,8 +103,6 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
                 "Start a route and Publit follows along: delays, platforms, changes and where to get off, also in the notification and on your watch.", null),
             TourStep("tickets", "tickets", Kind.SPOTLIGHT, TourTarget.ADD_TICKET, "Tickets", "All your tickets",
                 "Add a ticket from a PDF, a photo or a screenshot. It stays on your phone, ready for inspections, even offline.", "Tap + to add one."),
-            TourStep("saved", "map", Kind.SPOTLIGHT, TourTarget.STATION_MAP, "Map", "Home and Work",
-                "One tap to get home or to work, from anywhere. Set them now or any time later.", "Tap a row to set it."),
             TourStep("done", "home", Kind.DONE, null, "Publit", "You're all set",
                 "You can take this tour again any time in Settings.", null),
         )

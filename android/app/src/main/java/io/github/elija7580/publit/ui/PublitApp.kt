@@ -408,7 +408,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     ))
                 }
                 composable(PublitTab.TICKETS.id) {
-                    TicketsTab(passes, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=") },
+                    val signedIn = io.github.elija7580.publit.data.SherlaneAuth.state.collectAsStateWithLifecycle().value is io.github.elija7580.publit.data.AuthState.SignedIn
+                    TicketsTab(passes, onAddFromPhoto = if (signedIn) ({ nav.navigate("importtickets") }) else null, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=") },
                         onArchive = { nav.navigate("passarchive") },
                         // A ready AI reading: the ticket editor opens with what the reading gave, to be checked and saved as a new ticket.
                         onOpenReading = { form ->

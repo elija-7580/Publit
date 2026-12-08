@@ -130,7 +130,7 @@ class ReleaseStoryTest {
         val languages = setOf("cs", "de", "el", "en", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk")
         val android = Json.parseToJsonElement(File("../tools/strings-android.json").readText()).jsonObject
         // The iOS catalog sits in the same repo (Sources/Shared); CI turns it into assets; without it only Android's own texts are checked.
-        val catalogFile = File("../../Sources/Shared/Localizable.xcstrings")
+        val catalogFile = listOf(File("../../ios/Sources/Shared/Localizable.xcstrings"), File("../../Sources/Shared/Localizable.xcstrings")).firstOrNull { it.exists() } ?: File("../../ios/Sources/Shared/Localizable.xcstrings")
         val catalog = if (catalogFile.exists()) Json.parseToJsonElement(catalogFile.readText()).jsonObject["strings"] as JsonObject else null
         val ui = listOf("new things", "bugs fixed", "asked by you", "Let's go", "Next", "Continue", "Close", "Back", "Try it",
             "What's new in %@", "Page %lld of %lld", "You asked", "Testers asked", "New", "Also new", "Also fixed", "%lld bugs fixed",

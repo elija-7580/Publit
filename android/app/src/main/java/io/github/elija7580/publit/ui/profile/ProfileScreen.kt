@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -165,9 +166,10 @@ fun ProfileScreen(onOpen: (String) -> Unit, onWhatsNew: () -> Unit, onTour: () -
                     ProfileDivider()
                     ProfileRow(L10n.t("Google and Apple sign-in"), value = if (linked.isEmpty()) L10n.t("Not linked") else linked.joinToString(" · "),
                         icon = Icons.Filled.Key) { onOpen("signinmethods") }
-                    if (user?.hasPassword == true) {
+                    if (user != null) {
                         ProfileDivider()
-                        ProfileRow(L10n.t("Change password"), icon = Icons.Filled.Lock) { onOpen("password") }
+                        // An account made with Google or Apple has no password yet: the same screen sets one.
+                        ProfileRow(L10n.t(if (user.hasPassword) "Change password" else "Set password"), icon = Icons.Filled.Lock) { onOpen("password") }
                     }
                     ProfileDivider()
                     ProfileRow(L10n.t("Saved travellers"), icon = Icons.Filled.Group) { onOpen("travellers") }

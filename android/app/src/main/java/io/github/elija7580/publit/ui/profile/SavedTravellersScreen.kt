@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -176,6 +177,7 @@ fun SavedTravellersScreen(onBack: () -> Unit) {
 }
 
 /** The form for a new or an existing traveller. The rules are [TravellerRules]; the server's own answer is shown too. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TravellerEditor(existing: SavedTravellerDto?, onDismiss: () -> Unit, onSaved: () -> Unit) {
     val ink = LocalInk.current

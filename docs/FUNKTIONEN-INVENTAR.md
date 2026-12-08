@@ -3,11 +3,11 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**317 Views, 11 App Intents, 5 Widgets in 125 Dateien.**
+**327 Views, 11 App Intents, 5 Widgets in 134 Dateien.**
 
 ## `ios/Sources/Account/AccountViews.swift`
-- Views: `AccountSettingsRow`, `SherlaneAccountView`
-- Sichtbare Texte: Account · Sign in to Sherlane · Sherlane account · Delete the account and what it holds? This cannot be undone. · Delete account · Cancel · Sign in · Create account · Email · Name · Password · Your tickets and saved places stay with your account on every phone you sign in on. · Continue with Google · Usual routes · Import a ticket · Shop · New password · Set password · Current password · Change password · At least 12 characters. · Sign out · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider.
+- Views: `SherlaneAccountView`
+- Sichtbare Texte: Sherlane account · Sign in · Create account · Email · Name · Password · Your tickets and saved places stay with your account on every phone you sign in on. · Continue with Google · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider.
 
 ## `ios/Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -84,12 +84,16 @@
 - Sichtbare Texte: Reading ticket… · This file could not be read. · Try another file · Cancel · The photo could not be loaded. · Photo or screenshot · PDF, image or Wallet pass · Scan a paper ticket · Add ticket · Which page is the ticket? · Choose page · Page %lld
 
 ## `ios/Sources/Tickets/Views/PassWalletView.swift`
-- Views: `PassWalletView`, `PassCards`, `PassArchiveButton`
-- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · No tickets yet · Move back to tickets · Move to archive
+- Views: `PassWalletView`, `WalletFilterSheet`, `PassCards`, `PassArchiveButton`
+- Sichtbare Texte: My tickets · Add ticket · Import a ticket · No tickets match · No current tickets · Archive · Filter · No tickets yet · Kind · All · Sort · Valid from · Date added · Name · Reset · Done · Move back to tickets · Move to archive
 
 ## `ios/Sources/Tickets/Views/TicketFieldMapper.swift`
 - Views: `TicketFieldMapper`, `TicketFieldAssignSheet`
 - Sichtbare Texte: Tap a text on the ticket and choose what it is. · Reading ticket… · No text found on this page. · This file could not be read. · Assign fields on the ticket · Done · Text · Ticket · Cancel · No date found in this text.
+
+## `ios/Sources/Tickets/Views/TicketReadingCards.swift`
+- Views: `TicketReadingCards`
+- Sichtbare Texte: Your ticket is ready to check · Read by AI, check it before you travel · We couldn't read your ticket · Couldn't start the reading again. · Read again · Dismiss
 
 ## `ios/Sources/Tickets/Views/TicketRoutePlanView.swift`
 - Views: `TicketRoutePlanView`
@@ -97,7 +101,7 @@
 
 ## `ios/Sources/Tickets/Views/TicketsTabView.swift`
 - Views: `TicketsTabView`
-- Sichtbare Texte: Tickets or Shop · Tickets · Shop
+- Sichtbare Texte: Tickets or Shop · My tickets · Shop
 
 ## `ios/Sources/Tickets/Views/TripPassesView.swift`
 - Views: `TripPassesView`, `TripPassSection`
@@ -106,6 +110,10 @@
 ## `ios/Sources/Tickets/Views/ZoomableDocumentView.swift`
 - Views: `ZoomableDocumentView`
 - Sichtbare Texte: Original ticket
+
+## `ios/Sources/Util/PendingCrashReport.swift`
+- Views: `PendingCrashReportSheet`
+- Sichtbare Texte: Send a crash report so we can fix it? You can read it first. · Publit closed unexpectedly · Don't send · Send · Couldn't send the report. We'll ask again next time.
 
 ## `ios/Sources/Views/AboardView.swift`
 - Views: `AboardView`
@@ -148,7 +156,8 @@
 - Sichtbare Texte: Circle line · Direction unavailable · Cancelled · +%lld min · Pl. %@ · Next: %@ · Own timetable · Rail replacement bus · now · min · Towards %@ · at %@ · cancelled · live, %lld minutes late · live, on time · timetable time, no live data · platform %@
 
 ## `ios/Sources/Views/Components/Design.swift`
-- Views: `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `PlaceKeyRow`, `WhereToField`
+- Views: `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `PlaceKeyRow`, `WhereToField`, `FloatingAddLabel`, `TabSearchField`
+- Sichtbare Texte: Clear
 
 ## `ios/Sources/Views/Components/DurationFigure.swift`
 - Views: `DurationFigure`
@@ -225,12 +234,12 @@
 - Sichtbare Texte: From · Change · Later connections · From your location · from %@ · Route · Done
 
 ## `ios/Sources/Views/Home/HomeCards.swift`
-- Views: `StopNoticeRow`, `HomeUsualRouteCard`
-- Sichtbare Texte: Read by AI. It may be wrong. · From this notice · Checking this route… · No changes on this route · Your usual route has a change. Open it to see what. · Couldn't check this route just now · Try again
+- Views: `StopNoticeRow`
+- Sichtbare Texte: Read by AI. It may be wrong. · From this notice
 
 ## `ios/Sources/Views/Home/HomeView.swift`
 - Views: `HomeView`, `HomeStopBoard`, `HomeNearbyRow`
-- Sichtbare Texte: Valid now · Saved stops · Usual routes · All nearby departures · Nearby · Couldn't load nearby stops. · Nothing saved yet · Flag a stop on the map to see its departures here. · Open Map · Home · Alerts for saved stops · Show ticket · Next trip · Where to? · Remove · Change · Last connection · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Work · Make a shortcut · Home and Work · Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app. · Way back · Saved · Couldn't load departures · Try again · No departures soon
+- Sichtbare Texte: Nothing saved yet · Flag a stop on the map to see its departures here. · Open Map · Home · Alerts · Saved stops · Turn on location to see stops near you. · All nearby departures · Nearby · Couldn't load nearby stops. · Couldn't load departures · Try again · No departures soon
 
 ## `ios/Sources/Views/ItineraryDetailView.swift`
 - Views: `CompareMapView`, `ItineraryDetailView`, `RouteSummary`, `RouteMap`, `RouteMark`, `VehicleKindLine`, `LegRow`, `GetOffButton`, `StatusBanner`, `TimelineLegRow`, `TimelineEndRow`, `TimelineRail`, `LeaveHero`, `DelayFactNote`, `ViaPassageRow`
@@ -305,9 +314,37 @@
 - Views: `PlanView`, `DayChip`, `JourneyRail`, `ItineraryRow`, `TimelineBar`
 - Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Whole day · Map · Routes · Plan · Via · Remove via · Stay · Move up · Move down · Add stop · Plan in sections · Plan each part separately · No station found near “%@”. · Where to? · not set · Earlier connections · Before %@ · Later connections were searched too. Try another time, or show all routes. · Show all routes · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@: %lld min to change · Service changes on this route · Departed · Live data · Fare estimate: %@
 
+## `ios/Sources/Views/Profile/ChangePasswordView.swift`
+- Views: `ChangePasswordView`
+- Sichtbare Texte: Change password · Set password · At least 12 characters.
+
+## `ios/Sources/Views/Profile/DeleteAccountView.swift`
+- Views: `DeleteAccountView`
+- Sichtbare Texte: Delete account · Cancel
+
+## `ios/Sources/Views/Profile/PersonalInfoView.swift`
+- Views: `PersonalInfoView`
+- Sichtbare Texte: Save · Personal information
+
 ## `ios/Sources/Views/Profile/ProfileView.swift`
 - Views: `ProfileView`
-- Sichtbare Texte: Usual routes · Account · Send feedback · Settings · About and data sources · Profile
+- Sichtbare Texte: Profile · Sign in · Personal information · Google and Apple sign-in · Change password · Set password · Saved travellers · Account · Language · Appearance · Travel settings · Notifications · Settings · Send feedback · Rate Publit · About and data sources · Privacy policy · Terms of use · What's new in Publit · Take the tour · Support and more · Sign out · Delete account
+
+## `ios/Sources/Views/Profile/SavedTravellersView.swift`
+- Views: `SavedTravellersView`
+- Sichtbare Texte: Up to 9 travellers · Saved travellers · Add traveller · Delete · Cancel
+
+## `ios/Sources/Views/Profile/SignInMethodsView.swift`
+- Views: `SignInMethodsView`
+- Sichtbare Texte: Google and Apple sign-in · Linked · Not linked
+
+## `ios/Sources/Views/Profile/TicketReadingConsentRow.swift`
+- Views: `TicketReadingConsentRow`
+- Sichtbare Texte: Let AI read my tickets
+
+## `ios/Sources/Views/Profile/TravellerFormView.swift`
+- Views: `TravellerFormView`
+- Sichtbare Texte: Type · Born on · Save · Add traveller · Saved travellers · Given name must be 1 to 100 characters. · Family name must be 1 to 100 characters. · The birth date cannot be in the future. · A child or an infant needs a birth date.
 
 ## `ios/Sources/Views/PublitLogo.swift`
 - Views: `PublitLogo`, `PublitAppIcon`
@@ -417,7 +454,7 @@
 
 ## `ios/Sources/Views/Trips/TripsView.swift`
 - Views: `TripsView`
-- Sichtbare Texte: Couldn't load your journeys · Try again · Usual routes · Trips · Upcoming · Past · Search trips · Plan a trip · From tickets · Add · Plan again · Remove · Couldn't load your trips · No trips yet · No past trips · Save a route to see it here, add it to your calendar and get a reminder when to leave. · No trips match
+- Sichtbare Texte: Couldn't load your journeys · Try again · Usual routes · Trips · Upcoming · Past · Plan a trip · From tickets · Add · Show ticket · Next trip · Plan again · Remove · Couldn't load your trips · No trips yet · No past trips · Save a route to see it here, add it to your calendar and get a reminder when to leave. · No trips match
 
 ## `ios/Sources/Views/TripView.swift`
 - Views: `TripView`, `TripMap`, `StopTimeRow`, `LineDeparturesView`
