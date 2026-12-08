@@ -59,6 +59,18 @@ enum TripsRules {
         return matching == 0 ? .noMatch : .content
     }
 
+    /// The device trip that a dated account journey is: the journey's client id is the device trip's UUID, compared
+    /// case-insensitively. Nil when the journey has no UUID or no device trip has it (the journey is opened by its prices).
+    static func deviceTripId(clientId: String?, among tripIds: [String]) -> String? {
+        guard let key = uuidKey(clientId) else { return nil }
+        return tripIds.first { uuidKey($0) == key }
+    }
+
+    private static func uuidKey(_ text: String?) -> String? {
+        guard let text else { return nil }
+        return UUID(uuidString: text)?.uuidString.lowercased()
+    }
+
     /// An ISO 8601 date of the account (with or without fractional seconds), nil for anything else.
     static func date(_ text: String?) -> Date? {
         guard let text, !text.isEmpty else { return nil }

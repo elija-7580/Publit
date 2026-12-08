@@ -262,7 +262,7 @@ enum CloudSettings {
     /// or measured values, and screen state (filters, onboarding, hidden bars).
     static let keys: [String] = [
         // General
-        "startTab", "startStop", "tabBarTickets",
+        "startStop",
         // Travel
         "getOffAlert", "rideCheck", "estimateUnderground", "routeTimelines", "routeOptions",
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",

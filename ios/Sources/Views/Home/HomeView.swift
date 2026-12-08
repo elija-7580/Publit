@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var nearby: [NearbyStop] = []
     @State private var nearbyFailed = false
     @State private var usualRoutes: [SherlaneJourney] = []
+    @State private var stopAlerts: [StopAgencyNotices] = []
     @State private var settingRole: PlaceRole?
     @State private var addingShortcut = false
 
@@ -25,12 +26,15 @@ struct HomeView: View {
                               savedStopCount: favorites.stops.count, usualRouteCount: usualRoutes.count,
                               nearbyCount: nearby.count,
                               savedLineOrConnectionCount: favorites.lines.count + favorites.connections.count,
-                              savedPlaceCount: favorites.items.filter { !$0.isStop }.count)
+                              savedPlaceCount: favorites.items.filter { !$0.isStop }.count,
+                              stopAlertCount: stopAlerts.count)
         let sections = HomeRules.visible(input)
 
         List {
             ForEach(sections, id: \.self) { section in
                 switch section {
+                case .stopAlerts:
+                    stopAlertsSection
                 case .nextTrip:
                     if let nextTrip { nextTripSection(nextTrip, now: now) }
                 case .validTickets:
@@ -50,9 +54,7 @@ struct HomeView: View {
                 case .usualRoutes:
                     Section {
                         ForEach(usualRoutes) { route in
-                            NavigationLink { SherlaneUsualRoutesView() } label: {
-                                Label(route.name, systemImage: "repeat")
-                            }
+                            HomeUsualRouteCard(route: route)
                         }
                     } header: {
                         Text("Usual routes")
@@ -106,16 +108,34 @@ struct HomeView: View {
             }
         }
         .task {
-            // Nearby stops and usual routes; the board refreshes every 30 seconds while Home is on screen.
+            // Nearby stops, usual routes and the notices of saved stops; the board refreshes every 30 seconds while Home is on screen.
             while !Task.isCancelled {
                 await refreshNearby()
                 await refreshUsualRoutes()
+                await refreshStopAlerts()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
     }
 
     // MARK: Sections
+
+    /// Notices of the saved stops: one collapsible group per agency, each notice with its words and the AI note.
+    private var stopAlertsSection: some View {
+        Section {
+            ForEach(stopAlerts) { agency in
+                DisclosureGroup {
+                    ForEach(Array(agency.notices.enumerated()), id: \.offset) { _, notice in
+                        StopNoticeRow(notice: notice)
+                    }
+                } label: {
+                    Label(agency.name, systemImage: "exclamationmark.bubble")
+                }
+            }
+        } header: {
+            Text("Alerts for saved stops")
+        }
+    }
 
     @ViewBuilder
     private func nextTripSection(_ trip: SavedTrip, now: Date) -> some View {
@@ -272,6 +292,17 @@ struct HomeView: View {
             return
         }
         usualRoutes = (try? await SherlaneJourneyService.list(usual: true)) ?? usualRoutes
+    }
+
+    /// The notices of each saved stop, grouped by agency. A stop whose notices cannot be read adds none: no alert is invented.
+    private func refreshStopAlerts() async {
+        var perStop: [[StopNoticeGroup]] = []
+        for stop in favorites.stops {
+            guard let key = try? TransitousClient.stationKey(fromSaved: stop.stopId ?? stop.id),
+                  let groups = try? await TransitGraphClient.shared.stationNotices(stationKey: key) else { continue }
+            perStop.append(groups)
+        }
+        stopAlerts = StopNotices.byAgency(perStop)
     }
 }
 

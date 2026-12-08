@@ -97,6 +97,7 @@ let core = [
     "Models/LiveMap.swift",
     "Models/TripLive.swift",
     "Models/Aboard.swift",
+    "Models/StopNotices.swift",
     "Shared/WhatsNew.swift",
     "Models/CalendarTrips.swift",
     "Models/ReleaseStory.swift",

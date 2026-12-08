@@ -20,6 +20,8 @@ enum HomeSection: Int, CaseIterable, Sendable {
     case whereTo
     /// Saved lines and connections (what Saved used to hold).
     case saved
+    /// Notices of the saved stops, one group per agency; shown only when a saved stop has one.
+    case stopAlerts
 }
 
 /// What Home knows when it decides which sections to show.
@@ -32,6 +34,8 @@ struct HomeInput: Equatable, Sendable {
     var savedLineOrConnectionCount = 0
     /// Saved places that are not stops (Home, Work, shortcuts and places).
     var savedPlaceCount = 0
+    /// Agencies with a notice at a saved stop (one group per agency).
+    var stopAlertCount = 0
 }
 
 enum HomeRules {
@@ -39,10 +43,13 @@ enum HomeRules {
     static let nearbyRadius: Double = 500
     /// At most this many nearby stops on Home (the rest are on the nearby board).
     static let nearbyLimit = 3
+    /// A usual route's check on Home is repeated when the last one is at least this old (seconds).
+    static let usualRouteCheckAge: TimeInterval = 180
 
     /// The sections that show, in order. "Where to?" is always there: it is how Home starts a trip.
     static func visible(_ input: HomeInput) -> [HomeSection] {
         var sections: [HomeSection] = []
+        if input.stopAlertCount > 0 { sections.append(.stopAlerts) }
         if input.hasNextTrip { sections.append(.nextTrip) }
         if input.validTicketCount > 0 { sections.append(.validTickets) }
         if input.savedStopCount > 0 { sections.append(.savedStops) }
@@ -69,6 +76,12 @@ enum HomeRules {
     /// The ticket Home offers to show with a trip: only when exactly one is valid for it.
     static func singleTicket<T>(_ tickets: [T]) -> T? {
         tickets.count == 1 ? tickets[0] : nil
+    }
+
+    /// Whether a usual route's card checks the route now: never checked, or the last check is `usualRouteCheckAge` old or older.
+    static func usualRouteNeedsCheck(checkedAt: Date?, now: Date) -> Bool {
+        guard let checkedAt else { return true }
+        return now.timeIntervalSince(checkedAt) >= usualRouteCheckAge
     }
 
     /// The nearby stops Home shows: the nearest first, none already saved, at most `nearbyLimit`.

@@ -10,7 +10,10 @@ struct AboardView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var candidates: [Aboard.Candidate] = []
     @State private var loaded = false
-    @State private var errorMessage: String?
+    /// The live vehicles could not be read: a failure, not an empty answer.
+    @State private var loadFailed = false
+    /// Why a chosen vehicle's ride could not be opened.
+    @State private var openMessage: String?
     @State private var opening: String?
     @State private var chosen: Chosen?
 
@@ -32,11 +35,19 @@ struct AboardView: View {
                                 .foregroundStyle(.secondary)
                         } else if !loaded {
                             LogoLoader()
-                        } else if candidates.isEmpty, errorMessage == nil {
-                            Text("No vehicles near you right now.").foregroundStyle(.secondary)
+                        } else if loadFailed {
+                            HStack(spacing: 8) {
+                                Text("Couldn't load live vehicles").foregroundStyle(.secondary)
+                                Spacer(minLength: 4)
+                                Button(L10n.t("Try again")) { Task { await load() } }
+                                    .buttonStyle(.borderless)
+                                    .accessibilityIdentifier("aboardRetry")
+                            }
+                        } else if candidates.isEmpty {
+                            Text("No live vehicles here right now").foregroundStyle(.secondary)
                         }
-                        if let errorMessage {
-                            Text(errorMessage).foregroundStyle(.secondary)
+                        if let openMessage {
+                            Text(openMessage).foregroundStyle(.secondary)
                         }
                         ForEach(candidates) { c in
                             Button { Task { await open(c) } } label: { row(c) }
@@ -84,10 +95,11 @@ struct AboardView: View {
         guard let here = location.coordinate else { return }
         do {
             candidates = try await Aboard.load(here: here)
-            errorMessage = nil
+            loadFailed = false
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-            errorMessage = error.localizedDescription
+            candidates = []
+            loadFailed = true
         }
         loaded = true
     }
@@ -98,17 +110,18 @@ struct AboardView: View {
         do {
             // A live vehicle's ride is opened by its feed and vehicle ids (`vehicleTripId`), never by the track's own id.
             guard let rideId = c.vehicle.rideId else {
-                errorMessage = L10n.t("The map did not say which vehicle this is, so its ride cannot be opened.")
+                openMessage = L10n.t("The map did not say which vehicle this is, so its ride cannot be opened.")
                 return
             }
             guard let leg = try await TransitousClient.shared.trip(id: rideId).legs.first(where: \.isTransit),
                   OnBoardPlan.position(stops: leg.allStops, now: .now) != nil else {
-                errorMessage = L10n.t("This ride has ended.")
+                openMessage = L10n.t("This ride has ended.")
                 return
             }
+            openMessage = nil
             chosen = Chosen(leg: leg, lineName: c.vehicle.lineName)
         } catch {
-            errorMessage = error.localizedDescription
+            openMessage = error.localizedDescription
         }
     }
 }

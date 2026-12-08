@@ -130,7 +130,7 @@ struct TripsView: View {
             }
         case .account:
             if let journey = journeys.first(where: { Self.journeyKey($0) == row.id }) {
-                NavigationLink { SherlaneTripPricesView(legs: journey.routeLegs ?? []) } label: {
+                NavigationLink { accountDestination(journey, past: past) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: row.title).font(.body.weight(.semibold)).lineLimit(1)
                         Text(row.start, format: .dateTime.weekday().day().month().hour().minute())
@@ -138,6 +138,16 @@ struct TripsView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// A dated journey opens the device's saved trip it is (the same trip, by its id); only without one, its prices.
+    @ViewBuilder
+    private func accountDestination(_ journey: SherlaneJourney, past: Bool) -> some View {
+        if let tripId = TripsRules.deviceTripId(clientId: journey.clientId, among: trips.trips.map(\.id)) {
+            SavedTripView(tripId: tripId, detailsFirst: !past)
+        } else {
+            SherlaneTripPricesView(legs: journey.routeLegs ?? [])
         }
     }
 

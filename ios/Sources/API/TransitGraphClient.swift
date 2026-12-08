@@ -45,6 +45,12 @@ final class TransitGraphClient: @unchecked Sendable {
         return try APITransport.decode(T.self, from: try await send("POST", path, query: [], body: data).data)
     }
 
+    /// The notices of the agencies that serve a station (`stations/{id}/notices`), one group per agency. `stationKey` is the
+    /// station's number or permanent id, as `TransitousClient.stationKey(fromSaved:)` gives it.
+    func stationNotices(stationKey: String) async throws -> [StopNoticeGroup] {
+        try await get("stations/\(stationKey)/notices")
+    }
+
     /// A POST with a JSON body already built, answering the body and its headers (see `getAnswer`).
     func postAnswer(_ path: String, json: Data) async throws -> (data: Data, headers: [String: String]) {
         let answer = try await send("POST", path, query: [], body: json)

@@ -109,6 +109,8 @@ struct ItineraryDetailView: View {
     /// The ride being skipped (#324) and what to say when no next one was found.
     @State private var skipping: Int?
     @State private var skipNote: String?
+    /// The map's usual delay per transit leg, by leg index. Empty when the map gave none or the call failed.
+    @State private var legDelayFacts: [Int: TransitGraphMapping.DelayFact] = [:]
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     private var isBikeOrCar: Bool {
@@ -255,6 +257,9 @@ struct ItineraryDetailView: View {
                                    onShowOnMap: { showOnMap(index) },
                                    onSkip: canChange(leg) ? { skipRide(index) } : nil,
                                    isSkipping: skipping == index)
+                    if let fact = legDelayFacts[index], let text = fact.text {
+                        DelayFactNote(text: text, basis: fact.basisText)
+                    }
                     // Wish #47 (#324): a ride you won't catch, swiped aside; the next one replaces it.
                     .swipeActions(edge: .trailing) {
                         if canChange(leg) {
@@ -321,6 +326,7 @@ struct ItineraryDetailView: View {
             earlier = await CatchEarlier.search(itinerary, options: RouteOptions.load())
         }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in exitsChanged += 1 }
+        .task(id: itinerary.id) { await loadDelayFacts() }
         // Road traffic on bus legs without live times (Settings → Smart routing, off by default).
         .task(id: itinerary.id) {
             guard !isBikeOrCar else { return }
@@ -371,6 +377,16 @@ struct ItineraryDetailView: View {
 }
 
 extension ItineraryDetailView {
+    /// The map's usual delay under each transit leg. A failed call shows nothing extra; nothing is worked out here.
+    private func loadDelayFacts() async {
+        guard itinerary.legs.contains(where: \.isTransit) else {
+            legDelayFacts = [:]
+            return
+        }
+        let facts = (try? await TransitousClient.shared.delayFacts(for: itinerary)) ?? []
+        legDelayFacts = Dictionary(facts.map { ($0.legIndex, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// Skip the ride at `index` and take the next one (#324): the legs before it stay, the rest is planned
     /// again from its stop after it leaves, and the new route opens like a route built leg by leg.
     func skipRide(_ index: Int) {
@@ -1228,6 +1244,28 @@ enum TimelineTime {
 
 /// A stop in between in the route detail: a small ring like in the Plan card, "Via Linz Hbf", and the
 /// times there ("10:13 – 10:45", or the time riding through) with the stay asked for.
+/// A ride's usual delay as the map gives it, under the ride: its words and, when the map counts them, the runs behind them.
+/// No percentage or chance is ever shown.
+struct DelayFactNote: View {
+    let text: String
+    let basis: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: text)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if let basis {
+                Text(verbatim: basis)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.leading, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct ViaPassageRow: View {
     let via: PlanVia
     /// "11:15 – 11:47": arriving and leaving again (`PlanVia.times`).

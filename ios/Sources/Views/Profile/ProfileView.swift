@@ -26,6 +26,10 @@ struct ProfileView: View {
                     Label(L10n.t("Settings"), systemImage: "gearshape")
                 }
                 .accessibilityIdentifier("profileSettings")
+                NavigationLink { AboutPublitView() } label: {
+                    Label(L10n.t("About and data sources"), systemImage: "info.circle")
+                }
+                .accessibilityIdentifier("profileAbout")
             }
         }
         .readableWidth()
