@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,9 +46,19 @@ import kotlinx.coroutines.launch
 fun TicketImportScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var consent by remember { mutableStateOf(TicketReadingConsent.get(context)) }
+    var consent by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        try {
+            consent = TicketReadingConsent.status().allowed == true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            status = L10n.t("Couldn't load your choice. Check your connection.")
+        }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -92,7 +103,7 @@ fun TicketImportScreen(onBack: () -> Unit) {
                 onCheckedChange = { next ->
                     scope.launch {
                         try {
-                            TicketReadingConsent.set(context, next)
+                            TicketReadingConsent.set(next)
                             consent = next
                         } catch (e: CancellationException) {
                             throw e

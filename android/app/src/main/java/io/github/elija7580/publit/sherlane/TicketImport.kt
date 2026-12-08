@@ -37,8 +37,6 @@ import java.util.UUID
 
 private const val TAG = "TicketImport"
 private const val CHANNEL = "imports"
-private const val PREFS = "publit-import"
-private const val CONSENT_KEY = "readingConsent"
 
 /** The largest photo or PDF the app uploads. The server has its own limit; this one fails early and says so. */
 const val TICKET_UPLOAD_MAX_BYTES = 10 * 1024 * 1024
@@ -51,14 +49,18 @@ data class SetTicketAiReading(val allowed: Boolean)
 @Serializable
 data class TicketUploadAnswer(val blobKey: String = "", val contentType: String = "")
 
-/** The rider's ticket-reading consent (kept on the phone and sent to the server on every change). */
-object TicketReadingConsent {
-    fun get(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(CONSENT_KEY, false)
+/** `TicketAiReadingResponse`: whether the AI may read this rider's files now, and the rider's answer (null when not asked). */
+@Serializable
+data class TicketAiReadingDto(val available: Boolean = false, val allowed: Boolean? = null)
 
-    /** Saves the choice on the phone and on the account. A failed server call leaves the phone's choice as it was asked. */
-    suspend fun set(context: Context, allowed: Boolean) {
+/** The rider's ticket-reading consent. The account keeps it: the server's answer is the only copy (no phone copy). */
+object TicketReadingConsent {
+    /** `GET importedtickets/ai-reading`. Throws when the account cannot be reached; the caller shows nothing new then. */
+    suspend fun status(): TicketAiReadingDto = SherlaneClient.get<TicketAiReadingDto>("importedtickets/ai-reading")
+
+    /** `PUT importedtickets/ai-reading`. A failed write throws and the caller keeps the answer it had. */
+    suspend fun set(allowed: Boolean) {
         SherlaneClient.put<SetTicketAiReading, Unit>("importedtickets/ai-reading", SetTicketAiReading(allowed))
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(CONSENT_KEY, allowed).apply()
     }
 }
 

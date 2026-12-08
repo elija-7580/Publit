@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import io.github.elija7580.publit.ui.profile.AppPreferences
 
 /** "Ink & Dot": warm grey ground, white cards, ink for the main action, yellow dot as the signature. */
 class Ink(
@@ -25,7 +26,7 @@ val LocalInk = staticCompositionLocalOf { LightInk }
 
 @Composable
 fun PublitTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    val dark = AppPreferences.appearance.isDark(isSystemInDarkTheme())
     val ink = if (dark) DarkInk else LightInk
     val base = if (dark) darkColorScheme() else lightColorScheme()
     val scheme = base.copy(
