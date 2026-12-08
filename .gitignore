@@ -17,3 +17,6 @@ ios/Watch/Assets.xcassets/AppIcon.appiconset/*.png
 
 # Local and CI build logs (published to the ci-results branch, not to main)
 ci/
+
+# Android Studio settings
+android/.idea/
