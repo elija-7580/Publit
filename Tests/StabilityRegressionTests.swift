@@ -112,4 +112,34 @@ final class StabilityRegressionTests: XCTestCase {
         let old = #"{"maxWalkMinutes":15,"firstMile":"teleport"}"#
         XCTAssertEqual(try JSONDecoder().decode(RouteOptions.self, from: Data(old.utf8)).firstMile, .walk)
     }
+
+    // MARK: Smaller plan answers (Dec 2026, "requests time out")
+
+    func testLegAlternativesOnlyForSearchesLeavingSoon() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertTrue(TransitousClient.wantsLegAlternatives(time: nil, now: now), "now: the live trip needs backups")
+        XCTAssertTrue(TransitousClient.wantsLegAlternatives(time: now.addingTimeInterval(3600), now: now))
+        XCTAssertFalse(TransitousClient.wantsLegAlternatives(time: now.addingTimeInterval(3 * 3600), now: now))
+        XCTAssertFalse(TransitousClient.wantsLegAlternatives(time: now.addingTimeInterval(86_400), now: now), "tomorrow")
+        XCTAssertTrue(TransitousClient.wantsLegAlternatives(time: now.addingTimeInterval(-600), now: now))
+    }
+
+    func testPlanQueryLeavesOutLegAlternativesWhenAsked() {
+        let smart = SmartRouting.Request(enabled: true)
+        func names(_ alternatives: Bool) -> Set<String> {
+            Set(TransitousClient.planQuery(from: LatLon(lat: 48.2, lon: 16.37), to: LatLon(lat: 48.3, lon: 14.28), time: nil,
+                                           arriveBy: false, smart: smart, legAlternatives: alternatives).map(\.name))
+        }
+        XCTAssertTrue(names(true).contains("numLegAlternatives"))
+        XCTAssertFalse(names(false).contains("numLegAlternatives"))
+        XCTAssertTrue(names(false).contains("slowDirect"), "the rest of smart routing stays")
+    }
+
+    func testRefreshAsksForLegAlternativesWithSmartRouting() {
+        let on = Dictionary(uniqueKeysWithValues: TransitousClient.refreshQuery(itineraryId: "x", smart: true).map { ($0.name, $0.value) })
+        XCTAssertEqual(on["numLegAlternatives"], "2")
+        XCTAssertEqual(on["withFares"], "false")
+        let off = TransitousClient.refreshQuery(itineraryId: "x", smart: false).map(\.name)
+        XCTAssertFalse(off.contains("numLegAlternatives"))
+    }
 }

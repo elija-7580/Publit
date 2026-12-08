@@ -830,7 +830,10 @@ final class SectionPlanModel {
         // made every section a search of up to half a minute, one after the other, and a car or a rented
         // bike is not waiting at a place in between anyway. A section by car or bike is its own way to travel.
         return try await TransitousClient.shared.plan(from: q.from, to: q.to, time: q.time, arriveBy: q.arriveBy,
-                                                      options: q.options.applied(to: SectionPlanModel.sectionBase(RouteOptions.load())), stops: q.stops).itineraries
+                                                      options: q.options.applied(to: SectionPlanModel.sectionBase(RouteOptions.load())), stops: q.stops,
+                                                      // Several sections are searched at once: without the next vehicles per
+                                                      // ride each answer is about a third as large (Dec 2026, timeouts).
+                                                      legAlternatives: false).itineraries
     }
 
     /// The route options for a section by public transport: the user's own, walking to the first stop.
