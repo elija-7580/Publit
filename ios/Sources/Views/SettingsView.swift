@@ -3,6 +3,8 @@ import SwiftUI
 /// Settings and credits, behind the gear in the top-left corner of every tab.
 /// Credits for the data sources live here once instead of under every list.
 struct SettingsView: View {
+    /// Set when a Profile row opens one page of Settings directly (pushed, no start page). Nil shows the whole start page.
+    var category: SettingsCategory?
     @Environment(\.dismiss) private var dismiss
     @Environment(TicketStore.self) private var tickets
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
@@ -32,6 +34,10 @@ struct SettingsView: View {
     @State private var showStory = false
     /// Text in the settings search.
     @State private var query = ""
+
+    init(category: SettingsCategory? = nil) {
+        self.category = category
+    }
 
     /// Version, device and what Publit recorded, under every report (email or GitHub).
     private var reportFooter: String {
@@ -82,6 +88,15 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        if let category {
+            page(category)
+                .task { await loadReports() }
+        } else {
+            startPage
+        }
+    }
+
+    private var startPage: some View {
         NavigationStack {
             List {
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -180,10 +195,6 @@ struct SettingsView: View {
                     } header: {
                         Text("Publit")
                     }
-                    // The optional Publit account: sign in, tickets, saved places and routes online.
-                    Section {
-                        AccountSettingsRow()
-                    }
                     Section {
                         ForEach(SettingsCategory.allCases.filter(\.isShown)) { c in categoryLink(c) }
                     }
@@ -210,19 +221,7 @@ struct SettingsView: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search settings"))
             // Once per opening, on the list: on the section it ran again each time the section scrolled
             // back in, and rows appearing and disappearing made the screen jump back and forth.
-            .task {
-                guard summary == nil else { return }
-                let loaded = await Task.detached(priority: .utility) {
-                    (HangLog.shared.summary, HangLog.shared.writeReport(), DataExport.write())
-                }.value
-                var t = Transaction()
-                t.disablesAnimations = true
-                withTransaction(t) {
-                    summary = loaded.0
-                    reportURL = loaded.1
-                    exportURL = loaded.2
-                }
-            }
+            .task { await loadReports() }
             .navigationDestination(isPresented: $showSupport) { SupportView() }
             .fullScreenCover(isPresented: $showStory) {
                 if let story = ReleaseStory.all.first {
@@ -237,6 +236,21 @@ struct SettingsView: View {
             }
         }
     }
+    /// The diagnostics, the report text and the data export: read once per opening of Settings or of one of its pages.
+    private func loadReports() async {
+        guard summary == nil else { return }
+        let loaded = await Task.detached(priority: .utility) {
+            (HangLog.shared.summary, HangLog.shared.writeReport(), DataExport.write())
+        }.value
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) {
+            summary = loaded.0
+            reportURL = loaded.1
+            exportURL = loaded.2
+        }
+    }
+
     /// One category on the start page: a symbol in a soft tile, the name, and its current value where there is one.
     private func categoryLink(_ c: SettingsCategory) -> some View {
         NavigationLink { page(c) } label: {

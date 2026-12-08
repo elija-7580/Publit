@@ -6,26 +6,11 @@ import CryptoKit
 import SwiftUI
 import UIKit
 
-// MARK: - Entry in Settings
+// MARK: - The sign-in screen
 
-/// The row in Settings that opens the Sherlane account.
-struct AccountSettingsRow: View {
-    @ObservedObject private var auth = SherlaneAuth.shared
-
-    var body: some View {
-        NavigationLink {
-            SherlaneAccountView()
-        } label: {
-            Label(auth.isSignedIn ? (auth.email ?? L10n.t("Account")) : L10n.t("Sign in to Sherlane"),
-                  systemImage: "person.crop.circle")
-        }
-    }
-}
-
-// MARK: - The account screen
-
-/// Sign-in and register (email and password, Sign in with Apple), and, once signed in, the email, the password, sign-out
-/// and account deletion. Google is a stub until the app decides on Google's SDK (see `googleButton`).
+/// Sign-in and register (email and password, Sign in with Apple), reached from the Profile tab's "Sign in". Once the rider
+/// is signed in the screen closes itself; the account's own rows (personal information, password, travellers, sign-out and
+/// deletion) are on the Profile tab.
 struct SherlaneAccountView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case signIn, register
@@ -33,36 +18,25 @@ struct SherlaneAccountView: View {
     }
 
     @ObservedObject private var auth = SherlaneAuth.shared
-    @State private var shopShown = false
+    @Environment(\.dismiss) private var dismiss
     @State private var mode: Mode = .signIn
     @State private var email = ""
     @State private var password = ""
     @State private var fullName = ""
-    @State private var currentPassword = ""
-    @State private var newPassword = ""
-    @State private var deletePassword = ""
-    @State private var confirmDelete = false
     @State private var busy = false
     @State private var message: String?
 
     var body: some View {
         Form {
-            if auth.isSignedIn {
-                signedInSections
-            } else {
-                signedOutSections
-            }
+            signedOutSections
             if let message {
                 Section { Text(message).foregroundStyle(.red) }
             }
         }
         .navigationTitle(L10n.t("Sherlane account"))
         .disabled(busy)
-        .task { if auth.isSignedIn { await loadProfile() } }
-        .confirmationDialog(L10n.t("Delete the account and what it holds? This cannot be undone."),
-                            isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(L10n.t("Delete account"), role: .destructive) { deleteAccount() }
-            Button(L10n.t("Cancel"), role: .cancel) {}
+        .onChange(of: auth.isSignedIn) { _, signedIn in
+            if signedIn { dismiss() }
         }
     }
 
@@ -123,93 +97,6 @@ struct SherlaneAccountView: View {
             .disabled(true)
     }
 
-    // MARK: Signed in
-
-    @ViewBuilder
-    private var signedInSections: some View {
-        Section {
-            NavigationLink {
-                SherlaneUsualRoutesView()
-            } label: {
-                Text(L10n.t("Usual routes"))
-            }
-            NavigationLink {
-                SherlaneImportView()
-            } label: {
-                Text(L10n.t("Import a ticket"))
-            }
-            // The Shop only while the server's switch is on (`shop/status`); any failure hides it.
-            if shopShown {
-                NavigationLink {
-                    SherlaneShopView()
-                } label: {
-                    Text(L10n.t("Shop"))
-                }
-            }
-        }
-        .task { shopShown = await SherlaneShop.isShown() }
-        Section {
-            LabeledContent(L10n.t("Email"), value: auth.email ?? "")
-        }
-        Section {
-            if auth.profile?.hasPassword == false {
-                SecureField(L10n.t("New password"), text: $newPassword)
-                    .textContentType(.newPassword)
-                Button(L10n.t("Set password")) {
-                    let secret = newPassword
-                    run {
-                        try await auth.setPassword(new: secret)
-                        await loadProfileQuietly()
-                        newPassword = ""
-                    }
-                }
-                .disabled(newPassword.count < 12)
-            } else {
-                SecureField(L10n.t("Current password"), text: $currentPassword)
-                    .textContentType(.password)
-                SecureField(L10n.t("New password"), text: $newPassword)
-                    .textContentType(.newPassword)
-                Button(L10n.t("Change password")) {
-                    let current = currentPassword
-                    let secret = newPassword
-                    run {
-                        try await auth.changePassword(current: current, new: secret)
-                        currentPassword = ""
-                        newPassword = ""
-                    }
-                }
-                .disabled(currentPassword.isEmpty || newPassword.count < 12)
-            }
-        } header: {
-            Text(L10n.t("Password"))
-        } footer: {
-            Text(L10n.t("At least 12 characters."))
-        }
-        Section {
-            Button(L10n.t("Sign out"), role: .destructive) {
-                busy = true
-                Task {
-                    await auth.logout()
-                    busy = false
-                }
-            }
-        }
-        Section {
-            if auth.profile?.hasPassword != false {
-                SecureField(L10n.t("Password"), text: $deletePassword)
-                    .textContentType(.password)
-            }
-            Button(L10n.t("Delete account"), role: .destructive) {
-                confirmDelete = true
-            }
-            .disabled(auth.profile?.hasPassword != false && deletePassword.isEmpty)
-        } header: {
-            Text(L10n.t("Delete account"))
-        } footer: {
-            Text(L10n.t("Deleting the account removes it and what it holds on Sherlane. Confirm with your password, or with Sign in with Apple when the account has no password."))
-        }
-    }
-
     // MARK: Actions
 
     private func run(_ work: @escaping () async throws -> Void) {
@@ -227,18 +114,6 @@ struct SherlaneAccountView: View {
         }
     }
 
-    private func loadProfile() async {
-        do {
-            try await auth.refreshProfile()
-        } catch {
-            message = AccountMessage.text(for: error)
-        }
-    }
-
-    private func loadProfileQuietly() async {
-        try? await auth.refreshProfile()
-    }
-
     private func signInWithApple() {
         run {
             let credential = try await AppleSignInFlow.shared.signIn()
@@ -246,20 +121,6 @@ struct SherlaneAccountView: View {
                                            authorizationCode: credential.authorizationCode,
                                            rawNonce: credential.rawNonce,
                                            fullName: credential.fullName)
-        }
-    }
-
-    private func deleteAccount() {
-        let hasPassword = auth.profile?.hasPassword != false
-        let secret = deletePassword
-        run {
-            if hasPassword {
-                try await auth.deleteAccount(password: secret)
-            } else {
-                let credential = try await AppleSignInFlow.shared.signIn()
-                try await auth.deleteAccount(password: nil, appleIdToken: credential.identityToken, appleRawNonce: credential.rawNonce)
-            }
-            deletePassword = ""
         }
     }
 }

@@ -25,8 +25,8 @@ enum AppInfo {
     static let websiteURL = URL(string: "https://publit.eu/")!
     /// Where "Report a problem → By email" goes.
     static let supportEmail = "support@publit.eu"
-    static let privacyURL = URL(string: "https://publit.eu/privacy/")!
-    /// Apple's standard licence agreement, which covers monthly support.
-    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    /// Publit's privacy policy and terms of use, on the SherlaneAPI server (Profile → Support and more).
+    static let privacyURL = URL(string: "https://api.sherlane.unseenhorizonshq.com/legal/privacy.html")!
+    static let termsURL = URL(string: "https://api.sherlane.unseenhorizonshq.com/legal/terms.html")!
     static let osmCopyrightURL = URL(string: "https://www.openstreetmap.org/copyright")!
 }
