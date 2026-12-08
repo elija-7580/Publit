@@ -86,7 +86,6 @@ flowchart LR
   end
   App -- "HTTPS" --> TG["TransitGraph API<br/>(map, routing, live data)"]
   App -- "HTTPS" --> SL["Sherlane API<br/>(accounts, tickets, fares)"]
-  App -. "optional" .-> S["pass-signer<br/>(Cloudflare Worker)"]
   App --- Store
   W --- Store
 ```
@@ -115,7 +114,6 @@ android/          Kotlin/Compose phone app and Wear OS app
 shared/           api/ (the APIs' OpenAPI descriptions) and fixtures/ (recorded answers from our APIs)
 fastlane/         store metadata (Google Play texts and screenshots)
 tools/coverage/   generator of the coverage atlas (monthly)
-services/         pass-signer (Cloudflare Worker for Wallet pass signatures)
 scripts/          CI signing helper
 docs/             design, data sources, coverage, CI, localization notes
 ```
