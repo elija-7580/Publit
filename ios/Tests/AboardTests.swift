@@ -42,4 +42,21 @@ final class AboardTests: XCTestCase {
         XCTAssertEqual(box.max.lat - here.lat, 600 / 111_000, accuracy: 1e-9)
         XCTAssertGreaterThan(box.max.lon - here.lon, box.max.lat - here.lat)
     }
+
+    /// A live vehicle standing `lon` east of `here`.
+    private func vehicle(_ id: String, lon: Double) -> LiveVehicle {
+        LiveVehicle(id: id, name: id, mode: "TRAM", colorHex: "#000000", coordinate: LatLon(lat: here.lat, lon: lon),
+                    heading: nil, nextStop: "", delayMinutes: 0, realTime: true)
+    }
+
+    func testLiveVehiclesAreNearestFirstAndFarOnesLeftOut() {
+        let list = Aboard.candidates(vehicles: [vehicle("far", lon: 11.6000), vehicle("near", lon: 11.5820), vehicle("mine", lon: 11.5800)],
+                                     here: here)
+        XCTAssertEqual(list.map(\.id), ["mine", "near"])
+    }
+
+    func testLiveVehiclesAtMostEight() {
+        let vehicles = (0..<12).map { vehicle("v\($0)", lon: 11.5800 + Double($0) * 0.0001) }
+        XCTAssertEqual(Aboard.candidates(vehicles: vehicles, here: here).count, Aboard.maxShown)
+    }
 }

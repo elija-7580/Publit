@@ -4,13 +4,11 @@ import Foundation
 
 /// "I'm already on board" (Nearby): the trams, buses and trains around you right now, nearest
 /// first, so you can pick the one you sit in and plan on from it without first finding its stop
-/// and departure. Positions are the same estimates as on the live map (`/map/trips`).
+/// and departure. Positions are the same estimates as on the live map (the map's live vehicles).
 enum Aboard {
     /// Vehicles farther away than this are not the one you sit in (GPS and estimated positions both drift).
     static let radius = 400.0
     static let maxShown = 8
-    /// Zoom asked from `/map/trips`: close in, with buses and fine shapes.
-    static let zoom = 16
 
     struct Candidate: Identifiable, Hashable, Sendable {
         let vehicle: LiveVehicle
@@ -28,20 +26,22 @@ enum Aboard {
 
     /// The vehicles within `radius` of `here` at `t`, nearest first, at most `maxShown`.
     static func candidates(_ tracks: [VehicleTrack], here: LatLon, at t: Date, radius: Double = radius) -> [Candidate] {
-        let list = tracks.compactMap { track -> Candidate? in
-            guard let v = track.vehicle(at: t) else { return nil }
+        candidates(vehicles: tracks.compactMap { $0.vehicle(at: t) }, here: here, radius: radius)
+    }
+
+    /// The given vehicles within `radius` of `here`, nearest first, at most `maxShown`.
+    static func candidates(vehicles: [LiveVehicle], here: LatLon, radius: Double = radius) -> [Candidate] {
+        let list = vehicles.compactMap { v -> Candidate? in
             let d = here.distance(to: v.coordinate)
             return d <= radius ? Candidate(vehicle: v, meters: d) : nil
         }
         return Array(list.sorted { $0.meters != $1.meters ? $0.meters < $1.meters : $0.id < $1.id }.prefix(maxShown))
     }
 
-    /// Asks the server for the vehicles around `here` now.
-    static func load(here: LatLon, now: Date = Date()) async throws -> [Candidate] {
+    /// Asks the map for the live vehicles around `here` now. A failed call throws; the caller shows it.
+    static func load(here: LatLon) async throws -> [Candidate] {
         let (lo, hi) = box(around: here, meters: radius * 1.5)
-        let segments = try await TransitousClient.shared.mapTrips(
-            min: lo, max: hi, zoom: zoom, start: now.addingTimeInterval(-LiveMap.lookBack), end: now.addingTimeInterval(5 * 60))
-        let snapshot = LiveMap.build(segments, filter: .all, precision: 5, tolerance: 2, tier: .detail, buses: true)
-        return candidates(snapshot.tracks, here: here, at: now)
+        let vehicles = try await TransitousClient.shared.mapTrips(min: lo, max: hi)
+        return candidates(vehicles: vehicles, here: here)
     }
 }

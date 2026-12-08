@@ -116,17 +116,31 @@ final class TransitousClient: @unchecked Sendable {
         throw TransitGraphMapping.unavailable(L10n.t("Cycling or driving the whole way"))
     }
 
-    /// A live vehicle's trip, by the id `vehicleTripId` builds (`veh:{feedId}:{vehicleId}`): the map's trip of that vehicle
-    /// (`realtime/vehicles/{feedId}/{vehicleId}/trip`), as one leg. Any other id is not offered by the map's API yet.
+    /// A trip as one transit leg, by its id. A `veh:` id (`vehicleTripId`) is a live vehicle, read from
+    /// `realtime/vehicles/{feedId}/{vehicleId}/trip`. Any other id is a planned ride's MOTIS trip id, read from
+    /// `realtime/rides?tripId=` with its live estimates. A ride whose timetable changed says so, and an id the map does not
+    /// take (an old routing service's) is refused, never guessed.
     func trip(id: String) async throws -> Itinerary {
-        guard let vehicle = Self.vehicleKey(id) else {
-            throw TransitGraphMapping.unavailable(L10n.t("The live trip of a ride"))
+        if let vehicle = Self.vehicleKey(id) {
+            let path = "realtime/vehicles/\(Self.pathSegment(vehicle.feedId))/\(Self.pathSegment(vehicle.vehicleId))/trip"
+            let answer = try await asking { try await self.mapApi.getAnswer(path) }
+            let ids = try TransitGraphMapping.vehicleTripStationIds(answer.data, decoder: decoder)
+            let stations = try await stationsById(ids)
+            return try TransitGraphMapping.vehicleTrip(answer.data, id: id, stations: stations, decoder: decoder)
         }
-        let path = "realtime/vehicles/\(Self.pathSegment(vehicle.feedId))/\(Self.pathSegment(vehicle.vehicleId))/trip"
-        let answer = try await asking { try await self.mapApi.getAnswer(path) }
+        guard !id.isEmpty else { throw TransitGraphMapping.unavailable(L10n.t("The live trip of a ride")) }
+        let answer: (data: Data, headers: [String: String])
+        do {
+            answer = try await mapApi.getAnswer("realtime/rides", query: [URLQueryItem(name: "tripId", value: id)])
+        } catch let problem as ApiProblem where problem.status == 400 {
+            // The map does not take this id: it is not one of our trip ids.
+            throw TransitGraphMapping.unavailable(L10n.t("The live trip of a ride"))
+        } catch let problem as ApiProblem {
+            throw TransitGraphMapping.error(for: problem)
+        }
         let ids = try TransitGraphMapping.vehicleTripStationIds(answer.data, decoder: decoder)
         let stations = try await stationsById(ids)
-        return try TransitGraphMapping.vehicleTrip(answer.data, id: id, stations: stations, decoder: decoder)
+        return try TransitGraphMapping.vehicleTrip(answer.data, id: id, stations: stations, decoder: decoder, ride: true)
     }
 
     /// The trip id of a live vehicle, which `trip(id:)` reads back.
@@ -173,10 +187,7 @@ final class TransitousClient: @unchecked Sendable {
     /// operator or trip id cannot be asked, and keeps its times. The answer lists the legs asked, in order, so each leg is
     /// matched by its position in its own call (at most `statusLegLimit` legs per call).
     func refresh(itinerary: Itinerary) async throws -> Itinerary {
-        let asked = itinerary.legs.indices.filter { index in
-            let leg = itinerary.legs[index]
-            return leg.isTransit && leg.operatorGlobalId != nil && leg.tripId != nil
-        }
+        let asked = Self.askedLegs(itinerary)
         var current = itinerary
         for start in stride(from: 0, to: asked.count, by: Self.statusLegLimit) {
             let chunk = Array(asked[start..<Swift.min(start + Self.statusLegLimit, asked.count)])
@@ -186,6 +197,28 @@ final class TransitousClient: @unchecked Sendable {
             current = try TransitGraphMapping.applyStatus(answer.data, to: current, asked: chunk, decoder: decoder)
         }
         return current
+    }
+
+    /// The usual delay at each transit leg's boarding stop, from the map's reliability read (`journeys/status`). Only the
+    /// legs the map can check (an operator and a trip id) have one. Nothing is computed here: each fact is the map's.
+    func delayFacts(for itinerary: Itinerary) async throws -> [TransitGraphMapping.DelayFact] {
+        let asked = Self.askedLegs(itinerary)
+        var facts: [TransitGraphMapping.DelayFact] = []
+        for start in stride(from: 0, to: asked.count, by: Self.statusLegLimit) {
+            let chunk = Array(asked[start..<Swift.min(start + Self.statusLegLimit, asked.count)])
+            let body = try JSONSerialization.data(withJSONObject: ["legs": chunk.map { Self.statusRequest(itinerary.legs[$0]) }])
+            let answer = try await asking { try await self.mapApi.postAnswer("journeys/status", json: body) }
+            facts += try TransitGraphMapping.delayFacts(answer.data, asked: chunk, decoder: decoder)
+        }
+        return facts
+    }
+
+    /// The indices of the transit legs the map can check: an operator and a trip id on the leg.
+    private static func askedLegs(_ itinerary: Itinerary) -> [Int] {
+        itinerary.legs.indices.filter { index in
+            let leg = itinerary.legs[index]
+            return leg.isTransit && leg.operatorGlobalId != nil && leg.tripId != nil
+        }
     }
 
     private static func statusRequest(_ leg: Leg) -> [String: Any] {
@@ -247,9 +280,22 @@ final class TransitousClient: @unchecked Sendable {
         return stops
     }
 
-    /// Vehicles running in a map rectangle. The map has no such list yet.
-    func mapTrips(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
-        throw TransitGraphMapping.unavailable(L10n.t("The vehicles on the map"))
+    /// The live vehicles in a map rectangle (`realtime/vehicles`, the box of all four bounds, rounded to hundredths as the
+    /// map page rounds them). A failed call is an error the caller shows; an empty answer is an empty list.
+    func mapTrips(min: LatLon, max: LatLon) async throws -> [LiveVehicle] {
+        let query = [
+            URLQueryItem(name: "minLat", value: Self.hundredths(min.lat)),
+            URLQueryItem(name: "minLon", value: Self.hundredths(min.lon)),
+            URLQueryItem(name: "maxLat", value: Self.hundredths(max.lat)),
+            URLQueryItem(name: "maxLon", value: Self.hundredths(max.lon)),
+        ]
+        let answer = try await asking { try await self.mapApi.getAnswer("realtime/vehicles", query: query) }
+        return try TransitGraphMapping.liveVehicles(answer.data, decoder: decoder)
+    }
+
+    /// A coordinate rounded to hundredths, as text (the map page's own rounding of its box).
+    static func hundredths(_ value: Double) -> String {
+        String((value * 100).rounded() / 100)
     }
 
     /// Bike and scooter sharing stations in a map rectangle (`mobility/stations`). The map has no vehicle positions here.
