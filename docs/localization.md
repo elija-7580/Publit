@@ -19,8 +19,8 @@ including one/few/many/other in Polish, Ukrainian and Czech, and one/few/other
 in Romanian. Romanian has no CLDR `many` category.
 
 `LocalizationTests` checks language coverage, placeholder preservation and
-plural variants. UI test F08 captures German Plan, Settings, Nearby and Saved
-screens. These tests do not replace native-speaker review or on-device checks
+plural variants. UI test F08 captures German navigation, route planning and long Settings
+footers. These tests do not replace native-speaker review or on-device checks
 with accessibility text sizes.
 
 English keys in model code go through `L10n`; SwiftUI literals are localized

@@ -123,7 +123,7 @@ Wallet passes are `sharingProhibited` and have no web service, so they are never
 ## Wiring it in (when the design is approved)
 
 - [x] Inject a `PassStore` in `PublitApp` and run `importLegacy` for existing tickets.
-- [x] Tickets tab with `PassWalletView`; ticket deep links open `PassDetailView` or the trip's tickets.
+- [x] Tickets tab (`TicketsTabView`, Wallet | Shop switch) with `PassWalletView`; ticket deep links open `PassDetailView` or the trip's tickets.
 - [x] Trip screens: `passes(forTrip:at:)` with "Show ticket" (one ticket with a code opens the code directly).
 - [x] Live Activity "Show ticket" with the new store.
 - [ ] Siri "Show ticket".

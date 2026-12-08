@@ -16,7 +16,7 @@ It requests a new timeline after 15 minutes, subject to system scheduling.
 ## Siri and Shortcuts
 
 Actions: Next departures (choose a stop), Route home, Route to work, Show ticket.
-Set Home/Work under Saved first. If missing, the action opens Saved to set them.
+Set Home/Work on the Home tab first. If missing, the action opens Home to set them.
 Invocation phrases include the app name; for example in German:
 
 - "Nächste Abfahrten in Publit"

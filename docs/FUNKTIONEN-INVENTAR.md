@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**312 Views, 11 App Intents, 5 Widgets in 123 Dateien.**
+**317 Views, 11 App Intents, 5 Widgets in 125 Dateien.**
 
 ## `ios/Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `SherlaneAccountView`
@@ -109,7 +109,11 @@
 
 ## `ios/Sources/Views/AboardView.swift`
 - Views: `AboardView`
-- Sichtbare Texte: Waiting for your location… · No vehicles near you right now. · Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest. · I'm already on board · Done · Next stop: %@ · %@ away · %lld min late · The map did not say which vehicle this is, so its ride cannot be opened. · This ride has ended.
+- Sichtbare Texte: Waiting for your location… · Couldn't load live vehicles · Try again · No live vehicles here right now · Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest. · I'm already on board · Done · Next stop: %@ · %@ away · %lld min late · The map did not say which vehicle this is, so its ride cannot be opened. · This ride has ended.
+
+## `ios/Sources/Views/AboutPublitView.swift`
+- Views: `AboutSections`, `AboutPublitView`
+- Sichtbare Texte: Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device. · Data sources · About and data sources
 
 ## `ios/Sources/Views/AreaPlanViews.swift`
 - Views: `AreaRadiusButton`, `AreaRadiusSheet`, `AreaMeetingRow`
@@ -220,12 +224,16 @@
 - Views: `GoNowView`
 - Sichtbare Texte: From · Change · Later connections · From your location · from %@ · Route · Done
 
+## `ios/Sources/Views/Home/HomeCards.swift`
+- Views: `StopNoticeRow`, `HomeUsualRouteCard`
+- Sichtbare Texte: Read by AI. It may be wrong. · From this notice · Checking this route… · No changes on this route · Your usual route has a change. Open it to see what. · Couldn't check this route just now · Try again
+
 ## `ios/Sources/Views/Home/HomeView.swift`
 - Views: `HomeView`, `HomeStopBoard`, `HomeNearbyRow`
-- Sichtbare Texte: Valid now · Saved stops · Usual routes · All nearby departures · Nearby · Couldn't load nearby stops. · Nothing saved yet · Flag a stop on the map to see its departures here. · Open Map · Home · Show ticket · Next trip · Where to? · Remove · Change · Last connection · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Work · Make a shortcut · Home and Work · Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app. · Way back · Saved · Couldn't load departures · Try again · No departures soon
+- Sichtbare Texte: Valid now · Saved stops · Usual routes · All nearby departures · Nearby · Couldn't load nearby stops. · Nothing saved yet · Flag a stop on the map to see its departures here. · Open Map · Home · Alerts for saved stops · Show ticket · Next trip · Where to? · Remove · Change · Last connection · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Work · Make a shortcut · Home and Work · Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app. · Way back · Saved · Couldn't load departures · Try again · No departures soon
 
 ## `ios/Sources/Views/ItineraryDetailView.swift`
-- Views: `CompareMapView`, `ItineraryDetailView`, `RouteSummary`, `RouteMap`, `RouteMark`, `VehicleKindLine`, `LegRow`, `GetOffButton`, `StatusBanner`, `TimelineLegRow`, `TimelineEndRow`, `TimelineRail`, `LeaveHero`, `ViaPassageRow`
+- Views: `CompareMapView`, `ItineraryDetailView`, `RouteSummary`, `RouteMap`, `RouteMark`, `VehicleKindLine`, `LegRow`, `GetOffButton`, `StatusBanner`, `TimelineLegRow`, `TimelineEndRow`, `TimelineRail`, `LeaveHero`, `DelayFactNote`, `ViaPassageRow`
 - Sichtbare Texte: Destination · Driving times are without traffic and parking. · Steps · Next one · Return trip · Routes back from the destination, leaving from the time you arrive. · Route · The connection could not be loaded. Check your connection and try again. · No later departure found. · Live · Cancelled · Rail replacement bus · Timetable · This trip is cancelled. · Pick up at %@ · Return at %@ · Rent in the provider's app · +%lld min · Platform %@ · Reminder set · Remind me to get off · We'll notify you at %@. · This stop is less than two minutes away. · Allow notifications for Publit in Settings. · On time · Show on map · Line %@: all stops and map · Board at %@ · Get off at %@ · Service changes on this route · Go on another way · Take the next one · Change somewhere else · Arrive · Via %@
 
 ## `ios/Sources/Views/LaunchSplash.swift`
@@ -299,7 +307,7 @@
 
 ## `ios/Sources/Views/Profile/ProfileView.swift`
 - Views: `ProfileView`
-- Sichtbare Texte: Usual routes · Account · Send feedback · Settings · Profile
+- Sichtbare Texte: Usual routes · Account · Send feedback · Settings · About and data sources · Profile
 
 ## `ios/Sources/Views/PublitLogo.swift`
 - Views: `PublitLogo`, `PublitAppIcon`
@@ -361,7 +369,7 @@
 
 ## `ios/Sources/Views/SettingsView.swift`
 - Views: `SettingsView`, `SettingsButton`
-- Sichtbare Texte: Support Publit · What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Publit · No settings match your search. · Search settings · Settings · Done · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Nearby · Map style · Points of interest · Open directions in · Platform map · Departures by platform · Change guide · Stations · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Own timetables · Export my data · Data · Times marked live come from the operator's real-time feed; all others are timetable times. · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Diagnostics · Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
+- Sichtbare Texte: Support Publit · What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Publit · No settings match your search. · Search settings · Settings · Done · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Nearby · Map style · Points of interest · Open directions in · Platform map · Departures by platform · Change guide · Stations · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Own timetables · Export my data · Data · Times marked live come from the operator's real-time feed; all others are timetable times. · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Diagnostics
 
 ## `ios/Sources/Views/SharedRouteView.swift`
 - Views: `SharedRouteView`
