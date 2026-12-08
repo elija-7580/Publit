@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -162,7 +163,7 @@ private data class StopBoard(
  * their departures, usual routes, nearby stops, Where to and the shortcuts, and the saved lines, connections and places.
  * Departures refresh every 30 seconds while Home is in front; a failed board says so and offers Try again.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(vm: NearbyViewModel, client: TransitousClient, favorites: FavoritesStore, trips: TripStore, passes: PassStore,
                actions: HomeActions) {

@@ -87,7 +87,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
     val upcoming = it.endTime > Instant.now()
     val share = {
         val text = (if (upcoming) L10n.f("I'm arriving at %@ at %@.", toName, Fmt.time(it.endTime, it.legs.lastOrNull()?.to?.tz))
-            else "$fromName → $toName") + "\n" + link
+            else "$fromName → $toName")
         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
