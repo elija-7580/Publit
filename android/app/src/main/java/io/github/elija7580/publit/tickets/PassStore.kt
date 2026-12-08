@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.tickets
 
+import io.github.elija7580.publit.core.moveOver
 import io.github.elija7580.publit.data.SavedLists
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -107,7 +108,7 @@ class PassStore(dir: File) {
 
     private fun set(list: List<TicketPass>) {
         _passes.value = list
-        runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(json.encodeToString(ser, list)); tmp.renameTo(file) }
+        runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(json.encodeToString(ser, list)); tmp.moveOver(file) }
     }
 
     companion object { const val MAX_DOCUMENT_BYTES = 25 * 1024 * 1024 }

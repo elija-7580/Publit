@@ -25,11 +25,18 @@ class ChangeFactsTest {
         mode = mode, from = stop, to = stop, duration = (endMin - startMin) * 60,
         startTime = t0.plusSeconds(startMin * 60L), endTime = t0.plusSeconds(endMin * 60L), tripId = tripId, cancelled = cancelled)
 
-    /** A change with [spare] minutes left after a walk of [walk] seconds, the way the app builds it. */
+    /**
+     * A change with [spare] minutes left after a walk of [walk] seconds, the way the app builds it: the leaving vehicle
+     * departs the walk plus the spare minutes after the arriving one, so the legs and the numbers agree.
+     */
     private fun change(spare: Double, walk: Int = 180, source: SmartRouting.Change.Source = SmartRouting.Change.Source.Planned,
-                       cancelled: Boolean? = null): SmartRouting.Change =
-        SmartRouting.Change(stopName = "P", incoming = leg("BUS", 0, 10), outgoing = leg("TRAM", 11, 20, cancelled = cancelled),
+                       cancelled: Boolean? = null): SmartRouting.Change {
+        val departs = t0.plusSeconds(10 * 60L + walk + Math.round(spare * 60))
+        val outgoing = Leg(mode = "TRAM", from = stop, to = stop, duration = 9 * 60, startTime = departs,
+            endTime = departs.plusSeconds(9 * 60L), cancelled = cancelled)
+        return SmartRouting.Change(stopName = "P", incoming = leg("BUS", 0, 10), outgoing = outgoing,
             outgoingIndex = 1, walkSeconds = walk, spareMinutes = spare, source = source)
+    }
 
     private fun route(id: String, vararg legs: Leg) = Itinerary(id = id, duration = 60 * 30, startTime = legs.first().startTime,
         endTime = legs.last().endTime, legs = legs.toList())

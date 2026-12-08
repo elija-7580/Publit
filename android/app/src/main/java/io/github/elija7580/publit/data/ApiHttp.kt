@@ -8,7 +8,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.serializer
 import java.net.HttpURLConnection
 import java.net.URL
@@ -23,8 +22,9 @@ class ApiProblem(val status: Int, val code: String?, val title: String?) : Excep
         /** Reads a failed answer's body; a body that is not JSON gives a problem with no code or title. */
         fun from(status: Int, body: String): ApiProblem {
             val obj = runCatching { apiJson.parseToJsonElement(body) as? JsonObject }.getOrNull()
-            val code = (obj?.get("code") as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-            val title = (obj?.get("title") as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+            // Only text counts: a number or a boolean in these fields is not a code or a title.
+            val code = (obj?.get("code") as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+            val title = (obj?.get("title") as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
             return ApiProblem(status, code, title)
         }
     }

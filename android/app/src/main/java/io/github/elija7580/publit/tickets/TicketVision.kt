@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.tickets
 
+import io.github.elija7580.publit.core.moveOver
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -65,7 +66,7 @@ object TicketVision {
                 dir.mkdirs()
                 val tmp = File(dir, "$name.part")
                 ctx.assets.open("tessdata/$name").use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                tmp.renameTo(target)
+                tmp.moveOver(target)
             }
             root.path
         }.getOrNull()

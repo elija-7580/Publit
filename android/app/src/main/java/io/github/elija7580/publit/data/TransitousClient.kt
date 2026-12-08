@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.core.moveOver
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
@@ -338,7 +339,7 @@ class TransitousClient(
             val tmp = File(dir, "last-nearby.json.tmp")
             val body = json.encodeToString(StopTimesResponse.serializer(), result)
             tmp.writeText(json.encodeToString(LastNearby.serializer(), LastNearby(center.lat, center.lon, modes, System.currentTimeMillis(), body)))
-            tmp.renameTo(File(dir, "last-nearby.json"))
+            tmp.moveOver(File(dir, "last-nearby.json"))
         }
     }
 
@@ -375,7 +376,7 @@ class TransitousClient(
             // Offline copy, at most every 2 min per request (live boards change every few seconds).
             if (disk != null && now - (diskWritten[key] ?: 0) > 120_000) {
                 diskWritten[key] = now
-                runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeBytes(answer.body); tmp.renameTo(disk) }
+                runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeBytes(answer.body); tmp.moveOver(disk) }
             }
             answer
         } catch (e: IOException) {

@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.core.moveOver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
@@ -85,7 +86,7 @@ class TripStore(dir: File) {
         _state.value = _state.value.copy(lostTime = list)
         runCatching {
             val tmp = File(lostTimeFile.parentFile, LostTime.FILE_NAME + ".tmp")
-            tmp.writeText(json.encodeToString(lostTimeSer, list)); tmp.renameTo(lostTimeFile)
+            tmp.writeText(json.encodeToString(lostTimeSer, list)); tmp.moveOver(lostTimeFile)
         }
     }
 
@@ -175,7 +176,7 @@ class TripStore(dir: File) {
         _state.value = _state.value.copy(trips = list)
         runCatching {
             val tmp = File(file.parentFile, "trips.json.tmp")
-            tmp.writeText(json.encodeToString(ser, list)); tmp.renameTo(file)
+            tmp.writeText(json.encodeToString(ser, list)); tmp.moveOver(file)
         }
     }
 

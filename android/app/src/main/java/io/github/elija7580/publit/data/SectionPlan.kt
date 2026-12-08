@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.core.moveOver
 import io.github.elija7580.publit.core.L10n
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -248,7 +249,7 @@ class SectionPlanDrafts(dir: File) {
         _drafts.value = list
         runCatching {
             val tmp = File(file.parentFile, "section-plans.json.tmp")
-            tmp.writeText(json.encodeToString(ListSerializer(SectionPlanDraft.serializer()), list)); tmp.renameTo(file)
+            tmp.writeText(json.encodeToString(ListSerializer(SectionPlanDraft.serializer()), list)); tmp.moveOver(file)
         }
     }
 

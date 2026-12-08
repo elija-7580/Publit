@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.core.moveOver
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -99,7 +100,7 @@ object StationExits {
         }
         runCatching {
             val tmp = java.io.File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(root.toString()); tmp.renameTo(file)
+            tmp.writeText(root.toString()); tmp.moveOver(file)
         }
     }
 
