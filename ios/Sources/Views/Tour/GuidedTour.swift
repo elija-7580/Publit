@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Places on the screens the guided tour points at. A view marks itself with `.tourTarget(_:)`.
 enum TourTarget: String, Hashable, CaseIterable, Sendable {
-    case whereTo, departures, stationMap, planEndpoints, addTicket, homeWork
+    case whereTo, departures, stationMap, planEndpoints, addTicket
 }
 
 /// One stop of the guided tour: which tab it opens, what it points at and what it says.
@@ -36,13 +36,14 @@ struct TourStep: Identifiable, Hashable, Sendable {
         return nil
     }
 
-    /// Home, the map, the live trip and Tickets, in about a minute. Plan is reached from Home ("Where to?").
+    /// Home, the map, the live trip and Tickets, in about a minute. Where to go is searched on the map (Home has no
+    /// "Where to?" of its own any more, so that step points at the map's search).
     static let all: [TourStep] = [
         TourStep(id: "location", tab: .home, kind: .location, chip: "Home",
                  title: "Departures where you are",
                  text: "Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared.",
                  hint: nil),
-        TourStep(id: "whereTo", tab: .home, kind: .spotlight(.whereTo), chip: "Home",
+        TourStep(id: "whereTo", tab: .map, kind: .spotlight(.stationMap), chip: "Map",
                  title: "Where to now?",
                  text: "Type any address, stop or place. Publit finds the way from where you are, leaving now, or plans a trip for later.",
                  hint: "Tap the field to try it."),
@@ -62,10 +63,6 @@ struct TourStep: Identifiable, Hashable, Sendable {
                  title: "All your tickets",
                  text: "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
                  hint: "Tap + to add one."),
-        TourStep(id: "saved", tab: .home, kind: .spotlight(.homeWork), chip: "Home",
-                 title: "Home and Work",
-                 text: "One tap to get home or to work, from anywhere. Set them now or any time later.",
-                 hint: "Tap a row to set it."),
         TourStep(id: "done", tab: .home, kind: .done, chip: "Publit",
                  title: "You're all set",
                  text: "You can take this tour again any time in Settings.",

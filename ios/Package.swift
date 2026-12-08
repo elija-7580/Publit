@@ -126,6 +126,8 @@ let core = [
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
     "Tickets/WalletPassUpdates.swift",
+    "Tickets/WalletList.swift",
+    "Tickets/TicketReadingRule.swift",
     // The Sherlane session and clients (the app's data layer; the Sherlane account screen itself is app-only).
     "API/AppConfig.swift",
     "API/SecretStore.swift",

@@ -83,12 +83,15 @@ final class PublitUITests: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
     }
 
-    /// Plan is not a tab: Home's "Where to?" opens it (scrolled into view first).
+    /// Plan is not a tab: Trips' add key (the menu's "Plan a trip") opens it.
     private func openPlan(_ app: XCUIApplication) {
-        app.tab(0).tap()
-        let whereTo = app.buttons["whereTo"]
-        XCTAssertTrue(reveal(whereTo, in: app), "no Where to? on Home")
-        whereTo.tap()
+        app.tab(1).tap()
+        let add = app.buttons["addTrip"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "no add key on Trips")
+        add.tap()
+        let plan = app.buttons["Plan a trip"]
+        XCTAssertTrue(plan.waitForExistence(timeout: 5), "no Plan a trip in the add menu")
+        plan.tap()
     }
 
     /// Closes the Plan screen that `openPlan` opened, back to the tabs.
@@ -225,10 +228,11 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Fertig"].waitForExistence(timeout: 5))
         app.buttons["Fertig"].tap()
         app.tab(0).tap()
-        XCTAssertTrue(app.navigationBars["Zuhause"].waitForExistence(timeout: 5))
+        // Home has no title bar: its Nearby section is on screen.
+        XCTAssertTrue(app.staticTexts["In der Nähe"].waitForExistence(timeout: 5), "no Nearby section on Home")
         snap("de-home")
         app.tab(1).tap()
-        XCTAssertTrue(app.navigationBars["Fahrten"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["addTrip"].waitForExistence(timeout: 5), "no add key on Trips")
         snap("de-trips")
     }
 
@@ -821,7 +825,7 @@ final class PublitUITests: XCTestCase {
     func testF01NearbyShowsDepartures() {
         let app = launch()
         nudge(app) // lets the interruption monitor handle a permission alert
-        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Nearby"].waitForExistence(timeout: 10), "no Nearby section on Home")
         // The board shows first (the link under it sits below the fold since the mode chips came).
         XCTAssertTrue(app.buttons["modeChip-all"].waitForExistence(timeout: timeout), "no departure board loaded")
         sleep(1)
@@ -1149,7 +1153,7 @@ final class PublitUITests: XCTestCase {
     func testF15TicketsTabAndStopActions() {
         let app = launch(["PUBLIT_TAB": "tickets"])
         nudge(app)
-        XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 10), "no Tickets tab")
+        XCTAssertTrue(app.buttons["addPass"].waitForExistence(timeout: 10), "no Tickets tab: no add key")
         let add = app.buttons["addPass"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         snap("tickets-tab")

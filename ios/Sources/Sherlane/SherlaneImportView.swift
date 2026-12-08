@@ -9,6 +9,8 @@ import UniformTypeIdentifiers
 /// reading, then check the fields it gives. Nothing becomes a ticket until the rider taps Save ticket.
 struct SherlaneImportView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Set when the form opens for a reading that is already ready (a wallet card): its fields are shown at once.
+    let readyBlobKey: String?
     @State private var photo: PhotosPickerItem?
     @State private var showsFileImporter = false
     @State private var showsConsent = false
@@ -34,6 +36,10 @@ struct SherlaneImportView: View {
         case failed(String)
     }
 
+    init(readyBlobKey: String? = nil) {
+        self.readyBlobKey = readyBlobKey
+    }
+
     var body: some View {
         List {
             Section {
@@ -56,6 +62,7 @@ struct SherlaneImportView: View {
             ToolbarItem(placement: .cancellationAction) { Button(L10n.t("Close")) { dismiss() } }
         }
         .task { consent = try? await SherlaneImport.consent() }
+        .task { await openRememberedReading() }
         .onChange(of: photo) { _, item in
             guard let item else { return }
             Task { await loadPhoto(item) }
@@ -113,6 +120,16 @@ struct SherlaneImportView: View {
             Section {
                 Text(verbatim: text).foregroundStyle(.red)
             }
+        }
+    }
+
+    /// Opens the form of a reading that is ready (`readyBlobKey`); a failed call says so, never a guessed form.
+    private func openRememberedReading() async {
+        guard let readyBlobKey else { return }
+        do {
+            phase = .ready(try await SherlaneImport.readingForm(blobKey: readyBlobKey))
+        } catch {
+            phase = .failed(error.localizedDescription)
         }
     }
 

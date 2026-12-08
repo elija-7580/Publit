@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// The Trips tab: the trips saved on this device and the account's dated journeys (Upcoming), the trips
-/// that are over (Past), and the usual routes in their own group. Each state has its own screen.
+/// The Trips tab: the next trip first, then the trips saved on this device and the account's dated journeys (Upcoming),
+/// the trips that are over (Past), and the usual routes in their own group. Each state has its own screen.
+/// The tab's bar is hidden: the title is the segment, and the add key floats bottom trailing.
 struct TripsView: View {
     @Environment(AppState.self) private var app
     @Environment(TripStore.self) private var trips
+    @Environment(PassStore.self) private var passes
     @State private var segment: TripsSegment = .upcoming
     @State private var query = ""
     @State private var journeys: [SherlaneJourney] = []
@@ -15,8 +17,13 @@ struct TripsView: View {
     var body: some View {
         let now = Date()
         let rows = segmentRows(now: now)
-        let shown = rows.filter { TripsRules.matches(query, in: [$0.title]) }
+        // Upcoming: the next trip first (`TripsRules.nextFirst`); Past keeps its own order.
+        let ordered = segment == .upcoming ? TripsRules.nextFirst(rows, followedId: trips.activeTripId) : rows
+        let shown = ordered.filter { TripsRules.matches(query, in: [$0.title]) }
         let state = TripsRules.state(total: rows.count, matching: shown.count, loading: loading, failed: failed)
+        // The next trip leads in its own section while the search keeps it; the list holds the rest.
+        let next = segment == .upcoming && shown.first?.id == ordered.first?.id ? shown.first : nil
+        let listRows = next == nil ? shown : Array(shown.dropFirst())
 
         List {
             if failed, !journeys.isEmpty || !rows.isEmpty {
@@ -33,6 +40,14 @@ struct TripsView: View {
                 // Lost time (#321) on top: what delays cost these trips.
                 LostTimeSection()
             }
+            if let next {
+                nextTripSection(next)
+            }
+            Section {
+                ForEach(listRows) { row in
+                    entry(row, past: segment == .past)
+                }
+            }
             if segment == .upcoming, !usualRoutes.isEmpty {
                 let routes = usualRoutes.filter { TripsRules.matches(query, in: [$0.name]) }
                 if !routes.isEmpty {
@@ -47,43 +62,40 @@ struct TripsView: View {
                     }
                 }
             }
-            Section {
-                ForEach(shown) { row in
-                    entry(row, past: segment == .past)
-                }
-            }
         }
         .readableWidth()
         .inkList()
         .safeAreaInset(edge: .top, spacing: 0) {
-            Picker(L10n.t("Trips"), selection: $segment) {
-                Text("Upcoming").tag(TripsSegment.upcoming)
-                Text("Past").tag(TripsSegment.past)
+            VStack(spacing: 8) {
+                Picker(L10n.t("Trips"), selection: $segment) {
+                    Text("Upcoming").tag(TripsSegment.upcoming)
+                    Text("Past").tag(TripsSegment.past)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("tripsSegment")
+                TabSearchField(text: $query, prompt: "Search trips")
             }
-            .pickerStyle(.segmented)
             .padding(.horizontal)
             .padding(.vertical, 8)
             .background(Color.ground)
-            .accessibilityIdentifier("tripsSegment")
         }
         .overlay {
             if state != .content { stateView(state) }
         }
-        .searchable(text: $query, prompt: Text("Search trips"))
+        .overlay(alignment: .bottomTrailing) {
+            Menu {
+                Button { app.showPlan = true } label: { Label(L10n.t("Plan a trip"), systemImage: "map") }
+                Button { app.tab = .tickets } label: { Label(L10n.t("From tickets"), systemImage: "ticket") }
+            } label: {
+                FloatingAddLabel("Add")
+            }
+            .padding(.trailing, 20)
+            .padding(.bottom, 16)
+            .accessibilityIdentifier("addTrip")
+        }
         .navigationTitle("Trips")
         .screenTrail("Trips")
-        .withSettingsButton()
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button { app.showPlan = true } label: { Label(L10n.t("Plan a trip"), systemImage: "map") }
-                    Button { app.tab = .tickets } label: { Label(L10n.t("From tickets"), systemImage: "ticket") }
-                } label: {
-                    Label(L10n.t("Add"), systemImage: "plus")
-                }
-                .accessibilityIdentifier("addTrip")
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         // Lost time is recorded when the past trips are opened (as the Past screen did).
         .onChange(of: segment) { _, now in if now == .past { trips.recordLostTime() } }
         .task { await load() }
@@ -108,6 +120,21 @@ struct TripsView: View {
     }
 
     private static func journeyKey(_ journey: SherlaneJourney) -> String { "journey-\(journey.id)" }
+
+    /// The next trip, in its own section: its row as the list shows it, and the one ticket valid for it, when there is one.
+    @ViewBuilder
+    private func nextTripSection(_ row: TripsRow) -> some View {
+        Section {
+            entry(row, past: false)
+            if row.source == .device, let trip = trips.trip(row.id),
+               let ticket = TripsRules.singleTicket(passes.passes(forTrip: trip.id, at: trip.startTime)) {
+                Button { app.deepLink = .ticket(ticket.id) } label: { Label(L10n.t("Show ticket"), systemImage: "ticket") }
+                    .accessibilityIdentifier("nextShowTicket")
+            }
+        } header: {
+            Text("Next trip")
+        }
+    }
 
     @ViewBuilder
     private func entry(_ row: TripsRow, past: Bool) -> some View {

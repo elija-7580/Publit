@@ -23,6 +23,16 @@ final class TourStepsTests: XCTestCase {
         XCTAssertTrue(tabs.contains(.tickets))
     }
 
+    /// Home shows only alerts, saved stops and nearby stops: its steps point at the departures alone, and "Where to?"
+    /// is searched on the map.
+    func testHomeStepsPointOnlyAtWhatHomeShows() {
+        let homeTargets = TourStep.all.filter { $0.tab == .home }.compactMap(\.target)
+        XCTAssertTrue(homeTargets.allSatisfy { $0 == .departures }, "Home has no \(homeTargets) any more")
+        let whereTo = TourStep.all.first { $0.id == "whereTo" }
+        XCTAssertEqual(whereTo?.tab, .map)
+        XCTAssertEqual(whereTo?.target, .stationMap)
+    }
+
     func testTheTourEndsOnItsLastStep() {
         XCTAssertEqual(TourStep.all.last?.id, "done")
         XCTAssertEqual(Set(TourStep.all.map(\.id)).count, TourStep.all.count, "step ids are unique")

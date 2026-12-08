@@ -29,26 +29,37 @@ final class FiveTabsTests: XCTestCase {
         XCTAssertTrue(app.showGoNow)
     }
 
-    func testHomeShowsOnlyWhatIsThere() {
-        XCTAssertEqual(HomeRules.visible(HomeInput()), [.whereTo])
+    func testHomeIsAlertsSavedStopsAndNearbyOnly() {
+        XCTAssertEqual(HomeRules.visible(HomeInput()), [.nearby], "nearby always shows: it holds the location prompt")
         XCTAssertTrue(HomeRules.isEmpty(HomeInput()))
-        let full = HomeInput(hasNextTrip: true, validTicketCount: 1, savedStopCount: 2, usualRouteCount: 1,
-                             nearbyCount: 3, savedLineOrConnectionCount: 1)
-        XCTAssertEqual(HomeRules.visible(full), [.nextTrip, .validTickets, .savedStops, .usualRoutes, .nearby, .whereTo, .saved])
+        let full = HomeInput(savedStopCount: 2, nearbyCount: 3, stopAlertCount: 1)
+        XCTAssertEqual(HomeRules.visible(full), [.stopAlerts, .savedStops, .nearby])
         XCTAssertFalse(HomeRules.isEmpty(full))
+        XCTAssertEqual(HomeRules.visible(HomeInput(savedStopCount: 1)), [.savedStops, .nearby])
     }
 
     func testNextTripPrefersTheFollowedOne() {
         let upcoming = ["a", "b", "c"]
-        XCTAssertEqual(HomeRules.nextTrip(upcoming, followedId: "b") { $0 }, "b")
-        XCTAssertEqual(HomeRules.nextTrip(upcoming, followedId: "z") { $0 }, "a")
-        XCTAssertNil(HomeRules.nextTrip([String](), followedId: nil) { $0 })
+        XCTAssertEqual(TripsRules.nextTrip(upcoming, followedId: "b") { $0 }, "b")
+        XCTAssertEqual(TripsRules.nextTrip(upcoming, followedId: "z") { $0 }, "a")
+        XCTAssertNil(TripsRules.nextTrip([String](), followedId: nil) { $0 })
+    }
+
+    func testTheNextTripLeadsTheUpcomingList() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let soon = TripsRow(id: "soon", title: "Soon", start: now.addingTimeInterval(60), end: now.addingTimeInterval(600), source: .account)
+        let later = TripsRow(id: "later", title: "Later", start: now.addingTimeInterval(3600), end: now.addingTimeInterval(4000), source: .device)
+        let latest = TripsRow(id: "latest", title: "Latest", start: now.addingTimeInterval(7200), end: now.addingTimeInterval(8000), source: .device)
+        let rows = TripsRules.upcoming([latest, later, soon], now: now)
+        XCTAssertEqual(TripsRules.nextFirst(rows, followedId: nil).map(\.id), ["soon", "later", "latest"], "soonest first without a followed trip")
+        XCTAssertEqual(TripsRules.nextFirst(rows, followedId: "later").map(\.id), ["later", "soon", "latest"], "the followed trip leads")
+        XCTAssertEqual(TripsRules.nextFirst([], followedId: nil).map(\.id), [])
     }
 
     func testATicketIsOfferedOnlyWhenExactlyOneIsValid() {
-        XCTAssertEqual(HomeRules.singleTicket([1]), 1)
-        XCTAssertNil(HomeRules.singleTicket([1, 2]))
-        XCTAssertNil(HomeRules.singleTicket([Int]()))
+        XCTAssertEqual(TripsRules.singleTicket([1]), 1)
+        XCTAssertNil(TripsRules.singleTicket([1, 2]))
+        XCTAssertNil(TripsRules.singleTicket([Int]()))
     }
 
     func testNearbyStopsLeaveOutSavedOnesAndStopAtThree() {
