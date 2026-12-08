@@ -26,22 +26,6 @@ jobs:
       - working-directory: ios
         run: swift test -Xlinker --allow-shlib-undefined
 
-  feeds:
-    name: Feed converters
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - working-directory: feeds/amtab-gtfsrt
-        run: |
-          pip install -r requirements.txt
-          python -m unittest discover -s tests -v
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
-      - working-directory: feeds/amtab-gtfsrt/worker
-        run: node --test
-
   ios:
     name: iOS build, unit and UI tests
     runs-on: xcode-27

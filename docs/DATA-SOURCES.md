@@ -109,7 +109,7 @@ Since build 66 two more hosts, both outside routing: **Overpass** (`overpass-api
 
 | Gap in Publit (live share) | Source used by Abfahrt! | Access | Next step |
 | --- | --- | --- | --- |
-| Vienna (0–1 %) | Wiener Linien OGD, CC BY | no key, per stop (`monitor?stopId=`) | map Transitous stop IDs to RBL numbers; departure overlay, then a GTFS-RT converter for Transitous like `feeds/amtab-gtfsrt` |
+| Vienna (0–1 %) | Wiener Linien OGD, CC BY | no key, per stop (`monitor?stopId=`) | map Transitous stop IDs to RBL numbers; departure overlay, then a GTFS-RT converter for Transitous |
 | ÖBB / Krems (0–1 %) | ÖBB | HAFAS is not an official open API | check Mobilitätsdaten Österreich for an official real-time feed first |
 | London Tube (0 %) | TfL Open Data | optional key | "Powered by TfL Open Data" attribution |
 | Milan (0 %) | ATM Milano | to check | licence and endpoint |
