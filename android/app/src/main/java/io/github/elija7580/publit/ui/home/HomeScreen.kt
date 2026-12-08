@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,11 +33,14 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Directions
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Tram
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -83,6 +87,7 @@ import io.github.elija7580.publit.data.Alert
 import io.github.elija7580.publit.data.AuthState
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.SherlaneAuth
+import io.github.elija7580.publit.data.StopNoticeGroup
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripStatus
@@ -121,6 +126,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * What Home's rows open. PublitApp routes each one (its screens, and the Map and Trips tabs).
@@ -201,12 +207,35 @@ fun HomeScreen(vm: NearbyViewModel, client: TransitousClient, favorites: Favorit
         }
     }
 
+    // Notices of the saved stops, one group per agency, read every two minutes while Home is in front. A stop whose read
+    // fails adds nothing: the section only lists notices that were read.
+    val savedStopKeys = fav.stops.map { it.stopId ?: it.id }
+    var stopNotices by remember { mutableStateOf<List<StopNoticeGroup>>(emptyList()) }
+    val homeLifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(savedStopKeys) {
+        homeLifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                stopNotices = HomeRules.byAgency(savedStopKeys.flatMap { id ->
+                    try {
+                        client.stopNotices(id)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        emptyList<StopNoticeGroup>()
+                    }
+                })
+                delay(120_000)
+            }
+        }
+    }
+
     val savedStopIds = fav.stops.mapNotNull { it.stopId }.toSet()
     val nearby = HomeRules.nearbyStops(state.groups, savedStopIds)
     val next = HomeRules.nextTrip(tripState.trips, tripState.activeId, now)
     val validNow = passList.filter { !it.isArchived(now) && it.validity(now) is TicketPass.Validity.Valid }
     val facts = HomeFacts(
         needsLocation = state.access == LocationAccess.NOT_ASKED || !state.servicesOn,
+        savedAlerts = stopNotices.isNotEmpty(),
         nextTrip = next != null,
         validTickets = validNow.size,
         savedStops = fav.stops.size,
@@ -238,6 +267,10 @@ fun HomeScreen(vm: NearbyViewModel, client: TransitousClient, favorites: Favorit
                                     }
                                 }
                             }
+                        }
+                        HomeSection.SAVED_ALERTS -> {
+                            item("alertsTitle") { SectionTitle(L10n.t("Alerts for saved stops")) }
+                            items(stopNotices, key = { "alerts-${it.operatorGlobalId}" }) { group -> AgencyAlertsCard(group) }
                         }
                         HomeSection.NEXT_TRIP -> next?.let { t -> item("next") {
                             NextTripCard(t, now, singleTicket = validNow.singleOrNull(), onOpen = { actions.onOpenTrip(t.id) }, onShowTicket = actions.onOpenPass)
@@ -305,17 +338,43 @@ private fun NextTripCard(trip: SavedTrip, now: Instant, singleTicket: TicketPass
     }
 }
 
-/** A usual route on Home: its name, schedule, and what the map says about its legs now (the usual-status read). */
+/**
+ * The last check of each usual route on Home, kept while the app runs. A card on screen re-checks its route when the
+ * check is older than [UsualRouteChecks.MAX_AGE_SECONDS] (or was never made); the list itself is not checked as a whole.
+ */
+private object UsualRouteMemory {
+    private val checks = ConcurrentHashMap<Int, Pair<Instant, List<UsualLine>>>()
+
+    fun checkedAt(id: Int): Instant? = checks[id]?.first
+
+    fun lines(id: Int): List<UsualLine>? = checks[id]?.second
+
+    fun put(id: Int, at: Instant, lines: List<UsualLine>) {
+        checks[id] = at to lines
+    }
+}
+
+/**
+ * A usual route on Home: its name, schedule, and what the map says about its legs now (the usual-status read). The card
+ * checks its own route only when it is on screen and the last check is stale. A failed check says so, with Try again;
+ * it never shows an old answer as a new one.
+ */
 @Composable
 private fun UsualRouteCard(route: JourneyDto, onOpen: () -> Unit) {
     val ink = LocalInk.current
-    var lines by remember(route.id) { mutableStateOf<List<UsualLine>?>(null) }
+    var lines by remember(route.id) { mutableStateOf(UsualRouteMemory.lines(route.id)) }
     var failed by remember(route.id) { mutableStateOf(false) }
-    LaunchedEffect(route.id) {
+    var attempt by remember(route.id) { mutableStateOf(0) }
+    LaunchedEffect(route.id, attempt) {
+        // Try again always checks; a card that is composed again checks only a stale route.
+        if (attempt == 0 && !UsualRouteChecks.isStale(UsualRouteMemory.checkedAt(route.id), Instant.now())) return@LaunchedEffect
         failed = false
         try {
-            val status = UsualRouteChecks.status(route, Instant.now())
-            lines = status?.let { UsualRouteText.lines(it, emptyList()) } ?: emptyList()
+            val now = Instant.now()
+            val status = UsualRouteChecks.status(route, now)
+            val checked = status?.let { UsualRouteText.lines(it, emptyList()) } ?: emptyList()
+            UsualRouteMemory.put(route.id, now, checked)
+            lines = checked
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -328,11 +387,39 @@ private fun UsualRouteCard(route: JourneyDto, onOpen: () -> Unit) {
             Text(scheduleText(route), color = ink.muted, fontSize = 13.sp)
             val shown = lines
             when {
-                failed -> Text(L10n.t("Couldn't check this route."), color = ink.muted, fontSize = 14.sp)
+                failed -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(L10n.t("Couldn't check this route just now"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { attempt += 1 }) { Text(L10n.t("Try again")) }
+                }
                 shown == null -> Text(L10n.t("Checking the route…"), color = ink.muted, fontSize = 14.sp)
                 shown.isEmpty() -> Text(L10n.t("No status yet."), color = ink.muted, fontSize = 14.sp)
                 else -> shown.forEach { line ->
                     Text(line.text, color = if (line.warning) ink.danger else ink.muted, fontSize = 14.sp)
+                }
+            }
+        }
+    }
+}
+
+/** One agency's notices at the saved stops: a collapsible card, open by default, each notice with its words and its AI note. */
+@Composable
+private fun AgencyAlertsCard(group: StopNoticeGroup) {
+    val ink = LocalInk.current
+    var open by remember(group.operatorGlobalId) { mutableStateOf(true) }
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+        Column {
+            Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Warning, null, Modifier.size(20.dp), tint = ink.delay)
+                Spacer(Modifier.width(10.dp))
+                Text(group.operatorName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.size(20.dp), tint = ink.muted)
+            }
+            if (open) group.notices.forEach { notice ->
+                HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (notice.header.isNotEmpty()) Text(notice.header, color = ink.delay, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    if (notice.description.isNotEmpty()) Text(notice.description, color = ink.muted, fontSize = 13.sp)
+                    if (notice.ai) Text(L10n.t("Read by AI, may be wrong."), color = ink.muted, fontSize = 12.sp)
                 }
             }
         }

@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.ui.trips
 
+import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.sherlane.JourneyDto
 import java.time.Instant
 
@@ -20,6 +21,12 @@ object TripsRules {
     fun accountOnly(journeys: List<JourneyDto>, phoneTripIds: Set<String>): List<JourneyDto> {
         val ids = phoneTripIds.map { it.lowercase() }.toSet()
         return journeys.filter { j -> j.clientId?.lowercase()?.let { it !in ids } ?: true }
+    }
+
+    /** The trip saved on this phone that a dated journey was made from (the trip's id is the journey's client id), or null. */
+    fun deviceTripFor(journey: JourneyDto, trips: List<SavedTrip>): SavedTrip? {
+        val id = journey.clientId?.lowercase() ?: return null
+        return trips.firstOrNull { it.id.lowercase() == id }
     }
 
     /** A journey's start and end from the server's times; a time that is missing or cannot be read is null. */

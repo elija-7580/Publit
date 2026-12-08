@@ -66,6 +66,8 @@ class TripsActions(
     val onOpenUsual: () -> Unit,
     val onPlanTrip: () -> Unit,
     val onFromTickets: () -> Unit,
+    /** A dated journey of the account with no trip saved on this phone: its prices. */
+    val onOpenJourney: (JourneyDto) -> Unit,
 )
 
 /** One row of Trips: a trip saved on this phone, or a dated journey of the account that is not one of them. */
@@ -220,7 +222,11 @@ private fun TripRowItem(row: TripRow, past: Boolean, actions: TripsActions, trip
         is TripRow.Phone -> RemovableRow(onClick = { actions.onOpenTrip(row.trip.id) }, onRemove = { trips.remove(row.trip.id) }) {
             SavedTripRow(row.trip, faded = past)
         }
-        is TripRow.Account -> Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        is TripRow.Account -> Column(Modifier.fillMaxWidth().clickable {
+            // The trip saved on this phone opens first; a journey with none opens its prices.
+            val device = TripsRules.deviceTripFor(row.journey, trips.state.value.trips)
+            if (device != null) actions.onOpenTrip(device.id) else actions.onOpenJourney(row.journey)
+        }.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.DateRange, null, Modifier.size(18.dp), tint = ink.muted)
                 Spacer(Modifier.size(10.dp))

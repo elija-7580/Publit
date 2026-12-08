@@ -405,6 +405,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenUsual = { nav.navigate("usual") },
                         onPlanTrip = { openPlan() },
                         onFromTickets = { tab = PublitTab.TICKETS.id },
+                        // A dated journey with no trip saved on this phone: its prices (the legs travel as the price screen reads them).
+                        onOpenJourney = { journey ->
+                            io.github.elija7580.publit.sherlane.PendingJourneyLegs.json = io.github.elija7580.publit.sherlane.RouteLegs.toJson(journey.routeLegs)
+                            nav.navigate("journeyprice")
+                        },
                     ))
                 }
                 composable(PublitTab.TICKETS.id) {

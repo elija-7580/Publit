@@ -299,6 +299,9 @@ class PlanViewModel(
     /** The whole trip of one vehicle, all its stops. */
     suspend fun trip(id: String): Itinerary = client.trip(id)
 
+    /** The delay facts of a planned route's transit legs (`journeys/status`), for the route's detail. */
+    suspend fun delayFacts(route: Itinerary): io.github.elija7580.publit.data.DelayFacts = client.delayFacts(route)
+
     /** Search as you type, 300 ms after the last key. */
     fun query(text: String) {
         geocode?.cancel()

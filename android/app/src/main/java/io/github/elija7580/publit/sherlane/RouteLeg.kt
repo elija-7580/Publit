@@ -6,6 +6,7 @@ package io.github.elija7580.publit.sherlane
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.apiJson
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 
 /**
  * One leg as the business API reads it: `PriceLegDto`, plus the trip and stop ids, the path and the rental station of
@@ -86,6 +87,9 @@ object RouteLegs {
      * The legs the map page sends with `/__gtapp/journey`. Null when the JSON is malformed, empty or longer than
      * [MAX_LEGS]: the caller then says so, and nothing is priced.
      */
+    /** The JSON [fromJson] reads back: a journey's legs as the business API keeps them, for the price screen. */
+    fun toJson(legs: List<RouteLeg>): String = apiJson.encodeToString(ListSerializer(RouteLeg.serializer()), legs)
+
     fun fromJson(json: String): List<RouteLeg>? {
         val legs = runCatching { apiJson.decodeFromString<List<RouteLeg>>(json) }.getOrNull() ?: return null
         return legs.takeIf { it.isNotEmpty() && it.size <= MAX_LEGS }

@@ -298,3 +298,20 @@ internal data class VehicleResponseDto(
     val latitude: Double? = null,
     val longitude: Double? = null,
 )
+
+/** One agency's notices at a station (AgencyNoticesResponse, an item of `stations/{id}/notices`). Only the fields the app reads. */
+@Serializable
+internal data class AgencyNoticesDto(
+    val operatorGlobalId: String = "",
+    val operatorName: String = "",
+    val items: List<AgencyNoticeItemDto> = emptyList(),
+)
+
+/** One notice of an agency (AgencyNoticeItemResponse). [ai] is set when an AI reading made it; it is shown with its badge. */
+@Serializable
+internal data class AgencyNoticeItemDto(
+    val header: String? = null,
+    val description: String? = null,
+    val noticeUrl: String? = null,
+    val ai: Boolean = false,
+)

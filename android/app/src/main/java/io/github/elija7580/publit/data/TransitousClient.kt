@@ -218,6 +218,17 @@ class TransitousClient(
     }
 
     /**
+     * The notices of a station, one group per agency (`stations/{id}/notices`, cached for two minutes). A station the
+     * app has not seen is read from the map first, as the departures are. Empty when no agency has a notice there.
+     */
+    suspend fun stopNotices(stopId: String): List<StopNoticeGroup> {
+        val station = resolveStation(stopId)
+        val answer = get("stations/${station.id}/notices", emptyList(), maxAgeSeconds = 120)
+        val groups = apiJson.decodeFromString(ListSerializer(AgencyNoticesDto.serializer()), answer.body.decodeToString())
+        return off { TransitGraphMapping.stopNotices(groups) }
+    }
+
+    /**
      * A ride's whole trip: a live vehicle by its key `veh:{feedId}:{vehicleId}` (`realtime/vehicles/{feedId}/{vehicleId}/trip`),
      * or a planned leg by its MOTIS trip id (`realtime/rides?tripId=`). Any other id is refused; a timetable that no longer
      * holds the trip says so. The planned route itself is refreshed by [refresh].

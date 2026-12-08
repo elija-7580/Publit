@@ -32,6 +32,12 @@ data class LegDelayFact(
  */
 data class DelayFacts(val badge: String?, val legs: List<LegDelayFact>)
 
+/** One notice of a station's agency: its header and description as the server gives them; [ai] when an AI reading made it. */
+data class StopNotice(val header: String, val description: String, val url: String?, val ai: Boolean)
+
+/** The notices one agency has at a station (`stations/{id}/notices`). */
+data class StopNoticeGroup(val operatorGlobalId: String, val operatorName: String, val notices: List<StopNotice>)
+
 /**
  * Pure mapping from TransitGraphAPI's answers to the app's own models (Itinerary, Leg, StopTime, GeocodeMatch, RentalsResponse).
  * No network and no Android types here, so the JVM tests can drive it with fixtures.
@@ -401,6 +407,20 @@ internal object TransitGraphMapping {
             )
         }
         return DelayFacts(badge = reliability.badge.takeIf { it.isNotBlank() }, legs = legs)
+    }
+
+    /**
+     * A station's notices by agency, from `stations/{id}/notices`. A notice with neither a header nor a description is
+     * left out, and an agency with none left is left out. The notice's words are the server's, unchanged.
+     */
+    fun stopNotices(groups: List<AgencyNoticesDto>): List<StopNoticeGroup> = groups.mapNotNull { group ->
+        val notices = group.items.mapNotNull { item ->
+            val header = item.header.orEmpty().trim()
+            val description = item.description.orEmpty().trim()
+            if (header.isEmpty() && description.isEmpty()) null
+            else StopNotice(header = header, description = description, url = item.noticeUrl?.takeIf { it.isNotBlank() }, ai = item.ai)
+        }
+        if (notices.isEmpty()) null else StopNoticeGroup(operatorGlobalId = group.operatorGlobalId, operatorName = group.operatorName, notices = notices)
     }
 
     // --- Places and rentals --------------------------------------------------------------------------------------
