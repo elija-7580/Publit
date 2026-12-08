@@ -208,7 +208,43 @@ internal data class JourneyStatusLegRequestDto(
 )
 
 @Serializable
-internal data class JourneyStatusResponseDto(val legs: List<JourneyStatusLegDto> = emptyList())
+internal data class JourneyStatusResponseDto(
+    val legs: List<JourneyStatusLegDto> = emptyList(),
+    /** The journey's reliability read from the recorded history (never null from the server for a transit journey). */
+    val reliability: ReliabilityDto? = null,
+)
+
+/**
+ * The reliability read of a journey (ReliabilityDto). Only its facts are read: the badge, and each transit leg's habit.
+ * The server's chance is not read at all; a rider is never shown a chance or a percentage.
+ */
+@Serializable
+internal data class ReliabilityDto(
+    /** Reliable, UsuallyOk, Risky or NoData. */
+    val badge: String = "",
+    val legs: List<LegHabitDto> = emptyList(),
+)
+
+/**
+ * One transit leg's habit (LegHabitDto). [legIndex] is the leg's position in the request (the operator legs sent).
+ * [delay] is "Late" or "Early" for the usual departure delay at the boarding stop; [observations] is the recorded-run count
+ * that delay was read from. [notRunOneIn] and [cancelledOneIn] are the "one run in N" facts, each set only at 10% or more.
+ */
+@Serializable
+internal data class LegHabitDto(
+    val legIndex: Int = 0,
+    val routeShortName: String? = null,
+    val operatorName: String? = null,
+    val state: String = "",
+    val notRunOneIn: Int? = null,
+    val cancelledOneIn: Int? = null,
+    val delay: String? = null,
+    val minutesLow: Int? = null,
+    val minutesHigh: Int? = null,
+    val observations: Long? = null,
+    val delayBasis: String? = null,
+    val notable: Boolean = false,
+)
 
 @Serializable
 internal data class JourneyStatusLegDto(
@@ -223,6 +259,8 @@ internal data class JourneyStatusLegDto(
 @Serializable
 internal data class VehicleTripDto(
     val found: Boolean = false,
+    /** Set only when [found] is false: NoTrip, TripNotInTimetable or LiveOnly. */
+    val reason: String? = null,
     val routeShortName: String? = null,
     val routeLongName: String? = null,
     val tripHeadsign: String? = null,
@@ -242,4 +280,21 @@ internal data class VehicleTripStopDto(
     val estimatedArrivalUtc: String? = null,
     val delaySeconds: Int? = null,
     val skipped: Boolean = false,
+)
+
+/** One live vehicle (VehicleResponse, an item of `realtime/vehicles`). Its position is the server's latest estimate. */
+@Serializable
+internal data class VehicleResponseDto(
+    val vehicleId: String = "",
+    val feedId: String? = null,
+    val tripId: String? = null,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val tripHeadsign: String? = null,
+    val routeType: String? = null,
+    val routeColor: String? = null,
+    val delaySeconds: Int? = null,
+    val isRealtime: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )

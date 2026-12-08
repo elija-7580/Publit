@@ -8,6 +8,7 @@ import io.github.elija7580.publit.data.RouteOptions
 import io.github.elija7580.publit.data.SearchRowDto
 import io.github.elija7580.publit.data.StationRef
 import io.github.elija7580.publit.data.TransitGraphMapping
+import io.github.elija7580.publit.data.VehicleResponseDto
 import io.github.elija7580.publit.data.VehicleTripDto
 import io.github.elija7580.publit.data.apiJson
 import org.junit.Assert.assertEquals
@@ -150,5 +151,64 @@ class TransitGraphMappingTest {
         )
         assertNull(TransitGraphMapping.vehicleTrip(dto, "veh:feed:v1", mapOf("7" to StationRef(7, "gt-st-a", "A", 45.8, 15.97))))
         assertFalse(TransitGraphMapping.vehicleTrip(dto, "veh:feed:v1", emptyMap()) != null)
+    }
+    @Test fun motisTripIdsAreOursAndOtherIdsAreNot() {
+        assertTrue(TransitGraphMapping.isMotisTripId("20261207_09:05_bus_12:trip-1"))
+        assertFalse(TransitGraphMapping.isMotisTripId("trip-1"))
+        assertFalse(TransitGraphMapping.isMotisTripId("veh:feed:v1"))
+    }
+
+    @Test fun liveVehicleIsOneTrackAtItsReportedPosition() {
+        val dto = apiJson.decodeFromString(
+            VehicleResponseDto.serializer(),
+            """{"vehicleId":"v1","feedId":"feed","routeShortName":"5","routeType":"Bus","routeColor":"FF0000",
+               "delaySeconds":90,"isRealtime":true,"latitude":45.81,"longitude":15.98}""",
+        )
+        val start = Instant.parse("2026-12-07T10:00:00Z")
+        val end = Instant.parse("2026-12-07T10:05:00Z")
+        val track = TransitGraphMapping.vehicleTrack(dto, start, end)!!
+        assertEquals("veh:feed:v1", track.id)
+        assertEquals("5", track.name)
+        assertEquals("BUS", track.mode)
+        assertEquals("FF0000", track.colorHex)
+        assertTrue(track.realTime)
+        val vehicle = track.vehicle(Instant.parse("2026-12-07T10:02:00Z"))!!
+        assertEquals(45.81, vehicle.coordinate.lat, 1e-9)
+        assertEquals(15.98, vehicle.coordinate.lon, 1e-9)
+        assertEquals(2, vehicle.delayMinutes)
+        assertNull(track.vehicle(Instant.parse("2026-12-07T10:06:00Z")))
+    }
+
+    @Test fun vehicleWithoutFeedOrPositionIsLeftOut() {
+        val noFeed = apiJson.decodeFromString(VehicleResponseDto.serializer(), """{"vehicleId":"v1","latitude":45.8,"longitude":15.9}""")
+        val noPosition = apiJson.decodeFromString(VehicleResponseDto.serializer(), """{"vehicleId":"v1","feedId":"feed"}""")
+        val start = Instant.parse("2026-12-07T10:00:00Z")
+        assertNull(TransitGraphMapping.vehicleTrack(noFeed, start, start))
+        assertNull(TransitGraphMapping.vehicleTrack(noPosition, start, start))
+    }
+
+    @Test fun delayFactsAreTheHabitsOfTheAskedLegsAndTheChanceIsNeverRead() {
+        val status = apiJson.decodeFromString(
+            JourneyStatusResponseDto.serializer(),
+            """{"legs":[],"reliability":{"badge":"UsuallyOk","chance":0.93,"legs":[
+               {"legIndex":1,"routeShortName":"5","operatorName":"ZET","state":"Late","notRunOneIn":null,"cancelledOneIn":12,
+                "delay":"Late","minutesLow":2,"minutesHigh":4,"observations":180,"delayBasis":"RouteHour","notable":false}]}}""",
+        )
+        val facts = TransitGraphMapping.delayFacts(status, listOf(3, 5))
+        assertEquals("UsuallyOk", facts.badge)
+        val fact = facts.legs.single()
+        assertEquals(5, fact.legIndex)
+        assertEquals("Late", fact.delay)
+        assertEquals(2, fact.minutesLow)
+        assertEquals(4, fact.minutesHigh)
+        assertEquals(180L, fact.observations)
+        assertEquals(12, fact.cancelledOneIn)
+    }
+
+    @Test fun noReliabilityReadGivesNoBadge() {
+        val status = apiJson.decodeFromString(JourneyStatusResponseDto.serializer(), """{"legs":[]}""")
+        val facts = TransitGraphMapping.delayFacts(status, listOf(1))
+        assertNull(facts.badge)
+        assertTrue(facts.legs.isEmpty())
     }
 }

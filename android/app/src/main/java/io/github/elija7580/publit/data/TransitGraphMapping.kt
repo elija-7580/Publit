@@ -11,6 +11,28 @@ import java.time.Instant
 data class StationRef(val id: Int, val globalId: String, val name: String, val lat: Double, val lon: Double)
 
 /**
+ * A planned leg's delay fact from the map's recorded history: the usual departure delay at its boarding stop ([delay] is
+ * "Late" or "Early", as the server gives it), with the minutes and the number of recorded runs it was read from. [legIndex] is
+ * the leg's index in the planned route. No chance and no percentage: the app never shows one.
+ */
+data class LegDelayFact(
+    val legIndex: Int,
+    val delay: String?,
+    val minutesLow: Int?,
+    val minutesHigh: Int?,
+    val observations: Long?,
+    val notRunOneIn: Int?,
+    val cancelledOneIn: Int?,
+    val notable: Boolean,
+)
+
+/**
+ * The delay facts of a planned route. [badge] is the server's reliability word ("Reliable", "UsuallyOk", "Risky" or "NoData"),
+ * or null when the answer carried no reliability read. "NoData" is shown as "Not enough history yet", never as a guess.
+ */
+data class DelayFacts(val badge: String?, val legs: List<LegDelayFact>)
+
+/**
  * Pure mapping from TransitGraphAPI's answers to the app's own models (Itinerary, Leg, StopTime, GeocodeMatch, RentalsResponse).
  * No network and no Android types here, so the JVM tests can drive it with fixtures.
  *
@@ -335,6 +357,50 @@ internal object TransitGraphMapping {
             intermediateStops = placed.subList(1, placed.size - 1).takeIf { it.isNotEmpty() },
         )
         return Itinerary(id = stableKey(key), duration = leg.duration, startTime = start, endTime = end, transfers = 0, legs = listOf(leg))
+    }
+
+    /** A trip id of ours: a MOTIS trip id (`YYYYMMDD_HH:MM_{tag}_{version}:{trip}`), the form a planned leg carries. */
+    fun isMotisTripId(id: String): Boolean = Regex("^\\d{8}_\\d{2}:\\d{2}_.+:.+$").matches(id)
+
+    /**
+     * A live vehicle from `realtime/vehicles` as a track of one piece: the server's reported position, held from [start] to
+     * [end]. The answer has no next stop and no shape, so the vehicle is drawn where it was reported and never moved along a
+     * route. Its id is the key `veh:{feedId}:{vehicleId}` that [TransitousClient.trip] reads back. A vehicle with no feed id or
+     * no position is left out.
+     */
+    fun vehicleTrack(dto: VehicleResponseDto, start: Instant, end: Instant): VehicleTrack? {
+        val feedId = dto.feedId?.takeIf { it.isNotBlank() } ?: return null
+        if (dto.vehicleId.isBlank()) return null
+        val lat = dto.latitude ?: return null
+        val lon = dto.longitude ?: return null
+        val mode = modeOfRouteType(dto.routeType)
+        val delay = dto.delaySeconds?.let { Math.round(it / 60.0).toInt() } ?: 0
+        val piece = VehicleTrack.Piece(start, end, PolylineRuler(listOf(LatLon(lat, lon))), "", delay)
+        val name = TransitLabels.clean(dto.routeShortName) ?: TransitLabels.clean(dto.routeLongName) ?: ModeStyle.label(mode)
+        return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, LiveMap.colorHex(dto.routeColor, mode), dto.isRealtime, listOf(piece))
+    }
+
+    /**
+     * The delay facts of a planned route from its `journeys/status` answer. [indices] are the itinerary's legs that were asked
+     * for, in request order: a habit's legIndex is its position there. A habit that points past them is left out. The answer's
+     * chance is never read.
+     */
+    fun delayFacts(status: JourneyStatusResponseDto, indices: List<Int>): DelayFacts {
+        val reliability = status.reliability ?: return DelayFacts(badge = null, legs = emptyList())
+        val legs = reliability.legs.mapNotNull { habit ->
+            val index = indices.getOrNull(habit.legIndex) ?: return@mapNotNull null
+            LegDelayFact(
+                legIndex = index,
+                delay = habit.delay,
+                minutesLow = habit.minutesLow,
+                minutesHigh = habit.minutesHigh,
+                observations = habit.observations,
+                notRunOneIn = habit.notRunOneIn,
+                cancelledOneIn = habit.cancelledOneIn,
+                notable = habit.notable,
+            )
+        }
+        return DelayFacts(badge = reliability.badge.takeIf { it.isNotBlank() }, legs = legs)
     }
 
     // --- Places and rentals --------------------------------------------------------------------------------------
