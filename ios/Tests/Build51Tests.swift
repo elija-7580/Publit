@@ -20,10 +20,4 @@ final class Build51Tests: XCTestCase {
         XCTAssertNil(root["searchHistory"], "missing files are left out")
         XCTAssertNil(root["lines"])
     }
-
-    func testStartTabRawValues() {
-        XCTAssertEqual(StartTab.allCases.map(\.rawValue), ["nearby", "plan", "stop"])
-        XCTAssertEqual(StartTab.stopKey, "startStop")
-        XCTAssertEqual(StartTab.defaultsKey, "startTab")
-    }
 }

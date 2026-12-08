@@ -60,9 +60,9 @@ struct ReleaseStory: Sendable, Identifiable {
         case lineColours
     }
 
-    /// Where "Try it" leads.
+    /// Where "Try it" leads: Home.
     enum Target: String, Sendable, Hashable {
-        case nearby, plan
+        case home
     }
 
     struct Card: Sendable, Hashable, Identifiable {
@@ -124,22 +124,22 @@ struct ReleaseStory: Sendable, Identifiable {
                 Card(id: "route-tiles", symbol: "slider.horizontal.3", credit: .community,
                      title: "Route options at a glance.",
                      text: "Modes, walking and changes as tiles you tap, instead of long lists.",
-                     demo: .routeTiles, target: .plan),
+                     demo: .routeTiles, target: .home),
                 Card(id: "city-buses", symbol: "bus.fill", credit: .community,
                      title: "Every bus on the map.",
                      text: "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
-                     demo: .cityBuses, target: .nearby),
+                     demo: .cityBuses, target: .home),
                 Card(id: "plan-sections", symbol: "point.topleft.down.to.point.bottomright.curvepath", credit: .community,
                      title: "Plan in sections.",
                      text: "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
                      demo: .sections(stops: ["Wien", "Salzburg", "München", "Zürich"],
                                      rides: ["RJX 162 · 2 h 22", "RJ 63 · 1 h 31", "EC 195 · 3 h 32"],
                                      overnight: 1, arriveBy: "18:00"),
-                     target: .plan),
+                     target: .home),
                 Card(id: "line-colours", symbol: "paintpalette", credit: .testers,
                      title: "Lines in their own colours.",
                      text: "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
-                     demo: .lineColours, target: .nearby),
+                     demo: .lineColours, target: .home),
             ],
             fixes: [
                 "Line colours on the map match the badges again.",
@@ -170,7 +170,7 @@ struct ReleaseStory: Sendable, Identifiable {
                      title: "All of Europe on one map.",
                      text: "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
                      demo: .europe(trains: ["RJX 162 · Wien → Zürich", "ICE 29 · München → Wien", "FR 9541 · Milano → Paris"]),
-                     target: .nearby),
+                     target: .home),
                 Card(id: "live-glance", symbol: "tram.fill", credit: .testers,
                      title: "Your trip at a glance.",
                      text: "The live trip shows your platform, and a line tells you how fresh the times are.",
@@ -178,11 +178,11 @@ struct ReleaseStory: Sendable, Identifiable {
                 Card(id: "anywhere-nearby", symbol: "scope", credit: .community,
                      title: "Picked up nearby.",
                      text: "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
-                     demo: .liveRadius(stop: "Aying", distance: "3.1 km", place: "Hofolding"), target: .plan),
+                     demo: .liveRadius(stop: "Aying", distance: "3.1 km", place: "Hofolding"), target: .home),
                 Card(id: "boarding", symbol: "train.side.front.car", credit: .new,
                      title: "Board in the right spot.",
                      text: "At a change, Publit says where to board. Not right? Tap to correct it.",
-                     demo: .boarding, target: .plan),
+                     demo: .boarding, target: .home),
                 Card(id: "cycling-speed", symbol: "bicycle", credit: .community,
                      title: "Your own cycling speed.",
                      text: "Bike routes plan at your pace, taken from Apple Health if you like.",
@@ -215,19 +215,19 @@ struct ReleaseStory: Sendable, Identifiable {
                      title: "Your address, found.",
                      text: "Street and house number, the way you'd tell a taxi driver.",
                      demo: .typing(query: "Mariahilfer Str 48", result: "Mariahilfer Straße 48", detail: "1070 Wien"),
-                     target: .plan),
+                     target: .home),
                 Card(id: "search-button", symbol: "hand.tap", credit: .testers,
                      title: "Search where your thumb is.",
                      text: "One big button at the bottom, and routes in timetable order. Drag to compare.",
-                     demo: .beforeAfter, target: .plan),
+                     demo: .beforeAfter, target: .home),
                 Card(id: "nearby-map", symbol: "map", credit: .new,
                      title: "Nearby is a map.",
                      text: "Stations around you, and a beam that shows which way you're facing.",
-                     demo: .compass, target: .nearby),
+                     demo: .compass, target: .home),
                 Card(id: "tickets", symbol: "ticket", credit: .new,
                      title: "Routes for your ticket.",
                      text: "Tap a pass: Publit hides the rides it doesn't cover.",
-                     demo: .tickets, target: .plan),
+                     demo: .tickets, target: .home),
                 Card(id: "get-off", symbol: "bell.badge", credit: .new,
                      title: "Get off on time.",
                      text: "Publit follows your ride and alerts you one stop before yours.",
@@ -235,7 +235,7 @@ struct ReleaseStory: Sendable, Identifiable {
                 Card(id: "abroad", symbol: "globe.europe.africa", credit: .new,
                      title: "Same app abroad.",
                      text: "Wherever there's open timetable data, Publit works like at home. Where data is missing, it says so.",
-                     demo: .places(["Wien", "Venezia", "Lyon", "Ljubljana", "Praha"]), target: .nearby),
+                     demo: .places(["Wien", "Venezia", "Lyon", "Ljubljana", "Praha"]), target: .home),
             ],
             fixes: [
                 "Home addresses with a house number are found.",

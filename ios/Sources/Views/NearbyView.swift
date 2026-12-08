@@ -96,7 +96,7 @@ struct NearbyView: View {
         .sheet(isPresented: $showsAboard) { AboardView() }
         .fullScreenCover(isPresented: $showMap) { OurMapScreen().modifier(MapZoomDestination(zoom: mapLayout ? mapZoom : nil)) }
         // "Route here/from here" on a map stop switches to Plan: the map closes so Plan is visible.
-        .onChange(of: app.tab) { if app.tab != .nearby { showMap = false } }
+        .onChange(of: app.tab) { if app.tab != .home { showMap = false } }
         .refreshable {
             // A pull far enough to open the station map is no refresh: reloading under the opening map made it stutter.
             try? await Task.sleep(for: .milliseconds(80))
@@ -295,7 +295,7 @@ struct NearbyView: View {
         .inkCard()
     }
 
-    private var refreshEnabled: Bool { isVisible && scenePhase == .active && app.tab == .nearby && !showMap && !app.showGoNow }
+    private var refreshEnabled: Bool { isVisible && scenePhase == .active && app.tab == .home && !showMap && !app.showGoNow }
 
     /// The compass while the map is on screen: your position shows the way you face, as in the live trip.
     private var wantsHeading: Bool { refreshEnabled && mapLayout }

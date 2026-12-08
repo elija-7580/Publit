@@ -137,6 +137,8 @@ let core = [
     "API/TransitGraphMapping.swift",
     "Sherlane/SherlaneLeg.swift",
     "Views/Map/OurMapHandoffs.swift",
+    "Views/Home/HomeRules.swift",
+    "Views/Trips/TripsRules.swift",
     "Shared/TripActivityState.swift",
 ]
 

@@ -1,6 +1,6 @@
 # Publit iOS – Funktionen und Screens (vollständige Übersicht)
 
-> Stand: Version 1.3 (Build 154). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der ios/Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
+> Stand: Version 1.3 (Build 155). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der ios/Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
 > **Pflege:** Jede Änderung an `ios/Sources/`, `ios/Watch/`, `ios/Widgets/` oder `ios/Share/` muss diese Datei im selben Commit/PR mitändern (siehe Abschnitt „Aktualisierung“ ganz unten). Die maschinell erzeugte Liste aller Views steht in [`FUNKTIONEN-INVENTAR.md`](FUNKTIONEN-INVENTAR.md) und wird von der CI automatisch aktualisiert.
 
 ## Inhalt
@@ -19,7 +19,7 @@
 12. [Routendetail (Itinerary)](#12-routendetail-itinerary)
 13. [Gespeicherte Fahrt, Fahrt starten, Live-Fahrt (Guide)](#13-gespeicherte-fahrt-fahrt-starten-live-fahrt-guide)
 14. [Tab „Tickets“](#14-tab-tickets)
-15. [Tab „Gespeichert“ (Saved)](#15-tab-gespeichert-saved)
+15. [Tabs Home, Trips, Karte, Profil](#15-tabs-home-trips-karte-profil)
 16. [Einstellungen](#16-einstellungen)
 17. [Benachrichtigungen](#17-benachrichtigungen)
 18. [Widgets, Live Activity und CarPlay](#18-widgets-live-activity-und-carplay-widgets-sourcescarplay)
@@ -55,20 +55,19 @@ Animiertes Logo, mindestens 0,7 s, höchstens 2 s; endet früher, sobald die ers
 
 ### Onboarding (`OnboardingView`, nur beim ersten Start, Vollbild, dunkel mit gelben Story-Balken wie „What's new“, „Skip“ oben rechts)
 1. **„Public transport, without the noise.“** – App-Symbol, große Überschrift, Abfahrten in der Nähe, Routen „wherever you go“ (nicht mehr „across Europe“: Publit läuft überall, wo es offene Fahrplandaten gibt), Begleitung bis zum Aussteigen; darunter drei Versprechen mit gelben Symbolen: „No ads“, „No account“, „No tracking“. Button „Continue“.
-2. **„A quick tour“** (Chip „Tour“) – „One minute, right in the app …“, Liste der Stationen der Tour (Nearby, Map, Plan, On the way, Tickets, Saved). Buttons „Skip“ und gelb **„Show me around“**.
+2. **„A quick tour“** (Chip „Tour“) – „One minute, right in the app …“, Liste der Stationen der Tour (Home, Map, On the way, Tickets). Buttons „Skip“ und gelb **„Show me around“**.
 „Skip“ (oben oder unten) beendet das Onboarding und startet sofort die Standortabfrage. „Show me around“ schließt das Vollbild und startet danach die **geführte Tour** (unten). Beim ersten Start fragt die App den Standort erst im Onboarding bzw. in der Tour ab, nicht schon beim Öffnen. Das Onboarding erscheint erst nach dem ersten Erscheinen der Oberfläche (`onAppear`) und bekommt `LocationManager` und `FavoritesStore` ausdrücklich mitgegeben (iPad-App auf dem Mac stürzte sonst beim ersten Start ab, Build 67–95).
 
 ### Geführte Tour (`TourGuide`, `TourOverlay`, `TourStep`, `.tourTarget`)
 Interaktive Einführung direkt in der App, über den Tabs (unter dem Splash). Der Bildschirm wird abgedunkelt, das gemeinte Element bekommt ein Loch im Schleier und einen pulsierenden gelben Ring (ohne Pulsieren bei „Bewegung reduzieren“); daneben eine dunkle Karte mit Story-Balken (ein Balken je Schritt, gelb bis zum aktuellen), gelbem Chip, Titel, Text, Tipp-Hinweis („hand.tap“) und den Tasten Zurück (Pfeil), gelb „Next“ und ✕ („End tour“). Die Karte steht unter dem Element, bei Elementen in der unteren Bildschirmhälfte darüber; Schritte ohne Element zeigen die Karte mittig. Das markierte Element bleibt bedienbar: Tippen öffnet es wirklich (Suche, Station, Karte, Ticket hinzufügen, Zuhause setzen). Verschwindet es dabei vom Bildschirm, wird die Tour zur kleinen Leiste unten („Tour“, Schritt-Titel, „Next“, ✕) ohne Abdunkeln, bis man zurückkommt oder weitergeht. Die Tour wechselt die Tabs selbst. Schritte:
-1. **Nearby – „Departures where you are“**: Standort-Erklärung mit gelbem Standortsymbol. Ist noch nicht gefragt, führt „Continue“ direkt zur Systemabfrage (kein „Not now“, App Review 5.1.1(iv)); nach der Antwort geht es von selbst weiter. Sonst „Next“.
-2. **Nearby – „Where to now?“**: zeigt auf das Suchfeld („Tap the field to try it.“).
-3. **Nearby – „Live departures“**: zeigt auf die erste Station der Tafel („Tap a station to open it.“).
-4. **Map – „The map“**: zeigt auf die Kartentaste oben rechts (Stationskarte).
-5. **Plan – „Plan for later“**: zeigt auf die Von/Nach-Karte („Tap To and enter a destination.“).
-6. **On the way – „Guided, live“**: Live-Fahrt mit der Aussteige-Demo aus „What's new“ (Fahrzeug fährt die Haltestellen entlang).
-7. **Tickets – „All your tickets“**: zeigt auf „+“ („Tap + to add one.“). Ist der Tickets-Tab in den Einstellungen ausgeschaltet (Wunsch #44), entfällt dieser Schritt (`TourStep.steps(showsTickets:)`, beim Start jeder Tour neu bestimmt; die Tour hat dann acht Schritte und holt den weggelegten Tab nicht zurück, #301).
-8. **Saved – „Home and Work“**: zeigt auf die Zeile Zuhause („Tap a row to set it.“).
-9. **„You're all set“**: Häkchen-Siegel, Hinweis auf Einstellungen, gelb „Start exploring“.
+1. **Home – „Departures where you are“**: Standort-Erklärung mit gelbem Standortsymbol. Ist noch nicht gefragt, führt „Continue“ direkt zur Systemabfrage (kein „Not now“, App Review 5.1.1(iv)); nach der Antwort geht es weiter.
+2. **Home – „Where to now?“**: zeigt auf „Where to?“ („Tap the field to try it.“).
+3. **Home – „Live departures“**: zeigt auf die erste Haltestelle mit Abfahrten („Tap a station to open it.“).
+4. **Map – „The map“**: der Kartentab (Stationskarte, ohne Hervorhebung eines Elements).
+5. **On the way – „Guided, live“**: Live-Fahrt mit der Aussteige-Demo aus „What's new“ (Fahrzeug fährt die Haltestellen entlang).
+6. **Tickets – „All your tickets“**: zeigt auf „+“ („Tap + to add one.“).
+7. **Home – „Home and Work“**: zeigt auf die Zeile Zuhause („Tap a row to set it.“).
+8. 8. **„You're all set“**: Häkchen-Siegel, Hinweis auf Einstellungen, gelb „Start exploring“.
 ✕ oder „Start exploring“ beenden die Tour (`tourDone`); endet sie vor dem Standort-Schritt, startet die Standortabfrage danach. Die Tour kommt nicht von selbst wieder, ist aber jederzeit unter **Einstellungen → Community → „Take the tour“** erneut startbar (Einstellungen schließen sich, die Tour beginnt). Elemente melden ihre Lage mit `.tourTarget(_:)` (globale Koordinaten, auch beim Scrollen); fehlt ein Element (z. B. noch keine Abfahrten), steht die Karte mittig ohne Tipp-Hinweis. UI-Test `testF32GuidedTour`.
 
 ### „What's new“ nach jedem Update (`WhatsNewSheet`, `WhatsNew`)
@@ -97,19 +96,22 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 ### Tab-Leiste (`RootView`, `AdaptiveTabs` ab iOS 18)
 | Tab | Symbol | Inhalt |
 |---|---|---|
-| Nearby | location.circle | Abfahrten / Linien in der Nähe |
-| Plan | calendar | Routenplaner |
-| Tickets | ticket | Ticket-Wallet |
-| Saved | star | Gespeicherte Orte, Linien, Fahrten |
+| Home | house | Nächste Fahrt, gültige Tickets, gespeicherte Haltestellen mit Abfahrten, Nutzungsfahrten, Haltestellen in der Nähe, „Where to?“, Zuhause/Arbeit, gespeicherte Linien und Verbindungen (§15) |
+| Trips | list.bullet.rectangle | Kommende und vergangene Fahrten, Suche, Nutzungsfahrten (§15) |
+| Map | map | Unsere Karte (`OurMapScreen` ohne „Done“, §7) |
+| Tickets | ticket | Ticket-Wallet, Umschalter „Tickets | Shop“ (§14) |
+| Profile | person.crop.circle | Konto, Nutzungsfahrten, Feedback, Einstellungen (§15, §16) |
 
-- **Tab-Leiste einstellbar** (Wunsch #44, `TabBar`): Einstellungen → General → „Tab bar“ → „Tickets tab“ (Standard an). Aus: die Tab-Leiste zeigt nur Nearby, Plan und Saved; die Wallet steht dann unter Einstellungen → Tickets („Tickets“, `PassWalletView`). Öffnet ein Ticket von außen (geteilte Datei, Link), erscheint der Tab dafür trotzdem. Fußzeile „Without the tab, your tickets are in Settings → Tickets.“
-
-- Start-Tab einstellbar (Einstellungen → „Start screen“: Nearby, Plan oder **„A saved stop“**). Mit „A saved stop“ wählt man eine gespeicherte Haltestelle (auch Home/Work, wenn sie Haltestellen sind); Publit öffnet bei jedem Start deren Abfahrten (`StopDeparturesView` als Blatt über Nearby, „Done“ → Nearby). Ohne gespeicherte Haltestelle: Hinweis „Save a stop with the star on its departures first.“; wird die Haltestelle gelöscht, startet Publit mit Nearby (`StartTab.startStop`).
+- **Immer fünf Tabs.** Die Einstellung „Tickets tab“ und der Start-Tab entfallen; gespeicherte Werte werden ignoriert. Die Tabs sind in dieser Reihenfolge fest.
+- **Plan ist kein Tab mehr.** Der Routenplaner öffnet sich als Vollbild über den Tabs (`PlanCover`, „Done“ schließt ihn): aus Home („Where to?“ und Zuhause/Arbeit), aus Trips („+“ → „Plan a trip“), aus Links und geteilten Routen. „Where to now?“ (Nearby) landet auf Home.
+- Ein Tab-Wechsel über Links, Widgets oder die Tour öffnet den passenden Tab; Plan öffnet den Planer darüber.
 - **Live-Leiste** (`LiveTripBar`) über der Tab-Leiste, sobald eine Fahrt läuft oder bald startet (siehe §13).
 - Globale Overlays: geteiltes Ticket-Dokument → Import-Sheet; Deep Link Fahrt → Vollbild (bei laufender Fahrt nur mit „Minimize“ schließbar, kein Wegwischen); Ticket-Links → Ticket-Sheet; geteilte Route → `SharedRouteView`; Haltestellen-Link → Abfahrtstafel.
 - Beim Start: alte Offline-Kopien (> 7 Tage) gelöscht; Tickets der ersten Ticket-Version werden einmalig zu Passes migriert (übernommene IDs bleiben in `imported-legacy-tickets.json` gemerkt; wird so ein Pass gelöscht, geht auch das alte Ticket weg, sodass es nach Neustart oder Update nicht wiederkommt – vor Build 104 kam z. B. ein gelöschtes KlimaTicket bei jedem Start zurück); Watch-Sync startet; Siri-Kurzbefehl-Parameter (gespeicherte Haltestellen) aktualisiert; Hintergrundaufgabe für Linienstörungen registriert.
 
-## 3. Tab „In der Nähe“ (Nearby) – `NearbyView`
+## 3. Nearby – `NearbyView` (aus Home: „All nearby departures“)
+
+Kein eigener Tab mehr: Nearby ist über Home erreichbar (Abschnitt „Nearby“ und „All nearby departures“, §15).
 
 - **Karte als Bild oben** (`NearbyMap` als `MapHero`, nur iPhone, Einstellungen → Nearby → „Map“, an): die Karte steht wie bei einer Workout-Route oben hinter der Leiste, läuft unten weich aus, und die Nearby-Liste scrollt darüber (die Karte scrollt mit weg). Sie zeigt deinen Standort und bis zu acht Stationen der Liste (die nächste mit gelbem Punkt) und rahmt dich und die nächsten sechs im sichtbaren Teil ein. Dein Standort ist ein blauer Punkt mit **Lichtkegel in Blickrichtung** wie in Apple Karten (`HeadingDot`, auf allen Karten gleich: Nearby, Stationskarte, Live-Fahrt, Routen- und Linienkarten, iPad; `YouAreHere`, der Kompass läuft je Karte nur, solange sie sichtbar ist (`compassWhileShown`); wohin du das iPhone hältst; der Kompass läuft nur, solange die Nearby-Karte im Vordergrund sichtbar ist; ohne Kompass nur der Punkt). Die Karte ist auch klein bedienbar: verschieben, zoomen, Tipp auf eine Station öffnet ihre Abfahrten (randlos von Bildschirmrand zu Bildschirmrand und unter die Leiste, läuft direkt über der ersten Karte weich aus; sie liegt dafür über der Liste und bewegt sich mit ihr, endet aber an der ersten Karte, damit diese antippbar bleibt; senkrechtes Wischen auf der Karte bewegt die Karte, gescrollt wird auf der Liste darunter; Herunterziehen der Liste streckt die Karte (seit 30.11.2026 als Vergrößerung von der Oberkante aus, die Karte selbst behält ihre Größe, damit das Ziehen nicht ruckelt; nach oben gescrollt wird sie wieder an der ersten Karte abgeschnitten, damit sie nicht über die Karten darunter reicht und deren Tipps schluckt); die Karte folgt Bild für Bild der Bildschirmposition der ersten Zeile, die diese selbst meldet (`MapHeroTrack`), ohne eine einmal gemerkte Ruhelage, ersatzweise dem Scroll-Versatz der Liste; UI-Test F31 prüft, dass sie genau so weit wie die erste Karte nach oben geht; F41, dass die Vergrößern-Taste die Stationskarte öffnet, auch nach dem Scrollen). Die Vergrößern-Taste unten rechts öffnet die ganze Stationskarte. „Where to now?“ ist die erste Karte unter dem Bild und öffnet die Ortssuche als eigene Seite (kein Fenster über dem Fenster); nach der Wahl geht es direkt zu den Verbindungen. Ersetzt seit Build 76 das Zieh-Panel (Ziehen öffnete die Suche ungewollt, die Karte wackelte mit). Ohne Standort-Erlaubnis oder mit „Map“ aus: reine Liste; auf dem iPad bleibt die Liste neben der großen Karte.
 - **Liste weit herunterziehen öffnet die Stationskarte** (#17, `inkList(hero:pullToExpand:zoom:)`, `MapHero.pullToExpand` = 170 pt, iOS 18+): deutlich weiter als das Ziehen zum Aktualisieren; ist die Marke erreicht, gibt es einen leichten Haptik-Stoß, geöffnet wird erst beim Loslassen (nur Zurückziehen mit dem Finger auf der Liste bricht ab, das Zurückfedern nach dem Loslassen nicht; ein Gerät ohne Scroll-Phasen öffnet beim Erreichen der Marke; iOS 17 ohne Listen-Offset öffnet nicht). Die Stationskarte wächst aus der Karte oben heraus (iOS 18, Zoom-Übergang statt von unten), und dieses Ziehen lädt die Abfahrten nicht zusätzlich neu; in der Stationskarte bringt „Departures nearby“ unten die Liste zurück. Home, Work und die **eigenen Kurzbefehle** (#22) stehen als Zeilen unter „Where to now?“ (mit ihrem Symbol).
@@ -131,7 +133,7 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 
 ## 4. Abfahrtstafel einer Haltestelle – `StopDeparturesView`
 
-- Geöffnet aus Nearby, Karte, Gespeichert, Widget, Siri, Deep Link `publit://stop/…`.
+- Geöffnet aus Home, Karte, Widget, Siri, Deep Link `publit://stop/…`.
 - Alle Abfahrten der Station oder einer einzelnen Straßen-Haltestelle, mit Filter, Störungen, Abdeckungshinweis, „No upcoming departures.“
 - Aktionen: **„Route here“**, **„Route from here“**, **„Save“** (Haltestelle speichern), **„Share departures“**, Linie speichern („Save line“ / „Saved line“).
 - Tippen auf Abfahrt → Fahrt des Fahrzeugs (§6).
@@ -334,6 +336,8 @@ Erscheint für die gestartete Fahrt (egal wie weit voraus sie losfährt, auch an
 
 ## 14. Tab „Tickets“
 
+- **Umschalter „Tickets | Shop“** (`TicketsTabView`): die Wallet und der Shop (`SherlaneShopView`). Der Shop erscheint nur, wenn der Server ihn einschaltet (`SherlaneShop.isShown`); schlägt die Abfrage fehl, bleibt nur die Wallet.
+
 ### Wallet (`PassWalletView`, `PassCards`)
 - Tickets gruppiert: **gültig jetzt, kommend, ohne Datum, abgelaufen** (eingeklappt). „No current tickets“ / „No tickets yet“.
 - Leerzustand „No tickets yet“: „Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.“ (DE: „… hält den Code für die Kontrolle bereit.“; bewusst Kontrolle statt Sperre/Gate, in AT/DE gibt es meist keine Ticketsperren).
@@ -391,18 +395,14 @@ Optionales Konto, dasselbe wie auf tickets.publit.eu (Server: privates Repo Publ
 ### Ältere Ticket-Funktionen (`TicketsView`, `Features.tickets = false`)
 Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“) und **„Ticket apps per operator“** (`LinkedTicketAppsView`: eigene Ticket-App/Shop je Betreiber verknüpfen – wird in Routen als „Tickets“-Link verwendet). Alte Tickets werden beim Start in Passes umgewandelt.
 
-## 15. Tab „Gespeichert“ (Saved) – `FavoritesView`
+## 15. Tabs Home, Trips, Karte und Profil (`HomeView`, `TripsView`, `OurMapScreen`, `ProfileView`)
 
-- **Home and Work**: festlegen („Set Home/Work“), „Change“, „Remove“ (Wischen nach links oder langes Drücken, Wunsch #53); Ein-Tipp-Route; Wischen nach rechts oder langes Drücken: „Last connection“ (letzte Verbindung heute von hier, §8). Zuhause und Arbeit sind eigene Plätze: Liefert die Suche für beide dieselbe ID (z. B. Adressen in verschiedenen Ländern), ersetzt das Setzen des einen nicht mehr den anderen.
-- **Eigene Kurzbefehle** (#22, `SavedPlace.shortcut`/`symbol`, `FavoritesStore.shortcuts`): in „Home and Work“ unter Zuhause/Arbeit, „Add shortcut“ (Ortssuche) oder bei einem gespeicherten Ort langes Drücken → „Make a shortcut“; Symbol über langes Drücken → „Icon“ (16 Symbole), Reihenfolge per Ziehen, „Remove shortcut“ lässt den Ort gespeichert. Erscheinen auch in Nearby, der Ortssuche, auf der Watch („Shortcuts“), im Kurzbefehle-Widget und als Siri-Aktion „Route to a place“. Fußzeile: „Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.“
-- **Connections** (#28, `SavedConnection`, `FavoritesStore.connections`, Schlüssel `publit.connections.v1`): in Plan speichert der Stern oben rechts („Save connection“, nur wenn Von und Nach Orte sind, nicht „Current location“) die Verbindung. Zeile: Start → Ziel, rechts die erste Linie und Abfahrt der nächsten Verbindung (live grün); Tipp plant sie in Plan ab jetzt, Wischen nach rechts/langes Drücken „Way back“; löschen, ziehen.
-- **Lines in one direction** (#21, `SavedLine.directionId`/`headsign`): eine Linie aus einer Fahrt oder dem Linien-Detail (wenn sie hier in beide Richtungen fährt) wird mit Richtung gespeichert; die Zeile zeigt „→ Ziel“, „At Haltestelle“ und die nächsten zwei Abfahrten; Tipp öffnet die Abfahrten dieser Linie in dieser Richtung (`LineDeparturesView`). Aus Nearby (Ansicht „Lines“) gespeicherte Linien gelten weiter für alle Richtungen; alte gespeicherte Linien ebenso.
-- **Upcoming trips** (`SavedTripRow`, im Stil der Routen in Plan): Ziel und „Leave in x min“ (sonst Datum), Ab–An und Dauer, die Linien als Abzeichen mit Zeitstreifen wie die Routen in Plan (`RouteStrip`, seit Build 149; vorher der proportionale Balken `TimelineBar`, der nur noch für Fahrten ohne Verkehrsmittel bleibt; Zeitstreifen folgt „Show connection timelines“), „from … · n changes“; leer: Hinweis „Save a route to see it here, add it to your calendar and get a reminder when to leave.“
-- **Lines** (gespeicherte Linie an Haltestelle, „At …“, nächste Abfahrten), **Stops**, **Places** („Add“ / „Save a place“ via Ortssuche; Wischen nach rechts: Home, Work, „Last connection“). Adressen gelten nur am selben Ort (unter 30 m) als derselbe Platz: Liefert die Suche für zwei verschiedene Adressen dieselbe ID, bleiben beide gespeichert, jede unter einer eigenen ID; Speichern, Entfernen und das Setzen von Home/Work ändern nie einen anderen gespeicherten Platz (auch auf der Watch). Haltestellen werden weiter an ihrer ID erkannt.
-- **Past trips** (`PastTripsView`): „Plan again“, „Remove“. Der Link bleibt, solange es vergangene Fahrten oder Einträge in „Lost time“ gibt.
-- **Lost time / Verlorene Zeit** (#321, `LostTimeSection` als erste Karte über den vergangenen Fahrten, `LostTime`, `TripStore.lostTime`): für jede gespeicherte Fahrt, die vorbei ist und deren letzte Fahrt Echtzeit hatte, wird die Ankunft am Ziel laut letzter bekannter Echtzeit mit der geplanten Ankunft verglichen. Geplant = Fahrplan-Ankunft beim Speichern (`SavedTrip.plannedArrival`, bleibt bei einer neuen Verbindung nach verpasstem Umstieg, so zählt der verpasste Anschluss mit); ältere Fahrten ohne diesen Wert: Ende der Route ohne die Verspätung der letzten Fahrt. Unter 1 min Verspätung gilt als pünktlich, frühere Ankunft zieht nichts ab; ohne Echtzeit, bei reinen Fußwegen und ausgefallener letzter Fahrt kein Eintrag. Karte: „This month“, „This year“, „All time“; „Late arrivals: x of y“; „Longest delay: …“ mit Datum und Fahrt; bis zu drei Linien (Abzeichen der zuletzt verspäteten Fahrt) mit „n× late“ und Summe. Fußzeile erklärt die Regeln und „Stays on this device“, dazu „Reset lost time“ (mit Rückfrage). Leer: „Your delays appear here once a trip with live times has arrived.“ Erfasst beim Start, beim Öffnen von Past trips und vor dem Löschen einer Fahrt; Einträge bleiben, wenn die Fahrt gelöscht wird (Datei `lost-time.json`, höchstens 4000 Einträge, nur auf dem Gerät, im Datenexport enthalten, kein Sync).
-- Leer: „Nothing else saved yet“.
-- **Eigene Reihenfolge** (Issue #124): Linien, Haltestellen und Orte lassen sich in ihrer Liste per Ziehen (lange drücken) verschieben (`FavoritesStore.moveStops/movePlaces/moveLines`). Die Reihenfolge wird gespeichert, übersteht den Neustart und gilt überall, wo die Liste erscheint (Ortssuche, Start-Tab „A saved stop“, Apple Watch). Neue Einträge kommen weiter ans Ende; Home und Work behalten ihre festen Plätze.
+**Home** (`HomeView`, Reihenfolge und Sichtbarkeit nach `HomeRules`): von oben nach unten die nächste gespeicherte Fahrt (die gefolgte, sonst die nächste; „Show ticket“, wenn genau ein Ticket gilt), die gerade gültigen Tickets (`PassCards`), die gespeicherten Haltestellen mit ihren nächsten Abfahrten (bis fünf je Haltestelle, `HomeStopBoard`, alle 30 Sekunden neu, solange Home sichtbar ist; bei Fehler „Couldn't load departures“ mit „Try again“), die Nutzungsfahrten des Kontos (§25b), die Haltestellen im Umkreis von 500 m ohne gespeicherte (höchstens drei, `HomeNearbyRow`; „All nearby departures“ öffnet Nearby), dann „Where to?“, Zuhause/Arbeit (festlegen, „Change“, „Remove“, „Last connection“), eigene Kurzbefehle („Add shortcut“), gespeicherte Orte (wischen nach rechts: Zuhause, Arbeit, „Last connection“), und zuletzt die gespeicherten Verbindungen und Linien („Way back“, Linien mit Richtung wie zuvor). Ohne alles: „Nothing saved yet“ mit „Open Map“ (`EmptyState`). Keine Umfrage-, Werbe- oder Guthabenkarte.
+- **Trips** (`TripsView`, Regeln in `TripsRules`; Zeile wie in Plan mit `SavedTripRow`, Zeitstreifen `TimelineBar`): Segment „Upcoming“ / „Past“ und eine Suche (Groß-/Kleinschreibung und Akzente egal, jedes Wort muss passen). Kommend: die auf dem Gerät gespeicherten Fahrten und, mit Konto, dessen datierte Fahrten (Antippen öffnet die Preise, §25b); Nutzungsfahrten in einer eigenen Gruppe (Antippen öffnet den Editor). Vergangen: beendete Fahrten, neueste zuerst, mit „Lost time“ oben (`LostTimeSection`), „Plan again“ (wischen nach rechts, öffnet den Planer), „Remove“. „+“: „Plan a trip“ (Planer) oder „From tickets“ (Tab Tickets). Jede Liste hat eigene Zustände: Laden, „Couldn't load your trips“ mit „Try again“, „No trips yet“, „No trips match“.
+- **Karte** (Tab Map, `OurMapScreen(showsDone: false)`): die Webkarte des Servers wie in §7, ohne „Done“.
+- **Profil** (`ProfileView`): Konto (`AccountSettingsRow`, anmelden, abmelden, Konto löschen), „Usual routes“ (`SherlaneUsualRoutesView`), „Send feedback“ (`SherlaneFeedbackSheet`), „Settings“ (Blatt mit `SettingsView`, §16).
+- **Weitere Ansichten im Zusammenhang:** `SherlaneAccountView` (Konto, §25b), `SherlaneUsualRouteEditor` (eine Nutzungsfahrt bearbeiten, §25b), `OurMapErrorView` (Fehlerhinweis der Karte mit „Retry“).
+- Die früheren Gespeichert-Funktionen (`SavedLineRow`, `SavedConnectionRow`, `ShortcutSymbolMenu`, Lost time, Sortierung per Ziehen) bleiben in §15 gültig; die Reihenfolge der Listen wird gespeichert (Issue #124).
 
 **Karten wie Nearby (Build 86):** Die eingebetteten Karten bei einer Abfahrt (`TripView`/`TripMap`), „Track vehicle“ (`VehicleTrackingView`), einer Linie (`LineMap`), der Haltestellenkarte (`StopMap`) und der Umstiegshilfe (`ChangeGuideCard`) zeigen wie die Nearby-Karte deine Position mit Lichtkegel in Blickrichtung (`YouAreHere`, Kompass läuft nur solange die Karte sichtbar ist), die Halte mit Namen, soweit Platz ist, den Standort-Knopf und den Kompass; verschieb- und zoombar. Die Routenkarte im Routendetail hat ebenfalls den Standort-Knopf. Auch die Nearby-Karte, die Umstiegshilfe und „Choose on map“ nehmen den Kartenstil aus Einstellungen → Map (`publitMapStyle`, Dez. 2026), wie alle anderen SwiftUI-Karten.
 
@@ -413,7 +413,6 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 | Seite | Einstellungen |
 |---|---|
 | Startseite | Suche; zweite Gruppe „Publit account“ (`AccountSettingsRow`, §14 Publit-Konto); Eine Gruppe (Abschnitt „Publit“): „Support Publit“ (Herz) → Unterstützen (§16b); „What's new in Publit“ (Funkeln, Pfeil) → die neueste „What's new“-Story im Vollbild (§2); „Take the tour“ (Hand-Symbol, schließt die Einstellungen und startet die geführte Tour, §2); „Report a problem“ (Sprechblase mit Ausrufezeichen): „By email“ → Mail an support@publit.eu mit Betreff „Publit <Version> (<Build>): problem“, Fragen „What happened? / What did you expect?“ und Version, Gerät, iOS und Diagnose-Zähler im Text (ohne Mail-App: GitHub), oder „On GitHub (account needed)“ → neues Issue wie unter Diagnostics; dann die Kategorien |
-| General | Start screen: Nearby / Plan / A saved stop (+ Stop-Auswahl); „Tab bar“: „Tickets tab“ (Standard an, Wunsch #44, §2) |
 | Travel preferences | „Started trips“: „Get-off alert“ (eine/zwei Stationen vorher, kurz vor der Station, nur nach Uhrzeit; erste Fußnotenzeile sagt in einem Satz, was er tut: „Get-off alert: a notification with sound before your stop, so you know when to get off.“, #300), „Wrong vehicle and missed stop“ (Standard an, aus bei „By the clock only“, §13 Live-Fahrt), Fußnote zum Standort und zur Fahrzeug-Prüfung; Routenoptionen-Zusammenfassung, „Show connection timelines“, „How to read connections“ (`ConnectionGuideView`: Ride/Walk/Wait/Time axis); Smart routing (§11); Calendar: „Suggest appointments as destinations“ (Standard aus, fragt beim Einschalten nach Kalenderzugriff), bei verweigertem Zugriff „Open Settings“ (§8a) |
 
 | Travel preferences | „Started trips“: „Get-off alert“ (eine/zwei Stationen vorher, kurz vor der Station, nur nach Uhrzeit), „Estimate the position underground“ (Standard an, #237, §13), Fußnote zum Standort und zur Schätzung ohne GPS; „Detect rides automatically“ (Standard aus, #239, §13) mit Erklärtext; Routenoptionen-Zusammenfassung, „Show connection timelines“, „How to read connections“ (`ConnectionGuideView`: Ride/Walk/Wait/Time axis); Smart routing (§11); Calendar: „Suggest appointments as destinations“ (Standard aus, fragt beim Einschalten nach Kalenderzugriff), bei verweigertem Zugriff „Open Settings“ (§8a) |

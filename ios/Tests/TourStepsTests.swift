@@ -5,21 +5,27 @@
 import XCTest
 @testable import Publit
 
-/// #301 (wish #44): with the Tickets tab switched off, the tour leaves its Tickets step out instead
-/// of bringing the tab back.
+/// The guided tour follows the five tabs: every step opens one of them, and the tour ends on its last step.
 final class TourStepsTests: XCTestCase {
-    func testTheTourSkipsTicketsWhileTheTabIsOff() {
-        let without = TourStep.steps(showsTickets: false)
-        XCTAssertFalse(without.contains { $0.tab == .tickets })
-        XCTAssertEqual(without.count, TourStep.all.count - 1)
-        // Everything else stays, in the same order, and the tour still ends on the last step.
-        XCTAssertEqual(without.map(\.id), TourStep.all.map(\.id).filter { $0 != "tickets" })
-        XCTAssertEqual(without.last?.id, "done")
+    func testEveryStepOpensOneOfTheFiveTabs() {
+        let allowed: Set<AppTab> = [.home, .trips, .map, .tickets, .profile]
+        for step in TourStep.all {
+            if let tab = step.tab {
+                XCTAssertTrue(allowed.contains(tab), "step \(step.id) opens a tab that is not one of the five")
+            }
+        }
     }
 
-    func testTheTourKeepsTicketsWhileTheTabIsOn() {
-        XCTAssertEqual(TourStep.steps(showsTickets: true), TourStep.all)
-        XCTAssertTrue(TourStep.all.contains { $0.tab == .tickets })
+    func testTheTourCoversHomeMapAndTickets() {
+        let tabs = Set(TourStep.all.compactMap(\.tab))
+        XCTAssertTrue(tabs.contains(.home))
+        XCTAssertTrue(tabs.contains(.map))
+        XCTAssertTrue(tabs.contains(.tickets))
+    }
+
+    func testTheTourEndsOnItsLastStep() {
+        XCTAssertEqual(TourStep.all.last?.id, "done")
+        XCTAssertEqual(Set(TourStep.all.map(\.id)).count, TourStep.all.count, "step ids are unique")
     }
 }
 #endif

@@ -13,12 +13,8 @@ struct SettingsView: View {
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
     @AppStorage("mapPOI") private var mapPOI = false
     @AppStorage(DirectionsApp.defaultsKey) private var directionsApp = DirectionsApp.apple.rawValue
-    @AppStorage(StartTab.defaultsKey) private var startTab = StartTab.nearby.rawValue
-    @AppStorage(StartTab.stopKey) private var startStop = ""
-    @AppStorage(TabBar.ticketsKey) private var ticketsTab = true
     @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
-    @Environment(FavoritesStore.self) private var favorites
     @State private var icloud = ICloudSync.shared
     @AppStorage(WatchSettings.ticketsKey) private var watchTickets = true
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
@@ -84,9 +80,6 @@ struct SettingsView: View {
                         URLQueryItem(name: "body", value: body)]
         return c.url
     }
-
-    /// Saved stops for the start screen (Home and Work too, when they are stops).
-    private var savedStops: [SavedPlace] { favorites.items.filter(\.isStop) }
 
     var body: some View {
         NavigationStack {
@@ -267,12 +260,6 @@ struct SettingsView: View {
     /// The value next to a category: what is set without opening it.
     private func value(of c: SettingsCategory) -> String? {
         switch c {
-        case .general:
-            switch startTab {
-            case StartTab.plan.rawValue: return L10n.t("Plan")
-            case StartTab.stop.rawValue: return savedStops.first { $0.id == startStop }?.name ?? L10n.t("Nearby")
-            default: return L10n.t("Nearby")
-            }
         case .about: return AppInfo.version
         default: return nil
         }
@@ -282,7 +269,6 @@ struct SettingsView: View {
     private func page(_ c: SettingsCategory) -> some View {
         List {
             switch c {
-            case .general: generalSections
             case .travel: travelSections
             case .map: mapSections
             case .stations: stationSections
@@ -297,51 +283,6 @@ struct SettingsView: View {
         .inkList()
         .navigationTitle(Text(verbatim: c.title))
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    @ViewBuilder
-    private var generalSections: some View {
-        Section {
-            Picker(L10n.t("Start screen"), selection: $startTab) {
-                Text("Nearby").tag(StartTab.nearby.rawValue)
-                Text("Plan").tag(StartTab.plan.rawValue)
-                Text("A saved stop").tag(StartTab.stop.rawValue)
-            }
-            .accessibilityIdentifier("startTab")
-            if startTab == StartTab.stop.rawValue, !savedStops.isEmpty {
-                Picker(L10n.t("Stop"), selection: $startStop) {
-                    ForEach(savedStops) { Text(verbatim: $0.name).tag($0.id) }
-                }
-                .accessibilityIdentifier("startStop")
-            }
-        } header: {
-            Text(L10n.t("General"))
-        } footer: {
-            if startTab == StartTab.stop.rawValue {
-                if savedStops.isEmpty {
-                    Text("Save a stop with the star on its departures first.")
-                } else {
-                    Text("Publit opens with this stop's departures; Done goes on to Nearby.")
-                }
-            }
-        }
-        .onChange(of: startTab) { _, tab in
-            // Picking "A saved stop" chooses the first one; the picker above changes it.
-            if tab == StartTab.stop.rawValue, !savedStops.contains(where: { $0.id == startStop }) {
-                startStop = savedStops.first?.id ?? ""
-            }
-        }
-        // Wish #44: people without tickets in Publit leave the Tickets tab out.
-        if Features.passes || Features.tickets {
-            Section {
-                Toggle(L10n.t("Tickets tab"), isOn: $ticketsTab)
-                    .accessibilityIdentifier("ticketsTabToggle")
-            } header: {
-                Text(L10n.t("Tab bar"))
-            } footer: {
-                Text(L10n.t("Without the tab, your tickets are in Settings → Tickets."))
-            }
-        }
     }
 
     @ViewBuilder
@@ -459,17 +400,6 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var ticketSections: some View {
-        if Features.passes, !ticketsTab {
-            // The Tickets tab is hidden (wish #44): the wallet is here instead.
-            Section {
-                NavigationLink {
-                    PassWalletView()
-                } label: {
-                    Label(L10n.t("Tickets"), systemImage: "wallet.pass")
-                }
-                .accessibilityIdentifier("ticketsWalletLink")
-            }
-        }
         if Features.tickets {
             Section("Tickets") {
                 NavigationLink {

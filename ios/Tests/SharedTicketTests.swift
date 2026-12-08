@@ -64,7 +64,7 @@ final class SharedTicketPolicyTests: XCTestCase {
         XCTAssertNil(app.deepLink)
         app.open(DeepLink.trip("saved").url)
         XCTAssertEqual(app.deepLink, .trip("saved"))
-        XCTAssertEqual(app.tab, .plan)
+        XCTAssertTrue(app.showPlan)
     }
 
     @MainActor func testRemoteDocumentDoesNotGetDownloaded() async {

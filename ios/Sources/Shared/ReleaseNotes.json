@@ -1,6 +1,148 @@
 {
  "entries": [
   {
+    "build": 155,
+    "version": "1.3",
+    "date": "2026-12-08",
+    "items": [
+      {
+        "symbol": "house",
+        "platforms": [
+          "ios",
+          "android"
+        ],
+        "title": {
+          "en": "Home first",
+          "de": "Zuerst Home",
+          "fr": "Accueil d'abord",
+          "it": "Prima Home",
+          "es": "Primero Inicio",
+          "pt-PT": "Primeiro o Início",
+          "nl": "Eerst Home",
+          "pl": "Najpierw Start",
+          "uk": "Спочатку Головна",
+          "ro": "Întâi Acasă",
+          "cs": "Nejdřív Domů",
+          "sv": "Hem först",
+          "el": "Πρώτα η Αρχική",
+          "hu": "Először a Kezdőlap",
+          "tr": "Önce Ana sayfa"
+        },
+        "text": {
+          "en": "Next trip, saved stops, nearby departures and Where to? are on Home. Nearby and Saved are part of it.",
+          "de": "Nächste Fahrt, gespeicherte Haltestellen, Abfahrten in der Nähe und Wohin? stehen auf Home. Nearby und Gespeichert sind darin enthalten.",
+          "fr": "Le prochain trajet, les arrêts enregistrés, les départs proches et Où aller ? sont sur l'accueil. Autour de moi et Enregistrés en font partie.",
+          "it": "Prossimo viaggio, fermate salvate, partenze vicine e Dove vai? sono nella Home. Nelle vicinanze e Salvati ne fanno parte.",
+          "es": "El próximo viaje, las paradas guardadas, las salidas cercanas y ¿A dónde? están en Inicio. Cerca y Guardados forman parte de él.",
+          "pt-PT": "A próxima viagem, as paragens guardadas, as partidas próximas e Para onde? estão no Início. Perto e Guardados fazem parte dele.",
+          "nl": "Volgende reis, opgeslagen haltes, vertrekken in de buurt en Waarheen? staan op Home. Nearby en Opgeslagen horen erbij.",
+          "pl": "Następna podróż, zapisane przystanki, odjazdy w pobliżu i Dokąd? są na Start. Pobliskie i Zapisane są jego częścią.",
+          "uk": "Наступна поїздка, збережені зупинки, відправлення поблизу та Куди? є на Головній. Поруч і Збережені входять до неї.",
+          "ro": "Următoarea călătorie, stațiile salvate, plecările din apropiere și Unde? sunt pe Acasă. Din apropiere și Salvate fac parte din ea.",
+          "cs": "Další cesta, uložené zastávky, odjezdy poblíž a Kam? jsou na Domů. Poblíž a Uložené jsou jeho součástí.",
+          "sv": "Nästa resa, sparade hållplatser, avgångar i närheten och Vart? finns på Hem. Nära dig och Sparat ingår.",
+          "el": "Το επόμενο ταξίδι, οι αποθηκευμένες στάσεις, οι αναχωρήσεις κοντά και το Πού; είναι στην Αρχική. Οι Κοντά και Αποθηκευμένα ανήκουν σε αυτήν.",
+          "hu": "A következő utazás, a mentett megállók, a közeli indulások és a Hová? a Kezdőlapon vannak. A Közeli és a Mentett ide tartozik.",
+          "tr": "Sonraki yolculuk, kayıtlı duraklar, yakın kalkışlar ve Nereye? Ana sayfada. Yakındakiler ve Kayıtlılar da bunun parçası."
+        }
+      },
+      {
+        "symbol": "list.bullet.rectangle",
+        "platforms": [
+          "ios",
+          "android"
+        ],
+        "title": {
+          "en": "Trips in one place",
+          "de": "Fahrten an einem Ort",
+          "fr": "Trajets au même endroit",
+          "it": "Viaggi in un solo posto",
+          "es": "Viajes en un solo lugar",
+          "pt-PT": "Viagens num só lugar",
+          "nl": "Reizen op één plek",
+          "pl": "Podróże w jednym miejscu",
+          "uk": "Усі поїздки в одному місці",
+          "ro": "Călătoriile într-un singur loc",
+          "cs": "Cesty na jednom místě",
+          "sv": "Resor på ett ställe",
+          "el": "Τα ταξίδια σε ένα μέρος",
+          "hu": "Utazások egy helyen",
+          "tr": "Yolculuklar tek yerde"
+        },
+        "text": {
+          "en": "Upcoming and past trips, usual routes and your account's journeys are in the Trips tab.",
+          "de": "Kommende und vergangene Fahrten, übliche Strecken und die Fahrten deines Kontos sind im Tab Fahrten.",
+          "fr": "Les trajets à venir et passés, les trajets habituels et ceux de ton compte sont dans l'onglet Trajets.",
+          "it": "Viaggi futuri e passati, percorsi abituali e i viaggi del tuo account sono nella scheda Viaggi.",
+          "es": "Los viajes próximos y pasados, las rutas habituales y los viajes de tu cuenta están en la pestaña Viajes.",
+          "pt-PT": "As viagens futuras e passadas, os percursos habituais e as viagens da tua conta estão no separador Viagens.",
+          "nl": "Komende en vorige reizen, vaste routes en de reizen van je account staan op het tabblad Reizen.",
+          "pl": "Nadchodzące i minione podróże, stałe trasy oraz podróże z konta są w zakładce Podróże.",
+          "uk": "Майбутні й минулі поїздки, постійні маршрути та поїздки з твого облікового запису є у вкладці Поїздки.",
+          "ro": "Călătoriile viitoare și cele trecute, rutele obișnuite și călătoriile din contul tău sunt în fila Călătorii.",
+          "cs": "Nadcházející a minulé cesty, obvyklé trasy a cesty z tvého účtu jsou na kartě Cesty.",
+          "sv": "Kommande och tidigare resor, vanliga rutter och kontots resor finns under fliken Resor.",
+          "el": "Τα προσεχή και τα παλιά ταξίδια, οι συνήθεις διαδρομές και τα ταξίδια του λογαριασμού σας είναι στην καρτέλα Ταξίδια.",
+          "hu": "A közelgő és a korábbi utazások, a szokásos útvonalak és a fiókod utazásai az Utazások fülön vannak.",
+          "tr": "Yaklaşan ve geçmiş yolculuklar, düzenli rotalar ve hesabınızın yolculukları Yolculuklar sekmesinde."
+        }
+      },
+      {
+        "symbol": "map",
+        "platforms": [
+          "ios",
+          "android"
+        ],
+        "title": {
+          "en": "Map and Profile tabs",
+          "de": "Tabs Karte und Profil",
+          "fr": "Onglets Carte et Profil",
+          "it": "Schede Mappa e Profilo",
+          "es": "Pestañas Mapa y Perfil",
+          "pt-PT": "Separadores Mapa e Perfil",
+          "nl": "Tabbladen Kaart en Profiel",
+          "pl": "Zakładki Mapa i Profil",
+          "uk": "Вкладки Карта і Профіль",
+          "ro": "Filele Hartă și Profil",
+          "cs": "Karty Mapa a Profil",
+          "sv": "Flikarna Karta och Profil",
+          "el": "Οι καρτέλες Χάρτης και Προφίλ",
+          "hu": "A Térkép és a Profil fül",
+          "tr": "Harita ve Profil sekmeleri"
+        },
+        "text": {
+          "en": "The map is a tab of its own. Plan opens from Home and Trips; your account and settings are in Profile.",
+          "de": "Die Karte hat einen eigenen Tab. Planen öffnet sich von Home und Fahrten; Konto und Einstellungen sind unter Profil.",
+          "fr": "La carte a son propre onglet. Planifier s'ouvre depuis l'accueil et les trajets ; le compte et les réglages sont dans Profil.",
+          "it": "La mappa ha una scheda propria. Pianifica si apre da Home e Viaggi; account e impostazioni sono in Profilo.",
+          "es": "El mapa tiene su propia pestaña. Planificar se abre desde Inicio y Viajes; la cuenta y los ajustes están en Perfil.",
+          "pt-PT": "O mapa tem um separador próprio. Planear abre-se a partir do Início e das Viagens; a conta e as definições estão no Perfil.",
+          "nl": "De kaart heeft een eigen tabblad. Plannen opent vanuit Home en Reizen; account en instellingen staan bij Profiel.",
+          "pl": "Mapa ma własną zakładkę. Planowanie otwiera się ze Startu i Podróży; konto i ustawienia są w Profilu.",
+          "uk": "Карта має власну вкладку. Планування відкривається з Головної та Поїздок; обліковий запис і налаштування у Профілі.",
+          "ro": "Harta are o filă proprie. Planificarea se deschide din Acasă și Călătorii; contul și setările sunt în Profil.",
+          "cs": "Mapa má vlastní kartu. Plánování se otevírá z Domů a Cest; účet a nastavení jsou v Profilu.",
+          "sv": "Kartan har en egen flik. Planera öppnas från Hem och Resor; konto och inställningar finns under Profil.",
+          "el": "Ο χάρτης έχει δική του καρτέλα. Ο σχεδιασμός ανοίγει από την Αρχική και τα Ταξίδια· ο λογαριασμός και οι ρυθμίσεις είναι στο Προφίλ.",
+          "hu": "A térkép saját fül. A tervezés a Kezdőlapról és az Utazásokból nyílik; a fiók és a beállítások a Profilban vannak.",
+          "tr": "Harita kendi sekmesinde. Planlama Ana sayfa ve Yolculuklardan açılır; hesap ve ayarlar Profil'de."
+        }
+      }
+    ],
+    "notes": {
+      "en": [
+        "Home: the next trip, saved stops, nearby departures, Where to? and saved lines.",
+        "Trips: upcoming and past trips, usual routes and account journeys.",
+        "Five tabs: Home, Trips, Map, Tickets and Profile; Plan opens over them."
+      ],
+      "de": [
+        "Home: nächste Fahrt, gespeicherte Haltestellen, Abfahrten in der Nähe, Wohin? und gespeicherte Linien.",
+        "Fahrten: kommende und vergangene Fahrten, übliche Strecken und Fahrten des Kontos.",
+        "Fünf Tabs: Home, Fahrten, Karte, Tickets und Profil; Planen öffnet sich darüber."
+      ]
+    }
+  },
+  {
    "build": 154,
    "version": "1.3",
    "date": "2026-12-06",

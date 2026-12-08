@@ -66,12 +66,14 @@ struct OurMapView: View {
     }
 }
 
-/// The map page full screen, closed with Done: what the Nearby "Station map" cover shows.
+/// The map page full screen, closed with Done (the Nearby "Station map" cover); the Map tab shows it without Done.
 /// "More details" on a planned route opens its tickets and prices (`SherlaneTripPricesView`, the server's `fares/price`).
 struct OurMapScreen: View {
     /// "Show alternatives" passes the planner prefill; "See on map" passes the saved trip's fragment. Both are nil by default.
     var plan: OurMapPlan? = nil
     var savedTripFragment: String? = nil
+    /// The Map tab has no Done: it is one of the tabs, not a cover.
+    var showsDone = true
 
     @Environment(\.dismiss) private var dismiss
     @State private var pricedTrip: SherlanePricedTrip?
@@ -103,7 +105,9 @@ struct OurMapScreen: View {
                 .ignoresSafeArea(edges: .bottom)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                    if showsDone {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                    }
                 }
         }
         .sheet(item: $pricedTrip) { trip in

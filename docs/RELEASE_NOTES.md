@@ -1,6 +1,20 @@
 # Release notes
 
-Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
+Generated from `ios/Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
+
+## Publit 1.3 (build 155) – 2026-12-08
+
+### Deutsch
+
+- Home: nächste Fahrt, gespeicherte Haltestellen, Abfahrten in der Nähe, Wohin? und gespeicherte Linien.
+- Fahrten: kommende und vergangene Fahrten, übliche Strecken und Fahrten des Kontos.
+- Fünf Tabs: Home, Fahrten, Karte, Tickets und Profil; Planen öffnet sich darüber.
+
+### English
+
+- Home: the next trip, saved stops, nearby departures, Where to? and saved lines.
+- Trips: upcoming and past trips, usual routes and account journeys.
+- Five tabs: Home, Trips, Map, Tickets and Profile; Plan opens over them.
 
 ## Publit 1.3 (build 154) – 2026-12-06
 

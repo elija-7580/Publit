@@ -52,10 +52,10 @@ struct WhatsNewSheet: ViewModifier {
                 .presentationDetents([.medium, .large])
             }
             .fullScreenCover(item: $story, onDismiss: markSeen) { story in
-                ReleaseStoryView(story: story, onTry: { target in
+                ReleaseStoryView(story: story, onTry: { _ in
                     markSeen()
                     self.story = nil
-                    app.tab = target == .plan ? .plan : .nearby
+                    app.tab = .home
                 }, onClose: { self.story = nil })
             }
     }

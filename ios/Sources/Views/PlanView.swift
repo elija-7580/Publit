@@ -308,7 +308,7 @@ struct PlanView: View {
         .onChange(of: app.dismissToken) { picking = nil }
         .onDisappear { isVisible = false }
         .task(id: "\(app.plan.queryKey)|\(scenePhase)|\(app.tab)|\(isVisible)|\(app.plan.searchStarted)") {
-            guard isVisible, scenePhase == .active, app.tab == .plan, app.plan.searchStarted else { return }
+            guard isVisible, scenePhase == .active, app.showPlan, app.plan.searchStarted else { return }
             // Back after a while: a time that has passed becomes now (the routes from then are gone).
             if app.plan.date < .now.addingTimeInterval(-60) { app.plan.date = .now }
             // From here: a fresh fix, not the one from when the app was last open (another town, maybe).

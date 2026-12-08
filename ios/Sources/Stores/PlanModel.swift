@@ -905,26 +905,22 @@ struct SharedTicketFile: Identifiable {
     let url: URL
 }
 
-enum AppTab: Hashable { case nearby, plan, tickets, favorites }
-
-/// Which tabs the tab bar shows (wish #44 "Menu bar configurable"): Tickets can be left out by
-/// people who keep no tickets in Publit. Nearby, Plan and Saved always stay.
-enum TabBar {
-    static let ticketsKey = "tabBarTickets"
-    static var showsTickets: Bool { UserDefaults.standard.object(forKey: ticketsKey) as? Bool ?? true }
-}
+/// The five tabs, always all shown, in this order. Plan is not a tab: it opens over them (`AppState.showPlan`).
+enum AppTab: Hashable { case home, trips, map, tickets, profile }
 
 @MainActor
 @Observable
 final class AppState {
-    var tab: AppTab = .nearby
-    /// Plan tab: trips for later (tonight, next week).
+    var tab: AppTab = .home
+    /// The native Plan screen, shown over the tabs (from Home's "Where to?", Trips "+", links and shared routes).
+    var showPlan = false
+    /// Plan: trips for later (tonight, next week).
     let plan: PlanModel = {
         let m = PlanModel()
         m.timeMode = .departAt
         return m
     }()
-    /// Nearby tab: "from here, now".
+    /// "Where to now?" on Home: from here, now.
     let goNow = PlanModel()
     /// Set by publit:// links (calendar events, Live Activity buttons).
     var deepLink: DeepLink?
@@ -960,8 +956,8 @@ final class AppState {
         // The default ticket link opens the Tickets tab.
         if case .ticket(nil) = link { tab = .tickets; deepLink = nil; return }
         switch link {
-        case .trip, .route: tab = .plan
-        case .stop: tab = .nearby
+        case .trip, .route: showPlan = true
+        case .stop: tab = .home
         case .ticket, .tripTickets, .go: break
         case .alternatives(let from, let to):
             // A change at risk: other routes from the change stop (or from here) to the destination, leaving now.
@@ -1034,7 +1030,7 @@ final class AppState {
     func routeShared(to place: SavedPlace?) {
         dismissToken &+= 1
         showGoNow = false
-        tab = .plan
+        showPlan = true
         guard let place else { return }
         plan.from = .currentLocation
         plan.to = .place(place)
@@ -1056,7 +1052,7 @@ final class AppState {
         plan.timeMode = .arriveBy
         plan.date = max(appointment.arriveBy, now.addingTimeInterval(60))
         plan.searchStarted = true
-        tab = .plan
+        showPlan = true
     }
 
     /// Routes from the current location to `place`, leaving now (Nearby → "Where to now?").
@@ -1065,7 +1061,7 @@ final class AppState {
         goNow.to = .place(place)
         goNow.source = source
         goNow.timeMode = .now
-        tab = .nearby
+        tab = .home
         showGoNow = true
     }
 
@@ -1082,7 +1078,7 @@ final class AppState {
         if plan.from == .place(place) { plan.from = .currentLocation }
         plan.to = .place(place)
         plan.source = source
-        tab = .plan
+        showPlan = true
     }
 
     /// A saved connection (#28): the Plan tab from its start to its destination, leaving now.
@@ -1095,7 +1091,7 @@ final class AppState {
         plan.timeMode = .now
         plan.date = .now
         plan.searchStarted = true
-        tab = .plan
+        showPlan = true
     }
 
     /// Plan tab with tonight's last connection to `place`, from here.
@@ -1111,7 +1107,7 @@ final class AppState {
         plan.from = .place(start)
         plan.to = .place(place)
         plan.source = source
-        tab = .plan
+        showPlan = true
     }
 
     /// Plan tab with `place` as the start; the destination stays unless it is the same place.
@@ -1119,7 +1115,7 @@ final class AppState {
         if plan.to == .place(place) { plan.to = nil }
         plan.source = source
         plan.from = .place(place)
-        tab = .plan
+        showPlan = true
     }
 
     /// A shared route that can no longer be fetched: the same places in the Plan tab, at the shared time
@@ -1132,7 +1128,7 @@ final class AppState {
         plan.date = max(r.departure, now)
         plan.searchStarted = true
         deepLink = nil
-        tab = .plan
+        showPlan = true
     }
 
     /// Preset state for UI tests and store screenshots (`PUBLIT_DEMO=munich`, or `carinthia` for a trip where data is missing).

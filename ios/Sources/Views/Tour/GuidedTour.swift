@@ -36,28 +36,24 @@ struct TourStep: Identifiable, Hashable, Sendable {
         return nil
     }
 
-    /// Nearby, the map, Plan, the live trip, Tickets and Saved; a minute in all.
+    /// Home, the map, the live trip and Tickets, in about a minute. Plan is reached from Home ("Where to?").
     static let all: [TourStep] = [
-        TourStep(id: "location", tab: .nearby, kind: .location, chip: "Nearby",
+        TourStep(id: "location", tab: .home, kind: .location, chip: "Home",
                  title: "Departures where you are",
                  text: "Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared.",
                  hint: nil),
-        TourStep(id: "whereTo", tab: .nearby, kind: .spotlight(.whereTo), chip: "Nearby",
+        TourStep(id: "whereTo", tab: .home, kind: .spotlight(.whereTo), chip: "Home",
                  title: "Where to now?",
-                 text: "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+                 text: "Type any address, stop or place. Publit finds the way from where you are, leaving now, or plans a trip for later.",
                  hint: "Tap the field to try it."),
-        TourStep(id: "departures", tab: .nearby, kind: .spotlight(.departures), chip: "Nearby",
+        TourStep(id: "departures", tab: .home, kind: .spotlight(.departures), chip: "Home",
                  title: "Live departures",
-                 text: "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+                 text: "Your saved stops and the stations around you with their next departures, always up to date. Tap a station for its full board.",
                  hint: "Tap a station to open it."),
-        TourStep(id: "map", tab: .nearby, kind: .spotlight(.stationMap), chip: "Map",
+        TourStep(id: "map", tab: .map, kind: .spotlight(.stationMap), chip: "Map",
                  title: "The map",
                  text: "Stations, lines and vehicles moving live, from your street to trains across borders.",
-                 hint: "Tap the map key to open it."),
-        TourStep(id: "plan", tab: .plan, kind: .spotlight(.planEndpoints), chip: "Plan",
-                 title: "Plan for later",
-                 text: "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
-                 hint: "Tap To and enter a destination."),
+                 hint: nil),
         TourStep(id: "live", tab: nil, kind: .live, chip: "On the way",
                  title: "Guided, live",
                  text: "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
@@ -66,21 +62,15 @@ struct TourStep: Identifiable, Hashable, Sendable {
                  title: "All your tickets",
                  text: "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
                  hint: "Tap + to add one."),
-        TourStep(id: "saved", tab: .favorites, kind: .spotlight(.homeWork), chip: "Saved",
+        TourStep(id: "saved", tab: .home, kind: .spotlight(.homeWork), chip: "Home",
                  title: "Home and Work",
                  text: "One tap to get home or to work, from anywhere. Set them now or any time later.",
                  hint: "Tap a row to set it."),
-        TourStep(id: "done", tab: .nearby, kind: .done, chip: "Publit",
+        TourStep(id: "done", tab: .home, kind: .done, chip: "Publit",
                  title: "You're all set",
                  text: "You can take this tour again any time in Settings.",
                  hint: nil),
     ]
-
-    /// The steps of one tour. With the Tickets tab switched off in Settings (wish #44) its step is
-    /// left out: the tour would otherwise bring the tab back that the person has put away.
-    static func steps(showsTickets: Bool) -> [TourStep] {
-        showsTickets ? all : all.filter { $0.tab != .tickets }
-    }
 }
 
 /// Runs the guided tour over the app: the step, the tab it needs and where the marked elements are.
@@ -110,7 +100,7 @@ final class TourGuide {
     var step: TourStep? { index.map { steps[$0] } }
 
     func start() {
-        steps = TourStep.steps(showsTickets: TabBar.showsTickets)
+        steps = TourStep.all
         frames = latest
         go(0)
     }
