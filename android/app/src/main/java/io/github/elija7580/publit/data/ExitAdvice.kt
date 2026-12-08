@@ -136,10 +136,13 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
         fun part(ride: Leg, target: LatLon): Part? {
             val stop = ride.to.coordinate
             val path = ride.legGeometry?.let { io.github.elija7580.publit.core.Polyline.decode(it.points, it.precision) }.orEmpty()
-            val length = PathGeometry.length(path)
-            if (path.size < 2 || length <= 20) return null
-            val before = PathGeometry.point(maxOf(0.0, length - 120), path) ?: return null
-            val end = path.last()
+            if (path.size < 2) return null
+            // Where the train stops on its shape, not the shape's last point: some shapes run on past the stop and
+            // jump back to it, which turned front and back around (NS, Publit#289).
+            val arrival = PathGeometry.firstPass(stop, path) ?: PathGeometry.length(path)
+            if (arrival <= 20) return null
+            val before = PathGeometry.point(maxOf(0.0, arrival - 120), path) ?: return null
+            val end = PathGeometry.point(arrival, path) ?: path.last()
             if (before.distanceTo(end) <= 10) return null
             val heading = PathGeometry.bearing(before, end)
             val d = stop.distanceTo(target)

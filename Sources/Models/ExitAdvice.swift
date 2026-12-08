@@ -191,9 +191,12 @@ extension ExitAdvice {
     static func part(arriving ride: Leg, towards target: LatLon) -> Part? {
         let stop = ride.to.coordinate
         let path = ride.legGeometry.coordinates
-        let length = PathGeometry.length(path)
-        guard path.count >= 2, length > 20,
-              let before = PathGeometry.point(at: max(0, length - 120), on: path), let end = path.last,
+        // Where the train stops on its shape, not the shape's last point: some shapes run on past the
+        // stop and jump back to it, which turned front and back around (NS, Publit#289).
+        let arrival = PathGeometry.firstPass(stop, on: path) ?? PathGeometry.length(path)
+        guard path.count >= 2, arrival > 20,
+              let before = PathGeometry.point(at: max(0, arrival - 120), on: path),
+              let end = PathGeometry.point(at: arrival, on: path),
               before.distance(to: end) > 10 else { return nil }
         let heading = PathGeometry.bearing(before, end)
         let d = stop.distance(to: target)
