@@ -6,6 +6,7 @@ package io.github.elija7580.publit.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -256,5 +257,31 @@ fun LogoLoader(label: String? = null, size: androidx.compose.ui.unit.Dp = 56.dp,
                 center = androidx.compose.ui.geometry.Offset(this.size.width / 2, this.size.height / 2 + (402 - 512) * s))
         }
         if (label != null) Text(label, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+/**
+ * Pulse to confirm (docs/design §5, iOS `confirmPulse`): a save / favourite icon crossfades between outline
+ * and filled, swells once and gives a confirm tap when it turns on. The first composition stays still.
+ * With animations off in the system settings Compose skips the motion; the tap stays.
+ */
+@Composable
+fun ConfirmIcon(on: Boolean, onIcon: androidx.compose.ui.graphics.vector.ImageVector,
+                offIcon: androidx.compose.ui.graphics.vector.ImageVector, contentDescription: String?,
+                modifier: Modifier = Modifier) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val scale = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
+    val last = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(on) }
+    androidx.compose.runtime.LaunchedEffect(on) {
+        if (last.value == on) return@LaunchedEffect
+        last.value = on
+        if (!on) return@LaunchedEffect
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
+        scale.animateTo(1.18f, tween(120))
+        scale.animateTo(1f, tween(220))
+    }
+    androidx.compose.animation.Crossfade(on, modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value },
+        animationSpec = tween(180), label = "confirmIcon") { v ->
+        Icon(if (v) onIcon else offIcon, contentDescription)
     }
 }

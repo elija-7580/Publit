@@ -794,6 +794,7 @@ struct StopDeparturesView: View {
                     favorites.toggle(saved)
                 } label: {
                     Label("Save", systemImage: favorites.contains(saved) ? "star.fill" : "star")
+                        .confirmPulse(favorites.contains(saved))
                 }
             }
         }

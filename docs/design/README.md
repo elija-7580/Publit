@@ -131,6 +131,8 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Offline / old times | `OfflineNote` | `OfflineNote` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| Save / favourite key that confirms (symbol swap, one swell, a tap) | `.confirmPulse(isOn)` | `ConfirmIcon` |
+| A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
 
 ## 4. Screens
 
@@ -171,6 +173,19 @@ gets a new shared piece here first, then the screens use it. Android names in br
 - `.snappy(duration: 0.2–0.25)` for toggles, expands and segment changes; capsules move in from the bottom with opacity.
 - Respect Reduce Motion: the logo loader is static, countdowns change without animation.
 - No self-redrawing timers in rows: shared minute clock (`Ticker`), `Clocked(every:)` only for small parts.
+
+### Motion and interaction rules (Dec 2026)
+Small and quiet: motion confirms or explains, never decorates. Every rule below works with Reduce Motion
+(then only the change, the tap or a crossfade remain) and uses the shared pieces from §3.
+1. **Pulse to confirm.** A key that saves something (trip, stop, line, connection) swaps its symbol, swells once and gives a light tap when it turns on (`confirmPulse` / `ConfirmIcon`). Not when it turns off, not on screen load.
+2. **Expand the same element.** A row that opens its own page lets the page grow out of the row and shrink back into it (route rows → route detail, `expandSource` + `expands`). Only for row → page, never for sheets.
+3. **Crossfade icons.** A symbol that changes state (filled ↔ outline, play ↔ stop) crossfades, on iOS with the system's blurred replace; it never jumps.
+4. **Rubber band past the edge.** Panels and sheets that are dragged past their last stop give a little and spring back (`TripPanel.rubberBand`: a third of the overshoot, at most 40 pt); they never stop dead.
+5. **Reveal, don't pop.** New content (more routes, an opened ride) slides or fades in where it belongs; nothing appears out of nowhere over what you were reading.
+6. **Stage the focus.** One thing leads per screen part: one ink button, one big number, one yellow dot (§1). Everything else steps back in grey.
+7. **Fitts's law.** The main action is big and in thumb reach at the bottom (Search routes, the action bar with Start trip); touch targets ≥ 44 pt; destructive keys never next to the main one without space.
+8. **Hick's law.** Few choices at once: one row of chips, at most two alerts before "Show all", options behind "Route options". A new filter replaces or joins an existing row, it does not add one.
+9. **Doherty threshold.** Something answers within 0.4 s: a tap changes the key at once (optimistic), a search shows the `LogoLoader` in place of the list, old results stay until new ones arrive. Never a frozen key or a blank screen.
 
 ## 6. Writing
 - Short, plain, second person: "Leave in 6 min", "Board at Rialto", "Get off at San Marco".

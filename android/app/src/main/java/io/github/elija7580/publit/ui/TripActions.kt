@@ -108,7 +108,8 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             Icon(Icons.Filled.StopCircle, null); Spacer(Modifier.width(8.dp)); Text(L10n.t("End trip"), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     } else {
-                        BarIcon(if (saved != null) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, L10n.t(if (saved != null) "Saved" else "Save trip")) {
+                        BarIcon(Icons.Filled.BookmarkBorder, L10n.t(if (saved != null) "Saved" else "Save trip"),
+                            on = saved != null, onIcon = Icons.Filled.Bookmark) {
                             if (saved != null) { TripSession.forget(ctx, store, saved) } else { store.save(it, fromName, toName); io.github.elija7580.publit.data.SmartRouting.learn(it) }
                         }
                         BarIcon(Icons.Filled.CalendarMonth, L10n.t("Add to Calendar")) { openCalendar(ctx, ensureSaved()) }
@@ -152,11 +153,15 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
 
 /** A square, icon-only action next to the start button; the title is read out by TalkBack. */
 @Composable
-private fun BarIcon(icon: ImageVector, title: String, onClick: () -> Unit) {
+private fun BarIcon(icon: ImageVector, title: String, on: Boolean? = null, onIcon: ImageVector? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     Surface(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = title },
         shape = RoundedCornerShape(14.dp), color = ink.fill, contentColor = ink.ink) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp)) }
+        Box(contentAlignment = Alignment.Center) {
+            // A save key pulses to confirm (ConfirmIcon); the others are plain icons.
+            if (on != null && onIcon != null) ConfirmIcon(on, onIcon, icon, null, Modifier.size(22.dp))
+            else Icon(icon, null, Modifier.size(22.dp))
+        }
     }
 }
 
