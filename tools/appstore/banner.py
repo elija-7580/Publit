@@ -14,10 +14,10 @@ import compose  # noqa: E402
 
 W, H = 1320, 2868
 TEXT = {
-    "de": ("Eine App für", "Nah- und Fernverkehr", "in ganz Europa.", "Abfahrten, Routen und deine Fahrt live. Ohne Konto, ohne Werbung."),
-    "en": ("One app for", "local and long-distance", "transit across Europe.", "Departures, routes and your trip live. No account, no ads."),
+    "de": ("Eine App für", "Nah- und Fernverkehr", "in ganz Europa.", "Von der Tram bis zum Fernzug, über Grenzen. Deine Fahrt live. Ohne Konto, ohne Werbung."),
+    "en": ("One app for", "local and long-distance", "transit across Europe.", "Tram to train, across borders. Your trip live. No account, no ads."),
 }
-SHOTS = ["as-05-map", "as-06-dark", "as-10-overview"]   # falls back to as-04-live if one is missing
+SHOTS = ["as-10-overview", "as-04-live", "as-05-map"]   # route, live trip, map (marketing strategy 9 Dec 2026: explain first); falls back to as-04-live
 
 
 def phone(bezels, raw, lang, name, h):

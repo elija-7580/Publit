@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import StoreKit
 
 /// A started trip, stage by stage, as the trip screen: walk (with directions), wait for the
 /// vehicle, ride (where you are, stops left), arrive. It follows the live times and, while it is
@@ -12,6 +13,7 @@ struct LiveTripView: View {
     @Environment(PassStore.self) private var passes
     @AppStorage(StationViews.changeGuideKey) private var changeGuide = true
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @AppStorage("guideVoice") private var voice = false
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
     @AppStorage("map3D") private var map3D = false
@@ -234,7 +236,16 @@ struct LiveTripView: View {
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in now = Date() }
         // At the destination the trip ends by itself.
         .onChange(of: finished) { _, done in
-            if done { Task { await TripSession.stop(trip, in: trips) } }
+            guard done else { return }
+            // A trip that arrived on time is the moment to ask for a rating (`ReviewPrompt`).
+            let ask = ReviewPrompt.recordArrival(trip.itinerary)
+            Task {
+                await TripSession.stop(trip, in: trips)
+                if ask {
+                    try? await Task.sleep(for: .seconds(2))
+                    requestReview()
+                }
+            }
         }
         .sheet(isPresented: $showTickets) {
             NavigationStack {
