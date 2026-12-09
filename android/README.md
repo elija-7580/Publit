@@ -38,7 +38,7 @@ Details (German): [docs/android/ANDROID_OHNE_GOOGLE.md](../docs/android/ANDROID_
 ## Building
 
 CI builds and tests every pull request that touches `android/` (`.github/workflows/android.yml`).
-Locally (JDK 21, Android SDK):
+Locally (JDK 21 or newer, Android SDK; Gradle 9.9.3, Android Gradle plugin 9.5.3, Kotlin 2.5.0 since 09.12.2026):
 
 ```sh
 python3 android/tools/strings.py Sources/Shared/Localizable.xcstrings android/app/src/main/assets/strings
