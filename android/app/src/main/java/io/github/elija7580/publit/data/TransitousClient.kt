@@ -288,7 +288,7 @@ class TransitousClient(
             // The map's star and the account's favourite stops carry the station's OnestopId (`s-…`): the map says
             // which permanent station it names now (following a merge), and that one is read.
             isOnestopId(stopId) -> globalIdOf(stopId)
-            else -> throw ApiException(L10n.t("This stop comes from an old Transitous id. Search for it again."))
+            else -> throw ApiException(L10n.t("This saved stop comes from an older routing service. Choose the stop again."))
         }
         val answer = get("stations/${pathSegment(key)}", emptyList(), 300)
         val dto = apiJson.decodeFromString(StationDto.serializer(), answer.body.decodeToString())
