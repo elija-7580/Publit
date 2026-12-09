@@ -1,0 +1,241 @@
+[
+ {
+  "trips": [
+   {
+    "tripId": "20261209_12:30_hu-mav_1:36226226",
+    "displayName": "EC 144"
+   }
+  ],
+  "routeColor": "fefefe",
+  "mode": "LONG_DISTANCE",
+  "distance": 220861.453125,
+  "from": {
+   "name": "Wien Meidling",
+   "stopId": "hu-mav_1:008103107_0",
+   "parentId": "hu-mav_1:008103107",
+   "importance": 6.6918641095981e-05,
+   "lat": 48.174442,
+   "lon": 16.33361,
+   "level": 0.0,
+   "tz": "Europe/Vienna",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "HIGHSPEED_RAIL",
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS"
+   ]
+  },
+  "to": {
+   "name": "Wien Westbf",
+   "stopId": "hu-mav_1:008101001_0",
+   "parentId": "hu-mav_1:008101001",
+   "importance": 4.8487461754120886e-05,
+   "lat": 48.196667,
+   "lon": 16.337221000000003,
+   "tz": "Europe/Vienna",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS",
+    "ODM"
+   ]
+  },
+  "departure": "2026-12-09T14:38:00Z",
+  "arrival": "2026-12-09T15:00:00Z",
+  "scheduledDeparture": "2026-12-09T14:38:00Z",
+  "scheduledArrival": "2026-12-09T15:00:00Z",
+  "realTime": false,
+  "polyline": "ma`eH_dubBHr@X~BXlCHt@b@fENlA@FD\\NlAPfAb@bC`@xBRx@HZJb@`BlG~@nDBHRr@r@pCVbAd@fBRx@H^Ld@Hb@Lp@F`@F`@D\\Fd@Bb@Bb@@\\?D@b@?b@?b@Ab@Ab@Ab@Cb@Eb@C`@m@vGEj@E`ACj@A`@Ar@Al@@r@?r@Bn@@l@Dt@B`@B\\@LF|@bA`K|@tIL`ABNHl@Nv@N|@Jn@b@zBNx@PbAJl@L~@J`AFf@Dh@Dv@F~@@X@T?T@v@@~@?|@An@Ad@A`@Ab@Cb@A`@C^IbAGj@Q~AIp@[hCGj@Ip@cAnIWrB]vCo@hFOpAK~@YdC}CdXGb@I|@Gf@Eb@Ej@ObBI~@QpBE`@OpAAL}@tHGn@QpAW|BIv@ADEb@KdAIt@Gj@Gl@ETANEPEZCPCLENCPGRADENGXEJITK\\O^GPINEJMVS\\S\\QXMNMP[\\c@b@e@^IFWPi@Xk@Vo@Pe@JQDYBSBc@@S?S?O?SAM?E?i@E}I]UAm@EaJ_@MA_GUaDO}AI}@C{@Ey@CiBG{Ka@GAQAG?M?UAUCYAUCIASEIAKCMCYI[KOGUK[OYOUQMGSQYWOOWWKMW[KOY_@U[IMKOKOKQOYOWIMIMIKgA}AMO{@kA{@mA_@k@EEGIEGIMKQKSMQQa@MWKYISKYGWCIGQKc@I]G]Ki@G[Ga@C]EWAQAKAMAKAM?KAM?KAK?KAM?WAW?[?W?YAkA?Q?YAm@AoB?i@Ai@?i@?W@Y?Y?]@]l@ge@?c@@a@B{C@m@@m@BcBDiB?EBuA?U?U?U?UAaAAaBFiDJ}FTmNDsABkBDaC?MD_C@_A@k@D_D@q@D_C?U?G@U?[@e@@a@DkBDyADcB@_@@o@@eAF{EBwBBy@?q@@[?a@?Y?q@?WAo@AUAUAc@Eq@Gi@Ec@Ec@Ku@QeASgAs@sD{@mEoCoNu@yDMo@a@qBY{AE]ESCSCQCYC]Ce@IiAIkAAQEa@CWCUCQEWCQG[EWKe@K}@Iq@Ky@Ks@K{@Q}AMaAWqB[}AIe@Ke@QcAESEWAOeBwLc@cDAE"
+ },
+ {
+  "trips": [
+   {
+    "tripId": "20261209_15:30_pl-Polish-Trains_PLK_IC_2026_432257721",
+    "displayName": "IC 202 Danubius"
+   }
+  ],
+  "routeColor": "f25e18",
+  "mode": "LONG_DISTANCE",
+  "distance": 346476.125,
+  "from": {
+   "name": "Wien Westbahnhof",
+   "stopId": "pl-Polish-Trains_155861_FALLBACK",
+   "parentId": "pl-Polish-Trains_155861",
+   "importance": 4.8487461754120886e-05,
+   "lat": 48.196740000000005,
+   "lon": 16.337328000000003,
+   "tz": "Europe/Vienna",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS",
+    "ODM"
+   ]
+  },
+  "to": {
+   "name": "Wien Meidling",
+   "stopId": "pl-Polish-Trains_157114_FALLBACK",
+   "parentId": "pl-Polish-Trains_157114",
+   "importance": 6.6918641095981e-05,
+   "lat": 48.17459,
+   "lon": 16.334272000000002,
+   "level": 0.0,
+   "tz": "Europe/Vienna",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "HIGHSPEED_RAIL",
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS"
+   ]
+  },
+  "departure": "2026-12-09T14:30:00Z",
+  "arrival": "2026-12-09T14:51:00Z",
+  "scheduledDeparture": "2026-12-09T14:30:00Z",
+  "scheduledArrival": "2026-12-09T14:51:00Z",
+  "realTime": false,
+  "polyline": "sldeHi{ubBdIdj@lA~G\\pFp@zEdK`i@n@hGHdIw@~c@oAn~@cAdx@JbO|@bKnCjHtJ`N|DlE|DbBvHd@rd@pB|Vx@rFc@dFkE~B}EnAeGdA_KlI}u@hHsm@z@oNQaKsAcK}AcJyBuSw@qMFsGj@qG`@aGQ_H{A{IeDcMkC{JaD_PaCeW"
+ },
+ {
+  "trips": [
+   {
+    "tripId": "20261209_15:30_at-Railway-Current-Reference-Data-2026_111.TA.13-A12-j26-1.26.R",
+    "displayName": "EC 202"
+   }
+  ],
+  "mode": "LONG_DISTANCE",
+  "distance": 79804.28125,
+  "from": {
+   "name": "Wien Westbahnhof",
+   "stopId": "at-Railway-Current-Reference-Data-2026_at:49:1468:0:30",
+   "parentId": "at-Railway-Current-Reference-Data-2026_Pat:49:1468",
+   "importance": 4.8487461754120886e-05,
+   "lat": 48.196865,
+   "lon": 16.336456000000002,
+   "level": 1.0,
+   "tz": "Europe/Vienna",
+   "scheduledTrack": "10",
+   "track": "10",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS",
+    "ODM"
+   ]
+  },
+  "to": {
+   "name": "Wien Meidling",
+   "stopId": "at-Railway-Current-Reference-Data-2026_at:49:1015:0:18",
+   "parentId": "at-Railway-Current-Reference-Data-2026_Pat:49:1015",
+   "importance": 6.6918641095981e-05,
+   "lat": 48.17422,
+   "lon": 16.333923000000002,
+   "tz": "Europe/Vienna",
+   "scheduledTrack": "8",
+   "track": "8",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "HIGHSPEED_RAIL",
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS"
+   ]
+  },
+  "departure": "2026-12-09T14:30:00Z",
+  "arrival": "2026-12-09T14:51:00Z",
+  "scheduledDeparture": "2026-12-09T14:30:00Z",
+  "scheduledArrival": "2026-12-09T14:51:00Z",
+  "realTime": false,
+  "polyline": "gmdeH}uubBJr@vA`KHf@FZNz@H\\F\\Jh@Nt@FTJ`@H^HZFTDLDNPj@BLDPFRFZNr@Lp@@HFXHXf@hCJd@DVFVBTDVBPBTBVD`@@PHjAHhABd@B\\BXBPBRDRD\\XxA`@rBLn@t@xDnCnNz@lEr@rDRfAPdAJt@Db@Db@Fh@Dp@@b@@T@T@n@?V?n@?Z?`@AZ?p@Cx@CvBGxEAfAAn@A^EbBExAEjBA`@Ad@?ZAT?F?TE~BAp@E~CAj@A~@E~B?LE`CCjBErAUlNK|FGhD@`B@`A?T?T?T?TCtA?DEhBCbBAl@Al@CzCA`@?b@m@fe@A\\?\\?XAX?V?h@@h@?h@@nB@l@?X?P@jA?X?V?Z@V?T@N?J@J?J@L?J@L@J@L@J@PDVB\\F`@FZJh@F\\H\\Jb@FPBHFVJXHRJXLVP`@LPJRJPHLDFFHDD^j@z@lAz@jAJLhA~AHJHLHLNVNXJPJNJNHLTZX^JNVZJLVVNNXVRPLFTPXNZNTJNFZJXHLBJBH@RDH@TBX@TBT@L?F?P@F@zK`@hBFx@Bz@D|@B|AH`DN~FTL@`J^l@DT@|I\\h@DD?J?T@N?R?R?b@ARCXCPEd@Kn@Qj@Wh@YVQHGd@_@b@c@Z]LQLOPYR]R]LWDKHOFONa@J]HUDKFYDO@EFSBQDOBMBQD[DQ@ODUFm@Fk@Hu@JeADc@@EHw@V}BPqAFk@|@yH@MNqADa@PqBH_Ax@gHl@iFvBcRToBJ}@Hu@t@gGFg@VyBTiBf@kE~@uHBYToBHq@De@Fi@Dk@Ba@@a@DcABg@?e@@m@?_A?_ACy@Ak@Cs@C_@C_@C_@Ei@Gi@K}@M}@Kq@QeAOw@c@}BMm@O}@Mw@Ky@OeA{@uIaAaKGw@CQAUCm@Eo@Aa@A]Ag@?w@Ak@@w@Bq@B{@FaABk@Fs@D]@MBYDYD[D[F]F]DW@EDQDUFUFUFYH[HYJ[Pg@Nc@|AmEL]FSL]N[HQHSBEN]Ra@Ra@jAoBnAuBRa@R]JSHQL[DMX{@BMLg@Lw@D]B[B_@@_@?_@?_@AUAYAUEg@Gc@GWEUGUCMEMGOEMGOKSIOGKEIKMKOKKGGGGGGMKMIOIUM_HmD_@SOIOGOIICi@S_@MKEICIESKMGkAo@UM{Ay@i@YSMOKOKKKOMMMKMMMKOOSKQIOIOIQKQIWIQGUGQGSGYI[EUEUCSEWIu@"
+ },
+ {
+  "trips": [
+   {
+    "tripId": "20261209_14:32_at-Railway-Current-Reference-Data-2026_27.TA.13-A3-j26-1.4.R",
+    "displayName": "EC 144"
+   }
+  ],
+  "mode": "LONG_DISTANCE",
+  "distance": 227698.3125,
+  "from": {
+   "name": "Wien Meidling",
+   "stopId": "at-Railway-Current-Reference-Data-2026_at:49:1015:0:8",
+   "parentId": "at-Railway-Current-Reference-Data-2026_Pat:49:1015",
+   "importance": 6.6918641095981e-05,
+   "lat": 48.174305000000004,
+   "lon": 16.333878000000006,
+   "level": 0.0,
+   "tz": "Europe/Vienna",
+   "scheduledTrack": "7",
+   "track": "7",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "HIGHSPEED_RAIL",
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS"
+   ]
+  },
+  "to": {
+   "name": "Wien Westbahnhof",
+   "stopId": "at-Railway-Current-Reference-Data-2026_at:49:1468:0:1",
+   "parentId": "at-Railway-Current-Reference-Data-2026_Pat:49:1468",
+   "importance": 4.8487461754120886e-05,
+   "lat": 48.196224,
+   "lon": 16.336798,
+   "level": 1.0,
+   "tz": "Europe/Vienna",
+   "scheduledTrack": "1",
+   "track": "1",
+   "vertexType": "TRANSIT",
+   "modes": [
+    "LONG_DISTANCE",
+    "NIGHT_RAIL",
+    "REGIONAL_RAIL",
+    "SUBURBAN",
+    "SUBWAY",
+    "TRAM",
+    "BUS",
+    "ODM"
+   ]
+  },
+  "departure": "2026-12-09T14:38:00Z",
+  "arrival": "2026-12-09T15:00:00Z",
+  "scheduledDeparture": "2026-12-09T14:38:00Z",
+  "scheduledArrival": "2026-12-09T15:00:00Z",
+  "realTime": false,
+  "polyline": "o``eHueubBHj@@HF`@BPFVDRFVFTFRFPHTLZJRHPHNLRHNJNNPLNJLLJNNNJJHPLNHRJ`@Th@Tb@NXLTLjAn@LFRJHDHBJD^Lh@RHBNHNFNH^R~GlDTLNHLHHHJHFFFFJJJNJLDHFJHNJRFNDLFNDLBLFTDTFVFb@Df@@T@X@T?^?^A^C^CZE\\Mv@Mf@CLYz@ELMZIPKRS\\S`@oAtBkAnBS`@S`@O\\CDIRIPOZM\\GRM\\}AlEOb@Qf@KZIXIZGXGTGTETEPADEVG\\G\\EZEZEXCXALE\\Gr@Cj@G`ACz@Cp@Av@@j@?v@@f@@\\@^Dp@Bl@@T@LHz@`A`Kz@tINbAJz@Lv@N|@Ll@b@|BNv@PdAJp@L|@J|@Fh@Dh@B^B^B^Br@@j@Bx@?~@?~@Al@?d@Cf@EbAA`@C`@Ej@Gh@Ed@Ip@UnBCX_AtHg@jEUhBWxBGf@u@fGIt@K|@UnBwBbRm@hFy@fHI~@QpBE`@OpAAL}@tHGn@QpAW|BIv@ADEb@KdAIt@Gj@Gl@ETANEPEZCPCLENCPGRADENGXEJITK\\O^GPINEJMVS\\S\\QXMNMP[\\c@b@e@^IFWPi@Xk@Vo@Pe@JQDYBSBc@@S?S?O?SAM?E?i@E}I]UAm@EaJ_@MA_GUaDO}AI}@C{@Ey@CiBG{Ka@GAQAG?M?UAUCYAUCIASEIAKCMCYI[KOGUK[OYOUQMGSQYWOOWWKMW[KOY_@U[IMKOKOKQOYOWIMIMIKgA}AMO{@kA{@mA_@k@EEGIEGIMKQKSMQQa@MWKYISKYGWCIGQKc@I]G]Ki@G[Ga@C]EWAQAKAMAKAM?KAM?KAK?KAM?WAW?[?W?YAkA?Q?YAm@AoB?i@Ai@?i@?W@Y?Y?]@]l@ge@?c@@a@B{C@m@@m@BcBDiB?EBuA?U?U?U?UAaAHeE@cAJ}FNoHFcEFkDF}CDaC@_A@i@D_D@s@@i@@uA@[@o@@g@@a@DmBFoB@a@?IBoA@]@y@DyD@U?WDyB@gA@u@?aA?i@A}@?OA_@A[Ce@Cg@Gk@Ea@Ee@Ii@Ga@Mq@SgAe@eCa@sBg@gCyBgLkAaGMo@_@mBAGScAEWEWCSCUGi@Eg@Em@O{BA[AMCSCSC]CSEWKy@Is@Ky@Ku@Ky@Iq@WqBQ_AKi@COAOAKCUAMCQAOCc@AY?MAOGeAWsCIw@M}@QkAw@wFM}@"
+ }
+]

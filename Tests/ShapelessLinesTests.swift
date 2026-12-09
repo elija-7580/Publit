@@ -93,4 +93,19 @@ final class ShapelessLinesTests: XCTestCase {
         let mid = LatLon(lat: (s.from.lat + s.to.lat) / 2, lon: (s.from.lon + s.to.lon) / 2)
         XCTAssertLessThan(v.coordinate.distance(to: mid), 50)
     }
+
+    /// EC 202 and EC 144 between Wien Westbahnhof and Wien Meidling (recorded 9 Dec 2026, ÖBB, MÁV and
+    /// PKP Intercity feeds): the stops are 2.5 km apart, the tracks run out west via Penzing, 10.5 km.
+    /// Straightened, the trains ran north-south through Sechshaus on the map (feedback 2026-12-09).
+    func testTrainLoopAroundTheCityIsKept() throws {
+        let segs = try decoder.decode([TripSegment].self, from: Fixtures.data("map_trips_vienna_westbahn"))
+        XCTAssertFalse(segs.isEmpty)
+        for s in segs {
+            let raw = Polyline.decode(s.polyline, precision: 5)
+            XCTAssertGreaterThan(length(raw), 9_000)
+            let way = LiveMap.trackPoints(s, raw: raw)
+            XCTAssertTrue(way.followsTracks, s.trips.first?.displayName ?? "")
+            XCTAssertEqual(way.points, raw)
+        }
+    }
 }
