@@ -99,10 +99,9 @@ object SherlaneAuth {
         adopt(reply)
     }
 
-    /** A new account with email and password (the server asks for a full name too; the email's part before @ is used). */
-    suspend fun register(email: String, password: String) {
-        val name = email.substringBefore('@').ifBlank { email }
-        val reply = signIn("auth/register", emptyMap(), encodeJson(RegisterBody(email, password, name)))
+    /** A new account: email, password and the rider's full name ("First Last"). */
+    suspend fun register(email: String, password: String, fullName: String) {
+        val reply = signIn("auth/register", emptyMap(), encodeJson(RegisterBody(email, password, fullName)))
         adopt(reply)
     }
 

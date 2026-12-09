@@ -483,7 +483,10 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     val page = e.arguments?.getString("page").orEmpty()
                     SettingsScreen(prefs, initialPage = SettingsCategory.entries.firstOrNull { it.name == page }) { nav.popBackStack() }
                 }
-                composable("account") { AccountScreen(onBack = { nav.popBackStack() }) }
+                composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onRegister = { nav.navigate("register") }) }
+                composable("register") {
+                    RegisterScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack("account", inclusive = true) })
+                }
                 composable("personal") { PersonalInfoScreen(onBack = { nav.popBackStack() }) }
                 composable("password") { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
                 composable("travellers") { SavedTravellersScreen(onBack = { nav.popBackStack() }) }

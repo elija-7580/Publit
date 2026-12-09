@@ -44,7 +44,7 @@ internal fun passwordIsStrong(p: String): Boolean =
     p.length >= 12 && p.any { it.isUpperCase() } && p.any { it.isDigit() } && p.any { !it.isLetterOrDigit() }
 
 @Composable
-fun AccountScreen(onBack: () -> Unit) {
+fun AccountScreen(onBack: () -> Unit, onRegister: () -> Unit) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val activity = ctx as? Activity
@@ -63,10 +63,8 @@ fun AccountScreen(onBack: () -> Unit) {
         scope.launch {
             try {
                 block()
-            } catch (e: ApiProblem) {
-                problem = e.title ?: e.code ?: L10n.t("The account could not be reached.")
             } catch (e: Exception) {
-                problem = e.message ?: L10n.t("The account could not be reached.")
+                problem = accountProblem(e)
             } finally {
                 busy = false
             }
@@ -91,18 +89,13 @@ fun AccountScreen(onBack: () -> Unit) {
                         label = { Text(L10n.t("Email")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                     OutlinedTextField(password, { password = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text(L10n.t("Password")) }, visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        supportingText = { Text(L10n.t(PASSWORD_RULE), fontSize = 12.sp) })
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                     Button({ attempt { SherlaneAuth.login(email.trim(), password) } },
                         Modifier.fillMaxWidth(), enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
                         colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
                         Text(L10n.t("Sign in"), fontWeight = FontWeight.SemiBold)
                     }
-                    // The server's rule, checked here first so the button is never greyed out without a reason.
-                    OutlinedButton({
-                        if (!passwordIsStrong(password)) problem = L10n.t(PASSWORD_RULE)
-                        else attempt { SherlaneAuth.register(email.trim(), password) }
-                    }, Modifier.fillMaxWidth(), enabled = !busy && email.isNotBlank() && password.isNotEmpty()) {
+                    OutlinedButton(onRegister, Modifier.fillMaxWidth(), enabled = !busy) {
                         Text(L10n.t("Create account"), color = ink.ink)
                     }
                 }
@@ -115,14 +108,95 @@ fun AccountScreen(onBack: () -> Unit) {
                         Modifier.fillMaxWidth(), enabled = !busy && activity != null) {
                         Text(L10n.t("Continue with Google"), color = ink.ink)
                     }
-                    if (io.github.elija7580.publit.BuildConfig.APPLE_SERVICES_ID.isNotBlank()) {
-                        OutlinedButton({ attempt { SherlaneAuth.signInWithApple(ctx) } }, Modifier.fillMaxWidth(), enabled = !busy) {
-                            Text(L10n.t("Continue with Apple"), color = ink.ink)
-                        }
+                    OutlinedButton({ attempt { SherlaneAuth.signInWithApple(ctx) } }, Modifier.fillMaxWidth(), enabled = !busy) {
+                        Text(L10n.t("Continue with Apple"), color = ink.ink)
                     }
                 }
             }
         }
-        problem?.let { item { Text(it, color = ink.danger, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp)) } }
+        problem?.takeIf { it.isNotEmpty() }?.let { item { Text(it, color = ink.danger, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp)) } }
+    }
+}
+
+/** What a failed sign-in says: the server's own words, or that a provider is not set up yet. */
+internal fun accountProblem(e: Exception): String = when {
+    e is ApiProblem && e.code == "APPLE_SIGNIN_NOT_CONFIGURED" -> L10n.t("Apple sign-in is not set up yet.")
+    e is ApiProblem && e.code == "GOOGLE_SIGNIN_NOT_CONFIGURED" -> L10n.t("Google sign-in is not set up yet.")
+    e is IllegalStateException && e.message?.startsWith("Apple sign-in is not configured") == true -> L10n.t("Apple sign-in is not set up yet.")
+    e is IllegalStateException && e.message?.startsWith("Google sign-in is not configured") == true -> L10n.t("Google sign-in is not set up yet.")
+    e is IllegalStateException && e.message == "cancelled" -> ""
+    e is ApiProblem -> e.title ?: e.code ?: L10n.t("The account could not be reached.")
+    else -> e.message ?: L10n.t("The account could not be reached.")
+}
+
+/** Create account: its own screen with first and last name, email, password twice and the server's password rule. */
+@Composable
+fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
+    val ink = LocalInk.current
+    val scope = rememberCoroutineScope()
+    val s by SherlaneAuth.state.collectAsStateWithLifecycle()
+    var first by rememberSaveable { mutableStateOf("") }
+    var last by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirm by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(s is AuthState.SignedIn) { if (s is AuthState.SignedIn) onDone() }
+
+    fun create() {
+        val mail = email.trim()
+        problem = when {
+            first.isBlank() || last.isBlank() || mail.isEmpty() -> L10n.t("Fill in every field.")
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(mail).matches() -> L10n.t("Enter a valid email address.")
+            !passwordIsStrong(password) -> L10n.t(PASSWORD_RULE)
+            password != confirm -> L10n.t("The passwords do not match.")
+            else -> null
+        }
+        if (problem != null) return
+        busy = true
+        scope.launch {
+            try {
+                SherlaneAuth.register(mail, password, "${first.trim()} ${last.trim()}")
+            } catch (e: Exception) {
+                problem = accountProblem(e)
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+                Text(L10n.t("Create account"), fontWeight = FontWeight.Bold, fontSize = 24.sp)
+            }
+        }
+        item {
+            InkCard {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(first, { first = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(L10n.t("First name")) })
+                    OutlinedTextField(last, { last = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(L10n.t("Last name")) })
+                    OutlinedTextField(email, { email = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(L10n.t("Email")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+                    OutlinedTextField(password, { password = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(L10n.t("Password")) }, visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        supportingText = { Text(L10n.t(PASSWORD_RULE), fontSize = 12.sp) })
+                    OutlinedTextField(confirm, { confirm = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(L10n.t("Confirm password")) }, visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                    Button(::create, Modifier.fillMaxWidth(), enabled = !busy,
+                        colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
+                        Text(L10n.t("Create account"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        problem?.takeIf { it.isNotEmpty() }?.let { item { Text(it, color = ink.danger, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp)) } }
     }
 }

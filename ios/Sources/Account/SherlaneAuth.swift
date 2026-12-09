@@ -58,7 +58,7 @@ final class SherlaneAuth: ObservableObject {
         try await login(email: email, password: password)
     }
 
-    /// `idToken` is the Google ID token from Google's sign-in SDK (not yet linked into the app; see `AccountViews`).
+    /// `idToken` is the Google ID token from `GoogleSignInFlow` (authorization code with PKCE, no Google SDK).
     func signInWithGoogle(idToken: String) async throws {
         let reply: LoginReply = try await client.post("auth/external/google", body: IdTokenBody(idToken: idToken), authorized: false)
         try await adopt(reply)

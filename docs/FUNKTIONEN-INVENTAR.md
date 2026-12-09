@@ -3,11 +3,15 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**274 Views, 10 App Intents, 5 Widgets in 128 Dateien.**
+**275 Views, 10 App Intents, 5 Widgets in 129 Dateien.**
 
 ## `ios/Sources/Account/AccountViews.swift`
 - Views: `SherlaneAccountView`
-- Sichtbare Texte: Sherlane account · Sign in · Create account · Email · Name · Password · At least 12 characters, with a capital letter, a digit and a symbol. · Your tickets and saved places stay with your account on every phone you sign in on. · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider.
+- Sichtbare Texte: Sherlane account · Email · Password · Sign in · Create account · Continue with Google · Your tickets and saved places stay with your account on every phone you sign in on. · Google sign-in is not set up yet. · Could not reach Google. Please try again. · Google sign-in did not finish. Please try again. · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider. · Apple sign-in is not set up yet.
+
+## `ios/Sources/Account/SherlaneRegisterView.swift`
+- Views: `SherlaneRegisterView`
+- Sichtbare Texte: First name · Last name · Email · Password · At least 12 characters, with a capital letter, a digit and a symbol. · Confirm password · The passwords do not match. · Create account · Fill in every field. · Enter a valid email address.
 
 ## `ios/Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`

@@ -8,21 +8,15 @@ import UIKit
 
 // MARK: - The sign-in screen
 
-/// Sign-in and register (email and password, Sign in with Apple), reached from the Profile tab's "Sign in". Once the rider
-/// is signed in the screen closes itself; the account's own rows (personal information, password, travellers, sign-out and
-/// deletion) are on the Profile tab.
+/// Sign-in (email and password, Sign in with Apple, Continue with Google), reached from the Profile tab's "Sign in". "Create
+/// account" pushes its own screen (`SherlaneRegisterView`). Once the rider is signed in the screen closes itself (and the
+/// register screen above it); the account's own rows (personal information, password, travellers, sign-out and deletion)
+/// are on the Profile tab.
 struct SherlaneAccountView: View {
-    enum Mode: String, CaseIterable, Identifiable {
-        case signIn, register
-        var id: String { rawValue }
-    }
-
     @ObservedObject private var auth = SherlaneAuth.shared
     @Environment(\.dismiss) private var dismiss
-    @State private var mode: Mode = .signIn
     @State private var email = ""
     @State private var password = ""
-    @State private var fullName = ""
     @State private var busy = false
     @State private var message: String?
 
@@ -45,56 +39,40 @@ struct SherlaneAccountView: View {
     @ViewBuilder
     private var signedOutSections: some View {
         Section {
-            Picker("", selection: $mode) {
-                Text(L10n.t("Sign in")).tag(Mode.signIn)
-                Text(L10n.t("Create account")).tag(Mode.register)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-        }
-        Section {
             TextField(L10n.t("Email"), text: $email)
                 .textContentType(.emailAddress)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            if mode == .register {
-                TextField(L10n.t("Name"), text: $fullName)
-                    .textContentType(.name)
-            }
             SecureField(L10n.t("Password"), text: $password)
-                .textContentType(mode == .register ? .newPassword : .password)
-            if mode == .register {
-                // Sherlane's rule (its Identity options), said before the server refuses it.
-                Text(L10n.t("At least 12 characters, with a capital letter, a digit and a symbol."))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-            Button(mode == .register ? L10n.t("Create account") : L10n.t("Sign in")) {
+                .textContentType(.password)
+            Button(L10n.t("Sign in")) {
                 let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
                 let secret = password
-                let name = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
-                let registering = mode == .register
-                run {
-                    if registering {
-                        try await auth.register(email: address, password: secret, fullName: name)
-                    } else {
-                        try await auth.login(email: address, password: secret)
-                    }
-                }
+                run { try await auth.login(email: address, password: secret) }
             }
-            .disabled(email.isEmpty || password.isEmpty || (mode == .register && fullName.isEmpty))
+            .disabled(email.isEmpty || password.isEmpty)
+        }
+        Section {
+            NavigationLink {
+                SherlaneRegisterView()
+            } label: {
+                Text(L10n.t("Create account"))
+            }
+            .accessibilityIdentifier("accountCreate")
         }
         Section {
             AppleSignInButton { signInWithApple() }
                 .frame(height: 44)
                 .listRowInsets(EdgeInsets())
+            Button { signInWithGoogle() } label: {
+                Label(L10n.t("Continue with Google"), systemImage: "globe")
+            }
+            .accessibilityIdentifier("accountGoogle")
         } footer: {
             Text(L10n.t("Your tickets and saved places stay with your account on every phone you sign in on."))
         }
     }
-
-    // Google sign-in is not built on iPhone yet (SDK decision pending): no button until it is, rather than a dead one.
-    // When it lands, it calls auth.signInWithGoogle(idToken:) with the ID token the SDK returns.
 
     // MARK: Actions
 
@@ -106,6 +84,8 @@ struct SherlaneAccountView: View {
                 try await work()
             } catch AppleSignInFlow.Failure.cancelled {
                 // The rider closed the Apple sheet: nothing to report.
+            } catch GoogleSignInFlow.Failure.cancelled {
+                // The rider closed Google's sheet or declined there: nothing to report.
             } catch {
                 message = AccountMessage.text(for: error)
             }
@@ -122,16 +102,34 @@ struct SherlaneAccountView: View {
                                            fullName: credential.fullName)
         }
     }
+
+    /// Google's own page in the system sign-in sheet (`GoogleSignInFlow`), then the ID token goes to Sherlane. A build
+    /// without a client id says so on the tap instead of showing a dead button.
+    private func signInWithGoogle() {
+        run {
+            let idToken = try await GoogleSignInFlow.shared.signIn()
+            try await auth.signInWithGoogle(idToken: idToken)
+        }
+    }
 }
 
 /// What to say when a call fails. Known codes get a sentence; anything else shows the server's title.
 enum AccountMessage {
     static func text(for error: Error) -> String {
+        if let google = error as? GoogleSignInFlow.Failure {
+            switch google {
+            case .notConfigured: return L10n.t("Google sign-in is not set up yet.")
+            case .tokenExchange: return L10n.t("Could not reach Google. Please try again.")
+            case .cancelled, .unexpectedAnswer: return L10n.t("Google sign-in did not finish. Please try again.")
+            }
+        }
         guard let problem = error as? ApiProblem else { return L10n.t("Something went wrong. Please try again.") }
         switch problem.code {
         case ApiProblem.networkCode: return L10n.t("Could not reach the server.")
         case "ACCOUNT_EXISTS_USE_OTHER_SIGNIN": return L10n.t("An account with this address already exists. Sign in another way.")
         case "APPLE_EMAIL_UNVERIFIED", "GOOGLE_EMAIL_UNVERIFIED": return L10n.t("That address is not verified with the sign-in provider.")
+        case "APPLE_SIGNIN_NOT_CONFIGURED": return L10n.t("Apple sign-in is not set up yet.")
+        case "GOOGLE_SIGNIN_NOT_CONFIGURED": return L10n.t("Google sign-in is not set up yet.")
         default: return problem.title ?? L10n.t("Something went wrong. Please try again.")
         }
     }
