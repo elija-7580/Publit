@@ -196,60 +196,6 @@ final class SherlaneTests: XCTestCase {
         XCTAssertTrue(SherlaneUsualChangeLedger.markIfNew(routeID: 5, signature: "line-6-cancelled", defaults: suite))
     }
 
-    // MARK: - Transitous clean-up (P8)
-
-    func testOnlyOurIdsSurviveTheCleanUp() {
-        XCTAssertTrue(SherlaneTransitousMigration.isOurID("123"), "a map station id is all digits")
-        XCTAssertTrue(SherlaneTransitousMigration.isOurID("veh:feed-7:vehicle-3"), "a live vehicle trip id")
-        XCTAssertFalse(SherlaneTransitousMigration.isOurID("de-DELFI_de:09162:6"))
-        XCTAssertTrue(SherlaneTransitousMigration.isOurID("gt-st-12"))
-        XCTAssertTrue(SherlaneTransitousMigration.isOurID("sl-st-7"))
-        XCTAssertFalse(SherlaneTransitousMigration.isOurID("de-DELFI_de:09162:6"))
-        XCTAssertFalse(SherlaneTransitousMigration.isTransitousID(nil), "a place with coordinates only is kept")
-    }
-
-    func testPlacesAndConnectionsWithTransitousStopsAreDropped() {
-        func place(_ id: String, _ stop: String?) -> SavedPlace {
-            SavedPlace(id: id, name: id, subtitle: nil, lat: 45.8, lon: 15.9, stopId: stop)
-        }
-        let kept = place("kept-coords", nil)
-        let oursStop = place("kept-ours", "gt-st-1")
-        let transitous = place("dropped", "de-DELFI_de:09162:6")
-        let connection = SavedConnection(from: transitous, to: oursStop)
-        let drop = SherlaneTransitousMigration.plan(
-            places: [kept, oursStop, transitous], lines: [], connections: [connection], trips: [])
-        XCTAssertEqual(drop.placeIDs, ["dropped"])
-        XCTAssertEqual(drop.connectionIDs, [connection.id], "a connection with one Transitous end is dropped")
-        XCTAssertEqual(drop.count, 2)
-    }
-
-    func testTripsWithATransitousLegAreDroppedAndOthersKept() throws {
-        let json = { (mode: String, tripId: String?, stopId: String?) -> String in
-            let tripPart = tripId.map { ",\"tripId\":\"\($0)\"" } ?? ""
-            let stopPart = stopId.map { ",\"stopId\":\"\($0)\"" } ?? ""
-            let start = DateParsing.format(Date(timeIntervalSince1970: 1_791_360_000))
-            let end = DateParsing.format(Date(timeIntervalSince1970: 1_791_360_600))
-            return """
-            {"mode":"\(mode)","from":{"name":"A","lat":45.8,"lon":15.9\(stopPart)},"to":{"name":"B","lat":45.81,"lon":15.98},
-             "duration":10,"startTime":"\(start)","endTime":"\(end)","scheduledStartTime":"\(start)","scheduledEndTime":"\(end)",
-             "realTime":false,"routeShortName":"1","legGeometry":{"points":"","precision":6,"length":0}\(tripPart)}
-            """
-        }
-        func legObject(_ mode: String, _ tripId: String?, _ stopId: String?) throws -> Leg {
-            try TransitousClient.makeDecoder().decode(Leg.self, from: Data(json(mode, tripId, stopId).utf8))
-        }
-        func trip(_ id: String, _ legs: [Leg]) -> SavedTrip {
-            let itinerary = Itinerary(id: id, duration: 600, startTime: legs[0].startTime, endTime: legs[0].endTime,
-                                      transfers: 0, legs: legs)
-            return SavedTrip(id: id, itinerary: itinerary, fromName: "A", toName: "B", savedAt: legs[0].startTime)
-        }
-        let transitTrip = trip("transitous", [try legObject("BUS", "de-DELFI:trip:1", "de-DELFI:stop:1")])
-        let walkOnly = trip("walk", [try legObject("WALK", nil, nil)])
-        let oursTrip = trip("ours", [try legObject("BUS", nil, "gt-st-9")])
-        let drop = SherlaneTransitousMigration.plan(places: [], lines: [], connections: [], trips: [transitTrip, walkOnly, oursTrip])
-        XCTAssertEqual(drop.tripIDs, ["transitous"])
-    }
-
     // MARK: - Saved trip fragment and usual-route check
 
     func testTripFragmentIsBase64URLOfTheSavedLegs() throws {

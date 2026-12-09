@@ -11,7 +11,6 @@ struct PublitApp: App {
     @State private var history = SearchHistoryStore.shared
     /// Profile → Appearance: the phone's choice, or light or dark (`AppearanceChoice`).
     @AppStorage(AppearanceChoice.defaultsKey) private var appearance = AppearanceChoice.system.rawValue
-    @State private var showTransitousNotice = false
     @State private var updateNotice: SherlaneUpdateNotice?
     @State private var showCrashReport = false
     @Environment(\.scenePhase) private var scenePhase
@@ -70,12 +69,7 @@ struct PublitApp: App {
                 // The screenshot override first; otherwise Profile → Appearance (nil follows the phone).
                 .preferredColorScheme(Self.forcedScheme ?? AppearanceChoice.stored(appearance).colorScheme)
                 .onAppear {
-                    // P8 (Sherlane merge): Transitous ids are dropped once, here, and the notice says so when something went.
-                    if SherlaneTransitousMigration.runOnce(favorites: favorites, trips: trips) { showTransitousNotice = true }
                     if PendingCrashReport.hasReport { showCrashReport = true }
-                }
-                .alert(SherlaneTransitousMigration.noticeText, isPresented: $showTransitousNotice) {
-                    Button("OK") {}
                 }
                 .sheet(isPresented: $showCrashReport) { PendingCrashReportSheet() }
                 .safeAreaInset(edge: .top, spacing: 0) {
