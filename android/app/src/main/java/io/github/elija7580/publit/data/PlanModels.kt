@@ -52,6 +52,8 @@ data class Leg(
     override val tripShortName: String? = null,
     /** The operator's permanent id: `journeys/status` checks the ride by it. */
     val operatorGlobalId: String? = null,
+    /** TransitGraph's route type for the ride, when its answer gave one ([RouteStyled.mapRouteType]). */
+    override val mapRouteType: String? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId

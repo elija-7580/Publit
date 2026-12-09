@@ -109,6 +109,11 @@ interface RouteStyled {
     val brandTripId: String? get() = null
     /** The train's own number (GTFS `trip_short_name`), for a train whose route has no short name (HŽPP). */
     val tripShortName: String? get() = null
+    /**
+     * The map's own route type for this line (`Tram`, `CableTram`, `Scooter` …), when TransitGraph's answer gave one. The
+     * app's [mode] loses some kinds (a cable tram is a "TRAM", a scooter a "RENTAL"), so [paletteSwatch] reads this first.
+     */
+    val mapRouteType: String? get() = null
 
     /** The compact, operator-defined line identifier. Never a destination. */
     val lineName: String
@@ -128,9 +133,11 @@ interface RouteStyled {
      * The colour and text colour the line is drawn in: its kind of transport's on TransitGraph's map ([MapPalette],
      * 09.12.2026), by the route type its mode stands for; an unknown or street mode takes the palette's default grey. A
      * type that knows the map's own route type (a vehicle on the map, [VehicleLine]) gives that one, so its badge is the
-     * colour of its dot.
+     * colour of its dot. A known [mapRouteType] comes first, so a departure or ride is the colour of its kind on the map
+     * even where its mode lost it (09.12.2026).
      */
-    val paletteSwatch: MapPalette.Swatch get() = MapPalette.swatch(MapPalette.routeTypeOfMode(mode))
+    val paletteSwatch: MapPalette.Swatch
+        get() = MapPalette.swatch(mapRouteType?.takeIf { MapPalette.isKnown(it) } ?: MapPalette.routeTypeOfMode(mode))
 
     /**
      * The line's colours wherever it is drawn: its badge ([io.github.elija7580.publit.ui.LineBadge]), the lines and bars
@@ -160,6 +167,8 @@ data class StopTime(
     val tripCancelled: Boolean? = null,
     val directionId: String? = null,
     val tripTo: SegmentStop? = null,
+    /** TransitGraph's route type for the row ([RouteStyled.mapRouteType]); null for older cached rows. */
+    override val mapRouteType: String? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId

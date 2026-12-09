@@ -781,7 +781,8 @@ private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: In
         dots += MapContent.Dot(it.legs.first().from.coordinate, Color.White, ink.ink, 14f, 3f)
         dots += MapContent.Dot(it.legs.last().to.coordinate, ink.ink, Color.White, 18f, 3f)
         here?.let { p -> dots += MapContent.Dot(p, ahead, Color.White, 16f, 3f) }
-        vehicle?.let { p -> dots += MapContent.Dot(p, Color(0xFFFFC21A), ink.ink, 18f, 3f) }
+        // The vehicle in its kind's colour, as its dot on the map (MapPalette, 09.12.2026; was yellow).
+        vehicle?.let { p -> dots += MapContent.Dot(p, hexColor(it.legs[liveLeg].lineColors.background), Color.White, 18f, 3f) }
         // Closed stretches and alerts on the way (Dec 2026, DisruptionMarks).
         DisruptionMarks.add(MapContent(lines, dots), io.github.elija7580.publit.data.DisruptionMap.of(it), ink)
     }

@@ -104,7 +104,8 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                 val color = lineStroke(line, ink.dark)
                 val content = remember(leg.tripId, vehicles, ink.dark) {
                     val dots = stops.map { p -> MapContent.Dot(p.coordinate, Color.White, color, 8f, 2f) } +
-                        vehicles.map { v -> MapContent.Dot(v, Color(0xFFFFC21A), ink.ink, 16f, 3f) }
+                        // A vehicle in its kind's colour, as its dot on the map (MapPalette, 09.12.2026; was yellow).
+                        vehicles.map { v -> MapContent.Dot(v, hexColor(line.lineColors.background), Color.White, 16f, 3f) }
                     DisruptionMarks.add(MapContent(listOf(MapContent.Line(leg.mapPath, color, 5f)), dots),
                         io.github.elija7580.publit.data.DisruptionMap.of(leg), ink)
                 }

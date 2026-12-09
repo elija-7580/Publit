@@ -50,7 +50,8 @@ class WideMapTest {
         val city = LiveMap.build(segs, ModeFilter(), 4, 50.0, tier = LiveMap.Tier.CITY, buses = true)
         assertEquals(setOf("RJX 160", "13A", "S1"), city.tracks.map { it.id }.toSet())
         assertNotEquals(LiveMap.CITY_GREY_HEX, city.shapes.first { it.mode == "BUS" }.colorHex)
-        assertEquals("as on its badge", MapPalette.swatch("Train").fill, city.shapes.first { it.mode == "SUBURBAN" }.colorHex)
+        // Both trains run A to B in the train colour, so the stretch is drawn once (by kind, 09.12.2026).
+        assertEquals("as on its badge", MapPalette.swatch("Train").fill, city.shapes.single { it.mode == "SUBURBAN" || it.mode == "HIGHSPEED_RAIL" }.colorHex)
         assertFalse(LiveMap.build(segs, ModeFilter(), 4, 50.0, tier = LiveMap.Tier.CITY, buses = false).shapes.any { it.mode == "BUS" })
         assertEquals("by kind, not the feed's (09.12.2026)", MapPalette.swatch("Subway").fill, LiveMap.colorHex("e3000f", "SUBWAY", LiveMap.Tier.CITY))
     }

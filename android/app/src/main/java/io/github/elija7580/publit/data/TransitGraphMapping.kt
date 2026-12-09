@@ -324,6 +324,7 @@ internal object TransitGraphMapping {
         return StopTime(
             place = place,
             mode = modeOfRouteType(dto.routeType),
+            mapRouteType = dto.routeType?.takeIf { it.isNotBlank() },
             realTime = estimated != null && dto.delayMeasured,
             headsign = dto.direction,
             routeShortName = dto.routeName,
@@ -368,6 +369,7 @@ internal object TransitGraphMapping {
         val end = last.arrival ?: return null
         val leg = Leg(
             mode = modeOfRouteType(dto.routeType),
+            mapRouteType = dto.routeType?.takeIf { it.isNotBlank() },
             from = first,
             to = last,
             duration = (end.epochSecond - start.epochSecond).toInt().coerceAtLeast(0),

@@ -212,7 +212,9 @@ fun StationHeader(group: StopGroup, nearest: Boolean) {
 }
 
 @Composable
-fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onToggle: (ModeGroup) -> Unit) {
+/** [onMap]: the chips sit over the map, so they get a solid surface (the stop symbols showed through, 09.12.2026). */
+fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onMap: Boolean = false, onToggle: (ModeGroup) -> Unit) {
+    val ink = LocalInk.current
     androidx.compose.foundation.lazy.LazyRow(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -220,7 +222,8 @@ fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Bool
         items(available.size) { i ->
             val g = available[i]
             FilterChip(selected = active && g in selected, onClick = { onToggle(g) },
-                label = { Text(g.title) }, leadingIcon = { Icon(symbolIcon(g.symbol), null, Modifier.size(18.dp)) })
+                label = { Text(g.title) }, leadingIcon = { Icon(symbolIcon(g.symbol), null, Modifier.size(18.dp)) },
+                colors = if (onMap) androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = ink.surface) else androidx.compose.material3.FilterChipDefaults.filterChipColors())
         }
     }
 }

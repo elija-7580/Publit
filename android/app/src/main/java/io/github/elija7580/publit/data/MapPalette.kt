@@ -62,6 +62,7 @@ object MapPalette {
      */
     fun routeTypeOfMode(mode: String): String? = when (mode) {
         "TRAM" -> "Tram"
+        "CABLETRAM" -> "CableTram"
         "SUBWAY" -> "Subway"
         "BUS", "COACH", "FLEX" -> "Bus"
         "FERRY" -> "Ferry"
@@ -70,7 +71,8 @@ object MapPalette {
         "TROLLEYBUS" -> "Trolleybus"
         "MONORAIL" -> "Monorail"
         "AIRPLANE" -> "Airplane"
-        "BIKE" -> "Bicycle"
+        "BIKE", "BICYCLE" -> "Bicycle"
+        "SCOOTER" -> "Scooter"
         "RAIL", "SUBURBAN", "METRO", "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL" -> "Train"
         else -> null
     }

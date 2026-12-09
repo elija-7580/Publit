@@ -312,7 +312,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                     }
                 }
             } else {
-                ModeChips(ModeGroup.entries.filter { it != ModeGroup.OTHER }, filter.included, filter.isActive) { filter = filter.toggleOnly(it) }
+                ModeChips(ModeGroup.entries.filter { it != ModeGroup.OTHER }, filter.included, filter.isActive, onMap = true) { filter = filter.toggleOnly(it) }
                 val hint = error ?: if (hidden && showStations) L10n.t("Zoom in to see stations") else if (liveHidden && (showLines || showVehicles)) L10n.t("Zoom in to see lines and vehicles") else null
                 hint?.let {
                     Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 2.dp, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -342,8 +342,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when {
                         sel.startsWith("v|") -> vehicles.firstOrNull { it.id == sel.removePrefix("v|") }?.let { v ->
-                            Text(v.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                            Text(L10n.f("Next: %@", v.nextStop), color = ink.muted)
+                            // Its badge in the colour of its dot ([VehicleLine], MapPalette, 09.12.2026; was plain text).
+                            LineBadge(io.github.elija7580.publit.data.VehicleLine(v))
+                            if (v.nextStop.isNotBlank()) Text(L10n.f("Next: %@", v.nextStop), color = ink.muted)
                             Text(if (!v.realTime) L10n.t("Position estimated from the timetable.") else if (v.delayMinutes > 0) L10n.f("+%lld min", v.delayMinutes) else L10n.t("On time"),
                                 color = if (v.delayMinutes > 0) ink.delay else ink.muted, fontSize = 13.sp)
                             // You sit in this vehicle: plan on from it. Only while it has not arrived.

@@ -2,11 +2,14 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit
 
+import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.MapPalette
 import io.github.elija7580.publit.data.MapPalette.StopFamily
 import io.github.elija7580.publit.data.MapStation
 import io.github.elija7580.publit.data.MapStop
+import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.StationsGeoJsonDto
+import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitGraphMapping
 import io.github.elija7580.publit.data.apiJson
 import org.junit.Assert.assertEquals
@@ -14,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 /** The station map's palette, stop symbols and docks, as TransitGraph's map page draws them (route-colors.js, map-layers.js). */
 class MapPaletteTest {
@@ -129,5 +133,28 @@ class MapPaletteTest {
         val b = MapStop("Hauptbahnhof", "b", null, 48.0001, 16.0001, routeTypes = listOf("Bus"), modes = listOf("BUS"))
         val pin = MapStation.group(listOf(b, a)).single()
         assertEquals(listOf(StopFamily.TRAIN, StopFamily.BUS), pin.stopFamilies)
+    }
+
+    /** A cable tram and a scooter lose their kind in the app's mode ("TRAM", "RENTAL"); their badge keeps the map's colour. */
+    @Test fun badgesTakeTheServersRouteTypeBeforeTheMode() {
+        val place = Place(name = "Stop", lat = 45.0, lon = 16.0)
+        val cableTram = StopTime(place = place, mode = "TRAM", tripId = "t1", mapRouteType = "CableTram")
+        assertEquals(MapPalette.swatch("CableTram"), cableTram.paletteSwatch)
+        assertEquals("2E2E2E", cableTram.lineColors.background)
+
+        val scooter = Leg(mode = "RENTAL", from = place, to = place, duration = 60, startTime = Instant.EPOCH,
+            endTime = Instant.EPOCH.plusSeconds(60), mapRouteType = "Scooter")
+        assertEquals(MapPalette.swatch("Scooter"), scooter.paletteSwatch)
+
+        // No route type (an older cached row) or an unknown one: by mode, as before.
+        assertEquals(MapPalette.swatch("Tram"), StopTime(place = place, mode = "TRAM", tripId = "t2").paletteSwatch)
+        assertEquals(MapPalette.swatch("Tram"),
+            StopTime(place = place, mode = "TRAM", tripId = "t3", mapRouteType = "Hovercraft").paletteSwatch)
+    }
+
+    @Test fun modesTheMapPaletteKnowsLikeTheIPhone() {
+        assertEquals("CableTram", MapPalette.routeTypeOfMode("CABLETRAM"))
+        assertEquals("Scooter", MapPalette.routeTypeOfMode("SCOOTER"))
+        assertEquals("Bicycle", MapPalette.routeTypeOfMode("BICYCLE"))
     }
 }
