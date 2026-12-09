@@ -30,6 +30,7 @@ jobs:
       - name: Sync
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.ISSUES_SYNC_TOKEN || github.token }}
+          ISSUES_SYNC_TOKEN: ${{ secrets.ISSUES_SYNC_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           NOTION_ISSUES_DB: ${{ vars.NOTION_ISSUES_DB }}
         run: python3 tools/issues_sync/notion_issues_sync.py
