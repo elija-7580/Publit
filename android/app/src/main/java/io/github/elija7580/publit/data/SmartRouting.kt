@@ -363,7 +363,7 @@ object SmartRouting {
 
     private val extraSeconds: Double get() = (prefs?.getInt(EXTRA_TRANSFER, 0) ?: 0) * 60.0
 
-    fun changes(it: Itinerary, now: Instant = Instant.now(), history: (String?) -> DelayHistory.Table? = { c -> DelayHistoryStore.table(c) },
+    fun changes(it: Itinerary, now: Instant = Instant.now(),
                 walkModel: WalkModel = WalkModel.current(), extra: Double = extraSeconds,
                 learned: List<TripLearning.Observation>? = if (TripLearning.isEnabled) TripLearning.observations() else null): List<Change> {
         val out = ArrayList<Change>(); val legs = it.legs
@@ -375,7 +375,7 @@ object SmartRouting {
             if (j >= legs.size) break
             val spare = (legs[j].startTime.epochSecond - legs[i].endTime.epochSecond - walk) / 60.0
             val tw = TransferWalk.of(legs[i], legs.subList(i + 1, j), legs[j])
-            val (p, src) = chance(legs[i], legs[j], tw, now, history, walkModel, extra)
+            val (p, src) = chance(legs[i], legs[j], tw, walkModel, extra)
             var c = Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, p, src, tw)
             if (learned != null && src != Change.Source.ThroughRun) c = c.copy(chance = TripLearning.adjusted(p, TripLearning.key(c), learned))
             out += c
@@ -387,58 +387,18 @@ object SmartRouting {
     /** The vehicle goes on as the next leg (same trip). */
     fun isThroughRun(a: Leg, b: Leg) = a.tripId != null && a.tripId == b.tripId
 
-    /** Delay of a leg at its end (arrival) or start (departure): live forecast plus its usual error, else measured history. */
-    fun delay(leg: Leg, arrival: Boolean, now: Instant, table: DelayHistory.Table?, zone: java.time.ZoneId): Triple<DelayHistory.Dist, Double, Int>? {
-        val time = if (arrival) leg.endTime else leg.startTime
-        val sched = if (arrival) leg.scheduledEnd else (leg.scheduledStartTime ?: leg.startTime)
-        val minutesAhead = (time.epochSecond - now.epochSecond) / 60.0
-        val row = table?.row(leg.routeId, if (arrival) leg.to.stopId else leg.from.stopId, leg.agencyName, leg.mode, DelayHistory.window(sched, zone))
-        val cancel = (row?.cancelled ?: 0.0) * (if (leg.realTime) minOf(1.0, maxOf(0.0, minutesAhead) / 60) else 1.0)
-        if (leg.realTime) table?.forecastError(leg.mode, minutesAhead)?.let { (err, n) ->
-            return Triple(err.shifted((time.epochSecond - sched.epochSecond).toDouble()), cancel, n)
-        }
-        val d = (if (arrival) row?.arrival else row?.departure) ?: return null
-        return Triple(d, cancel, row!!.observations)
-    }
-
     /**
-     * Chance a change works: P(feeder arrival + walk ≤ connection departure), with both delays measured (or live),
-     * the walk from [WalkModel], and cancellations. Without history: the old rule of thumb, marked as estimate.
+     * Chance a change works, from the rule of thumb only (no measured delays): a cancelled trip is 1 %, a vehicle
+     * that goes on is certain, the rest is the logistic curve over the minutes left after the walk. Always an estimate.
      */
-    fun chance(incoming: Leg, outgoing: Leg, walk: TransferWalk, now: Instant, history: (String?) -> DelayHistory.Table?,
-               walkModel: WalkModel = WalkModel.PRIOR, extra: Double = 0.0): Pair<Double, Change.Source> {
+    fun chance(incoming: Leg, outgoing: Leg, walk: TransferWalk, walkModel: WalkModel = WalkModel.PRIOR, extra: Double = 0.0): Pair<Double, Change.Source> {
         if (isThroughRun(incoming, outgoing)) return 1.0 to Change.Source.ThroughRun
         if (incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true) return 0.01 to Change.Source.Estimate
-        val table = history(DelayHistory.country(incoming.routeId ?: outgoing.routeId))
-        val zone = incoming.to.tz?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneId.systemDefault()
-        val a = delay(incoming, true, now, table, zone)
-        if (a == null) {
-            val extras = walkModel.expectedSeconds(walk) - walkModel.factor * walk.plannedSeconds
-            val spare = (outgoing.startTime.epochSecond - incoming.endTime.epochSecond - walk.plannedSeconds - extras - extra) / 60.0
-            return chance(spare, walk.plannedSeconds.toInt(), incoming) to Change.Source.Estimate
-        }
-        val d = delay(outgoing, false, now, table, zone)
-        val gap = ((outgoing.scheduledStartTime ?: outgoing.startTime).epochSecond - incoming.scheduledEnd.epochSecond).toDouble()
-        val p = onTime(gap, a.first, d?.first ?: DelayHistory.Dist.PUNCTUAL, walkModel.samples(walk, extra))
-        val n = minOf(a.third, d?.third ?: a.third)
-        val v = cap((1 - a.second) * (1 - (d?.second ?: 0.0)) * p, n)
-        return v to (if (d == null) Change.Source.Estimate else Change.Source.History(n))
+        val extras = walkModel.expectedSeconds(walk) - walkModel.factor * walk.plannedSeconds
+        val spare = (outgoing.startTime.epochSecond - incoming.endTime.epochSecond - walk.plannedSeconds - extras - extra) / 60.0
+        return chance(spare, walk.plannedSeconds.toInt(), incoming) to Change.Source.Estimate
     }
 
-    /** P(a + w ≤ gap + d) over equally likely samples of feeder delay, walk and connection delay. */
-    fun onTime(gap: Double, arrival: DelayHistory.Dist, departure: DelayHistory.Dist, walk: DoubleArray): Double {
-        val a = arrival.samples(); val d = departure.samples().sorted()
-        var hit = 0
-        for (x in a) for (w in walk) {
-            val need = x + w - gap
-            var lo = 0; var hi = d.size
-            while (lo < hi) { val mid = (lo + hi) / 2; if (d[mid] < need) lo = mid + 1 else hi = mid }
-            hit += d.size - lo
-        }
-        return hit.toDouble() / (a.size * walk.size * d.size)
-    }
-
-    /** No near-certainty from few observations: between 1/(n+2) and 1 − 1/(n+2). */
     fun cap(p: Double, n: Int): Double { val lo = 1.0 / (n + 2); return p.coerceIn(lo, 1 - lo) }
 
     /** How spread out arrivals of this kind of vehicle are, in minutes (rule of thumb without history). */

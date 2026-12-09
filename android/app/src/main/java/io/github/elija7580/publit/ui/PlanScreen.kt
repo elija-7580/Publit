@@ -74,7 +74,6 @@ import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,13 +81,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -119,8 +115,6 @@ import io.github.elija7580.publit.data.Leg
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 
 private enum class Field { FROM, TO, VIA }
 
@@ -162,7 +156,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
             searching = null
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
+        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { TicketLinksCard(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
@@ -569,10 +563,9 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             val now = java.time.Instant.now()
             val live = if (now < it.startTime) -1 else io.github.elija7580.publit.data.TripGuide.timeIndex(steps, it, now)
             val rideLeg = steps.getOrNull(live)?.takeIf { s -> s.kind == io.github.elija7580.publit.data.GuideStep.Kind.RIDE }?.legIndex
-            val exits by androidx.compose.runtime.produceState(false, it.id) { value = io.github.elija7580.publit.data.StationExits.load(it) }
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                 TripLineDiagram(it, steps, live, null, lineDestination,
-                    rideLeg?.let { j -> io.github.elija7580.publit.data.TripProgress.at(now, it.legs[j].allStops) }, exits) { }
+                    rideLeg?.let { j -> io.github.elija7580.publit.data.TripProgress.at(now, it.legs[j].allStops) }) { }
             }
         } else items(it.legs.size) { i ->
             val leg = it.legs[i]
@@ -1081,7 +1074,6 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
             color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 56.dp))
         StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
-        CrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
         // Build your own connection (#142, #143): another way on from this ride, or change somewhere else.
         if (onChange != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1516,7 +1508,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
             vm.route(Endpoint.Here, e); searching = false
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
+        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { TicketLinksCard(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {

@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -42,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -160,15 +158,13 @@ private fun BarIcon(icon: ImageVector, title: String, onClick: () -> Unit) {
     }
 }
 
-/** "Buy ticket" per operator (TicketSection on iOS). DB and FlixBus open on the user's connection. */
+/** "Buy ticket" per operator (TicketSection on iOS). DB opens on the user's connection; every link opens in the browser. */
 @Composable
 fun TicketLinksCard(it: Itinerary) {
     val links = remember(it) { io.github.elija7580.publit.data.TicketLinks.links(it) }
     if (it.isDirect || links.isEmpty()) return
     val ink = LocalInk.current
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var opening by remember { mutableStateOf<String?>(null) }
     fun open(url: String) = runCatching {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
@@ -176,17 +172,9 @@ fun TicketLinksCard(it: Itinerary) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(L10n.t("Tickets"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             links.forEach { l ->
-                OutlinedButton(onClick = {
-                    if (opening != null) return@OutlinedButton
-                    if (l.search == null || l.search.shop == io.github.elija7580.publit.data.ShopSearch.Shop.DB) open(l.url)
-                    else {
-                        opening = l.url
-                        scope.launch { open(io.github.elija7580.publit.data.TicketLinks.resolve(l)); opening = null }
-                    }
-                }, Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { open(l.url) }, Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.ShoppingCart, null); Spacer(Modifier.width(8.dp))
                     Text(l.title, Modifier.weight(1f))
-                    if (opening == l.url) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 }
             }
             if (links.any { l -> l.isPartner }) Text(L10n.t("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you."),

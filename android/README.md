@@ -18,10 +18,9 @@ same screens, same design, same 15 languages). Since 06.12.2026 the code lives h
 
 | Folder | What |
 | --- | --- |
-| `app/` | Phone app: `core/` (strings, formatting, geo), `data/` (models, Transitous/MOTIS client, routing logic, live sources, account), `ui/` (screens), `tickets/`, `watch/`, widgets |
+| `app/` | Phone app: `core/` (strings, formatting, geo), `data/` (models, map API client, routing logic), `ui/` (screens), `tickets/`, `watch/`, widgets |
 | `wear/` | Wear OS app (nearby departures, live trip and map from the phone over Bluetooth LE) |
 | `tools/` | Build helpers (strings from the iOS catalog, release notes, FOSS check) |
-| Google Wallet signer | Optional signing service for Google Wallet export; server code, kept in the private Publit-core |
 | `../fastlane/metadata/android/` | Store texts and screenshots (repository root, where F-Droid looks) |
 | `fdroid/` | F-Droid build recipe (draft) |
 | `../Sources/` | The iOS app (reference for every feature) and the shared string catalog `Sources/Shared/Localizable.xcstrings` |
@@ -53,10 +52,10 @@ only; it signs nothing that is distributed. Store release steps: [docs/android/P
 
 ## Data and privacy
 
-Routing and departures from [Transitous](https://transitous.org) (MOTIS API) plus operators' public live feeds,
-map tiles from [OpenFreeMap](https://openfreemap.org), nearby places from the [Overpass API](https://overpass-api.de)
-(OpenStreetMap). Map data © OpenStreetMap contributors. No tracking; the optional Publit account is only used for
-tickets. Privacy policy: [publit.eu/privacy](https://publit.eu/privacy).
+The app calls only the map API (TransitGraph, `MAP_BASE_URL`: stations, departures, search, routing, live vehicles,
+sharing) and [OpenFreeMap](https://openfreemap.org) for the base map tiles; any other link opens in the browser only
+when you tap it. Map data © OpenStreetMap contributors. No tracking. Privacy policy:
+[publit.eu/privacy](https://publit.eu/privacy).
 
 ## License
 

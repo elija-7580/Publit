@@ -48,9 +48,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -123,12 +120,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
         val tripLink by openTrip.collectAsStateWithLifecycle()
         val linkContext = androidx.compose.ui.platform.LocalContext.current
-        // Tickets from Wallet passes that update themselves (Publit#325), each at most every 6 hours, when the app comes to the front.
-        val passUpdateScope = androidx.compose.runtime.rememberCoroutineScope()
-        LifecycleResumeEffect(Unit) {
-            passUpdateScope.launch { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(passes) }
-            onPauseOrDispose { }
-        }
         var sharedRoute by remember { mutableStateOf<io.github.elija7580.publit.data.SharedRoute?>(null) }
         var pendingPass by remember { mutableStateOf<PendingImport?>(null) }
         /** A Wallet pass from another app waits for the Tickets tab's screens before its editor opens. */
@@ -309,7 +300,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
                 composable("tickets") {
                     PassWalletScreen(passes, onOpen = { nav.navigate("pass?id=$it") }, onAdd = { nav.navigate("passimport?trip=") },
-                        onOpenAccountTicket = { nav.navigate("accountticket?id=${Uri.encode(it)}") },
                         onArchive = { nav.navigate("passarchive") }, onSettings = { nav.navigate("settings") })
                 }
                 composable("pass?id={id}") { e ->
@@ -382,10 +372,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
-                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
-                composable("account") { AccountScreen { nav.popBackStack() } }
-                composable("accountticket?id={id}") { e -> AccountTicketScreen(e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
-                composable("wishes") { WishesScreen(prefs) { nav.popBackStack() } }
+                composable("settings") { SettingsScreen(prefs, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
                 composable("support") { SupportScreen { nav.popBackStack() } }
             }
             }
@@ -419,7 +406,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         CrashDialog(crashReport)
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
-            onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") },
+            onSupport = { nav.navigate("support") },
             onTry = { target -> if (target == io.github.elija7580.publit.data.ReleaseStory.Target.PLAN) openPlan() else { tab = "nearby"; runCatching { nearbyNav.popBackStack("nearby", false) } } })
         if (storyOpen) io.github.elija7580.publit.data.ReleaseStory.all.firstOrNull()?.let { story ->
             ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
@@ -860,7 +847,7 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
     }
     val loaded = it
     when {
-        loaded != null -> ItineraryDetail(loaded, onBack, title = route.toName, tickets = { ConnectionTickets(loaded) },
+        loaded != null -> ItineraryDetail(loaded, onBack, title = route.toName, tickets = { TicketLinksCard(loaded) },
             bar = { TripActionBar(trips, loaded, route.fromName, route.toName, onStarted) })
         else -> androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().statusBarsPadding()) {
             androidx.compose.material3.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }

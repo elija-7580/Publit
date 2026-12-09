@@ -50,11 +50,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -98,7 +95,6 @@ import io.github.elija7580.publit.tickets.PassStore
 import io.github.elija7580.publit.tickets.TicketVision
 import io.github.elija7580.publit.tickets.PassStyle
 import io.github.elija7580.publit.tickets.TicketField
-import io.github.elija7580.publit.tickets.TicketImportPolicy
 import io.github.elija7580.publit.tickets.TicketPass
 import io.github.elija7580.publit.tickets.TicketRecognizer
 import io.github.elija7580.publit.tickets.TicketScan
@@ -114,19 +110,11 @@ import java.time.format.DateTimeFormatter
 /** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit, onOpenAccountTicket: (String) -> Unit = {}) {
+fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
-    val account by io.github.elija7580.publit.data.AccountStore.state.collectAsStateWithLifecycle()
     val now = Instant.now()
-    // Wallet passes with an update address (Publit#325): newer versions from the operator, each at most every 6 hours;
-    // pulling down asks again at once.
-    val refreshScope = androidx.compose.runtime.rememberCoroutineScope()
-    var refreshing by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store) }
-    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, modifier = Modifier.fillMaxSize(), onRefresh = {
-        refreshScope.launch { refreshing = true; try { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store, manual = true) } finally { refreshing = false } }
-    }) {
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -135,9 +123,7 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                     IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
                 }
             }
-            // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
-            if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
-            if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
+            if (passes.isEmpty()) item {
                 EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
                     L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
                     InkButton(L10n.t("Add ticket"), onClick = onAdd)
@@ -311,15 +297,6 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PassCard(p, compact = false, store = store) { PassCode(store, p, onTap = { fullCode = true }) }
-            // A Wallet pass that names an update address (Publit#325): newer versions come from the operator.
-            p.webService?.let { ws ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-                    Icon(Icons.Filled.Sync, null, tint = ink.muted, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                    Text(ws.lastUpdated?.let { L10n.f("Updated %@", android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli(),
-                        System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()) } ?: L10n.t("Updates automatically"),
-                        color = ink.muted, fontSize = 13.sp)
-                }
-            }
             if (p.document != null) OutlinedSurfaceButton(L10n.t("Show original")) { original = true }
             // Plan around this ticket (iOS Publit#23, #24): the way to its start, or on from its end.
             if (onPlan != null && (p.origin != null || p.destination != null)) {
@@ -334,7 +311,6 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
                     },
                     confirmButton = {}, dismissButton = { TextButton({ choose = false }) { Text(L10n.t("Cancel")) } })
             }
-            WalletButton(p)
             p.reference?.let { InfoRow(L10n.t("Ticket number"), it) }
             p.notes?.takeIf { it.isNotBlank() }?.let { InfoRow(L10n.t("Notes"), it) }
             Text(L10n.t("A copy of your ticket for quick access. Only the ticket the operator issued is valid. Inspectors may ask for it or for the operator's app."),
@@ -347,32 +323,6 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
         text = { Text(L10n.t("The copy and its original are removed from this iPhone.").replace("iPhone", "Android")) },
         confirmButton = { TextButton({ confirmDelete = false; store.remove(p.id); onBack() }) { Text(L10n.t("Delete ticket"), color = ink.danger) } },
         dismissButton = { TextButton({ confirmDelete = false }) { Text(L10n.t("Cancel")) } })
-}
-
-/** "Add to Google Wallet", only with a configured signing service and a code Wallet can show. */
-@Composable
-private fun WalletButton(p: TicketPass) {
-    val ctx = LocalContext.current
-    if (!io.github.elija7580.publit.tickets.GoogleWallet.available(ctx, p)) return
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var consent by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    val res = ctx.resources
-    OutlinedSurfaceButton(res.getString(io.github.elija7580.publit.R.string.wallet_add)) { consent = true }
-    if (consent) AlertDialog(onDismissRequest = { consent = false },
-        title = { Text(res.getString(io.github.elija7580.publit.R.string.wallet_add)) },
-        text = { Text(res.getString(io.github.elija7580.publit.R.string.wallet_consent)) },
-        confirmButton = { TextButton({
-            consent = false
-            scope.launch {
-                runCatching { io.github.elija7580.publit.tickets.GoogleWallet.export(ctx, p) }
-                    .onSuccess { url -> ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { failed = true }
-            }
-        }) { Text(res.getString(io.github.elija7580.publit.R.string.wallet_continue)) } },
-        dismissButton = { TextButton({ consent = false }) { Text(L10n.t("Cancel")) } })
-    if (failed) AlertDialog(onDismissRequest = { failed = false }, text = { Text(res.getString(io.github.elija7580.publit.R.string.wallet_error)) },
-        confirmButton = { TextButton({ failed = false }) { Text("OK") } })
 }
 
 @Composable
@@ -473,11 +423,6 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
             // A Wallet pass (.pkpass, iOS Publit#20): its code and fields as they are, no recognition needed.
             if (io.github.elija7580.publit.tickets.WalletPassImport.isZip(bytes)) {
                 val r = withContext(Dispatchers.Default) { io.github.elija7580.publit.tickets.WalletPassImport.read(bytes) }
-                // Saved before Publit kept the update address (Publit#325): the same pass again turns updates on for it.
-                r.pass.webService?.let { ws ->
-                    store.passes.value.filter { it.webService == null && it.barcode != null && it.barcode == r.pass.barcode }
-                        .forEach { store.setWebService(it.id, ws) }
-                }
                 onRead(PendingImport(r.pass.copy(tripId = tripId), null, null, 0, null)); return@LaunchedEffect
             }
             val pdf = pdfHint || (bytes.size > 4 && String(bytes, 0, 4) == "%PDF")
@@ -566,23 +511,10 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
     var from by remember { mutableStateOf(fmt(p.validFrom)) }
     var until by remember { mutableStateOf(fmt(p.validUntil)) }
     var error by remember { mutableStateOf<String?>(null) }
-    // Logo: unchanged (null), removed (empty), or a new PNG with its source.
-    var newLogo by remember { mutableStateOf<Pair<ByteArray, String>?>(null) }
+    // Logo: the ticket's own (from its Wallet pass), kept or removed. Publit no longer looks up logos on Wikidata,
+    // Wikimedia Commons or Google: it calls no server but ours.
     var removeLogo by remember { mutableStateOf(false) }
-    var candidates by remember { mutableStateOf(emptyList<io.github.elija7580.publit.tickets.LogoCandidate>()) }
-    var autoPicked by remember { mutableStateOf(false) }
     val hasOldLogo = initial.pass.logo != null
-    LaunchedEffect(p.operatorName) {
-        val op = p.operatorName?.trim().orEmpty()
-        if (op.length < 2) { candidates = emptyList(); return@LaunchedEffect }
-        kotlinx.coroutines.delay(600)
-        candidates = io.github.elija7580.publit.tickets.OperatorLogos.lookup(op, L10n.locale.language.ifEmpty { "en" })
-        // New tickets get the first Wikimedia logo as a suggestion; the user can choose another.
-        if (isNew && !hasOldLogo && newLogo == null && !removeLogo && !autoPicked) candidates.firstOrNull { it.wikimedia }?.let { c ->
-            autoPicked = true
-            io.github.elija7580.publit.tickets.OperatorLogos.download(c.url)?.let { newLogo = it to c.credit }
-        }
-    }
     BackHandler(onBack = onCancel)
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -600,7 +532,7 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                         if (store.passes.value.size == before && s.id != final.id) { error = L10n.t("Ticket already saved"); return@TextButton }
                         s
                     } else { store.update(final); final }
-                    newLogo?.let { (png, src) -> store.setLogo(saved.id, png, src) } ?: run { if (removeLogo) store.setLogo(saved.id, null, null) }
+                    if (removeLogo) store.setLogo(saved.id, null, null)
                     onSaved(saved)
                 } catch (e: Exception) { error = e.message ?: L10n.t("Ticket could not be saved") }
             }) { Text(L10n.t("Save"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
@@ -668,30 +600,14 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                     }
                 }
             }
-            item {
+            if (hasOldLogo && !removeLogo) item {
                 Group(L10n.t("Operator logo")) {
-                    val scope = androidx.compose.runtime.rememberCoroutineScope()
-                    val current = newLogo?.first?.let { BitmapFactory_decode(it) }
-                    if (current != null || (hasOldLogo && !removeLogo)) Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val shown = current ?: store.logoFile(initial.pass)?.let { LogoCache.get(it) }
-                        shown?.let { Box(Modifier.background(Color.White, RoundedCornerShape(8.dp)).border(1.dp, ink.hairline, RoundedCornerShape(8.dp)).padding(6.dp)) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        store.logoFile(initial.pass)?.let { LogoCache.get(it) }?.let { Box(Modifier.background(Color.White, RoundedCornerShape(8.dp)).border(1.dp, ink.hairline, RoundedCornerShape(8.dp)).padding(6.dp)) {
                             Image(it.asImageBitmap(), null, Modifier.height(30.dp).width(84.dp), contentScale = ContentScale.Fit) } }
                         Spacer(Modifier.weight(1f))
-                        TextButton({ newLogo = null; removeLogo = true }) { Text(L10n.t("Remove logo"), color = ink.danger) }
+                        TextButton({ removeLogo = true }) { Text(L10n.t("Remove logo"), color = ink.danger) }
                     }
-                    if (candidates.isNotEmpty()) LazyRow(contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(candidates, key = { it.url }) { c ->
-                            val thumb by produceState<Bitmap?>(null, c.url) { value = io.github.elija7580.publit.tickets.OperatorLogos.download(c.url)?.let { BitmapFactory_decode(it) } }
-                            Box(Modifier.size(96.dp, 48.dp).background(Color.White, RoundedCornerShape(8.dp)).border(1.dp, ink.hairline, RoundedCornerShape(8.dp))
-                                .clickable { scope.launch { io.github.elija7580.publit.tickets.OperatorLogos.download(c.url)?.let { newLogo = it to c.credit; removeLogo = false } } }
-                                .padding(6.dp), contentAlignment = Alignment.Center) {
-                                thumb?.let { Image(it.asImageBitmap(), c.title, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
-                            }
-                        }
-                    }
-                    newLogo?.second?.let { Text(it, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp)) }
-                    if (candidates.any { it.wikimedia }) Text(L10n.t("Suggested from Wikimedia Commons. Choose another if it is not the right one."),
-                        color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
                 }
             }
             item {
@@ -773,8 +689,6 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
             color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
-
-private fun BitmapFactory_decode(b: ByteArray): Bitmap? = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)
 
 /** Small in-memory cache of operator logos (PassLogoCache on iOS). */
 object LogoCache {

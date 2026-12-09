@@ -1,19 +1,14 @@
 package io.github.elija7580.publit.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -176,8 +171,6 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val heading by io.github.elija7580.publit.location.rememberHeading()
     // Layout A (iOS #170): the stage card and, under it, the next change, always in view; the stage strip is gone,
     // the timeline in the sheet shows every stage and change.
-    // Exit numbers for the change rows ("Exit B2") arrive from OpenStreetMap a moment later.
-    val changeExits by produceState(false, it.id) { value = StationExits.load(it) }
     // How current the times are, always in view over the tiles (a tap loads them again; iOS Publit#258).
     val freshness = if (it.transitLegs.isEmpty()) null
         else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
@@ -231,7 +224,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                         // The change after this ride where it happens: under the stop you get off at, then the next
                         // line and its stops (iOS "Stops and change", Publit#340).
                         val nextRide = (step.legIndex + 1 until it.legs.size).firstOrNull { j -> it.legs[j].isTransit }
-                        val change = key(changeExits) { nextRide?.let { j -> LiveChange.of(it, j) } }
+                        val change = nextRide?.let { j -> LiveChange.of(it, j) }
                         Section(L10n.t(if (change != null) "Stops and change" else "Stops")) {
                             val stops = leg.allStops
                             val p = ride ?: TripProgress.NotStarted
@@ -257,7 +250,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                     item("timeline") {
                         Section(L10n.t("Trip overview")) {
                             TripLineDiagram(it, steps, live, shown, trip.toName,
-                                liveRide, changeExits) { i -> show(i) }
+                                liveRide) { i -> show(i) }
                         }
                     }
                     if (onDetails != null) item("details") {
@@ -329,7 +322,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                         DropdownMenuItem(text = { Text(L10n.t(if (turnMap) "Stop turning the map" else "Turn the map with you")) },
                             leadingIcon = { Icon(Icons.Filled.Explore, null) },
                             onClick = { menu = false; turnMap = !turnMap; prefs.edit().putBoolean("guideTurnMap", turnMap).apply() })
-                        listOf("muted" to "Transit", "standard" to "Standard", "satellite" to "Satellite").forEach { (k, t) ->
+                        listOf("muted" to "Transit", "standard" to "Standard").forEach { (k, t) ->
                             DropdownMenuItem(text = { Text(L10n.t(t)) }, leadingIcon = { Icon(Icons.Filled.Map, null) },
                                 trailingIcon = { if (mapBase == k) Icon(Icons.Filled.Check, null) },
                                 onClick = { mapBase = k; prefs.edit().putString("mapBase", k).apply(); menu = false })
@@ -568,9 +561,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     val leg = it.legs[legIndex]
     val target = walkTarget(it, legIndex, destination)
     val next = it.legs.drop(legIndex + 1).firstOrNull { l -> l.isTransit }
-    // Exit numbers of underground stations ("Take exit B2") arrive from OpenStreetMap a moment later.
-    val exitsLoaded by produceState(false, it.id) { value = StationExits.load(it) }
-    val route = remember(leg, exitsLoaded) { WalkRoute(leg) }
+    val route = remember(leg) { WalkRoute(leg) }
     val pos = route.livePosition(here, isLive)
     val pace = if ((leg.distance ?: 0.0) > 0) leg.duration / leg.distance!! else 1 / 1.3
     // Away from the planned path: straight-line distance (no Apple Maps detour on Android).
@@ -674,7 +665,6 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
         PlatformLine(leg.from, big = true)
         if ((leg.mode == "BUS" || leg.mode == "COACH") && (leg.routeShortName ?: "").uppercase().let { n -> n.startsWith("SEV") || n.startsWith("EV") || n.contains("ERSATZ") }) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold)
         if (leg.cancelled == true) Text(L10n.t("This trip is cancelled."), color = ink.danger, fontWeight = FontWeight.SemiBold)
-        CrowdingLine(leg)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
         Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", leg.to.name)).joinToString(" · "), color = ink.muted, fontSize = 14.sp)
@@ -818,7 +808,7 @@ private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: In
 /** A change on the live trip (NextChangeCard / LiveChanges on iOS): where, minutes to spare, platforms, line, how sure. */
 private data class LiveChange(val index: Int, val stop: String, val spareSeconds: Int, val fromTrack: String?, val toTrack: String?,
                               val toLine: String, val cancelled: Boolean, val chance: SmartRouting.Change?,
-                              /** Where to ride and which way out of the ride that ends here ("Front of the train · Exit B2"). */
+                              /** Where to ride and which way out of the ride that ends here ("Front of the train"). */
                               val exit: String? = null) {
     val missed get() = spareSeconds < 0
     val tight get() = spareSeconds < 120
@@ -964,7 +954,7 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
                 else if (tripId == null) failed = true
                 else scope.launch {
                     loading = true
-                    val vehicle = runCatching { io.github.elija7580.publit.data.TripLive.withExtraSources(client.trip(tripId)) }.getOrNull()?.legs?.firstOrNull { l -> l.isTransit }
+                    val vehicle = runCatching { client.trip(tripId) }.getOrNull()?.legs?.firstOrNull { l -> l.isTransit }
                     loading = false
                     failed = vehicle == null
                     if (vehicle != null) onPlanFromVehicle(vehicle, notice.lineName)
@@ -1097,7 +1087,7 @@ internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, 
  */
 @Composable
 internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, destination: String,
-                            rideProgress: TripProgress?, exitsLoaded: Boolean, onShow: (Int) -> Unit) {
+                            rideProgress: TripProgress?, onShow: (Int) -> Unit) {
     val ink = LocalInk.current
     var unfolded by remember { mutableStateOf(setOf<Int>()) }
     var folded by remember { mutableStateOf(setOf<Int>()) }
@@ -1115,11 +1105,9 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                 val doneAfter = (ride ?: 0) < live
                 val stops = leg.allStops
                 val open = if (ridingThis) i !in folded else i in unfolded
-                key(exitsLoaded) {
-                    LiveChange.of(it, i)?.let { c ->
-                        DiagramRow(null, top = Rail.DOTS, bottom = Rail.DOTS, node = RailNode.NONE, color = color, done = doneBefore, selected = wait == shown) {
-                            LiveChangeRow(c, false) { wait?.let(onShow) }
-                        }
+                LiveChange.of(it, i)?.let { c ->
+                    DiagramRow(null, top = Rail.DOTS, bottom = Rail.DOTS, node = RailNode.NONE, color = color, done = doneBefore, selected = wait == shown) {
+                        LiveChangeRow(c, false) { wait?.let(onShow) }
                     }
                 }
                 DiagramRow(Fmt.time(leg.startTime, leg.from.tz), delayOf(leg.startTime, leg.scheduledStartTime), if (i == 0) Rail.NONE else Rail.DOTS,
@@ -1151,7 +1139,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                     if (i == it.legs.lastIndex) Rail.NONE else Rail.DOTS, RailNode.STATION, color, doneAfter, selected = ride == shown, onClick = { ride?.let(onShow) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         StationLine(leg.to.name, leg.to.track)
-                        key(exitsLoaded) { ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
+                        ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                     }
                 }
             } else {

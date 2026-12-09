@@ -2,7 +2,6 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.ChangeWatch
-import io.github.elija7580.publit.data.DelayHistory
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
@@ -10,23 +9,13 @@ import io.github.elija7580.publit.data.SmartRouting
 import io.github.elija7580.publit.data.TransferWalk
 import io.github.elija7580.publit.data.TripLearning
 import io.github.elija7580.publit.data.WalkModel
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.double
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
-import java.time.ZoneId
 
-/** Same cases as iOS ChangeChanceTests and TripLearningTests (measured change chances, learning, alerts). */
+/** Same cases as iOS ChangeChanceTests and TripLearningTests (change chances, learning, alerts). */
 class ChangeChanceTest {
     private val t0 = Instant.ofEpochSecond(1_791_360_000)
     private fun at(min: Double): Instant = t0.plusMillis((min * 60_000).toLong())
@@ -40,61 +29,15 @@ class ChangeChanceTest {
         scheduledStartTime = at(start.toDouble()), scheduledEndTime = at(end.toDouble()), realTime = realTime, routeId = route,
         tripId = trip ?: "$mode-$from-$start", cancelled = cancelled)
 
-    private val table = DelayHistory.Table("""
-        D|2026-11-17|30|2026-10-19
-        R|de-T_R1|w|-60,0,90,240,480|-60,0,60,180,420|10|500
-        S|de-T_R1|de-T_B|w|0,60,180,360,600|0,60,180,360,600|10|120
-        R|de-T_R2|w|-30,0,0,30,60|-30,0,0,30,60|0|300
-        R|de-T_R3|w|0,60,180,300,600|0,60,180,300,600|0|200
-        O|de-T|Bahn A|w|0,0,30,60,120|0,0,30,60,120|0|900
-        M|BUS|w|-30,0,60,120,240|-30,0,30,90,180|20|5000
-        H|REGIONAL_RAIL|5|-30,-10,0,10,30|800
-        H|REGIONAL_RAIL|60|-120,-60,0,120,300|800
-    """.trimIndent())
-    private val history: (String?) -> DelayHistory.Table? = { if (it == "de") table else null }
+    private fun change(a: Leg, b: Leg, walk: TransferWalk = TransferWalk(120.0)) = SmartRouting.chance(a, b, walk)
 
-    private fun change(a: Leg, b: Leg, now: Instant = t0.minusSeconds(7200), walk: TransferWalk = TransferWalk(120.0)) =
-        SmartRouting.chance(a, b, walk, now, history)
-
-    @Test fun sharedVectorsMatchThePythonReference() {
-        val text = javaClass.classLoader!!.getResource("change-chance-vectors.json")!!.readText()
-        val cases = Json.parseToJsonElement(text).jsonObject["cases"]!!.jsonArray
-        assertTrue(cases.isNotEmpty())
-        for (e in cases) {
-            val c = e.jsonObject
-            fun d(k: String) = c[k]!!.jsonPrimitive.double
-            fun q(k: String) = DelayHistory.Dist(c[k]!!.jsonArray.map { it.jsonPrimitive.double })
-            val p = SmartRouting.onTime(d("gap"), q("arr"), q("dep"), WalkModel.PRIOR.samples(TransferWalk(d("walk"))))
-            var v = (1 - d("cin")) * (1 - d("cout")) * p
-            c["n"]?.jsonPrimitive?.intOrNull?.let { v = SmartRouting.cap(v, it) }
-            assertEquals(c["name"]!!.jsonPrimitive.content, d("expected"), v, 0.0001)
-        }
-    }
-
-    @Test fun tableFallsBackFromStopToRouteToOperatorToMode() {
-        assertEquals(120, table.row("de-T_R1", "de-T_B", null, "BUS", "w")?.observations)
-        assertEquals(500, table.row("de-T_R1", "de-T_X", null, "BUS", "w")?.observations)
-        assertEquals(900, table.row("de-T_R9", null, "Bahn A", "BUS", "w")?.observations)
-        assertEquals(5000, table.row("de-T_R9", null, "Other", "BUS", "w")?.observations)
-        assertNull(table.row("de-T_R9", null, null, "TRAM", "w"))
-        assertEquals("de", DelayHistory.country("de-DELFI_de:1"))
-        val utc = ZoneId.of("UTC")
-        val mon = Instant.ofEpochSecond(1_794_787_200)
-        assertEquals("p", DelayHistory.window(mon.plusSeconds(7 * 3600), utc))
-        assertEquals("e", DelayHistory.window(mon.plusSeconds(5 * 86400 + 12 * 3600), utc))
-        assertEquals("n", DelayHistory.window(mon.plusSeconds(23 * 3600), utc))
-    }
-
-    @Test fun usesHistoryOfBothVehiclesAndLiveForecast() {
+    /** Without measured delays (they came from publit.eu) every change is the rule of thumb, an estimate. */
+    @Test fun everyChanceIsAnEstimate() {
         val feeder = leg("REGIONAL_RAIL", "A", "B", 0, 30)
-        val p = change(feeder, leg("BUS", "B", "C", 35, 50, route = "de-T_R2"))
-        val l = change(feeder, leg("BUS", "B", "C", 35, 50, route = "de-T_R3"))
-        assertEquals(SmartRouting.Change.Source.History(120), p.second)
-        assertTrue(p.first < l.first)
-        val live = leg("REGIONAL_RAIL", "A", "B", 0, 30, delay = 60, realTime = true)
-        val next = leg("BUS", "B", "C", 34, 50, route = "de-T_R2")
-        val arrival = at(31.0)
-        assertTrue(change(live, next, arrival.minusSeconds(300)).first > change(live, next, arrival.minusSeconds(3600)).first)
+        val tight = change(feeder, leg("BUS", "B", "C", 33, 50, route = "de-T_R2"))
+        val loose = change(feeder, leg("BUS", "B", "C", 45, 50, route = "de-T_R3"))
+        assertEquals(SmartRouting.Change.Source.Estimate, tight.second)
+        assertTrue(tight.first < loose.first)
     }
 
     @Test fun platformChangeThroughRunCancellationAndFallback() {
@@ -110,7 +53,7 @@ class ChangeChanceTest {
         val x = leg("TRAM", "A", "B", 0, 10, route = "at-X_1"); val y = leg("TRAM", "B", "C", 14, 20, route = "at-X_2")
         val est = change(x, y)
         assertEquals(SmartRouting.Change.Source.Estimate, est.second)
-        assertEquals(SmartRouting.chance(2.0, 120, x), est.first, 0.0001)
+        assertEquals(SmartRouting.chance(4.0 - 2.0 - (WalkModel.PRIOR.expectedSeconds(TransferWalk(120.0)) - WalkModel.PRIOR.factor * 120.0) / 60.0, 120, x), est.first, 0.0001)
     }
 
     // Learning
@@ -181,8 +124,9 @@ class ChangeChanceTest {
         assertTrue(ChangeWatch.due(listOf(ch(0.55)), warned, now).isEmpty())
         assertEquals(1, ChangeWatch.due(listOf(ch(0.4)), warned, now).size)
         assertTrue(ChangeWatch.due(listOf(ch(0.01, cancelled = true)), mapOf(ChangeWatch.key(ch(0.6)) to 0.0), now).isEmpty())
-        val far = ChangeWatch.onFoot(ch(0.9), LatLon(48.046, 11.0), at(14.0), 1.3, null, WalkModel.PRIOR)!!
-        val there = ChangeWatch.onFoot(ch(0.9), LatLon(48.0505, 11.0), at(14.0), 1.3, null, WalkModel.PRIOR)!!
-        assertTrue(far < 0.1); assertTrue(there > 0.9)
+        val far = ChangeWatch.onFoot(ch(0.9), LatLon(48.046, 11.0), at(14.0), 1.3)!!
+        val there = ChangeWatch.onFoot(ch(0.9), LatLon(48.0505, 11.0), at(14.0), 1.3)!!
+        // On the spot with a minute left: the rule of thumb for a bus (spread 2 min) says better than even, not certain.
+        assertTrue(far < 0.1); assertTrue(there > 0.5); assertTrue(there > far)
     }
 }

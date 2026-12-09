@@ -20,7 +20,7 @@ class LateTrainsTest {
     private fun train(start: Int, delay: Int, cancelled: Boolean = false): Itinerary {
         val ride = Leg(mode = "REGIONAL_RAIL", from = place(1), to = place(2), duration = 1800, startTime = time(start + delay),
             endTime = time(start + 30 + delay), scheduledStartTime = time(start), scheduledEndTime = time(start + 30),
-            realTime = delay != 0, tripId = "R-$start", liveSource = "oebb", cancelled = if (cancelled) true else null)
+            realTime = delay != 0, tripId = "R-$start", cancelled = if (cancelled) true else null)
         return Itinerary(id = "R$start", duration = 1800, startTime = ride.startTime, endTime = ride.endTime, legs = listOf(ride))
     }
 

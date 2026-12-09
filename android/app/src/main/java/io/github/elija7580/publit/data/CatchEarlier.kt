@@ -7,7 +7,7 @@ import java.time.Instant
 /**
  * A change on a route no longer works (or hardly): leave earlier and still catch the same connection
  * (CatchEarlier.swift on iOS, build 109). The router plans with the timetable; where live times only come from
- * another operator afterwards (LiveOverlay: Wiener Linien, ÖBB, …), a late feeder can break a change on a route
+ * another operator afterwards, a late feeder can break a change on a route
  * that has not started yet. The router never offers the earlier feeder by itself: it leaves earlier and arrives
  * at the same time. Example (27 Nov 2026): U1 → U4 → REX to Krems, the U4 late at Heiligenstadt.
  */

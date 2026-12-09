@@ -4,7 +4,6 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.LiveMap
-import io.github.elija7580.publit.data.LiveTripMemory
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.SegmentStop
 import io.github.elija7580.publit.data.StopTime
@@ -34,10 +33,9 @@ class TripLiveTest {
         scheduledStartTime = stops.first().scheduledDeparture, scheduledEndTime = stops.last().scheduledArrival,
         realTime = realTime, routeShortName = "S1", tripId = "trip-1")
 
-    private fun departure(name: String, id: String, m: Long, live: Long?, track: String? = null, scheduledTrack: String? = null,
-                          source: String? = null) = StopTime(
+    private fun departure(name: String, id: String, m: Long, live: Long?, track: String? = null, scheduledTrack: String? = null) = StopTime(
         place = stop(name, id, m, live, if (live == null) "NO_RT_DATA" else "PREDICTED", track, scheduledTrack),
-        mode = "SUBURBAN", realTime = live != null, headsign = "Dortmund Hbf", tripId = "trip-1", routeShortName = "S1", liveSource = source)
+        mode = "SUBURBAN", realTime = live != null, headsign = "Dortmund Hbf", tripId = "trip-1", routeShortName = "S1")
 
     /** The S1 Düsseldorf → Dortmund on 6 Dec 2026: no live data at the first stop, so MOTIS said the whole trip had none. */
     @Test fun tripIsLiveWhenAnyStopIs() {
@@ -57,9 +55,8 @@ class TripLiveTest {
 
     @Test fun knownDepartureMovesTheRestOfTheTrip() {
         val l = leg(listOf(stop("A", "a", 0), stop("Essen Hbf", "e", 10, track = "11", scheduledTrack = "11"), stop("C", "c", 20), stop("D", "d", 30)))
-        val out = TripLive.merge(l, departure("Essen Hbf", "e", 10, 14, "4", "11", "VRR"), LiveTripMemory())
+        val out = TripLive.merge(l, departure("Essen Hbf", "e", 10, 14, "4", "11"))
         assertTrue(out.realTime)
-        assertEquals("VRR", out.liveSource)
         assertEquals(at(0), out.allStops[0].departure)
         assertEquals(at(14), out.allStops[1].departure)
         assertEquals("4", out.allStops[1].track)
@@ -71,7 +68,7 @@ class TripLiveTest {
 
     @Test fun ownLiveTimesWin() {
         val l = leg(listOf(stop("A", "a", 0), stop("B", "b", 10), stop("C", "c", 20, 21, "PREDICTED"), stop("D", "d", 30)))
-        val out = TripLive.merge(l, departure("B", "b", 10, 15, source = "VRR"), LiveTripMemory())
+        val out = TripLive.merge(l, departure("B", "b", 10, 15))
         assertEquals(at(15), out.allStops[1].departure)
         assertEquals(at(21), out.allStops[2].arrival)
         assertEquals(at(35), out.allStops[3].arrival)
@@ -79,7 +76,7 @@ class TripLiveTest {
 
     @Test fun earlyDepartureDoesNotPullLaterStopsForward() {
         val l = leg(listOf(stop("A", "a", 0), stop("B", "b", 10), stop("C", "c", 20)))
-        val out = TripLive.merge(l, departure("B", "b", 10, 9), LiveTripMemory())
+        val out = TripLive.merge(l, departure("B", "b", 10, 9))
         assertEquals(at(9), out.allStops[1].departure)
         assertEquals(at(10), out.allStops[1].arrival)
         assertEquals(at(20), out.to.arrival)
@@ -93,21 +90,10 @@ class TripLiveTest {
 
     @Test fun platformOnlyFromBoard() {
         val l = leg(listOf(stop("A", "a", 0, track = "1", scheduledTrack = "1"), stop("B", "b", 10)))
-        val out = TripLive.merge(l, departure("A", "a", 0, null, "2", "1"), LiveTripMemory())
+        val out = TripLive.merge(l, departure("A", "a", 0, null, "2", "1"))
         assertEquals("2", out.from.track)
         assertEquals(at(0), out.from.departure)
         assertFalse(out.realTime)
-    }
-
-    @Test fun memoryCarriesBoardFixToTrip() {
-        val memory = LiveTripMemory()
-        memory.noteStopTimes(listOf(departure("B", "b", 10, 13, source = "VRR"), departure("B", "b", 10, null)), at(5))
-        assertEquals(1, memory.known("trip-1", at(6)).size)
-        assertEquals(180L, memory.delays(at(6))["trip-1"]?.delaySeconds)
-        assertTrue(memory.known("trip-1", at(60)).isEmpty())
-        val l = leg(listOf(stop("A", "a", 0), stop("B", "b", 10), stop("C", "c", 20)))
-        assertEquals(at(23), TripLive.merge(l, null, memory, at(6)).to.arrival)
-        assertEquals(at(20), TripLive.merge(l, null, memory, at(60)).to.arrival)
     }
 
     @Test fun mapShiftFromKnownDelay() {

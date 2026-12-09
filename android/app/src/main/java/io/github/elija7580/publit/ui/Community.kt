@@ -2,9 +2,7 @@ package io.github.elija7580.publit.ui
 
 import android.app.Activity
 import android.content.Intent
-import android.content.SharedPreferences
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,56 +20,45 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.billing.SupportBilling
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Support
-import io.github.elija7580.publit.data.Wish
-import io.github.elija7580.publit.data.WishesClient
-import kotlinx.coroutines.launch
 
-/** "Publit is a community project": wishes and support, at the top of Settings and in What's new (WhatsNewSheet). */
+/** The wish list on publit.eu. Publit no longer reads it itself (it calls no server but ours): the card opens it in the browser. */
+const val WISHES_PAGE = "https://publit.eu/wuensche/"
+
+/**
+ * "Publit is a community project": wishes and support, at the top of Settings and in What's new (WhatsNewSheet).
+ * "Suggest features and vote" opens the wish list in the browser.
+ */
 @Composable
-fun CommunityCard(onWishes: () -> Unit, onSupport: () -> Unit, modifier: Modifier = Modifier) {
+fun CommunityCard(onSupport: () -> Unit, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
+    val context = LocalContext.current
+    val onWishes = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WISHES_PAGE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }; Unit }
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = ink.fill) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,114 +78,6 @@ private fun ScreenHeader(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
         Text(title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-    }
-}
-
-/** Suggest features and vote (WishesView on iOS): the same list as publit.eu/wuensche. */
-@Composable
-fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
-    val ink = LocalInk.current
-    val context = LocalContext.current
-    val client = remember { WishesClient(WishesClient.storedVoter(prefs)) }
-    val scope = rememberCoroutineScope()
-    var sort by remember { mutableStateOf(WishesClient.Sort.TOP) }
-    val wishes = remember { mutableStateListOf<Wish>() }
-    var loaded by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var title by remember { mutableStateOf("") }
-    var details by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-
-    fun text(f: WishesClient.Failure) = L10n.t(when (f) {
-        WishesClient.Failure.TOO_SHORT -> "Please describe the wish in at least 6 characters."
-        WishesClient.Failure.LINKS -> "At most two links, please."
-        WishesClient.Failure.EMAIL -> "This e-mail address does not look right. Leave the field empty or check it, please."
-        WishesClient.Failure.EXISTS -> "This wish already exists – just vote for it."
-        WishesClient.Failure.SLOW_DOWN -> "Too many requests. Please wait a moment."
-        WishesClient.Failure.UNAVAILABLE -> "The wish list is not reachable right now. Please try again later."
-    })
-    suspend fun load() {
-        try { val l = client.list(sort); wishes.clear(); wishes.addAll(l); failed = false } catch (e: WishesClient.Error) { failed = true }
-        loaded = true
-    }
-    LaunchedEffect(sort) { load() }
-
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        ScreenHeader(L10n.t("Suggest features and vote"), onBack)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
-            item {
-                Text(L10n.t("Suggest a feature"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 6.dp))
-                Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("What should Publit do?")) }, singleLine = true)
-                        OutlinedTextField(details, { details = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("Details (optional)")) }, minLines = 2, maxLines = 6)
-                        OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("Your e-mail (optional)")) }, singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
-                        Button({
-                            sending = true
-                            scope.launch {
-                                try { client.suggest(title, details, email); title = ""; details = ""; email = ""; message = L10n.t("Thanks! Your wish is in.") to false; load() }
-                                catch (e: WishesClient.Error) { message = text(e.failure) to true }
-                                sending = false
-                            }
-                        }, Modifier.fillMaxWidth(), enabled = !sending && title.trim().length >= WishesClient.MIN_TITLE,
-                            colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(L10n.t("Send wish")) }
-                        message?.let { (m, err) -> Text(m, color = if (err) ink.delay else ink.muted, fontSize = 14.sp) }
-                    }
-                }
-                Text(L10n.t("Check the list first: if your idea is there, vote for it instead."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
-                Text(L10n.t("Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
-                TextButton({ runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://publit.eu/privacy/#wishes-email")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
-                    Modifier.padding(start = 4.dp)) { Text(L10n.t("Privacy policy"), color = ink.ink) }
-            }
-            item {
-                BevelSegmented(sort, listOf(WishesClient.Sort.TOP to L10n.t("Most votes"), WishesClient.Sort.NEW to L10n.t("Newest")),
-                    Modifier.padding(top = 8.dp)) { sort = it }
-            }
-            when {
-                !loaded -> item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { LogoLoader() } }
-                failed -> item {
-                    EmptyState(L10n.t("Wishes not reachable"), Icons.Filled.WifiOff,
-                        L10n.t("The wish list is not reachable right now. Please try again later.")) {
-                        SoftButton(L10n.t("Try again")) { scope.launch { load() } }
-                    }
-                }
-                else -> items(wishes, key = { it.id }) { w ->
-                    Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.widthIn(min = 52.dp).background(if (w.mine) ink.ink else ink.fill, RoundedCornerShape(10.dp))
-                                .clickable {
-                                    scope.launch {
-                                        try {
-                                            val (votes, mine) = client.toggleVote(w.id)
-                                            val i = wishes.indexOfFirst { it.id == w.id }
-                                            if (i >= 0) wishes[i] = w.copy(votes = votes, mine = mine)
-                                        } catch (e: WishesClient.Error) { message = text(e.failure) to true }
-                                    }
-                                }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Filled.KeyboardArrowUp, L10n.f("Vote for %@", w.title), tint = if (w.mine) ink.onInk else ink.ink)
-                                Text("${w.votes}", fontWeight = FontWeight.Bold, color = if (w.mine) ink.onInk else ink.ink)
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(w.title, fontWeight = FontWeight.SemiBold)
-                                if (w.body.isNotBlank()) Text(w.body, color = ink.muted, fontSize = 14.sp, maxLines = 4)
-                                when (w.status) {
-                                    Wish.Status.PLANNED -> L10n.t("Planned"); Wish.Status.PROGRESS -> L10n.t("In progress")
-                                    Wish.Status.DONE -> L10n.t("Done"); else -> null
-                                }?.let { Text(it, color = ink.live, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                TextButton({ runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WishesClient.PAGE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
-                    Modifier.fillMaxWidth()) { Text(L10n.t("Also on publit.eu"), color = ink.ink) }
-            }
-        }
     }
 }
 

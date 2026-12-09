@@ -42,15 +42,13 @@ data class Leg(
     val intermediateStops: List<Place>? = null,
     val alerts: List<Alert>? = null,
     val legGeometry: EncodedPolyline? = null,
-    /** Extra live source that corrected this ride ("ÖBB"). */
-    val liveSource: String? = null,
     val fareTransferIndex: Int? = null,
     val effectiveFareLegIndex: Int? = null,
     /** Other vehicles for this ride (numLegAlternatives), for the backup of a change. */
     val alternatives: List<List<Leg>>? = null,
     /** Walking instructions (MOTIS steps). */
     val steps: List<StepInstruction>? = null,
-    /** Train number where the feed has one ("3024" for NS), see `Crowding`. */
+    /** Train number where the feed has one ("3024" for NS). */
     override val tripShortName: String? = null,
     /** The operator's permanent id: `journeys/status` checks the ride by it. */
     val operatorGlobalId: String? = null,

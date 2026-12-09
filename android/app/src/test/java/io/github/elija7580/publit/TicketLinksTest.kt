@@ -3,8 +3,6 @@
 
 package io.github.elija7580.publit
 
-import io.github.elija7580.publit.core.LatLon
-import io.github.elija7580.publit.data.FlixCities
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.PartnerLinks
@@ -17,7 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.URI
 import java.time.Instant
 
 class TicketLinksTest {
@@ -69,24 +66,11 @@ class TicketLinksTest {
         assertNull(TicketLinks.webURL("myapp://open"))
     }
 
-    @Test fun flixSearchUsesCityIDsAndShopDate() {
+    @Test fun flixOpensItsShopStartPage() {
         val link = TicketLinks.link(leg("FlixBus", place("Wien Erdberg (VIB)", 48.19, 16.41), place("Graz Hbf", 47.07, 15.42), mode = "COACH"))!!
         assertEquals("https://www.flixbus.com", link.url)
-        val url = URI(link.search!!.flixURL("a", "b"))
-        assertEquals("shop.flixbus.com", url.host)
-        assertEquals("departureCity=a&arrivalCity=b&rideDate=25.11.2026&adult=1", url.rawQuery)
-    }
-
-    @Test fun flixCityIsTheNearestMatchWithin50Km() {
-        assertEquals(listOf("Wien Erdberg", "Wien"), FlixCities.queries("Wien Erdberg (VIB)"))
-        assertEquals(listOf("Graz"), FlixCities.queries("Graz"))
-        val cities = FlixCities.decode("""
-            [{"id":"far","name":"Wien","location":{"lat":52.5,"lon":13.4},"score":1},
-             {"id":"vie","name":"Wien","location":{"lat":48.2,"lon":16.37}},
-             {"id":"air","name":"Flughafen Wien","location":{"lat":48.11,"lon":16.56}}]
-        """.trimIndent())
-        assertEquals("vie", FlixCities.nearest(cities, LatLon(48.19, 16.41))?.id)
-        assertNull(FlixCities.nearest(cities, LatLon(40.4, -3.7)))
+        assertEquals(ShopSearch.Shop.FLIX, link.search?.shop)
+        assertNull(link.search?.dbURL)
     }
 
     @Test fun operatorNamesMatchWithoutAccentsAndCase() {

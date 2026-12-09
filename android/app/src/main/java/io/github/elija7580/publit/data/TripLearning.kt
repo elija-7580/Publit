@@ -30,9 +30,19 @@ object TripLearning {
     data class Observation(val dateEpoch: Long, val key: String, val walk: TransferWalk, val walkSeconds: Double? = null,
                            val made: Boolean, val spareSeconds: Double? = null, val feederDelay: Double = 0.0, val connectionDelay: Double = 0.0)
 
+    /** The time of day a change is learned for: night, weekend, peak or the rest of a working day. */
+    fun timeWindow(t: Instant, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+        val local = t.atZone(zone)
+        val h = local.hour
+        if (h >= 22 || h < 5) return "n"
+        if (local.dayOfWeek == java.time.DayOfWeek.SATURDAY || local.dayOfWeek == java.time.DayOfWeek.SUNDAY) return "e"
+        if (h in 6 until 9 || h in 16 until 19) return "p"
+        return "w"
+    }
+
     fun key(c: SmartRouting.Change): String {
         val zone = c.incoming.to.tz?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneId.systemDefault()
-        return "${c.incoming.to.stationId}|${c.outgoing.routeId ?: c.outgoing.lineName}|${DelayHistory.window(c.outgoing.scheduledStartTime ?: c.outgoing.startTime, zone)}"
+        return "${c.incoming.to.stationId}|${c.outgoing.routeId ?: c.outgoing.lineName}|${timeWindow(c.outgoing.scheduledStartTime ?: c.outgoing.startTime, zone)}"
     }
 
     /** walk = factor·planned + perLevel·levels + perElevator·lifts + platform + station + big station + overhead. */
@@ -181,15 +191,11 @@ object ChangeWatch {
     }
 
     /** On foot between the vehicles: the chance from here at this pace (m/s). Null outside the walk. */
-    fun onFoot(c: SmartRouting.Change, here: LatLon, now: Instant, speed: Double, table: DelayHistory.Table?, model: WalkModel = WalkModel.current()): Double? {
+    fun onFoot(c: SmartRouting.Change, here: LatLon, now: Instant, speed: Double): Double? {
         if (now < c.incoming.endTime.minusSeconds(60) || now >= c.outgoing.startTime.plusSeconds(120) || speed <= 0.2) return null
         val seconds = here.distanceTo(c.outgoing.from.coordinate) * 1.3 / speed
-        val zone = c.outgoing.from.tz?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneId.systemDefault()
-        val sched = c.outgoing.scheduledStartTime ?: c.outgoing.startTime
-        val dep = SmartRouting.delay(c.outgoing, false, now, table, zone)?.first
-            ?: DelayHistory.Dist.PUNCTUAL.shifted((c.outgoing.startTime.epochSecond - sched.epochSecond).toDouble())
-        val walk = DoubleArray(WalkModel.Z.size) { seconds * kotlin.math.exp(model.sigma * WalkModel.Z[it]) }
-        return SmartRouting.onTime((sched.epochSecond - now.epochSecond).toDouble(), DelayHistory.Dist.PUNCTUAL, dep, walk)
+        val spare = (c.outgoing.startTime.epochSecond - now.epochSecond - seconds) / 60.0
+        return SmartRouting.chance(spare, seconds.toInt(), c.incoming)
     }
 
     fun alternatives(c: SmartRouting.Change) = c.outgoing.alternatives.orEmpty().count { alt ->

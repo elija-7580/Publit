@@ -30,16 +30,9 @@ class PublitApplication : Application() {
         runCatching { version()?.let { BuildConfigInfo.version = it } }
         runCatching { loadStrings() }
         if (BuildConfig.DEMO_API.isNotEmpty()) demoDefaults()
-        // The extra live sources (Wiener Linien, ÖBB, VRR …) found rides by Transitous' stop and trip ids; with the map's
-        // data (TransitGraph) they are off until they are checked against its ids (09.12.2026).
-        io.github.elija7580.publit.live.LiveOverlay.enabled = false
         io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
-        io.github.elija7580.publit.data.DelayHistoryStore.init(this)
-        io.github.elija7580.publit.data.CrowdingStore.init(this)
         io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
-        // Exit numbers found once stay on disk: there at once, underground without signal, with Overpass busy.
-        io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
         // The map's API (TransitGraph) for every build, the screenshot build included.
@@ -47,17 +40,6 @@ class PublitApplication : Application() {
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { client.pruneDisk() } }.start()
-        // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
-        io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
-        // Back in the app: what other phones saved meanwhile (only with sync on, at most once a minute).
-        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
-            override fun onStart(owner: androidx.lifecycle.LifecycleOwner) = io.github.elija7580.publit.data.AccountStore.syncIfDue()
-        })
-        kotlinx.coroutines.MainScope().launch {
-            kotlinx.coroutines.flow.combine(favorites.state.map { it.items to it.connections }.distinctUntilChanged(),
-                trips.state.map { it.trips }.distinctUntilChanged()) { a, b -> a to b }
-                .drop(1).collect { io.github.elija7580.publit.data.AccountStore.syncSoon() }
-        }
         // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
         kotlinx.coroutines.MainScope().launch {
             favorites.state.map { it.items }.distinctUntilChanged().collect {

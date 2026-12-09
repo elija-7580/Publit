@@ -11,8 +11,6 @@ import io.github.elija7580.publit.PublitApplication
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.ChangeWatch
-import io.github.elija7580.publit.data.DelayHistory
-import io.github.elija7580.publit.data.DelayHistoryStore
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.SmartRouting
 import io.github.elija7580.publit.data.TripLearning
@@ -30,8 +28,7 @@ object ChangeRiskNotifier {
         if (here != null) {
             val pace = speed ?: SmartRouting.prefs?.getFloat(SmartRouting.MEASURED_SPEED, 0f)?.toDouble()?.takeIf { it > 0.3 } ?: 1.3
             changes = changes.map { c ->
-                val table = DelayHistoryStore.table(DelayHistory.country(c.outgoing.routeId))
-                ChangeWatch.onFoot(c, here, now, pace, table)?.let { p -> c.copy(chance = minOf(c.chance, p)) } ?: c
+                ChangeWatch.onFoot(c, here, now, pace)?.let { p -> c.copy(chance = minOf(c.chance, p)) } ?: c
             }
         }
         for (c in ChangeWatch.due(changes, ChangeWatch.warned(), now)) {

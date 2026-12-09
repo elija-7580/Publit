@@ -6,7 +6,6 @@ import io.github.elija7580.publit.data.LiveMap
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeStyle
 import io.github.elija7580.publit.data.TripSegment
-import io.github.elija7580.publit.ui.RailTiles
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -75,14 +74,5 @@ class WideMapTest {
     @Test fun straightHopAcrossTheCountryIsLeftOut() {
         val segs = decode(segment("NJ 40", "NIGHT_RAIL", 900_000.0, 48.185 to 16.376, 52.52 to 13.37, "sbl\\_z~HktsAvuy@"))
         assertTrue(LiveMap.build(segs, ModeFilter(), 4, 500.0, overview = true).tracks.isEmpty())
-    }
-
-    @Test fun railNetworkOnlyZoomedOut() {
-        assertTrue(RailTiles.shows(12.0))
-        assertTrue(RailTiles.shows(0.5))
-        assertFalse(RailTiles.shows(0.05))
-        assertFalse(RailTiles.shows(Double.NaN))
-        assertTrue(RailTiles.URL.startsWith("https://tiles.openrailwaymap.org/standard/"))
-        assertEquals(10f, RailTiles.MAX_ZOOM)
     }
 }

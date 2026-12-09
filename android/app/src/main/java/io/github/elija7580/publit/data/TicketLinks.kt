@@ -3,17 +3,7 @@
 
 package io.github.elija7580.publit.data
 
-import io.github.elija7580.publit.BuildConfigInfo
 import io.github.elija7580.publit.core.L10n
-import io.github.elija7580.publit.core.LatLon
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
@@ -21,12 +11,12 @@ import java.text.Normalizer
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Where to buy a ticket for each operator of a route (TicketLinks.swift and ShopSearch.swift on iOS).
- * Order: a prefilled shop search (DB, FlixBus), the feed's booking link (Android, then web), the operator's
- * fare page, its website, a known shop. Shop links go through the shop's partner program when Publit has one.
+ * Order: a prefilled shop search (DB) or the shop's start page (FlixBus), the feed's booking link (Android, then
+ * web), the operator's fare page, its website, a known shop. Shop links go through the shop's partner program when
+ * Publit has one. Each is only a link the rider opens; Publit asks no shop anything.
  */
 data class TicketLink(
     val operatorName: String,
@@ -34,7 +24,7 @@ data class TicketLink(
     val source: Source,
     /** The link goes through a partner program (Publit may get a commission). */
     val isPartner: Boolean = false,
-    /** A shop search with start, destination and date; `url` is the shop's start page until it is resolved. */
+    /** The shop search the link was built from (DB's prefilled search, FlixBus' start page). */
     val search: ShopSearch? = null,
 ) {
     enum class Source { BOOKING, FARES, WEBSITE }
@@ -114,15 +104,6 @@ object TicketLinks {
             link(leg, last?.to)?.also { seen += key }
         }
     }
-
-    /** The link to open: for a shop search the finished search (through the partner program when there is one),
-     *  else the link itself; the shop's start page when the search cannot be built. */
-    suspend fun resolve(link: TicketLink): String {
-        val search = link.search ?: return link.url
-        if (search.shop == ShopSearch.Shop.DB) return link.url
-        val url = search.resolve() ?: return link.url
-        return PartnerLinks.wrap(url) ?: url
-    }
 }
 
 /** A shop's affiliate program: `template` is its tracking link with `{url}`. Empty means off. */
@@ -150,15 +131,13 @@ object PartnerLinks {
 
 /**
  * A shop search with start, destination and departure filled in, so the shop opens on the user's connections.
- * Checked by hand in November 2026: bahn.de (station names are enough) and the FlixBus shop (needs FlixBus city
- * IDs, looked up only when the user taps).
+ * Checked by hand in November 2026: bahn.de (station names are enough). The FlixBus shop needs its own city IDs,
+ * which only FlixBus' city search gives; Publit calls no server but ours, so FlixBus opens on its start page.
  */
 data class ShopSearch(
     val shop: Shop,
     val fromName: String,
     val toName: String,
-    val from: LatLon,
-    val to: LatLon,
     val departure: Instant,
     val zone: ZoneId,
 ) {
@@ -182,21 +161,6 @@ data class ShopSearch(
             return "https://www.bahn.de/buchung/fahrplan/suche#$fragment"
         }
 
-    fun flixURL(fromCity: String, toCity: String): String =
-        "https://shop.flixbus.com/search?departureCity=${URLEncoder.encode(fromCity, "UTF-8")}" +
-            "&arrivalCity=${URLEncoder.encode(toCity, "UTF-8")}&rideDate=${format("dd.MM.yyyy")}&adult=1"
-
-    /** The finished search link; for FlixBus this looks up both cities (only the stop names go to FlixBus). */
-    suspend fun resolve(): String? = when (shop) {
-        Shop.DB -> dbURL
-        Shop.FLIX -> coroutineScope {
-            val a = async { FlixCities.id(from, fromName) }
-            val b = async { FlixCities.id(to, toName) }
-            val fromCity = a.await(); val toCity = b.await()
-            if (fromCity != null && toCity != null && fromCity != toCity) flixURL(fromCity, toCity) else null
-        }
-    }
-
     companion object {
         fun shopFor(operatorName: String): Shop? {
             val key = TicketLinks.operatorKey(operatorName)
@@ -210,51 +174,7 @@ data class ShopSearch(
             val shop = shopFor(operatorName) ?: return null
             if (from.name.isBlank() || to.name.isBlank()) return null
             val zone = from.tz?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.of("Europe/Berlin")
-            return ShopSearch(shop, from.name, to.name, from.coordinate, to.coordinate, departure, zone)
+            return ShopSearch(shop, from.name, to.name, departure, zone)
         }
-    }
-}
-
-/** FlixBus city IDs, from the FlixBus shop's own city search (the one its web page uses). */
-object FlixCities {
-    @Serializable data class Location(val lat: Double, val lon: Double)
-    @Serializable data class City(val id: String, val name: String, val location: Location)
-
-    private val json = Json { ignoreUnknownKeys = true }
-    private val cache = ConcurrentHashMap<String, String>()
-
-    /** The stop name without its details ("Wien Erdberg (VIB)" → "Wien Erdberg"), then only the first word. */
-    fun queries(name: String): List<String> {
-        val base = name.split(Regex("[(,/–-]")).first().trim()
-        val first = base.split(" ").firstOrNull().orEmpty()
-        return (if (base == first) listOf(base) else listOf(base, first)).filter { it.isNotEmpty() }
-    }
-
-    /** The nearest city within 50 km of the stop. */
-    fun nearest(cities: List<City>, to: LatLon): City? =
-        cities.map { it to to.distanceTo(LatLon(it.location.lat, it.location.lon)) }
-            .filter { it.second <= 50_000 }.minByOrNull { it.second }?.first
-
-    fun decode(body: String): List<City> = json.decodeFromString(ListSerializer(City.serializer()), body)
-
-    suspend fun id(near: LatLon, name: String): String? = withContext(Dispatchers.IO) {
-        val key = "$name@${Math.round(near.lat * 100)},${Math.round(near.lon * 100)}"
-        cache[key]?.let { return@withContext it }
-        for (q in queries(name)) {
-            val url = "https://global.api.flixbus.com/search/autocomplete/cities?q=" + URLEncoder.encode(q, "UTF-8") +
-                "&lang=en&flixbus_cities_only=false"
-            val body = try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 6_000; readTimeout = 6_000
-                    setRequestProperty("User-Agent", BuildConfigInfo.userAgent)
-                    setRequestProperty("Accept", "application/json")
-                }
-                try { if (conn.responseCode == 200) conn.inputStream.bufferedReader().readText() else null } finally { conn.disconnect() }
-            } catch (_: Exception) { null } ?: continue
-            val city = runCatching { nearest(decode(body), near) }.getOrNull() ?: continue
-            cache[key] = city.id
-            return@withContext city.id
-        }
-        null
     }
 }

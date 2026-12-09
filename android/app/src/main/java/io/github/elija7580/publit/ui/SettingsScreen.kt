@@ -47,10 +47,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -72,17 +69,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.BuildConfigInfo
 import io.github.elija7580.publit.R
 import io.github.elija7580.publit.core.L10n
-import io.github.elija7580.publit.data.FavoritesStore
-import io.github.elija7580.publit.data.PlaceRole
-import io.github.elija7580.publit.data.SavedPlace
 
 const val START_TAB_KEY = "startTab"
 /** Wish #44: whether the tab bar shows Tickets (on by default). */
@@ -99,7 +91,7 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS), the parts that exist on Android so far. */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onAccount: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -125,7 +117,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             }) { Text(L10n.t("By email")) }
         },
         dismissButton = { TextButton({ reportProblem = false; open(issueUrl) }) { Text(L10n.t("On GitHub (account needed)")) } })
-    if (whatsNew) WhatsNewFromSettings(onWishes, onSupport) { whatsNew = false }
+    if (whatsNew) WhatsNewFromSettings(onSupport) { whatsNew = false }
     /** The story of the newest version (ReleaseStory), or the plain note when there is none. */
     val openWhatsNew: () -> Unit = { if (io.github.elija7580.publit.data.ReleaseStory.all.isNotEmpty()) onStory() else { whatsNew = true } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -147,7 +139,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 if (query.isBlank()) {
                 item {
                     Text(L10n.t("Community"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, top = 8.dp, bottom = 6.dp))
-                    CommunityCard(onWishes, onSupport, Modifier.padding(horizontal = 12.dp))
+                    CommunityCard(onSupport, Modifier.padding(horizontal = 12.dp))
                 }
                 // As on iOS: what's new and the guided tour sit with the community card.
                 item {
@@ -161,8 +153,6 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         CommunityRow(Icons.Filled.BugReport, L10n.t("Report a problem")) { reportProblem = true }
                     }
                 }
-                // The Publit account (optional): tickets bought in Publit and, if wanted, saved places and routes on publit.eu.
-                item { AccountSettingsRow(onAccount) }
                     item {
                         Group(null) {
                             SettingsCategory.entries.forEachIndexed { i, c ->

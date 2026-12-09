@@ -24,7 +24,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,9 +35,6 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ExitAdvice
 import io.github.elija7580.publit.data.ExitAdviceCorrections
 import io.github.elija7580.publit.data.Leg
-import io.github.elija7580.publit.data.WishesClient
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 /** Three cars with the one to board filled in (TrainPartGlyph on iOS): front on the right, as the train drives right. */
 @Composable
@@ -54,7 +50,7 @@ fun TrainPartGlyph(part: ExitAdvice.Part, modifier: Modifier = Modifier) {
 
 /**
  * "Board at the back · Closest to your next train" under a change, with "Not right?" (ExitAdviceRow on iOS): the
- * choice is remembered on the device for this station, line and direction, and reported anonymously to publit.eu.
+ * choice is remembered on the device for this station, line and direction.
  */
 @Composable
 fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
@@ -62,11 +58,10 @@ fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
     val version by ExitAdviceCorrections.version.collectAsState()
     val advice = remember(legs, rideIndex, version) { ExitAdvice.forRide(rideIndex, legs) } ?: return
     val part = advice.part ?: return
-    val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     fun pick(p: ExitAdvice.Part?) {
         open = false
-        ExitAdvice.correct(rideIndex, legs, p)?.let { report -> scope.launch(Dispatchers.IO) { WishesClient(voter = "").report(report) } }
+        ExitAdvice.correct(rideIndex, legs, p)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         TrainPartGlyph(part)

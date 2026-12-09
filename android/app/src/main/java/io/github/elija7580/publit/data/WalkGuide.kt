@@ -118,14 +118,11 @@ object PathGeometry {
 data class WalkManeuver(
     val kind: Kind, val along: Double, var distance: Double = 0.0, var street: String?, val level: Double?, val coordinate: LatLon,
     var exitTowards: String? = null, var exitSide: Int? = null,
-    /** The station exit's signed number or letter ("B2"), from OpenStreetMap. */
-    var exitRef: String? = null,
 ) {
     enum class Kind { START, STRAIGHT, SLIGHT_LEFT, LEFT, SHARP_LEFT, SLIGHT_RIGHT, RIGHT, SHARP_RIGHT, U_TURN,
         STAIRS_UP, STAIRS_DOWN, STAIRS, ELEVATOR, LEVEL_UP, LEVEL_DOWN, ARRIVE }
 
-    val exitNote: String? get() = exitRef?.let { r -> exitTowards?.let { L10n.f("Take exit %1\$@ towards %2\$@", r, it) } ?: L10n.f("Take exit %@", r) }
-        ?: exitTowards?.let { L10n.f("Exit towards %@", it) } ?: exitSide?.let(Compass::exit)
+    val exitNote: String? get() = exitTowards?.let { L10n.f("Exit towards %@", it) } ?: exitSide?.let(Compass::exit)
 
     fun instruction(destination: String): String {
         val s = street
@@ -244,12 +241,7 @@ class WalkRoute(leg: Leg) {
         out += WalkManeuver(WalkManeuver.Kind.ARRIVE, walked, street = null, level = null, coordinate = path.last())
         scale = leg.distance?.let { if (walked > 0) it / walked else 1.0 }?.takeIf { it in 0.7..1.6 } ?: 1.0
         for (i in 0 until out.size - 1) out[i].distance = max(0.0, out[i + 1].along - out[i].along) * scale
-        val exitAt = markExit(out, marks.firstOrNull()?.second?.fromLevel, leg.from.coordinate)
-        StationExits.entrances(leg)?.let { entrances ->
-            val nodes = leg.steps.orEmpty().flatMap { listOf(it.fromOsmNode, it.toOsmNode) }.filterNotNull().toSet()
-            val e = StationExits.pick(entrances, path, exitAt?.let { out[it].coordinate }, exitAt?.let { out[it].along }, nodes)
-            if (e != null) out[exitAt ?: 0].exitRef = e.ref
-        }
+        markExit(out, marks.firstOrNull()?.second?.fromLevel, leg.from.coordinate)
         maneuvers = out
     }
 

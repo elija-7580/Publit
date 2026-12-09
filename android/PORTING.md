@@ -575,3 +575,18 @@ So läuft es:
   - Nicht mehr gesendet: Gehgeschwindigkeit, eigene Radgeschwindigkeit, Umsteigezeit, flache Wege, nächste Fahrzeuge je Fahrt (`SmartRouting.queryItems`, `PlanVia.query`, `AreaPlan.query` entfernt); keine Wiederholung bei „Server busy“.
   - Watch: „Nearby“-Abfahrten und das eigene Nachladen der Zeiten ohne Handy (`TripFollower.kt`) entfernt.
   - Einstellungen: Transitous-Nennung ersetzt durch „Data sources“ (`map/data-sources.html` der Karte).
+
+## Keine Aufrufe fremder Server (09.12.2026, Regel des Eigentümers: die App ist nur Client unserer APIs)
+- [x] Entfernt, weil die Funktion einen Server aufrief, der nicht unserer ist (die App ruft nur noch `MAP_BASE_URL` und für die Grundkarte `tiles.openfreemap.org` auf; Links, die der Fahrgast selbst im Browser öffnet, bleiben):
+  - Zusätzliche Live-Quellen der Verbünde (`live/LiveSources.kt`, `live/LiveSourceAdapters.kt`: Wiener Linien, ÖBB, VRR/EFA, VBB, RMV, VBN, NAH.SH, VRN, ACTV, SL, Carris, TfL, search.ch), `TripLive.withExtraSources`, `LiveTripMemory`, `liveSource` an `StopTime`/`Leg`; „Plan from this vehicle“ und der Umstiegswächter lesen die Fahrt nur noch von der Karten-API.
+  - Auslastung (`Crowding.kt`, `CrowdingLine.kt`: NS/Schweiz über publit.eu, Entur live) und gemessene Verspätungen für Umstiegschancen (`DelayHistory.kt`, publit.eu); Umstiegschancen sind wieder die Faustregel („≈“), Test `ChangeChanceTest` angepasst.
+  - Wunschliste in der App und Problemmeldungen an publit.eu (`WishesScreen`, `WishesClient`); die Community-Karte in „What's new“ und Einstellungen öffnet die Wunschliste als Link. Die Korrektur „Not right?“ beim Einstiegsbereich bleibt nur auf dem Gerät.
+  - Publit-Konto (`PublitAccount.kt`, `AccountStore.kt`, `AccountScreens.kt`: tickets.publit.eu, Login, Kauf, Sync von Fahrten und Favoriten) samt Einstellungszeile und Konto-Karte im Ticket-Tab.
+  - Wallet-Pass-Aktualisierung über den `webServiceURL` des Ausstellers (`WalletPassUpdates.kt`), „Updates automatically“.
+  - Ausgangsnummern aus OpenStreetMap über Overpass (`StationExits` bis auf `leavesUnderground`/`areaKey`; „Exit B2“ in Fußweg, Live-Fahrt und Fahrtübersicht).
+  - „In der Nähe finden“-Kategorien auf der Stationskarte (`PlaceCategories.kt`, Overpass).
+  - OpenRailwayMap-Schienennetz (`RailTiles`, Schalter „Rail network“) und die Satellitenkarte (EOX); eine gespeicherte Wahl „satellite“ zeigt die Transit-Karte.
+  - FlixBus-Städtesuche (`FlixCities`, global.api.flixbus.com): FlixBus öffnet seine Startseite statt einer vorbefüllten Suche.
+  - Betreiberlogos von Wikidata, Wikimedia Commons und Google-Favicons (`OperatorLogos.kt`); das Logo aus dem Wallet-Pass bleibt und lässt sich entfernen.
+  - „Add to Google Wallet“ über den Signierdienst (`GoogleWallet.kt`, `walletSignerUrl`, `wallet.xml`).
+  - Auflösen geteilter Kurzlinks (maps.app.goo.gl) in `SharedPlace`; geteilte Links ohne Koordinaten sagen „No place found …“.

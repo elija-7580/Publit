@@ -1,32 +1,20 @@
 package io.github.elija7580.publit.ui
 
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkRemove
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -54,13 +42,11 @@ import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.TransitousClient
-import io.github.elija7580.publit.data.TripProgress
 import io.github.elija7580.publit.data.TripStatus
 import io.github.elija7580.publit.data.TripStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** A saved trip with its live status (SavedTripView on iOS); a started trip shows the live guide. */
@@ -120,7 +106,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     val search = remember(client) { io.github.elija7580.publit.data.RouteShift.search(client) }
     shifted?.let { moved ->
         androidx.activity.compose.BackHandler { shifted = null }
-        ItineraryDetail(moved, { shifted = null }, title = trip.toName, tickets = { ConnectionTickets(moved) },
+        ItineraryDetail(moved, { shifted = null }, title = trip.toName, tickets = { TicketLinksCard(moved) },
             shift = search, onShifted = { shifted = it },
             bar = { TripActionBar(store, moved, trip.fromName, trip.toName) { } })
         return
@@ -134,7 +120,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
         },
         tickets = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ConnectionTickets(trip.itinerary)
+                TicketLinksCard(trip.itinerary)
                 tickets(trip)
             }
         },

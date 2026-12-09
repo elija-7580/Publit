@@ -472,7 +472,6 @@ class PlanViewModel(
                 val walkNote = if (longWalk) io.github.elija7580.publit.data.Reach.longWalkNote(found) else null
                 if (walkNote != null) note = walkNote
                 io.github.elija7580.publit.data.SmartRouting.offered = found
-                if (io.github.elija7580.publit.data.SmartRouting.isEnabled) Thread { runCatching { io.github.elija7580.publit.data.DelayHistoryStore.refresh(found) } }.start()
                 io.github.elija7580.publit.data.SmartRouting.offeredArriveBy = qa
                 val best = found.filter { !it.isDirect }.minOfOrNull { it.duration }
                 fun comparisonsWith(more: List<Itinerary>) = io.github.elija7580.publit.data.StreetComparison.from(res?.direct.orEmpty() + more)

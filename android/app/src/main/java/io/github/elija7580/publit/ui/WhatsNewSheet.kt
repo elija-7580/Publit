@@ -66,8 +66,6 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -177,7 +175,7 @@ private fun loadNotes(context: Context): List<ReleaseNotes.Entry> =
  * the onboarding. "Try it" in the story closes it and calls [onTry] with the tab to open.
  */
 @Composable
-fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean, onWishes: () -> Unit, onSupport: () -> Unit,
+fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: Boolean, onSupport: () -> Unit,
                         onTry: (ReleaseStory.Target) -> Unit = {}) {
     val context = LocalContext.current
     var pending by remember { mutableStateOf<ReleaseNotes.Start?>(null) }
@@ -208,7 +206,7 @@ fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: 
         return
     }
     fun close() { record(prefs, start); pending = null }
-    WhatsNewSheet(start.show, onWishes = { close(); onWishes() }, onSupport = { close(); onSupport() }, onClose = ::close)
+    WhatsNewSheet(start.show, onSupport = { close(); onSupport() }, onClose = ::close)
 }
 
 private fun record(prefs: SharedPreferences, start: ReleaseNotes.Start) {
@@ -217,18 +215,18 @@ private fun record(prefs: SharedPreferences, start: ReleaseNotes.Start) {
 
 /** "What's new" from Settings: the newest items, whatever was seen. */
 @Composable
-fun WhatsNewFromSettings(onWishes: () -> Unit, onSupport: () -> Unit, onClose: () -> Unit) {
+fun WhatsNewFromSettings(onSupport: () -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     var items by remember { mutableStateOf<List<ReleaseNotes.Item>?>(null) }
     LaunchedEffect(Unit) { items = withContext(Dispatchers.IO) { ReleaseNotes.newest(loadNotes(context)) } }
     val list = items ?: return
     if (list.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return }
-    WhatsNewSheet(list, onWishes = { onClose(); onWishes() }, onSupport = { onClose(); onSupport() }, onClose = onClose)
+    WhatsNewSheet(list, onSupport = { onClose(); onSupport() }, onClose = onClose)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onWishes: () -> Unit, onSupport: () -> Unit, onClose: () -> Unit) {
+private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onSupport: () -> Unit, onClose: () -> Unit) {
     val ink = LocalInk.current
     val langs = remember { languages() }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -237,7 +235,7 @@ private fun WhatsNewSheet(items: List<ReleaseNotes.Item>, onWishes: () -> Unit, 
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(L10n.t("What's new in Publit"), fontWeight = FontWeight.Bold, fontSize = 22.sp)
             items.forEach { item -> NoteRow(item, langs) }
-            CommunityCard(onWishes = onWishes, onSupport = onSupport)
+            CommunityCard(onSupport = onSupport)
             InkButton(L10n.t("Continue"), Modifier.fillMaxWidth().padding(bottom = 12.dp), onClick = onClose)
         }
     }

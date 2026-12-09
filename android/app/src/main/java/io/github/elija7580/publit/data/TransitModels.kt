@@ -146,7 +146,6 @@ data class StopTime(
     val tripCancelled: Boolean? = null,
     val directionId: String? = null,
     val tripTo: SegmentStop? = null,
-    val liveSource: String? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId

@@ -8,11 +8,11 @@ import kotlin.math.abs
 import kotlin.math.cos
 
 /**
- * "Front of the train · Exit B2" (ExitAdvice.swift on iOS): where to ride and which way out, worked out per trip
- * from where the walk after the ride leaves the platform or, at a change, where the next train leaves.
- * The exit numbers come from OpenStreetMap (`StationExits.load`); before they arrive only the part is said.
+ * "Front of the train" (ExitAdvice.swift on iOS): where to ride, worked out per trip from where the walk after the
+ * ride leaves the platform or, at a change, where the next train leaves. The exit numbers ("Exit B2") came from the
+ * public Overpass servers and are gone (Publit calls no server but ours).
  */
-data class ExitAdvice(val part: Part? = null, val door: String? = null, val forChange: Boolean = false,
+data class ExitAdvice(val part: Part? = null, val forChange: Boolean = false,
                       /** The user corrected the part ("Not right?") for this station, line and direction. */
                       val partSaved: Boolean = false) {
     enum class Part(val key: String) { FRONT("front"), MIDDLE("middle"), BACK("back");
@@ -23,23 +23,22 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
         Part.FRONT -> L10n.t("Board at the front"); Part.MIDDLE -> L10n.t("Board in the middle"); Part.BACK -> L10n.t("Board at the back"); null -> null
     }
 
-    /** Why that part: "Closest to your next train", "Closest to exit B2", "Closest to the way out". */
+    /** Why that part: "Closest to your next train", "Closest to the way out". */
     val reason: String? get() = when {
         part == null -> null
         forChange -> L10n.t("Closest to your next train")
-        door != null -> L10n.f("Closest to exit %@", door)
         else -> L10n.t("Closest to the way out")
     }
 
-    val isEmpty get() = part == null && door == null
+    val isEmpty get() = part == null
 
     /** "Front of the train", for a line that already names the ride. */
     val partText: String? get() = when (part) {
         Part.FRONT -> L10n.t("Front of the train"); Part.MIDDLE -> L10n.t("Middle of the train"); Part.BACK -> L10n.t("Back of the train"); null -> null
     }
 
-    /** One short line: "Front of the train · Exit B2". */
-    val short: String? get() = listOfNotNull(partText, door?.let { L10n.f("Exit %@", it) }).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    /** One short line: "Front of the train". */
+    val short: String? get() = partText
 
     companion object {
         val stationModes = setOf("SUBWAY", "METRO", "HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL", "SUBURBAN")
@@ -54,22 +53,19 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
          *  "Not right?" correction for this station, line and direction (false: what Publit works out). */
         fun forRide(index: Int, legs: List<Leg>, corrected: Boolean = true): ExitAdvice? {
             val ride = legs.getOrNull(index)?.takeIf(::applies) ?: return null
-            var door: String? = null
             var forChange = false
             var target: LatLon? = null
             val walk = legs.getOrNull(index + 1)
             if (walk != null && !walk.isTransit) {
                 val route = WalkRoute(walk)
-                val exitManeuver = route.maneuvers.firstOrNull { it.exitRef != null }
-                if (StationExits.leavesUnderground(legs, index + 1)) door = exitManeuver?.exitRef
-                else forChange = legs.getOrNull(index + 2)?.isTransit == true
-                target = leavesPlatform(route) ?: exitManeuver?.coordinate
+                if (!StationExits.leavesUnderground(legs, index + 1)) forChange = legs.getOrNull(index + 2)?.isTransit == true
+                target = leavesPlatform(route)
                 if (target == null && forChange) target = legs[index + 2].from.coordinate
             } else if (walk != null && walk.isTransit) {
                 forChange = true
                 target = walk.from.coordinate
             }
-            var advice = ExitAdvice(target?.let { part(ride, it) }, door, forChange)
+            var advice = ExitAdvice(target?.let { part(ride, it) }, forChange)
             if (corrected) correctionKey(index, legs)?.let(ExitAdviceCorrections::get)?.let { advice = advice.copy(part = it, partSaved = true) }
             return if (advice.isEmpty) null else advice
         }
@@ -105,27 +101,15 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
             return listOf(StationExits.areaKey(ride.to.coordinate), ride.lineName, ride.headsign ?: "", target).joinToString("|")
         }
 
-        /** Remembers the part the user says is right (null: back to Publit's suggestion) and returns the anonymous
-         *  report for publit.eu (JSON) when Publit had said something else. */
-        fun correct(index: Int, legs: List<Leg>, to: Part?): String? {
-            val key = correctionKey(index, legs) ?: return null
-            val ride = legs[index]
-            val said = forRide(index, legs, corrected = false)
+        /** Remembers the part the user says is right (null: back to Publit's suggestion), on this device only. */
+        fun correct(index: Int, legs: List<Leg>, to: Part?) {
+            val key = correctionKey(index, legs) ?: return
             ExitAdviceCorrections.set(key, to)
-            if (to == null || to == said?.part) return null
-            fun str(v: String) = kotlinx.serialization.json.JsonPrimitive(v)
-            fun round(v: Double) = kotlinx.serialization.json.JsonPrimitive(Math.round(v * 1000) / 1000.0)
-            return kotlinx.serialization.json.JsonObject(mapOf(
-                "station" to str(ride.to.name), "line" to str(ride.lineName), "headsign" to str(ride.headsign ?: ""),
-                "mode" to str(ride.mode), "said" to str(said?.part?.key ?: ""), "right" to str(to.key),
-                "change" to kotlinx.serialization.json.JsonPrimitive(said?.forChange ?: changesAfter(index, legs)),
-                "lat" to round(ride.to.coordinate.lat), "lon" to round(ride.to.coordinate.lon),
-                "platform" to str("android"), "app" to str(io.github.elija7580.publit.BuildConfigInfo.version))).toString()
         }
 
         /** Where the walk leaves the platform: its first stairs, escalator or lift. Without one, nothing: which way
          *  the walk heads mostly says where the destination lies, and that made nearly every hint "at the front"
-         *  (review, Dec 2026). Then only a known exit door or the next train counts. */
+         *  (review, Dec 2026). Then only the next train counts. */
         fun leavesPlatform(route: WalkRoute): LatLon? {
             val level = setOf(WalkManeuver.Kind.STAIRS_UP, WalkManeuver.Kind.STAIRS_DOWN, WalkManeuver.Kind.STAIRS,
                 WalkManeuver.Kind.ELEVATOR, WalkManeuver.Kind.LEVEL_UP, WalkManeuver.Kind.LEVEL_DOWN)
