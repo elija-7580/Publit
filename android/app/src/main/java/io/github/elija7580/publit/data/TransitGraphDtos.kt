@@ -105,6 +105,39 @@ internal data class StationDto(
 @Serializable
 internal data class PagedStationsDto(val data: List<StationDto> = emptyList())
 
+/**
+ * `GET stations?format=geojson`: the stations of an area as the map page reads them, each with its kinds of transport.
+ * [truncated] is set when the server's feature limit (5,000) cut the list.
+ */
+@Serializable
+internal data class StationsGeoJsonDto(
+    val features: List<StationFeatureDto> = emptyList(),
+    val truncated: Boolean = false,
+)
+
+@Serializable
+internal data class StationFeatureDto(
+    val geometry: PointGeometryDto? = null,
+    val properties: StationPropertiesDto? = null,
+)
+
+/** A GeoJSON point: `[lon, lat]`. */
+@Serializable
+internal data class PointGeometryDto(val coordinates: List<Double> = emptyList())
+
+/** One station's properties in the GeoJSON answer (StationManager.GetAllGeoJsonAsync). Only the fields the app reads. */
+@Serializable
+internal data class StationPropertiesDto(
+    val id: Int = 0,
+    val globalId: String? = null,
+    val name: String = "",
+    /** `Stop`, `Station`, `Airport` … (the server's StationType). */
+    val stationType: String? = null,
+    val primaryRouteType: String? = null,
+    /** Every route type at the station, ranked (train before bus); the primary one alone when the server has no set. */
+    val routeTypes: List<String> = emptyList(),
+)
+
 @Serializable
 internal data class DepartureAlertDto(
     val header: String? = null,

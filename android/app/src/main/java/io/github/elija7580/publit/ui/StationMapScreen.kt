@@ -90,8 +90,6 @@ private const val REGIONAL_SPAN = 3.0
 private const val MAX_OVERVIEW_SPAN = 10.0
 /** Over a region the biggest stations stay named up to this span (about 110 km); wider, the base map's towns are enough. */
 private const val OVERVIEW_HUB_SPAN = 1.0
-/** Height of the map in dp for the spacing of vehicle names close in (LiveMap.declutter): about a phone's. */
-private const val ASSUMED_MAP_HEIGHT = 700.0
 
 /**
  * The station map (StationMapView on iOS): stations around you, mode filter, place search.
@@ -227,8 +225,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         val r = region
         if (!showVehicles || r == null || ((r.latSpan > CITY_SPAN) && !overviewVehicles)) emptyList() else io.github.elija7580.publit.data.LiveMap.vehicles(tracks, tick,
             LatLon(r.center.lat - r.latSpan, r.center.lon - r.lonSpan), LatLon(r.center.lat + r.latSpan, r.center.lon + r.lonSpan), filter)
-            // Close in, a name that would touch another becomes a small dot (Apple Maps thins out its labels too).
-            .let { list -> if (r.latSpan > MAX_LIVE_SPAN) list else io.github.elija7580.publit.data.LiveMap.declutter(list, r.latSpan * 111_000 / ASSUMED_MAP_HEIGHT) }
+        // Every dot keeps its line number (09.12.2026, as TransitGraph's map page): no names are thinned out any more.
     }
     val overview = (region?.latSpan ?: 0.0) > MAX_LIVE_SPAN
     val mapTier = when {
@@ -236,17 +233,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         (region?.latSpan ?: 0.0) <= CITY_SPAN -> io.github.elija7580.publit.data.LiveMap.Tier.CITY
         else -> io.github.elija7580.publit.data.LiveMap.Tier.OVERVIEW
     }
-    // Zoomed out (or crowded close in) a small dot in the line's colour on a thin rim in the map's colour: 8 dp over a
-    // city, 6 over a region (before 8–13 dp on a white ring, which crowded the lines).
-    val vehicleDots = remember(vehicles, mapTier, ink.dark) {
-        val rim = if (ink.dark) Color(0xFF141414) else Color.White
-        vehicles.map { v ->
-            val fill = hexColor(io.github.elija7580.publit.data.LiveMap.strokeHex(v.colorHex, ink.dark))
-            if (mapTier != io.github.elija7580.publit.data.LiveMap.Tier.DETAIL || v.compact)
-                MapContent.Dot(v.coordinate, fill, rim, io.github.elija7580.publit.data.LiveMap.dotSize(mapTier), 1f, id = "v|" + v.id)
-            else MapContent.Dot(v.coordinate, hexColor(v.colorHex), Color.White, 13f, 2f, id = "v|" + v.id, label = v.name)
-        }
-    }
+    // As TransitGraph's map page (09.12.2026): a dot in the colour of its kind of transport (MapPalette) at every zoom,
+    // growing from zoom 14 with the line number inside; before, a white or line-coloured dot with the name under it.
+    val vehicleDots = remember(vehicles) { vehicles.map(MapSymbols::vehicle) }
     // The city view's stations (MapHub): above the stations' own pins only, closer in those show the stations.
     val hubsShown = showStations && showLines && overviewLines && (region?.latSpan ?: 0.0) in MAX_STATION_SPAN..OVERVIEW_HUB_SPAN
     val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, region?.center, filter, mapTier, overviewLines, hubs, hubsShown) {
@@ -266,13 +255,12 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
             MapContent.Dot(h.coordinate, fill, if (h.rail || ink.dark) rim else Color(0xFF737373), if (h.labeled) 7f else 6f, 1f, id = "h|" + h.id,
                 label = if (h.labeled) h.name else null, labelSize = if (h.primary) 16f else 13f, labelBold = h.labeled)
         } else emptyList()
-        val rentalDots = rentals.stations.map { MapContent.Dot(LatLon(it.lat, it.lon), Color(0xFF1B7A33), Color.White, 9f, 1.5f, id = "rs|" + it.id) } +
-            rentals.vehicles.filter { it.isAvailable }.map { MapContent.Dot(LatLon(it.lat, it.lon), Color(0xFF00727A), Color.White, 7f, 1f, id = "rv|" + it.id) }
+        // Docks with the vehicles there now inside, bikes and scooters in their own colours (MapPalette).
+        val rentalDots = rentals.stations.map(MapSymbols::dock) + rentals.vehicles.filter { it.isAvailable }.map(MapSymbols::freeVehicle)
+        // Stops as their symbols by kind of transport (a train and bus stop shows both, train first), as TransitGraph's
+        // map page draws them; the name under them for the bigger stations, and for every stop close in.
         val dots = (if (showStations) stations else emptyList()).map { s ->
-            // On a dark map the dark mode colours are lifted until they stand off the map (Publit#335).
-            val c = hexColor(io.github.elija7580.publit.data.LiveMap.symbolHex(s.mainMode, ink.dark))
-            MapContent.Dot(s.coordinate, if (s.isMajor) c else Color.White, if (s.isMajor) Color.White else c,
-                if (s.isMajor) 14f else 10f, 2f, id = "s|" + s.id, label = if (s.isMajor || separate) MapStation.shortName(s.name) else null)
+            MapSymbols.stop(s, label = if (s.isMajor || separate) MapStation.shortName(s.name) else null)
         } + hubDots + rentalDots + listOfNotNull(focus?.let { MapContent.Dot(LatLon(it.lat, it.lon), ink.ink, Color.White, 18f, 3f, label = it.name) })
         MapContent(lines = lines, dots = dots)
     }

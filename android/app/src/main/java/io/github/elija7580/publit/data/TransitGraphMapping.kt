@@ -88,6 +88,26 @@ internal object TransitGraphMapping {
         return StationRef(dto.id, globalId, dto.name, lat, lon)
     }
 
+    /**
+     * A station of the GeoJSON station list as a stop of the station map: its board number and permanent id, its
+     * position, its kinds of transport (the app's mode names, for the mode chips) and the server's route types and
+     * airport mark (its symbol). Needs a permanent id and a position, as [station] does.
+     */
+    fun mapStation(feature: StationFeatureDto): Pair<StationRef, MapStop>? {
+        val p = feature.properties ?: return null
+        val coordinates = feature.geometry?.coordinates.orEmpty()
+        if (coordinates.size < 2) return null
+        val ref = station(StationDto(id = p.id, globalId = p.globalId, name = p.name, latitude = coordinates[1], longitude = coordinates[0])) ?: return null
+        val types = p.routeTypes.filter { it.isNotBlank() }.ifEmpty { listOfNotNull(p.primaryRouteType?.takeIf { it.isNotBlank() }) }
+        val stop = MapStop(
+            name = ref.name, stopId = ref.globalId, lat = ref.lat, lon = ref.lon,
+            modes = types.map { modeOfRouteType(it) }.distinct().takeIf { it.isNotEmpty() },
+            routeTypes = types,
+            airport = p.stationType.equals("Airport", ignoreCase = true),
+        )
+        return ref to stop
+    }
+
     /** The stations a search row covers (its members, with their permanent ids): the ones the app can ask boards for. */
     fun searchStations(row: SearchRowDto): List<StationRef> {
         val members = row.station?.members.orEmpty()
@@ -384,7 +404,8 @@ internal object TransitGraphMapping {
         val delay = dto.delaySeconds?.let { Math.round(it / 60.0).toInt() } ?: 0
         val piece = VehicleTrack.Piece(start, end, PolylineRuler(listOf(LatLon(lat, lon))), "", delay)
         val name = TransitLabels.clean(dto.routeShortName) ?: TransitLabels.clean(dto.routeLongName) ?: ModeStyle.label(mode)
-        return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, LiveMap.colorHex(dto.routeColor, mode), dto.isRealtime, listOf(piece))
+        return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, LiveMap.colorHex(dto.routeColor, mode), dto.isRealtime, listOf(piece),
+            routeType = dto.routeType?.takeIf { it.isNotBlank() }, routeShortName = TransitLabels.clean(dto.routeShortName))
     }
 
     /**

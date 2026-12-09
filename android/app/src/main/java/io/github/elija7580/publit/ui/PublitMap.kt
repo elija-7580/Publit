@@ -49,10 +49,24 @@ data class MapContent(val lines: List<Line> = emptyList(), val dots: List<Dot> =
     data class Line(val points: List<LatLon>, val color: Color, val width: Float, val dash: Boolean = false)
     /**
      * A round dot: stop, vehicle, start, destination. [labelSize]/[labelBold]: a station of the zoomed-out map, its name
-     * bold beside the dot, as on Apple Maps' transit view (the main station bigger).
+     * bold beside the dot, as on Apple Maps' transit view (the main station bigger). [kind] other than [Kind.PLAIN]
+     * draws it as TransitGraph's map page does (09.12.2026); see [Kind].
      */
     data class Dot(val at: LatLon, val fill: Color, val border: Color, val size: Float, val borderWidth: Float,
-                   val id: String? = null, val label: String? = null, val labelSize: Float = 11f, val labelBold: Boolean = false)
+                   val id: String? = null, val label: String? = null, val labelSize: Float = 11f, val labelBold: Boolean = false,
+                   val kind: Kind = Kind.PLAIN,
+                   /** [Kind.STOP]: the map image of its symbols (`stop-train+bus`, MapPalette.stopIconKey). */
+                   val icon: String? = null,
+                   /** The colour of a label drawn inside the dot ([Kind.DOCK]). */
+                   val labelColor: Color? = null)
+
+    /**
+     * How a dot is drawn. PLAIN: [Dot.size] and [Dot.fill] as given, its label under it. STOP: the stop symbols
+     * [Dot.icon] standing on the point, its name under them. VEHICLE: a live vehicle, its size by zoom (5 to 13 px
+     * radius) and its line number ([Dot.label]) inside from zoom 14. AIRCRAFT: a smaller vehicle dot, no number.
+     * DOCK: a bike or scooter dock, radius 9, its count ([Dot.label]) inside in [Dot.labelColor].
+     */
+    enum class Kind { PLAIN, STOP, VEHICLE, AIRCRAFT, DOCK }
 }
 
 /** The visible area: centre, size in degrees latitude/longitude. */
@@ -218,7 +232,8 @@ private class MapHolder(ctx: Context) {
                     val pt = m.projection.toScreenLocation(p)
                     val r = 14 * density
                     val hit = runCatching {
-                        m.queryRenderedFeatures(android.graphics.RectF(pt.x - r, pt.y - r, pt.x + r, pt.y + r), "pub-moving", "pub-dots")
+                        m.queryRenderedFeatures(android.graphics.RectF(pt.x - r, pt.y - r, pt.x + r, pt.y + r),
+                            "pub-vehicles", "pub-aircraft", "pub-moving", "pub-stops", "pub-docks", "pub-dots")
                             .firstNotNullOfOrNull { f -> f.getStringProperty("id") }
                     }.getOrNull()
                     tap(hit); true
@@ -315,12 +330,31 @@ private class MapHolder(ctx: Context) {
             })
         s.addLayer(CircleLayer("pub-dots", "pub-dots").withProperties(
             P.circleColor(toColor(get("fill"))), P.circleRadius(get("radius")),
-            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(get("stroke"))))
+            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(get("stroke"))).apply { setFilter(kind(MapContent.Kind.PLAIN)) })
+        // Bike and scooter docks (TransitGraph's map page, mobility-dot): radius 9, white 2 px edge, the count inside.
+        s.addLayer(CircleLayer("pub-docks", "pub-dots").withProperties(
+            P.circleColor(toColor(get("fill"))), P.circleRadius(9f), P.circleOpacity(0.9f),
+            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(2f)).apply { setFilter(kind(MapContent.Kind.DOCK)) })
+        s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-dock-counts", "pub-dots").withProperties(
+            P.textField(get("label")), P.textSize(10f), P.textFont(arrayOf("Noto Sans Bold")),
+            P.textColor(toColor(get("labelColor"))), P.textAllowOverlap(true), P.textIgnorePlacement(true)).apply {
+                setFilter(kind(MapContent.Kind.DOCK))
+            })
+        // Stops: their symbols by kind of transport standing on the point (stations-circle on the map page), the name
+        // under them where it fits.
+        s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-stops", "pub-dots").withProperties(
+            P.iconImage(get("icon")), P.iconAnchor(Property.ICON_ANCHOR_BOTTOM), P.iconAllowOverlap(true), P.iconIgnorePlacement(true),
+            P.textField(get("label")), P.textSize(11f), P.textFont(arrayOf("Noto Sans Regular")),
+            P.textAnchor(Property.TEXT_ANCHOR_TOP), P.textOffset(arrayOf(0f, 0.2f)), P.textOptional(true),
+            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)).apply {
+                setFilter(kind(MapContent.Kind.STOP))
+            })
         s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-labels", "pub-dots").withProperties(
             P.textField(get("label")), P.textSize(11f), P.textFont(arrayOf("Noto Sans Regular")),
             P.textAnchor(Property.TEXT_ANCHOR_TOP), P.textOffset(arrayOf(0f, 0.9f)), P.textOptional(true),
             P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)).apply {
-                setFilter(org.maplibre.android.style.expressions.Expression.eq(get("bold"), false))
+                setFilter(org.maplibre.android.style.expressions.Expression.all(
+                    org.maplibre.android.style.expressions.Expression.eq(get("bold"), false), kind(MapContent.Kind.PLAIN)))
             })
         // Station names of the zoomed-out map: bold beside the dot, the main station bigger (Apple Maps' transit view).
         // MapLibre leaves out names that would overlap; the list comes biggest station first.
@@ -328,17 +362,53 @@ private class MapHolder(ctx: Context) {
             P.textField(get("label")), P.textSize(get("labelSize")), P.textFont(arrayOf("Noto Sans Bold")),
             P.textAnchor(Property.TEXT_ANCHOR_LEFT), P.textOffset(arrayOf(0.6f, 0f)), P.textOptional(true),
             P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)).apply {
-                setFilter(org.maplibre.android.style.expressions.Expression.eq(get("bold"), true))
+                setFilter(org.maplibre.android.style.expressions.Expression.all(
+                    org.maplibre.android.style.expressions.Expression.eq(get("bold"), true), kind(MapContent.Kind.PLAIN)))
             })
         s.addSource(GeoJsonSource("pub-moving"))
         s.addLayer(CircleLayer("pub-moving", "pub-moving").withProperties(
             P.circleColor(toColor(get("fill"))), P.circleRadius(get("radius")),
-            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(get("stroke"))))
+            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(get("stroke"))).apply { setFilter(kind(MapContent.Kind.PLAIN)) })
         s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-moving-labels", "pub-moving").withProperties(
             P.textField(get("label")), P.textSize(11f), P.textFont(arrayOf("Noto Sans Regular")),
             P.textAnchor(Property.TEXT_ANCHOR_TOP), P.textOffset(arrayOf(0f, 0.9f)), P.textOptional(true),
-            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)))
+            P.textColor(toColor(get("textColor"))), P.textHaloColor(toColor(get("halo"))), P.textHaloWidth(1.5f)).apply {
+                setFilter(kind(MapContent.Kind.PLAIN))
+            })
+        // Live vehicles as TransitGraph's map page draws them (vehicles-circle): a dot in the colour of its kind at every
+        // zoom, growing from zoom 14 so the line number fits inside; aircraft stay smaller. White 2 px edge, 90 % opaque.
+        s.addLayer(CircleLayer("pub-vehicles", "pub-moving").withProperties(
+            P.circleColor(toColor(get("fill"))), P.circleRadius(byZoom(5f, 6f, 11f, 13f)), P.circleOpacity(0.9f),
+            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(2f)).apply { setFilter(kind(MapContent.Kind.VEHICLE)) })
+        s.addLayer(CircleLayer("pub-aircraft", "pub-moving").withProperties(
+            P.circleColor(toColor(get("fill"))), P.circleRadius(byZoom(5f, 6f, 7f, 9f)), P.circleOpacity(0.9f),
+            P.circleStrokeColor(toColor(get("border"))), P.circleStrokeWidth(2f)).apply { setFilter(kind(MapContent.Kind.AIRCRAFT)) })
+        // The line number inside the dot from zoom 14, white bold on a dark halo, smaller past three characters. Every
+        // dot keeps its number (overlap allowed); a tap lands on the dot beneath.
+        s.addLayer(org.maplibre.android.style.layers.SymbolLayer("pub-vehicle-labels", "pub-moving").withProperties(
+            P.textField(get("label")), P.textFont(arrayOf("Noto Sans Bold")),
+            P.textSize(org.maplibre.android.style.expressions.Expression.switchCase(
+                org.maplibre.android.style.expressions.Expression.gt(
+                    org.maplibre.android.style.expressions.Expression.length(get("label")),
+                    org.maplibre.android.style.expressions.Expression.literal(3)),
+                org.maplibre.android.style.expressions.Expression.literal(9f),
+                org.maplibre.android.style.expressions.Expression.literal(11f))),
+            P.textAllowOverlap(true), P.textIgnorePlacement(true),
+            P.textColor("#ffffff"), P.textHaloColor("rgba(0,0,0,0.55)"), P.textHaloWidth(1f)).apply {
+                setMinZoom(14f)
+                setFilter(org.maplibre.android.style.expressions.Expression.all(kind(MapContent.Kind.VEHICLE),
+                    org.maplibre.android.style.expressions.Expression.neq(get("label"), "")))
+            })
     }
+
+    /** Only the dots of one [MapContent.Kind]. */
+    private fun kind(k: MapContent.Kind) = org.maplibre.android.style.expressions.Expression.eq(get("kind"), k.name.lowercase())
+
+    /** A vehicle dot's radius: [z0] at zoom 0, [z13] at 13, [z14] at 14, [z16] from 16, linear between. */
+    private fun byZoom(z0: Float, z13: Float, z14: Float, z16: Float) = org.maplibre.android.style.expressions.Expression.interpolate(
+        org.maplibre.android.style.expressions.Expression.linear(), org.maplibre.android.style.expressions.Expression.zoom(),
+        org.maplibre.android.style.expressions.Expression.stop(0, z0), org.maplibre.android.style.expressions.Expression.stop(13, z13),
+        org.maplibre.android.style.expressions.Expression.stop(14, z14), org.maplibre.android.style.expressions.Expression.stop(16, z16))
 
     private fun rgba(c: Color): String {
         val argb = c.toArgb()
@@ -374,6 +444,10 @@ private class MapHolder(ctx: Context) {
         s.getSourceAs<GeoJsonSource>("pub-area-labels")?.setGeoJson(FeatureCollection.fromFeatures(areaLabels))
         s.getSourceAs<GeoJsonSource>("pub-areas")?.setGeoJson(FeatureCollection.fromFeatures(areas))
         s.getSourceAs<GeoJsonSource>("pub-lines")?.setGeoJson(FeatureCollection.fromFeatures(lines))
+        // The stop symbols each drawing needs, made once per style (a new style starts without them).
+        content.dots.mapNotNullTo(HashSet()) { d -> d.icon?.takeIf { d.kind == MapContent.Kind.STOP } }.forEach { key ->
+            if (s.getImage(key) == null) MapSymbols.stopIcon(key, density)?.let { s.addImage(key, it) }
+        }
         s.getSourceAs<GeoJsonSource>("pub-dots")?.setGeoJson(FeatureCollection.fromFeatures(dots))
         drawMoving(s)
     }
@@ -390,6 +464,9 @@ private class MapHolder(ctx: Context) {
             addStringProperty("label", d.label ?: "")
             addNumberProperty("labelSize", d.labelSize)
             addBooleanProperty("bold", d.labelBold)
+            addStringProperty("kind", d.kind.name.lowercase())
+            d.icon?.let { addStringProperty("icon", it) }
+            addStringProperty("labelColor", rgba(d.labelColor ?: Color.White))
             addStringProperty("textColor", if (dark) "rgba(244,244,242,1)" else "rgba(17,17,17,1)")
             addStringProperty("halo", if (dark) "rgba(11,11,12,0.9)" else "rgba(255,255,255,0.9)")
         }

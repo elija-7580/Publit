@@ -14,7 +14,14 @@ data class MapStation(
     val importance: Double,
     /** One street stop at its own position; its departures are only those leaving from there. */
     val isPole: Boolean = false,
+    /** The server's route types of the stops in this pin (see [MapStop.routeTypes]). */
+    val routeTypes: List<String> = emptyList(),
+    /** One of its stops is an airport. */
+    val airport: Boolean = false,
 ) {
+    /** Its symbols on the map, one per family, ranked (MapPalette.stopFamilies, as TransitGraph's map page draws them). */
+    val stopFamilies: List<MapPalette.StopFamily> get() = MapPalette.stopFamilies(routeTypes, airport)
+
     val mainMode: String
         get() = ORDER.firstOrNull { it in modes } ?: modes.firstOrNull() ?: "BUS"
     val isMajor: Boolean get() = modes.any { it != "BUS" && it != "COACH" } && !isPole
@@ -71,7 +78,11 @@ data class MapStation(
                 members.add(mutableListOf(s))
                 out.add(MapStation(id, s.name, s.coordinate, emptyList(), s.importance ?: 0.0, pole))
             }
-            return out.mapIndexed { i, o -> o.copy(modes = members[i].flatMap { it.modes.orEmpty() }.toSet().sorted()) }.take(MAX_STATIONS)
+            return out.mapIndexed { i, o ->
+                o.copy(modes = members[i].flatMap { it.modes.orEmpty() }.toSet().sorted(),
+                    routeTypes = members[i].flatMap { it.routeTypes.orEmpty() }.distinct(),
+                    airport = members[i].any { it.airport })
+            }.take(MAX_STATIONS)
         }
     }
 }

@@ -202,6 +202,10 @@ data class MapStop(
     val lon: Double,
     val importance: Double? = null,
     val modes: List<String>? = null,
+    /** The server's route types at this station, ranked as it sends them (`Train`, `Bus` …): its symbol on the map ([MapPalette]). */
+    val routeTypes: List<String>? = null,
+    /** An airport (the server's station type `Airport`): drawn as a plane whatever its routes. */
+    val airport: Boolean = false,
 ) {
     val coordinate get() = LatLon(lat, lon)
     val stationId get() = parentId ?: stopId

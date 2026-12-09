@@ -66,7 +66,11 @@ class PolylineRuler(points: List<LatLon>) {
  */
 data class LiveVehicle(val id: String, val name: String, val mode: String, val colorHex: String, val coordinate: LatLon,
                        val heading: Double?, val nextStop: String, val delayMinutes: Int, val realTime: Boolean,
-                       val compact: Boolean = false)
+                       val compact: Boolean = false,
+                       /** The server's route type (`Tram`, `Bus` …), the key of its dot's colour ([MapPalette]); null when not given. */
+                       val routeType: String? = null,
+                       /** The line number drawn inside the dot (the answer's short name only); null when there is none. */
+                       val routeShortName: String? = null)
 
 /** Part of a line's route, drawn once however many vehicles use it. */
 data class LineShape(val id: String, val mode: String, val colorHex: String, val points: List<LatLon>)
@@ -80,7 +84,11 @@ data class MapHub(val id: String, val name: String, val coordinate: LatLon, val 
                   val rail: Boolean = false, val primary: Boolean = false)
 
 /** The way one vehicle takes through the visible area, stop to stop. */
-class VehicleTrack(val id: String, val name: String, val mode: String, val colorHex: String, val realTime: Boolean, val pieces: List<Piece>) {
+class VehicleTrack(val id: String, val name: String, val mode: String, val colorHex: String, val realTime: Boolean, val pieces: List<Piece>,
+                   /** The server's route type, when the answer gave one (`realtime/vehicles`); see [LiveVehicle.routeType]. */
+                   val routeType: String? = null,
+                   /** The answer's short line name, drawn inside the dot; see [LiveVehicle.routeShortName]. */
+                   val routeShortName: String? = null) {
     class Piece(val departure: Instant, val arrival: Instant, val ruler: PolylineRuler, val toName: String, val delayMinutes: Int)
 
     /** Where the vehicle is at `t`; null before it comes or after it has left the area. */
@@ -101,7 +109,8 @@ class VehicleTrack(val id: String, val name: String, val mode: String, val color
         return null
     }
 
-    private fun make(pos: LatLon, heading: Double?, next: String, delay: Int) = LiveVehicle(id, name, mode, colorHex, pos, heading, next, delay, realTime)
+    private fun make(pos: LatLon, heading: Double?, next: String, delay: Int) = LiveVehicle(id, name, mode, colorHex, pos, heading, next, delay, realTime,
+        routeType = routeType, routeShortName = routeShortName)
 }
 
 /** Turns /map/trips segments into line shapes and vehicle tracks (LiveMap on iOS). */

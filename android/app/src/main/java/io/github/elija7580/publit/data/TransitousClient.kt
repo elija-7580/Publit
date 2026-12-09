@@ -160,16 +160,21 @@ class TransitousClient(
         throw ApiException(L10n.t("Cycling and driving routes are not available yet."))
     }
 
-    /** Stations in a box, for the station map (`stations` around the box's centre, kept inside the box). `zoom` is not sent. */
+    /**
+     * Stations in a box, for the station map: `stations?format=geojson` around the box's centre (the map page's own list,
+     * with each station's route types and station type, up to the server's 5,000), kept inside the box. `zoom` is not sent.
+     * The paged list sent 50 stations and no kinds of transport, so every stop was a white dot (until 09.12.2026).
+     */
     suspend fun mapStops(min: LatLon, max: LatLon, zoom: Int): List<MapStop> {
         val (center, radiusKm) = box(min, max)
-        val answer = get("stations", listOf("lat" to fmt(center.lat), "lon" to fmt(center.lon), "radiusKm" to fmt(radiusKm)), maxAgeSeconds = 3600)
-        val page = apiJson.decodeFromString(PagedStationsDto.serializer(), answer.body.decodeToString())
-        return page.data.mapNotNull { dto ->
-            val station = TransitGraphMapping.station(dto) ?: return@mapNotNull null
+        // The server answers around the centre rounded to two decimals (up to about 0.7 km off): the radius covers that too.
+        val answer = get("stations", listOf("format" to "geojson", "lat" to fmt(center.lat), "lon" to fmt(center.lon), "radiusKm" to fmt(radiusKm + GEOJSON_CENTRE_SLACK_KM)), maxAgeSeconds = 3600)
+        val collection = apiJson.decodeFromString(StationsGeoJsonDto.serializer(), answer.body.decodeToString())
+        return collection.features.mapNotNull { feature ->
+            val (station, stop) = TransitGraphMapping.mapStation(feature) ?: return@mapNotNull null
             remember(station)
             if (!inBox(station.lat, station.lon, min, max)) return@mapNotNull null
-            MapStop(name = station.name, stopId = station.globalId, lat = station.lat, lon = station.lon)
+            stop
         }
     }
 
@@ -465,6 +470,8 @@ class TransitousClient(
         private const val MAX_BOARDS = 20
         private const val MAX_ROUTES = 200
         private const val VEHICLE_KEY = "veh:"
+        /** How far the GeoJSON list's rounded centre can lie from the one asked for (two decimals of a degree), in km. */
+        private const val GEOJSON_CENTRE_SLACK_KM = 0.75
 
         /** Words for the screen: the app's own refusal or the server's sentence ([ApiMessages]), otherwise [fallback]. */
         fun message(e: Throwable, fallback: String): String = ApiMessages.of(e, fallback)
