@@ -273,6 +273,8 @@ fun ConfirmIcon(on: Boolean, onIcon: androidx.compose.ui.graphics.vector.ImageVe
     val scale = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
     val last = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(on) }
     androidx.compose.runtime.LaunchedEffect(on) {
+        // A toggle during the swell cancels it: start from rest so the icon never stays enlarged.
+        scale.snapTo(1f)
         if (last.value == on) return@LaunchedEffect
         last.value = on
         if (!on) return@LaunchedEffect
