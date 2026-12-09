@@ -98,6 +98,37 @@ object Reach {
     const val FAR_DISTANCE = 1500.0
     const val WALK_HINT_DISTANCE = 400.0
 
+    /** Up to this many minutes ahead the time to leave is a countdown, beyond it a clock time (iOS Reach.countdownMinutes). */
+    const val COUNTDOWN_MINUTES = 60
+
+    /** A route that walks more is still dropped when another one arrives at least this much earlier (iOS Reach.longWalkMustSave). */
+    const val LONG_WALK_MUST_SAVE_SECONDS = 10 * 60
+
+    /**
+     * "Leave in 6 min", or "Departs in 4 min" when the route starts with the ride (you are at the stop).
+     * More than an hour ahead the clock time reads better than a count: "Leave at 18:02", not
+     * "Leave in 320 min" (iOS Reach.leaveText, feedback on build 113).
+     */
+    fun leaveText(it: Itinerary, minutes: Int): String {
+        val boards = it.legs.firstOrNull()?.isTransit == true
+        if (minutes > COUNTDOWN_MINUTES) {
+            val at = Fmt.time(it.startTime, it.legs.firstOrNull()?.from?.tz)
+            return if (boards) L10n.f("Departs at %@", at) else L10n.f("Leave at %@", at)
+        }
+        if (boards) return if (minutes >= 1) L10n.f("Departs in %lld min", minutes) else L10n.t("Board here")
+        return if (minutes >= 1) L10n.f("Leave in %lld min", minutes) else L10n.t("Leave now")
+    }
+
+    /**
+     * The line above a route card (iOS ItineraryRow.leave): only within the countdown, since beyond it the
+     * card's own times already say when ("Leave at 4:38" above "4:38 – 5:30" said it twice, build 118).
+     */
+    fun cardLeaveText(it: Itinerary, minutes: Int): String? {
+        if (it.isDirect) return L10n.t("Walk all the way")
+        if (minutes > COUNTDOWN_MINUTES) return null
+        return leaveText(it, maxOf(0, minutes))
+    }
+
     /** Streets add about 30 %, people walk about 80 m a minute. */
     fun walkMinutes(meters: Double): Int {
         if (!meters.isFinite() || meters <= 0) return 1

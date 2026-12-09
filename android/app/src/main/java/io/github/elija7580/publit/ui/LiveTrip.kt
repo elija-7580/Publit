@@ -380,7 +380,7 @@ private fun Section(title: String?, content: @Composable ColumnScope.() -> Unit)
 private fun stageLabel(step: GuideStep, it: Itinerary, destination: String): String {
     val leg = it.legs[step.legIndex]
     return when (step.kind) {
-        GuideStep.Kind.WALK -> L10n.f("Walk to %@", walkTarget(it, step.legIndex, destination))
+        GuideStep.Kind.WALK -> ModeStyle.goTo(walkTarget(it, step.legIndex, destination), leg.mode)
         GuideStep.Kind.WAIT -> leg.shownDirection?.let { d -> L10n.f("Take %@ towards %@", leg.lineName, d) } ?: L10n.f("Take %@", leg.lineName)
         GuideStep.Kind.RIDE -> L10n.f("Get off at %@", leg.to.name)
         GuideStep.Kind.ARRIVE -> L10n.f("Arrive at %@", destination)
@@ -579,8 +579,9 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     val walkSeconds = (remaining * pace).toInt()
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(28.dp)); Spacer(Modifier.width(10.dp))
-            Text(L10n.f("Walk to %@", target), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            // A stretch by bike or car shows and names its own way of getting there (Publit#308).
+            Icon(modeIcon(leg.mode), null, Modifier.size(28.dp)); Spacer(Modifier.width(10.dp))
+            Text(ModeStyle.goTo(target, leg.mode), fontWeight = FontWeight.Bold, fontSize = 20.sp)
         }
         // A tap shows the way on the map (Publit#322, iOS `liveWalkOnMap`).
         Row(Modifier.clickable(onClickLabel = L10n.t("Show on map"), onClick = onShowOnMap).heightIn(min = 44.dp),
@@ -1164,7 +1165,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                         node = if (here) RailNode.YOU else if (i == 0) RailNode.STATION else RailNode.NONE, color = color, done = done,
                         selected = step != null && step == shown, onClick = { step?.let(onShow) }) {
                         Column {
-                            Text(L10n.f("Walk to %@", walkTarget(it, i, destination)), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
+                            Text(ModeStyle.goTo(walkTarget(it, i, destination), leg.mode), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
                             Text(listOfNotNull(leg.distance?.let { d -> Fmt.distance(d) }, Fmt.duration(leg.duration)).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
                         }
                     }
