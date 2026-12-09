@@ -190,6 +190,8 @@ data class StopTimesResponse(
     val stopTimes: List<StopTime> = emptyList(),
     val place: Place? = null,
     val nextPageCursor: String? = null,
+    /** Nearby: every station the map found around the point, also those with no departures (owner, 2026-12-09). */
+    val stations: List<Place> = emptyList(),
 )
 
 @Serializable

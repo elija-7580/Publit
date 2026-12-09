@@ -241,7 +241,8 @@ final class TransitousClient: @unchecked Sendable {
     }
 
     /// Departures around a point, from the nearest stations (`stations`, then each station's board). `radius` is metres.
-    /// The first `nearbyStationLimit` stations are read; a board is sorted by its departure time and cut to `count`.
+    /// The first `nearbyStationLimit` stations are read; each board is cut to `count`, the rows are sorted by departure
+    /// time, and the stations read are in `stations`, those with no departures too.
     func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil) async throws -> StopTimesResponse {
         let board = try await nearbyBoard(center: center, radius: radius, count: count, from: nil, to: nil, modes: modes)
         withLock { lastBoards[modes ?? ""] = (board, center, Date()) }
@@ -376,13 +377,20 @@ final class TransitousClient: @unchecked Sendable {
             .sorted { center.distance(to: LatLon(lat: $0.latitude, lon: $0.longitude)) < center.distance(to: LatLon(lat: $1.latitude, lon: $1.longitude)) }
             .prefix(Self.nearbyStationLimit)
         var rows: [StopTime] = []
+        var stations: [NearbyStation] = []
         for station in nearest {
             let board = try await boardOf(station: station, count: count, from: from, to: to)
             rows += board.stopTimes
+            // Every station read is listed, also one whose board is empty (owner, 2026-12-09).
+            if let place = board.place {
+                stations.append(NearbyStation(place: place, mode: station.primaryRouteType.map { TransitGraphMapping.mode(forRouteType: $0) }))
+            }
         }
+        // Each board is already cut to `count`. The merged rows are not cut again: a station whose departures fell
+        // behind a busier one's would otherwise be listed as having none.
         let filtered = Self.filtered(rows, modes: modes)
         let sorted = filtered.sorted { $0.departureTime < $1.departureTime }
-        return StopTimesResponse(stopTimes: Array(sorted.prefix(count)), place: nil, nextPageCursor: nil)
+        return StopTimesResponse(stopTimes: sorted, place: nil, nextPageCursor: nil, stations: stations)
     }
 
     /// One station's board (`stations/{id}/departures`), read in the zone the board names.

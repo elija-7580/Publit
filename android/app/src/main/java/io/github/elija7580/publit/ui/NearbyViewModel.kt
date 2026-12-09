@@ -71,6 +71,7 @@ class NearbyViewModel(
     private var tracking: Job? = null
     private var loop: Job? = null
     private var lastStopTimes: List<StopTime> = emptyList()
+    private var lastStations: List<io.github.elija7580.publit.data.Place> = emptyList()
     private var loadedCenter: LatLon? = null
     private var loadedAt = 0L
     private var loadedModes: String? = null
@@ -159,6 +160,7 @@ class NearbyViewModel(
         val modes = _state.value.filter.apiValue
         val (res, center) = client.lastNearby(1800, modes) ?: return
         lastStopTimes = res.stopTimes
+        lastStations = res.stations
         val here = _state.value.fix?.coordinate ?: center
         if (here.distanceTo(center) > 400) return
         _state.update { it.copy(seen = ModeGroup.present(res.stopTimes.map { s -> s.mode }).toSet()) }
@@ -167,7 +169,7 @@ class NearbyViewModel(
 
     private fun regroup(around: LatLon? = _state.value.fix?.coordinate) {
         val filter = _state.value.filter
-        val grouped = StopGroup.byStation(StopTime.upcoming(lastStopTimes).filter { filter.allows(it.mode) }, around)
+        val grouped = StopGroup.byStation(StopTime.upcoming(lastStopTimes).filter { filter.allows(it.mode) }, around, lastStations)
         _state.update { it.copy(groups = grouped, farDistance = far(grouped)) }
     }
 
@@ -195,15 +197,17 @@ class NearbyViewModel(
             var res = io.github.elija7580.publit.data.StopTimesResponse()
             var radius = 0
             for (r in Reach.nearbyRadii) {
-                if (res.stopTimes.isNotEmpty()) break
+                // The first radius with any stop: a stop without departures is still the nearest stop.
+                if (res.stations.isNotEmpty() || res.stopTimes.isNotEmpty()) break
                 radius = r
                 res = client.departures(here, r, 40, modes)
             }
             lastStopTimes = res.stopTimes
+            lastStations = res.stations
             val present = ModeGroup.present(res.stopTimes.map { it.mode }).toSet()
             val filter = _state.value.filter
             val grouped = withContext(Dispatchers.Default) {
-                StopGroup.byStation(StopTime.upcoming(res.stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here)
+                StopGroup.byStation(StopTime.upcoming(res.stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here, res.stations)
             }
             log.note("nearby loaded: ${grouped.size} stops, ${res.stopTimes.size} departures, radius $radius m")
             _state.update {

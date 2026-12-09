@@ -66,16 +66,29 @@ class TransitousClient(
     suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null): StopTimesResponse {
         val found = nearStations(near, radius).take(MAX_BOARDS)
         if (found.isEmpty()) return StopTimesResponse(stopTimes = emptyList())
-        val query = found.map { "stationIds" to it.id.toString() } + ("count" to count.coerceIn(1, 100).toString())
-        val answer = get("stations/departures/batch", query, maxAgeSeconds = 20)
-        val boards = apiJson.decodeFromString(ListSerializer(StationDeparturesDto.serializer()), answer.body.decodeToString())
-        val byGlobalId = found.associateBy { it.globalId }
-        val times = boards.flatMap { board ->
-            val station = board.stationGlobalId?.let { byGlobalId[it] } ?: return@flatMap emptyList()
-            board.departures.mapNotNull { TransitGraphMapping.stopTime(it, station, board.timeZone) }
+        // Every station is listed, also one whose board is empty: that is the stop's own state, said on its card.
+        val stations = found.map { Place(name = it.name, stopId = it.id.toString(), globalId = it.globalId, lat = it.lat, lon = it.lon) }
+        // Each station's own board, in parallel: the batch call took over 30 s for 16 stations (Dec 2026) and names no
+        // station's permanent id. A board that fails leaves its station out (not shown as "no departures"); all failing is an error.
+        val per = count.coerceIn(1, 100).toString()
+        val boards = coroutineScope {
+            found.map { station ->
+                async {
+                    runCatching {
+                        val answer = get("stations/${station.id}/departures", listOf("count" to per), maxAgeSeconds = 20)
+                        val rows = apiJson.decodeFromString(ListSerializer(DepartureDto.serializer()), answer.body.decodeToString())
+                        val zone = answer.headers["x-board-timezone"]?.takeIf { it.isNotBlank() }
+                        station to rows.mapNotNull { TransitGraphMapping.stopTime(it, station, zone) }
+                    }
+                }
+            }.awaitAll()
         }
-        val result = StopTimesResponse(stopTimes = onlyModes(times, modes).sortedBy { it.departureTime }.take(count))
-        if (result.stopTimes.isNotEmpty()) saveLastNearby(result, near, modes)
+        boards.firstOrNull { it.isFailure }?.takeIf { boards.all { b -> b.isFailure } }?.exceptionOrNull()?.let { throw it }
+        val read = boards.mapNotNull { it.getOrNull() }
+        val readIds = read.map { it.first.id }.toSet()
+        val times = read.flatMap { it.second }
+        val result = StopTimesResponse(stopTimes = onlyModes(times, modes).sortedBy { it.departureTime }, stations = stations.filter { (it.stopId?.toIntOrNull() ?: -1) in readIds })
+        saveLastNearby(result, near, modes)
         return result
     }
 

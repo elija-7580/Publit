@@ -7,7 +7,7 @@
 
 ## `ios/Sources/Account/AccountViews.swift`
 - Views: `SherlaneAccountView`
-- Sichtbare Texte: Sherlane account · Sign in · Create account · Email · Name · Password · Your tickets and saved places stay with your account on every phone you sign in on. · Continue with Google · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider.
+- Sichtbare Texte: Sherlane account · Sign in · Create account · Email · Name · Password · At least 12 characters, with a capital letter, a digit and a symbol. · Your tickets and saved places stay with your account on every phone you sign in on. · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider.
 
 ## `ios/Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -280,7 +280,7 @@
 
 ## `ios/Sources/Views/NearbyView.swift`
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
-- Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Done · Save · Direction unavailable · Next: %@ · Platform %@ · now
+- Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No stops · No stops within %@. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · No departures soon · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Done · Save · Direction unavailable · Next: %@ · Platform %@ · now
 
 ## `ios/Sources/Views/OnboardingView.swift`
 - Views: `OnboardingView`

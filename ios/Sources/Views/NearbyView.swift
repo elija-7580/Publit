@@ -34,6 +34,7 @@ struct NearbyView: View {
     @State private var seenGroups: Set<ModeGroup> = []
     /// Last answer, to re-filter at once when a chip is tapped.
     @State private var lastStopTimes: [StopTime] = []
+    @State private var lastStations: [NearbyStation] = []
     @State private var lastCenter: LatLon?
     /// Distance to the nearest departures when they are beyond `Reach.farDistance`: said above the board.
     @State private var farDistance: Double?
@@ -105,7 +106,7 @@ struct NearbyView: View {
         }
         .onChange(of: storedModes) {
             // Show the matching part of the current board at once, then ask the server for more.
-            if let c = lastCenter { regroup(lastStopTimes, around: c) }
+            if let c = lastCenter { regroup(lastStopTimes, stations: lastStations, around: c) }
         }
         .onAppear { isVisible = true; CalendarSuggestions.shared.refresh(here: location.coordinate) }
         .onDisappear { isVisible = false }
@@ -160,8 +161,9 @@ struct NearbyView: View {
                         Button("Show all modes") { storedModes = "" }.buttonStyle(.soft)
                     }
                 } else {
-                    EmptyState(title: L10n.t("No departures nearby"), systemImage: "tram",
-                               message: L10n.t("No departures within 5 km. The station map shows stops further away.")) {
+                    // Only when the map found no station at all: a stop that is near is listed, with or without departures.
+                    EmptyState(title: L10n.t("No stops"), systemImage: "tram",
+                               message: L10n.f("No stops within %@.", Fmt.distance(meters: Double(Reach.nearbyRadii.last ?? 5000)))) {
                         Button("Station map") { showMap = true }.buttonStyle(.soft)
                     }
                 }
@@ -272,6 +274,11 @@ struct NearbyView: View {
             .listRowSeparator(.hidden, edges: .bottom)
             // The station sits right on its first departure, without an empty band between.
             .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 16))
+            if group.departures.isEmpty {
+                // A stop near you with nothing leaving soon is listed as such, not left out (owner, 2026-12-09).
+                Text("No departures soon").font(.subheadline).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("nearbyNoDepartures")
+            }
             ForEach(group.departures.prefix(5)) { st in
                 // By value: the trip stays open when the board refreshes and this row
                 // changes or leaves (the departure has gone).
@@ -394,20 +401,29 @@ struct NearbyView: View {
         guard here.distance(to: last.center) < 400 else { return }
         let filter = filter
         seenGroups = Set(ModeGroup.present(in: last.response.stopTimes.map(\.mode)))
-        groups = StopGrouping.group(StopTime.upcoming(last.response.stopTimes).filter { filter.allows($0.mode) }, around: here)
+        groups = StopGrouping.group(StopTime.upcoming(last.response.stopTimes).filter { filter.allows($0.mode) },
+                                    stations: Self.shown(last.response.stations, filter), around: here)
         farDistance = Self.far(groups)
         if !groups.isEmpty { app.firstBoardReady = true }
     }
 
-    private func regroup(_ stopTimes: [StopTime], around here: LatLon) {
+    private func regroup(_ stopTimes: [StopTime], stations: [NearbyStation], around here: LatLon) {
         let filter = filter
-        groups = StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) }, around: here)
+        groups = StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) },
+                                    stations: Self.shown(stations, filter), around: here)
         farDistance = Self.far(groups)
     }
 
-    /// Distance of the nearest stop when even that one is far.
+    /// The stations listed even without departures: all of them, or with a mode filter those whose main mode it keeps.
+    static func shown(_ stations: [NearbyStation], _ filter: ModeFilter) -> [NearbyStation] {
+        guard filter.isActive else { return stations }
+        return stations.filter { station in station.mode.map { filter.allows($0) } ?? false }
+    }
+
+    /// Distance of the nearest stop with departures when even that one is far.
     private static func far(_ groups: [StopGroup]) -> Double? {
-        guard let nearest = groups.compactMap(\.distance).min(), nearest >= Reach.farDistance else { return nil }
+        guard let nearest = groups.filter({ !$0.departures.isEmpty }).compactMap(\.distance).min(),
+              nearest >= Reach.farDistance else { return nil }
         return nearest
     }
 
@@ -428,30 +444,34 @@ struct NearbyView: View {
         let filter = filter
         let modes = storedModes
         do {
-            // Wider and wider until something runs: 500 m, 1.5 km, 5 km. A stop 3 km away is
-            // listed with its walking time instead of an empty "no departures".
+            // Wider and wider until there is a stop: 500 m, 1.5 km, 5 km. A stop 3 km away is listed with its
+            // walking time; a stop close by with nothing leaving soon is listed as such (owner, 2026-12-09).
             var res = StopTimesResponse(stopTimes: [], place: nil, nextPageCursor: nil)
             var radius = 0
-            for r in Reach.nearbyRadii where res.stopTimes.isEmpty {
+            for r in Reach.nearbyRadii where res.stopTimes.isEmpty && Self.shown(res.stations, filter).isEmpty {
                 radius = r
                 res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40, modes: filter.apiValue)
                 try Task.checkCancellation()
             }
             guard loadGeneration == generation else { return }
             let stopTimes = res.stopTimes
+            let stations = res.stations
             let present = Set(ModeGroup.present(in: stopTimes.map(\.mode)))
             // A full board says what runs here; a filtered one can only add to it.
             if filter.isActive { seenGroups.formUnion(present) } else { seenGroups = present }
             lastStopTimes = stopTimes
+            lastStations = stations
             lastCenter = here
             // The filter may have changed while the request ran: keep to the current one.
             let current = self.filter
+            let listed = Self.shown(stations, current)
             let regrouped = await Task.detached(priority: .userInitiated) {
-                StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) }, around: here)
+                StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) },
+                                   stations: listed, around: here)
             }.value
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
-            HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
+            HangLog.shared.note("nearby loaded: \(regrouped.count) stops (\(stations.count) stations read), \(stopTimes.count) departures, radius \(radius) m")
             groups = regrouped
             farDistance = Self.far(regrouped)
             loadedCenter = here

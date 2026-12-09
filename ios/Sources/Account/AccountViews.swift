@@ -64,6 +64,11 @@ struct SherlaneAccountView: View {
             }
             SecureField(L10n.t("Password"), text: $password)
                 .textContentType(mode == .register ? .newPassword : .password)
+            if mode == .register {
+                // Sherlane's rule (its Identity options), said before the server refuses it.
+                Text(L10n.t("At least 12 characters, with a capital letter, a digit and a symbol."))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             Button(mode == .register ? L10n.t("Create account") : L10n.t("Sign in")) {
                 let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
                 let secret = password
@@ -83,19 +88,13 @@ struct SherlaneAccountView: View {
             AppleSignInButton { signInWithApple() }
                 .frame(height: 44)
                 .listRowInsets(EdgeInsets())
-            googleButton
         } footer: {
             Text(L10n.t("Your tickets and saved places stay with your account on every phone you sign in on."))
         }
     }
 
-    /// Google sign-in is not built yet. The app needs a decision on Google's SDK first; when it lands, this button calls
-    /// `SherlaneAuth.signInWithGoogle(idToken:)` with the ID token the SDK returns.
-    // TODO: Google sign-in (SDK decision pending). Calls auth.signInWithGoogle(idToken:) once there is a token.
-    private var googleButton: some View {
-        Button(L10n.t("Continue with Google")) {}
-            .disabled(true)
-    }
+    // Google sign-in is not built on iPhone yet (SDK decision pending): no button until it is, rather than a dead one.
+    // When it lands, it calls auth.signInWithGoogle(idToken:) with the ID token the SDK returns.
 
     // MARK: Actions
 

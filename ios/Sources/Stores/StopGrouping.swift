@@ -36,9 +36,12 @@ enum StopGrouping {
     }
 
     /// One group per station of the map, nearest first. The departures keep their order by time.
+    /// - Parameter stations: the stations the board read; one without departures here is a group with none
+    ///   (owner, 2026-12-09: a stop that is near is listed, never left out because its board is empty).
     /// - Parameter separatePoles: a station where only buses or trams stop is a street stop: its board
     ///   shows only its own departures and its main directions.
-    static func group(_ stopTimes: [StopTime], around here: LatLon?, separatePoles: Bool = true) -> [StopGroup] {
+    static func group(_ stopTimes: [StopTime], stations: [NearbyStation] = [], around here: LatLon?,
+                      separatePoles: Bool = true) -> [StopGroup] {
         var groups: [StopGroup] = []
         var index: [String: Int] = [:]
         for st in stopTimes.sorted(by: { $0.departureTime < $1.departureTime }) {
@@ -56,6 +59,13 @@ enum StopGrouping {
         for i in groups.indices where separatePoles && groups[i].departures.allSatisfy({ isStreetMode($0.mode) }) {
             groups[i].isPole = true
             groups[i].directions = directions(groups[i].departures)
+        }
+        for station in stations where index[station.groupId] == nil {
+            index[station.groupId] = groups.count
+            let c = station.place.coordinate
+            groups.append(StopGroup(id: station.groupId, name: station.place.name, coordinate: c,
+                                    stopIds: station.place.stopId.map { [$0] } ?? [],
+                                    departures: [], distance: here?.distance(to: c)))
         }
         return groups.sorted { ($0.distance ?? .infinity) < ($1.distance ?? .infinity) }
     }

@@ -33,13 +33,20 @@ data class StopGroup(
          * The departures by the map's station, nearest first. The map already merges stops into stations (TransitGraph), so
          * the app groups by the station each departure names and never merges two stations by name or distance.
          */
-        fun byStation(stopTimes: List<StopTime>, here: LatLon?): List<StopGroup> =
-            stopTimes.sortedBy { it.departureTime }.groupBy { it.place.stationId }.map { (id, list) ->
+        /** One group per station of the departures, plus [stations] that have none (shown as having no departures). */
+        fun byStation(stopTimes: List<StopTime>, here: LatLon?, stations: List<Place> = emptyList()): List<StopGroup> {
+            val withDepartures = stopTimes.sortedBy { it.departureTime }.groupBy { it.place.stationId }.map { (id, list) ->
                 val first = list.first().place
                 val pole = list.all { isStreetMode(it.mode) }
                 StopGroup(id, first.name, first.coordinate, list.mapNotNull { it.place.stopId }.distinct(), list,
                     here?.distanceTo(first.coordinate), pole, if (pole) directions(list) else emptyList())
-            }.sortedBy { it.distance ?: Double.POSITIVE_INFINITY }
+            }
+            val seen = withDepartures.map { it.id }.toSet()
+            val empty = stations.filter { it.stationId !in seen }.distinctBy { it.stationId }.map { p ->
+                StopGroup(p.stationId, p.name, p.coordinate, listOfNotNull(p.stopId), emptyList(), here?.distanceTo(p.coordinate))
+            }
+            return (withDepartures + empty).sortedBy { it.distance ?: Double.POSITIVE_INFINITY }
+        }
 
         /** The most frequent destinations, at most `limit`. */
         fun directions(departures: List<StopTime>, limit: Int = 2): List<String> {

@@ -62,6 +62,25 @@ final class GroupingTests: XCTestCase {
         XCTAssertFalse(StopGrouping.group(res.stopTimes, around: nil, separatePoles: false).contains(where: \.isPole))
     }
 
+    /// Owner, 2026-12-09: a station near you is listed even when its board is empty, once, nearest first.
+    func testAStationWithoutDeparturesIsListedEmpty() throws {
+        let decoder = TransitousClient.makeDecoder()
+        let res = try decoder.decode(StopTimesResponse.self, from: Fixtures.data("stoptimes_marienplatz"))
+        XCTAssertTrue(res.stations.isEmpty, "an answer without stations reads as none")
+        let here = LatLon(lat: 48.1372, lon: 11.5755)
+        let quiet = try decoder.decode(Place.self, from: Data(#"{"name":"Quiet Halt","stopId":"999999","lat":48.1380,"lon":11.5760}"#.utf8))
+        let groups = StopGrouping.group(res.stopTimes, stations: [NearbyStation(place: quiet, mode: "BUS")], around: here)
+        let empty = try XCTUnwrap(groups.first { $0.id == "999999" })
+        XCTAssertTrue(empty.departures.isEmpty)
+        XCTAssertFalse(empty.isPole)
+        let distances = groups.compactMap(\.distance)
+        XCTAssertEqual(distances, distances.sorted(), "nearest station first, empty or not")
+        // A station that has departures is not listed a second time.
+        let busy = try XCTUnwrap(res.stopTimes.first).place
+        XCTAssertEqual(StopGrouping.group(res.stopTimes, stations: [NearbyStation(place: busy)], around: here).count,
+                       StopGrouping.group(res.stopTimes, around: here).count)
+    }
+
     func testDeparturesInsideGroupAreChronological() throws {
         let res = try TransitousClient.makeDecoder()
             .decode(StopTimesResponse.self, from: Fixtures.data("stoptimes_marienplatz"))

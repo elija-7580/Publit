@@ -37,6 +37,12 @@ import kotlinx.coroutines.launch
 
 /** Sign in, create an account, or sign in with Google or Apple. Returns to Profile once signed in. */
 @OptIn(ExperimentalMaterial3Api::class)
+/** Sherlane's password rule (its Identity options): 12 characters, an upper-case letter, a digit and a symbol. */
+private const val PASSWORD_RULE = "At least 12 characters, with a capital letter, a digit and a symbol."
+
+internal fun passwordIsStrong(p: String): Boolean =
+    p.length >= 12 && p.any { it.isUpperCase() } && p.any { it.isDigit() } && p.any { !it.isLetterOrDigit() }
+
 @Composable
 fun AccountScreen(onBack: () -> Unit) {
     val ink = LocalInk.current
@@ -85,14 +91,18 @@ fun AccountScreen(onBack: () -> Unit) {
                         label = { Text(L10n.t("Email")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                     OutlinedTextField(password, { password = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text(L10n.t("Password")) }, visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        supportingText = { Text(L10n.t(PASSWORD_RULE), fontSize = 12.sp) })
                     Button({ attempt { SherlaneAuth.login(email.trim(), password) } },
                         Modifier.fillMaxWidth(), enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
                         colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
                         Text(L10n.t("Sign in"), fontWeight = FontWeight.SemiBold)
                     }
-                    OutlinedButton({ attempt { SherlaneAuth.register(email.trim(), password) } },
-                        Modifier.fillMaxWidth(), enabled = !busy && email.isNotBlank() && password.length >= 12) {
+                    // The server's rule, checked here first so the button is never greyed out without a reason.
+                    OutlinedButton({
+                        if (!passwordIsStrong(password)) problem = L10n.t(PASSWORD_RULE)
+                        else attempt { SherlaneAuth.register(email.trim(), password) }
+                    }, Modifier.fillMaxWidth(), enabled = !busy && email.isNotBlank() && password.isNotEmpty()) {
                         Text(L10n.t("Create account"), color = ink.ink)
                     }
                 }
@@ -105,8 +115,10 @@ fun AccountScreen(onBack: () -> Unit) {
                         Modifier.fillMaxWidth(), enabled = !busy && activity != null) {
                         Text(L10n.t("Continue with Google"), color = ink.ink)
                     }
-                    OutlinedButton({ attempt { SherlaneAuth.signInWithApple(ctx) } }, Modifier.fillMaxWidth(), enabled = !busy) {
-                        Text(L10n.t("Continue with Apple"), color = ink.ink)
+                    if (io.github.elija7580.publit.BuildConfig.APPLE_SERVICES_ID.isNotBlank()) {
+                        OutlinedButton({ attempt { SherlaneAuth.signInWithApple(ctx) } }, Modifier.fillMaxWidth(), enabled = !busy) {
+                            Text(L10n.t("Continue with Apple"), color = ink.ink)
+                        }
                     }
                 }
             }

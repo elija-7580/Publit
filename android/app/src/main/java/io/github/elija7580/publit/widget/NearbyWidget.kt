@@ -133,7 +133,7 @@ class NearbyWidget : GlanceAppWidget() {
                 val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
                 var res = io.github.elija7580.publit.data.StopTimesResponse()
                 for (r in io.github.elija7580.publit.data.Reach.nearbyRadii) {
-                    if (res.stopTimes.isNotEmpty()) break
+                    if (res.stations.isNotEmpty() || res.stopTimes.isNotEmpty()) break
                     res = app.client.departures(here, r, 60)
                 }
                 val now = Instant.now()
@@ -141,7 +141,7 @@ class NearbyWidget : GlanceAppWidget() {
                 val prefs = context.getSharedPreferences("publit", Context.MODE_PRIVATE)
                 val hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null))
                 val groups = io.github.elija7580.publit.data.NearbyPrefs.visible(
-                    StopGroup.byStation(StopTime.upcoming(res.stopTimes, now), here), hidden)
+                    StopGroup.byStation(StopTime.upcoming(res.stopTimes, now), here, res.stations), hidden)
                 val list = JSONArray()
                 for ((g, fav) in ordered(groups, app.favorites.state.value.items).take(3)) {
                     val rows = departureRows(g.departures.take(4))

@@ -472,7 +472,7 @@ extension PlanResponse {
 }
 
 extension StopTimesResponse {
-    private enum CodingKeys: String, CodingKey { case stopTimes, place, nextPageCursor }
+    private enum CodingKeys: String, CodingKey { case stopTimes, place, nextPageCursor, stations }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -480,6 +480,8 @@ extension StopTimesResponse {
         stopTimes = list.items
         place = try? c.decodeIfPresent(Place.self, forKey: .place)
         nextPageCursor = try? c.decodeIfPresent(String.self, forKey: .nextPageCursor)
+        // Missing (an older answer) reads as no stations.
+        stations = (try? c.decodeIfPresent([NearbyStation].self, forKey: .stations)) ?? []
         if list.skipped > 0 { HangLog.shared.note("stoptimes: \(list.skipped) unreadable departure(s) skipped") }
     }
 }
@@ -579,6 +581,21 @@ struct StopTimesResponse: Decodable, Sendable {
     var stopTimes: [StopTime]
     let place: Place?
     let nextPageCursor: String?
+    /// The stations a nearby board read, with or without departures (owner, 2026-12-09: a stop that is near is always
+    /// listed, an empty board as "No departures soon", never left out). Empty for a single stop's board and for an
+    /// answer without the field.
+    var stations: [NearbyStation] = []
+}
+
+/// A station the map found around a point. `place` is the station as its board's rows name it (`stopId` is the
+/// station's number), so a station with departures and its rows group under one id.
+struct NearbyStation: Decodable, Hashable, Sendable {
+    let place: Place
+    /// The station's main mode as a MOTIS name (from the map's `primaryRouteType`); nil when the map names none.
+    var mode: String? = nil
+
+    /// The id its rows group under (`StopGrouping.group`).
+    var groupId: String { place.stopId ?? place.stationId }
 }
 
 struct GeocodeArea: Decodable, Hashable, Sendable {

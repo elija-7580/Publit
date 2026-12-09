@@ -73,15 +73,14 @@ class RequestDeadlineTest {
             if (failing) throw IOException("connection lost")
             return when (path) {
                 "stations" -> ApiAnswer(stationList.toByteArray(), emptyMap())
-                "stations/departures/batch" -> ApiAnswer(batch.toByteArray(), emptyMap())
+                "stations/7/departures" -> ApiAnswer(board.toByteArray(), mapOf("x-board-timezone" to "Europe/Zagreb"))
                 else -> throw IOException("unexpected $path")
             }
         }
         override suspend fun post(path: String, json: String): ApiAnswer = throw IOException("not used here")
 
         private val stationList = """{"data":[{"id":7,"globalId":"gt-st-test","name":"Test","latitude":48.2,"longitude":16.37}]}"""
-        private val batch = """[{"stationId":7,"stationGlobalId":"gt-st-test","found":true,"timeZone":"Europe/Zagreb",""" +
-            """"departures":[{"tripId":"t1","routeName":"5","direction":"Centar","scheduledDepartureUtc":"2026-12-07T10:00:00Z","routeType":"Bus","isCancelled":false}]}]"""
+        private val board = """[{"tripId":"t1","routeName":"5","direction":"Centar","scheduledDepartureUtc":"2026-12-07T10:00:00Z","routeType":"Bus","isCancelled":false}]"""
     }
 
     @Test fun limitsMatchIos() {
