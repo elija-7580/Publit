@@ -149,6 +149,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      - Sources/Models/LiveMap.swift
+      - Sources/Models/StopNotices.swift
       # Live corrections remembered per trip.
       - Sources/Models/TripLive.swift
       # Routes built leg by leg are refreshed part by part (TripRefreshCoordinator).
@@ -219,6 +221,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      - Sources/Models/LiveMap.swift
+      - Sources/Models/StopNotices.swift
       # Live corrections remembered per trip.
       - Sources/Models/TripLive.swift
       # Routes built leg by leg are refreshed part by part (TripRefreshCoordinator).
@@ -328,6 +332,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      - Sources/Models/LiveMap.swift
+      - Sources/Models/StopNotices.swift
       # Live corrections remembered per trip.
       - Sources/Models/TripLive.swift
       - Sources/Models/RouteBuilder.swift
