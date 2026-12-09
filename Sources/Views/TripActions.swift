@@ -256,7 +256,11 @@ struct TripTicketSections: View {
                 }
             }
         }
+        // Sherlane's prices for the route (`fares/price`): the tickets and an honest total, nothing sold.
+        SherlanePriceSection(itinerary: itinerary)
         FareSection(itinerary: itinerary)
+        // "Save as usual route": days, a leave time and a warning before it (kept on the iPhone, synced when signed in).
+        UsualRouteSaveSection(itinerary: itinerary, fromName: fromName, toName: toName)
         if Features.tickets {
             TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {
                 trips.ensureSaved(itinerary, from: fromName, to: toName)

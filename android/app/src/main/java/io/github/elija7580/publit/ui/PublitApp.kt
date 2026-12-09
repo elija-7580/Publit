@@ -90,6 +90,7 @@ import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.location.LocationAccess
+import io.github.elija7580.publit.sherlane.toDraft
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -191,6 +192,10 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 // publit://map: the station map (as the map button on Nearby), e.g. for the website screenshots.
                 tab = "nearby"
                 runCatching { nearbyNav.navigate("stationmap") { launchSingleTop = true } }
+            } else if (link.startsWith(io.github.elija7580.publit.sherlane.UsualRouteAlarms.OPEN_PREFIX)) {
+                // A usual route's notification: Nearby, where its card shows the same facts, checked again.
+                tab = "nearby"
+                runCatching { nearbyNav.popBackStack("nearby", false) }
             } else if (link.startsWith("stop:")) {
                 val (id, name) = link.removePrefix("stop:").split("|", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
                 nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=false")
@@ -259,7 +264,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onAboard = { nav.navigate("aboard") { launchSingleTop = true } },
                         nextTrip = trips.state.collectAsStateWithLifecycle().value.let { st -> st.trips.filter { t -> t.id != st.activeId && t.startTime > java.time.Instant.now() }.minByOrNull { it.startTime } },
                         onOpenSaved = { id -> nav.navigate("savedtrip?id=$id") },
-                        onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } }, onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
+                        onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } }, onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) },
+                        usual = { io.github.elija7580.publit.sherlane.UsualRouteCards(onOpenList = { nav.navigate("usualroutes") }) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
                 }
                 composable("stop?id={id}&name={name}&exact={exact}") { e ->
                     val a = e.arguments
@@ -299,9 +305,26 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     }
                 }
                 composable("tickets") {
-                    PassWalletScreen(passes, onOpen = { nav.navigate("pass?id=$it") }, onAdd = { nav.navigate("passimport?trip=") },
-                        onArchive = { nav.navigate("passarchive") }, onSettings = { nav.navigate("settings") })
+                    TicketsTab(passes, onOpen = { nav.navigate("pass?id=$it") }, onAdd = { nav.navigate("passimport?trip=") },
+                        onArchive = { nav.navigate("passarchive") }, onSettings = { nav.navigate("settings") },
+                        actions = TicketsTabActions(
+                            onWallet = { nav.navigate("wallet") },
+                            onBought = { nav.navigate("boughttickets") },
+                            onImported = { nav.navigate("importedtickets") },
+                            onImport = { nav.navigate("importtickets") },
+                            // A ready AI reading: the ticket editor opens with what the reading gave, to be checked and saved as a new ticket.
+                            onOpenReading = { form ->
+                                pendingPass = PendingImport(io.github.elija7580.publit.tickets.TicketPass.of(form.toDraft(), null), null, null, 0, null)
+                                nav.navigate("passedit?new=true")
+                            }))
                 }
+                // The optional account's tickets (signed in): wallet and payments, bought and imported tickets, importing one.
+                composable("wallet") { io.github.elija7580.publit.sherlane.WalletScreen { nav.popBackStack() } }
+                composable("boughttickets") { io.github.elija7580.publit.sherlane.BoughtTicketsScreen { nav.popBackStack() } }
+                composable("importedtickets") {
+                    io.github.elija7580.publit.sherlane.ImportedTicketsScreen(onBack = { nav.popBackStack() }, onImport = { nav.navigate("importtickets") })
+                }
+                composable("importtickets") { io.github.elija7580.publit.sherlane.TicketImportScreen { nav.popBackStack() } }
                 composable("pass?id={id}") { e ->
                     PassDetailScreen(passes, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
                         onPlan = { pass, onward -> planAround(pass, onward) }) { id ->
@@ -354,7 +377,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") },
                         onSearch = { title, done -> pickFor = title to done },
                         onSettings = { nav.navigate("settings") },
-                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() })
+                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() },
+                        onUsualRoutes = { nav.navigate("usualroutes") })
                 }
                 composable("line") {
                     val l = savedLine
@@ -372,7 +396,24 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
-                composable("settings") { SettingsScreen(prefs, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
+                composable("settings") { SettingsScreen(prefs, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onTickets = { tab = "tickets" },
+                    onAccount = { r -> nav.navigate(r) }) { nav.popBackStack() } }
+                // The optional Sherlane account (owner, 2026-12-09): sign in or create one, and the signed-in account's pages.
+                composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onRegister = { nav.navigate("register") }) }
+                composable("register") { RegisterScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
+                composable("profile") { io.github.elija7580.publit.ui.profile.AccountPage(onBack = { nav.popBackStack() }) { r -> nav.navigate(r) } }
+                composable("journeyprice") {
+                    io.github.elija7580.publit.sherlane.JourneyPriceScreen(io.github.elija7580.publit.sherlane.PendingJourneyLegs.json,
+                        io.github.elija7580.publit.sherlane.PendingJourneyLegs.title) { nav.popBackStack() }
+                }
+                composable("personal") { io.github.elija7580.publit.ui.profile.PersonalInfoScreen { nav.popBackStack() } }
+                composable("signinmethods") { io.github.elija7580.publit.ui.profile.SignInMethodsScreen { nav.popBackStack() } }
+                composable("password") { io.github.elija7580.publit.ui.profile.ChangePasswordScreen { nav.popBackStack() } }
+                composable("travellers") { io.github.elija7580.publit.ui.profile.SavedTravellersScreen { nav.popBackStack() } }
+                composable("usualroutes") {
+                    val saved = trips.state.collectAsStateWithLifecycle().value.trips
+                    io.github.elija7580.publit.sherlane.UsualRoutesScreen(saved.sortedByDescending { it.startTime }) { nav.popBackStack() }
+                }
                 composable("support") { SupportScreen { nav.popBackStack() } }
             }
             }
@@ -440,7 +481,10 @@ private fun CrashDialog(report: String?) {
 fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: () -> Unit = {}, onWhereTo: () -> Unit = {}, onAboard: () -> Unit = {},
                  onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit = { _, _ -> },
                  saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit = {},
-                 pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> }, onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
+                 pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> },
+                 /** The usual routes' cards (checked while on screen), under "Where to". Null shows none. */
+                 usual: (@Composable () -> Unit)? = null,
+                 onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
     val ink = LocalInk.current
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -470,7 +514,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
     if (mapOn && located) {
         NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
-            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
+            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
@@ -506,7 +550,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
-                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
+                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     })
@@ -524,7 +568,8 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onWhereTo: (() -> Unit)?, onAboard: (() -> Unit)?, onOpenSaved: (String) -> Unit,
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
-                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit) = with(scope) {
+                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit,
+                        usual: (@Composable () -> Unit)?, onSettingsApp: () -> Unit) = with(scope) {
     if (onWhereTo != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
         val ink = LocalInk.current
         // "Where to now?", Home and Work: a route from here in one tap (goSection on iOS).
@@ -571,6 +616,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
             }
         }
     }
+    usual?.let { cards -> item("usual") { cards() } }
     if (state.available.size > 1 || state.filter.isActive) item("chips") {
         ModeChips(state.available, state.filter.included, state.filter.isActive) { vm.setFilter(state.filter.toggleOnly(it)) }
     }

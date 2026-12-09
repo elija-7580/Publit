@@ -95,7 +95,7 @@ struct OnboardingView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 10) {
                     promise("nosign", "No ads")
-                    promise("person.crop.circle.badge.xmark", "No account")
+                    promise("person.crop.circle.badge.questionmark", "No account needed")
                     promise("eye.slash", "No tracking")
                 }
                 .padding(.top, 4)

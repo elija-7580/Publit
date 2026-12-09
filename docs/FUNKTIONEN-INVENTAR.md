@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**303 Views, 11 App Intents, 5 Widgets in 114 Dateien.**
+**324 Views, 11 App Intents, 5 Widgets in 121 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -27,6 +27,34 @@
 
 ## `Sources/Shared/OpenShortcutIntent.swift`
 - App Intents: `OpenShortcutIntent`
+
+## `Sources/Sherlane/SherlaneAccountScreen.swift`
+- Views: `SherlaneAccountSettingsRow`, `SherlaneAccountScreen`, `SherlaneSyncStatusRow`, `SherlanePersonalInfoView`, `SherlaneSignInMethodsView`, `SherlaneChangePasswordView`, `SherlaneDeleteAccountView`
+- Sichtbare Texte: Sherlane account · Signed in · trips, stops and tickets synced · Sign in or create an account (optional) · Synced with your account · Personal information · Google and Apple sign-in · Change password · Set password · Account · Sign out · Delete account · Syncing… · Couldn't sync just now · Synced %@ · Not synced yet · Try again · Sync now · Save · Linked · Not linked · At least 12 characters, with a capital letter, a digit and a symbol. · Cancel
+
+## `Sources/Sherlane/SherlanePriceViews.swift`
+- Views: `SherlanePriceSection`, `SherlaneTicketLineRow`
+- Sichtbare Texte: Checking prices… · Try again · Prices · Prices from the operators' fare files and from staff, checked by Sherlane. Nothing is bought here. · No ticket is needed for this trip. · Price unknown · Total · This total is partial: some legs or tickets have no confirmed price. · There may be a cheaper set of tickets for this trip. · Prices as of %@ · Couldn't get the prices for this trip. · Free · Ticket · The price could not be checked just now. · Check this price: it has not been confirmed for a year. · Buy: %@
+
+## `Sources/Sherlane/SherlaneRegisterView.swift`
+- Views: `SherlaneRegisterView`
+- Sichtbare Texte: First name · Last name · Email · Password · Your password needs: · Confirm password · The passwords do not match. · Create account · Account created · Continue · You can now log in. · Fill in every field. · Enter a valid email address. · At least 12 characters, with a capital letter, a digit and a symbol.
+
+## `Sources/Sherlane/SherlaneShopView.swift`
+- Views: `SherlaneShopView`
+- Sichtbare Texte: From · Day · Where and when · Type a place and press return, then tap the place it means. · First name · Last name · Traveller · The name on the ticket. Needed before you order. · Search tickets · No tickets found for this trip. · Offers · Status · Booking · Problem · Check status again · Your order · This is a test order when the seller is a sandbox. · Shop · Order a test ticket · Enter your first and last name first.
+
+## `Sources/Sherlane/SherlaneSignInView.swift`
+- Views: `SherlaneAccountView`
+- Sichtbare Texte: Sherlane account · Email · Password · Sign in · Create account · Continue with Google
+
+## `Sources/Sherlane/SherlaneWalletViews.swift`
+- Views: `SherlaneTicketsCard`, `SherlaneWalletScreen`, `SherlaneTicketView`
+- Sichtbare Texte: Wallet and Sherlane tickets · Balance %@ · Shop · Search and order tickets from the sellers · Wallet · No wallet yet. It is made with your first top-up or purchase. · Balance · Held for orders · Available · No payments yet. · Payment history · The latest payments of your Sherlane wallet. · No tickets bought through Sherlane yet. · Bought tickets · No tickets kept on your account. · Imported tickets · Tickets bought elsewhere and kept on your Sherlane account. · Loading… · Try again · %1$@ – %2$@ · Valid until %@ · Valid from %@ · Ticket code · Reference · Status · Valid from · Valid until · Price · Sold by · Times are shown in this iPhone's time zone.
+
+## `Sources/Sherlane/UsualRouteViews.swift`
+- Views: `UsualRouteSaveSection`, `UsualRoutesSection`, `UsualRouteCard`, `UsualRoutesView`, `UsualRouteEditor`, `UsualDaysPicker`
+- Sichtbare Texte: You can keep up to 10 usual routes. Delete one to save another. · Save as usual route · A route you ride again and again: Publit checks it before you leave and tells you what changed. · Edit usual routes · Usual routes · This route's time zone is not known, so it is not checked before you leave. · Checking… · The price could not be checked just now. · Try again · Checked %@ · No usual routes yet · Plan a route you ride often and choose Save as usual route at the end of it. · %1$lld of %2$lld. Kept on this iPhone; copied to your Sherlane account when you are signed in. · This usual route was deleted · New usual route · Usual route · Cancel · Save · Delete this usual route? · Delete · Repeat on a schedule · Leave at · Warn me about changes · Notifications are off for Publit. Turn them on in iOS Settings to be warned. · Schedule · The leave time is on the clock of %@. · Publit checks the route before you leave and at 20:00 the evening before, and tells you each change once. · On iPhone, checks run when iOS allows, usually near this time. · Delete usual route · Weekdays · Every day · Choose at least one day.
 
 ## `Sources/Tickets/PassSamples.swift`
 - Views: `PassSampleView`
@@ -258,7 +286,7 @@
 
 ## `Sources/Views/PlanView.swift`
 - Views: `PlanView`, `DayChip`, `JourneyRail`, `ItineraryRow`, `TimelineBar`
-- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Whole day · Map · Routes · Plan · Via · Remove via · Stay · Move up · Move down · Add stop · Plan in sections · Plan each part separately · No station found near “%@”. · Where to? · not set · Earlier connections · Before %@ · Later connections were searched too. Try another time, or show all routes. · Show all routes · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Departed · Live data · Fare estimate: %@
+- Sichtbare Texte: Swap · Depart · Arrive · Last · When · Arrive by · Day · Depart at · Now · The latest you can leave and still get there tonight. · Search routes · Last connection: %@ · Recommended: %@ · Whole day · Map · Routes · Plan · Via · Remove via · Stay · Move up · Move down · Add stop · Plan in sections · Plan each part separately · No station found near “%@”. · Where to? · not set · Earlier connections · Before %@ · Later connections were searched too. Try another time, or show all routes. · Show all routes · Couldn't check the prices of these routes. · Try again · Later connections · After %@ · Updated %@ · Walk all the way · Cancelled · Change at %@ may be tight · Change at %@: %lld %% chance · Service changes on this route · Departed · Live data · Fare estimate: %@
 
 ## `Sources/Views/PublitLogo.swift`
 - Views: `PublitLogo`, `PublitAppIcon`

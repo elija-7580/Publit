@@ -12,6 +12,8 @@ struct PlanView: View {
     @State private var opened: OpenedRoute?
     /// Route rows on screen, to offer a jump to the recommended one while it is out of sight.
     @State private var visibleRows: Set<String> = []
+    /// Sherlane's prices for the route cards (`fares/price-many`).
+    @State private var routePrices = SherlaneRoutePrices()
     /// iPhone: all routes on one map (iPad has them on the big map next to the list).
     @State private var comparing = false
     /// "Plan in sections" opened from its tile.
@@ -628,6 +630,16 @@ struct PlanView: View {
             } else if let msg = plan.errorMessage, its.isEmpty {
                 Text(msg).foregroundStyle(.secondary)
             }
+            if routePrices.failed, !its.isEmpty {
+                // The prices failed: said once, with Try again; the cards show no price rather than a guess.
+                HStack(spacing: 10) {
+                    InlineNotice(text: L10n.t("Couldn't check the prices of these routes."))
+                    Spacer(minLength: 0)
+                    Button(L10n.t("Try again")) { Task { await routePrices.retry(its) } }
+                        .buttonStyle(.soft)
+                        .accessibilityIdentifier("routePricesRetry")
+                }
+            }
             if let note = plan.walkNote, !its.isEmpty {
                 // Found only with a longer walk: say so, the walk is part of the decision.
                 InlineNotice(text: note, systemImage: "figure.walk")
@@ -640,7 +652,8 @@ struct PlanView: View {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
                                      dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it),
-                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.timedLine(plan.vias, on: it))
+                                     viaLine: plan.vias.isEmpty ? nil : PlanVia.timedLine(plan.vias, on: it),
+                                     priceLine: routePrices.line(for: it))
                     }
                     .contentShape(Rectangle())
                 }
@@ -648,6 +661,8 @@ struct PlanView: View {
                 .accessibilityAddTraits(.isLink)
                 .accessibilityIdentifier("routeRow")
                 .id(it.routeKey)
+                // The cards' prices, in one call for the routes not priced yet (a new list, "Later connections").
+                .task(id: its.map(\.routeKey)) { if it.routeKey == its.first?.routeKey { await routePrices.load(its) } }
                 .onAppear { visibleRows.insert(it.routeKey) }
                 .onDisappear { visibleRows.remove(it.routeKey) }
                 // Area search (#223): the stop to be picked up at, shared in one tap.
@@ -826,6 +841,8 @@ struct ItineraryRow: View {
     var waitMark: LongerWait.Mark? = nil
     /// "Via Linz Hbf": the stops in between the route was asked to pass (Plan's "Add stop").
     var viaLine: String? = nil
+    /// Sherlane's price of the route ("€3.20", "€3.20 + price unknown", "Price unknown"); nil while not known.
+    var priceLine: String? = nil
 
     private var tz: String? { itinerary.legs.first?.from.tz }
 
@@ -932,6 +949,13 @@ struct ItineraryRow: View {
                     .foregroundStyle(Color.ink)
                     .lineLimit(2)
                     .accessibilityIdentifier("routeVia")
+            }
+            if let priceLine {
+                Label(priceLine, systemImage: "ticket")
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("routePrice")
             }
             if let waitMark, warnings.isEmpty, !itinerary.isCancelled {
                 RouteNoteLine(text: waitMark.text, tint: .secondary, symbol: "hourglass")

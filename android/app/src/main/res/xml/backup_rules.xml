@@ -4,6 +4,8 @@
 <!-- Android 11 and older: account session, bought tickets and passes never go into a cloud backup. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="publit-account.xml" />
+    <!-- The Sherlane account's sealed tokens (its Keystore key never leaves the phone, so a copy could not be opened anyway). -->
+    <exclude domain="sharedpref" path="publit-sherlane.xml" />
     <exclude domain="file" path="account-tickets.json" />
     <exclude domain="file" path="passes.json" />
     <exclude domain="file" path="passes/" />
