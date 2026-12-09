@@ -21,18 +21,35 @@ struct VehicleTrackingView: View {
     @State private var now = Date()
     @State private var camera: MapCameraPosition = .automatic
     @State private var follow = false
+    /// Your last place on this vehicle while riding it, with how far ahead of the times it was.
+    @State private var anchor: RideEstimate.Anchor?
+
+    /// Your place on the run while you ride it (a recent, precise fix, faster than walking).
+    private var riding: TripProgress? {
+        guard let l = location.location, Date().timeIntervalSince(l.timestamp) < 60, l.horizontalAccuracy >= 0,
+              l.horizontalAccuracy < 200 else { return nil }
+        return VehiclePositionSource.riding(LatLon(lat: l.coordinate.latitude, lon: l.coordinate.longitude),
+                                            speed: l.speed >= 0 ? l.speed : nil, stops: stops, path: shape, at: now)
+    }
 
     var body: some View {
-        let progress = TripProgress.at(now, stops: stops)
+        let riding = riding
+        let estimate = VehiclePositionSource.estimate(riding: riding, anchor: anchor, stops: stops,
+                                                      realTime: leg?.realTime ?? false, at: now)
+        let progress = estimate.progress
         let vehicle = TripProgress.position(progress, stops: stops, path: shape)
-        let source = VehiclePositionSource.of(progress, realTime: leg?.realTime ?? false)
         map(vehicle: vehicle)
-            .safeAreaInset(edge: .bottom) { panel(progress: progress, source: source) }
-            .overlay(alignment: .topTrailing) { followButton(enabled: vehicle != nil) }
+            .safeAreaInset(edge: .bottom) { panel(progress: progress, source: estimate.source) }
+            // Top left: the map's own buttons (your location, compass) sit top right.
+            .overlay(alignment: .topLeading) { followButton(vehicle: vehicle) }
             .navigationTitle(stopTime.lineName)
             .navigationBarTitleDisplayMode(.inline)
             .screenTrail("Track vehicle")
             .ticking(every: 5, now: $now)
+            .onChange(of: now) { _, t in
+                guard let p = self.riding else { return }
+                anchor = RideEstimate.Anchor.from(p, at: t, stops: stops)
+            }
             .onChange(of: vehicle) { _, v in
                 guard follow, let v else { return }
                 withAnimation(.easeInOut(duration: 0.6)) { camera = Self.centered(on: v) }
@@ -85,10 +102,11 @@ struct VehicleTrackingView: View {
         }
     }
 
-    private func followButton(enabled: Bool) -> some View {
-        Button {
+    private func followButton(vehicle: LatLon?) -> some View {
+        let enabled = vehicle != nil
+        return Button {
             follow.toggle()
-            if follow, let v = TripProgress.position(TripProgress.at(now, stops: stops), stops: stops, path: shape) {
+            if follow, let v = vehicle {
                 withAnimation { camera = Self.centered(on: v) }
             }
         } label: {

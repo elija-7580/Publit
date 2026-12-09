@@ -102,6 +102,10 @@ enum VehiclePositionSource: Equatable, Sendable {
     case timetable
     /// Not under way (not left the first stop yet, or arrived): no position to show.
     case unavailable
+    /// Your own location on the line while riding: you are on this vehicle.
+    case yourLocation
+    /// Carried on from your last location on the line with the stop times (no fix now).
+    case lastFix
 
     static func of(_ progress: TripProgress, realTime: Bool) -> VehiclePositionSource {
         switch progress {
@@ -115,6 +119,8 @@ enum VehiclePositionSource: Equatable, Sendable {
         case .liveTimes: return L10n.t("Position estimated from live stop times.")
         case .timetable: return L10n.t("No live data for this trip. Position estimated from the timetable.")
         case .unavailable: return L10n.t("Vehicle position unavailable right now.")
+        case .yourLocation: return L10n.t("Position from your location.")
+        case .lastFix: return L10n.t("Estimated from your last location and the stop times.")
         }
     }
 
@@ -123,6 +129,8 @@ enum VehiclePositionSource: Equatable, Sendable {
         case .liveTimes: return "dot.radiowaves.left.and.right"
         case .timetable: return "calendar"
         case .unavailable: return "questionmark.circle"
+        case .yourLocation: return "location.fill"
+        case .lastFix: return "location"
         }
     }
 }

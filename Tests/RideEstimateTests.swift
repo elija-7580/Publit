@@ -123,6 +123,25 @@ final class RideEstimateTests: XCTestCase {
         XCTAssertEqual(RideEstimate.usableLead(a, now: t0.addingTimeInterval(RideEstimate.leadFor + 1)), 0)
     }
 
+    func testRidingPutsTheVehicleOnYou() {
+        let st = stops(), now = t0.addingTimeInterval(130), here = st[2].coordinate
+        let p = VehiclePositionSource.riding(here, speed: 12, stops: st, path: [], at: now)
+        XCTAssertEqual(p, .atStop(index: 2))
+        XCTAssertEqual(VehiclePositionSource.estimate(riding: p, anchor: nil, stops: st, realTime: false, at: now).source, .yourLocation)
+        // Standing on the platform is no ride: the times decide.
+        XCTAssertNil(VehiclePositionSource.riding(here, speed: 0, stops: st, path: [], at: now))
+        XCTAssertNil(VehiclePositionSource.riding(here, speed: nil, stops: st, path: [], at: now))
+    }
+
+    func testWithoutAFixTheVehicleGoesOnFromTheLastOne() {
+        let st = stops(), now = t0.addingTimeInterval(200)
+        let anchor = RideEstimate.Anchor.from(.atStop(index: 2), at: t0.addingTimeInterval(60), stops: st)
+        let e = VehiclePositionSource.estimate(riding: nil, anchor: anchor, stops: st, realTime: false, at: now)
+        XCTAssertEqual(e.source, .lastFix)
+        XCTAssertEqual(e.progress, TripProgress.at(now.addingTimeInterval(180), stops: st))
+        XCTAssertEqual(VehiclePositionSource.estimate(riding: nil, anchor: nil, stops: st, realTime: false, at: now).source, .timetable)
+    }
+
     func testCountsStopsUndergroundFromTheLastFix() {
         // Last fix at stop 1 (t = 120 s). Then: stand, run, stop 2, run, stop 3 and standing there now.
         let anchor = RideEstimate.Anchor(stopIndex: 1, time: t0.addingTimeInterval(120), atStop: true)
