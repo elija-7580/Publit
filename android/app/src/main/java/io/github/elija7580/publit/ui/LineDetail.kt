@@ -127,7 +127,8 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                     }
                 }
             }
-            val alerts = departures.flatMap { it.serviceAlerts }.distinctBy { it.headerText }
+            // Sorted across all departures, so the two shown first are the most important (#387 review).
+            val alerts = departures.flatMap { it.serviceAlerts }.distinctBy { it.headerText }.sortedBy { Alerts.priority(it) }
             if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
             when {
                 leg != null -> {
