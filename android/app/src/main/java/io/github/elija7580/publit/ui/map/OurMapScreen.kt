@@ -13,8 +13,11 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
@@ -25,13 +28,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -225,11 +225,24 @@ fun OurMapScreen(
         when (val state = load) {
             MapLoad.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             is MapLoad.Ready -> AndroidView(
-                modifier = Modifier.fillMaxSize(),
+                // The page's own top bar would sit under the status bar (WebView reports no safe-area inset).
+                modifier = Modifier.fillMaxSize().statusBarsPadding(),
                 factory = { ctx ->
                     val view = WebView(ctx)
+                    // Without explicit MATCH_PARENT the WebView is measured as wrap_content, the page's
+                    // `html, body { height: 100% }` resolves to 0 and the map draws into a zero-height box.
+                    view.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     view.settings.javaScriptEnabled = true
                     view.settings.domStorageEnabled = true
+                    view.settings.setGeolocationEnabled(true)
+                    // The page's "you are here" dot: the WebView asks here, and gets Android's own answer. Without
+                    // this client every geolocation call is refused, and the locate button reloaded the page in a loop.
+                    view.webChromeClient = object : WebChromeClient() {
+                        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                            val sameOrigin = origin.trimEnd('/').equals(mapBase.trimEnd('/'), ignoreCase = true)
+                            callback.invoke(origin, sameOrigin && locationAllowed(), false)
+                        }
+                    }
                     CookieManager.getInstance().setAcceptCookie(true)
                     CookieManager.getInstance().setAcceptThirdPartyCookies(view, true)
                     view.webViewClient = object : WebViewClient() {
@@ -272,10 +285,6 @@ fun OurMapScreen(
                     attempt += 1
                 },
             )
-        }
-
-        IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.t("Back"))
         }
     }
 
