@@ -101,7 +101,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                 (blocked ?: note)?.let { n -> Text(n, color = ink.muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (active) {
-                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), share)
+                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), onClick = share)
                         Button(onClick = { TripSession.stop(ctx, store, saved!!); reminderOn = false; note = L10n.t("Trip ended") },
                             Modifier.weight(1f).height(48.dp), shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ink.danger, contentColor = androidx.compose.ui.graphics.Color.White)) {
@@ -113,7 +113,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             if (saved != null) { TripSession.forget(ctx, store, saved) } else { store.save(it, fromName, toName); io.github.elija7580.publit.data.SmartRouting.learn(it) }
                         }
                         BarIcon(Icons.Filled.CalendarMonth, L10n.t("Add to Calendar")) { openCalendar(ctx, ensureSaved()) }
-                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), share)
+                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), onClick = share)
                         if (it.startTime > Instant.now()) BarIcon(if (reminderOn) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
                             L10n.t(if (reminderOn) "Reminder on" else "Leave reminder")) {
                             val trip = ensureSaved()
