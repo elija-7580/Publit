@@ -101,8 +101,8 @@ object SherlaneAuth {
 
     /** A new account: email, password and the rider's full name ("First Last"). */
     suspend fun register(email: String, password: String, fullName: String) {
-        val reply = signIn("auth/register", emptyMap(), encodeJson(RegisterBody(email, password, fullName)))
-        adopt(reply)
+        // The server answers {"message":"USER_REGISTERED"} with no session: the rider then signs in, as in the MAUI app.
+        apiCall(AppConfig.apiBaseUrl, "POST", "auth/register", emptyMap(), emptyMap(), encodeJson(RegisterBody(email, password, fullName)))
     }
 
     /** Google (Credential Manager shows the account sheet). Throws when Google is not set up in this build. */

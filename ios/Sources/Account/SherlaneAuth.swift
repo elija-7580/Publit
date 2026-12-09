@@ -54,8 +54,8 @@ final class SherlaneAuth: ObservableObject {
 
     /// Creates the account, then signs in with the same address (the server answers a registration with no session).
     func register(email: String, password: String, fullName: String) async throws {
+        // The server answers USER_REGISTERED with no session: the rider then signs in, as in the MAUI app.
         try await client.postVoid("auth/register", body: RegisterBody(email: email, password: password, fullName: fullName), authorized: false)
-        try await login(email: email, password: password)
     }
 
     /// `idToken` is the Google ID token from `GoogleSignInFlow` (authorization code with PKCE, no Google SDK).

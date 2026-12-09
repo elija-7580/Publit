@@ -11,7 +11,7 @@
 
 ## `ios/Sources/Account/SherlaneRegisterView.swift`
 - Views: `SherlaneRegisterView`
-- Sichtbare Texte: First name · Last name · Email · Password · At least 12 characters, with a capital letter, a digit and a symbol. · Confirm password · The passwords do not match. · Create account · Fill in every field. · Enter a valid email address.
+- Sichtbare Texte: First name · Last name · Email · Password · Your password needs: · Confirm password · The passwords do not match. · Create account · Account created · Continue · You can now log in. · Fill in every field. · Enter a valid email address. · At least 12 characters, with a capital letter, a digit and a symbol.
 
 ## `ios/Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`

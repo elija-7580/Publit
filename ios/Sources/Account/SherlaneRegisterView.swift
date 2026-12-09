@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Create a Sherlane account (owner, 2026-12-09): its own screen, pushed from "Create account" on the sign-in screen. The
 /// fields are checked before anything is sent (`SherlaneRegisterRules`); the server's answer is shown as on sign-in. Once
-/// the account is made the app signs in with it, and the sign-in screen below closes itself and this one with it.
+/// the account is made it says "Account created / You can now log in." and goes back to the sign-in screen, as the MAUI app did.
 struct SherlaneRegisterView: View {
     @ObservedObject private var auth = SherlaneAuth.shared
     @State private var firstName = ""
@@ -15,6 +15,8 @@ struct SherlaneRegisterView: View {
     @State private var confirmPassword = ""
     @State private var busy = false
     @State private var message: String?
+    @State private var created = false
+    @Environment(\.dismiss) private var dismiss
 
     private var passwordsDiffer: Bool {
         !confirmPassword.isEmpty && password != confirmPassword
@@ -36,9 +38,15 @@ struct SherlaneRegisterView: View {
             Section {
                 SecureField(L10n.t("Password"), text: $password)
                     .textContentType(.newPassword)
-                // Sherlane's rule (its Identity options), said before the server refuses it.
-                Text(L10n.t("At least 12 characters, with a capital letter, a digit and a symbol."))
-                    .font(.footnote).foregroundStyle(.secondary)
+                // Sherlane's rule (its Identity options), ticked as it is met, as in the MAUI app.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.t("Your password needs:"))
+                    ForEach(SherlaneRegisterRules.checklist(password), id: \.rule) { item in
+                        Label(L10n.t(item.rule), systemImage: item.met ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(item.met ? .green : .secondary)
+                    }
+                }
+                .font(.footnote)
                 SecureField(L10n.t("Confirm password"), text: $confirmPassword)
                     .textContentType(.newPassword)
                 if passwordsDiffer {
@@ -56,6 +64,11 @@ struct SherlaneRegisterView: View {
         }
         .navigationTitle(L10n.t("Create account"))
         .disabled(busy)
+        .alert(L10n.t("Account created"), isPresented: $created) {
+            Button(L10n.t("Continue")) { dismiss() }
+        } message: {
+            Text(L10n.t("You can now log in."))
+        }
     }
 
     private func submit() {
@@ -72,6 +85,7 @@ struct SherlaneRegisterView: View {
         Task {
             do {
                 try await auth.register(email: address, password: secret, fullName: name)
+                created = true
             } catch {
                 message = AccountMessage.text(for: error)
             }
@@ -97,6 +111,17 @@ enum SherlaneRegisterRules {
             case .passwordsDiffer: return L10n.t("The passwords do not match.")
             }
         }
+    }
+
+    /// Each part of the rule and whether the password meets it, in the MAUI app's order.
+    static func checklist(_ p: String) -> [(rule: String, met: Bool)] {
+        let v = p.unicodeScalars.map(\.value)
+        return [
+            ("at least 12 characters", p.count >= 12),
+            ("a number", v.contains { (48...57).contains($0) }),
+            ("a capital letter", v.contains { (65...90).contains($0) }),
+            ("a symbol", v.contains { !((65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0)) }),
+        ]
     }
 
     static func anyEmpty(_ fields: String...) -> Bool {

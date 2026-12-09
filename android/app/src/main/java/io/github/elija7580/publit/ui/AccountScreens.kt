@@ -142,8 +142,13 @@ fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    var created by remember { mutableStateOf(false) }
 
-    LaunchedEffect(s is AuthState.SignedIn) { if (s is AuthState.SignedIn) onDone() }
+    // As in the MAUI app: "Account created / You can now log in.", then back to the sign-in screen.
+    if (created) {
+        AlertDialog(onDismissRequest = onDone, confirmButton = { TextButton(onDone) { Text(L10n.t("Continue")) } },
+            title = { Text(L10n.t("Account created")) }, text = { Text(L10n.t("You can now log in.")) })
+    }
 
     fun create() {
         val mail = email.trim()
@@ -159,6 +164,7 @@ fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
         scope.launch {
             try {
                 SherlaneAuth.register(mail, password, "${first.trim()} ${last.trim()}")
+                created = true
             } catch (e: Exception) {
                 problem = accountProblem(e)
             } finally {
@@ -186,7 +192,7 @@ fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
                     OutlinedTextField(password, { password = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text(L10n.t("Password")) }, visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        supportingText = { Text(L10n.t(PASSWORD_RULE), fontSize = 12.sp) })
+                        supportingText = { PasswordChecklist(password) })
                     OutlinedTextField(confirm, { confirm = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         label = { Text(L10n.t("Confirm password")) }, visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
@@ -198,5 +204,22 @@ fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
             }
         }
         problem?.takeIf { it.isNotEmpty() }?.let { item { Text(it, color = ink.danger, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp)) } }
+    }
+}
+
+/** The MAUI app's live checklist: each part of the server's rule, ticked once the password meets it. */
+@Composable
+private fun PasswordChecklist(p: String) {
+    val ink = LocalInk.current
+    Column {
+        Text(L10n.t("Your password needs:"), fontSize = 12.sp)
+        listOf(
+            (p.length >= 12) to "at least 12 characters",
+            p.any { it.isDigit() } to "a number",
+            p.any { it.isUpperCase() } to "a capital letter",
+            p.any { !it.isLetterOrDigit() } to "a symbol",
+        ).forEach { (met, rule) ->
+            Text((if (met) "✓ " else "○ ") + L10n.t(rule), fontSize = 12.sp, color = if (met) ink.live else ink.muted)
+        }
     }
 }
