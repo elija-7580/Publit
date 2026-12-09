@@ -242,6 +242,7 @@ struct LineDetailView: View {
                 Button { favorites.toggle(savedLine) } label: {
                     Label(favorites.containsLine(savedLine.id) ? L10n.t("Saved line") : L10n.t("Save line"),
                           systemImage: favorites.containsLine(savedLine.id) ? "star.fill" : "star")
+                        .confirmPulse(favorites.containsLine(savedLine.id))
                 }
             }
         }

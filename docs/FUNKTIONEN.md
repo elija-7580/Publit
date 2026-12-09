@@ -267,6 +267,7 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 
 ## 12. Routendetail (Itinerary) – `ItineraryDetailView`
 
+- Aus der Ergebnisliste geöffnet, wächst die Seite aus der angetippten Routenzeile heraus (iOS 18+, §25 „Bewegung“).
 - **LeaveHero**: „Leave now“ / „Leave in x min“ und Ankunftszeit – die entscheidende Zahl; beginnt die Route mit der Fahrt (man steht an der Haltestelle), „Departs in x min“ / „Board here“.
 - Statusbanner (Live / Timetable, „This trip is cancelled.“, „Service changes on this route“), „Updated HH:MM“.
 - **Karte** der Route (`RouteMap`, Linien in Betreiberfarbe, Fußwege gepunktet; Ausschnitt an das Seitenverhältnis der Karte angepasst, damit Start und Ziel immer sichtbar sind); Vergleichskarte (`CompareMapView`).
@@ -572,6 +573,8 @@ Das Panel hat eigene Ränder (`panelSafeArea`, `panelMargins`, Issue #113): Seit
 ## 25. Gemeinsame UI-Bausteine (`Views/Components`)
 
 Welcher Baustein für welche Aufgabe gilt (iOS und Android), steht in `docs/design/README.md` → „One building block per job“.
+
+**Bewegung (`Motion.swift`, Dez. 2026, Design-Regeln in `docs/design/README.md` §5):** `confirmPulse(_:)` – Speichern-/Favoriten-Tasten (Fahrt speichern in der Aktionsleiste, Haltestelle speichern, Linie speichern auf Linie und Fahrt, Verbindung speichern im Planer) wechseln ihr Symbol mit weicher Überblendung, schwellen beim Einschalten einmal kurz an und geben einen leichten Erfolgs-Haptik-Stoß; beim Ausschalten und beim Öffnen des Screens nicht. Mit „Bewegung reduzieren“ nur Symbolwechsel und Haptik. `expandSource(id:in:)` + `expands(from:in:)` – die Routendetails wachsen aus der angetippten Routenzeile der Ergebnisliste heraus und schrumpfen beim Zurück wieder hinein (iOS 18+, Zoom-Übergang; iOS 17 normaler Übergang; aus anderen Stellen geöffnet, z. B. Vergleich, ebenfalls normal). Android: `ConfirmIcon` für dieselben Tasten.
 
 `LineBadge`, `DepartureRow`, `DurationFigure`, `ModeFilterBar`, `CoverageBanner`/`CoverageMark`, `OfflineNote`, `LiveTripBar`, `LogoLoader` („Loading…“; Dez. 2026 überall für Laden einer Seite oder Liste, auch Wünsche, Unterstützen, Woanders umsteigen, Weiterfahren, Fahrzeug verfolgen, erkannte Fahrt, eigene Fahrpläne „Reading timetable…“ und Kasse „Checking prices …“), `EmptyState` (Dez. 2026 einziger Leer-/Fehlerzustand: Nearby ohne Standort/ohne Abfahrten/Filter, Tickets, vergangene Fahrten, Fahrt nicht gefunden, geteilte Route, Ticket-Import und -Archiv; Titel, optionale Zeile, optionale Taste), `ChipButtonStyle` (`.chip`, `.chip(selected:)`), `BevelSegmented`, `Notice`/`InlineNotice`, `WhereToField`, `PlaceKeyRow`, `RaisedKey`, `BevelField`, `InkProgress`, `SignatureDot`, `ReadableWidth`, `Ticking` (zusammen mit `Ticker`: tickt sofort neu, wenn die App wieder aktiv wird oder sich die Systemuhr/Zeitzone ändert), `AttributionFooter`, `PublitLogo`/`PublitAppIcon`, Kartenstil `PublitMapStyle`, Karten `TransitMapView` (Apple) / `GoogleMapView`.
 

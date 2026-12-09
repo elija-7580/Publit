@@ -10,6 +10,8 @@ struct PlanView: View {
     @Environment(LocationManager.self) private var location
     @State private var picking: PickTarget?
     @State private var opened: OpenedRoute?
+    /// The route row a page grows out of (expand the same element, docs/design §5).
+    @Namespace private var routeRows
     /// Route rows on screen, to offer a jump to the recommended one while it is out of sight.
     @State private var visibleRows: Set<String> = []
     /// iPhone: all routes on one map (iPad has them on the big map next to the list).
@@ -233,7 +235,9 @@ struct PlanView: View {
                 waited += 1
             }
         }
-        .navigationDestination(item: $opened) { route in detail(route.itinerary) }
+        .navigationDestination(item: $opened) { route in
+            if route.fromRow { detail(route.itinerary).expands(from: route.id, in: routeRows) } else { detail(route.itinerary) }
+        }
         // Stops in between, each section its own way to travel (#144).
         .navigationDestination(isPresented: $planningSections) {
             // "Arrive by" carries over as "Be there by" at the destination.
@@ -248,6 +252,7 @@ struct PlanView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { favorites.toggleConnection(from: from, to: to) } label: {
                         Image(systemName: saved ? "star.fill" : "star")
+                            .confirmPulse(saved)
                     }
                     .accessibilityLabel(Text(saved ? "Saved connection" : "Save connection"))
                     .accessibilityIdentifier("saveConnection")
@@ -642,7 +647,7 @@ struct PlanView: View {
             }
 
             ForEach(its, id: \.routeKey) { it in
-                Button { opened = OpenedRoute(itinerary: it) } label: {
+                Button { opened = OpenedRoute(itinerary: it, fromRow: true) } label: {
                     HStack(spacing: 8) {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
                                      badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
@@ -654,6 +659,7 @@ struct PlanView: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(.isLink)
                 .accessibilityIdentifier("routeRow")
+                .expandSource(id: it.routeKey, in: routeRows)
                 .id(it.routeKey)
                 .onAppear { visibleRows.insert(it.routeKey) }
                 .onDisappear { visibleRows.remove(it.routeKey) }

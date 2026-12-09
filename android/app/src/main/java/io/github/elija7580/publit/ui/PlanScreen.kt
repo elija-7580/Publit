@@ -197,7 +197,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                     val c = io.github.elija7580.publit.data.SavedConnection.of(from.name, from.point, to.name, to.point)
                     val on = saved.containsConnection(c)
                     IconButton(onClick = { favorites.toggle(c) }) {
-                        Icon(if (on) Icons.Filled.Star else Icons.Filled.StarBorder, L10n.t(if (on) "Saved connection" else "Save connection"))
+                        ConfirmIcon(on, Icons.Filled.Star, Icons.Filled.StarBorder, L10n.t(if (on) "Saved connection" else "Save connection"))
                     }
                 }
                 IconButton(onClick = onSettings, modifier = Modifier.padding(end = 8.dp)) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
