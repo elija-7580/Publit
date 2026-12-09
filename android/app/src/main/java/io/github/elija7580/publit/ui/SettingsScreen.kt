@@ -88,6 +88,8 @@ import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.ui.profile.PublitLinks
 
 const val ONBOARDING_DONE_KEY = "onboardingDone"
+/** The install (first install time) the onboarding was done on; a restored backup on a new install does not match. */
+const val ONBOARDING_INSTALL_KEY = "onboardingInstall"
 private const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
 @Composable

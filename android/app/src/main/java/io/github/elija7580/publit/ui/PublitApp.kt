@@ -148,7 +148,18 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         }
         var savedLine by remember { mutableStateOf<io.github.elija7580.publit.data.SavedLine?>(null) }
         var pickFor by remember { mutableStateOf<Pair<String, (io.github.elija7580.publit.data.SavedPlace) -> Unit>?>(null) }
-        var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false)) }
+        val appContext = androidx.compose.ui.platform.LocalContext.current
+        // Android's Auto Backup restores "onboarding done" on a reinstall, which skipped the onboarding and with it
+        // the permission prompts. A fresh install (installed and never updated) whose stored install time is not this
+        // one gets the onboarding again; an ordinary update keeps it done.
+        val installTime = remember {
+            runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0) }.getOrNull()
+        }
+        val restoredOnFreshInstall = remember {
+            installTime != null && installTime.firstInstallTime == installTime.lastUpdateTime &&
+                prefs.getLong(ONBOARDING_INSTALL_KEY, -1L) != installTime.firstInstallTime
+        }
+        var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false) || restoredOnFreshInstall) }
         /** A fresh install gets the onboarding, not the "What's new" note. */
         val freshInstall = remember { onboarding }
         /** The "What's new" story opened from Profile, Settings or publit://whatsnew (without "Try it", as on iOS). */
@@ -491,7 +502,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             }
             }
         }
-        val requestLocation = { askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+        // Location, and on Android 13+ notifications (trip reminders, disruptions), asked together at the start.
+        val requestLocation = {
+            val wanted = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            if (android.os.Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
+            askLocation.launch(wanted.toTypedArray())
+        }
         val nearbyAccess by vm.state.collectAsStateWithLifecycle()
         val needsLocation = nearbyAccess.access == LocationAccess.NOT_ASKED
         // The guided tour (onboarding, or again from Profile) over the tabs; it opens the tabs itself.
@@ -505,7 +521,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         }
         TourOverlay(needsLocation, onAskLocation = requestLocation)
         if (onboarding) androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = ink.ground) {
-            fun done() { prefs.edit().putBoolean(ONBOARDING_DONE_KEY, true).apply(); onboarding = false }
+            fun done() {
+                prefs.edit().putBoolean(ONBOARDING_DONE_KEY, true)
+                    .putLong(ONBOARDING_INSTALL_KEY, installTime?.firstInstallTime ?: -1L).apply()
+                onboarding = false
+            }
             OnboardingScreen(
                 onSkip = { requestLocation(); done() },
                 onTour = { done(); TourGuide.start() })
