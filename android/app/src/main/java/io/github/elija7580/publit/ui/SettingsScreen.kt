@@ -91,7 +91,9 @@ fun PublitAppIcon(size: Dp) {
 
 /** Settings (SettingsView on iOS), the parts that exist on Android so far. */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onTickets: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onTickets: () -> Unit = {},
+                   /** Opens the optional account: "account" (sign in) or "profile" (the signed-in account). */
+                   onAccount: (String) -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -129,6 +131,8 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
         // short page of its own with the groups it always had. The search finds every single setting.
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (page == null) {
+                // The optional Sherlane account (owner, 2026-12-09): at the top, above the search.
+                item { io.github.elija7580.publit.ui.profile.AccountCard(onAccount) }
                 item {
                     androidx.compose.material3.OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         placeholder = { Text(L10n.t("Search settings")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
@@ -488,8 +492,9 @@ fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
             if (step == 0) {
                 PublitAppIcon(72.dp)
                 Text(L10n.t("Public transport, without the noise."), color = ink.ink, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp)
-                Text(L10n.t("Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)
-                listOf(Icons.Filled.Block to "No ads", Icons.Filled.NoAccounts to "No account", Icons.Filled.VisibilityOff to "No tracking").forEach { (icon, title) ->
+                Text(L10n.t("Departures near you, routes wherever you go and a guide until you get off. No ads, no account needed, no tracking."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)
+                // The account is optional (owner, 2026-12-09): the app works without one.
+                listOf(Icons.Filled.Block to "No ads", Icons.Filled.NoAccounts to "No account needed", Icons.Filled.VisibilityOff to "No tracking").forEach { (icon, title) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(icon, null, Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(ink.fill).padding(7.dp), tint = Signature)
                         Spacer(Modifier.width(12.dp))

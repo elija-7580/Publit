@@ -23,6 +23,8 @@ class PublitApplication : Application() {
     val passes by lazy { io.github.elija7580.publit.tickets.PassStore(filesDir) }
     val trips by lazy { io.github.elija7580.publit.data.TripStore(filesDir) }
     val favorites by lazy { io.github.elija7580.publit.data.FavoritesStore(getSharedPreferences("publit", MODE_PRIVATE)) }
+    /** Usual routes, kept on this phone (and copied to the optional account when signed in). */
+    val usualRoutes by lazy { io.github.elija7580.publit.sherlane.UsualRouteStore(filesDir) }
 
     override fun onCreate() {
         super.onCreate()
@@ -39,6 +41,12 @@ class PublitApplication : Application() {
         client = TransitousClient(cacheDir = cacheDir)
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
+        // The optional Sherlane account: restores a signed-in account from its sealed tokens, then keeps the phone's usual
+        // routes, saved stops and trips copied with it while signed in (signed out, nothing is sent).
+        io.github.elija7580.publit.data.SherlaneAuth.init(this)
+        io.github.elija7580.publit.sherlane.AccountSync.start(this, usualRoutes, favorites, trips)
+        // The usual routes' checks (leave time less the lead, 20:00 the evening before), armed from this phone's copy.
+        runCatching { io.github.elija7580.publit.sherlane.UsualRouteAlarms.syncAll(this, usualRoutes.routes.value) }
         Thread { runCatching { client.pruneDisk() } }.start()
         // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
         kotlinx.coroutines.MainScope().launch {

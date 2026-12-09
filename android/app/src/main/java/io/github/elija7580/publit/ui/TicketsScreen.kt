@@ -110,7 +110,9 @@ import java.time.format.DateTimeFormatter
 /** The Tickets tab (PassWalletView on iOS): valid now, upcoming, without dates, expired; older ones in the archive. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit,
+                     /** Under the title: the My tickets | Shop switch, the AI readings and the account's tickets (signed in). */
+                     top: (@Composable () -> Unit)? = null) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
     val now = Instant.now()
@@ -123,6 +125,7 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                     IconButton(onClick = onAdd, modifier = Modifier.padding(end = 8.dp).tourTarget(TourTarget.ADD_TICKET)) { Icon(Icons.Filled.Add, L10n.t("Add ticket")) }
                 }
             }
+            top?.let { content -> item("accountTop") { content() } }
             if (passes.isEmpty()) item {
                 EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
                     L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {

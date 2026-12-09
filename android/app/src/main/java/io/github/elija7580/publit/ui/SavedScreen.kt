@@ -68,7 +68,8 @@ import java.time.Instant
 fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.TripStore, onOpenTrip: (String) -> Unit, onPastTrips: () -> Unit,
                 onRoute: (SavedPlace) -> Unit, onOpenStop: (SavedPlace) -> Unit,
                 onOpenLine: (SavedLine) -> Unit, onSearch: (title: String, (SavedPlace) -> Unit) -> Unit, onSettings: () -> Unit,
-                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}) {
+                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {},
+                onUsualRoutes: (() -> Unit)? = null) {
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -140,6 +141,11 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 if (past.isNotEmpty() || ts.lostTime.isNotEmpty()) {
                     if (upcoming.isNotEmpty()) Divider()
                     Text(L10n.t("Past trips"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
+                }
+                // Usual routes (owner, 2026-12-09): kept on this phone, checked before you leave.
+                if (onUsualRoutes != null) {
+                    if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Divider()
+                    Text(L10n.t("Usual routes"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onUsualRoutes).padding(16.dp))
                 }
             }
             if (upcoming.isEmpty()) Text(L10n.t("Save a route to see it here, add it to your calendar and get a reminder when to leave."),

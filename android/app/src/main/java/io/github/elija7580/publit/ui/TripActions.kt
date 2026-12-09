@@ -8,6 +8,7 @@ import android.os.Build
 import android.provider.CalendarContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.StopCircle
@@ -158,9 +160,43 @@ private fun BarIcon(icon: ImageVector, title: String, onClick: () -> Unit) {
     }
 }
 
-/** "Buy ticket" per operator (TicketSection on iOS). DB opens on the user's connection; every link opens in the browser. */
+/**
+ * The tickets part of a route (planned, saved or shared): the prices from Sherlane's fares (`fares/price`, no account needed), the
+ * operators' ticket links, and "Save as usual route".
+ */
 @Composable
 fun TicketLinksCard(it: Itinerary) {
+    val legs = remember(it) { io.github.elija7580.publit.sherlane.RouteLegs.fromLegs(it.legs).take(io.github.elija7580.publit.sherlane.RouteLegs.MAX_LEGS) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (legs.any { l -> l.isTransit }) io.github.elija7580.publit.sherlane.JourneyPriceCard(legs)
+        OperatorTicketLinks(it)
+        SaveAsUsualRow(it)
+    }
+}
+
+/** "Save as usual route": a name and a schedule, then Publit checks the route before you leave (owner, 2026-12-09). */
+@Composable
+private fun SaveAsUsualRow(it: Itinerary) {
+    if (it.transitLegs.isEmpty()) return
+    val ink = LocalInk.current
+    var open by remember { mutableStateOf(false) }
+    val name = remember(it) { "${it.legs.firstOrNull()?.from?.name.orEmpty()} → ${it.legs.lastOrNull()?.to?.name.orEmpty()}" }
+    if (open) io.github.elija7580.publit.sherlane.SaveUsualRouteDialog(it, name) { open = false }
+    InkCard {
+        Row(Modifier.fillMaxWidth().clickable { open = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Repeat, null, Modifier.size(20.dp), tint = ink.ink)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(L10n.t("Save as usual route"), fontWeight = FontWeight.SemiBold)
+                Text(L10n.t("Checked for changes before you leave, on the days you pick."), color = ink.muted, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+/** "Buy ticket" per operator (TicketSection on iOS). DB opens on the user's connection; every link opens in the browser. */
+@Composable
+private fun OperatorTicketLinks(it: Itinerary) {
     val links = remember(it) { io.github.elija7580.publit.data.TicketLinks.links(it) }
     if (it.isDirect || links.isEmpty()) return
     val ink = LocalInk.current
