@@ -243,8 +243,6 @@ struct RootView: View {
                 }
             }
         }
-        // iPad and wide screens: an accent that white text can sit on in dark mode (#367).
-        .tint(wide || UIDevice.current.userInterfaceIdiom == .pad ? Color.wideTint : Color.ink)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rootWidth = $0 }
         .sheet(item: $app.sharedTicketFile) { file in
             PassImportView(sharedURL: file.url)
@@ -508,14 +506,18 @@ private struct AdaptiveTabs: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Nearby", systemImage: "location.circle", value: AppTab.nearby) { RootTab.content(.nearby, wide: wide) }
-            Tab("Plan", systemImage: "calendar", value: AppTab.plan) { RootTab.content(.plan, wide: wide) }
+            Tab("Nearby", systemImage: "location.circle", value: AppTab.nearby) { RootTab.content(.nearby, wide: wide).tint(Color.ink) }
+            Tab("Plan", systemImage: "calendar", value: AppTab.plan) { RootTab.content(.plan, wide: wide).tint(Color.ink) }
             if showsTickets || tab == .tickets {
-                Tab("Tickets", systemImage: "ticket", value: AppTab.tickets) { RootTab.content(.tickets, wide: wide) }
+                Tab("Tickets", systemImage: "ticket", value: AppTab.tickets) { RootTab.content(.tickets, wide: wide).tint(Color.ink) }
             }
-            Tab("Saved", systemImage: "star", value: AppTab.favorites) { RootTab.content(.favorites, wide: wide) }
+            Tab("Saved", systemImage: "star", value: AppTab.favorites) { RootTab.content(.favorites, wide: wide).tint(Color.ink) }
         }
         .tabViewStyle(.sidebarAdaptable)
+        // Only the tab bar / sidebar itself: on a wide screen iPadOS fills the focused row with the
+        // accent and writes white on it, which light ink made unreadable in dark mode (#367). The
+        // screens inside keep ink, so buttons and links stay readable.
+        .tint(wide ? Color.wideTint : Color.ink)
     }
 }
 
