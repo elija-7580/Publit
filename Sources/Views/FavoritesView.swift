@@ -73,6 +73,9 @@ struct FavoritesView: View {
 
             upcomingTrips
 
+            // Usual routes (owner, 2026-12-09): checked while on screen; kept on this iPhone, synced when signed in.
+            UsualRoutesSection()
+
             if !favorites.connections.isEmpty {
                 Section("Connections") {
                     ForEach(favorites.connections) { c in

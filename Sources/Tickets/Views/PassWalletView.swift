@@ -46,6 +46,8 @@ struct PassWalletView: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 // Tickets bought in Publit, from the account (only when signed in).
                 AccountTicketsCard()
+                // The optional Sherlane account: wallet, bought and imported tickets, and the Shop when it is on.
+                SherlaneTicketsCard()
                 if groups.isEmpty {
                     Text("No current tickets").font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
                 }
@@ -80,12 +82,16 @@ struct PassWalletView: View {
     }
 
     private var empty: some View {
-        EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
-                   message: L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.")) {
-            Button { importing = true } label: { Text("Add ticket") }
-                .buttonStyle(.ink)
+        VStack(spacing: 0) {
+            // Signed in to Sherlane, its wallet and tickets are reachable with no ticket on this iPhone too.
+            SherlaneTicketsCard().padding([.horizontal, .top])
+            EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
+                       message: L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.")) {
+                Button { importing = true } label: { Text("Add ticket") }
+                    .buttonStyle(.ink)
+            }
+            .frame(maxHeight: .infinity)
         }
-        .frame(maxHeight: .infinity)
     }
 }
 

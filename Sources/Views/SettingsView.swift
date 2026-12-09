@@ -104,7 +104,11 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    // Publit is a community project: what comes next is voted on, so this comes first.
+                    // The optional Sherlane account (owner, 2026-12-09): first, above the community card.
+                    Section {
+                        SherlaneAccountSettingsRow()
+                    }
+                    // Publit is a community project: what comes next is voted on, so this comes right after.
                     Section {
                         // A normal row: card and "What's new" share one rounded group.
                         CommunityCard(open: { showWishes = true }, support: { showSupport = true }, boxed: false)
