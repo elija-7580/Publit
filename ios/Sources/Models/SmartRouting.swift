@@ -276,6 +276,7 @@ enum SmartRouting {
               cyclingSpeedRange.contains(v) else { return nil }
         return (v * 100).rounded() / 100
     }
+}
 
 extension Comparable {
     func clamped(to range: ClosedRange<Self>) -> Self { min(max(self, range.lowerBound), range.upperBound) }
