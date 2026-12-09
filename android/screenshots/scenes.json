@@ -18,7 +18,7 @@
      "requires": ["/api/v6/stoptimes"], "tolerance": 0.004, "timeout": 150},
     {"id": "plan", "title": "Routenplanung",
      "steps": [{"link": "publit://place?lat=48.3538&lon=11.7861&name=Flughafen%20M%C3%BCnchen"}],
-     "expect": [["flughafen"], ["u6", "s1", "s8"]],
+     "expect": [["flughafen"], ["u6", "s1", "s8", "universitat"]],
      "requires": ["/api/v6/plan"], "tolerance": 0.004, "timeout": 150},
     {"id": "live", "title": "Fahrtbegleitung", "offset": -18, "seed": "live",
      "steps": [{"link": "publit://trip/demo-live"}],
