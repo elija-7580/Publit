@@ -111,6 +111,10 @@ fun OurMapScreen(
     var dialog by remember { mutableStateOf<MapDialog?>(null) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var locationPending by remember { mutableStateOf(false) }
+    // Publit's colours on the page (in the app only), following the app's appearance setting.
+    val skin = PublitMapSkin.css(io.github.elija7580.publit.ui.LocalInk.current)
+    val currentSkin by androidx.compose.runtime.rememberUpdatedState(skin)
+    LaunchedEffect(skin) { webView?.evaluateJavascript(PublitMapSkin.script(skin), null) }
 
     // A fresh ticket for each attempt. A failure is shown with Retry; no substitute page is loaded.
     LaunchedEffect(attempt) {
@@ -259,6 +263,12 @@ fun OurMapScreen(
                                 }
                                 MapNavigation.Block -> true
                             }
+
+                        override fun onPageFinished(v: WebView, url: String) {
+                            if (OurMapHandoffParser.classify(url, mapBase) == MapNavigation.Internal) {
+                                v.evaluateJavascript(PublitMapSkin.script(currentSkin), null)
+                            }
+                        }
 
                         override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) {
                             if (request.isForMainFrame) load = MapLoad.Failed(offline = !isOnline(ctx))
