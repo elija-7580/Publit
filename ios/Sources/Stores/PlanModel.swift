@@ -220,7 +220,6 @@ final class PlanModel {
     /// A message instead of routes (a shared place that could not be found).
     func showError(_ message: String) {
         itineraries = []
-        waitingRoutes = []
         errorMessage = message
     }
     /// Said above the routes when they were only found with a longer walk than usual (the stop is far).
@@ -247,24 +246,14 @@ final class PlanModel {
     @ObservationIgnored var history: SearchHistoryStore = .shared
 
     /// The routes in time order, always: the list reads like a timetable, later routes further down.
-    /// What fits best (recommended, fastest, fewest changes, least walking) is marked, not sorted
-    /// to the top. Smart routing drops routes another one beats on everything.
+    /// No route is ranked, recommended or labelled by the app (owner, 2026-12-09). Smart routing drops
+    /// routes another one beats on everything.
     var sortedItineraries: [Itinerary] {
         // Area routes come best first (`AreaPlan.ranked`): the point is which stop works best.
         if fromArea != nil || toArea != nil { return itineraries }
         let list = SmartRouting.isEnabled ? SmartRouting.pruned(itineraries) : itineraries
-        // Earlier departures that only wait longer (`LongerWait`) join after pruning: pruning would drop them again.
-        let known = Set(list.map(\.rideKey))
-        let waits = RouteLineFilter.filter(waitingRoutes.filter { !known.contains($0.rideKey) }, line: line)
-        return Self.timetableOrder(list + waits, arriveBy: timeMode == .arriveBy)
+        return Self.timetableOrder(list, arriveBy: timeMode == .arriveBy)
     }
-
-    /// Earlier departures the router leaves out because they wait longer at a change (`LongerWait`),
-    /// for the routes on screen; each marked with the wait. Not ranked, not counted for the labels.
-    private(set) var waitingRoutes: [Itinerary] = []
-    private(set) var waitMarks: [String: LongerWait.Mark] = [:]
-    func waitMark(for it: Itinerary) -> LongerWait.Mark? { waitMarks[it.routeKey] }
-
 
     /// Departure order when searching by departure, arrival order when searching "Arrive by":
     /// the time the user asked about is the one that always grows down the list. Ties fall back to
@@ -289,12 +278,6 @@ final class PlanModel {
             : isLive ? "now" : String(Int(date.timeIntervalSince1970 / 60))
         let area = isAreaSearch ? "|area\(fromRadiusKm ?? 0)-\(toRadiusKm ?? 0)" : ""
         return "\(from.key)|\(to?.key ?? "-")|\(timeMode.rawValue)|\(t)|\(options.key)\(area)\(vias.map(\.key).joined())\(RouteLineFilter.key(line))"
-    }
-
-    /// What was offered, to learn from the route that gets saved (smart routing).
-    private func offerForLearning() {
-        SmartRouting.offered = itineraries
-        SmartRouting.offeredArriveBy = timeMode.searchesBackwards
     }
 
     func swap() {
@@ -372,10 +355,10 @@ final class PlanModel {
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
     func search(current: LatLon?, locationDenied: Bool = false, silent: Bool = false) async {
         guard let to else {
-            itineraries = []; comparisons = []; waitingRoutes = []; errorMessage = nil; return
+            itineraries = []; comparisons = []; errorMessage = nil; return
         }
         guard let f = from.coordinate(current: current), let t = to.coordinate(current: current) else {
-            itineraries = []; comparisons = []; waitingRoutes = []
+            itineraries = []; comparisons = []
             errorMessage = locationDenied
                 ? L10n.t("Location is off. Choose a start point, or allow location access in Settings.")
                 : L10n.t("Waiting for your location…")
@@ -385,7 +368,7 @@ final class PlanModel {
            let completedAt, Date().timeIntervalSince(completedAt) < 45,
            let lastRequest, f.distance(to: lastRequest.from) < 150 { return }
         // Results of another query (new destination or time) must not stay on screen without a spinner.
-        if !silent, resultsKey != queryKey { itineraries = []; comparisons = []; waitingRoutes = []; nextCursor = nil; earlierCursor = nil }
+        if !silent, resultsKey != queryKey { itineraries = []; comparisons = []; nextCursor = nil; earlierCursor = nil }
         if !silent { keepsEarlier = false }
         // Following the clock: the picker shows the time the routes are for.
         if timeMode == .departAt, dateFollowsNow, abs(date.timeIntervalSinceNow) > 30 { date = .now }
@@ -498,9 +481,6 @@ final class PlanModel {
                 guard token == myToken else { return }
                 transit = Self.timetableOrder(transit, arriveBy: arriveBy)
             }
-            // A live refresh keeps the delays already on screen until the live times come in again, and a
-            // late train the server no longer lists stays while it has not left (`LateTrains`).
-            if silent, isLive, !lastMode { transit = LateTrains.carry(transit, previous: itineraries, now: Date()) }
             // Earlier connections the user loaded stay on a live refresh (it only searches from the set time).
             if silent, keepsEarlier { transit = Self.keepingEarlier(transit, previous: itineraries) }
             // "Later connections" already loaded stay through a refresh of the same search: the list
@@ -513,7 +493,6 @@ final class PlanModel {
             itineraries = lastMode ? LastConnection.upcoming(transit)
                 : Self.merge(transit: transit, direct: line == nil ? res.direct : [])
             (fromArea, toArea) = (nil, nil)
-            offerForLearning()
             walkNote = parkAndRide && options.firstMile != .car ? ParkAndRide.fallbackNote
                 : maxWalk > RouteOptions.defaultWalkMinutes * 60 ? Reach.longWalkNote(res.itineraries) : nil
             let key = queryKey
@@ -541,7 +520,6 @@ final class PlanModel {
                 errorMessage = L10n.t("The last connection there has already left. Choose another day.")
             } else if itineraries.isEmpty {
                 errorMessage = options.isDefault ? L10n.t("No connections found.")
-                    : !options.tickets.isEmpty ? L10n.t("No connection is fully covered by your tickets. Change them in Route options to see all.")
                     : options.maxWalkMinutes < RouteOptions.defaultWalkMinutes ? Reach.ownLimitNote(minutes: options.maxWalkMinutes)
                     : L10n.t("No connections found with these filters.")
                 // Say so when the area has no timetable at all (Athens, Malta, Minsk …), not just no route.
@@ -551,10 +529,6 @@ final class PlanModel {
             }
             // The routes are on screen; cycling and driving follow when the server has them.
             isLoading = false
-            applyLiveSources(token: myToken)
-            if !silent { (waitingRoutes, waitMarks) = ([], [:]) }
-            let here: LatLon? = { if case .currentLocation = searchedFrom { return f } else { return nil } }()
-            Task { [weak self] in await self?.addWaitingRoutes(token: myToken, here: here) }
             if !options.comparisonModes.isEmpty, streetKey != key {
                 await loadStreetRoutes(from: f, to: t, time: time, arriveBy: arriveBy, walking: res.direct,
                                        modes: options.comparisonModes, key: key, token: myToken)
@@ -588,11 +562,10 @@ final class PlanModel {
             let all = AreaPlan.merge(lists, from: start, to: end, arriveBy: arriveBy)
             itineraries = RouteLineFilter.filter(all, line: line)
             (fromArea, toArea) = (start, end)
-            comparisons = []; streetRoutes = []; waitingRoutes = []; nextCursor = nil; earlierCursor = nil; walkNote = nil; lastRequest = nil
+            comparisons = []; streetRoutes = []; nextCursor = nil; earlierCursor = nil; walkNote = nil; lastRequest = nil
             resultsKey = queryKey
             completedAt = Date()
             updatedAt = completedAt
-            offerForLearning()
             record()
             lineNotFound = itineraries.isEmpty && !all.isEmpty && line != nil
             errorMessage = lineNotFound ? L10n.f("No route with line %@ found.", line ?? "")
@@ -652,91 +625,6 @@ final class PlanModel {
         return long
     }
 
-    /// The earlier and later rides for the routes already on screen. Live data from other operators
-    /// is no longer merged here (only our own feeds are used).
-    private func applyLiveSources(token myToken: UUID) {
-        guard !itineraries.isEmpty else { return }
-        Task { [weak self] in
-            guard let self, self.token == myToken else { return }
-            await self.addEarlierWays(token: myToken)
-            await self.addLateTrains(token: myToken)
-        }
-    }
-
-    /// The earlier departures that only wait longer at a change (`LongerWait`): for leaving the house
-    /// and still knowing a tram goes. Departure searches only (not "Arrive by", "Last", areas, Park & Ride
-    /// or via a stop). A refresh keeps the ones on screen until the new ones are in.
-    private func addWaitingRoutes(token myToken: UUID, here: LatLon?) async {
-        guard let req = lastRequest, !req.arriveBy, timeMode != .lastConnection, fromArea == nil, toArea == nil,
-              lastOptions.firstMile != .car, req.stops.vias.isEmpty else {
-            (waitingRoutes, waitMarks) = ([], [:])
-            return
-        }
-        let earliest = max(req.time ?? Date(), Date().addingTimeInterval(-60))
-        let options = lastOptions
-        let start = (point: req.from, stopId: req.stops.from, maxWalk: req.maxWalk)
-        let found = await LongerWait.search(itineraries, earliest: earliest) { outgoing, readyAt in
-            let res = try? await TransitousClient.shared.plan(
-                from: start.point, to: outgoing.from.coordinate, time: readyAt, arriveBy: true, maxWalk: start.maxWalk,
-                options: options, stops: PlanStops(from: start.stopId, to: outgoing.from.stopId))
-            let ways = res?.itineraries.withoutDetours ?? []
-            return here.map { Reach.boardingHere(ways, here: $0) } ?? ways
-        }
-        guard token == myToken else { return }
-        waitingRoutes = found.map(\.0)
-        waitMarks = Dictionary(found.map { ($0.0.routeKey, $0.1) }, uniquingKeysWith: { a, _ in a })
-    }
-
-    /// Trains due before the searched time that run late enough to be caught: the server plans with the
-    /// timetable here and leaves them out, so a second search starts `LateTrains.lookback` earlier and
-    /// keeps those that, with live times, have not left yet. Not for "Arrive by" and "Last".
-    private func addLateTrains(token myToken: UUID) async {
-        guard let req = lastRequest, !req.arriveBy, timeMode != .lastConnection else { return }
-        let now = Date()
-        let base = req.time ?? now
-        guard let res = try? await TransitousClient.shared.plan(from: req.from, to: req.to, time: base.addingTimeInterval(-LateTrains.lookback),
-                                                                arriveBy: false, maxWalk: req.maxWalk, options: lastOptions, stops: req.stops),
-              token == myToken else { return }
-        let candidates = LateTrains.candidates(res.itineraries.withoutDetours.uniqueRides, base: base,
-                                               known: Set(itineraries.map(\.rideKey)))
-        guard !candidates.isEmpty else { return }
-        guard token == myToken else { return }
-        let late = LateTrains.stillReachable(candidates, base: base, now: Date(), known: Set(itineraries.map(\.rideKey)))
-        guard !late.isEmpty else { return }
-        itineraries = Self.timetableOrder(itineraries + RouteLineFilter.filter(late, line: line), arriveBy: false)
-    }
-
-    /// Live times broke a change on a route that has not started yet: the earlier way that still
-    /// catches the same connection joins the list (`CatchEarlier`). The server never lists it by
-    /// itself: it leaves earlier and arrives at the same time, so it looks like the worse route.
-    private func addEarlierWays(token myToken: UUID) async {
-        // Via a station: the earlier way is planned without it and could miss it.
-        guard timeMode != .lastConnection, lastRequest?.stops.vias.isEmpty != false else { return }
-        let now = Date()
-        // One search per connection to catch: routes that only differ after it would find the same way there.
-        var seen = Set<String>()
-        let broken = itineraries.filter {
-            guard let t = CatchEarlier.target($0, changes: SmartRouting.changes($0, at: now), at: now) else { return false }
-            return seen.insert(t.key).inserted
-        }
-        guard !broken.isEmpty else { return }
-        // A couple of searches at most, side by side; the plan cache answers the same ones on the next refresh.
-        let options = lastOptions
-        let found: [Itinerary] = await withTaskGroup(of: Itinerary?.self) { group in
-            for it in broken.prefix(2) {
-                group.addTask { await CatchEarlier.search(it, at: now, options: options)?.route }
-            }
-            var out: [Itinerary] = []
-            for await r in group { if let r { out.append(r) } }
-            return out
-        }
-        guard token == myToken else { return }
-        var known = Set(itineraries.map(\.rideKey))
-        let fresh = RouteLineFilter.filter(found, line: line).filter { known.insert($0.rideKey).inserted }
-        guard !fresh.isEmpty else { return }
-        itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: lastRequest?.arriveBy ?? false)
-    }
-
     /// One request per mode, side by side: cycling comes back in about a second, driving
     /// through a big city can take ten. Each shows as soon as it arrives; a failed one is asked
     /// again on the next refresh, the others then come from the cache.
@@ -791,7 +679,6 @@ final class PlanModel {
                 asked += 1
             } while line != nil && fresh.isEmpty && asked <= RouteLineFilter.extraPages
             itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: req.arriveBy)
-            offerForLearning()
             nextCursor = page
             loadedMore = true
         } catch {
@@ -835,7 +722,6 @@ final class PlanModel {
             if timeMode == .lastConnection { fresh = LastConnection.upcoming(fresh) }
             itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: timeMode == .arriveBy)
             keepsEarlier = true
-            offerForLearning()
             earlierCursor = res.previousPageCursor
         } catch {
             if !Self.isCancellation(error) { errorMessage = error.localizedDescription }

@@ -652,82 +652,14 @@ enum DateParsing {
     static func format(_ d: Date) -> String { plain.string(from: d) }
 }
 
-/// How far a place search is pulled towards where you are. Reported from Milan: a major street in
-/// the centre could not be found from home, because the strong bias towards the phone's position
-/// filled the list with nearer, partly matching places.
+/// Which point the place search sends. The map's search (TransitGraph) ranks and biases the results by
+/// that point itself and relaxes the words when nothing matches; the app re-orders nothing (owner, 2026-12-09).
+/// Reported from Milan: a major street in the centre could not be found from home, so a query that names
+/// its town sends no point.
 enum SearchBias {
     /// "Via Dante, Milano": the town is named, so the position does not pull the results.
     static func position(for text: String, location: LatLon?) -> LatLon? {
         text.contains(",") ? nil : location
-    }
-
-    /// No result carries every word of the query: worth asking again without the position.
-    static func needsWiderSearch(_ text: String, results: [GeocodeMatch]) -> Bool {
-        let words = Self.words(text)
-        guard !words.isEmpty else { return false }
-        return !results.contains { m in
-            let hay = Self.words([m.name, m.street ?? ""].joined(separator: " ")).joined(separator: " ")
-            return words.allSatisfy { hay.contains($0) }
-        }
-    }
-
-    /// Wider results after the near ones, without repeating a place.
-    static func merge(_ near: [GeocodeMatch], _ wide: [GeocodeMatch]) -> [GeocodeMatch] {
-        var seen = Set(near.map(\.id))
-        let extra = wide.filter { seen.insert($0.id).inserted }
-        // The ones that carry every word of the query belong on top.
-        return extra + near
-    }
-
-    /// The house number in the query ("Hauptstraße 12", "12a Main Street", "Via Roma 7/2"), lowercased.
-    static func houseNumber(in text: String) -> String? {
-        text.lowercased()
-            .components(separatedBy: CharacterSet(charactersIn: " ,;"))
-            .first { t in
-                t.first?.isNumber == true && t.count <= 6
-                    && t.allSatisfy { $0.isNumber || $0.isLetter || $0 == "/" || $0 == "-" }
-            }
-    }
-
-    /// 0: every word and the house number match, 1: every word matches, 2: the rest.
-    static func rank(_ m: GeocodeMatch, words: [String], number: String?) -> Int {
-        let hay = Self.words([m.name, m.street ?? "", m.subtitle].joined(separator: " ")).joined(separator: " ")
-        guard !words.isEmpty, words.allSatisfy({ hay.contains($0) }) else { return 2 }
-        guard let number else { return 0 }
-        let own = (m.houseNumber ?? "").lowercased()
-        let inName = m.name.lowercased().components(separatedBy: CharacterSet(charactersIn: " ,")).contains(number)
-        return own == number || inName ? 0 : 1
-    }
-
-    /// Transitous and Apple hits in one list. Transitous first (it knows the stops), same place
-    /// under the same name only once; then the hits that carry every word of the query, and
-    /// for an address with a house number the one with that number, move to the top.
-    static func combine(_ transit: [GeocodeMatch], _ apple: [GeocodeMatch], query: String, limit: Int = 20) -> [GeocodeMatch] {
-        let all = GeocodeMatch.merged(transit, apple, limit: 60)
-        let words = Self.words(query)
-        let number = houseNumber(in: query)
-        let ranked = all.enumerated().map { (rank($0.element, words: words, number: number), $0.offset, $0.element) }
-        return Array(ranked.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.map(\.2).prefix(limit))
-    }
-
-    /// Lowercased words without accents; "Straße", "Strasse" and "Str." all become "str", so the
-    /// query "Friedrichstraße" matches the Berlin stop "S+U Friedrichstr. Bhf" (#112).
-    static func words(_ s: String) -> [String] {
-        s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            .replacingOccurrences(of: "ß", with: "ss")
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .map { $0.hasSuffix("strasse") ? String($0.dropLast(4)) : $0 }
-            .filter { $0.count >= 3 }
-    }
-
-    /// Farther than this from where the search is anchored, a hit is in another town (#112: "Torstr"
-    /// in Berlin listed the stops in Ulm, Lübeck and Merzig first).
-    static let farDistance: Double = 40_000
-
-    /// The hit lies far from `near` (never when there is no anchor).
-    static func isFar(_ m: GeocodeMatch, from near: LatLon?) -> Bool {
-        guard let near, near.isValidCoordinate else { return false }
-        return near.distance(to: LatLon(lat: m.lat, lon: m.lon)) > farDistance
     }
 
     /// Where the search is anchored: the position, else Home, Work or another saved place, so a

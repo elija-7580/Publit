@@ -112,7 +112,6 @@ struct TripActionBar: View {
                 if pending { trips.keep(saved.id) } else { trips.markForRemoval(saved.id) }
             } else {
                 trips.save(itinerary, from: fromName, to: toName)
-                SmartRouting.learn(chosen: itinerary)
             }
         } label: {
             Label(isSaved ? L10n.t("Saved") : L10n.t("Save trip"), systemImage: isSaved ? "bookmark.fill" : "bookmark")

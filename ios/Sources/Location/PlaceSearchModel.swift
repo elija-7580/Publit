@@ -2,8 +2,8 @@ import Foundation
 import Observation
 
 /// The place search shared by Plan (From/To), Nearby ("Where to now?"), saved places and the map:
-/// stops, addresses and places from the map's search (TransitGraph), in one list ordered by
-/// `PlaceSearchRanking`.
+/// stops, addresses and places from the map's search (TransitGraph), in the order the map gives
+/// (`PlaceSearchRanking.list`).
 @MainActor
 @Observable
 final class PlaceSearchModel {
@@ -67,8 +67,7 @@ final class PlaceSearchModel {
 
         switch transit {
         case .success(let found):
-            hits = PlaceSearchRanking.order(transit: SearchBias.combine(found, [], query: query, limit: 40),
-                                            suggestions: [], query: query, scope: scope, near: near)
+            hits = PlaceSearchRanking.list(found, scope: scope)
             errorMessage = nil
             searched = key
         case .failure(let error):
@@ -78,8 +77,8 @@ final class PlaceSearchModel {
         }
     }
 
-    /// Stops (and for Transitous-only searches its addresses and places), with a wider second
-    /// search when nothing near you carries every word (a big street across town).
+    /// The map's hits for the text (it ranks them around `near` and widens the search itself), and the
+    /// stops under the short spelling ("Friedrichstr.") after them.
     private static func transit(_ text: String, near: LatLon?, scope: PlaceSearchScope) async throws -> [GeocodeMatch] {
         let type = scope.apiType
         // Timetables often write "Friedrichstr.": that spelling finds the stops a full "Friedrichstraße"
@@ -98,10 +97,6 @@ final class PlaceSearchModel {
             throw error
         }
         if let short { r = SearchBias.adding(await short.value, to: r) }
-        if near != nil, SearchBias.needsWiderSearch(text, results: r),
-           let wide = try? await TransitousClient.shared.geocode(text, near: nil, type: type) {
-            r = SearchBias.merge(r, wide.filter { !SearchBias.needsWiderSearch(text, results: [$0]) })
-        }
         return r
     }
 

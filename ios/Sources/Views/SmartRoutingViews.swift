@@ -1,49 +1,23 @@
 import SwiftUI
 
-/// The small line above a route: the day when it is another one, then what stands out about it.
-/// One quiet line of text in one style for every label, instead of a row of differently
-/// coloured chips: "Tomorrow · ✦ Recommended – 2 changes fewer · Least walking".
+/// The small line above the route that leaves last and still arrives tonight ("Last connection").
+/// The app labels no other route: routes are listed as the planner returns them (owner, 2026-12-09).
 struct RouteTagLine: View {
-    var dayNote: String? = nil
-    let badges: [SmartRouting.Badge]
-    var reason: String? = nil
+    /// The symbol of the last connection (the jump capsule uses it too).
+    static let lastConnectionSymbol = "moon.stars"
 
     var body: some View {
-        line
+        (Text(Image(systemName: Self.lastConnectionSymbol)).foregroundStyle(Color.ink)
+            + Text(verbatim: " " + L10n.t("Last connection")).foregroundStyle(Color.ink))
             .font(.caption.weight(.bold))
             .lineLimit(1)
             .truncationMode(.tail)
             .accessibilityIdentifier("smartBadges")
     }
-
-    private var line: Text {
-        let others = badges.filter { $0 != .recommended && $0 != .lastConnection }.map(\.title)
-        var line = Text(verbatim: "")
-        var first = true
-        func add(_ t: Text) { line = first ? t : line + Text(verbatim: "  ·  ").foregroundStyle(.tertiary) + t; first = false }
-        if let dayNote {
-            add(Text(Image(systemName: "calendar")).foregroundStyle(Color.delay)
-                + Text(verbatim: " " + dayNote).foregroundStyle(Color.delay))
-        }
-        // "Last connection" first: on that route it is what matters.
-        if badges.contains(.lastConnection) {
-            add(Text(Image(systemName: SmartRouting.Badge.lastConnection.symbol)).foregroundStyle(Color.ink)
-                + Text(verbatim: " " + L10n.t("Last connection")).foregroundStyle(Color.ink))
-        }
-        if badges.contains(.recommended) {
-            var t = Text(Image(systemName: "sparkles")).foregroundStyle(Color.ink)
-                + Text(verbatim: " " + L10n.t("Recommended")).foregroundStyle(Color.ink)
-            if let reason { t = t + Text(verbatim: " – " + reason).foregroundStyle(.secondary).fontWeight(.medium) }
-            add(t)
-        }
-        if !others.isEmpty { add(Text(verbatim: others.joined(separator: " · ")).foregroundStyle(.secondary)) }
-        return line
-    }
 }
 
 /// On a route: each change with its minutes to change, the walk and the vehicle that takes over if it is missed.
-/// Shown with smart routing off too (feedback on build 98): the changes are information about the route,
-/// smart routing only decides which route is suggested and in which order they are listed.
+/// Shown with smart routing off too (feedback on build 98): the changes are information about the route.
 struct SmartChangesSection: View {
     let itinerary: Itinerary
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
@@ -64,11 +38,6 @@ struct SmartChangesSection: View {
                 }
             } header: {
                 Text(enabled ? L10n.t("Smart routing") : L10n.t("Changes"))
-            } footer: {
-                if enabled {
-                    Text(L10n.f("Feels like %@: waiting, walking and changes count more than riding.",
-                                Fmt.duration(seconds: Int(SmartRouting.feltMinutes(itinerary) * 60))))
-                }
             }
         }
     }
@@ -122,8 +91,6 @@ struct ChangeFactsRow: View {
 /// Settings → Smart routing.
 struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
-    @AppStorage(SmartRouting.transferMinutesKey) private var transferMinutes = SmartRouting.defaultTransferMinutes
-    @AppStorage(SmartRouting.walkWeightKey) private var walkWeight = SmartRouting.defaultWalkWeight
     @AppStorage(SmartRouting.extraTransferKey) private var extraTransfer = 0
     @AppStorage(SmartRouting.ownSpeedKey) private var ownSpeed = false
     @AppStorage(SmartRouting.measuredSpeedKey) private var measuredSpeed = 0.0
@@ -131,15 +98,10 @@ struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.measuredCyclingSpeedKey) private var measuredCyclingSpeed = 0.0
     @State private var measuringBike = false
     @AppStorage(SmartRouting.flatWalksKey) private var flatWalks = false
-    @AppStorage(SmartRouting.learnKey) private var learn = true
     @AppStorage(SmartRouting.learnTripsKey) private var learnTrips = false
     @AppStorage(ChangeWatch.enabledKey) private var changeAlerts = true
     @State private var measuring = false
     @State private var learnedChanges = TripLearning.observations.count
-
-    private var learnedSomething: Bool {
-        transferMinutes != SmartRouting.defaultTransferMinutes || walkWeight != SmartRouting.defaultWalkWeight || learnedChanges > 0
-    }
 
     var body: some View {
         Section {
@@ -148,19 +110,6 @@ struct SmartRoutingSettingsSection: View {
             }
             .accessibilityIdentifier("smartRouting")
             if enabled {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.t("Changes")).font(.subheadline)
-                    Slider(value: $transferMinutes, in: SmartRouting.transferMinutesRange, step: 1) {
-                        Text(L10n.t("Changes"))
-                    } minimumValueLabel: {
-                        Text(L10n.t("Faster")).font(.caption)
-                    } maximumValueLabel: {
-                        Text(L10n.t("Fewer changes")).font(.caption)
-                    }
-                    .accessibilityIdentifier("smartTransferSlider")
-                    Text(L10n.f("A change counts like %lld extra minutes.", Int(transferMinutes)))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
                 Picker(L10n.t("Extra time for changes"), selection: $extraTransfer) {
                     ForEach(SmartRouting.extraTransferChoices, id: \.self) { m in
                         Text(m == 0 ? L10n.t("None") : L10n.f("+%lld min", m)).tag(m)
@@ -223,7 +172,6 @@ struct SmartRoutingSettingsSection: View {
                     }
                 }
                 Toggle(L10n.t("Avoid steep walks"), isOn: $flatWalks)
-                Toggle(L10n.t("Learn from my choices"), isOn: $learn)
                 Toggle(isOn: $learnTrips) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.t("Learn from my trips"))
@@ -235,11 +183,9 @@ struct SmartRoutingSettingsSection: View {
                 .accessibilityIdentifier("learnFromTrips")
                 Toggle(L10n.t("Change alerts"), isOn: $changeAlerts)
                     .accessibilityIdentifier("changeAlerts")
-                if learnedSomething {
+                if learnedChanges > 0 {
                     Button(L10n.t("Reset learned preferences")) {
-                        SmartRouting.resetLearning()
-                        transferMinutes = SmartRouting.defaultTransferMinutes
-                        walkWeight = SmartRouting.defaultWalkWeight
+                        TripLearning.reset()
                         learnedChanges = 0
                     }
                 }
@@ -247,9 +193,7 @@ struct SmartRoutingSettingsSection: View {
         } header: {
             Text(L10n.t("Smart routing"))
         } footer: {
-            Text(L10n.t(enabled
-                ? "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows the minutes to change and what to take if you miss it. Your choices tune this on your iPhone only."
-                : "Routes are listed by departure, as the planner returns them."))
+            Text(L10n.t("Routes are listed by departure, as the planner returns them."))
         }
         .task {
             if enabled && ownSpeed { await measure() }

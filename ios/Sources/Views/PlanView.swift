@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct PlanView: View {
-    @AppStorage(SmartRouting.enabledKey) private var smartRouting = true
     @Environment(AppState.self) private var app
     @Environment(FavoritesStore.self) private var favorites
     @Environment(\.scenePhase) private var scenePhase
@@ -43,7 +42,7 @@ struct PlanView: View {
 
     var body: some View {
         @Bindable var plan = app.plan
-        let pick = smartPick(plan)
+        let pick = lastConnectionPick(plan)
         ScrollViewReader { proxy in
         List {
             Section {
@@ -179,7 +178,7 @@ struct PlanView: View {
         .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: pick.list.map(\.routeKey))
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: plan.isLoading)
         .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: plan.searchStarted)
-        // The suggested route out of sight (later in the list): a capsule jumps to it, the list stays put otherwise.
+        // The last connection out of sight (later in the list): a capsule jumps to it, the list stays put otherwise.
         // An inset, not an overlay: the list scrolls clear of it, so it never covers the last rows or notes.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Only once the routes are scrolled to (another route on screen): over the form it covered the
@@ -191,8 +190,7 @@ struct PlanView: View {
                     withAnimation(.snappy) { proxy.scrollTo(key, anchor: .center) }
                 } label: {
                     let times = "\(Fmt.time(it.startTime, tz: it.legs.first?.from.tz)) – \(Fmt.time(it.endTime, tz: it.legs.last?.to.tz))"
-                    Label(pick.isLast ? L10n.f("Last connection: %@", times) : L10n.f("Recommended: %@", times),
-                          systemImage: pick.isLast ? SmartRouting.Badge.lastConnection.symbol : "sparkles")
+                    Label(L10n.f("Last connection: %@", times), systemImage: RouteTagLine.lastConnectionSymbol)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.ink)
                         .floatingCapsule()
@@ -492,29 +490,19 @@ struct PlanView: View {
 
     struct Pick {
         var list: [Itinerary] = []
-        var badges: [String: [SmartRouting.Badge]] = [:]
+        /// The last connection, when searching for it; nil otherwise (the app picks no route itself).
         var key: String?
-        var reason: String?
-        /// The picked route is the last connection, not the recommended one.
-        var isLast = false
     }
 
-    /// Smart routing: the suggested route and the best in each respect, with the reason in a few words.
-    private func smartPick(_ plan: PlanModel) -> Pick {
+    /// The routes as the planner returns them. Last connection: the route that leaves last carries the label,
+    /// and it is the one picked out (map, jump to it): late at night that is the route that matters.
+    private func lastConnectionPick(_ plan: PlanModel) -> Pick {
         guard plan.searchStarted, plan.to != nil else { return Pick() }
         let its = plan.sortedItineraries.uniqueRoutes
-        // The earlier departures that only wait longer are there to know a tram goes, not to be picked.
-        let ranked = its.filter { plan.waitMark(for: $0) == nil }
-        var badges = smartRouting ? SmartRouting.badges(ranked, arriveBy: plan.timeMode.searchesBackwards) : [:]
-        // Last connection: the route that leaves last carries it, with or without smart routing.
-        // It is also the one picked out (map, jump to it): late at night that is the route that matters.
         if plan.timeMode == .lastConnection, let last = LastConnection.last(its) {
-            badges[last.routeKey, default: []].insert(.lastConnection, at: 0)
-            return Pick(list: its, badges: badges, key: last.routeKey, reason: nil, isLast: true)
+            return Pick(list: its, key: last.routeKey)
         }
-        let key = badges.first { $0.value.contains(.recommended) }?.key
-        let reason = its.first { $0.routeKey == key }.flatMap { SmartRouting.reason(for: $0, in: its) }
-        return Pick(list: its, badges: badges, key: key, reason: reason)
+        return Pick(list: its)
     }
 
     /// The day of each route when the list spans more than one day, or when its routes are on another day than
@@ -586,9 +574,7 @@ struct PlanView: View {
         // Every bar starts at the left; the longest route fills the width, so lengths still compare.
         let span = TimeInterval(its.map(\.duration).max() ?? 0)
         let zoneNote = its.first.flatMap { Fmt.foreignZoneNote(tz: $0.legs.first?.from.tz, at: $0.startTime) }
-        let badges = pick.badges
-        let recommendedKey = pick.key
-        let reason = pick.reason
+        let lastKey = pick.key
         // Routes on another day than the one searched for are marked ("Tomorrow"), so a night
         // search does not mix up tonight's and tomorrow morning's trains.
         let reference = plan.isLive ? Date() : plan.date
@@ -638,8 +624,8 @@ struct PlanView: View {
                 Button { opened = OpenedRoute(itinerary: it) } label: {
                     HStack(spacing: 8) {
                         ItineraryRow(itinerary: it, windowStart: it.startTime, windowEnd: it.startTime.addingTimeInterval(span),
-                                     badges: badges[it.routeKey] ?? [], reason: it.routeKey == recommendedKey ? reason : nil,
-                                     dayMark: dayMarks[it.routeKey], waitMark: plan.waitMark(for: it),
+                                     isLastConnection: it.routeKey == lastKey,
+                                     dayMark: dayMarks[it.routeKey],
                                      viaLine: plan.vias.isEmpty ? nil : PlanVia.timedLine(plan.vias, on: it))
                     }
                     .contentShape(Rectangle())
@@ -796,9 +782,8 @@ struct ItineraryRow: View {
     let itinerary: Itinerary
     let windowStart: Date
     let windowEnd: Date
-    /// Smart routing labels ("Recommended", "Fastest", …) and why the route is suggested.
-    var badges: [SmartRouting.Badge] = []
-    var reason: String? = nil
+    /// The route that leaves last and still arrives tonight ("Last connection").
+    var isLastConnection = false
     /// The route's day ("Sun 29 Nov" on the first route of each day, its colour on all) when the list spans days.
     var dayMark: RouteDayMark? = nil
     /// "Leave in 6 min" at the top of the card.
@@ -806,8 +791,6 @@ struct ItineraryRow: View {
     /// Also for routes more than an hour ahead ("Leave at 18:02"), and "Walk all the way" for a walk
     /// (Go now, where when to set off is the point of the list). Otherwise only within the hour.
     var leaveAlways = false
-    /// An earlier departure that only waits longer at a change (`LongerWait`): said, and the card steps back a little.
-    var waitMark: LongerWait.Mark? = nil
     /// "Via Linz Hbf": the stops in between the route was asked to pass (Plan's "Add stop").
     var viaLine: String? = nil
 
@@ -863,8 +846,8 @@ struct ItineraryRow: View {
             if let mark = dayMark, let label = mark.label {
                 DayChip(label: label, tint: DayTint.color(weekday: mark.weekday))
             }
-            if !badges.isEmpty {
-                RouteTagLine(badges: badges, reason: reason)
+            if isLastConnection {
+                RouteTagLine()
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 // The day's colour before the times, so routes of different days stay apart while scrolling.
@@ -905,22 +888,12 @@ struct ItineraryRow: View {
                     .lineLimit(2)
                     .accessibilityIdentifier("routeVia")
             }
-            if let waitMark, warnings.isEmpty, !itinerary.isCancelled {
-                RouteNoteLine(text: waitMark.text, tint: .secondary, symbol: "hourglass")
-                    .accessibilityIdentifier("longerWait")
-            } else if let note {
+            if let note {
                 RouteNoteLine(text: note.text, tint: note.tint)
             }
         }
         .padding(.vertical, 8)
-        .opacity(departed ? 0.55 : waitMark != nil ? 0.8 : 1)
-        // The suggested route stands out by a mark at its edge, not by moving it to the top.
-        .overlay(alignment: .leading) {
-            if badges.contains(.recommended) {
-                Capsule().fill(Color.signature).frame(width: 3).padding(.vertical, 6).offset(x: -10)
-                    .accessibilityHidden(true)
-            }
-        }
+        .opacity(departed ? 0.55 : 1)
     }
 }
 

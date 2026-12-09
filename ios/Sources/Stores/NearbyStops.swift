@@ -37,20 +37,18 @@ enum NearbyStops {
                 LatLon(lat: min(90, center.lat + dLat), lon: min(180, center.lon + dLon)))
     }
 
-    /// Platforms grouped into stations, only those within `radius`, nearest first.
+    /// The map's stations within `radius`, nearest first.
     static func within(_ stops: [MapStop], of here: LatLon, radius: Double, limit: Int) -> [NearbyStop] {
-        // Platforms a little outside still belong to a station whose main platform is inside.
-        let reach: Double = radius + StopGrouping.mergeRadius
+        let reach: Double = radius
         var candidates: [(stop: MapStop, distance: Double)] = []
         for s in stops where s.coordinate.isValidCoordinate {
             let d: Double = s.coordinate.distance(to: here)
             if d <= reach { candidates.append((s, d)) }
         }
         candidates.sort { $0.distance < $1.distance }
-        // Grouping keeps at most `maxStations`, the most important first: only the nearest platforms go in,
-        // so a small stop next door is never dropped for a big station further away.
+        // At most `maxStations`, the nearest: a small stop next door is never dropped for a big station further away.
         let nearest: [MapStop] = candidates.prefix(MapStation.maxStations).map { $0.stop }
-        let stations: [MapStation] = MapStation.group(nearest, separation: .none)
+        let stations: [MapStation] = MapStation.group(nearest)
         var result: [NearbyStop] = []
         for station in stations {
             let d: Double = station.coordinate.distance(to: here)
@@ -64,8 +62,7 @@ enum NearbyStops {
 
     static func load(at here: LatLon, radius: Int, limit: Int) async throws -> [NearbyStop] {
         let r = Double(clampedRadius(radius))
-        // Asked a bit wider, so a station on the edge comes with all its platforms.
-        let (lo, hi) = box(around: here, radius: r + StopGrouping.mergeRadius)
+        let (lo, hi) = box(around: here, radius: r)
         let stops = try await TransitousClient.shared.mapStops(min: lo, max: hi, zoom: zoom)
         return within(stops, of: here, radius: r, limit: clampedLimit(limit))
     }

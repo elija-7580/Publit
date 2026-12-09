@@ -45,15 +45,6 @@ enum RouteBuilder {
         return make(legs: kept + rest.legs, parts: prefix(parts(of: route), legs: index) + parts(of: rest))
     }
 
-    /// Leave earlier (`CatchEarlier`): `way` to where leg `index` starts, then the route from that leg
-    /// on as it is. Nil when `way` arrives after the leg leaves or ends somewhere else.
-    static func lead(_ way: Itinerary, into route: Itinerary, at index: Int) -> Itinerary? {
-        guard index > 0, route.legs.indices.contains(index), let end = way.legs.last else { return nil }
-        let rest = Array(route.legs[index...])
-        guard rest[0].startTime >= end.endTime, end.to.coordinate.distance(to: rest[0].from.coordinate) <= joinRadius else { return nil }
-        return make(legs: way.legs + rest, parts: parts(of: way) + suffix(parts(of: route), from: index))
-    }
-
     /// Another run of the same line than planned (`RunSwitch`): the legs before the walk to leg
     /// `index` as they are, that walk moved to end when `ride` leaves, `ride` (cut out of the run's
     /// trip, refreshed by `rideId`), then `rest`. Without `rest` the route's own legs after the ride

@@ -144,7 +144,7 @@ enum RunSwitch {
         var bestGap = TimeInterval.infinity
         var best: StopTime?
         for d in departures where d.tripId != leg.tripId && d.cancelled != true && d.tripCancelled != true
-            && CatchEarlier.sameLine(d, leg) {
+            && sameLine(d, leg) {
             let g = abs(d.departureTime.timeIntervalSince(left))
             if g < bestGap { bestGap = g; best = d }
         }
@@ -154,6 +154,17 @@ enum RunSwitch {
         // Earlier means earlier than planned, later means later.
         let earlier = best.departureTime < leg.startTime
         return earlier == (sighting.kind == .earlier) ? best : nil
+    }
+
+    /// Same route (by id, or by name when the feed has no id) and the same headsign.
+    static func sameLine(_ d: StopTime, _ leg: Leg) -> Bool {
+        let route: Bool
+        if let a = d.routeId, let b = leg.routeId { route = a == b }
+        else if let a = d.routeShortName, let b = leg.routeShortName { route = a == b }
+        else { return false }
+        guard route else { return false }
+        guard let h = leg.headsign, !h.isEmpty else { return true }
+        return d.headsign == h
     }
 
     /// The ride of `leg` (same boarding and exit stop) cut out of another run's whole trip.

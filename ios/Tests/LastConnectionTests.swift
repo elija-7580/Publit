@@ -64,7 +64,7 @@ final class LastConnectionTests: XCTestCase {
     }
 
     func testBadgeIsTranslated() {
-        XCTAssertEqual(SmartRouting.Badge.lastConnection.symbol, "moon.stars")
-        XCTAssertFalse(SmartRouting.Badge.lastConnection.title.isEmpty)
+        // The tag itself is a SwiftUI view (`RouteTagLine`), outside the core target.
+        XCTAssertFalse(L10n.t("Last connection").isEmpty)
     }
 }

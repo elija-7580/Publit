@@ -200,30 +200,13 @@ final class TransitEnhancementTests: XCTestCase {
         do { _ = try await failed.refresh("fail"); XCTFail("expected error") } catch { }
         _ = try await failed.refresh("fail")
     }
-    func testGroupingPerformanceAndResultParity() throws {
+    /// One group per station id of the map, every departure kept (no grouping by name or distance).
+    func testGroupingKeepsTheMapsStations() throws {
         let sample = try TransitousClient.makeDecoder().decode(StopTimesResponse.self, from: fixture("stoptimes_marienplatz")).stopTimes
         let input = (0..<30).flatMap { _ in sample }
-        func legacy() -> [StopGroup] {
-            var groups: [StopGroup] = []
-            for st in input.sorted(by: { $0.departureTime < $1.departureTime }) {
-                let name = StopGrouping.normalizedName(st.place.name); let c = st.place.coordinate
-                if let i = groups.firstIndex(where: { StopGrouping.normalizedName($0.name) == name && $0.coordinate.distance(to: c) <= StopGrouping.mergeRadius }) {
-                    groups[i].departures.append(st)
-                    if let sid = st.place.stopId, !groups[i].stopIds.contains(sid) { groups[i].stopIds.append(sid) }
-                } else {
-                    groups.append(.init(id: st.place.stationId, name: st.place.name, coordinate: c,
-                                        stopIds: st.place.stopId.map { [$0] } ?? [], departures: [st], distance: nil))
-                }
-            }
-            return groups
-        }
-        let old = legacy(); let new = StopGrouping.group(input, around: nil, separatePoles: false)
-        XCTAssertEqual(old.map(\.id), new.map(\.id)); XCTAssertEqual(old.map { $0.departures.count }, new.map { $0.departures.count })
-        func timing(_ work: () -> Void) -> Double {
-            let begin = Date(); for _ in 0..<5 { work() }; return Date().timeIntervalSince(begin) * 1000 / 5
-        }
-        let oldMS = timing { _ = legacy() }; let newMS = timing { _ = StopGrouping.group(input, around: nil, separatePoles: false) }
-        print(String(format: "PERF grouping records=%d legacy_ms=%.3f indexed_ms=%.3f ratio=%.2f", input.count, oldMS, newMS, oldMS / max(newMS, 0.001)))
+        let groups = StopGrouping.group(input, around: nil, separatePoles: false)
+        XCTAssertEqual(Set(groups.map(\.id)), Set(input.map { $0.place.stopId ?? $0.place.stationId }))
+        XCTAssertEqual(groups.reduce(0) { $0 + $1.departures.count }, input.count)
     }
 }
 

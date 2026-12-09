@@ -5,14 +5,8 @@ import SwiftUI
 struct RouteOptionsView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @Environment(PassStore.self) private var passes
     @State private var draft = RouteOptions()
     @State private var loaded = false
-
-    /// Area tickets saved in Tickets (by their titles), offered first.
-    private var savedTickets: Set<OwnTicket> {
-        Set(passes.passes.compactMap { OwnTicket.recognise($0.title) })
-    }
 
     var body: some View {
         NavigationStack {
@@ -87,16 +81,6 @@ struct RouteOptionsView: View {
                 }
 
                 Section {
-                    NavigationLink {
-                        OwnTicketsView(selection: $draft.tickets, saved: savedTickets)
-                    } label: {
-                        LabeledContent {
-                            Text(verbatim: draft.tickets.isEmpty ? L10n.t("None") : OwnTicket.summary(draft.tickets))
-                        } label: {
-                            Label("My tickets", systemImage: "ticket")
-                        }
-                    }
-                    .accessibilityIdentifier("routeOwnTickets")
                     // The same settings as Settings → Smart routing, one tap away instead of a page of text here.
                     NavigationLink {
                         Form { SmartRoutingSettingsSection() }
@@ -107,10 +91,6 @@ struct RouteOptionsView: View {
                         Label("Smart routing", systemImage: "sparkles")
                     }
                     .accessibilityIdentifier("routeSmartRouting")
-                } footer: {
-                    if draft.tickets.isEmpty, let saved = OwnTicket.allCases.first(where: savedTickets.contains) {
-                        Text(verbatim: L10n.f("Your %@ is saved in Tickets.", saved.title))
-                    }
                 }
             }
             .animation(.snappy(duration: 0.22), value: draft)
@@ -267,57 +247,5 @@ struct StreetComparisonSection: View {
         let diff = seconds - best
         if abs(diff) < 180 { return L10n.t("About as fast") }
         return diff < 0 ? L10n.f("%@ faster", Fmt.duration(seconds: -diff)) : L10n.f("%@ slower", Fmt.duration(seconds: diff))
-    }
-}
-
-/// Tickets that cover a whole country or region (Deutschlandticket, KlimaTicket, GA …), by country.
-struct OwnTicketsView: View {
-    @Binding var selection: Set<OwnTicket>
-    /// Recognised among the saved tickets.
-    let saved: Set<OwnTicket>
-
-    var body: some View {
-        List {
-            ForEach(OwnTicket.Country.allCases) { country in
-                Section(country.title) {
-                    ForEach(OwnTicket.tickets(in: country)) { ticket in
-                        Button {
-                            if selection.contains(ticket) { selection.remove(ticket) } else { selection.insert(ticket) }
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: ticket.title).foregroundStyle(.primary)
-                                    Text(verbatim: saved.contains(ticket) ? L10n.f("%@ · %@", ticket.detail, L10n.t("Saved in Tickets")) : ticket.detail)
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if selection.contains(ticket) {
-                                    Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Color.ink)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(selection.contains(ticket) ? .isSelected : [])
-                        .accessibilityIdentifier("ownTicket-\(ticket.rawValue)")
-                    }
-                }
-            }
-            Section {
-                EmptyView()
-            } footer: {
-                Text("Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.")
-            }
-        }
-        .inkList()
-        .navigationTitle("My tickets")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !selection.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("None") { selection = [] }
-                }
-            }
-        }
     }
 }

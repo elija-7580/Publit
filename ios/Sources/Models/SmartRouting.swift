@@ -1,18 +1,10 @@
 import Foundation
 
-/// Smart routing (Settings → Smart routing): routes ranked by how long they feel, changes shown by
-/// their minutes (time to change, walk, what breaks), a backup for each change, and the user's own walking speed.
-///
-/// The weights come from transport research: waiting feels about 1.7 times and walking about
-/// 1.65 times as long as riding (UK meta-analysis, Abrantes & Wardman 2011), and a change on its
-/// own costs about 15 minutes of riding (Garcia-Martinez et al. 2018). Everything is computed on
-/// the iPhone; what you pick only tunes these weights on the device.
+/// Smart routing (Settings → Smart routing): changes shown by their minutes (time to change, walk, what
+/// breaks), a backup for each change, and the user's own walking speed. Routes are listed as the planner
+/// returns them: the app ranks nothing and learns no weights (owner, 2026-12-09).
 enum SmartRouting {
     static let enabledKey = "smartRouting"
-    /// Minutes a change is worth (the "Fewer changes ↔ Faster" slider; learning moves it).
-    static let transferMinutesKey = "smartTransferMinutes"
-    /// Learned weight of walking.
-    static let walkWeightKey = "smartWalkWeight"
     /// Minutes added to every change (luggage, children, slower walking).
     static let extraTransferKey = "smartExtraTransfer"
     static let ownSpeedKey = "smartOwnWalkingSpeed"
@@ -25,78 +17,17 @@ enum SmartRouting {
     /// Plausible cycling speeds in m/s (9 to 40 km/h); anything else is not used.
     static let cyclingSpeedRange = 2.5...11.0
     static let flatWalksKey = "smartFlatWalks"
-    static let learnKey = "smartLearn"
     /// "Learn from my trips": walking times and changes from the user's own trips, on the device only (off by default).
     static let learnTripsKey = "smartLearnTrips"
 
-    static let defaultTransferMinutes = 15.0
-    static let transferMinutesRange = 3.0...30.0
-    static let defaultWalkWeight = 1.65
-    static let walkWeightRange = 1.1...2.5
     static let extraTransferChoices = [0, 2, 5, 10]
 
     private static var defaults: UserDefaults { .standard }
 
     static var isEnabled: Bool { defaults.object(forKey: enabledKey) as? Bool ?? true }
-    static var learns: Bool { defaults.object(forKey: learnKey) as? Bool ?? true }
-
-    // MARK: Weights
-
-    struct Weights: Equatable, Sendable {
-        var transferMinutes = SmartRouting.defaultTransferMinutes
-        var wait = 1.7
-        var walk = SmartRouting.defaultWalkWeight
-        /// Arriving later than the earliest route (or leaving earlier, when arriving by a time).
-        var lateness = 0.5
-    }
-
-    static var weights: Weights {
-        var w = Weights()
-        if let t = defaults.object(forKey: transferMinutesKey) as? Double { w.transferMinutes = t.clamped(to: transferMinutesRange) }
-        if let k = defaults.object(forKey: walkWeightKey) as? Double { w.walk = k.clamped(to: walkWeightRange) }
-        return w
-    }
-
-    /// How long a route feels, in minutes, without its place in the time window.
-    static func feltMinutes(_ it: Itinerary, weights w: Weights = weights) -> Double {
-        var ride = 0.0, walk = 0.0, other = 0.0, wait = 0.0
-        for (i, leg) in it.legs.enumerated() {
-            let minutes = Double(leg.duration) / 60
-            if leg.isTransit { ride += minutes } else if leg.mode == "WALK" { walk += minutes } else { other += minutes }
-            if i > 0 {
-                let gap = leg.startTime.timeIntervalSince(it.legs[i - 1].endTime) / 60
-                if gap > 0 { wait += gap }
-            }
-        }
-        let changes = Double(transitChanges(it))
-        return ride + other + w.walk * walk + w.wait * wait + w.transferMinutes * changes
-    }
 
     /// Changes between vehicles (the planner's `transfers` can count a stay-seated through-run).
     static func transitChanges(_ it: Itinerary) -> Int { max(0, it.transitLegs.count - 1) }
-
-    /// Cost within a list: felt time plus arriving later than the best (leaving earlier, for arrive-by).
-    static func costs(_ list: [Itinerary], arriveBy: Bool, weights w: Weights = weights) -> [Double] {
-        guard !list.isEmpty else { return [] }
-        let earliestEnd = list.map(\.endTime).min()!
-        let latestStart = list.map(\.startTime).max()!
-        return list.map { it in
-            let shift = arriveBy ? latestStart.timeIntervalSince(it.startTime) : it.endTime.timeIntervalSince(earliestEnd)
-            return feltMinutes(it, weights: w) + w.lateness * max(0, shift) / 60 + (it.isCancelled ? 10_000 : 0)
-        }
-    }
-
-    /// Best first; ties keep the planner's order.
-    static func ranked(_ list: [Itinerary], arriveBy: Bool = false, weights w: Weights = weights) -> [Itinerary] {
-        let c = costs(list, arriveBy: arriveBy, weights: w)
-        return list.indices.sorted { c[$0] != c[$1] ? c[$0] < c[$1] : $0 < $1 }.map { list[$0] }
-    }
-
-    /// The route to suggest: lowest cost among more than one that still run.
-    static func recommended(_ list: [Itinerary], arriveBy: Bool = false, weights w: Weights = weights) -> Itinerary? {
-        guard list.filter({ !$0.isCancelled }).count > 1 else { return nil }
-        return ranked(list, arriveBy: arriveBy, weights: w).first { !$0.isCancelled }
-    }
 
     // MARK: Fewer, more different routes
 
@@ -147,68 +78,6 @@ enum SmartRouting {
                 return rb < ra || (rb == ra && j < i)
             }
         }.map(\.element)
-    }
-
-    /// Labels on the routes of a list: the suggested one and the best in each respect.
-    enum Badge: String, CaseIterable, Sendable {
-        case recommended, fastest, fewestChanges, leastWalking
-        /// The route that leaves last and still arrives tonight ("Last connection").
-        case lastConnection
-
-        var title: String {
-            switch self {
-            case .recommended: return L10n.t("Recommended")
-            case .fastest: return L10n.t("Fastest")
-            case .fewestChanges: return L10n.t("Fewest changes")
-            case .leastWalking: return L10n.t("Least walking")
-            case .lastConnection: return L10n.t("Last connection")
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .recommended: return "sparkles"
-            case .fastest: return "hare"
-            case .fewestChanges: return "arrow.triangle.swap"
-            case .leastWalking: return "figure.walk"
-            case .lastConnection: return "moon.stars"
-            }
-        }
-    }
-
-    /// Badges by `routeKey`. A badge goes to one route only, and only where the routes differ.
-    static func badges(_ list: [Itinerary], arriveBy: Bool = false, weights w: Weights = weights) -> [String: [Badge]] {
-        let live = list.filter { !$0.isCancelled && !$0.isDirect }
-        guard live.count > 1 else { return [:] }
-        var out: [String: [Badge]] = [:]
-        func give(_ b: Badge, _ it: Itinerary?) { if let it { out[it.routeKey, default: []].append(b) } }
-        give(.recommended, recommended(live, arriveBy: arriveBy, weights: w))
-        func best(_ value: (Itinerary) -> Double, minGap: Double) -> Itinerary? {
-            let values = live.map(value)
-            guard let lo = values.min(), let hi = values.max(), hi - lo >= minGap,
-                  values.filter({ $0 == lo }).count == 1 else { return nil }
-            return live[values.firstIndex(of: lo)!]
-        }
-        give(.fastest, best({ Double($0.duration) }, minGap: 120))
-        give(.fewestChanges, best({ Double(transitChanges($0)) }, minGap: 1))
-        give(.leastWalking, best({ Double(RouteSort.walkSeconds($0)) }, minGap: 180))
-        return out
-    }
-
-    /// Why the suggested route beats the fastest one, in a few words.
-    static func reason(for rec: Itinerary, in list: [Itinerary]) -> String? {
-        guard let fastest = list.filter({ !$0.isCancelled && !$0.isDirect }).min(by: { $0.duration < $1.duration }),
-              fastest.routeKey != rec.routeKey else { return nil }
-        let fewer = transitChanges(fastest) - transitChanges(rec)
-        if fewer > 0 { return fewer == 1 ? L10n.t("One change fewer") : L10n.f("%lld changes fewer", fewer) }
-        // The suggested route leaves more time at its changes, where the fastest one has a tight change.
-        if let recSpare = minimumSpare(rec), let fastSpare = minimumSpare(fastest), recSpare - fastSpare >= 3,
-           changes(fastest).contains(where: { $0.state == .tight }) {
-            return L10n.t("More time to change")
-        }
-        let walkSaved = (RouteSort.walkSeconds(fastest) - RouteSort.walkSeconds(rec)) / 60
-        if walkSaved >= 3 { return L10n.f("%lld min less walking", walkSaved) }
-        return nil
     }
 
     // MARK: Changes: facts and backup
@@ -273,11 +142,6 @@ enum SmartRouting {
             guard walkSeconds > 0 else { return left }
             return left + " · " + L10n.f("%lld min walk", Int((Double(walkSeconds) / 60).rounded(.up)))
         }
-    }
-
-    /// The smallest time left after the walk over the changes of a route (nil without a change).
-    static func minimumSpare(_ it: Itinerary) -> Double? {
-        changes(it).filter { $0.source != .throughRun }.map(\.spareMinutes).min()
     }
 
     static func changes(_ it: Itinerary, at now: Date = .now,
@@ -412,40 +276,6 @@ enum SmartRouting {
               cyclingSpeedRange.contains(v) else { return nil }
         return (v * 100).rounded() / 100
     }
-
-    // MARK: Learning
-
-    /// Routes last offered in the planner, to learn from the one that is saved.
-    @MainActor static var offered: [Itinerary] = []
-    @MainActor static var offeredArriveBy = false
-
-    /// Picking a route other than the suggested one moves the weights a little towards it.
-    @MainActor static func learn(chosen: Itinerary) {
-        guard isEnabled, learns, offered.contains(where: { $0.routeKey == chosen.routeKey }) else { return }
-        let w = learned(chosen: chosen, offered: offered, arriveBy: offeredArriveBy, weights: weights)
-        defaults.set(w.transferMinutes, forKey: transferMinutesKey)
-        defaults.set(w.walk, forKey: walkWeightKey)
-    }
-
-    static func learned(chosen: Itinerary, offered: [Itinerary], arriveBy: Bool, weights: Weights) -> Weights {
-        var w = weights
-        guard let rec = recommended(offered, arriveBy: arriveBy, weights: weights), rec.routeKey != chosen.routeKey else { return w }
-        let changeDiff = transitChanges(chosen) - transitChanges(rec)
-        if changeDiff < 0 { w.transferMinutes += 2 } else if changeDiff > 0 { w.transferMinutes -= 2 }
-        let walkDiff = Double(RouteSort.walkSeconds(chosen) - RouteSort.walkSeconds(rec)) / 60
-        if walkDiff <= -2 { w.walk += 0.1 } else if walkDiff >= 2 { w.walk -= 0.1 }
-        w.transferMinutes = w.transferMinutes.clamped(to: transferMinutesRange)
-        w.walk = (w.walk * 100).rounded() / 100
-        w.walk = w.walk.clamped(to: walkWeightRange)
-        return w
-    }
-
-    static func resetLearning() {
-        defaults.removeObject(forKey: transferMinutesKey)
-        defaults.removeObject(forKey: walkWeightKey)
-        TripLearning.reset()
-    }
-}
 
 extension Comparable {
     func clamped(to range: ClosedRange<Self>) -> Self { min(max(self, range.lowerBound), range.upperBound) }

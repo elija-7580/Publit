@@ -29,8 +29,6 @@ final class SmartRoutingTests: XCTestCase {
                   transfers: max(0, legs.filter(\.isTransit).count - 1), legs: legs)
     }
 
-    private let w = SmartRouting.Weights()
-
     func testChangeStateComesFromTheMinutesAndTheLegs() throws {
         func state(_ spare: Int, cancelled: Bool = false) throws -> SmartRouting.ChangeState {
             let c = try XCTUnwrap(SmartRouting.changes(try changeTrip(spare: spare, busCancelled: cancelled), walkModel: .prior, extraSeconds: 0).first)
@@ -83,31 +81,6 @@ final class SmartRoutingTests: XCTestCase {
         XCTAssertEqual(changes[0].spareMinutes, 2, accuracy: 0.01)
         XCTAssertEqual(changes[0].outgoingIndex, 3)
         XCTAssertEqual(changes[0].state, .ok)
-    }
-
-    func testTheRouteWithTheMoreTimeToChangeIsSaidSo() throws {
-        let fast = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 15),
-                              try leg("WALK", "B", "B", start: 15, end: 17),
-                              try leg("BUS", "B", "C", start: 18, end: 30)])        // 1 min to change: tight
-        let roomy = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 15),
-                               try leg("WALK", "B", "B", start: 15, end: 17),
-                               try leg("BUS", "B", "C", start: 23, end: 35)])       // 6 min to change
-        XCTAssertEqual(SmartRouting.reason(for: roomy, in: [fast, roomy]), L10n.t("More time to change"))
-    }
-
-    func testRecommendsTheDirectRideOverASlightlyFasterOneWithAChange() throws {
-        let direct = itinerary([try leg("BUS", "A", "C", start: 0, end: 34)])
-        let change = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 12),
-                                try leg("SUBWAY", "B", "C", start: 14, end: 30)])
-        XCTAssertEqual(SmartRouting.recommended([change, direct], weights: w)?.routeKey, direct.routeKey)
-        // Much faster with the change: then the change is worth it.
-        let quick = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 6),
-                               try leg("SUBWAY", "B", "C", start: 10, end: 14)])
-        XCTAssertEqual(SmartRouting.recommended([quick, direct], weights: w)?.routeKey, quick.routeKey)
-        XCTAssertEqual(SmartRouting.reason(for: direct, in: [change, direct]), L10n.t("One change fewer"))
-        let badges = SmartRouting.badges([change, direct], weights: w)
-        XCTAssertEqual(badges[direct.routeKey], [.recommended, .fewestChanges])
-        XCTAssertEqual(badges[change.routeKey], [.fastest])
     }
 
     func testPrunedDropsRoutesBeatenOnEverything() throws {
@@ -167,16 +140,6 @@ final class SmartRoutingTests: XCTestCase {
         XCTAssertEqual(backup.arrival, later[2].endTime)
         ride.alternatives = [earlier]
         XCTAssertNil(SmartRouting.backup(for: ride))
-    }
-
-    func testPickingFewerChangesRaisesTheirWeight() throws {
-        let change = itinerary([try leg("SUBWAY", "A", "B", start: 0, end: 6),
-                                try leg("SUBWAY", "B", "C", start: 10, end: 14)])
-        let direct = itinerary([try leg("BUS", "A", "C", start: 0, end: 34)])
-        let learned = SmartRouting.learned(chosen: direct, offered: [change, direct], arriveBy: false, weights: w)
-        XCTAssertEqual(learned.transferMinutes, w.transferMinutes + 2)
-        let same = SmartRouting.learned(chosen: change, offered: [change, direct], arriveBy: false, weights: w)
-        XCTAssertEqual(same, w)
     }
 
     func testRequestAddsItsParametersOnlyWhenOn() {

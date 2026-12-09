@@ -138,11 +138,9 @@ struct RouteOptions: Codable, Hashable, Sendable {
     /// How to get to the first stop: walking, own bike (Bike & Ride) or car (Park & Ride).
     var firstMile = FirstMile.walk
     /// Order of the listed routes (sorting only, the same routes).
-    var sort = RouteSort.recommended
-    /// Tickets the traveller has (Deutschlandticket, KlimaTicket, GA …): routes only use rides they cover.
-    var tickets: Set<OwnTicket> = []
+    var sort = RouteSort.departure
     /// Leave out high-speed, intercity and night trains (#119): for season tickets that only cover
-    /// regional trains and are not in the list of tickets.
+    /// regional trains.
     var regionalOnly = false
     /// Leave out long-distance buses (wish #35 "kein Flixbus/Fernbus"): coaches (FlixBus, BlaBlaCar Bus …),
     /// while city and regional buses stay.
@@ -153,8 +151,8 @@ struct RouteOptions: Codable, Hashable, Sendable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case modes, maxTransfers, maxWalkMinutes, wheelchair, compareStreetModes, sharing, firstMile, tickets, regionalOnly, noCoaches, bikeAlong
-        // Stored as "order" since smart routing: the old "sort" (departure by default) gives way to "Recommended".
+        case modes, maxTransfers, maxWalkMinutes, wheelchair, compareStreetModes, sharing, firstMile, regionalOnly, noCoaches, bikeAlong
+        // Stored as "order" since smart routing. A stored "recommended" (removed, owner 2026-12-09) reads as departure.
         case sort = "order"
     }
 
@@ -168,18 +166,11 @@ struct RouteOptions: Codable, Hashable, Sendable {
         compareStreetModes = try c.decodeIfPresent(Bool.self, forKey: .compareStreetModes) ?? true
         sharing = try c.decodeIfPresent(Bool.self, forKey: .sharing) ?? false
         firstMile = (try? c.decodeIfPresent(FirstMile.self, forKey: .firstMile)) ?? .walk
-        sort = (try? c.decodeIfPresent(RouteSort.self, forKey: .sort)) ?? .recommended
-        tickets = (try? c.decodeIfPresent(Set<OwnTicket>.self, forKey: .tickets)) ?? []
+        sort = (try? c.decodeIfPresent(RouteSort.self, forKey: .sort)) ?? .departure
         regionalOnly = (try? c.decodeIfPresent(Bool.self, forKey: .regionalOnly)) ?? false
         noCoaches = (try? c.decodeIfPresent(Bool.self, forKey: .noCoaches)) ?? false
         bikeAlong = (try? c.decodeIfPresent(Bool.self, forKey: .bikeAlong)) ?? false
-        // Builds 72–81 stored a single Deutschlandticket switch.
-        if try decoder.container(keyedBy: LegacyKeys.self).decodeIfPresent(Bool.self, forKey: .localTicket) == true {
-            tickets.insert(.deutschlandticket)
-        }
     }
-
-    private enum LegacyKeys: String, CodingKey { case localTicket }
 
     static let defaultWalkMinutes = 30
     static let walkChoices = [5, 10, 15, 20, 30]
@@ -187,36 +178,51 @@ struct RouteOptions: Codable, Hashable, Sendable {
 
     var isDefault: Bool {
         !modes.isActive && maxTransfers == nil && maxWalkMinutes == Self.defaultWalkMinutes && !wheelchair && !sharing
-            && firstMile == .walk && tickets.isEmpty && !regionalOnly && !noCoaches && !bikeAlong
+            && firstMile == .walk && !regionalOnly && !noCoaches && !bikeAlong
     }
 
     /// How many options differ from the default (badge on the filter button).
     var activeCount: Int {
         [modes.isActive, maxTransfers != nil, maxWalkMinutes != Self.defaultWalkMinutes, wheelchair, sharing,
-         firstMile != .walk, !tickets.isEmpty, regionalOnly, noCoaches, bikeAlong].filter { $0 }.count
+         firstMile != .walk, regionalOnly, noCoaches, bikeAlong].filter { $0 }.count
     }
 
-    /// `transitModes` for the search: the chosen modes, without the ones none of the tickets covers
-    /// (long-distance trains with only a Deutschlandticket) and, with "Without long-distance
-    /// trains", without high-speed, long-distance and night trains. nil = all modes.
+    /// `transitModes` for the search: the chosen modes and, with "Without long-distance trains",
+    /// without high-speed, long-distance and night trains. nil = all modes.
     var transitModesValue: String? {
         guard filtersRides else { return modes.apiValue }
         // "RAIL" stands for every train in MOTIS (ICE included); the train classes are listed one by one.
-        var excluded = OwnTicket.excludedModes(tickets).union(["RAIL"])
-        if regionalOnly { excluded.formUnion(OwnTicket.longDistanceModes.union(["NIGHT_RAIL"])) }
+        var excluded: Set<String> = ["RAIL"]
+        if regionalOnly { excluded.formUnion(Self.longDistanceModes.union(["NIGHT_RAIL"])) }
         if noCoaches { excluded.insert("COACH") }
         return ModeGroup.allCases.filter(modes.allows).flatMap(\.apiModes)
             .filter { !excluded.contains($0) }.joined(separator: ",")
     }
 
     /// The answer needs a second look ride by ride (`allows`), not only the modes sent to the server.
-    var filtersRides: Bool { !tickets.isEmpty || regionalOnly || noCoaches }
+    var filtersRides: Bool { regionalOnly || noCoaches }
 
-    /// Drops routes with a ride none of the tickets covers (an IC filed as plain RAIL, a train abroad)
-    /// and, with "Without long-distance trains", routes with a long-distance train by any name.
+    /// With "Without long-distance trains", drops routes with a long-distance train by any name (an IC
+    /// filed as plain RAIL); with "Without long-distance buses", routes with a coach.
     func allows(_ it: Itinerary) -> Bool {
-        OwnTicket.covers(it, with: tickets) && !(regionalOnly && it.legs.contains(where: OwnTicket.isLongDistance))
+        !(regionalOnly && it.legs.contains(where: Self.isLongDistance))
             && !(noCoaches && it.legs.contains(where: Self.isCoach))
+    }
+
+    /// High-speed and long-distance trains by MOTIS mode.
+    static let longDistanceModes: Set<String> = ["HIGHSPEED_RAIL", "LONG_DISTANCE"]
+    /// Long-distance trains by line name, for feeds that file them as plain RAIL.
+    static let longDistanceLines: Set<String> = ["ICE", "IC", "EC", "ECE", "FLX", "NJ", "EN", "TGV", "RJ", "RJX", "ES", "EST", "WB"]
+
+    /// A long-distance train (ICE, IC, RJX, FlixTrain …) by mode, line name or operator.
+    static func isLongDistance(_ leg: Leg) -> Bool {
+        if longDistanceModes.contains(leg.mode) || leg.mode == "NIGHT_RAIL" { return true }
+        guard ModeGroup.of(leg.mode) == .train else { return false }
+        if leg.agencyName?.lowercased().contains("flix") == true { return true }
+        for name in [leg.routeShortName, leg.displayName].compactMap({ $0?.uppercased() }) {
+            if longDistanceLines.contains(String(name.prefix { $0.isLetter })) { return true }
+        }
+        return false
     }
 
     /// A long-distance bus: a coach by mode, or a bus of a long-distance brand filed as a plain bus.
@@ -253,7 +259,7 @@ struct RouteOptions: Codable, Hashable, Sendable {
 
     /// Part of the query key: other options mean other routes.
     var key: String {
-        "\(modes.storageValue)\(tickets.isEmpty ? "" : "+" + tickets.map(\.rawValue).sorted().joined(separator: "+"))\(regionalOnly ? "+regional" : "")\(noCoaches ? "+nocoach" : "")\(bikeAlong ? "+bike" : "")|\(maxTransfers.map(String.init) ?? "-")|\(maxWalkMinutes)|\(wheelchair)|\(compareStreetModes)|\(sharing)|\(firstMile.rawValue)|\(SmartRouting.Request.current.key)"
+        "\(modes.storageValue)\(regionalOnly ? "+regional" : "")\(noCoaches ? "+nocoach" : "")\(bikeAlong ? "+bike" : "")|\(maxTransfers.map(String.init) ?? "-")|\(maxWalkMinutes)|\(wheelchair)|\(compareStreetModes)|\(sharing)|\(firstMile.rawValue)|\(SmartRouting.Request.current.key)"
     }
 
     static func transferTitle(_ n: Int?) -> String {
@@ -268,7 +274,6 @@ struct RouteOptions: Codable, Hashable, Sendable {
     var summary: String? {
         var parts: [String] = []
         if let m = modes.summary { parts.append(m) }
-        if !tickets.isEmpty { parts.append(OwnTicket.summary(tickets)) }
         if regionalOnly { parts.append(L10n.t("Without long-distance trains")) }
         if noCoaches { parts.append(L10n.t("Without long-distance buses")) }
         if let t = maxTransfers { parts.append(t == 0 ? L10n.t("Direct only") : L10n.f("Changes: up to %lld", t)) }
@@ -363,19 +368,12 @@ struct StreetComparison: Identifiable, Sendable {
 
 /// How the planner orders its routes.
 enum RouteSort: String, Codable, CaseIterable, Identifiable, Sendable {
-    case recommended, departure, fastest, fewestChanges, leastWalking
+    case departure, fastest, fewestChanges, leastWalking
 
     var id: String { rawValue }
 
-    /// The order in use: "Recommended" falls back to departure while smart routing is off.
-    var effective: RouteSort { self == .recommended && !SmartRouting.isEnabled ? .departure : self }
-
-    /// The orders to offer in the menu.
-    static var offered: [RouteSort] { SmartRouting.isEnabled ? allCases : allCases.filter { $0 != .recommended } }
-
     var title: String {
         switch self {
-        case .recommended: return L10n.t("Recommended")
         case .departure: return L10n.t("Departure")
         case .fastest: return L10n.t("Fastest")
         case .fewestChanges: return L10n.t("Fewest changes")
@@ -385,7 +383,6 @@ enum RouteSort: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
-        case .recommended: return "sparkles"
         case .departure: return "clock"
         case .fastest: return "hare"
         case .fewestChanges: return "arrow.triangle.swap"
@@ -400,12 +397,11 @@ enum RouteSort: String, Codable, CaseIterable, Identifiable, Sendable {
 
     /// Stable: ties keep the planner's order (by departure). `.departure` leaves the list as it is.
     func apply(_ list: [Itinerary], arriveBy: Bool = false) -> [Itinerary] {
-        let order = effective
+        let order = self
         guard order != .departure else { return list }
-        if order == .recommended { return SmartRouting.ranked(list, arriveBy: arriveBy) }
         func key(_ it: Itinerary) -> (Int, Int) {
             switch order {
-            case .departure, .recommended: return (0, 0)
+            case .departure: return (0, 0)
             case .fastest: return (it.duration, it.transfers)
             case .fewestChanges: return (it.transfers, it.duration)
             case .leastWalking: return (Self.walkSeconds(it), it.duration)

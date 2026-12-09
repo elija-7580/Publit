@@ -39,34 +39,27 @@ final class LineColorTests: XCTestCase {
 }
 
 final class GroupingTests: XCTestCase {
-    func testMergesPlatformsOfOneStationWithDifferentParentIds() throws {
-        // Live sample: Marienplatz arrives as three IDs (no parent, "_G" parent, bus stop).
+    /// The map merges a station's platforms itself: one group per station id, nothing merged by name.
+    func testOneGroupPerStationOfTheMap() throws {
         let res = try TransitousClient.makeDecoder()
             .decode(StopTimesResponse.self, from: Fixtures.data("stoptimes_marienplatz"))
-        let rawKeys = Set(res.stopTimes.filter { $0.place.name == "Marienplatz" }.map(\.place.stationId))
-        XCTAssertGreaterThan(rawKeys.count, 1, "fixture should reproduce the duplicate-station bug")
-
         let groups = StopGrouping.group(res.stopTimes, around: LatLon(lat: 48.1372, lon: 11.5755))
-        let stations = groups.filter { !$0.isPole }
-        XCTAssertEqual(stations.filter { $0.name == "Marienplatz" }.count, 1)
-        XCTAssertEqual(Set(stations.map(\.name)).count, stations.count, "every station name appears once")
-        XCTAssertEqual(groups.first?.name, "Marienplatz", "nearest station first")
+        XCTAssertEqual(Set(groups.map(\.id)), Set(res.stopTimes.map { $0.place.stopId ?? $0.place.stationId }))
         XCTAssertEqual(groups.reduce(0) { $0 + $1.departures.count }, res.stopTimes.count, "no departure lost")
         XCTAssertEqual(Set(groups.map(\.id)).count, groups.count, "unique IDs")
+        let distances = groups.compactMap(\.distance)
+        XCTAssertEqual(distances, distances.sorted(), "nearest station first")
     }
 
-    func testBusStopsOnEitherSideOfTheRoadStaySeparate() throws {
+    func testAStationOfBusesOnlyIsAStreetStopWithItsDirections() throws {
         let res = try TransitousClient.makeDecoder()
             .decode(StopTimesResponse.self, from: Fixtures.data("stoptimes_marienplatz"))
         let groups = StopGrouping.group(res.stopTimes, around: nil)
-        // The bus stop at Marienplatz is its own board, at its own position, with its directions.
-        let bus = try XCTUnwrap(groups.first { $0.name == "Marienplatz" && $0.isPole })
-        XCTAssertTrue(bus.departures.allSatisfy { $0.mode == "BUS" })
-        XCTAssertFalse(bus.directions.isEmpty)
-        XCTAssertEqual(bus.id, bus.departures[0].place.stopId)
-        XCTAssertFalse(groups.first { $0.name == "Marienplatz" && !$0.isPole }!.departures.contains { $0.mode == "BUS" })
-        // Without separating, everything with the name is one board (the previous behaviour).
-        XCTAssertEqual(StopGrouping.group(res.stopTimes, around: nil, separatePoles: false).filter { $0.name == "Marienplatz" }.count, 1)
+        for g in groups {
+            XCTAssertEqual(g.isPole, g.departures.allSatisfy { StopGrouping.isStreetMode($0.mode) })
+            if g.isPole { XCTAssertEqual(g.directions, StopGrouping.directions(g.departures)) }
+        }
+        XCTAssertFalse(StopGrouping.group(res.stopTimes, around: nil, separatePoles: false).contains(where: \.isPole))
     }
 
     func testDeparturesInsideGroupAreChronological() throws {

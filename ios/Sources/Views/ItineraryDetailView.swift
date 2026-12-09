@@ -101,8 +101,6 @@ struct ItineraryDetailView: View {
     @State private var showsAll = false
     /// Counts the user's "Not right?" corrections of a boarding part: the advice under the rides is worked out again.
     @State private var exitsChanged = 0
-    /// A change no longer works: leaving earlier still catches the same connection (`CatchEarlier`).
-    @State private var earlier: CatchEarlier.Rescue?
     /// The ride being skipped (#324) and what to say when no next one was found.
     @State private var skipping: Int?
     @State private var skipNote: String?
@@ -119,13 +117,6 @@ struct ItineraryDetailView: View {
     /// or running trip keeps its legs (its reminders and Live Activity follow them).
     private func canChange(_ leg: Leg) -> Bool {
         allowsLegChange && leg.isTransit && statusAt == nil && !isBikeOrCar && trips.saved(itinerary) == nil
-    }
-
-    /// The rides and their live times: a new delay looks for an earlier way again.
-    private var liveTimesKey: String {
-        itinerary.legs.map { leg -> String in
-            "\(leg.mode)~\(leg.tripId ?? "")~\(Int(leg.startTime.timeIntervalSince1970))~\(Int(leg.endTime.timeIntervalSince1970))"
-        }.joined(separator: "|")
     }
 
     private var resolvedFrom: String { fromName.isEmpty ? Self.placeName(itinerary.legs.first?.from) : fromName }
@@ -187,13 +178,6 @@ struct ItineraryDetailView: View {
                     ForEach(warnings, id: \.self) { w in
                         Notice(level: w.level == .missed ? .critical : .change, title: w.message)
                     }
-                }
-            }
-
-            // Leave earlier and still catch the same train: the way there, then the route as it was.
-            if let earlier {
-                Section {
-                    CatchEarlierRow(rescue: earlier) { built = BuiltRoute(itinerary: earlier.route) }
                 }
             }
 
@@ -303,11 +287,6 @@ struct ItineraryDetailView: View {
             if !isBikeOrCar && showsAll {
                 TripActionBar(itinerary: itinerary, fromName: resolvedFrom, toName: resolvedTo)
             }
-        }
-        // A broken or tight change before the trip has started: look for an earlier way to the same connection.
-        .task(id: liveTimesKey) {
-            guard allowsLegChange, !isBikeOrCar else { earlier = nil; return }
-            earlier = await CatchEarlier.search(itinerary, options: RouteOptions.load())
         }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in exitsChanged += 1 }
         .task(id: itinerary.id) { await loadDelayFacts() }

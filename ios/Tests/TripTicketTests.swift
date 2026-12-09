@@ -109,50 +109,23 @@ final class TripStatusTests: XCTestCase {
 }
 
 final class MapStationTests: XCTestCase {
-    func testPlatformsBecomeOneStation() throws {
+    /// The map merges a station's platforms itself: the app makes one pin per station it sends.
+    func testOnePinPerStationOfTheMap() throws {
         let stops = try JSONDecoder().decode([MapStop].self, from: Fixtures.data("mapstops_marienplatz"))
         let stations = MapStation.group(stops)
-        XCTAssertLessThan(stations.count, stops.count)
-        let marienplatz = stations.filter { $0.name == "Marienplatz" }
-        XCTAssertEqual(marienplatz.count, 1, "S-Bahn, U-Bahn and bus platforms of Marienplatz are one pin")
-        XCTAssertTrue(marienplatz[0].isMajor)
+        XCTAssertEqual(stations.count, min(Set(stops.map(\.stopId)).count, MapStation.maxStations))
         XCTAssertEqual(Set(stations.map(\.id)).count, stations.count, "unique IDs for map selection")
+        XCTAssertEqual(MapStation.group(stops + stops).map(\.id), stations.map(\.id), "the same station twice is one pin")
     }
 
-    func testPinsDoNotJumpWhenMorePlatformsLoad() throws {
+    func testPinsDoNotDependOnTheOrder() throws {
         let stops = try JSONDecoder().decode([MapStop].self, from: Fixtures.data("mapstops_marienplatz"))
         let full = MapStation.group(stops)
-        // Zoomed out, the server leaves out minor platforms; panning loads them in another order.
-        let partial = MapStation.group(stops.filter { ($0.importance ?? 0) > 0.2 }.reversed())
-        for p in partial {
+        XCTAssertEqual(MapStation.group(stops.shuffled()).map(\.id), full.map(\.id))
+        for p in MapStation.group(stops.reversed()) {
             let f = try XCTUnwrap(full.first { $0.id == p.id }, "\(p.name) keeps its ID")
             XCTAssertEqual(f.coordinate, p.coordinate, "\(p.name) keeps its position")
         }
-        XCTAssertEqual(MapStation.group(stops.shuffled()).map(\.id).sorted(), full.map(\.id).sorted())
-    }
-
-    func testStreetStopsBecomeSeparatePinsWhenZoomedIn() throws {
-        let stops = try JSONDecoder().decode([MapStop].self, from: Fixtures.data("mapstops_marienplatz"))
-        let near = MapStation.group(stops, separatePoles: true)
-        let maxi = near.filter { $0.name == "Maximiliansplatz" }
-        XCTAssertEqual(maxi.count, 2, "one pin per side of the road")
-        XCTAssertTrue(maxi.allSatisfy(\.isPole))
-        XCTAssertEqual(Set(maxi.map(\.coordinate)).count, 2)
-        XCTAssertEqual(MapStation.group(stops).filter { $0.name == "Maximiliansplatz" }.count, 1, "one pin when zoomed out")
-        XCTAssertEqual(near.filter { $0.name == "Marienplatz" && !$0.isPole }.count, 1, "rail platforms stay one station")
-        XCTAssertEqual(Set(near.map(\.id)).count, near.count)
-    }
-
-    /// Close up every stop is its own pin, rail platforms too, as Nearby lists them.
-    func testCloseUpEveryStopIsItsOwnPin() throws {
-        let stops = try JSONDecoder().decode([MapStop].self, from: Fixtures.data("mapstops_marienplatz"))
-        let close = MapStation.group(stops, separation: .all)
-        XCTAssertGreaterThan(close.filter { $0.name == "Marienplatz" }.count, 1, "each platform of Marienplatz")
-        XCTAssertEqual(close.filter { $0.name == "Maximiliansplatz" }.count, 2)
-        XCTAssertEqual(Set(close.map(\.id)).count, close.count, "unique IDs for map selection")
-        XCTAssertEqual(MapStation.separation(span: 0.003), .all)
-        XCTAssertEqual(MapStation.separation(span: 0.01), .poles)
-        XCTAssertEqual(MapStation.separation(span: 0.05), .none)
     }
 }
 
