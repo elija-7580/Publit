@@ -135,12 +135,14 @@ final class TripLearningTests: XCTestCase {
 
     func testOnFootSlowerThanPlanned() throws {
         let c = try change(0.9)
-        // 1 min before the connection, still 500 m away at walking pace: unlikely. At the stop: fine.
-        let far = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.046, lon: 11), now: at(14), speed: 1.3, table: nil, model: .prior))
-        let there = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(14), speed: 1.3, table: nil, model: .prior))
+        // 1 min before the connection, still 500 m away at walking pace: unlikely. At the stop: better than even.
+        let far = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.046, lon: 11), now: at(14), speed: 1.3))
+        let there = try XCTUnwrap(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(14), speed: 1.3))
         XCTAssertLessThan(far, 0.1)
-        XCTAssertGreaterThan(there, 0.9)
-        XCTAssertNil(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(2), speed: 1.3, table: nil), "still on the bus")
+        // On the spot with a minute left: the rule of thumb for a bus (spread 2 min) says better than even, not certain.
+        XCTAssertGreaterThan(there, 0.5)
+        XCTAssertGreaterThan(there, far)
+        XCTAssertNil(ChangeWatch.onFoot(c, here: LatLon(lat: 48.0505, lon: 11), now: at(2), speed: 1.3), "still on the bus")
     }
 
     func testAlternativesLinkRoundTrip() throws {

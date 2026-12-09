@@ -6,7 +6,7 @@ import Foundation
 /// The pages of Settings (layout A, Nov 2026): the start page shows the community card and these
 /// categories; each opens a short page with the sections it always had. The search finds every setting.
 enum SettingsCategory: String, CaseIterable, Identifiable {
-    case general, travel, map, stations, search, tickets, notifications, data, diagnostics, about
+    case general, travel, map, stations, tickets, notifications, data, diagnostics, about
 
     var id: String { rawValue }
 
@@ -16,7 +16,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .travel: return L10n.t("Travel preferences")
         case .map: return L10n.t("Map")
         case .stations: return L10n.t("Stations")
-        case .search: return L10n.t("Search")
         case .tickets: return Features.tickets ? L10n.t("Tickets") : L10n.t("Apple Watch")
         case .notifications: return L10n.t("Notifications")
         case .data: return L10n.t("Data")
@@ -31,7 +30,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .travel: return "figure.walk.departure"
         case .map: return "map"
         case .stations: return "tram.fill"
-        case .search: return "magnifyingglass"
         case .tickets: return Features.tickets ? "ticket" : "applewatch"
         case .notifications: return "bell"
         case .data: return "externaldrive"
@@ -49,14 +47,13 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: return ["Start screen", "Stop", "Tickets tab"]
         case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
                               "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations"]
-        case .map: return ["Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
+        case .map: return ["Nearby", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
-        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]
-        case .search: return ["Place search", "Google API key"]
+        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Show less in Nearby", "Hidden stops"]
         case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
             + (Features.passes ? ["Tickets on Apple Watch"] : [])
         case .notifications: return ["Disruptions on saved lines"]
-        case .data: return (ICloudSync.isAvailable ? ["Sync with iCloud"] : []) + ["Data sources", "Exit numbers from OpenStreetMap", "Own timetables", "Export my data"]
+        case .data: return (ICloudSync.isAvailable ? ["Sync with iCloud"] : []) + ["Data sources", "Own timetables", "Export my data"]
         case .diagnostics: return ["Share diagnostics", "Report a problem", "Delete diagnostics"]
         case .about: return ["Source code and feedback", "Privacy policy", "Version"]
         }

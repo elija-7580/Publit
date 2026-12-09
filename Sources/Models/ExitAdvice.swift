@@ -3,9 +3,9 @@
 
 import Foundation
 
-/// "Board at the front · Take exit B2": worked out per trip from where the walk after the ride leaves
-/// the platform (stairs, lift, the station door it uses) or, at a change, where the next train leaves.
-/// The door can also be one the user picked, which Publit remembers for that station and destination.
+/// "Board at the front": worked out per trip from where the walk after the ride leaves the platform
+/// (stairs, lift) or, at a change, where the next train leaves. The exit numbers ("Take exit B2") came from
+/// the public Overpass servers and are gone (Publit calls no server but ours).
 extension ExitAdvice {
     /// "Board at the front": before the ride (route, waiting at the platform, watch).
     var boardText: String? {
@@ -27,19 +27,15 @@ extension ExitAdvice {
         }
     }
 
-    /// Why that part: "Closest to exit B2", "Closest to your next train", "Closest to the way out".
+    /// Why that part: "Closest to your next train", "Closest to the way out".
     var reason: String? {
         guard part != nil else { return nil }
         if forChange { return L10n.t("Closest to your next train") }
-        if let door { return L10n.f("Closest to exit %@", door) }
         return L10n.t("Closest to the way out")
     }
 
-    /// One short line for on board and the Live Activity: "Front of the train · Exit B2".
-    var short: String? {
-        let parts = [partText, door.map { L10n.f("Exit %@", $0) }].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
+    /// One short line for on board and the Live Activity: "Front of the train".
+    var short: String? { partText }
 
     // MARK: Working it out
 
@@ -64,16 +60,11 @@ extension ExitAdvice {
         var advice = ExitAdvice(part: nil)
         var target: LatLon?
         if let walk = legs[safe: index + 1], !walk.isTransit {
-            let route = WalkRoute(leg: walk, exits: exits)
-            if StationExits.leavesStation(legs, at: index + 1) {
-                if let door = route.exitDoor {
-                    advice.door = door.label
-                    advice.doorSaved = door.label != nil && exits.preferred(for: walk)?.label == door.label
-                }
-            } else {
+            let route = WalkRoute(leg: walk)
+            if !StationExits.leavesStation(legs, at: index + 1) {
                 advice.forChange = legs[safe: index + 2]?.isTransit ?? false
             }
-            target = leavesPlatform(route) ?? route.exitDoor?.point
+            target = leavesPlatform(route)
             if target == nil, advice.forChange, let next = legs[safe: index + 2] { target = next.from.coordinate }
         } else if let next = legs[safe: index + 1], next.isTransit {
             // Same platform or across it: the next train's stop.
@@ -107,39 +98,11 @@ extension ExitAdvice {
         return [StationExits.areaKey(ride.to.coordinate), ride.lineName, ride.headsign ?? "", target].joined(separator: "|")
     }
 
-    /// Remembers the part the user says is right for this ride (nil: back to what Publit works out)
-    /// and returns the anonymous report for publit.eu, when Publit had said something else.
-    @discardableResult
-    static func correct(_ index: Int, in legs: [Leg], to part: Part?, exits: StationExits = .shared) -> TrainPartReport? {
-        guard let key = correctionKey(index, in: legs), let ride = legs[safe: index] else { return nil }
-        let said = forRide(index, in: legs, exits: exits, corrected: false)
+    /// Remembers the part the user says is right for this ride (nil: back to what Publit works out), on this device only.
+    static func correct(_ index: Int, in legs: [Leg], to part: Part?, exits: StationExits = .shared) {
+        guard let key = correctionKey(index, in: legs) else { return }
         exits.setCorrectedPart(part, for: key)
-        guard let part, part != said?.part else { return nil }
-        var forChange = said?.forChange ?? false
-        if !forChange, let next = legs[safe: index + 1] {
-            forChange = next.isTransit || (legs[safe: index + 2]?.isTransit == true && !StationExits.leavesStation(legs, at: index + 1))
-        }
-        return TrainPartReport(station: ride.to.name, line: ride.lineName, headsign: ride.headsign ?? "", mode: ride.mode,
-                               said: said?.part?.rawValue ?? "", right: part.rawValue, change: forChange,
-                               lat: (ride.to.coordinate.lat * 1000).rounded() / 1000,
-                               lon: (ride.to.coordinate.lon * 1000).rounded() / 1000)
     }
-}
-
-/// "Board at the back" was right, not "at the front": sent to publit.eu without anything about the
-/// person or the device (station, line, direction, what was said and what is right, rounded position).
-struct TrainPartReport: Codable, Equatable, Sendable {
-    let station: String
-    let line: String
-    let headsign: String
-    let mode: String
-    let said: String
-    let right: String
-    let change: Bool
-    let lat: Double
-    let lon: Double
-    var platform = "ios"
-    var app = AppInfo.version
 }
 
 extension StationExits {
@@ -177,7 +140,7 @@ extension ExitAdvice {
 
     /// Where the walk leaves the platform: its first stairs, escalator or lift. Without one, nothing:
     /// which way the walk heads mostly says where the destination lies, and that made nearly every
-    /// hint "at the front" (review, Dec 2026). Then only a known exit door or the next train counts.
+    /// hint "at the front" (review, Dec 2026). Then only the next train counts.
     static func leavesPlatform(_ route: WalkRoute) -> LatLon? {
         let levelKinds: Set<WalkManeuver.Kind> = [.stairsUp, .stairsDown, .stairs, .elevator, .levelUp, .levelDown]
         if let m = route.maneuvers.first(where: { levelKinds.contains($0.kind) }), m.along <= platformReach {

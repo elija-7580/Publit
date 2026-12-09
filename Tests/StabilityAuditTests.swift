@@ -31,56 +31,6 @@ final class StabilityAuditTests: XCTestCase {
         try TransitousClient.makeDecoder().decode(Itinerary.self, from: Data(routeJSON(id, mode: mode, start: start, end: end).utf8))
     }
 
-    // MARK: Live times of the right direction
-
-    private func ride(_ headsign: String?, lines: [String] = ["U4"]) -> LiveRide {
-        LiveRide(point: LatLon(lat: 48.2, lon: 16.37), stopId: nil, stopName: "Schwedenplatz", lines: lines,
-                 headsign: headsign, scheduled: date(10), mode: "SUBWAY")
-    }
-
-    /// Both directions of a line leave a station in the same minute: the ride gets its own train's delay.
-    func testLiveTimeComesFromTheRidesDirection() {
-        let board = [LiveDeparture(lines: ["U4"], destination: "HEILIGENSTADT", scheduled: date(10), expected: date(17)),
-                     LiveDeparture(lines: ["U4"], destination: "HÜTTELDORF", scheduled: date(10), expected: date(10))]
-        XCTAssertEqual(LiveMatch.best(for: ride("Hütteldorf"), in: board)?.expected, date(10))
-        XCTAssertEqual(LiveMatch.best(for: ride("Wien Heiligenstadt"), in: board)?.expected, date(17))
-        XCTAssertEqual(LiveMatch.best(for: ride("Hütteldorf"), in: board.reversed())?.expected, date(10))
-    }
-
-    /// The other direction's cancellation is not this ride's.
-    func testOtherDirectionsCancellationDoesNotCancelTheRide() {
-        let board = [LiveDeparture(lines: ["U4"], destination: "Heiligenstadt", scheduled: date(10), cancelled: true),
-                     LiveDeparture(lines: ["U4"], destination: "Hütteldorf", scheduled: date(11), expected: date(12))]
-        let hit = LiveMatch.best(for: ride("Hütteldorf"), in: board)
-        XCTAssertEqual(hit?.cancelled, false)
-        XCTAssertEqual(hit?.expected, date(12))
-        // Only the other direction is on the board: no live time rather than the wrong one.
-        XCTAssertNil(LiveMatch.best(for: ride("Hütteldorf"), in: [board[0], LiveDeparture(lines: ["U4"], destination: "Hütteldorf", scheduled: date(30))]))
-    }
-
-    /// Unknown or unrecognisable directions change nothing: the nearest timetable time wins as before.
-    func testUnknownDirectionKeepsTheNearestDeparture() {
-        let board = [LiveDeparture(lines: ["U4"], destination: "Depot", scheduled: date(10.5), expected: date(12)),
-                     LiveDeparture(lines: ["U4"], destination: "Betriebsbahnhof", scheduled: date(10), expected: date(11))]
-        XCTAssertEqual(LiveMatch.best(for: ride("Hütteldorf"), in: board)?.expected, date(11))
-        XCTAssertEqual(LiveMatch.best(for: ride(nil), in: board)?.expected, date(11))
-        let unnamed = [LiveDeparture(lines: ["U4"], scheduled: date(10), expected: date(13))]
-        XCTAssertEqual(LiveMatch.best(for: ride("Hütteldorf"), in: unnamed)?.expected, date(13))
-    }
-
-    func testDirectionAgreement() {
-        XCTAssertEqual(LiveMatch.direction("Hütteldorf", "HÜTTELDORF "), 3)
-        XCTAssertEqual(LiveMatch.direction("Wien Hütteldorf", "Hütteldorf"), 2)
-        XCTAssertEqual(LiveMatch.direction("Karlsplatz U", "Oper, Karlsplatz U"), 2)
-        XCTAssertEqual(LiveMatch.direction("Bahnhof Meidling", "Wien Meidling"), 1)
-        // A shared city name or "Bahnhof" says nothing about the direction.
-        XCTAssertEqual(LiveMatch.direction("Wien Oberlaa", "Wien Leopoldau"), 0)
-        XCTAssertEqual(LiveMatch.direction("Floridsdorf Bahnhof", "Hauptbahnhof Bahnhof Süd"), 0)
-        XCTAssertEqual(LiveMatch.direction("Hütteldorf", nil), 0)
-        XCTAssertEqual(LiveMatch.direction("Weißgerberlände", "Weissgerberlaende"), 0)
-        XCTAssertEqual(LiveMatch.direction("Weißgerberlände", "WEISSGERBERLÄNDE"), 3)
-    }
-
     // MARK: "Later connections" through a refresh
 
     func testLaterPagesStayThroughARefresh() throws {
@@ -155,23 +105,6 @@ final class StabilityAuditTests: XCTestCase {
         XCTAssertEqual(list.items, [1, 6])
         XCTAssertEqual(list.skipped, 5)
         XCTAssertTrue(try JSONDecoder().decode(LossyList<Int>.self, from: Data("[]".utf8)).items.isEmpty)
-    }
-
-    // MARK: Numbers no clock shows
-
-    func testAbsurdCountdownsAndDelaysAreIgnored() throws {
-        let now = date(0)
-        XCTAssertEqual(ACTVSource.countdown("6'", now: now), date(6))
-        XCTAssertNil(ACTVSource.countdown("999999999999999999'", now: now))
-        XCTAssertNil(ACTVSource.countdown("-3'", now: now))
-        let board = try JSONSerialization.jsonObject(with: Data("""
-        {"connections":[{"time":"2026-10-07 10:10:00","line":"S2","dep_delay":"+9223372036854775807"},
-                        {"time":"2026-10-07 10:20:00","line":"S2","dep_delay":"+3"}]}
-        """.utf8)) as? [String: Any] ?? [:]
-        let deps = SearchChSource.parseBoard(board)
-        XCTAssertEqual(deps.count, 2)
-        XCTAssertNil(deps[0].expected)
-        XCTAssertEqual(deps[1].expected, deps[1].scheduled?.addingTimeInterval(180))
     }
 
     // MARK: Saved data survives an entry the app cannot read

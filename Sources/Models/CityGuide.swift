@@ -74,11 +74,7 @@ extension WalkRoute {
     }
 
     /// The instruction that brings you up to the street, when the walk starts underground.
-    var exitIndex: Int? { maneuvers.firstIndex { $0.exitTowards != nil || $0.exitSide != nil || $0.exitRef != nil || $0.exitPoint != nil } }
-    /// The station door this walk goes out by and its sign ("B2", "Nord"), for the map.
-    var exitDoor: (point: LatLon, label: String?)? {
-        maneuvers.first { $0.exitPoint != nil }.flatMap { m in m.exitPoint.map { ($0, m.exitRef) } }
-    }
+    var exitIndex: Int? { maneuvers.firstIndex { $0.exitTowards != nil || $0.exitSide != nil } }
 }
 
 /// The change from one vehicle to the next: platforms, levels, walk and time to spare.
@@ -131,10 +127,8 @@ struct TransferInfo: Equatable, Sendable {
         spareSeconds = Int(departing.startTime.timeIntervalSince(arriving.endTime)) - walkSeconds
     }
 
-    /// Respect per-event provenance when supplied. Direct live overlays supersede MOTIS's
-    /// original reasons; older saved trips fall back to their existing leg-level flag.
+    /// Respect per-event provenance when supplied; older saved trips fall back to their existing leg-level flag.
     private static func isLive(reason: String?, leg: Leg) -> Bool {
-        if leg.realTime && leg.liveSource != nil { return true }
         guard let reason else { return leg.realTime }
         return ["OBSERVED", "PROPAGATED", "PREDICTED"].contains(reason)
     }

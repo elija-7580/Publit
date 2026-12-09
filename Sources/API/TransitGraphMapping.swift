@@ -94,10 +94,61 @@ enum TransitGraphMapping {
         let latitude: Double
         let longitude: Double
         let primaryRouteType: String?
+        /// `Stop`, `Station`, `Airport` … (the map's StationType); an airport is drawn as a plane.
+        var stationType: String? = nil
     }
 
     struct PagedStationsWire: Decodable {
         let data: [StationWire]
+    }
+
+    /// `GET stations?format=geojson`: the stations of an area as TransitGraph's map page reads them, each with every kind
+    /// of transport that stops there. `truncated` is set when the server's limit (5,000 stations) cut the list.
+    struct StationsGeoJsonWire: Decodable {
+        let features: [StationFeatureWire]
+        let truncated: Bool
+
+        private enum CodingKeys: String, CodingKey { case features, truncated }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            features = try c.decodeIfPresent([StationFeatureWire].self, forKey: .features) ?? []
+            truncated = (try? c.decodeIfPresent(Bool.self, forKey: .truncated)) ?? false
+        }
+    }
+
+    struct StationFeatureWire: Decodable {
+        let geometry: PointWire?
+        let properties: StationPropertiesWire?
+    }
+
+    /// A GeoJSON point: `[lon, lat]`.
+    struct PointWire: Decodable {
+        let coordinates: [Double]?
+    }
+
+    /// One station's properties in the GeoJSON answer (the map's `GetAllGeoJsonAsync`); only what the app reads. A field
+    /// of an unexpected type is read as missing, never as a failed answer.
+    struct StationPropertiesWire: Decodable {
+        let id: Int?
+        let globalId: String?
+        let name: String
+        let stationType: String?
+        let primaryRouteType: String?
+        /// Every route type at the station, ranked (train before bus); the primary one alone when the map has no set.
+        let routeTypes: [String]
+
+        private enum CodingKeys: String, CodingKey { case id, globalId, name, stationType, primaryRouteType, routeTypes }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try? c.decodeIfPresent(Int.self, forKey: .id)
+            globalId = try? c.decodeIfPresent(String.self, forKey: .globalId)
+            name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? ""
+            stationType = try? c.decodeIfPresent(String.self, forKey: .stationType)
+            primaryRouteType = try? c.decodeIfPresent(String.self, forKey: .primaryRouteType)
+            routeTypes = (try? c.decodeIfPresent([String].self, forKey: .routeTypes)) ?? []
+        }
     }
 
     struct SearchWire: Decodable {
@@ -374,7 +425,29 @@ enum TransitGraphMapping {
             MapStop(name: station.name, stopId: String(station.id), parentId: nil,
                     lat: station.latitude, lon: station.longitude, importance: nil,
                     modes: station.primaryRouteType.map { [mode(forRouteType: $0)] },
-                    globalId: station.globalId)
+                    globalId: station.globalId,
+                    routeTypes: station.primaryRouteType.map { [$0] },
+                    isAirport: station.stationType?.caseInsensitiveCompare("Airport") == .orderedSame)
+        }
+    }
+
+    /// The GeoJSON station list (`stations?format=geojson`) as the station map's stops: keyed by the integer id (what a
+    /// board is read by), with every route type at the station (its symbols, `MapPalette.stopFamilies`), the modes the
+    /// mode chips filter by, and the airport mark. A station without an id, a name or a position is left out.
+    static func mapStops(geoJson: StationsGeoJsonWire) -> [MapStop] {
+        geoJson.features.compactMap { feature -> MapStop? in
+            guard let p = feature.properties, let id = p.id, !p.name.isEmpty,
+                  let point = feature.geometry?.coordinates, point.count >= 2 else { return nil }
+            let lat = point[1], lon = point[0]
+            guard LatLon(lat: lat, lon: lon).isValidCoordinate else { return nil }
+            var types = p.routeTypes.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            if types.isEmpty, let primary = p.primaryRouteType, !primary.isEmpty { types = [primary] }
+            var modes: [String] = []
+            for t in types where !modes.contains(mode(forRouteType: t)) { modes.append(mode(forRouteType: t)) }
+            return MapStop(name: p.name, stopId: String(id), parentId: nil, lat: lat, lon: lon, importance: nil,
+                           modes: modes.isEmpty ? nil : modes, globalId: p.globalId,
+                           routeTypes: types.isEmpty ? nil : types,
+                           isAirport: p.stationType?.caseInsensitiveCompare("Airport") == .orderedSame)
         }
     }
 
@@ -494,15 +567,15 @@ enum TransitGraphMapping {
     }
 
     /// The live vehicles of `realtime/vehicles` as the app's `LiveVehicle`s. A vehicle keeps its feed and vehicle ids, so its
-    /// trip opens through `TransitousClient.vehicleTripId`. A vehicle the map gave no position for is left out; airplanes are
-    /// left out as the live map leaves them. Its next stop is not in the list answer, so it is empty.
+    /// trip opens through `TransitousClient.vehicleTripId`. A vehicle the map gave no position for is left out. Aircraft are
+    /// kept, as TransitGraph's map page draws them (a smaller dot, 09.12.2026). Each keeps the server's route type and line
+    /// number, which its dot's colour and label read (`MapPalette`). Its next stop is not in the list answer, so it is empty.
     static func liveVehicles(_ data: Data, decoder: JSONDecoder) throws -> [LiveVehicle] {
         let wire = try decodeWire([VehicleWire].self, data, decoder: decoder)
         return wire.compactMap { vehicle -> LiveVehicle? in
             let coordinate = LatLon(lat: vehicle.latitude, lon: vehicle.longitude)
             guard coordinate.isValidCoordinate else { return nil }
             let modeName = TransitGraphMapping.mode(forRouteType: vehicle.routeType)
-            guard !LiveMap.excludedModes.contains(modeName) else { return nil }
             let line = TransitLabels.clean(vehicle.routeShortName)
             let name = line ?? TransitLabels.clean(vehicle.routeLongName) ?? ModeStyle.label(modeName)
             let delay = Int((Double(vehicle.delaySeconds ?? 0) / 60).rounded())
@@ -513,7 +586,9 @@ enum TransitGraphMapping {
                 delayMinutes: delay,
                 realTime: (vehicle.isRealtime ?? false) && !(vehicle.realtimeExpired ?? false),
                 compact: false, dotSize: LiveMap.dotSize(.detail),
-                feedId: vehicle.feedId, vehicleId: vehicle.vehicleId)
+                feedId: vehicle.feedId, vehicleId: vehicle.vehicleId,
+                routeType: vehicle.routeType.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 },
+                lineNumber: line)
         }
     }
 

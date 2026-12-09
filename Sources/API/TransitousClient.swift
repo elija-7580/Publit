@@ -283,13 +283,18 @@ final class TransitousClient: @unchecked Sendable {
         return object
     }
 
-    /// Stations inside a map rectangle, for the station map. The map answers by a point and a radius, so the stations are
-    /// read round the rectangle's centre and kept inside it. `zoom` is not sent.
+    /// Stations inside a map rectangle, for the station map: `stations?format=geojson`, the list TransitGraph's map page
+    /// reads, with every kind of transport at each station and its station type (up to the map's 5,000), read round the
+    /// rectangle's centre and kept inside it. `zoom` is not sent. Until 09.12.2026 the paged list (500 stations, only the
+    /// main kind) was read, so a train and bus station showed one symbol.
     func mapStops(min: LatLon, max: LatLon, zoom: Int) async throws -> [MapStop] {
         if let cached = mapStopCache.covering(min: min, max: max, zoom: zoom) { return cached }
-        let answer = try await get("stations", Self.areaQuery(min: min, max: max, perPage: 500), cache: .search)
-        let page = try TransitGraphMapping.decodeWire(TransitGraphMapping.PagedStationsWire.self, answer.data, decoder: decoder)
-        let stops = TransitGraphMapping.mapStops(page.data).filter { stop in
+        var query = Self.areaQuery(min: min, max: max, slackKm: Self.geoJsonCentreSlackKm)
+        query.insert(URLQueryItem(name: "format", value: "geojson"), at: 0)
+        let answer = try await get("stations", query, cache: .search)
+        let collection = try TransitGraphMapping.decodeWire(TransitGraphMapping.StationsGeoJsonWire.self, answer.data, decoder: decoder)
+        if collection.truncated { HangLog.shared.note("map stations: the map's 5,000-station limit cut the list") }
+        let stops = TransitGraphMapping.mapStops(geoJson: collection).filter { stop in
             stop.coordinate.isValidCoordinate && Self.inBox(stop.coordinate, min: min, max: max)
         }
         mapStopCache.store(stops, min: min, max: max, zoom: zoom)
@@ -541,10 +546,13 @@ final class TransitousClient: @unchecked Sendable {
         }
     }
 
-    /// The point and radius (km, at most 50) that cover a rectangle round its centre.
-    private static func areaQuery(min: LatLon, max: LatLon, perPage: Int? = nil) -> [URLQueryItem] {
+    /// How far the GeoJSON list's centre can lie from the one asked for (the map rounds it to two decimals), in km.
+    static let geoJsonCentreSlackKm = 0.75
+
+    /// The point and radius (km, at most 50) that cover a rectangle round its centre; `slackKm` widens the radius.
+    private static func areaQuery(min: LatLon, max: LatLon, perPage: Int? = nil, slackKm: Double = 0) -> [URLQueryItem] {
         let center = LatLon(lat: (min.lat + max.lat) / 2, lon: (min.lon + max.lon) / 2)
-        let radiusKm = Swift.min(50, Swift.max(0.1, center.distance(to: max) / 1000))
+        let radiusKm = Swift.min(50, Swift.max(0.1, center.distance(to: max) / 1000 + slackKm))
         var query = [
             URLQueryItem(name: "lat", value: LatLon.format(center.lat, 5)),
             URLQueryItem(name: "lon", value: LatLon.format(center.lon, 5)),

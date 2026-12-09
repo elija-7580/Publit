@@ -16,13 +16,9 @@ struct SettingsView: View {
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
-    @AppStorage(StationExits.enabledKey) private var exitNumbers = true
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
     @AppStorage("mapPOI") private var mapPOI = false
     @AppStorage(DirectionsApp.defaultsKey) private var directionsApp = DirectionsApp.apple.rawValue
-    @AppStorage(SearchProvider.defaultsKey) private var searchProvider = SearchProvider.transitous.rawValue
-    @AppStorage(GooglePlaces.keyDefaultsKey) private var googleKey = ""
-    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @AppStorage(StartTab.defaultsKey) private var startTab = StartTab.nearby.rawValue
     @AppStorage(StartTab.stopKey) private var startStop = ""
     @AppStorage(TabBar.ticketsKey) private var ticketsTab = true
@@ -34,12 +30,10 @@ struct SettingsView: View {
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
     @AppStorage(StationViews.byPlatformKey) private var byPlatform = false
     @AppStorage(StationViews.changeGuideKey) private var changeGuide = true
-    @AppStorage(StopPhotos.enabledKey) private var stationPhotos = true
     @AppStorage(NearbyMap.defaultsKey) private var nearbyMap = true
     @State private var exportURL: URL?
     @State private var summary: HangLog.Summary?
     @State private var reportURL: URL?
-    @State private var showWishes = false
     @State private var showSupport = false
     /// "Report a problem" from the start page: by email or on GitHub.
     @State private var showReport = false
@@ -107,7 +101,7 @@ struct SettingsView: View {
                     // Publit is a community project: what comes next is voted on, so this comes first.
                     Section {
                         // A normal row: card and "What's new" share one rounded group.
-                        CommunityCard(open: { showWishes = true }, support: { showSupport = true }, boxed: false)
+                        CommunityCard(open: { openURL(AppInfo.wishesURL) }, support: { showSupport = true }, boxed: false)
                             .padding(.vertical, 6)
                         if ReleaseStory.all.first != nil {
                             Button { showStory = true } label: {
@@ -186,10 +180,6 @@ struct SettingsView: View {
                     } header: {
                         Text(L10n.t("Community"))
                     }
-                    // The optional Publit account: sign in, tickets, saved places and routes online.
-                    Section {
-                        AccountSettingsRow()
-                    }
                     Section {
                         ForEach(SettingsCategory.allCases.filter(\.isShown)) { c in categoryLink(c) }
                     }
@@ -229,7 +219,6 @@ struct SettingsView: View {
                     exportURL = loaded.2
                 }
             }
-            .navigationDestination(isPresented: $showWishes) { WishesView() }
             .navigationDestination(isPresented: $showSupport) { SupportView() }
             .fullScreenCover(isPresented: $showStory) {
                 if let story = ReleaseStory.all.first {
@@ -273,7 +262,6 @@ struct SettingsView: View {
             case StartTab.stop.rawValue: return savedStops.first { $0.id == startStop }?.name ?? L10n.t("Nearby")
             default: return L10n.t("Nearby")
             }
-        case .search: return SearchProvider(rawValue: searchProvider)?.title
         case .about: return AppInfo.version
         default: return nil
         }
@@ -287,7 +275,6 @@ struct SettingsView: View {
             case .travel: travelSections
             case .map: mapSections
             case .stations: stationSections
-            case .search: searchSections
             case .tickets: ticketSections
             case .notifications: notificationSections
             case .data: dataSections
@@ -391,10 +378,6 @@ struct SettingsView: View {
             Text(L10n.t("The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list."))
         }
         Section {
-            Picker(L10n.t("Map provider"), selection: $mapProvider) {
-                ForEach(MapProvider.available) { Text($0.title).tag($0.rawValue) }
-            }
-            .accessibilityIdentifier("mapProvider")
             Picker(L10n.t("Map style"), selection: $mapBase) {
                 ForEach(MapBase.allCases) { Text($0.title).tag($0.rawValue) }
             }
@@ -417,12 +400,6 @@ struct SettingsView: View {
             .accessibilityIdentifier("directionsApp")
         } header: {
             Text(L10n.t("Map"))
-        } footer: {
-            if mapProvider == MapProvider.google.rawValue {
-                Text(L10n.t("Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown."))
-            } else if MapProvider.usesOpenStreetMap(mapProvider) {
-                Text(L10n.t("OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at."))
-            }
         }
     }
 
@@ -439,14 +416,6 @@ struct SettingsView: View {
             Text(L10n.t("Stations"))
         } footer: {
             Text(L10n.t("Platform map: where each platform of a station is, with its lines and next stops. Departures by platform: the stop board grouped by platform, with where the vehicles go next. Change guide: during a trip, a map from platform to platform with stairs, lifts and exits."))
-        }
-        Section {
-            Toggle(isOn: $stationPhotos) {
-                Label(L10n.t("Station photos"), systemImage: "photo.on.rectangle")
-            }
-            .accessibilityIdentifier("settingStationPhotos")
-        } footer: {
-            Text(L10n.t("Freely licensed photos of the stop from Wikimedia Commons, with author and licence, at the end of the stop board. Wikimedia sees your IP address and the stop you open. Turn off to save data; in Low Data Mode no photos are loaded."))
         }
         // Wishes #38 and #39: what Nearby folds away or leaves out. Routes still use everything.
         Section {
@@ -486,27 +455,6 @@ struct SettingsView: View {
             if !hidden.isEmpty {
                 Text(L10n.t("Hidden from Nearby only. Search, the map and routes still use them."))
             }
-        }
-    }
-
-    @ViewBuilder
-    private var searchSections: some View {
-        Section {
-            Picker(L10n.t("Place search"), selection: $searchProvider) {
-                ForEach(SearchProvider.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-            .accessibilityIdentifier("searchProvider")
-            if searchProvider == SearchProvider.google.rawValue || mapProvider == MapProvider.google.rawValue {
-                SecureField(L10n.t("Google API key"), text: $googleKey)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            }
-        } header: {
-            Text(L10n.t("Search"))
-        } footer: {
-            Text(L10n.t(searchProvider == SearchProvider.google.rawValue
-                        ? "Shops, restaurants and sights come from Google; stops still come from the timetable data (Data sources). What you type and your approximate location go to Google."
-                        : "Stops from the timetable data (Data sources). Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map."))
         }
     }
 
@@ -596,10 +544,6 @@ struct SettingsView: View {
             Link("Data sources", destination: AppConfig.dataSourcesURL)
                 .accessibilityIdentifier("dataSources")
             Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
-            Toggle(isOn: $exitNumbers) {
-                Label("Exit numbers from OpenStreetMap", systemImage: "door.right.hand.open")
-            }
-            .accessibilityIdentifier("exitNumbersToggle")
             NavigationLink { OwnTimetablesView() } label: {
                 Label("Own timetables", systemImage: "calendar.badge.plus")
             }

@@ -172,16 +172,6 @@ final class OwnTimetableTests: XCTestCase {
         XCTAssertEqual(GTFSImport.fallbackName("https://example.org/data/gtfs.zip"), "gtfs")
     }
 
-    func testOnlyHTTPSAddresses() throws {
-        XCTAssertEqual(try OwnTimetableStore.address(" example.org/gtfs.zip ").absoluteString, "https://example.org/gtfs.zip")
-        XCTAssertEqual(try OwnTimetableStore.address("https://example.org/a.zip").host, "example.org")
-        for bad in ["http://example.org/gtfs.zip", "ftp://example.org/x.zip", "file:///tmp/x.zip", "https://"] {
-            XCTAssertThrowsError(try OwnTimetableStore.address(bad), bad) {
-                XCTAssertEqual($0 as? OwnTimetableStore.Failure, .notHTTPS)
-            }
-        }
-    }
-
     // MARK: Boards
 
     func testGroupsWithNetworkDeparturesOpenWithTheNetworkStop() throws {

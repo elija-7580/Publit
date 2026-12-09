@@ -48,14 +48,11 @@ final class TransferOverviewTests: XCTestCase {
         it.legs[1].to.arrivalTimestampReason = "NO_RT_DATA"
         it.legs[3].realTime = true
         it.legs[3].from.departureTimestampReason = "PREDICTED"
-        var info = try XCTUnwrap(TransferInfo(before: 3, in: it))
+        let info = try XCTUnwrap(TransferInfo(before: 3, in: it))
         XCTAssertFalse(info.arrivalIsLive)
         XCTAssertTrue(info.departureIsLive)
         it.legs[3].from.departureTimestampReason = "INCONSISTENT_RT"
         XCTAssertFalse(try XCTUnwrap(TransferInfo(before: 3, in: it)).departureIsLive)
-        it.legs[1].liveSource = "ÖBB"
-        info = try XCTUnwrap(TransferInfo(before: 3, in: it))
-        XCTAssertTrue(info.arrivalIsLive, "A live overlay supersedes original router provenance")
     }
 
     func testMissingAndChangedPlatforms() throws {

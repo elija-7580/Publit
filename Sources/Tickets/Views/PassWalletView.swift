@@ -9,13 +9,12 @@ struct PassRoute: Hashable {
 /// Expects a NavigationStack around it and a PassStore in the environment.
 struct PassWalletView: View {
     @Environment(PassStore.self) private var store
-    @Environment(AccountStore.self) private var account
     @State private var importing = false
     var now: Date = .now
 
     var body: some View {
         Group {
-            if store.passes.isEmpty && account.currentTickets(at: now).isEmpty {
+            if store.passes.isEmpty {
                 empty
             } else {
                 list
@@ -35,8 +34,6 @@ struct PassWalletView: View {
             }
         }
         .sheet(isPresented: $importing) { PassImportView() }
-        // Wallet passes with an update address (#325): newer versions from the operator, each at most every 6 hours.
-        .task { await WalletPassRefresher.refresh(store) }
     }
 
     private var list: some View {
@@ -44,8 +41,6 @@ struct PassWalletView: View {
         let archived = store.archived(at: now).count
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                // Tickets bought in Publit, from the account (only when signed in).
-                AccountTicketsCard()
                 if groups.isEmpty {
                     Text("No current tickets").font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
                 }
@@ -76,7 +71,6 @@ struct PassWalletView: View {
             }
             .padding()
         }
-        .refreshable { await WalletPassRefresher.refresh(store, manual: true) }
     }
 
     private var empty: some View {

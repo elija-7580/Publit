@@ -142,10 +142,7 @@ final class AutoRideDetector: NSObject, CLLocationManagerDelegate {
         guard let found = try? await TransitousClient.shared.departures(
             center: center, radius: radius, time: rideStart.addingTimeInterval(-RideDetection.maxTimeGap),
             window: Int(2 * RideDetection.maxTimeGap), count: 40, maxAge: 60) else { return [] }
-        // Where Transitous has no live times (Austria), the extra sources' delays: a late train
-        // leaves later than its timetable says (feedback 09.12.2026).
-        let res = await LiveOverlay.apply(found, now: now, budget: 3)
-        let candidates = res.stopTimes.compactMap(Self.candidate)
+        let candidates = found.stopTimes.compactMap(Self.candidate)
         // A first pass by place and time; only the best few vehicles' trips are fetched for the direction check.
         let pool: [RideDetection.Candidate]
         if setOff != nil {

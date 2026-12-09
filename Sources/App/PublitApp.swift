@@ -10,8 +10,6 @@ struct PublitApp: App {
     @State private var tickets = TicketStore()
     @State private var passes = PassStore()
     @State private var history = SearchHistoryStore.shared
-    /// The optional Publit account (same as on tickets.publit.eu).
-    @State private var account = AccountStore.shared
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
@@ -55,7 +53,6 @@ struct PublitApp: App {
                 .environment(tickets)
                 .environment(passes)
                 .environment(history)
-                .environment(account)
                 .tint(Color.ink)
                 .toggleStyle(InkSwitchStyle())
                 .preferredColorScheme(Self.forcedScheme)
@@ -96,16 +93,13 @@ struct PublitApp: App {
                     RideEstimator.shared.attach(trips: trips)
                     // Opt-in ride detection (#239): off unless turned on in Settings → Travel preferences.
                     AutoRideDetector.shared.attach(trips: trips)
-                    // Signed in: tickets again; with sync switched on, saved places and routes to the account.
-                    account.attach(favorites: favorites, trips: trips)
                     // Opt-in "Sync with iCloud" (#59): saved places, settings and tickets in the person's own iCloud.
                     ICloudSync.shared.attach(favorites: favorites, passes: passes)
                 }
-                .onChange(of: favorites.items) { account.syncSoon(); ICloudSync.shared.syncSoon() }
-                .onChange(of: favorites.connections) { account.syncSoon(); ICloudSync.shared.syncSoon() }
+                .onChange(of: favorites.items) { ICloudSync.shared.syncSoon() }
+                .onChange(of: favorites.connections) { ICloudSync.shared.syncSoon() }
                 .onChange(of: favorites.lines) { ICloudSync.shared.syncSoon() }
                 .onChange(of: passes.passes) { ICloudSync.shared.syncSoon() }
-                .onChange(of: trips.trips.map(\.id)) { account.syncSoon() }
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
                 // Calendar events at "Work", "Zuhause" or a saved place's name route to that place.
@@ -333,10 +327,6 @@ struct RootView: View {
             switch scenePhase {
             case .active:
                 HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
-                // Saved places and routes from other phones (Publit account, only with sync on).
-                Task { await AccountStore.shared.syncIfDue() }
-                // Tickets from Wallet passes that update themselves (#325), each at most every 6 hours.
-                Task { await WalletPassRefresher.refresh(passes) }
                 // And from iCloud (only with "Sync with iCloud" on).
                 ICloudSync.shared.refresh()
             case .inactive: HangLog.shared.note("app inactive")
@@ -372,7 +362,6 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             // On a first start the onboarding or the tour asks for the location, with the reason first.
             if onboardingDone, TourGuide.shared.step?.kind != .location { location.start() }
-            Task.detached(priority: .utility) { await PartnerLinks.refresh() }
             // Opt-in ride detection (#239): opening Publit in a vehicle is a good moment to ask.
             if RideDetection.isEnabled {
                 Task { await AutoRideDetector.shared.check { await location.freshCoordinate(maxAge: 120, wait: 4) } }

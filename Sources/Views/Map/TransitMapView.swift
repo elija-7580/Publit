@@ -2,9 +2,10 @@ import SwiftUI
 import MapKit
 import UIKit
 
+/// A vehicle tapped on the map shows its line badge in the colours of its dot (`MapPalette`), so the sheet matches the map.
 extension LiveVehicle: RouteStyled {
-    var routeColor: String? { colorHex }
-    var routeTextColor: String? { nil }
+    var routeColor: String? { swatch.fill }
+    var routeTextColor: String? { swatch.text }
     var routeShortName: String? { name }
     var displayName: String? { nil }
 }
@@ -70,8 +71,6 @@ struct TransitMapView: UIViewRepresentable {
     let content: TransitMapContent
     let initialCenter: LatLon?
     var look = MapLook()
-    /// OpenRailwayMap's rail network under the lines, zoomed out (see `RailTiles`).
-    var railNetwork = false
     /// Search hit to show with a marker; nil removes the marker.
     var focus: MapFocus?
     /// Seconds a vehicle takes to glide to its next position (a little longer than the refresh tick).
@@ -148,7 +147,6 @@ struct TransitMapView: UIViewRepresentable {
         context.coordinator.apply(content, to: map)
         context.coordinator.applyLook(look, to: map, animated: true)
         context.coordinator.applyVehicleIcons(vehicleIcons, to: map)
-        context.coordinator.applyRailNetwork(railNetwork, to: map)
         context.coordinator.applyFocus(focus, to: map)
         context.coordinator.applyPlaces(places, version: placesVersion, to: map)
         context.coordinator.showHeading(on: map)
@@ -160,12 +158,6 @@ struct TransitMapView: UIViewRepresentable {
 
     /// Apple's map configuration for a look. Public transport POIs stay off: the stations are our own pins.
     static func configuration(_ look: MapLook) -> MKMapConfiguration {
-        // Under OpenStreetMap's tiles Apple's map is not drawn: plain, flat, nothing to tap.
-        if look.openStreetMap {
-            let c = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .default)
-            c.pointOfInterestFilter = .excludingAll
-            return c
-        }
         let elevation: MKMapConfiguration.ElevationStyle = look.showsRealistic3D ? .realistic : .flat
         let poi: MKPointOfInterestFilter = look.showsPointsOfInterest ? MKPointOfInterestFilter(excluding: [.publicTransport]) : .excludingAll
         switch look.base {
@@ -196,9 +188,9 @@ struct TransitMapView: UIViewRepresentable {
         private var overlays: [MKOverlay] = []
         private var reportedRegion = false
         private var appliedLook: MapLook?
-        private var tileOverlay: OSMTileOverlay?
-        private var railOverlay: RailNetworkOverlay?
         private var vehicleIcons = false
+        /// The map's zoom on TransitGraph's map page scale (`MapPalette.webZoom`), in tenths: vehicle dots size by it.
+        private var vehicleZoom = 15.0
         private var focusVersion = 0
         private var searchPin: SearchPin?
         private var placePins: [String: PlacePin] = [:]
@@ -227,41 +219,12 @@ struct TransitMapView: UIViewRepresentable {
             // Apple's points of interest can be tapped when they are shown; transit stays our own pins.
             map.selectableMapFeatures = look.showsPointsOfInterest ? [.pointsOfInterest] : []
             // Names and pins stay readable on aerial imagery: dark style there, like Apple Maps.
-            // OpenStreetMap's standard tiles only come in light: pins and lines stay in their light look there.
-            map.overrideUserInterfaceStyle = look.openStreetMap ? .light : look.base.isSatellite ? .dark : .unspecified
-            applyTiles(look.openStreetMap, to: map)
+            map.overrideUserInterfaceStyle = look.base.isSatellite ? .dark : .unspecified
             // Switching 3D on tilts the map so it shows; off lays it flat again.
             if let before, before.showsRealistic3D != look.showsRealistic3D, animated {
                 let camera = map.camera.copy() as! MKMapCamera
                 camera.pitch = look.showsRealistic3D ? 55 : 0
                 map.setCamera(camera, animated: true)
-            }
-        }
-
-        /// OpenStreetMap's tiles in place of Apple's map, under everything Publit draws (lines and
-        /// data gaps are added later on the same level, so they stay on top).
-        private func applyTiles(_ on: Bool, to map: MKMapView) {
-            if on, tileOverlay == nil {
-                let tiles = OSMTileOverlay()
-                tileOverlay = tiles
-                map.insertOverlay(tiles, at: 0, level: .aboveRoads)
-            } else if !on, let tiles = tileOverlay {
-                map.removeOverlay(tiles)
-                tileOverlay = nil
-            }
-        }
-
-        /// The rail network right above the base map (OpenStreetMap's tiles, when shown), below the
-        /// data gaps, lines and vehicles. Its tiles only exist zoomed out (`RailTiles.maximumZ`).
-        func applyRailNetwork(_ on: Bool, to map: MKMapView) {
-            if on, railOverlay == nil {
-                let rail = RailNetworkOverlay()
-                railOverlay = rail
-                if let tiles = tileOverlay { map.insertOverlay(rail, above: tiles) }
-                else { map.insertOverlay(rail, at: 0, level: .aboveRoads) }
-            } else if !on, let rail = railOverlay {
-                map.removeOverlay(rail)
-                railOverlay = nil
             }
         }
 
@@ -272,6 +235,7 @@ struct TransitMapView: UIViewRepresentable {
             for pin in vehiclePins.values {
                 guard let view = map.view(for: pin) as? VehiclePinView else { continue }
                 view.iconStyle = on
+                view.zoom = vehicleZoom
                 view.show(pin.vehicle, restyle: true)
             }
         }
@@ -348,6 +312,7 @@ struct TransitMapView: UIViewRepresentable {
                     }
                     if let view = map.view(for: pin) as? VehiclePinView {
                         view.iconStyle = self.vehicleIcons
+                        view.zoom = self.vehicleZoom
                         view.show(v, restyle: changedLook)
                     }
                 }
@@ -411,8 +376,8 @@ struct TransitMapView: UIViewRepresentable {
                 multi.isThin = thin
                 return (casing, multi)
             }
-            // Zoomed out the trains' lines lie on the grey rail network: a white edge round a 2 pt line
-            // drew every railway twice there (feedback 2026-11-30). Thin lines go without it.
+            // Zoomed out a white edge round a 2 pt line drew every railway twice (feedback 2026-11-30).
+            // Thin lines go without it.
             let fresh: [MKOverlay] = (thin ? [] : made.map(\.casing)) + made.map(\.line)
             map.removeOverlays(overlays)
             map.addOverlays(fresh, level: .aboveRoads)
@@ -427,11 +392,25 @@ struct TransitMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             movingSince = nil
+            applyVehicleZoom(on: mapView)
             // What arrived while the map moved is drawn now.
             apply(parent.content, to: mapView)
             reportedRegion = true
             parent.onRegion(mapView.region)
             showHeading(on: mapView)
+        }
+
+        /// Vehicle dots grow and get their line numbers by zoom, as on TransitGraph's map page: when the zoom changed (to the
+        /// tenth), every vehicle on the map is drawn again at the new size.
+        private func applyVehicleZoom(on map: MKMapView) {
+            let zoom = (MapPalette.webZoom(longitudeDelta: map.region.span.longitudeDelta, widthPoints: Double(map.bounds.width)) * 10).rounded() / 10
+            guard zoom != vehicleZoom else { return }
+            vehicleZoom = zoom
+            for pin in vehiclePins.values {
+                guard let view = map.view(for: pin) as? VehiclePinView else { continue }
+                view.zoom = zoom
+                view.show(pin.vehicle, restyle: false)
+            }
         }
 
         /// Turning the map turns the arrow back, so it keeps pointing the real way.
@@ -449,18 +428,11 @@ struct TransitMapView: UIViewRepresentable {
         func mapViewDidFinishRenderingMap(_ mapView: MKMapView, fullyRendered: Bool) {
             guard !reportedRegion, mapView.bounds.width > 0 else { return }
             reportedRegion = true
+            applyVehicleZoom(on: mapView)
             parent.onRegion(mapView.region)
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-            if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
-            if let rail = overlay as? RailNetworkOverlay {
-                let r = MKTileOverlayRenderer(tileOverlay: rail)
-                // Grey (see `RailNetworkOverlay.muted`) and lighter than the live lines on top,
-                // so trains and their own lines stand out.
-                r.alpha = 0.45
-                return r
-            }
             guard let line = overlay as? LineOverlay else { return MKOverlayRenderer(overlay: overlay) }
             let r = MKMultiPolylineRenderer(multiPolyline: line)
             // Near-black lines are lifted on dark maps (satellite maps are dark too), pale ones darkened on light maps;
@@ -493,6 +465,7 @@ struct TransitMapView: UIViewRepresentable {
             case let pin as VehiclePin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: VehiclePinView.reuseId, for: pin) as! VehiclePinView
                 v.iconStyle = vehicleIcons
+                v.zoom = vehicleZoom
                 v.show(pin.vehicle, restyle: true)
                 return v
             case let pin as RentalPin:
@@ -741,8 +714,10 @@ extension UIColor {
     }
 }
 
-/// Round mode icon; major stations also show their name. The label is part of the view's frame,
-/// so MapKit hides overlapping names instead of drawing them on top of each other.
+/// A stop's symbols, as TransitGraph's map page draws its stops (`stations-circle`, 09.12.2026): one rounded square per
+/// kind of transport in that kind's colour (`MapPalette.stopFamilies`), Publit's SF Symbol in white on it, several side
+/// by side (train first), an airport always a plane. Major stations also show their name. The label is part of the
+/// view's frame, so MapKit hides overlapping names instead of drawing them on top of each other.
 final class StationPinView: MKAnnotationView {
     static let reuseId = "station"
     private static var cache: [String: UIImage] = [:]
@@ -770,7 +745,7 @@ final class StationPinView: MKAnnotationView {
 
     private func updateColors() {
         label.layer.shadowColor = UIColor.systemBackground.resolvedColor(with: traitCollection).cgColor
-        // The symbol has a night version (#335): redrawn when the map turns dark or light.
+        // The symbols have a night version (#335): redrawn when the map turns dark or light.
         if let station = (annotation as? StationPin)?.station { show(station) }
     }
 
@@ -779,7 +754,9 @@ final class StationPinView: MKAnnotationView {
     func show(_ s: MapStation) {
         let size: CGFloat = s.isMajor ? 24 : (s.isPole ? 16 : 18)
         image = nil
-        iconView.image = Self.icon(mode: s.mainMode, size: size, dark: traitCollection.userInterfaceStyle == .dark)
+        let icon = Self.icon(families: s.stopFamilies, size: size, dark: traitCollection.userInterfaceStyle == .dark)
+        iconView.image = icon
+        let iconWidth = icon.size.width
         displayPriority = s.isMajor ? .defaultHigh : .defaultLow
         zPriority = s.isMajor ? .init(rawValue: 400) : .init(rawValue: 300)
         accessibilityLabel = s.name
@@ -787,46 +764,52 @@ final class StationPinView: MKAnnotationView {
             label.isHidden = false
             label.text = MapStation.shortName(s.name)
             let text = label.sizeThatFits(CGSize(width: 130, height: 20))
-            let w = max(size, min(130, ceil(text.width)))
+            let w = max(iconWidth, min(130, ceil(text.width)))
             let h = max(44, size + 4 + ceil(text.height))
             frame.size = CGSize(width: w, height: h)
-            iconView.frame = CGRect(x: (w - size) / 2, y: 0, width: size, height: size)
+            iconView.frame = CGRect(x: (w - iconWidth) / 2, y: 0, width: iconWidth, height: size)
             label.frame = CGRect(x: 0, y: size + 4, width: w, height: ceil(text.height))
-            // Keep the icon (not the whole block) on the coordinate.
+            // Keep the symbols (not the whole block) on the coordinate.
             centerOffset = CGPoint(x: 0, y: h / 2 - size / 2)
             collisionMode = .rectangle
         } else {
             label.isHidden = true
             label.text = nil
-            frame.size = CGSize(width: 44, height: 44)
-            iconView.frame = CGRect(x: (44 - size) / 2, y: (44 - size) / 2, width: size, height: size)
+            let w = max(44, iconWidth)
+            frame.size = CGSize(width: w, height: 44)
+            iconView.frame = CGRect(x: (w - iconWidth) / 2, y: (44 - size) / 2, width: iconWidth, height: size)
             centerOffset = .zero
             collisionMode = .circle
         }
     }
 
-    /// On a dark map the mode's colour is lifted until it stands off the map (`LiveMap.symbolHex`) and
-    /// the white rim is a little stronger, with a dark edge outside it: the dark blue and purple
-    /// symbols of trains, S-Bahn, metro and tram were hard to make out at night (#335).
-    static func icon(mode: String, size: CGFloat, dark: Bool = false) -> UIImage {
-        let key = "\(mode)|\(size)|\(dark)"
+    /// The symbols of a stop, side by side and touching, each `size` points square. On a dark map each colour is lifted
+    /// until it stands off the map (`LiveMap.liftedHex`) and the white rim is a little stronger, with a dark edge outside
+    /// it: dark symbols were hard to make out at night (#335).
+    static func icon(families: [MapPalette.StopFamily], size: CGFloat, dark: Bool = false) -> UIImage {
+        let families = families.isEmpty ? [MapPalette.StopFamily.bus] : families
+        let key = "\(families.map(\.rawValue).joined(separator: "+"))|\(size)|\(dark)"
         if let hit = cache[key] { return hit }
-        let img = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
-            let rect = CGRect(x: 0, y: 0, width: size, height: size)
-            if dark {
-                UIColor(white: 0, alpha: 0.6).setFill()
-                UIBezierPath(roundedRect: rect, cornerRadius: size * 0.32).fill()
-            }
-            // A rounded square with the mode's symbol, as Apple Maps marks stations.
-            let shape = UIBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: size * 0.3)
-            UIColor(hex: LiveMap.symbolHex(mode, dark: dark)).setFill()
-            shape.fill()
-            UIColor.white.setStroke()
-            shape.lineWidth = dark ? 1.75 : 1.5
-            shape.stroke()
-            let cfg = UIImage.SymbolConfiguration(pointSize: size * 0.48, weight: .bold)
-            if let sym = UIImage(systemName: ModeStyle.symbol(mode), withConfiguration: cfg)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
-                sym.draw(in: CGRect(x: (size - sym.size.width) / 2, y: (size - sym.size.height) / 2, width: sym.size.width, height: sym.size.height))
+        let width = size * CGFloat(families.count)
+        let img = UIGraphicsImageRenderer(size: CGSize(width: width, height: size)).image { _ in
+            for (i, family) in families.enumerated() {
+                let rect = CGRect(x: CGFloat(i) * size, y: 0, width: size, height: size)
+                if dark {
+                    UIColor(white: 0, alpha: 0.6).setFill()
+                    UIBezierPath(roundedRect: rect, cornerRadius: size * 0.32).fill()
+                }
+                // A rounded square with the kind's symbol, in the kind's colour.
+                let shape = UIBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: size * 0.3)
+                UIColor(hex: LiveMap.liftedHex(family.swatch.fill, dark: dark)).setFill()
+                shape.fill()
+                UIColor.white.setStroke()
+                shape.lineWidth = dark ? 1.75 : 1.5
+                shape.stroke()
+                let cfg = UIImage.SymbolConfiguration(pointSize: size * 0.48, weight: .bold)
+                if let sym = UIImage(systemName: family.symbol, withConfiguration: cfg)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+                    sym.draw(in: CGRect(x: rect.minX + (size - sym.size.width) / 2, y: (size - sym.size.height) / 2,
+                                        width: sym.size.width, height: sym.size.height))
+                }
             }
         }
         cache[key] = img
@@ -834,11 +817,16 @@ final class StationPinView: MKAnnotationView {
     }
 }
 
-/// Sharing station/vehicle with readable context and a 44pt-or-larger hit target.
+/// A bike or scooter dock as TransitGraph's map page draws it (`mobility-dot`, `mobility-dot-count`, 09.12.2026): a dot
+/// of radius 9 in the Bicycle colour (the Scooter colour for a scooter dock), a white 2-point edge, the available count
+/// inside. A free bike or scooter: its symbol on a square in the same colours, the provider beside it. The tap area is
+/// 44 points or more.
 final class RentalPinView: MKAnnotationView {
     static let reuseId = "rental"
-    static let tint = UIColor(red: 0, green: 0.48, blue: 0.44, alpha: 1)
+    /// The colour of a cluster of docks: the map's bike dock colour.
+    static var tint: UIColor { UIColor(hex: MapPalette.dock(nil).fill) }
     private let iconView = UIImageView()
+    private let count = UILabel()
     private let label = UILabel()
 
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
@@ -848,11 +836,11 @@ final class RentalPinView: MKAnnotationView {
         collisionMode = .rectangle
         isAccessibilityElement = true
         accessibilityTraits = .button
-        iconView.contentMode = .scaleAspectFit
-        iconView.tintColor = .white
-        iconView.backgroundColor = Self.tint
+        iconView.contentMode = .center
         iconView.layer.borderColor = UIColor.white.cgColor
-        iconView.layer.borderWidth = 1.5
+        iconView.layer.borderWidth = CGFloat(MapPalette.strokeWidth)
+        count.font = .systemFont(ofSize: CGFloat(MapPalette.dockCountSize), weight: .bold)
+        count.textAlignment = .center
         label.font = .systemFont(ofSize: 12, weight: .semibold)
         label.textColor = .label
         label.textAlignment = .center
@@ -860,35 +848,53 @@ final class RentalPinView: MKAnnotationView {
         label.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.9)
         label.layer.cornerRadius = 4
         label.layer.masksToBounds = true
-        addSubview(iconView); addSubview(label)
+        addSubview(iconView); addSubview(count); addSubview(label)
     }
     required init?(coder: NSCoder) { fatalError("not used") }
 
     func show(_ pin: RentalPin) {
         image = nil
-        let kind: RentalKind, station: Bool, text: String, spoken: String
         switch pin.item {
         case .station(let s, let provider):
-            let kinds = (s.formFactors ?? []).map { RentalKind($0) }
-            kind = kinds.contains(.bicycle) ? .bicycle : kinds.first ?? .other
-            station = true
-            text = s.numVehiclesAvailable.map { "\(kind.title) · \($0)" } ?? MapStation.shortName(s.name)
-            spoken = [s.name, provider, kind.title, s.numVehiclesAvailable.map { L10n.f("Available now: %lld", $0) }].compactMap { $0 }.joined(separator: ", ")
+            let form = s.formFactors?.first
+            let kind = RentalKind(form)
+            let swatch = MapPalette.dock(form)
+            clusteringIdentifier = "rental-station"
+            // MapLibre draws the edge outside the radius, UIKit's border inside the frame: the frame takes both.
+            let outer = CGFloat(MapPalette.dockRadius + MapPalette.strokeWidth)
+            frame.size = CGSize(width: 44, height: 44)
+            centerOffset = .zero
+            iconView.image = nil
+            iconView.frame = CGRect(x: 22 - outer, y: 22 - outer, width: 2 * outer, height: 2 * outer)
+            iconView.layer.cornerRadius = outer
+            iconView.backgroundColor = UIColor(hex: swatch.fill).withAlphaComponent(CGFloat(MapPalette.dotOpacity))
+            count.isHidden = false
+            count.text = s.numVehiclesAvailable.map { String($0) } ?? ""
+            count.textColor = UIColor(hex: swatch.text)
+            count.frame = iconView.frame.insetBy(dx: -4, dy: 0)
+            label.isHidden = true
+            label.text = nil
+            accessibilityLabel = [s.name, provider, kind.title, s.numVehiclesAvailable.map { L10n.f("Available now: %lld", $0) }]
+                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
         case .vehicle(let v, let provider):
-            kind = RentalKind(v.formFactor); station = false
-            text = provider.isEmpty ? kind.title : provider
-            spoken = [provider, kind.title, L10n.t("Available now")].filter { !$0.isEmpty }.joined(separator: ", ")
+            let kind = RentalKind(v.formFactor)
+            let swatch = MapPalette.freeVehicle(v.formFactor)
+            clusteringIdentifier = "rental-\(kind.rawValue)"
+            count.isHidden = true
+            count.text = nil
+            iconView.image = UIImage(systemName: kind.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))?
+                .withTintColor(UIColor(hex: swatch.text), renderingMode: .alwaysOriginal)
+            iconView.backgroundColor = UIColor(hex: swatch.fill)
+            iconView.layer.cornerRadius = 16
+            label.isHidden = false
+            label.text = provider.isEmpty ? kind.title : provider
+            let w = max(64, min(140, label.intrinsicContentSize.width + 10))
+            frame.size = CGSize(width: w, height: 54)
+            iconView.frame = CGRect(x: (w - 32) / 2, y: 0, width: 32, height: 32)
+            label.frame = CGRect(x: 0, y: 35, width: w, height: 19)
+            centerOffset = CGPoint(x: 0, y: 11)
+            accessibilityLabel = [provider, kind.title, L10n.t("Available now")].filter { !$0.isEmpty }.joined(separator: ", ")
         }
-        clusteringIdentifier = station ? "rental-station" : "rental-\(kind.rawValue)"
-        iconView.image = UIImage(systemName: kind.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
-        iconView.layer.cornerRadius = station ? 8 : 16
-        label.text = text
-        let w = max(64, min(140, label.intrinsicContentSize.width + 10))
-        frame.size = CGSize(width: w, height: 54)
-        iconView.frame = CGRect(x: (w - 32) / 2, y: 0, width: 32, height: 32)
-        label.frame = CGRect(x: 0, y: 35, width: w, height: 19)
-        centerOffset = CGPoint(x: 0, y: 11)
-        accessibilityLabel = spoken
         accessibilityHint = L10n.t("Show rental details")
     }
 }

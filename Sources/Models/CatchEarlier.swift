@@ -4,7 +4,7 @@ import Foundation
 
 /// A change on a route no longer works (or hardly): leave earlier and still catch the same
 /// connection. The router plans with the timetable; where live times only come from another
-/// operator afterwards (Wiener Linien, ÖBB, … in `LiveOverlay`), a late feeder can break a change
+/// operator afterwards, a late feeder can break a change
 /// on a route that has not started yet. The router never offers the earlier feeder by itself: it
 /// leaves earlier and arrives at the same time, so it counts as the worse route. Example (feedback
 /// 27 Nov 2026): U1 → U4 → REX to Krems, the U4 runs late and misses the REX at Heiligenstadt;
@@ -93,8 +93,7 @@ enum CatchEarlier {
         guard let res = try? await TransitousClient.shared.plan(
             from: start.coordinate, to: to.coordinate, time: target.latestArrival, arriveBy: true, options: options,
             stops: PlanStops(from: start.stopId, to: to.stopId)) else { return nil }
-        let ways = await LiveOverlay.apply(res.itineraries, now: now, budget: 3)
-        guard let rescued = pick(ways, for: route, target: target, at: now, changes: { SmartRouting.changes($0, at: now) })
+        guard let rescued = pick(res.itineraries, for: route, target: target, at: now, changes: { SmartRouting.changes($0, at: now) })
         else { return nil }
         let earlier = minutesEarlier(rescued, than: route)
         guard !worthWaiting(wait, minutesEarlier: earlier) else { return nil }

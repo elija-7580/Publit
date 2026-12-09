@@ -186,21 +186,6 @@ final class PassStore {
         persist()
     }
 
-    /// The update address of an imported Wallet pass (#325), without counting as an edit of the ticket.
-    func setWebService(_ webService: TicketPass.WebService?, for id: String) {
-        guard let i = passes.firstIndex(where: { $0.id == id }), passes[i].webService != webService else { return }
-        passes[i].webService = webService
-        persist()
-    }
-
-    /// A newer version of an imported Wallet pass from its server, merged into the latest saved state
-    /// (the user may have edited the ticket while it was loading).
-    func applyWalletUpdate(_ newer: TicketPass, lastModified: String?, to id: String, now: Date = .now) {
-        guard let i = passes.firstIndex(where: { $0.id == id }) else { return }
-        passes[i] = WalletPassUpdates.merged(passes[i], with: newer, lastModified: lastModified, now: now)
-        persist()
-    }
-
     func remove(_ id: String) {
         let legacyId = pass(id)?.legacyId
         if let p = pass(id) {

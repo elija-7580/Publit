@@ -2,29 +2,14 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 import Observation
 
-/// The user's own GTFS timetables (#171): imported from an https address or a .zip file, read on
+/// The user's own GTFS timetables (#171): imported from a .zip file (Files or shared to Publit), read on
 /// the device, kept in Application Support (`Publit/OwnTimetables`: a list and one index per timetable).
 @MainActor
 @Observable
 final class OwnTimetableStore {
     static let shared = OwnTimetableStore()
-
-    enum Failure: Error, Equatable, LocalizedError {
-        case notHTTPS
-        case http(Int)
-
-        var errorDescription: String? {
-            switch self {
-            case .notHTTPS: return L10n.t("Only https:// addresses can be added.")
-            case .http(let code): return L10n.f("The download failed (HTTP %lld).", code)
-            }
-        }
-    }
 
     private(set) var feeds: [OwnFeed] = []
     private(set) var isImporting = false
@@ -42,26 +27,6 @@ final class OwnTimetableStore {
     private func indexURL(_ id: String) -> URL { directory.appendingPathComponent("\(id).json") }
 
     // MARK: Adding and removing
-
-    /// An address as typed: "https://" is added when there is no scheme; anything else than https is refused.
-    nonisolated static func address(_ text: String) throws -> URL {
-        var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !t.contains("://") { t = "https://" + t }
-        guard let url = URL(string: t), url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty else {
-            throw Failure.notHTTPS
-        }
-        return url
-    }
-
-    /// Downloads and imports the timetable at `text` (https only, at most 50 MB).
-    @discardableResult
-    func add(address text: String) async throws -> OwnFeed {
-        let url = try Self.address(text)
-        isImporting = true
-        defer { isImporting = false }
-        let data = try await LimitedDownload.fetch(url, limit: GTFSImport.maxZipBytes)
-        return try await importZip(data, source: url.absoluteString)
-    }
 
     /// Imports a .zip file picked in Files or shared to Publit.
     @discardableResult
@@ -157,76 +122,5 @@ final class OwnTimetableStore {
             return found
         }.value
         indexes.merge(loaded) { current, _ in current }
-    }
-}
-
-/// A download that stops as soon as it grows past `limit` bytes (a wrong address could be a huge file).
-final class LimitedDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    private let limit: Int
-    private let lock = NSLock()
-    private var data = Data()
-    private var tooLarge = false
-    private var continuation: CheckedContinuation<Data, Error>?
-
-    private init(limit: Int) { self.limit = limit }
-
-    static func fetch(_ url: URL, limit: Int) async throws -> Data {
-        let download = LimitedDownload(limit: limit)
-        let session = URLSession(configuration: .ephemeral, delegate: download, delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
-        var request = URLRequest(url: url, timeoutInterval: 60)
-        request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
-        return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { c in
-                download.lock.lock()
-                download.continuation = c
-                download.lock.unlock()
-                session.dataTask(with: request).resume()
-            }
-        } onCancel: {
-            session.invalidateAndCancel()
-        }
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            finish(.failure(OwnTimetableStore.Failure.http(http.statusCode)))
-            completionHandler(.cancel)
-            return
-        }
-        if response.expectedContentLength > Int64(limit) {
-            finish(.failure(GTFSImport.Failure.tooLarge))
-            completionHandler(.cancel)
-            return
-        }
-        completionHandler(.allow)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive chunk: Data) {
-        lock.lock()
-        data.append(chunk)
-        let over = data.count > limit
-        lock.unlock()
-        if over {
-            dataTask.cancel()
-            finish(.failure(GTFSImport.Failure.tooLarge))
-        }
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        lock.lock()
-        let body = data
-        lock.unlock()
-        finish(error.map { .failure($0) } ?? .success(body))
-    }
-
-    /// Resumes the caller once; later calls (the cancel after "too large") do nothing.
-    private func finish(_ result: Result<Data, Error>) {
-        lock.lock()
-        let c = continuation
-        continuation = nil
-        lock.unlock()
-        c?.resume(with: result)
     }
 }

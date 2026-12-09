@@ -21,6 +21,9 @@ struct WatchTripMapView: View {
         let name: String
         let coordinate: CLLocationCoordinate2D
         let color: Color
+        /// A ride's stop: its kind's symbol in the map's colours (`MapPalette`), as on the iPhone's station map. Nil for
+        /// the start and end of a walk.
+        let family: MapPalette.StopFamily?
     }
 
     /// The legs on the map.
@@ -31,15 +34,18 @@ struct WatchTripMapView: View {
 
     private var stops: [Stop] {
         var out: [Stop] = []
-        func add(_ place: Place, _ color: Color, _ tag: String) {
+        func add(_ place: Place, _ color: Color, _ family: MapPalette.StopFamily?, _ tag: String) {
             let c = CLLocationCoordinate2D(latitude: place.lat, longitude: place.lon)
             guard place.coordinate.isValidCoordinate,
                   !out.contains(where: { $0.coordinate.latitude == c.latitude && $0.coordinate.longitude == c.longitude }) else { return }
-            out.append(Stop(id: "\(tag)-\(out.count)", name: place.name, coordinate: c, color: color))
+            out.append(Stop(id: "\(tag)-\(out.count)", name: place.name, coordinate: c, color: color, family: family))
         }
         for item in shown {
-            if item.leg.isTransit || shown.count == 1 || item.index == 0 { add(item.leg.from, item.leg.isTransit ? item.leg.lineStroke : Color.appAccent, "from") }
-            if item.leg.isTransit || shown.count == 1 || item.index == itinerary.legs.count - 1 { add(item.leg.to, item.leg.isTransit ? item.leg.lineStroke : Color.appAccent, "to") }
+            let leg = item.leg
+            let family = leg.isTransit ? MapPalette.family(MapPalette.routeType(ofMode: leg.mode) ?? "Bus") : nil
+            let color = leg.isTransit ? leg.lineStroke : Color.appAccent
+            if leg.isTransit || shown.count == 1 || item.index == 0 { add(leg.from, color, family, "from") }
+            if leg.isTransit || shown.count == 1 || item.index == itinerary.legs.count - 1 { add(leg.to, color, family, "to") }
         }
         return out
     }
@@ -59,10 +65,14 @@ struct WatchTripMapView: View {
             }
             ForEach(stops) { stop in
                 Annotation(stop.name, coordinate: stop.coordinate, anchor: .center) {
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 14, height: 14)
-                        .overlay(Circle().strokeBorder(stop.color, lineWidth: 3.5))
+                    if let family = stop.family {
+                        StopSymbol(family: family)
+                    } else {
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: 14, height: 14)
+                            .overlay(Circle().strokeBorder(stop.color, lineWidth: 3.5))
+                    }
                 }
                 // Named on the whole trip too (#221): where you change is what the map is for.
                 // watchOS drops the names that would overlap.
@@ -108,5 +118,20 @@ struct WatchTripMapView: View {
         return .region(MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: box.center.lat, longitude: box.center.lon),
             span: MKCoordinateSpan(latitudeDelta: box.latitudeDelta, longitudeDelta: box.longitudeDelta)))
+    }
+}
+
+/// A ride's stop on the Watch's trip map: a rounded square in its kind's colour with Publit's symbol in white, as the
+/// iPhone's station map and TransitGraph's map page draw stops (`MapPalette`, 09.12.2026).
+private struct StopSymbol: View {
+    let family: MapPalette.StopFamily
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 5, style: .continuous)
+            .fill(Color(hex: family.swatch.fill) ?? .gray)
+            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Color.white, lineWidth: 1.5))
+            .overlay(Image(systemName: family.symbol).font(.system(size: 8, weight: .bold)).foregroundStyle(Color.white))
+            .frame(width: 16, height: 16)
+            .accessibilityHidden(true)
     }
 }

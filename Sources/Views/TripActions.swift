@@ -256,8 +256,6 @@ struct TripTicketSections: View {
                 }
             }
         }
-        // Tickets Publit sells itself (tickets.publit.eu): only shown when there is one for this route.
-        PublitTicketBuySection(itinerary: itinerary)
         FareSection(itinerary: itinerary)
         if Features.tickets {
             TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {
@@ -270,7 +268,6 @@ struct TripTicketSections: View {
             TripPassSection(tripId: saved?.id, at: itinerary.startTime,
                             ensureTrip: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
         }
-        TicketShopSection(itinerary: itinerary, tripId: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
     }
 }
 
@@ -373,33 +370,13 @@ struct RideTicketButton: View {
     }
 }
 
-/// Opens a ticket link. A FlixBus search first looks up the two cities (only on tap), then opens the shop on
-/// the user's connection; DB searches and all other links open at once.
+/// Opens a ticket link in the browser (a DB search opens on the user's connection, FlixBus on its start page).
 struct TicketLinkButton<Content: View>: View {
     let link: TicketLink
     @ViewBuilder let label: () -> Content
-    @Environment(\.openURL) private var openURL
-    @State private var opening = false
 
     var body: some View {
-        if link.search == nil || link.search?.shop == .db {
-            Link(destination: link.url, label: label)
-        } else {
-            Button {
-                guard !opening else { return }
-                opening = true
-                Task {
-                    let url = await TicketLinks.resolve(link)
-                    opening = false
-                    openURL(url)
-                }
-            } label: {
-                HStack {
-                    label()
-                    if opening { Spacer(); ProgressView() }
-                }
-            }
-        }
+        Link(destination: link.url, label: label)
     }
 }
 

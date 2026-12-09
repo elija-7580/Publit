@@ -22,7 +22,6 @@ struct PassEditorView: View {
     @State private var logoData: Data?
     @State private var logoCredit: String?
     @State private var logoChanged = false
-    @State private var logoSuggested = false
     @State private var choosingLogo = false
     @State private var mappingFields = false
 
@@ -156,7 +155,6 @@ struct PassEditorView: View {
                     logoData = png
                     logoCredit = credit
                     logoChanged = true
-                    logoSuggested = false
                 }
             }
         }
@@ -174,24 +172,13 @@ struct PassEditorView: View {
         }
     }
 
-    /// The saved logo when editing; for a new ticket of a known operator, its logo as a suggestion.
+    /// The saved logo when editing. A new ticket gets none suggested: the suggestions came from Wikimedia, and
+    /// Publit calls no server but the map's.
     private func loadLogo() async {
         guard !logoChanged else { return }
-        switch mode {
-        case .edit(let p):
-            if logoData == nil, let url = store.logoURL(p) {
-                logoData = try? Data(contentsOf: url)
-                logoCredit = p.logo?.source
-            }
-        case .new:
-            guard logoData == nil || logoSuggested else { return }
-            // While the operator is typed: wait for a pause.
-            try? await Task.sleep(for: .milliseconds(600))
-            guard !Task.isCancelled,
-                  let found = await LogoImages.suggestion(for: pass.operatorName), !Task.isCancelled, !logoChanged else { return }
-            logoData = found.png
-            logoCredit = found.credit
-            logoSuggested = true
+        if case .edit(let p) = mode, logoData == nil, let url = store.logoURL(p) {
+            logoData = try? Data(contentsOf: url)
+            logoCredit = p.logo?.source
         }
     }
 
@@ -220,15 +207,12 @@ struct PassEditorView: View {
                     logoData = nil
                     logoCredit = nil
                     logoChanged = true
-                    logoSuggested = false
                 }
             }
         } header: {
             Text("Operator logo")
         } footer: {
-            if logoSuggested {
-                Text("Suggested from Wikimedia Commons. Choose another if it is not the right one.")
-            } else if let logoCredit, !logoCredit.isEmpty {
+            if let logoCredit, !logoCredit.isEmpty {
                 Text(verbatim: logoCredit)
             }
         }

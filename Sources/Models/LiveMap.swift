@@ -78,6 +78,17 @@ struct LiveVehicle: Identifiable, Hashable, Sendable {
     /// The ride is opened by `TransitousClient.vehicleTripId`; without them there is no vehicle trip to open.
     var feedId: String? = nil
     var vehicleId: String? = nil
+    /// The server's route type (`Tram`, `Bus` …, from `realtime/vehicles`): the key of its dot's colour (`MapPalette`);
+    /// nil when the answer gave none.
+    var routeType: String? = nil
+    /// The line number drawn inside the dot from zoom 14 (the answer's short name only); nil when there is none.
+    var lineNumber: String? = nil
+
+    /// The route type the map colours this vehicle by: the answer's, else the one its mode stands for.
+    var paletteType: String? { routeType ?? MapPalette.routeType(ofMode: mode) }
+
+    /// Its dot's colour and the colour of the number on it (`MapPalette.vehicle`).
+    var swatch: MapPalette.Swatch { MapPalette.vehicle(paletteType) }
 
     /// The trip id `TransitousClient.trip(id:)` reads this vehicle's ride by, or nil when the map gave no vehicle ids.
     var rideId: String? {
@@ -168,7 +179,8 @@ struct VehicleTrack: Sendable {
 /// Turns `/map/trips` segments into line shapes and vehicle tracks. Runs off the main thread;
 /// the map then only asks the tracks for positions, which is cheap.
 enum LiveMap {
-    /// Flights cross the whole map.
+    /// Flights cross the whole map: no flight lines or timetable tracks. Live aircraft from `realtime/vehicles` are
+    /// drawn (a smaller dot without a number, as on TransitGraph's map page, 09.12.2026).
     static let excludedModes: Set<String> = ["AIRPLANE"]
     /// A hop without a shape longer than this would be a straight line across the country, off the
     /// tracks. Measured stop to stop: the segment's `distance` from the server is the whole trip's,
@@ -294,7 +306,12 @@ enum LiveMap {
     /// sank into the dark map). Light maps keep the colour as it is.
     static let minimumSymbolContrast = 2.4
     static func symbolHex(_ mode: String, dark: Bool) -> String {
-        let hex = ModeStyle.defaultHex(mode)
+        liftedHex(ModeStyle.defaultHex(mode), dark: dark)
+    }
+
+    /// Any symbol colour (the station map's stop symbols in `MapPalette`'s colours), lifted on a dark map as `symbolHex`
+    /// lifts a mode's colour; on a light map as it is.
+    static func liftedHex(_ hex: String, dark: Bool) -> String {
         guard dark, let c = LineColors.RGB(hex: hex) else { return hex }
         let surface = LineColors.darkSurface
         guard LineColors.contrast(c, surface) < minimumSymbolContrast else { return hex }

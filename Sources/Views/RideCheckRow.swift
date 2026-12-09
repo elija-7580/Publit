@@ -79,9 +79,7 @@ struct RideCheckRow: View {
         loading = true
         defer { loading = false }
         do {
-            // Late without live times from Transitous (Austria): the extra sources' delay.
-            let fetched = try await TransitousClient.shared.trip(id: tripId)
-            let fresh = await TripLive.withExtraSources(fetched)
+            let fresh = try await TransitousClient.shared.trip(id: tripId)
             guard let leg = fresh.legs.first(where: \.isTransit) else {
                 failed = true
                 return

@@ -288,9 +288,6 @@ struct WatchLegPage: View {
             if let board = advice.boardText {
                 Label(board, systemImage: "train.side.front.car").font(.footnote.weight(.semibold))
             }
-            if let door = advice.door {
-                Label(L10n.f("Take exit %@", door), systemImage: "door.left.hand.open").font(.footnote)
-            }
         }
         .accessibilityElement(children: .combine)
     }

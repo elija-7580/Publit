@@ -1,5 +1,11 @@
 import Foundation
 
+/// A latitude/longitude rectangle.
+struct GeoBox: Sendable, Equatable {
+    let minLat: Double, maxLat: Double, minLon: Double, maxLon: Double
+    func contains(_ p: LatLon) -> Bool { p.lat >= minLat && p.lat <= maxLat && p.lon >= minLon && p.lon <= maxLon }
+}
+
 /// The city and its transport network for a route ("Venice · ACTV"), with where tickets are sold.
 /// A rough box per network is enough: it only labels a route, it never routes.
 struct TransitRegion: Sendable, Equatable {

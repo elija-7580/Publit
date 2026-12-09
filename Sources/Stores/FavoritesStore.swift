@@ -262,12 +262,6 @@ final class FavoritesStore {
         persist()
     }
 
-    /// Saved places and connections after a sync with the Publit account (`AccountSyncMapper.download`).
-    func applySync(items newItems: [SavedPlace], connections newConnections: [SavedConnection]) {
-        if newItems != items { items = newItems; persist() }
-        if newConnections != connections { connections = newConnections; persistConnections() }
-    }
-
     /// Saved places, lines and connections after an iCloud sync (`ICloudSync`, wish #59).
     func applyCloud(items newItems: [SavedPlace]? = nil, lines newLines: [SavedLine]? = nil, connections newConnections: [SavedConnection]? = nil) {
         if let newItems, newItems != items { items = newItems; persist() }

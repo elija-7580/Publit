@@ -117,7 +117,6 @@ struct LiveTripView: View {
              trace: TripTrace.Progress(legIndex: steps[live].legIndex, kind: steps[live].kind,
                                        point: index == live && step.kind == .ride ? (vehicle ?? here) : here),
              detour: detourRoute.map { (legIndex: step.legIndex, points: $0.points) },
-             exit: walk?.exitDoor,
              isLive: index == live,
              // Walking navigation only on the walk you are on and near its path. Every other stage
              // (a change, a ride, a walk you are not on yet) starts on its own place, not on you.
@@ -230,7 +229,6 @@ struct LiveTripView: View {
         }
         .task(id: fasterKey) { await faster.look(key: fasterKey, from: here, trip: trip, options: app.routeOptions) }
         // Exit numbers of the underground stations on the way ("Take exit B2"), from OpenStreetMap.
-        .task(id: it.id) { if await StationExits.shared.load(it) { now = Date() } }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in now = Date() }
         // At the destination the trip ends by itself.
         .onChange(of: finished) { _, done in
@@ -526,11 +524,10 @@ struct LiveTripView: View {
             }
             // Where to stand on the platform: the part of the train nearest the way out or the next train.
             if let advice = ExitAdvice.forRide(legIndex, in: it.legs) {
-                ExitAdviceRow(advice: advice, onCorrect: { ExitAdvice.correctAndReport(legIndex, in: it.legs, to: $0) })
+                ExitAdviceRow(advice: advice, onCorrect: { ExitAdvice.correct(legIndex, in: it.legs, to: $0) })
             }
             if changeGuide, let guide = ChangeGuideCard(before: legIndex, in: it) { guide }
             TrainDivisionNotice(leg: leg)
-            CrowdingRow(leg: leg)
             ServiceAlertsView(alerts: leg.serviceAlerts)
             Label(rideSummary, systemImage: "arrow.right.circle")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -887,20 +884,6 @@ private struct ChangeDots: View {
     }
 }
 
-/// The station door a walk goes out by, on the live map.
-private struct ExitMark: View {
-    var body: some View {
-        Image(systemName: "door.left.hand.open")
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(Color.onInk)
-            .frame(width: 26, height: 26)
-            .background(Color.ink, in: Circle())
-            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
-            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-            .accessibilityHidden(true)
-    }
-}
-
 // ref 95eff08cd698
 /// The map of the stage: its leg in full colour, the rest faded; you, the vehicle and the next turn.
 private struct GuideMap: View {
@@ -922,7 +905,6 @@ private struct GuideMap: View {
     /// The walk from where you are, replacing the planned one of that leg.
     let detour: (legIndex: Int, points: [LatLon])?
     /// The station door the walk goes out by, with its number or name.
-    var exit: (point: LatLon, label: String?)? = nil
     /// The stage shown is the one you are on: only then does a walk follow your position.
     var isLive = true
     /// The camera follows you (walking navigation); otherwise it frames the stage.
@@ -937,7 +919,6 @@ private struct GuideMap: View {
     /// The whole trip or another stage is on the map: the key brings you back to now.
     var away = false
     var toggleOverview: () -> Void = {}
-    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @Environment(LocationManager.self) private var location
     /// The map's own turn when it last stopped moving, for the arrow on your position.
     @State private var mapHeading = 0.0
@@ -1037,17 +1018,7 @@ private struct GuideMap: View {
         }
     }
 
-    @ViewBuilder private var mapLayer: some View {
-        #if canImport(GoogleMaps)
-        if MapProvider.usesGoogle(mapProvider) {
-            GoogleMapView(content: googleContent, camera: googleCamera)
-        } else {
-            appleMap
-        }
-        #else
-        appleMap
-        #endif
-    }
+    private var mapLayer: some View { appleMap }
 
     private var appleMap: some View {
         let current = itinerary.legs[step.legIndex]
@@ -1111,11 +1082,6 @@ private struct GuideMap: View {
                         .overlay(Circle().strokeBorder(.white, lineWidth: 3))
                 }
             }
-            if let exit {
-                Annotation(exit.label.map { L10n.f("Take exit %@", $0) } ?? "", coordinate: exit.point.clCoordinate, anchor: .center) {
-                    ExitMark()
-                }
-            }
             if let focus {
                 Annotation("", coordinate: focus.clCoordinate) {
                     Circle().fill(Color.signature).frame(width: 14, height: 14)
@@ -1139,61 +1105,6 @@ private struct GuideMap: View {
         .publitMapStyle()
         .mapControls { MapUserLocationButton(); MapCompass() }
         .onMapCameraChange(frequency: .onEnd) { mapHeading = $0.camera.heading }
-    }
-
-    /// The same drawing as the Apple map, for Google's.
-    private var googleContent: GoogleMapContent {
-        let current = itinerary.legs[step.legIndex]
-        var content = GoogleMapContent()
-        for (i, leg) in itinerary.legs.enumerated() {
-            let active = overview || i == step.legIndex
-            let width: CGFloat = active ? 6 : 4
-            let part = detour?.legIndex == i ? TripTrace.Parts(done: [], ahead: detour?.points ?? [])
-                : TripTrace.split(i == step.legIndex ? leg.mapPath : leg.overviewPath, legIndex: i, at: trace)
-            content.lines.append(.init(points: part.done, color: Color.routeTraveled, width: width))
-            content.lines.append(.init(points: part.ahead, color: (leg.isTransit ? leg.lineStroke : Color.routeAhead).opacity(active ? 1 : 0.6),
-                                       width: leg.isTransit ? width : max(3, width - 1)))
-        }
-        content.add(DisruptionMap.of(itinerary))
-        if overview, let first = itinerary.legs.first {
-            content.pins.append(.init(coordinate: first.from.coordinate,
-                                      kind: .dot(color: Color.inkAction, border: .white, size: 16, borderWidth: 3)))
-        }
-        if overview, let last = itinerary.legs.last {
-            content.pins.append(.init(coordinate: last.to.coordinate,
-                                      kind: .marker(title: ItineraryDetailView.placeName(last.to), color: Color.danger)))
-        } else {
-            content.pins.append(.init(coordinate: (step.kind == .wait ? current.from : current.to).coordinate,
-                                      kind: .marker(title: current.isTransit && step.kind == .wait ? current.from.name
-                                                        : ItineraryDetailView.placeName(current.to),
-                                                    color: step.kind == .arrive ? Color.danger : Color.ink)))
-        }
-        if let vehicle {
-            content.pins.append(.init(coordinate: vehicle, kind: .dot(color: current.lineStroke, border: .white, size: 18, borderWidth: 3)))
-        }
-        if let focus {
-            content.pins.append(.init(coordinate: focus, kind: .dot(color: Color.signature, border: .black.opacity(0.6), size: 14, borderWidth: 2)))
-        }
-        if let exit {
-            content.pins.append(.init(coordinate: exit.point,
-                                      kind: .marker(title: exit.label.map { L10n.f("Take exit %@", $0) } ?? "", color: Color.ink)))
-        }
-        return content
-    }
-
-    private var googleCamera: GoogleCamera {
-        let leg = itinerary.legs[step.legIndex]
-        if overview {
-            return .fit(itinerary.legs.flatMap { $0.legGeometry.mapPoints + [$0.from.coordinate, $0.to.coordinate] })
-        }
-        let stage = leg.legGeometry.mapPoints + [leg.from.coordinate, leg.to.coordinate]
-        if followHeading { return .follow(heading: true, fallback: stage) }
-        switch step.kind {
-        case .walk: return followsYou ? .follow(heading: false, fallback: stage) : .fit(detour?.points ?? stage)
-        case .wait: return .around(leg.from.coordinate, meters: 900)
-        case .ride: return .fit(leg.legGeometry.mapPoints + leg.allStops.map(\.coordinate))
-        case .arrive: return .around(leg.to.coordinate, meters: 900)
-        }
     }
 
     static func overviewCamera(_ it: Itinerary) -> MapCameraPosition {
@@ -1409,8 +1320,7 @@ struct AlternativeRow: View {
         guard let res = try? await TransitousClient.shared.plan(from: from, to: dest.coordinate, time: time, arriveBy: false,
                                                                  options: app.routeOptions,
                                                                  stops: PlanStops(from: nil, to: dest.stopId)) else { failed = true; return }
-        let enriched = await LiveOverlay.apply(res.itineraries, budget: 3)
-        choices = TripAlternative.choices(enriched, at: .now)
+        choices = TripAlternative.choices(res.itineraries, at: .now)
         failed = choices.isEmpty
     }
 }
@@ -1690,9 +1600,8 @@ final class FasterWay {
             if self.key == key { self.key = "" }
             return
         }
-        let enriched = await LiveOverlay.apply(res.itineraries, budget: 3)
         guard self.key == key else { return }
-        options = enriched
+        options = res.itineraries
     }
 }
 

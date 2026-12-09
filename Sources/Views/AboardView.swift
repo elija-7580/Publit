@@ -101,9 +101,7 @@ struct AboardView: View {
                 errorMessage = L10n.t("This vehicle's trip is not available right now.")
                 return
             }
-            // Without live times from the map: the extra sources' delay (switched off with them, `LiveOverlay.enabled`).
-            let fetched = try await TransitousClient.shared.trip(id: rideId)
-            let trip = await TripLive.withExtraSources(fetched)
+            let trip = try await TransitousClient.shared.trip(id: rideId)
             guard let leg = trip.legs.first(where: \.isTransit),
                   OnBoardPlan.position(stops: leg.allStops, now: .now) != nil else {
                 errorMessage = L10n.t("This ride has ended.")

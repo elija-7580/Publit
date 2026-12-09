@@ -4,8 +4,9 @@ import FoundationNetworking
 #endif
 
 /// Wallet export settings. Apple Wallet only accepts passes signed with a Pass Type ID certificate
-/// from a paid Apple Developer account. The private key must never ship in the app, so a small
-/// signing service holds it (see Publit-core/services/pass-signer). Without these Info.plist keys export stays off.
+/// from a paid Apple Developer account. The private key must never ship in the app, so signing needs a
+/// signing service; Publit calls no server but the map's, so the app has no "Add to Apple Wallet" button
+/// and no signer. The pass building below stays (tested), for a signer that runs on the device.
 struct WalletPassConfig: Equatable, Sendable {
     let passTypeIdentifier: String
     let teamIdentifier: String
@@ -172,28 +173,6 @@ enum WalletPassBuilder {
 /// Produces the detached PKCS #7 signature of manifest.json.
 protocol WalletPassSigning: Sendable {
     func signature(passJSON: Data, manifest: Data) async throws -> Data
-}
-
-/// Sends pass.json and manifest.json to the signing service, which checks them and returns the signature.
-/// Nothing else leaves the device: no document, no image of the ticket.
-struct RemoteWalletPassSigner: WalletPassSigning {
-    let endpoint: URL
-    var session: URLSession = .shared
-
-    private struct Request: Encodable { let pass: String; let manifest: String }
-
-    func signature(passJSON: Data, manifest: Data) async throws -> Data {
-        var request = URLRequest(url: endpoint, timeoutInterval: 20)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(Request(pass: passJSON.base64EncodedString(), manifest: manifest.base64EncodedString()))
-        let (data, response) = try await session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { throw WalletPassError.signer(status) }
-        // A DER-encoded PKCS #7 structure starts with a SEQUENCE tag.
-        guard data.count > 64, data.count < 64 * 1024, data.first == 0x30 else { throw WalletPassError.invalidSignature }
-        return data
-    }
 }
 
 enum WalletPassExport {

@@ -10,6 +10,17 @@ struct MapStation: Identifiable, Hashable {
     let importance: Double
     /// One street stop at its own position; its departures are only those leaving from there.
     var isPole = false
+    /// The map's route types of the stops in this pin (`MapStop.routeTypes`), in the order they came.
+    var routeTypes: [String] = []
+    /// One of its stops is an airport.
+    var airport = false
+
+    /// Its symbols on the map, one per kind of transport, ranked (train before bus), as TransitGraph's map page draws
+    /// them (`MapPalette.stopFamilies`). Without route types from the map, the modes stand in.
+    var stopFamilies: [MapPalette.StopFamily] {
+        let types = routeTypes.isEmpty ? modes.compactMap(MapPalette.routeType(ofMode:)) : routeTypes
+        return MapPalette.stopFamilies(types, airport: airport)
+    }
 
     var mainMode: String {
         let order = ["HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL", "RAIL", "SUBURBAN",
@@ -93,9 +104,12 @@ struct MapStation: Identifiable, Hashable {
         }
         for i in out.indices {
             let o = out[i]
+            var types: [String] = []
+            for t in members[i].flatMap({ $0.routeTypes ?? [] }) where !types.contains(t) { types.append(t) }
             out[i] = MapStation(id: o.id, name: o.name, coordinate: o.coordinate,
                                 modes: Array(Set(members[i].flatMap { $0.modes ?? [] })).sorted(),
-                                importance: o.importance, isPole: o.isPole)
+                                importance: o.importance, isPole: o.isPole,
+                                routeTypes: types, airport: members[i].contains { $0.isAirport == true })
         }
         return Array(out.prefix(maxStations))
     }

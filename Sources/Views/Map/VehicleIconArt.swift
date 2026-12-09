@@ -305,8 +305,9 @@ struct VehicleIconStrip: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(Self.samples, id: \.0) { kind, mode in
-                let pair = LineColors.resolve(routeColor: nil, routeTextColor: nil, fallback: ModeStyle.defaultHex(mode))
-                Image(uiImage: VehicleIconArt.image(kind, body: pair.background, glass: pair.text, height: 22))
+                // The map's colours by kind of transport (`MapPalette`), as the vehicles are drawn on the map.
+                let swatch = MapPalette.vehicle(MapPalette.routeType(ofMode: mode))
+                Image(uiImage: VehicleIconArt.image(kind, body: swatch.fill, glass: swatch.text, height: 22))
             }
         }
         .frame(maxWidth: .infinity)

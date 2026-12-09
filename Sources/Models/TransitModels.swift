@@ -158,8 +158,6 @@ struct Leg: Codable, Sendable, RouteStyled {
     /// Other vehicles that can replace this ride and still keep the trip (smart routing asks for
     /// them with `numLegAlternatives`); each is walk, ride, walk.
     var alternatives: [[Leg]]? = nil
-    /// Extra real-time source that corrected this ride ("ÖBB"), see `LiveOverlay`.
-    var liveSource: String? = nil
     /// Train number with its category ("RJX 161", "REX 9563") where the feed has one.
     var tripShortName: String? = nil
     var routeLongName: String? = nil
@@ -525,8 +523,6 @@ struct StopTime: Decodable, Identifiable, Sendable, RouteStyled {
     var routeLongName: String? = nil
     /// The stops after this one (`fetchStops=true`), first few only.
     var nextStops: UpcomingStops? = nil
-    /// Extra real-time source that corrected this departure ("Wiener Linien"), see `LiveOverlay`.
-    var liveSource: String? = nil
     /// From a timetable the user added (Settings → Own timetables, #171): its name. Scheduled times only.
     var ownTimetable: String? = nil
 
@@ -629,36 +625,30 @@ struct GeocodeMatch: Decodable, Identifiable, Hashable, Sendable {
     }
 }
 
-/// Where to ride in the train and which way out, for a ride that ends in a station (see `ExitAdvice.swift`).
+/// Where to ride in the train, for a ride that ends in a station (see `ExitAdvice.swift`).
 /// Kept on the ride when the trip goes to the watch, which gets no walking directions to work it out.
 struct ExitAdvice: Codable, Equatable, Sendable {
     /// Part of the train nearest the way out.
     enum Part: String, Codable, Sendable { case front, middle, back }
 
     var part: Part?
-    /// The station door to take (its sign: "B2", "Nord"), when the walk after the ride leaves the station.
-    var door: String? = nil
-    /// The user chose this door (remembered for the station and destination).
-    var doorSaved: Bool = false
     /// The part aims at the next train (a change in the station) rather than the way out.
     var forChange: Bool = false
     /// The user corrected the part ("Not right?"), remembered for this station, line and direction.
     var partSaved: Bool = false
 
-    var isEmpty: Bool { part == nil && door == nil }
+    var isEmpty: Bool { part == nil }
 
-    init(part: Part?, door: String? = nil, doorSaved: Bool = false, forChange: Bool = false, partSaved: Bool = false) {
-        self.part = part; self.door = door; self.doorSaved = doorSaved; self.forChange = forChange; self.partSaved = partSaved
+    init(part: Part?, forChange: Bool = false, partSaved: Bool = false) {
+        self.part = part; self.forChange = forChange; self.partSaved = partSaved
     }
 
     // Fields added later may be missing in what an older iPhone sends to the watch.
-    private enum CodingKeys: String, CodingKey { case part, door, doorSaved, forChange, partSaved }
+    private enum CodingKeys: String, CodingKey { case part, forChange, partSaved }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         part = try c.decodeIfPresent(Part.self, forKey: .part)
-        door = try c.decodeIfPresent(String.self, forKey: .door)
-        doorSaved = try c.decodeIfPresent(Bool.self, forKey: .doorSaved) ?? false
         forChange = try c.decodeIfPresent(Bool.self, forKey: .forChange) ?? false
         partSaved = try c.decodeIfPresent(Bool.self, forKey: .partSaved) ?? false
     }
@@ -675,6 +665,11 @@ struct MapStop: Decodable, Identifiable, Hashable, Sendable {
     let modes: [String]?
     /// The station's permanent GlobalId, when the map gave one (`stopId` is the integer id as text).
     var globalId: String? = nil
+    /// The map's route types at this station, ranked as it sends them (`Train`, `Bus` …): its symbols on the map
+    /// (`MapPalette.stopFamilies`). Nil when the answer gave none.
+    var routeTypes: [String]? = nil
+    /// An airport (the map's station type `Airport`): drawn as a plane whatever its routes. Nil when not said.
+    var isAirport: Bool? = nil
 
     var id: String { stopId }
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }

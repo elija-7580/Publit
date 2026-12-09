@@ -59,8 +59,6 @@ extension TicketPass {
         p.notes = nil
         p.logo = nil
         p.legacyId = nil
-        // The update address and its token stay on the iPhone, which does the updating (#325).
-        p.webService = nil
         if let b = barcode {
             p.barcode = TicketPass.Barcode(format: b.format, altText: b.altText)
         }

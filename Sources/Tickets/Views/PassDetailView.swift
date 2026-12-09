@@ -35,14 +35,6 @@ struct PassDetailView: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.danger)
                 }
 
-                // A Wallet pass that names an update address (#325): newer versions come from the operator.
-                if let webService = pass.webService {
-                    Label(webService.lastUpdated.map { L10n.f("Updated %@", $0.formatted(.relative(presentation: .named))) }
-                          ?? L10n.t("Updates automatically"), systemImage: "arrow.triangle.2.circlepath")
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .accessibilityIdentifier("passUpdates")
-                }
-
                 VStack(spacing: 10) {
                     if pass.document != nil {
                         Button { showingOriginal = true } label: {
@@ -59,9 +51,6 @@ struct PassDetailView: View {
                         }
                         .buttonStyle(.soft)
                         .accessibilityIdentifier("planAroundTicket")
-                    }
-                    if WalletPassConfig.current != nil, pass.barcode?.walletReady == true {
-                        AddToWalletButton(pass: pass, logo: PassLogoCache.image(pass, store: store))
                     }
                 }
 

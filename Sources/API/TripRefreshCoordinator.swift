@@ -14,9 +14,7 @@ actor TripRefreshCoordinator {
     /// that vehicle's trip.
     static func fetch(_ id: String) async throws -> Itinerary {
         if let ride = OnBoardPlan.parseRide(id) {
-            // The extra sources' delay where the map has no live times (switched off with them, `LiveOverlay.enabled`).
-            let fetched = try await TransitousClient.shared.trip(id: ride.tripId)
-            let trip = await TripLive.withExtraSources(fetched)
+            let trip = try await TransitousClient.shared.trip(id: ride.tripId)
             guard let cut = OnBoardPlan.refreshed(id, trip: trip) else { throw RouteBuilder.NoLongerTheSame() }
             return cut
         }

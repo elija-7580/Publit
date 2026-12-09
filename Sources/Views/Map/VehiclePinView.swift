@@ -5,17 +5,23 @@ import MapKit
 import UIKit
 
 // Moved out of TransitMapView.swift for the vehicle pictures of #32.
-/// Line name on the line colour, with a small arrow for the direction of travel. With
-/// "Vehicles as icons" (#32) Publit's picture of the vehicle instead, the line name small beside it.
+/// A live vehicle as TransitGraph's map page draws it (`vehicles-circle`, `vehicles-label`, 09.12.2026): a dot in its
+/// kind's colour at every zoom (`MapPalette`), growing from zoom 14 so its line number fits inside, white bold on a dark
+/// halo; aircraft stay smaller and carry no number. With "Vehicles as icons" (#32) Publit's picture of the vehicle
+/// instead, in the same colours, the line name small beside it.
 final class VehiclePinView: MKAnnotationView {
     static let reuseId = "vehicle"
     /// Height of a vehicle picture (its width follows from the drawing).
     static let iconHeight: CGFloat = 24
+    private let dot = UIView()
+    private let number = UILabel()
     private let badge = UILabel()
     private let arrow = CAShapeLayer()
     private let picture = UIImageView()
-    /// Draw the vehicle's picture instead of the badge; set by the map before `show`.
+    /// Draw the vehicle's picture instead of the dot; set by the map before `show`.
     var iconStyle = false
+    /// The map's zoom on the map page's scale (`MapPalette.webZoom`); set by the map before `show`.
+    var zoom: Double = 15
     /// Which way the picture faces, kept while the vehicle heads about north or south.
     private var facesLeft = false
 
@@ -24,22 +30,32 @@ final class VehiclePinView: MKAnnotationView {
         displayPriority = .required
         zPriority = .max
         collisionMode = .none
-        badge.font = .systemFont(ofSize: 13, weight: .bold)
-        badge.adjustsFontSizeToFitWidth = true
-        badge.minimumScaleFactor = 0.85
         isAccessibilityElement = true
         accessibilityTraits = .button
+        dot.isUserInteractionEnabled = false
+        dot.layer.borderColor = UIColor.white.cgColor
+        dot.layer.borderWidth = CGFloat(MapPalette.strokeWidth)
+        addSubview(dot)
+        number.textColor = .white
+        number.textAlignment = .center
+        number.layer.shadowColor = UIColor.black.cgColor
+        number.layer.shadowOpacity = 0.55
+        number.layer.shadowRadius = 1
+        number.layer.shadowOffset = .zero
+        addSubview(number)
+        badge.font = .systemFont(ofSize: 11, weight: .bold)
+        badge.adjustsFontSizeToFitWidth = true
+        badge.minimumScaleFactor = 0.85
         badge.textAlignment = .center
-        badge.layer.cornerRadius = 5
         badge.layer.masksToBounds = true
-        badge.layer.borderColor = UIColor.white.cgColor
-        badge.layer.borderWidth = 1.5
+        badge.isHidden = true
         addSubview(badge)
         picture.isHidden = true
         addSubview(picture)
         let path = UIBezierPath()
         path.move(to: CGPoint(x: 0, y: -5)); path.addLine(to: CGPoint(x: 4, y: 2)); path.addLine(to: CGPoint(x: -4, y: 2)); path.close()
         arrow.path = path.cgPath
+        arrow.isHidden = true
         layer.addSublayer(arrow)
         updateColors()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: VehiclePinView, _: UITraitCollection) in view.updateColors() }
@@ -51,51 +67,45 @@ final class VehiclePinView: MKAnnotationView {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
+    /// Draws the vehicle at the current `zoom`. The dot is laid out on every call (a few property sets); the picture is
+    /// redrawn only when `restyle` says its look changed.
     func show(_ v: LiveVehicle, restyle: Bool) {
+        accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
         if iconStyle, !v.compact {
             showPicture(v, restyle: restyle)
             return
         }
-        if restyle {
-            picture.isHidden = true
-            badge.isHidden = false
-            badge.font = .systemFont(ofSize: 13, weight: .bold)
+        showDot(v)
+    }
+
+    /// The map page's vehicle dot: radius by zoom (`MapPalette.vehicleRadius`), a white 2-point edge outside it, the fill
+    /// 90 % opaque, and from zoom 14 the line number inside.
+    private func showDot(_ v: LiveVehicle) {
+        picture.isHidden = true
+        badge.isHidden = true
+        arrow.isHidden = true
+        dot.isHidden = false
+        let type = v.paletteType
+        let stroke = CGFloat(MapPalette.strokeWidth)
+        // MapLibre draws the edge outside the radius, UIKit's border inside the frame: the frame takes both.
+        let outer = CGFloat(MapPalette.vehicleRadius(zoom: zoom, air: MapPalette.isAir(type))) + stroke
+        let side = max(44, 2 * outer)
+        frame.size = CGSize(width: side, height: side)
+        centerOffset = .zero
+        dot.frame = CGRect(x: side / 2 - outer, y: side / 2 - outer, width: 2 * outer, height: 2 * outer)
+        dot.layer.cornerRadius = outer
+        dot.backgroundColor = UIColor(hex: v.swatch.fill).withAlphaComponent(CGFloat(MapPalette.dotOpacity))
+        if let text = MapPalette.vehicleLabel(v.lineNumber, routeType: type, zoom: zoom) {
+            number.isHidden = false
+            number.text = text
+            number.font = .systemFont(ofSize: CGFloat(MapPalette.vehicleLabelSize(text)), weight: .bold)
+            // Like the map page, a long number may run over the dot's edge rather than be cut.
+            let width = max(dot.frame.width, ceil(number.intrinsicContentSize.width) + 2)
+            number.frame = CGRect(x: side / 2 - width / 2, y: dot.frame.minY, width: width, height: dot.frame.height)
+        } else {
+            number.isHidden = true
+            number.text = nil
         }
-        if restyle, v.compact {
-            // Zoomed out (or crowded close in): a small dot in the line's colour, no name, no arrow, on a
-            // thin ring in the map's own colour so it stands off the line it runs on (8 pt over a city,
-            // 6 over a region; before 12 pt on a white ring, which crowded the lines). Tapping one still
-            // opens the trip: the tap area stays 28 pt.
-            let d = CGFloat(v.dotSize)
-            let dark = traitCollection.userInterfaceStyle == .dark
-            badge.text = nil
-            badge.backgroundColor = UIColor(hex: LiveMap.strokeHex(LiveMap.colorHex(v.colorHex, mode: v.mode), dark: dark))
-            badge.layer.cornerRadius = d / 2
-            badge.layer.borderWidth = 1
-            badge.layer.borderColor = (dark ? UIColor(white: 0.08, alpha: 1) : UIColor.white).cgColor
-            frame.size = CGSize(width: 28, height: 28)
-            badge.frame = CGRect(x: (bounds.width - d) / 2, y: (bounds.height - d) / 2, width: d, height: d)
-            centerOffset = .zero
-            arrow.isHidden = true
-            accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
-            return
-        }
-        if v.compact { return }
-        if restyle {
-            badge.layer.cornerRadius = 5
-            badge.layer.borderWidth = 1.5
-            badge.layer.borderColor = UIColor.white.cgColor
-            let colors = v.lineColors
-            badge.text = v.lineName
-            badge.backgroundColor = UIColor(hex: colors.background)
-            badge.textColor = UIColor(hex: colors.text)
-            let w = min(140, max(32, badge.intrinsicContentSize.width + 12))
-            frame.size = CGSize(width: max(44, w), height: 44)
-            badge.frame = CGRect(x: (bounds.width - w) / 2, y: 10, width: w, height: 24)
-            centerOffset = .zero
-            accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
-        }
-        placeArrow(v.heading, around: CGPoint(x: bounds.midX, y: bounds.midY), radius: max(bounds.width, bounds.height) / 2 + 4)
     }
 
     /// The arrow sits on the edge in the direction of travel.
@@ -119,22 +129,23 @@ final class VehiclePinView: MKAnnotationView {
         let left = VehicleIconKind.facesLeft(heading: v.heading, previous: facesLeft)
         let turned = left != facesLeft
         facesLeft = left
-        let colors = v.lineColors
-        if restyle || turned || picture.isHidden {
+        let swatch = v.swatch
+        let wasDot = picture.isHidden
+        dot.isHidden = true
+        number.isHidden = true
+        if restyle || turned || wasDot {
             picture.isHidden = false
-            picture.image = VehicleIconArt.image(VehicleIconKind.of(v.mode), body: colors.background, glass: colors.text,
+            picture.image = VehicleIconArt.image(VehicleIconKind.of(v.mode), body: swatch.fill, glass: swatch.text,
                                                  height: Self.iconHeight, facesLeft: left)
         }
-        if restyle {
+        if restyle || wasDot {
             badge.isHidden = false
             badge.text = v.lineName
-            badge.font = .systemFont(ofSize: 11, weight: .bold)
-            badge.backgroundColor = UIColor(hex: colors.background)
-            badge.textColor = UIColor(hex: colors.text)
+            badge.backgroundColor = UIColor(hex: swatch.fill)
+            badge.textColor = UIColor(hex: swatch.text)
             badge.layer.cornerRadius = 4
             badge.layer.borderWidth = 1.5
             badge.layer.borderColor = UIColor.white.cgColor
-            accessibilityLabel = "\(ModeStyle.label(v.mode)) \(v.lineName)"
         }
         // Picture on the left, name on the right, the picture's centre on the vehicle's position.
         let size = picture.image?.size ?? CGSize(width: Self.iconHeight * 1.4, height: Self.iconHeight)

@@ -146,7 +146,7 @@ final class TransitMapModel {
         let tier = liveTier, f = filter
         var list: [LiveVehicle] = !vehiclesShown || liveHidden ? [] : liveVehicles.filter {
             $0.coordinate.lat >= lo.lat && $0.coordinate.lat <= hi.lat && $0.coordinate.lon >= lo.lon && $0.coordinate.lon <= hi.lon
-                && !LiveMap.excludedModes.contains($0.mode) && f.allows($0.mode) && LiveMap.moves($0.mode, tier: tier)
+                && f.allows($0.mode) && LiveMap.moves($0.mode, tier: tier)
         }.map { v -> LiveVehicle in
             var v = v
             v.compact = tier != .detail
@@ -156,7 +156,8 @@ final class TransitMapModel {
         if list.count > LiveMap.maxVehicles {
             list = Array(list.sorted { LiveMap.rank($0.mode) > LiveMap.rank($1.mode) }.prefix(LiveMap.maxVehicles))
         }
-        // Close in, a badge that would touch another becomes a small dot (Apple Maps thins out its labels too).
+        // Every vehicle is a dot in its kind's colour (`MapPalette`, as on TransitGraph's map page). Only Publit's vehicle
+        // pictures (#32) thin out: close in, a picture that would touch another stays a dot.
         if liveTier == .detail { list = LiveMap.declutter(list, metersPerPoint: r.span.latitudeDelta * 111_000 / Self.assumedMapHeight) }
         if list.isEmpty && content.vehicles.isEmpty { return }
         content.vehicles = list
@@ -393,8 +394,6 @@ struct StationMapView: View {
     @AppStorage("mapOverviewVehiclesOn") private var overviewVehicles = false
     /// Publit's own vehicle pictures instead of the line badges (#32); off by default.
     @AppStorage(VehicleIconKind.defaultsKey) private var vehicleIcons = false
-    /// Apple's map, or OpenStreetMap's (#33).
-    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @AppStorage("mapSharing") private var showSharing = false
     @AppStorage("mapBase") private var storedBase = MapBase.defaultValue
     @AppStorage("map3D") private var realistic3D = false
@@ -402,8 +401,6 @@ struct StationMapView: View {
     /// shops and beaches show and can be tapped for "Route here".
     @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
-    /// On by default: zoomed out to a country or Europe, the railway lines (OpenRailwayMap).
-    @AppStorage("mapRailNetwork") private var showRailNetwork = true
 
     init(embedded: Bool = false, leadingInset: CGFloat = 0) {
         self.embedded = embedded
@@ -411,8 +408,7 @@ struct StationMapView: View {
     }
 
     private var look: MapLook {
-        MapLook(base: MapBase(storageValue: storedBase), realistic3D: realistic3D, pointsOfInterest: pointsOfInterest, traffic: traffic,
-                openStreetMap: MapProvider.usesOpenStreetMap(mapProvider))
+        MapLook(base: MapBase(storageValue: storedBase), realistic3D: realistic3D, pointsOfInterest: pointsOfInterest, traffic: traffic)
     }
 
     /// The safe-area edges the map itself reaches over: all of them behind the panel of the iPad
@@ -422,7 +418,7 @@ struct StationMapView: View {
     var body: some View {
         NavigationStack {
             TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
-                           look: look, railNetwork: railNetworkShown, focus: focus,
+                           look: look, focus: focus,
                            glide: TransitMapModel.glideSeconds,
                            vehicleIcons: vehicleIcons,
                            onRegion: { model.regionChanged($0); region = $0 },
@@ -456,14 +452,6 @@ struct StationMapView: View {
                         .accessibilityIdentifier("mapMyLocation")
                     }
                     .padding(.trailing, 12).padding(.bottom, 28)
-                }
-                // The licence line of OpenStreetMap, below the map controls and never covered.
-                .overlay(alignment: .bottomTrailing) {
-                    VStack(alignment: .trailing, spacing: 3) {
-                        if railNetworkShown { RailNetworkAttribution() }
-                        if look.openStreetMap { OSMAttribution() }
-                    }
-                    .padding(.trailing, 6).padding(.bottom, 4)
                 }
                 // Back to the departures around you (#17): the board comes back up from the bottom.
                 .overlay(alignment: .bottom) {
@@ -537,8 +525,7 @@ struct StationMapView: View {
                 .sheet(isPresented: $showLayers) {
                     MapLayersSheet(base: $storedBase, realistic3D: $realistic3D, pointsOfInterest: $pointsOfInterest, traffic: $traffic,
                                    stations: $showStations, lines: $showLines, vehicles: $showVehicles, vehicleIcons: $vehicleIcons,
-                                   sharing: $showSharing, railNetwork: $showRailNetwork,
-                                   openStreetMap: look.openStreetMap)
+                                   sharing: $showSharing)
                         .presentationDetents([.medium, .large])
                 }
         }
@@ -649,13 +636,10 @@ struct StationMapView: View {
     private var hint: String? {
         if model.stationsHidden && showStations { return L10n.t("Zoom in to see stations") }
         if model.liveHidden && (showLines || showVehicles) {
-            return L10n.t(railNetworkShown ? "Zoom in to see trains live" : "Zoom in to see lines and vehicles")
+            return L10n.t("Zoom in to see lines and vehicles")
         }
         return nil
     }
-
-    /// The rail network is drawn: switched on and the map zoomed out to a country or more.
-    private var railNetworkShown: Bool { showRailNetwork && RailTiles.shows(span: region?.span.latitudeDelta ?? 0) }
 
     private var layersButton: some View {
         Button {
@@ -844,9 +828,6 @@ struct MapLayersSheet: View {
     @Binding var vehicles: Bool
     @Binding var vehicleIcons: Bool
     @Binding var sharing: Bool
-    @Binding var railNetwork: Bool
-    /// The map is OpenStreetMap's (Settings → Map): Apple's styles, 3D, places and traffic do not apply.
-    var openStreetMap = false
 
     private var current: MapBase { MapBase(storageValue: base) }
 
@@ -858,19 +839,13 @@ struct MapLayersSheet: View {
                         ForEach(MapBase.allCases) { b in tile(b) }
                     }
                     .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
-                    .disabled(openStreetMap)
                     Toggle(isOn: $realistic3D) { Label("3D terrain and buildings", systemImage: "mountain.2") }
-                        .disabled(openStreetMap)
                     Toggle(isOn: $pointsOfInterest) { Label("Places of interest", systemImage: "fork.knife") }
-                        .disabled(!current.hasLabels || openStreetMap)
+                        .disabled(!current.hasLabels)
                     Toggle(isOn: $traffic) { Label("Traffic", systemImage: "car") }
-                        .disabled(!current.hasLabels || openStreetMap)
+                        .disabled(!current.hasLabels)
                 } header: {
                     Text("Map")
-                } footer: {
-                    if openStreetMap {
-                        Text("The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.")
-                    }
                 }
                 Section {
                     Toggle(isOn: $stations) { Label("Stations", systemImage: "tram.circle") }
@@ -881,14 +856,10 @@ struct MapLayersSheet: View {
                         .accessibilityIdentifier("mapVehicleIconsToggle")
                     if vehicleIcons && vehicles { VehicleIconStrip() }
                     Toggle(isOn: $sharing) { Label("Bikes and scooters", systemImage: "bicycle") }
-                    Toggle(isOn: $railNetwork) { Label("Rail network", systemImage: "point.3.connected.trianglepath.dotted") }
-                        .accessibilityIdentifier("mapRailNetworkToggle")
                 } header: {
                     Text("On the map")
                 } footer: {
                     Text("Satellite maps load more data. In 3D, tilt the map with two fingers.")
-                    + Text(verbatim: " ")
-                    + Text("Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it.")
                 }
             }
             .inkList()

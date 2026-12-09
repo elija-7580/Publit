@@ -1,11 +1,8 @@
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 /// A place shared from another map app: Google Maps (also its short links), Apple Maps,
 /// OpenStreetMap, `geo:` links, or plain coordinates. Publit plans the route there.
-/// Only the link is read; short links are followed once to their full map address.
+/// Only the link is read; a short link is not followed (no server but the map's), its shared name is searched.
 struct MapLink: Equatable, Sendable {
     var name: String?
     var lat: Double?
@@ -184,29 +181,11 @@ struct MapLink: Equatable, Sendable {
 
     // MARK: Short links
 
-    /// Follows a short link once and reads the full map address it leads to. Nothing else is sent
-    /// or kept. When the address has no coordinates, the page's map centre is used.
-    static func resolve(_ link: MapLink, session: URLSession = .shared) async -> MapLink? {
-        guard let short = link.shortLink else { return link }
-        var request = URLRequest(url: short, timeoutInterval: 10)
-        request.httpShouldHandleCookies = false
-        guard let (data, response) = try? await session.data(for: request), let final = response.url else { return nil }
-        var parsed = parse(url: final)
-        if parsed?.shortLink != nil { parsed = nil }
-        if parsed?.hasCoordinate != true, let page = String(data: data.prefix(400_000), encoding: .utf8),
-           let c = coordinatesInPage(page) {
-            parsed = MapLink(name: parsed?.name, lat: c.0, lon: c.1)
-        }
-        guard var result = parsed else { return nil }
-        if result.name == nil { result.name = link.name }
-        return result
-    }
-
-    /// The place in a Google Maps page: its pin (!3d…!4d…), else the map centre of its preview image.
-    static func coordinatesInPage(_ page: String) -> (Double, Double)? {
-        if let c = matches(#"!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)"#, page).last, valid(c.0, c.1) { return c }
-        if let c = match(#"center=(-?\d+\.\d+)%2C(-?\d+\.\d+)"#, page), valid(c.0, c.1) { return c }
-        if let c = match(#"@(-?\d+\.\d+),(-?\d+\.\d+),\d+(?:\.\d+)?z"#, page), valid(c.0, c.1) { return c }
-        return nil
+    /// The place a link names, without asking any server. A short link (maps.app.goo.gl) only says where once it
+    /// is followed on Google's server, and Publit calls no server but the map's: then only the name shared with
+    /// the link is left (searched by name), nil without one.
+    static func resolve(_ link: MapLink) -> MapLink? {
+        guard link.shortLink != nil else { return link }
+        return link.name.map { MapLink(name: $0) }
     }
 }

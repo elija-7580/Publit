@@ -111,10 +111,9 @@ final class RunSwitchWatch {
               let board = try? await TransitousClient.shared.departures(
                 stopId: stopId, time: sighting.leftBoarding.addingTimeInterval(-10 * 60), window: 20 * 60,
                 modes: leg.mode, count: 40, maxAge: 60) else { return }
-        let deps = await LiveOverlay.apply(board).stopTimes.filter { !refused.contains($0.tripId) }
+        let deps = board.stopTimes.filter { !refused.contains($0.tripId) }
         guard let run = RunSwitch.pick(deps, for: leg, sighting: sighting),
-              let loaded = try? await TransitousClient.shared.trip(id: run.tripId) else { return }
-        let fresh = await LiveOverlay.apply(loaded)
+              let fresh = try? await TransitousClient.shared.trip(id: run.tripId) else { return }
         guard let tripLeg = fresh.legs.first(where: \.isTransit),
               let cut = RunSwitch.ride(in: tripLeg, like: leg),
               RunSwitch.confirms(cut.leg, sighting: sighting) else {
@@ -130,8 +129,7 @@ final class RunSwitchWatch {
             if let res = try? await TransitousClient.shared.plan(
                 from: exit.coordinate, to: dest.coordinate, time: cut.leg.endTime, arriveBy: false,
                 options: RouteOptions.load(), stops: PlanStops(from: exit.stopId, to: dest.stopId)) {
-                let found = await LiveOverlay.apply(res.itineraries, budget: 3)
-                rest = RunSwitch.rest(found, after: cut.leg, original: it, index: index)
+                rest = RunSwitch.rest(res.itineraries, after: cut.leg, original: it, index: index)
             }
         }
         let rideId = OnBoardPlan.rideId(tripId: run.tripId, from: cut.from, to: cut.to)

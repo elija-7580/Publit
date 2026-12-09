@@ -14,18 +14,18 @@ enum AppInfo {
     }
     static var build: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?" }
 
-    /// Contact sent in the User-Agent, as OpenStreetMap's tile and Overpass policies ask. Set `PublitContact` in project.yml.
+    /// The source code's address (Settings → About). Set `PublitContact` in project.yml.
     static var contact: String {
         Bundle.main.infoDictionary?["PublitContact"] as? String ?? "https://github.com"
     }
-
-    static var userAgent: String { "Publit/\(version) (iOS; +\(contact))" }
 
     static var repositoryURL: URL { URL(string: contact) ?? URL(string: "https://github.com")! }
     static let websiteURL = URL(string: "https://publit.eu/")!
     /// Where "Report a problem → By email" goes.
     static let supportEmail = "support@publit.eu"
     static let privacyURL = URL(string: "https://publit.eu/privacy/")!
+    /// The wish list (suggest features and vote), opened in the browser: Publit calls no server but the map's.
+    static let wishesURL = URL(string: "https://publit.eu/wuensche/")!
     /// Apple's standard licence agreement, which covers monthly support.
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let osmCopyrightURL = URL(string: "https://www.openstreetmap.org/copyright")!

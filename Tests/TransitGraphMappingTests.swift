@@ -358,14 +358,21 @@ final class TransitGraphMappingTests: XCTestCase {
         ]
         """.utf8)
         let vehicles = try TransitGraphMapping.liveVehicles(list, decoder: decoder)
-        XCTAssertEqual(vehicles.count, 2, "an airplane is left out, as the live map leaves it")
+        XCTAssertEqual(vehicles.count, 3, "an aircraft is kept, as TransitGraph's map page draws it")
         let tram = vehicles[0]
         XCTAssertEqual(tram.mode, "TRAM")
         XCTAssertEqual(tram.name, "2")
+        XCTAssertEqual(tram.routeType, "Tram")
+        XCTAssertEqual(tram.lineNumber, "2")
+        XCTAssertEqual(tram.swatch, MapPalette.swatch("Tram"))
+        let plane = vehicles[1]
+        XCTAssertEqual(plane.mode, "AIRPLANE")
+        XCTAssertNil(plane.lineNumber)
+        XCTAssertTrue(MapPalette.isAir(plane.paletteType))
         XCTAssertEqual(tram.delayMinutes, 3)
         XCTAssertTrue(tram.realTime)
         XCTAssertEqual(tram.rideId, TransitousClient.vehicleTripId(feedId: "12", vehicleId: "42"))
-        XCTAssertFalse(vehicles[1].realTime, "an expired realtime is not live")
-        XCTAssertNil(vehicles[1].rideId, "a vehicle without a feed id has no trip to open")
+        XCTAssertFalse(vehicles[2].realTime, "an expired realtime is not live")
+        XCTAssertNil(vehicles[2].rideId, "a vehicle without a feed id has no trip to open")
     }
 }

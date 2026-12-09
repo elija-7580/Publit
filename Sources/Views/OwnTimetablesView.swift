@@ -4,14 +4,14 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Settings → Data → Own timetables (#171): add a GTFS timetable by https address or as a .zip file,
+/// Settings → Data → Own timetables (#171): add a GTFS timetable as a .zip file (Publit downloads nothing:
+/// it calls no server but the map's),
 /// see what was read, delete it. Its departures appear at their stops in Nearby and on stop boards.
 struct OwnTimetablesView: View {
     /// A .zip shared to Publit ("Copy to Publit"): imported as soon as the screen opens.
     var sharedFile: URL? = nil
 
     @State private var store = OwnTimetableStore.shared
-    @State private var address = ""
     @State private var picking = false
     @State private var errorMessage: String?
     @State private var added: OwnFeed?
@@ -55,19 +55,6 @@ struct OwnTimetablesView: View {
 
     private var addSection: some View {
         Section {
-            TextField("https://example.org/gtfs.zip" as String, text: $address)
-                .keyboardType(.URL)
-                .textContentType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.go)
-                .onSubmit(addAddress)
-                .accessibilityIdentifier("ownTimetableAddress")
-            Button(action: addAddress) {
-                Label("Add from address", systemImage: "link.badge.plus")
-            }
-            .disabled(address.trimmingCharacters(in: .whitespaces).isEmpty || store.isImporting)
-            .accessibilityIdentifier("ownTimetableAddAddress")
             Button { picking = true } label: {
                 Label("Import a .zip file", systemImage: "doc.zipper")
             }
@@ -76,7 +63,7 @@ struct OwnTimetablesView: View {
         } header: {
             Text("Add a timetable")
         } footer: {
-            Text("A GTFS timetable as a .zip file of up to 50 MB, from an https:// address or from Files. Publit reads it on this iPhone; it is not sent anywhere.")
+            Text("A GTFS timetable as a .zip file of up to 50 MB, from Files. Publit reads it on this iPhone; it is not sent anywhere.")
         }
     }
 
@@ -98,16 +85,6 @@ struct OwnTimetablesView: View {
             Text("Your timetables")
         } footer: {
             Text("Departures from your own timetables appear at their stops in Nearby and on stop boards, marked “Own timetable”. They are timetable times only, without live data. Route planning does not use them yet.")
-        }
-    }
-
-    private func addAddress() {
-        let text = address
-        guard !text.trimmingCharacters(in: .whitespaces).isEmpty, !store.isImporting else { return }
-        run {
-            let feed = try await store.add(address: text)
-            address = ""
-            return feed
         }
     }
 

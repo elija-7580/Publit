@@ -14,11 +14,6 @@ settings:
     CURRENT_PROJECT_VERSION: "155"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
-packages:
-  # Google's map, used instead of Apple's when chosen in Settings and an API key is set.
-  GoogleMaps:
-    url: https://github.com/googlemaps/ios-maps-sdk
-    from: 11.2.0
 targets:
   Publit:
     type: application
@@ -91,15 +86,8 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.zip-archive]
         ITSAppUsesNonExemptEncryption: false
-        # Contact sent in the User-Agent, as OpenStreetMap's tile and Overpass policies ask.
+        # Where the source code is (Settings → About).
         PublitContact: https://github.com/elija-7580/Publit
-        # Optional Google Places key for release builds (set GOOGLE_API_KEY as a build setting; empty otherwise).
-        GoogleAPIKey: $(GOOGLE_API_KEY)
-        # Optional ticket shop (Publit-core/services/ticket-shop), e.g. https://shop.example.org. Empty: no "Buy tickets in Publit".
-        # In an .xcconfig write the URL as https:/$()/shop.example.org, since // starts a comment there.
-        PublitTicketShopURL: $(TICKET_SHOP_URL)
-        # Optional ticket-link service (partner programs, /v1/partners). Empty: the ticket shop's address, else built-in list.
-        PublitTicketLinksURL: $(TICKET_LINKS_URL)
         # The map server (TransitGraphAPI) for stops, departures, search, routes and live data. Optional MAP_BASE_URL build
         # setting (https only); empty: https://api.transitgraph.unseenhorizonshq.com/ (AppConfig).
         SherlaneMapURL: $(MAP_BASE_URL)
@@ -144,8 +132,6 @@ targets:
             /usr/bin/base64 -D -i "$SRC/$f.png.b64" -o "$DST/$f.png"
           done
     dependencies:
-      - package: GoogleMaps
-        product: GoogleMaps
       - target: PublitWidgets
       - target: PublitShare
       # The watch app installs with the iPhone app (Embed Watch Content).
@@ -191,6 +177,8 @@ targets:
       - Sources/Models/CircularLine.swift
       # The map's live vehicles (TransitGraphMapping, TransitousClient.mapTrips).
       - Sources/Models/LiveMap.swift
+      # The map's colours by kind of transport (vehicle dots, stop symbols, docks).
+      - Sources/Models/MapPalette.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
       - Sources/Util/Geo.swift
@@ -279,6 +267,8 @@ targets:
       - Sources/Models/TripGuide.swift
       # The map's live vehicles (TransitGraphMapping, TransitousClient.mapTrips).
       - Sources/Models/LiveMap.swift
+      # The map's colours by kind of transport (vehicle dots, stop symbols, docks).
+      - Sources/Models/MapPalette.swift
       - Sources/Stores/JSONFileStore.swift
       - Sources/Tickets/TicketPass.swift
       - Sources/Tickets/PassStyle.swift
@@ -377,6 +367,8 @@ targets:
       - Sources/Models/CircularLine.swift
       # The map's live vehicles (TransitGraphMapping, TransitousClient.mapTrips).
       - Sources/Models/LiveMap.swift
+      # The map's colours by kind of transport (vehicle dots, stop symbols, docks).
+      - Sources/Models/MapPalette.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
       - Sources/Util/Geo.swift

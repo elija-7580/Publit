@@ -294,8 +294,6 @@ final class PlanModel {
     /// What was offered, to learn from the route that gets saved (smart routing).
     private func offerForLearning() {
         SmartRouting.offered = itineraries
-        // Past delays give the chance of each change, which a route shows with smart routing off too.
-        DelayHistoryStore.shared.refresh(for: itineraries)
         SmartRouting.offeredArriveBy = timeMode.searchesBackwards
     }
 
@@ -500,9 +498,6 @@ final class PlanModel {
                 guard token == myToken else { return }
                 transit = Self.timetableOrder(transit, arriveBy: arriveBy)
             }
-            // A live refresh keeps the delays already on screen until the live times come in again, and a
-            // late train the server no longer lists stays while it has not left (`LateTrains`).
-            if silent, isLive, !lastMode { transit = LateTrains.carry(transit, previous: itineraries, now: Date()) }
             // Earlier connections the user loaded stay on a live refresh (it only searches from the set time).
             if silent, keepsEarlier { transit = Self.keepingEarlier(transit, previous: itineraries) }
             // "Later connections" already loaded stay through a refresh of the same search: the list
@@ -553,7 +548,7 @@ final class PlanModel {
             }
             // The routes are on screen; cycling and driving follow when the server has them.
             isLoading = false
-            applyLiveSources(token: myToken)
+            addLateAndEarlierWays(token: myToken)
             if !silent { (waitingRoutes, waitMarks) = ([], [:]) }
             let here: LatLon? = { if case .currentLocation = searchedFrom { return f } else { return nil } }()
             Task { [weak self] in await self?.addWaitingRoutes(token: myToken, here: here) }
@@ -654,17 +649,13 @@ final class PlanModel {
         return long
     }
 
-    /// Live times and disruptions from other operators (ÖBB, Wiener Linien, search.ch, VRR, ACTV, SL, TfL) where
-    /// Transitous has none. The routes are already on screen; corrected copies replace them.
-    private func applyLiveSources(token myToken: UUID) {
-        let snapshot = itineraries
-        guard LiveOverlay.enabled, !snapshot.isEmpty else { return }
+    /// The routes are already on screen: the earlier ways that still catch a broken change and the late trains that
+    /// can still be caught join them, both from the map's own live times.
+    private func addLateAndEarlierWays(token myToken: UUID) {
+        guard !itineraries.isEmpty else { return }
         Task { [weak self] in
-            let enriched = await LiveOverlay.apply(snapshot, budget: 5)
-            guard let self, self.token == myToken else { return }
-            self.itineraries = LiveOverlay.replace(self.itineraries, with: enriched)
-            await self.addEarlierWays(token: myToken)
-            await self.addLateTrains(token: myToken)
+            await self?.addEarlierWays(token: myToken)
+            await self?.addLateTrains(token: myToken)
         }
     }
 
@@ -705,9 +696,7 @@ final class PlanModel {
         let candidates = LateTrains.candidates(res.itineraries.withoutDetours.uniqueRides, base: base,
                                                known: Set(itineraries.map(\.rideKey)))
         guard !candidates.isEmpty else { return }
-        let enriched = await LiveOverlay.apply(candidates, budget: 4)
-        guard token == myToken else { return }
-        let late = LateTrains.stillReachable(enriched, base: base, now: Date(), known: Set(itineraries.map(\.rideKey)))
+        let late = LateTrains.stillReachable(candidates, base: base, now: Date(), known: Set(itineraries.map(\.rideKey)))
         guard !late.isEmpty else { return }
         itineraries = Self.timetableOrder(itineraries + RouteLineFilter.filter(late, line: line), arriveBy: false)
     }

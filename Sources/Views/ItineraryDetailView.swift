@@ -18,32 +18,10 @@ struct CompareMapView: View, Equatable {
         itineraries.filter { $0.routeKey != selectedId } + itineraries.filter { $0.routeKey == selectedId }
     }
 
-    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @Environment(LocationManager.self) private var location
     @State private var mapHeading = 0.0
 
-    var body: some View {
-        #if canImport(GoogleMaps)
-        if MapProvider.usesGoogle(mapProvider) {
-            GoogleMapView(content: googleContent, camera: .fit(ordered.flatMap { $0.legs.flatMap(\.legGeometry.mapPoints) }))
-        } else {
-            appleMap
-        }
-        #else
-        appleMap
-        #endif
-    }
-
-    private var googleContent: GoogleMapContent {
-        GoogleMapContent(lines: ordered.flatMap { it in
-            let isSelected = it.routeKey == selectedId
-            return it.legs.map { leg in
-                GoogleMapContent.Line(points: leg.overviewPath,
-                                      color: isSelected ? (leg.isTransit ? leg.lineStroke : Color.routeAhead) : Color.gray.opacity(0.45),
-                                      width: isSelected ? (leg.isTransit ? 5 : 4) : 3)
-            }
-        })
-    }
+    var body: some View { appleMap }
 
     @ViewBuilder
     private var appleMap: some View {
@@ -258,7 +236,7 @@ struct ItineraryDetailView: View {
                 }
             } else {
             Section("Steps") {
-                // Where to ride and which way out of each station (`exitsChanged` redraws it).
+                // Where to ride at each station (`exitsChanged` redraws it).
                 let advice: [Int: ExitAdvice] = exitsChanged >= 0 && !isBikeOrCar ? ExitAdvice.all(itinerary.legs) : [:]
                 ForEach(Array(itinerary.legs.enumerated()), id: \.offset) { index, leg in
                     if let transfer = TransferInfo(before: index, in: itinerary) {
@@ -269,8 +247,8 @@ struct ItineraryDetailView: View {
                                    onOpenTrip: leg.tripId == nil ? nil : { openedLeg = index },
                                    onChange: canChange(leg) ? { changedLeg = LegIndex(id: index) } : nil,
                                    onChangeAt: canChange(leg) ? { changePoint = LegIndex(id: index) } : nil,
-                                   exitAdvice: advice[index], exitWalk: exitWalk(after: index),
-                                   onCorrectPart: { ExitAdvice.correctAndReport(index, in: itinerary.legs, to: $0) },
+                                   exitAdvice: advice[index],
+                                   onCorrectPart: { ExitAdvice.correct(index, in: itinerary.legs, to: $0) },
                                    isOnMap: wideMap != nil && mapFocus == index,
                                    onShowOnMap: { showOnMap(index) },
                                    onSkip: canChange(leg) ? { skipRide(index) } : nil,
@@ -339,11 +317,6 @@ struct ItineraryDetailView: View {
         .task(id: liveTimesKey) {
             guard allowsLegChange, !isBikeOrCar else { earlier = nil; return }
             earlier = await CatchEarlier.search(itinerary, options: RouteOptions.load())
-        }
-        // Exit numbers of the stations the trip leaves on foot ("Take exit B2"), from OpenStreetMap.
-        .task(id: itinerary.id) {
-            guard !isBikeOrCar else { return }
-            if await StationExits.shared.load(itinerary) { exitsChanged += 1 }
         }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in exitsChanged += 1 }
         // Road traffic on bus legs without live times (Settings → Smart routing, off by default).
@@ -432,11 +405,6 @@ extension ItineraryDetailView {
             mapFocus = index
             showsMap = true
         }
-    }
-
-    /// The walk out of a station after the ride at `index`, where its exit can be picked.
-    func exitWalk(after index: Int) -> Leg? {
-        StationExits.leavesStation(itinerary.legs, at: index + 1) ? itinerary.legs[index + 1] : nil
     }
 }
 
@@ -579,22 +547,11 @@ struct RouteMap: View {
     var previewInsets: EdgeInsets? = nil
     /// The step tapped in the list (#221): framed, drawn on top, the other legs faded.
     var focusedLeg: Int? = nil
-    @AppStorage(MapProvider.defaultsKey) private var mapProvider = MapProvider.apple.rawValue
     @Environment(LocationManager.self) private var location
     @State private var mapHeading = 0.0
     @State private var position: MapCameraPosition = .automatic
 
-    var body: some View {
-        #if canImport(GoogleMaps)
-        if MapProvider.usesGoogle(mapProvider) {
-            GoogleMapView(content: googleContent, camera: .fit(Self.framePoints(itinerary)))
-        } else {
-            appleMap
-        }
-        #else
-        appleMap
-        #endif
-    }
+    var body: some View { appleMap }
 
     /// The route alone frames the map: not where you are now (which zoomed out to the whole country).
     static func framePoints(_ it: Itinerary) -> [LatLon] {
@@ -646,27 +603,6 @@ struct RouteMap: View {
                          y: cy - ph / 2 - Double(insets.top) * perPoint,
                          width: Double(size.width) * perPoint,
                          height: Double(size.height) * perPoint)
-    }
-
-    private var googleContent: GoogleMapContent {
-        var content = GoogleMapContent(lines: itinerary.legs.map {
-            GoogleMapContent.Line(points: $0.overviewPath, color: $0.isTransit ? $0.lineStroke : Color.routeAhead,
-                                  width: $0.isTransit ? 5 : 4)
-        })
-        content.add(DisruptionMap.of(itinerary))
-        for p in RouteChangePoints.of(itinerary) {
-            let border = p.role == .board ? itinerary.legs[p.legIndex].lineStroke : Color.inkAction
-            content.pins.append(.init(coordinate: p.coordinate, kind: .dot(color: .white, border: border, size: 16, borderWidth: 4)))
-        }
-        if let first = itinerary.legs.first {
-            content.pins.append(.init(coordinate: first.from.coordinate,
-                                      kind: .dot(color: .white, border: Color.inkAction, size: 16, borderWidth: 4)))
-        }
-        if let last = itinerary.legs.last {
-            content.pins.append(.init(coordinate: last.to.coordinate,
-                                      kind: .dot(color: Color.inkAction, border: .white, size: 18, borderWidth: 3)))
-        }
-        return content
     }
 
     /// What the camera shows: the whole route, or the focused step with room around it.
@@ -804,7 +740,7 @@ struct LegRow: View {
                          name: leg.from.name, track: leg.from.track, tz: leg.from.tz)
                 HStack(spacing: 6) {
                     if let stops = leg.intermediateStops { Text(Fmt.stops(stops.count)); Text(verbatim: "·") }
-                    Text(leg.realTime && !Connectivity.shared.isOffline ? [L10n.t("Live"), leg.liveSource].compactMap { $0 }.joined(separator: " · ") : L10n.t("Timetable"))
+                    Text(leg.realTime && !Connectivity.shared.isOffline ? L10n.t("Live") : L10n.t("Timetable"))
                 }
                 .font(.footnote).foregroundStyle(.secondary)
                 stopLine(label: "Get off here", time: leg.endTime,
@@ -962,10 +898,8 @@ struct TimelineLegRow: View {
     var onChange: (() -> Void)? = nil
     /// Moves the change after this ride to another stop or place (#143); nil where the legs are fixed.
     var onChangeAt: (() -> Void)? = nil
-    /// Where to ride and which way out of the station (see `ExitAdvice`).
+    /// Where to ride in the train (see `ExitAdvice`).
     var exitAdvice: ExitAdvice? = nil
-    /// The walk out of the station after this ride: its exit can be picked here.
-    var exitWalk: Leg? = nil
     /// "Not right?" under the part of the train to board.
     var onCorrectPart: ((ExitAdvice.Part?) -> Void)? = nil
     /// This step is the one the map shows (iPad, where the map is beside the list).
@@ -1074,15 +1008,9 @@ struct TimelineLegRow: View {
                 Text("This trip is cancelled.").font(.footnote.weight(.semibold)).foregroundStyle(Color.danger)
             }
             if let exitAdvice {
-                let choices = exitWalk.map { StationExits.shared.choices(for: $0) } ?? []
-                let walk = exitWalk
-                ExitAdviceRow(advice: exitAdvice, choices: choices, onCorrect: onCorrectPart,
-                              onPick: walk == nil ? nil : { (e: StationEntrance?) in
-                                  if let walk { StationExits.shared.setPreferred(e, for: walk) }
-                              })
+                ExitAdviceRow(advice: exitAdvice, onCorrect: onCorrectPart)
             }
             TrainDivisionNotice(leg: leg)
-            CrowdingRow(leg: leg)
             if expanded {
                 if leg.isReplacementBus {
                     Label("Rail replacement bus", systemImage: "bus.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Color.delay)
@@ -1101,7 +1029,7 @@ struct TimelineLegRow: View {
                     }
                     .padding(.leading, 2)
                 }
-                Text(leg.realTime && !Connectivity.shared.isOffline ? [L10n.t("Live"), leg.liveSource].compactMap { $0 }.joined(separator: " · ") : L10n.t("Timetable"))
+                Text(leg.realTime && !Connectivity.shared.isOffline ? L10n.t("Live") : L10n.t("Timetable"))
                     .font(.footnote).foregroundStyle(.secondary)
                 ServiceAlertsView(alerts: leg.serviceAlerts)
                 if let onOpenTrip {

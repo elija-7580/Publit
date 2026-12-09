@@ -34,18 +34,13 @@ enum ChangeWatch {
     }
 
     /// On foot between the two vehicles: the chance from where the user is now, at their pace
-    /// (metres per second), with the connection's live or measured departure delay. nil outside the walk.
-    static func onFoot(_ c: SmartRouting.Change, here: LatLon, now: Date, speed: Double,
-                       table: DelayHistory.Table?, model: WalkModel = .current) -> Double? {
+    /// (metres per second), to the connection's live (or timetable) departure, by the rule of thumb. nil outside the walk.
+    static func onFoot(_ c: SmartRouting.Change, here: LatLon, now: Date, speed: Double) -> Double? {
         guard now >= c.incoming.endTime.addingTimeInterval(-60), now < c.outgoing.startTime.addingTimeInterval(120), speed > 0.2 else { return nil }
         // Straight line to the stop × 1.3 for the real path.
         let seconds = here.distance(to: c.outgoing.from.coordinate) * 1.3 / speed
-        let tz = c.outgoing.from.tz.flatMap(TimeZone.init(identifier:)) ?? .current
-        let dep = SmartRouting.delay(c.outgoing, arrival: false, at: now, table: table, timeZone: tz)?.dist
-            ?? DelayHistory.Dist.punctual.shifted(by: c.outgoing.startTime.timeIntervalSince(c.outgoing.scheduledStartTime))
-        let walk = WalkModel.z.map { seconds * exp(model.sigma * $0) }
-        let gap = c.outgoing.scheduledStartTime.timeIntervalSince(now)
-        return SmartRouting.onTime(gap: gap, arrival: .punctual, departure: dep, walk: walk)
+        let spare = (c.outgoing.startTime.timeIntervalSince(now) - seconds) / 60
+        return SmartRouting.chance(spareMinutes: spare, walkSeconds: Int(seconds), incoming: c.incoming)
     }
 
     /// Later vehicles the router offered for the connection (`numLegAlternatives`).

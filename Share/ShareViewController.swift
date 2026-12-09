@@ -44,7 +44,7 @@ final class ShareViewController: UIViewController {
 
     private func handle(_ text: String?) async {
         guard let link = text.flatMap({ MapLink.parse(text: $0) }) else { return fail() }
-        var place = await MapLink.resolve(link)
+        var place = MapLink.resolve(link)
         if place == nil, let name = link.name { place = MapLink(name: name) }
         guard let url = place?.appURL, openApp(url) else { return fail() }
         done()

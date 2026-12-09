@@ -180,23 +180,6 @@ struct TicketPass: Codable, Identifiable, Hashable, Sendable {
         var fingerprint: String? = nil
     }
 
-    /// The update address of a Wallet pass, from its `pass.json` (#325, #334). With it Publit asks the
-    /// operator's own server for a newer version of the pass, as Apple Wallet does (PassKit Web Service,
-    /// "Getting the latest version of a pass"), without registering the device for push.
-    struct WebService: Codable, Hashable, Sendable {
-        /// `webServiceURL`, https only.
-        var url: String
-        var passTypeIdentifier: String
-        var serialNumber: String
-        /// `authenticationToken`: identifies the pass to its server. Stays on the device.
-        var authenticationToken: String
-        /// The server's `Last-Modified`, sent back as `If-Modified-Since`.
-        var lastModified: String? = nil
-        /// When Publit last got an answer from the server.
-        var lastChecked: Date? = nil
-        /// When the server last sent a newer pass.
-        var lastUpdated: Date? = nil
-    }
 
     enum Validity: Equatable, Sendable {
         case unknown
@@ -236,8 +219,6 @@ struct TicketPass: Codable, Identifiable, Hashable, Sendable {
     var archivedAt: Date? = nil
     /// The user took an expired ticket back out of the archive: it stays in the list.
     var keptOut: Bool? = nil
-    /// Where an imported Wallet pass (`.pkpass`) gets its updates from (#325, #334). Nil for every other ticket.
-    var webService: WebService? = nil
     let createdAt: Date
     var updatedAt: Date
 

@@ -170,8 +170,6 @@ struct PassImportView: View {
         if let tripId { pass.tripId = tripId }
         // The same pass again: its existing ticket, not a second one.
         if let code = pass.barcode?.dedupeKey, let existing = store.passes.first(where: { $0.barcode?.dedupeKey == code }) {
-            // Saved before Publit kept the update address (#325): importing the pass again turns updates on.
-            if existing.webService == nil, let webService = pass.webService { store.setWebService(webService, for: existing.id) }
             stage = .review(.edit(store.pass(existing.id) ?? existing))
             return
         }

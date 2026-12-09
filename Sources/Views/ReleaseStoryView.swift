@@ -11,8 +11,8 @@ struct ReleaseStoryView: View {
     let onClose: () -> Void
 
     @State private var page = 0
-    @State private var openWishes = false
     @State private var openSupport = false
+    @Environment(\.openURL) private var openURL
 
     init(story: ReleaseStory, onTry: ((ReleaseStory.Target) -> Void)? = nil, onClose: @escaping () -> Void) {
         self.story = story
@@ -51,7 +51,6 @@ struct ReleaseStoryView: View {
                 footer
             }
             .background(Color.ground.ignoresSafeArea())
-            .navigationDestination(isPresented: $openWishes) { WishesView() }
             .navigationDestination(isPresented: $openSupport) { SupportView() }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -213,7 +212,7 @@ struct ReleaseStoryView: View {
                 .font(.largeTitle.weight(.heavy))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            CommunityCard(open: { openWishes = true }, support: { openSupport = true })
+            CommunityCard(open: { openURL(AppInfo.wishesURL) }, support: { openSupport = true })
         }
         .accessibilityIdentifier("storyCommunity")
     }

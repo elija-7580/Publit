@@ -3,17 +3,12 @@
 
 import SwiftUI
 
-/// Where to ride and which way out, under a ride that ends in a station: "Board at the front ·
-/// Closest to exit B2" and "Take exit B2". In the route the exit can be changed: Publit then
-/// remembers it for this station and destination.
+/// Where to ride, under a ride that ends in a station: "Board at the front · Closest to the way out".
+/// "Not right?" corrects the part: Publit remembers it on this device.
 struct ExitAdviceRow: View {
     let advice: ExitAdvice
-    /// The exits of the station to choose from (signed ones); empty: no choice offered.
-    var choices: [StationEntrance] = []
     /// "Not right?": the part the user says is right (nil: back to Publit's suggestion).
     var onCorrect: ((ExitAdvice.Part?) -> Void)? = nil
-    /// Picks an exit (nil: back to the automatic one).
-    var onPick: ((StationEntrance?) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -37,23 +32,9 @@ struct ExitAdviceRow: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("boardingPart")
             }
-            if let door = advice.door {
-                HStack(spacing: 8) {
-                    Image(systemName: "door.left.hand.open").font(.subheadline).frame(width: TrainPartGlyph.width)
-                        .accessibilityHidden(true)
-                    Text(L10n.f("Take exit %@", door)).font(.subheadline.weight(.semibold))
-                    if advice.doorSaved {
-                        Text("Your exit").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Color.inkFill, in: Capsule())
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("stationExit")
-            }
             if let onCorrect, advice.part != nil {
                 Menu {
-                    Section("Publit remembers this here and sends it anonymously, so the hint gets better.") {
+                    Section("Publit remembers this on this device.") {
                         ForEach([ExitAdvice.Part.front, .middle, .back], id: \.self) { p in
                             Button {
                                 onCorrect(p)
@@ -75,29 +56,6 @@ struct ExitAdviceRow: View {
                 }
                 .accessibilityIdentifier("correctTrainPart")
             }
-            if let onPick, !choices.isEmpty {
-                Menu {
-                    Section("Publit remembers this exit for this station and destination.") {
-                        Button("Choose automatically") { onPick(nil) }
-                        ForEach(choices, id: \.id) { e in
-                            Button {
-                                onPick(e)
-                            } label: {
-                                if e.label == advice.door, advice.doorSaved {
-                                    Label(L10n.f("Exit %@", e.label ?? ""), systemImage: "checkmark")
-                                } else {
-                                    Text(L10n.f("Exit %@", e.label ?? ""))
-                                }
-                            }
-                        }
-                    }
-                } label: {
-                    Label(advice.door == nil ? LocalizedStringKey("Choose exit") : LocalizedStringKey("Change exit"),
-                          systemImage: "arrow.triangle.branch")
-                        .font(.footnote.weight(.semibold))
-                }
-                .accessibilityIdentifier("chooseStationExit")
-            }
         }
     }
 }
@@ -108,7 +66,7 @@ extension ExitAdviceRow {
     }
 }
 
-/// On board: "Front of the train · Exit B2", so you are at the right door when it stops.
+/// On board: "Front of the train", so you are at the right door when it stops.
 struct ExitAdviceLine: View {
     let advice: ExitAdvice
 
