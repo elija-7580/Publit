@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**304 Views, 11 App Intents, 5 Widgets in 114 Dateien.**
+**303 Views, 11 App Intents, 5 Widgets in 114 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -158,7 +158,7 @@
 - Views: `RideBasisLine`
 
 ## `Sources/Views/Components/RouteStrip.swift`
-- Views: `RouteStrip`, `RouteLineChips`, `ModeChip`, `RouteTimeStrip`, `RouteNoteLine`, `MoreRoutesButton`
+- Views: `RouteStrip`, `RouteLineChips`, `RouteTimeStrip`, `RouteNoteLine`, `MoreRoutesButton`
 
 ## `Sources/Views/ConnectionGuideView.swift`
 - Views: `ConnectionGuideView`, `ConnectionSymbols`, `ConnectionLegendRow`

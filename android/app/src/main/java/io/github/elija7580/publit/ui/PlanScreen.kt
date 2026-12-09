@@ -508,17 +508,6 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
 }
 
 @Composable
-private fun LegBadge(leg: Leg) {
-    val c = leg.lineColors
-    Row(Modifier.background(hexColor(c.background), RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(modeIcon(leg.mode), null, Modifier.size(14.dp), tint = hexColor(c.text))
-        Spacer(Modifier.width(3.dp))
-        Text(leg.lineName, color = hexColor(c.text), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-    }
-}
-
-@Composable
 fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, top: @Composable () -> Unit = {},
                     tickets: @Composable () -> Unit = {}, bar: @Composable () -> Unit = {},
                     onChange: ((LegChange) -> Unit)? = null,
@@ -1064,7 +1053,7 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
     val ink = LocalInk.current
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LegBadge(leg)
+            LineBadge(leg, compact = true)
             Spacer(Modifier.width(8.dp))
             Text(leg.shownDirection?.let { L10n.t("Towards") + " " + it } ?: "", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2)
         }

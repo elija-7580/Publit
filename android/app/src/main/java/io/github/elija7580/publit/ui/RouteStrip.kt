@@ -94,7 +94,7 @@ private fun ChipRow(it: Itinerary, row: RouteChips.Row) {
         row.pieces.forEachIndexed { index, piece ->
             if (index > 0) Icon(Icons.Filled.ChevronRight, null, Modifier.size(14.dp), tint = ink.muted.copy(alpha = 0.6f))
             when (piece) {
-                is RouteChips.Piece.Ride -> RideChip(it.legs[piece.legIndex], piece.symbolOnly)
+                is RouteChips.Piece.Ride -> LineBadge(it.legs[piece.legIndex], compact = true, symbolOnly = piece.symbolOnly)
                 is RouteChips.Piece.Walk -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = ink.muted)
                     Text("${piece.minutes}", color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
@@ -103,23 +103,6 @@ private fun ChipRow(it: Itinerary, row: RouteChips.Row) {
         }
         if (row.more > 0) Text(L10n.f("+%lld", row.more.toLong()), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
             modifier = Modifier.background(ink.fill, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-    }
-}
-
-/** A ride as a chip in its line colour: symbol and full line name, or only the symbol for a short ride. */
-@Composable
-private fun RideChip(leg: Leg, symbolOnly: Boolean) {
-    val ink = LocalInk.current
-    val c = leg.lineColors
-    val edge = if (LineColors.blendsIn(c.background, ink.dark)) ink.ink.copy(alpha = 0.45f) else ink.ink.copy(alpha = 0.12f)
-    val shape = RoundedCornerShape(6.dp)
-    Row(Modifier.clip(shape).background(hexColor(c.background)).border(BorderStroke(0.5.dp, edge), shape)
-        .padding(horizontal = if (symbolOnly) 5.dp else 7.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(modeIcon(leg.mode), null, Modifier.size(15.dp), tint = hexColor(c.text))
-        if (!symbolOnly) {
-            Box(Modifier.size(3.dp))
-            Text(leg.lineName, color = hexColor(c.text), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false)
-        }
     }
 }
 

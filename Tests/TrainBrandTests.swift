@@ -4,6 +4,8 @@ import XCTest
 @testable import Publit
 
 /// Trains without colours in their feed get their operator's own (5.12.2026: "die Farben der Züge stimmen nicht").
+/// Since 09.12.2026 these colours are no longer drawn: badges and lines take the map's colour by kind (`MapPalette`). The
+/// brand table stays for later use, so its cases are checked on `ModeStyle.fallbackHex`.
 final class TrainBrandTests: XCTestCase {
     private struct Ride: RouteStyled {
         var mode = "SUBURBAN"
@@ -16,26 +18,36 @@ final class TrainBrandTests: XCTestCase {
     }
 
     func testViennaSBahnIsBlueAndS45Green() {
-        XCTAssertEqual(Ride(routeShortName: "S3").lineColors.background, TrainBrand.austrianSBahn)
-        XCTAssertEqual(Ride(routeShortName: "S45").lineColors.background, TrainBrand.viennaS45)
+        XCTAssertEqual(ModeStyle.fallbackHex(Ride(routeShortName: "S3")), TrainBrand.austrianSBahn)
+        XCTAssertEqual(ModeStyle.fallbackHex(Ride(routeShortName: "S45")), TrainBrand.viennaS45)
         // The Austrian feed files some S-Bahn lines as REGIONAL_RAIL ("S2" at Wien Hbf).
-        XCTAssertEqual(Ride(mode: "REGIONAL_RAIL", routeShortName: "S2").lineColors.background, TrainBrand.austrianSBahn)
+        XCTAssertEqual(ModeStyle.fallbackHex(Ride(mode: "REGIONAL_RAIL", routeShortName: "S2")), TrainBrand.austrianSBahn)
     }
 
     func testRailjetIsOebbRedAndNightjetBlue() {
-        XCTAssertEqual(Ride(mode: "HIGHSPEED_RAIL", routeShortName: "RJX 165").lineColors.background, TrainBrand.oebbRed)
-        XCTAssertEqual(Ride(mode: "NIGHT_RAIL", routeShortName: "NJ 40466").lineColors.background, TrainBrand.nightjet)
+        XCTAssertEqual(ModeStyle.fallbackHex(Ride(mode: "HIGHSPEED_RAIL", routeShortName: "RJX 165")), TrainBrand.oebbRed)
+        XCTAssertEqual(ModeStyle.fallbackHex(Ride(mode: "NIGHT_RAIL", routeShortName: "NJ 40466")), TrainBrand.nightjet)
         // Other ÖBB trains keep their tier colour.
-        XCTAssertEqual(Ride(mode: "REGIONAL_RAIL", routeShortName: "REX 2514").lineColors.background, "17707F")
+        XCTAssertEqual(ModeStyle.fallbackHex(Ride(mode: "REGIONAL_RAIL", routeShortName: "REX 2514")), "17707F")
     }
 
-    func testFeedColourAlwaysWinsAndOthersUnchanged() {
-        XCTAssertEqual(Ride(routeColor: "e3000f", routeShortName: "S3").lineColors.background, "E3000F")
+    func testBrandsOnlyForTheirOwnTrains() {
         let german = Ride(routeShortName: "S1", brandAgency: "DB Regio AG", brandTripId: "20261205_10:12_de-DELFI_123")
-        XCTAssertEqual(german.lineColors.background, TrainBrand.germanSBahn)
+        XCTAssertEqual(ModeStyle.fallbackHex(german), TrainBrand.germanSBahn)
         let swiss = Ride(routeShortName: "S12", brandAgency: "SBB", brandTripId: "20261205_10:12_ch-opentransportdata_1")
-        XCTAssertEqual(swiss.lineColors.background, ModeStyle.defaultHex("SUBURBAN"))
+        XCTAssertEqual(ModeStyle.fallbackHex(swiss), ModeStyle.defaultHex("SUBURBAN"))
         XCTAssertNil(TrainBrand.hex(mode: "BUS", line: "S3", routeId: nil, tripId: nil, agency: "ÖBB-Postbus"))
+    }
+
+    /// 09.12.2026: a badge is the map's colour of its kind, whatever the feed or the operator says.
+    func testBadgesTakeTheMapColourNotTheFeedsOrTheBrand() {
+        let train = MapPalette.swatch("Train")
+        XCTAssertEqual(Ride(routeColor: "e3000f", routeTextColor: "ffffff", routeShortName: "S3").lineColors,
+                       LineColors.Pair(background: train.fill, text: train.text))
+        XCTAssertEqual(Ride(routeShortName: "S45").lineColors.background, train.fill)
+        XCTAssertEqual(Ride(mode: "HIGHSPEED_RAIL", routeShortName: "RJX 165").lineColors.background, train.fill)
+        XCTAssertEqual(Ride(mode: "BUS", routeColor: "FFD800", routeShortName: "13A").lineColors.background, MapPalette.swatch("Bus").fill)
+        XCTAssertEqual(Ride(mode: "OTHER", routeShortName: "X").paletteSwatch, MapPalette.fallback)
     }
 
     func testCountryFromFeedIds() {
@@ -48,15 +60,16 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertFalse(TrainBrand.isSLine("SBAHN"))
     }
 
+    /// The map's lines take the same colour as the badges: the kind's (09.12.2026).
     func testMapUsesTheSameColours() {
         let at = "20261205_10:12_at-Railway-Current-Reference-Data-2026_1"
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "SUBURBAN", tier: .city, line: "S45", tripId: at), TrainBrand.viennaS45)
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "SUBURBAN", tier: .detail, line: "S7", tripId: at), TrainBrand.austrianSBahn)
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "HIGHSPEED_RAIL", tier: .overview, line: "RJ 252", tripId: at), TrainBrand.oebbRed)
-        // Trains of other countries without colours: their badge colour by tier, zoomed out and close in.
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .city, line: "R 5", tripId: "x_it-trenord_1"), "17707F")
-        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .detail, line: "IC 3037", tripId: "x_nl-ns_1"), "1D3F8F")
-        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .overview), "E3000F")
+        let train = MapPalette.swatch("Train").fill
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "SUBURBAN", tier: .city, line: "S45", tripId: at), train)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "SUBURBAN", tier: .detail, line: "S7", tripId: at), train)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "HIGHSPEED_RAIL", tier: .overview, line: "RJ 252", tripId: at), train)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .city, line: "R 5", tripId: "x_it-trenord_1"), train)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "REGIONAL_RAIL", tier: .detail, line: "IC 3037", tripId: "x_nl-ns_1"), train)
+        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .overview), MapPalette.swatch("Subway").fill)
         XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .city, line: "S1", tripId: at), LiveMap.cityGreyHex,
                           "Dec 2026: trams keep their colour over a city")
     }

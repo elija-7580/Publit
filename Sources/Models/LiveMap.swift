@@ -120,7 +120,7 @@ struct MapHub: Identifiable, Hashable, Sendable {
     var primary = false
 }
 
-/// A map segment's line as `RouteStyled`, so the map resolves colours like the badges do.
+/// A map segment's line as `RouteStyled`, so the map resolves colours like the badges do (`MapPalette`, by kind).
 private struct MapLineStyle: RouteStyled {
     let mode: String
     let routeColor: String?
@@ -216,11 +216,12 @@ enum LiveMap {
     static let railBlueHex = "3F7BE0"
 
     /// Colour of a line at a tier.
-    /// A line has one colour everywhere: on the map the same as on its badge (`RouteStyled.lineColors`),
-    /// the feed's own, else the operator's (`TrainBrand`: S-Bahn Wien blue, S45 green, Railjet red),
-    /// else the train's tier (regional teal, Intercity blue) or the mode's. Before build 146 the map
-    /// drew trains without a feed colour in one railway blue zoomed out and in the mode's colour close
-    /// in, so the same train was teal in the list and blue on the map.
+    /// A line has one colour everywhere: on the map the same as on its badge (`RouteStyled.lineColors`). Since
+    /// 09.12.2026 that is its kind of transport's colour on TransitGraph's map (`MapPalette`), as the vehicle dots: the
+    /// feed's `routeColor`, the operator's (`TrainBrand`) and the train's tier are no longer drawn (`routeColor`, `line`
+    /// and `tripId` are still passed, unused for the colour). Before build 146 the map drew trains without a feed colour
+    /// in one railway blue zoomed out and in the mode's colour close in, so the same train was teal in the list and blue
+    /// on the map.
     /// Every tier, trams and buses included: since Dec 2026 (after build 146) the city view no longer
     /// greys them out, Elijá wants the coloured network with its vehicles moving.
     static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
@@ -364,7 +365,8 @@ enum LiveMap {
         return out
     }
 
-    /// Colour used for a line: the feed's, else the mode's.
+    /// Colour used for a line: the feed's, else the mode's. Not used by the app since 09.12.2026 (lines take
+    /// `MapPalette`'s colours through `colorHex(_:mode:tier:line:tripId:)`); kept with its tests.
     static func colorHex(_ routeColor: String?, mode: String) -> String {
         let c = (routeColor ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# ")).uppercased()
         return c.count == 6 && c.allSatisfy(\.isHexDigit) ? c : ModeStyle.defaultHex(mode)

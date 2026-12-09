@@ -64,11 +64,13 @@ final class ItalianTrainsTests: XCTestCase {
         XCTAssertTrue(snap.tracks.contains { ModeGroup.of($0.mode) == .bus }, "buses move over a city too")
         XCTAssertTrue(snap.tracks.allSatisfy(\.compact))
         XCTAssertNotEqual(snap.shapes.first { $0.mode == "BUS" }?.colorHex, LiveMap.cityGreyHex, "buses in their own colour")
-        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, "17707F", "regional teal, as on its badge")
+        XCTAssertEqual(snap.shapes.first { $0.mode == "REGIONAL_RAIL" }?.colorHex, MapPalette.swatch("Train").fill,
+                       "the map's train colour, as on its badge (09.12.2026)")
         let noBuses = LiveMap.build(try segments(), filter: .all, precision: 5, tolerance: 50, tier: .city, buses: false)
         XCTAssertFalse(noBuses.shapes.contains { $0.mode == "BUS" })
-        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .city), "E3000F", "metros keep their colour")
-        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "TRAM", tier: .detail), "E3000F")
+        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "SUBWAY", tier: .city), MapPalette.swatch("Subway").fill,
+                       "by kind, not the feed's colour (09.12.2026)")
+        XCTAssertEqual(LiveMap.colorHex("e3000f", mode: "TRAM", tier: .detail), MapPalette.swatch("Tram").fill)
     }
 
     /// The big stations are named once each, the biggest first; the same station under two names is one.

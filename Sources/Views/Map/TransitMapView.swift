@@ -8,6 +8,8 @@ extension LiveVehicle: RouteStyled {
     var routeTextColor: String? { swatch.text }
     var routeShortName: String? { name }
     var displayName: String? { nil }
+    /// The map's own route type, not only the mode (`LiveVehicle.swatch`): the badge is the colour of the dot.
+    var paletteSwatch: MapPalette.Swatch { swatch }
 }
 
 /// Something tapped on the transit map.

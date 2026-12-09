@@ -121,7 +121,10 @@ final class WishBoardTests: XCTestCase {
         let intercity = Train(routeShortName: "Intercity", displayName: "Intercity")
         XCTAssertEqual(ModeStyle.railTier(sprinter), .regional)
         XCTAssertEqual(ModeStyle.railTier(intercity), .intercity)
-        XCTAssertNotEqual(sprinter.lineColors.background, intercity.lineColors.background)
+        // The tiers' colours (`ModeStyle.fallbackHex`) are kept but no longer drawn: since 09.12.2026 a train is the map's
+        // train colour (`MapPalette`).
+        XCTAssertNotEqual(ModeStyle.fallbackHex(sprinter), ModeStyle.fallbackHex(intercity))
+        XCTAssertEqual(sprinter.lineColors, intercity.lineColors)
         XCTAssertEqual(ModeStyle.railTier(Train(mode: "LONG_DISTANCE", routeShortName: "ICE 615")), .highSpeed)
         XCTAssertEqual(ModeStyle.railTier(Train(routeShortName: "IC 3037")), .intercity)
         XCTAssertEqual(ModeStyle.railTier(Train(mode: "NIGHT_RAIL", routeShortName: "NJ 40466")), .night)
@@ -139,8 +142,9 @@ final class WishBoardTests: XCTestCase {
         }
     }
 
-    func testAnOperatorColourStillWins() {
-        XCTAssertEqual(Train(routeColor: "FFC917", routeShortName: "Intercity").lineColors.background, "FFC917")
+    func testAnOperatorColourIsNotDrawn() {
+        // 09.12.2026: badges take the map's colour by kind (`MapPalette`); the feed's colour stays in the model only.
+        XCTAssertEqual(Train(routeColor: "FFC917", routeShortName: "Intercity").lineColors.background, MapPalette.swatch("Train").fill)
     }
 
     // MARK: Nearby: hidden stops (#38) and kinds shown less (#39)

@@ -11,7 +11,7 @@ reference for every screen; the code names below are the iOS implementation
 1. **Flat content.** Opaque cards on a light warm grey ground (dark: near black), large continuous radius (22), hairlines instead of shadows, no blur.
 2. **Matte floating layer.** What floats (live bar, map chips, map controls, capsules) is an opaque white surface with a hairline. Over a map it gets the one soft shadow of the design (`mapShadow`); nowhere else.
 3. **Ink, not colour.** The interface is black / white / grey. The primary action is ink (black; white in dark mode). Selected chips and segments are ink or a raised white key.
-4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. Green / orange / red only for on time / late / cancelled. Blue only for the way still ahead on a map (`routeAhead`).
+4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. A line's colour is its kind of transport's colour on the map (`MapPalette`, the same table on iOS and Android, as the map's vehicle dots; since 09.12.2026), never the feed's or the operator's own line colour. Green / orange / red only for on time / late / cancelled. Blue only for the way still ahead on a map (`routeAhead`).
 5. **The dot is the signature.** The yellow dot of the logo (#FFC531) appears only where it means "you" or "live": your position, the trip in progress, the current tab, the edge mark of the recommended route. Never as a fill or a background. One dot detail per screen.
 6. **The stroke comes from the logo.** Route lines and progress bars use the thick round-capped stroke; stops are rings; walks are rows of dots.
 7. **Numbers first.** Minutes and times are large, bold and tabular; units small and grey (`DurationFigure`).
@@ -118,7 +118,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
-| Line badge | `LineBadge` | `LineBadge` |
+| Line badge (colours by kind of transport from `MapPalette` through `RouteStyled.lineColors`, never the feed's line colour; `compact`, `symbolOnly` for a short ride) | `LineBadge` | `LineBadge` |
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
 | Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
@@ -137,7 +137,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 ### Map (station map)
 - Top: white mode chips floating below the search bar; hints ("Zoom in to see stations") as white capsules under them.
 - Bottom trailing, one column: **compass** (MapKit's `MKCompassButton`, only while the map is turned), **layers**, then **my location**, all inside the safe area. Never the system compass in the top corner (under the search bar, cut off by rounded screen corners, #335). Nothing in the nav bar except Done (trailing, system).
-- Look like Apple Maps' transit view (rules in `LiveMap`): muted base map, points of interest off by default. Zoomed out thin lines without edges (trains and metros 2.25 pt, trams 1.25 grey, buses 1), trains without a colour of their own in one rail blue (night shade on dark maps), small equal station dots (blue where trains stop), only the big stations named and one name bigger; vehicles as 8/6 pt dots. Close in 4/3/2.5 pt lines on a 1 pt edge, line badges never touching (a crowded one becomes a dot). Station symbols lifted on dark maps so they read at night.
+- Look like Apple Maps' transit view (rules in `LiveMap`): muted base map, points of interest off by default. Zoomed out thin lines without edges (trains and metros 2.25 pt, trams 1.25, buses 1), every line in its kind's colour (`MapPalette`, as its badge; since 09.12.2026), small equal station dots (blue where trains stop), only the big stations named and one name bigger; vehicles as 8/6 pt dots. Close in 4/3/2.5 pt lines on a 1 pt edge, line badges never touching (a crowded one becomes a dot). Station symbols lifted on dark maps so they read at night.
 - Loading: the logo mark in a white circle in the middle, not blocking taps.
 - Selections open a sheet; the picked place's marker goes when the sheet closes.
 

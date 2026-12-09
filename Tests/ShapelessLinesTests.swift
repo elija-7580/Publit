@@ -74,9 +74,10 @@ final class ShapelessLinesTests: XCTestCase {
         let maritimAyora = snap.shapes.filter {
             $0.id.contains("es-Metro-de-Valencia_122") && $0.id.contains("es-Metro-de-Valencia_123")
         }
-        // Line 5 runs Marítim–Ayora both ways (two segments) but is one line; line 7 has its own colour.
-        XCTAssertEqual(maritimAyora.filter { $0.colorHex == "8884BF" }.count, 1)
-        XCTAssertEqual(maritimAyora.filter { $0.colorHex == "82CEE6" }.count, 1)
+        // Line 5 runs Marítim–Ayora both ways (two segments) but is one line; line 7 is a metro too. Since 09.12.2026 lines
+        // are coloured by kind (`MapPalette`), so the straight hop is drawn once for both lines and both directions.
+        XCTAssertEqual(maritimAyora.filter { !$0.id.contains(">") }.count, 1)
+        XCTAssertTrue(maritimAyora.allSatisfy { $0.colorHex == MapPalette.swatch("Subway").fill })
         // Shaped pieces stay one per direction (the tracks may differ).
         XCTAssertTrue(LiveMap.shapeKey(segs[0], color: "AAAAAA", straight: false).contains(">"))
     }

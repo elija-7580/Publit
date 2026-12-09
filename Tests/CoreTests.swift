@@ -424,7 +424,9 @@ final class SavedLineTests: XCTestCase {
         let matching = res.stopTimes.filter(line.matches)
         XCTAssertFalse(matching.isEmpty)
         XCTAssertTrue(matching.allSatisfy { $0.lineName == "U3" })
-        XCTAssertEqual(line.lineColors.background, "EC6725")
+        // The badge is the map's metro colour (09.12.2026), not the feed's U3 orange; the line keeps the feed's colour.
+        XCTAssertEqual(line.lineColors.background, MapPalette.swatch("Subway").fill)
+        XCTAssertEqual(line.routeColor?.uppercased(), "EC6725")
 
         let store = FavoritesStore(defaults: UserDefaults(suiteName: "publit-tests-\(UUID().uuidString)")!)
         store.toggle(line)

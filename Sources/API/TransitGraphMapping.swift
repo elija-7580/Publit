@@ -579,15 +579,17 @@ enum TransitGraphMapping {
             let line = TransitLabels.clean(vehicle.routeShortName)
             let name = line ?? TransitLabels.clean(vehicle.routeLongName) ?? ModeStyle.label(modeName)
             let delay = Int((Double(vehicle.delaySeconds ?? 0) / 60).rounded())
+            let routeType = vehicle.routeType.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
             return LiveVehicle(
                 id: "\(vehicle.feedId ?? ""):\(vehicle.vehicleId)", name: name, mode: modeName,
-                colorHex: LiveMap.colorHex(vehicle.routeColor, mode: modeName, tier: .detail, line: line, tripId: vehicle.tripId),
+                // The colour of its dot (`LiveVehicle.swatch`), never the feed's route colour (09.12.2026).
+                colorHex: MapPalette.vehicle(routeType ?? MapPalette.routeType(ofMode: modeName)).fill,
                 coordinate: coordinate, heading: vehicle.heading, nextStop: "",
                 delayMinutes: delay,
                 realTime: (vehicle.isRealtime ?? false) && !(vehicle.realtimeExpired ?? false),
                 compact: false, dotSize: LiveMap.dotSize(.detail),
                 feedId: vehicle.feedId, vehicleId: vehicle.vehicleId,
-                routeType: vehicle.routeType.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 },
+                routeType: routeType,
                 lineNumber: line)
         }
     }

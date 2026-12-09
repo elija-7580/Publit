@@ -18,6 +18,10 @@ protocol RouteStyled {
     var brandAgency: String? { get }
     /// MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours.
     var brandTripId: String? { get }
+    /// The colour and text colour the line is drawn in: its kind of transport's on TransitGraph's map (`MapPalette`,
+    /// 09.12.2026), by the route type its mode stands for. A type that knows the map's own route type (a vehicle on the
+    /// map, `LiveVehicle`) gives that one, so its badge is the colour of its dot.
+    var paletteSwatch: MapPalette.Swatch { get }
 }
 
 extension RouteStyled {
@@ -27,6 +31,8 @@ extension RouteStyled {
     var tripShortName: String? { nil }
     var brandAgency: String? { nil }
     var brandTripId: String? { nil }
+    /// By mode; an unknown mode (or a street mode) takes the palette's default grey.
+    var paletteSwatch: MapPalette.Swatch { MapPalette.swatch(MapPalette.routeType(ofMode: mode)) }
 
     var lineName: String {
         if let line = TransitLabels.line(fromRouteId: routeId) { return line }
@@ -66,13 +72,15 @@ extension RouteStyled {
         return number
     }
 
-    /// Feeds without route colours (e.g. many Italian operators) still get a clear colour per mode.
-    /// Trains without an operator colour get one by their kind (wish #40): the Dutch feed files
-    /// Sprinters and Intercitys alike as REGIONAL_RAIL without colours, so both were the same orange,
-    /// close to the orange of a delay.
+    /// The line's colours wherever it is drawn: its badge (`LineBadge`), the lines and bars of a ride, the map's line
+    /// shapes, widgets, the Live Activity and the watch. Since 09.12.2026 by kind of transport, as the map's vehicle dots
+    /// (`MapPalette`): a bus is the map's bus green, a train its train red, whatever the feed or the operator says. The
+    /// feed's `routeColor` / `routeTextColor` stay in the models but are no longer drawn, and neither are the operator
+    /// colours of `TrainBrand` or the train tiers of `ModeStyle.fallbackHex` (wish #40). The text colour is the
+    /// palette's, 4.5 : 1 or more on its fill.
     var lineColors: LineColors.Pair {
-        LineColors.resolve(routeColor: routeColor, routeTextColor: routeTextColor,
-                           fallback: ModeStyle.fallbackHex(self))
+        let swatch = paletteSwatch
+        return LineColors.Pair(background: swatch.fill, text: swatch.text)
     }
 
 }
@@ -197,7 +205,8 @@ enum ModeStyle {
         return s.mode == "LONG_DISTANCE" ? .intercity : .regional
     }
 
-    /// The colour for a line without its own: by train tier on the rails, else by mode.
+    /// The colour for a line without its own: by train tier on the rails, else by mode. Not drawn since 09.12.2026: lines
+    /// take `MapPalette`'s colours (`RouteStyled.lineColors`); kept for later use.
     static func fallbackHex(_ s: RouteStyled) -> String {
         if let brand = TrainBrand.hex(mode: s.mode, line: s.lineName, routeId: s.routeId, tripId: s.brandTripId, agency: s.brandAgency) {
             return brand
@@ -211,7 +220,8 @@ enum ModeStyle {
         }
     }
 
-    /// Fallback line colour when the feed has none.
+    /// Fallback line colour when the feed has none. Since 09.12.2026 lines and badges take `MapPalette`'s colours; this
+    /// is still the colour of a station's mode symbol (`LiveMap.symbolHex`).
     static func defaultHex(_ mode: String) -> String {
         switch mode {
         case "BUS", "COACH", "FLEX": return "2973CC"
@@ -391,6 +401,8 @@ struct VehicleKind: Equatable, Sendable {
 /// The colours riders know trains by, for feeds that give none: the Austrian rail feed has no colours at
 /// all, so the S-Bahn Wien was drawn in the German S-Bahn green and the Railjet in a generic red (Dec 2026).
 /// Operators' own sign and map colours; a colour in the feed always wins.
+/// Not drawn since 09.12.2026: every line badge and line takes its kind of transport's colour (`MapPalette`). Kept, with
+/// its tests, for later use.
 enum TrainBrand {
     /// ÖBB S-Bahn sign blue, as on Apple's transit map of Vienna.
     static let austrianSBahn = "0067B3"

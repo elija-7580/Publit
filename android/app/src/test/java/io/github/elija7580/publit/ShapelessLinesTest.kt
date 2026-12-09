@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.core.Polyline
 import io.github.elija7580.publit.data.LiveMap
+import io.github.elija7580.publit.data.MapPalette
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.TripSegment
 import kotlinx.serialization.builtins.ListSerializer
@@ -66,8 +67,10 @@ class ShapelessLinesTest {
     @Test fun straightHopIsDrawnOnceForBothDirections() {
         val snap = LiveMap.build(segments, ModeFilter(), 5, 2.0)
         val hop = snap.shapes.filter { "es-Metro-de-Valencia_122" in it.id && "es-Metro-de-Valencia_123" in it.id }
-        assertEquals(1, hop.count { it.colorHex == "8884BF" })
-        assertEquals(1, hop.count { it.colorHex == "82CEE6" })
+        // Lines 5 and 7 are both metro: since 09.12.2026 one colour by kind (MapPalette), so the straight hop is drawn
+        // once for both lines and both directions.
+        assertEquals(1, hop.count { ">" !in it.id })
+        assertTrue(hop.all { it.colorHex == MapPalette.swatch("Subway").fill })
     }
 
     @Test fun vehicleTravelsTheStraightHop() {

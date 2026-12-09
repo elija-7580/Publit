@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.DepartureDto
 import io.github.elija7580.publit.data.JourneyStatusResponseDto
+import io.github.elija7580.publit.data.MapPalette
 import io.github.elija7580.publit.data.PlanRequestDto
 import io.github.elija7580.publit.data.RouteOptions
 import io.github.elija7580.publit.data.SearchRowDto
@@ -172,7 +173,7 @@ class TransitGraphMappingTest {
         assertEquals("veh:feed:v1", track.id)
         assertEquals("5", track.name)
         assertEquals("BUS", track.mode)
-        assertEquals("FF0000", track.colorHex)
+        assertEquals("the colour of its dot, not the feed's", MapPalette.vehicle("Bus").fill, track.colorHex)
         assertTrue(track.realTime)
         val vehicle = track.vehicle(Instant.parse("2026-12-07T10:02:00Z"))!!
         assertEquals(45.81, vehicle.coordinate.lat, 1e-9)

@@ -72,6 +72,21 @@ data class LiveVehicle(val id: String, val name: String, val mode: String, val c
                        /** The line number drawn inside the dot (the answer's short name only); null when there is none. */
                        val routeShortName: String? = null)
 
+/**
+ * A vehicle on the map as a line ([RouteStyled]), for its badge (the one line badge, e.g. "Which one are you on?"): the
+ * vehicle's name, its mode's symbol, and the colour of its dot on the map ([MapPalette.vehicle], by the server's route type
+ * when it gave one, else by mode), never the feed's line colour (09.12.2026).
+ */
+class VehicleLine(private val vehicle: LiveVehicle) : RouteStyled {
+    override val mode: String get() = vehicle.mode
+    override val routeColor: String? get() = null
+    override val routeTextColor: String? get() = null
+    override val routeShortName: String? get() = vehicle.name
+    override val displayName: String? get() = null
+    override val paletteSwatch: MapPalette.Swatch
+        get() = MapPalette.vehicle(vehicle.routeType ?: MapPalette.routeTypeOfMode(vehicle.mode))
+}
+
 /** Part of a line's route, drawn once however many vehicles use it. */
 data class LineShape(val id: String, val mode: String, val colorHex: String, val points: List<LatLon>)
 
@@ -137,17 +152,19 @@ object LiveMap {
     const val RAIL_BLUE_HEX = "3F7BE0"
 
     /**
-     * A line has one colour everywhere: on the map the same as on its badge ([RouteStyled.lineColors]), the
-     * feed's own, else the operator's ([TrainBrand]), else the train's tier or the mode's (iOS LiveMap.colorHex).
-     * Until build 145 trains without a feed colour were one railway blue zoomed out and the mode's colour close
-     * in, so the same train was teal in the list and blue on the map. Over a city trams and buses stay grey.
+     * A line has one colour everywhere: on the map the same as on its badge ([RouteStyled.lineColors]). Since 09.12.2026
+     * that is its kind of transport's colour on TransitGraph's map ([MapPalette]), as the vehicle dots: the feed's
+     * [routeColor], the operator's ([TrainBrand]) and the train's tier are no longer drawn ([routeColor], [line] and
+     * [tripId] are still passed, unused for the colour; iOS LiveMap.colorHex). Until build 145 trains without a feed
+     * colour were one railway blue zoomed out and the mode's colour close in, so the same train was teal in the list and
+     * blue on the map.
      */
     fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null): String {
         // Dec 2026 (after build 146): trams and buses keep their colour over a city too (iOS LiveMap.colorHex).
         return MapLineStyle(mode, routeColor, line, tripId).lineColors.background
     }
 
-    /** A map segment's line as [RouteStyled], so the map resolves colours like the badges. */
+    /** A map segment's line as [RouteStyled], so the map resolves colours like the badges ([MapPalette], by kind). */
     private data class MapLineStyle(
         override val mode: String,
         override val routeColor: String?,
@@ -320,6 +337,10 @@ object LiveMap {
         return list
     }
 
+    /**
+     * Colour of a line: the feed's, else the mode's. Not used by the app since 09.12.2026 (a map vehicle takes its dot's
+     * colour, [MapPalette.vehicle]; lines take [MapPalette]'s through the tier [colorHex]); kept with its tests.
+     */
     fun colorHex(routeColor: String?, mode: String): String {
         val c = (routeColor ?: "").trim('#', ' ').uppercase()
         return if (c.length == 6 && c.all { it in "0123456789ABCDEF" }) c else ModeStyle.defaultHex(mode)

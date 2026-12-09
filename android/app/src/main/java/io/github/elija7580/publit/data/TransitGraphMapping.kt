@@ -404,8 +404,11 @@ internal object TransitGraphMapping {
         val delay = dto.delaySeconds?.let { Math.round(it / 60.0).toInt() } ?: 0
         val piece = VehicleTrack.Piece(start, end, PolylineRuler(listOf(LatLon(lat, lon))), "", delay)
         val name = TransitLabels.clean(dto.routeShortName) ?: TransitLabels.clean(dto.routeLongName) ?: ModeStyle.label(mode)
-        return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, LiveMap.colorHex(dto.routeColor, mode), dto.isRealtime, listOf(piece),
-            routeType = dto.routeType?.takeIf { it.isNotBlank() }, routeShortName = TransitLabels.clean(dto.routeShortName))
+        val routeType = dto.routeType?.takeIf { it.isNotBlank() }
+        // The colour of its dot on the map ([MapPalette.vehicle]), never the feed's route colour (09.12.2026).
+        val color = MapPalette.vehicle(routeType ?: MapPalette.routeTypeOfMode(mode)).fill
+        return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, color, dto.isRealtime, listOf(piece),
+            routeType = routeType, routeShortName = TransitLabels.clean(dto.routeShortName))
     }
 
     /**

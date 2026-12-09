@@ -6,6 +6,7 @@ import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.LineColors
+import io.github.elija7580.publit.data.MapPalette
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.ModeStyle
 import io.github.elija7580.publit.data.NearbyPrefs
@@ -105,7 +106,9 @@ class WishBoardTest {
         val intercity = Train(routeShortName = "Intercity", displayName = "Intercity")
         assertEquals(ModeStyle.RailTier.REGIONAL, ModeStyle.railTier(sprinter))
         assertEquals(ModeStyle.RailTier.INTERCITY, ModeStyle.railTier(intercity))
-        assertNotEquals(sprinter.lineColors.background, intercity.lineColors.background)
+        // The tiers' colours (ModeStyle.fallbackHex) are kept but no longer drawn: since 09.12.2026 a train is the map's train colour.
+        assertNotEquals(ModeStyle.fallbackHex(sprinter), ModeStyle.fallbackHex(intercity))
+        assertEquals(sprinter.lineColors, intercity.lineColors)
         assertEquals(ModeStyle.RailTier.HIGH_SPEED, ModeStyle.railTier(Train(mode = "LONG_DISTANCE", routeShortName = "ICE 615")))
         assertEquals(ModeStyle.RailTier.INTERCITY, ModeStyle.railTier(Train(routeShortName = "IC 3037")))
         assertEquals(ModeStyle.RailTier.NIGHT, ModeStyle.railTier(Train(mode = "NIGHT_RAIL", routeShortName = "NJ 40466")))
@@ -122,8 +125,9 @@ class WishBoardTest {
         }
     }
 
-    @Test fun anOperatorColourStillWins() {
-        assertEquals("FFC917", Train(routeColor = "FFC917", routeShortName = "Intercity").lineColors.background.uppercase())
+    @Test fun anOperatorColourIsNotDrawn() {
+        // 09.12.2026: badges take the map's colour by kind (MapPalette), the feed's colour stays in the model only.
+        assertEquals(MapPalette.swatch("Train").fill, Train(routeColor = "FFC917", routeShortName = "Intercity").lineColors.background)
     }
 
     // Nearby: hidden stops (#38) and kinds shown less (#39)

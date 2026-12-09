@@ -75,7 +75,7 @@ struct RouteLineChips: View {
                 case .ride(let i):
                     let leg = itinerary.legs[i]
                     if shrinkShort && leg.duration < Self.shortRide || leg.lineName.isEmpty {
-                        ModeChip(leg: leg)
+                        LineBadge(leg, symbolOnly: true)
                     } else {
                         LineBadge(leg, compact: true).fixedSize()
                     }
@@ -103,20 +103,6 @@ struct RouteLineChips: View {
     /// "Bus 13A, Regional train RJX 19972, Bus FlixBus N874".
     static func spoken(_ it: Itinerary) -> String {
         it.transitLegs.map { "\(ModeStyle.label($0.mode)) \($0.lineName)" }.joined(separator: ", ")
-    }
-}
-
-/// A ride as its mode symbol in the line's colour, for short rides when names don't fit.
-private struct ModeChip: View {
-    let leg: Leg
-
-    var body: some View {
-        Image(systemName: ModeStyle.symbol(leg.mode))
-            .font(.caption.weight(.bold))
-            .foregroundStyle(leg.lineTextColor)
-            .frame(width: 26, height: 20)
-            .background(leg.lineColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
     }
 }
 

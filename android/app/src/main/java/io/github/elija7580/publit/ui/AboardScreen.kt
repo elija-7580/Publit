@@ -50,6 +50,7 @@ import io.github.elija7580.publit.data.Aboard
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.TransitousClient
+import io.github.elija7580.publit.data.VehicleLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -113,7 +114,7 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                                     } finally { opening = null }
                                 }
                             }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                VehicleBadge(c.vehicle.name, c.vehicle.colorHex)
+                                LineBadge(VehicleLine(c.vehicle))
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(L10n.f("Next stop: %@", c.vehicle.nextStop), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1)
@@ -134,13 +135,3 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
     }
 }
 
-/** The line name on its colour, as the vehicles on the station map. */
-@Composable
-private fun VehicleBadge(name: String, colorHex: String) {
-    val bg = runCatching { hexColor(colorHex.trim('#')) }.getOrDefault(Color.Gray)
-    val text = if (bg.red * 0.299f + bg.green * 0.587f + bg.blue * 0.114f > 0.6f) Color.Black else Color.White
-    Box(Modifier.defaultMinSize(minWidth = 44.dp).clip(RoundedCornerShape(6.dp)).background(bg).padding(horizontal = 8.dp, vertical = 4.dp),
-        contentAlignment = Alignment.Center) {
-        Text(name, color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
-    }
-}

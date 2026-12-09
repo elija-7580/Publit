@@ -72,7 +72,10 @@ object ModeStyle {
         return if (s.mode == "LONG_DISTANCE") RailTier.INTERCITY else RailTier.REGIONAL
     }
 
-    /** The colour for a line without its own: by train tier on the rails, else by mode. */
+    /**
+     * The colour for a line without its own: by train tier on the rails, else by mode. Not drawn since 09.12.2026: lines
+     * take [MapPalette]'s colours ([RouteStyled.lineColors]); kept for later use.
+     */
     fun fallbackHex(s: RouteStyled): String =
         TrainBrand.hex(s.mode, s.lineName, s.routeId, s.brandTripId, s.brandAgency) ?: tierHex(s)
 
@@ -84,7 +87,10 @@ object ModeStyle {
         null -> defaultHex(s.mode)
     }
 
-    /** Fallback line colour when the feed has none. */
+    /**
+     * Fallback line colour when the feed has none. Since 09.12.2026 lines and badges take [MapPalette]'s colours; this is
+     * still the colour of a station's mode symbol ([LiveMap.symbolHex]).
+     */
     fun defaultHex(mode: String): String = when (mode) {
         "BUS", "COACH", "FLEX" -> "2973CC"
         "TRAM" -> "CC2633"
@@ -249,6 +255,8 @@ data class ModeFilter(val included: Set<ModeGroup> = emptySet()) {
  * The colours riders know trains by, for feeds that give none (iOS `TrainBrand`): the Austrian rail feed has no
  * colours at all, so the S-Bahn Wien was drawn in the German S-Bahn green and the Railjet in a generic red
  * (Dec 2026). Operators' own sign and map colours; a colour in the feed always wins.
+ * Not drawn since 09.12.2026: every line badge and line takes its kind of transport's colour ([MapPalette]). Kept, with
+ * its tests, for later use.
  */
 object TrainBrand {
     /** ÖBB S-Bahn sign blue, as on Apple's transit map of Vienna. */

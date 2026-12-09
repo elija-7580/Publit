@@ -79,19 +79,33 @@ fun symbolIcon(symbol: ModeSymbol): ImageVector = when (symbol) {
     ModeSymbol.OTHER -> Icons.Filled.DirectionsTransit
 }
 
+/**
+ * The one line badge (`docs/design/README.md`, "One building block per job"). Its colours are the line's
+ * [io.github.elija7580.publit.data.RouteStyled.lineColors]: the kind of transport's colour on the map
+ * ([io.github.elija7580.publit.data.MapPalette], 09.12.2026), the same as the map's vehicle dots, never the feed's or the
+ * operator's own line colour. [compact]: the smaller badge of a route card or a leg (one line). [symbolOnly]: just the
+ * mode symbol on that colour, for a short ride when names don't fit.
+ */
 @Composable
-fun LineBadge(stopTime: io.github.elija7580.publit.data.RouteStyled) {
+fun LineBadge(stopTime: io.github.elija7580.publit.data.RouteStyled, compact: Boolean = false, symbolOnly: Boolean = false) {
     val ink = LocalInk.current
     val colors = stopTime.lineColors
     val bg = hexColor(colors.background)
+    val fg = hexColor(colors.text)
     val edge = if (LineColors.blendsIn(colors.background, ink.dark)) ink.ink.copy(alpha = 0.45f) else ink.ink.copy(alpha = 0.12f)
+    val shape = RoundedCornerShape(6.dp)
+    val small = compact || symbolOnly
     Row(
-        Modifier.defaultMinSize(minWidth = 44.dp).clip(RoundedCornerShape(6.dp)).background(bg)
-            .border(BorderStroke(1.dp, edge), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+        (if (small) Modifier else Modifier.defaultMinSize(minWidth = 44.dp)).clip(shape).background(bg)
+            .border(BorderStroke(if (small) 0.5.dp else 1.dp, edge), shape)
+            .padding(horizontal = if (symbolOnly) 5.dp else if (compact) 7.dp else 8.dp, vertical = if (small) 3.dp else 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (small) 3.dp else 4.dp),
     ) {
-        Icon(modeIcon(stopTime.mode), null, Modifier.size(16.dp), tint = hexColor(colors.text))
-        Text(stopTime.lineName, color = hexColor(colors.text), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2)
+        Icon(modeIcon(stopTime.mode), null, Modifier.size(if (small) 15.dp else 16.dp), tint = fg)
+        if (!symbolOnly) {
+            Text(stopTime.lineName, color = fg, fontWeight = FontWeight.Bold, fontSize = if (compact) 13.sp else 15.sp,
+                maxLines = if (compact) 1 else 2, softWrap = !compact)
+        }
     }
 }
 

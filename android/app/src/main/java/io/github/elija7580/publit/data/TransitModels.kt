@@ -124,9 +124,23 @@ interface RouteStyled {
             return display.takeIf { TransitLabels.identity(it) != TransitLabels.identity(lineName) }
         }
 
+    /**
+     * The colour and text colour the line is drawn in: its kind of transport's on TransitGraph's map ([MapPalette],
+     * 09.12.2026), by the route type its mode stands for; an unknown or street mode takes the palette's default grey. A
+     * type that knows the map's own route type (a vehicle on the map, [VehicleLine]) gives that one, so its badge is the
+     * colour of its dot.
+     */
+    val paletteSwatch: MapPalette.Swatch get() = MapPalette.swatch(MapPalette.routeTypeOfMode(mode))
+
+    /**
+     * The line's colours wherever it is drawn: its badge ([io.github.elija7580.publit.ui.LineBadge]), the lines and bars
+     * of a ride, the map's line shapes, widgets, notifications and the watch. Since 09.12.2026 by kind of transport, as
+     * the map's vehicle dots ([paletteSwatch]): the feed's [routeColor] / [routeTextColor] stay in the models but are no
+     * longer drawn, and neither are the operator colours of [TrainBrand] or the train tiers of [ModeStyle.fallbackHex]
+     * (wish #40). The text colour is the palette's, 4.5 : 1 or more on its fill.
+     */
     val lineColors: LineColors.Pair
-        // Trains without an operator colour by their kind (wish #40): NS Sprinter and Intercity were the same orange as a delay.
-        get() = LineColors.resolve(routeColor, routeTextColor, ModeStyle.fallbackHex(this))
+        get() = paletteSwatch.let { LineColors.Pair(it.fill, it.text) }
 }
 
 @Serializable

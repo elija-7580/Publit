@@ -1,12 +1,17 @@
 import SwiftUI
 import WidgetKit
 
+/// The one line badge (`docs/design/README.md`, "One building block per job"). Its colours are the line's
+/// `RouteStyled.lineColors`: the kind of transport's colour on the map (`MapPalette`, 09.12.2026), the same as the map's
+/// vehicle dots, never the feed's or the operator's own line colour. `symbolOnly`: just the mode symbol on that colour,
+/// for a short ride when names don't fit (the route list's chips).
 struct LineBadge: View {
     let name: String
     let mode: String
     let color: Color
     let textColor: Color
     let compact: Bool
+    let symbolOnly: Bool
     /// Raw background, for the edge check in dark and light mode.
     let hex: String
     @Environment(\.colorScheme) private var scheme
@@ -15,28 +20,38 @@ struct LineBadge: View {
     /// the line name on a faint plate with an edge. In the app this is always `.fullColor`.
     @Environment(\.widgetRenderingMode) private var renderingMode
 
-    init(_ route: some RouteStyled, compact: Bool = false, detailed: Bool = false) {
+    init(_ route: some RouteStyled, compact: Bool = false, detailed: Bool = false, symbolOnly: Bool = false) {
         self.compact = compact
+        self.symbolOnly = symbolOnly
         name = detailed ? (route.serviceDetail ?? route.lineName) : route.lineName
         mode = route.mode
-        color = route.lineColor
-        textColor = route.lineTextColor
-        hex = route.lineColors.background
+        let colors = route.lineColors
+        color = Color(hex: colors.background) ?? .gray
+        textColor = Color(hex: colors.text) ?? .white
+        hex = colors.background
     }
 
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: ModeStyle.symbol(mode))
-                .font(.caption.weight(.semibold))
-                .accessibilityHidden(true)
-            Text(verbatim: name)
-                .font(compact ? .caption.weight(.bold) : .subheadline.weight(.bold))
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if symbolOnly {
+                Image(systemName: ModeStyle.symbol(mode))
+                    .font(.caption.weight(.bold))
+                    .frame(width: 26, height: 20)
+            } else {
+                HStack(spacing: 4) {
+                    Image(systemName: ModeStyle.symbol(mode))
+                        .font(.caption.weight(.semibold))
+                        .accessibilityHidden(true)
+                    Text(verbatim: name)
+                        .font(compact ? .caption.weight(.bold) : .subheadline.weight(.bold))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, compact ? 6 : 8)
+                .padding(.vertical, compact ? 2 : 4)
+                .frame(minWidth: 44)
+            }
         }
-        .padding(.horizontal, compact ? 6 : 8)
-        .padding(.vertical, compact ? 2 : 4)
-        .frame(minWidth: 44)
         .modifier(BadgeFill(color: color, textColor: textColor, hex: hex, dark: scheme == .dark,
                             fullColor: renderingMode == .fullColor))
         .accessibilityElement(children: .ignore)
@@ -44,7 +59,7 @@ struct LineBadge: View {
     }
 }
 
-/// The badge's plate: the line's own colours in full colour; in a tinted or clear widget a faint plate
+/// The badge's plate: the line's colours (`MapPalette`, by kind) in full colour; in a tinted or clear widget a faint plate
 /// with an edge and the name in the (accented) tint, so it stays readable.
 private struct BadgeFill: ViewModifier {
     let color: Color

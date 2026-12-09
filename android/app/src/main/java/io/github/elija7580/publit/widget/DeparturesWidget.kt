@@ -252,6 +252,10 @@ private fun DepartureRow(d: JSONObject, narrow: Boolean) {
     }
 }
 
+/**
+ * The widgets' line badge (Glance cannot draw the app's [io.github.elija7580.publit.ui.LineBadge]). Its colours are the
+ * row's stored `lineColors`: the kind of transport's colour on the map (MapPalette, 09.12.2026), as the app's badge.
+ */
 @Composable
 internal fun LineBadge(d: JSONObject) {
     val bg = DroidWidgets.color(d.optString("background"), Color(0xFF111111))
