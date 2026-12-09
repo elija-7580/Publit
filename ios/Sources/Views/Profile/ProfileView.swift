@@ -215,7 +215,7 @@ struct ProfileView: View {
                 NavigationLink {
                     SettingsView(category: category)
                 } label: {
-                    Label(verbatim: category.title, systemImage: category.symbol)
+                    Label { Text(verbatim: category.title) } icon: { Image(systemName: category.symbol) }
                 }
                 .inkCard()
                 .accessibilityIdentifier("profile-\(category.rawValue)")
