@@ -133,6 +133,16 @@ let core = [
     "Models/OwnTimetable.swift",
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
+    // The Sherlane account's data layer (no UIKit, SwiftUI, UserNotifications or Combine); the screens are app-only.
+    "Sherlane/SecretStore.swift",
+    "Sherlane/SherlaneTokens.swift",
+    "Sherlane/SherlaneClient.swift",
+    "Sherlane/SherlaneLeg.swift",
+    "Sherlane/SherlaneFares.swift",
+    "Sherlane/SherlaneJourneys.swift",
+    "Sherlane/SherlaneSyncPlan.swift",
+    "Sherlane/UsualRoute.swift",
+    "Sherlane/UsualRouteRules.swift",
 ]
 
 let package = Package(

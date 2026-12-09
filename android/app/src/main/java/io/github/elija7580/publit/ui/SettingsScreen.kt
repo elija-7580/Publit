@@ -131,8 +131,6 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
         // short page of its own with the groups it always had. The search finds every single setting.
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (page == null) {
-                // The optional Sherlane account (owner, 2026-12-09): at the top, above the search.
-                item { io.github.elija7580.publit.ui.profile.AccountCard(onAccount) }
                 item {
                     androidx.compose.material3.OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         placeholder = { Text(L10n.t("Search settings")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
@@ -157,6 +155,8 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                         CommunityRow(Icons.Filled.BugReport, L10n.t("Report a problem")) { reportProblem = true }
                     }
                 }
+                // The optional Sherlane account (owner, 2026-12-09): right after the community group, which stays at the top.
+                item { io.github.elija7580.publit.ui.profile.AccountCard(onAccount) }
                     item {
                         Group(null) {
                             SettingsCategory.entries.forEachIndexed { i, c ->

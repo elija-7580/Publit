@@ -10,6 +10,8 @@ struct PublitApp: App {
     @State private var tickets = TicketStore()
     @State private var passes = PassStore()
     @State private var history = SearchHistoryStore.shared
+    /// Usual routes (owner, 2026-12-09): on this iPhone, copied to the Sherlane account when signed in.
+    @State private var usualRoutes = UsualRouteStore.shared
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
@@ -53,6 +55,7 @@ struct PublitApp: App {
                 .environment(tickets)
                 .environment(passes)
                 .environment(history)
+                .environment(usualRoutes)
                 .tint(Color.ink)
                 .toggleStyle(InkSwitchStyle())
                 .preferredColorScheme(Self.forcedScheme)
@@ -95,6 +98,14 @@ struct PublitApp: App {
                     AutoRideDetector.shared.attach(trips: trips)
                     // Opt-in "Sync with iCloud" (#59): saved places, settings and tickets in the person's own iCloud.
                     ICloudSync.shared.attach(favorites: favorites, passes: passes)
+                    // The optional Sherlane account: saved trips, favourite stops and usual routes, while signed in.
+                    SherlaneSync.shared.attach(trips: trips, favorites: favorites)
+                }
+                .onChange(of: favorites.stops.map(\.id)) { SherlaneSync.shared.syncSoon() }
+                .onChange(of: trips.trips.map(\.id)) { SherlaneSync.shared.syncSoon() }
+                .onChange(of: usualRoutes.routes) { _, routes in
+                    SherlaneSync.shared.syncSoon()
+                    UsualRouteAlarms.shared.scheduleNext(routes: routes)
                 }
                 .onChange(of: favorites.items) { ICloudSync.shared.syncSoon() }
                 .onChange(of: favorites.connections) { ICloudSync.shared.syncSoon() }
@@ -111,6 +122,10 @@ struct PublitApp: App {
             await LineAlertMonitor.check(minInterval: 10 * 60)
             // Started or remembered trips: live data again and the change alerts (iOS decides when this runs).
             await followTripsInBackground()
+        }
+        // Usual routes: the lead before the leave time and 20:00 the evening before (iOS decides when exactly).
+        .backgroundTask(.appRefresh(UsualRouteAlarms.taskId)) {
+            await UsualRouteAlarms.runDueChecksForStoredRoutes()
         }
     }
 
@@ -327,6 +342,9 @@ struct RootView: View {
             switch scenePhase {
             case .active:
                 HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
+                // The Sherlane account's sync, and the usual routes' checks that came due while the app was closed.
+                Task { await SherlaneSync.shared.runIfDue() }
+                Task { await UsualRouteAlarms.runDueChecksForStoredRoutes() }
                 // And from iCloud (only with "Sync with iCloud" on).
                 ICloudSync.shared.refresh()
             case .inactive: HangLog.shared.note("app inactive")
