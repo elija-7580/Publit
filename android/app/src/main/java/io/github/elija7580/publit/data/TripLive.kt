@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.live.LiveOverlay
+import io.github.elija7580.publit.live.LiveRide
 import java.time.Instant
 
 /**
@@ -124,6 +126,44 @@ object TripLive {
             list += memory.known(id, now).filter { m -> list.none { it.scheduled == m.scheduled && it.stopName == m.stopName } }
         }
         return merge(leg, list)
+    }
+
+    /**
+     * The vehicle's trip with live times also where Transitous has none: the extra sources are asked about the stop it
+     * last left; what they found lately counts when they do not answer. Opening a vehicle from "I'm already on board"
+     * ([Aboard]) and refreshing a ride planned from it both use it, so the ride counts from where the vehicle really
+     * is (late train, 09.12.2026; iOS `TripLive.withExtraSources`).
+     */
+    suspend fun withExtraSources(trip: Itinerary, now: Instant = Instant.now(), memory: LiveTripMemory = LiveTripMemory.shared): Itinerary {
+        val i = trip.legs.indexOfFirst { it.isTransit }
+        if (i < 0) return trip
+        val leg = trip.legs[i]
+        if (TripLive.hasLive(leg)) return trip
+        val tripId = leg.tripId
+        val ride = lastLeft(leg, now)
+        if (LiveOverlay.enabled && tripId != null && ride != null && LiveOverlay.wanted(ride, now)) {
+            val fix = LiveOverlay.lookup(listOf(ride), now, 3000)[ride]
+            val expected = fix?.departure
+            if (fix != null && expected != null) {
+                memory.note(TripLive.Known(ride.stopId, ride.stopName, ride.scheduled, expected, source = TransitLabels.clean(fix.source)), tripId, now)
+            }
+        }
+        val legs = trip.legs.toMutableList()
+        legs[i] = TripLive.merge(leg, null, memory, now)
+        return trip.copy(legs = legs)
+    }
+
+    /** The departure the trip made from the last stop it left by the timetable (the first before it starts), to look up. */
+    fun lastLeft(leg: Leg, now: Instant): LiveRide? {
+        val stops = leg.allStops
+        val left = stops.indices.lastOrNull { i ->
+            val d = stops[i].scheduledDeparture ?: stops[i].departure
+            i < stops.size - 1 && d != null && !d.isAfter(now)
+        } ?: 0
+        val stop = stops.getOrNull(left) ?: return null
+        val scheduled = stop.scheduledDeparture ?: stop.departure ?: return null
+        return LiveRide(stop.coordinate, stop.stopId, stop.name, listOfNotNull(leg.routeShortName, leg.displayName).filter { it.isNotEmpty() },
+            leg.headsign, scheduled, leg.mode, stop.tz, live = false, tripId = leg.tripId)
     }
 }
 

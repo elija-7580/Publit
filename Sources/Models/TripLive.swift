@@ -127,6 +127,43 @@ enum TripLive {
     }
 }
 
+extension TripLive {
+    /// The vehicle's trip with live times also where Transitous has none (Austria): the extra sources
+    /// are asked about the stop it last left; what they found lately counts when they do not answer.
+    /// Opening a vehicle from "I'm already on board" (`Aboard`) and refreshing a ride planned from it
+    /// both use it, so the ride counts from where the vehicle really is (late train, 09.12.2026).
+    static func withExtraSources(_ trip: Itinerary, now: Date = Date(), memory: LiveTripMemory = .shared) async -> Itinerary {
+        guard let i = trip.legs.firstIndex(where: \.isTransit) else { return trip }
+        let leg = trip.legs[i]
+        var out = trip
+        guard !TripLive.hasLive(leg) else { return trip }
+        if LiveOverlay.enabled, let tripId = leg.tripId,
+           let ride = lastLeft(leg, now: now), LiveOverlay.wanted(ride, now: now) {
+            if let fix = await LiveOverlay.lookup([ride], now: now, budget: 3)[ride], let expected = fix.departure {
+                memory.note(TripLive.Known(stopId: ride.stopId, stopName: ride.stopName, scheduled: ride.scheduled,
+                                           expected: expected, source: TransitLabels.clean(fix.source)), tripId: tripId, now: now)
+            }
+        }
+        out.legs[i] = TripLive.merge(leg, opened: nil, memory: memory)
+        return out
+    }
+
+    /// The departure the trip made from the last stop it left by the timetable (the first stop
+    /// before it starts), as a ride to look up.
+    static func lastLeft(_ leg: Leg, now: Date) -> LiveRide? {
+        let stops = leg.allStops
+        let left = stops.indices.last(where: { (i: Int) -> Bool in
+            guard i < stops.count - 1, let d = stops[i].scheduledDeparture ?? stops[i].departure else { return false }
+            return d <= now
+        }) ?? 0
+        guard stops.indices.contains(left), let scheduled = stops[left].scheduledDeparture ?? stops[left].departure else { return nil }
+        let stop = stops[left]
+        return LiveRide(point: stop.coordinate, stopId: stop.stopId, stopName: stop.name,
+                        lines: [leg.routeShortName, leg.displayName].compactMap { $0 }.filter { !$0.isEmpty },
+                        headsign: leg.headsign, scheduled: scheduled, mode: leg.mode, tz: stop.tz, live: false, tripId: leg.tripId)
+    }
+}
+
 /// What extra live sources found for trips lately, by trip ID: the departure board and routes
 /// fill it, the trip view and the map read it. Nothing is asked for it; it only remembers.
 final class LiveTripMemory: @unchecked Sendable {

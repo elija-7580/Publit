@@ -139,9 +139,12 @@ final class AutoRideDetector: NSObject, CLLocationManagerDelegate {
 
     private func findMatches(center: LatLon, setOff: LatLon?, rideStart: Date, here: LatLon?, now: Date) async -> [RideDetection.Match] {
         let radius = setOff == nil ? 1_500 : Int(RideDetection.maxStopDistance) + 100
-        guard let res = try? await TransitousClient.shared.departures(
+        guard let found = try? await TransitousClient.shared.departures(
             center: center, radius: radius, time: rideStart.addingTimeInterval(-RideDetection.maxTimeGap),
             window: Int(2 * RideDetection.maxTimeGap), count: 40, maxAge: 60) else { return [] }
+        // Where Transitous has no live times (Austria), the extra sources' delays: a late train
+        // leaves later than its timetable says (feedback 09.12.2026).
+        let res = await LiveOverlay.apply(found, now: now, budget: 3)
         let candidates = res.stopTimes.compactMap(Self.candidate)
         // A first pass by place and time; only the best few vehicles' trips are fetched for the direction check.
         let pool: [RideDetection.Candidate]
@@ -157,7 +160,8 @@ final class AutoRideDetector: NSObject, CLLocationManagerDelegate {
         var detailed: [RideDetection.Candidate] = []
         var legs: [String: Leg] = [:]
         for c in pool {
-            guard let trip = try? await TransitousClient.shared.trip(id: c.tripId), let leg = trip.legs.first(where: \.isTransit) else {
+            guard let trip = try? await TransitousClient.shared.trip(id: c.tripId),
+                  let leg = trip.legs.first(where: \.isTransit).map({ TripLive.merge($0, opened: nil) }) else {
                 detailed.append(c); continue
             }
             legs[c.tripId] = leg
