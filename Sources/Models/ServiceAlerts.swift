@@ -29,6 +29,17 @@ extension Alert {
            !periods.contains(where: { $0.overlaps(from ?? now, to ?? from ?? now) }) { return false }
         return true
     }
+    /// How many alerts show before the rest fold behind "Show all alerts" (wish #64: at a big
+    /// station such as Amsterdam Centraal the alerts pushed the departures off the screen).
+    static let foldedCount = 2
+
+    /// The alerts to show: all of them when asked, or when folding would hide only one.
+    static func folded(_ alerts: [Alert], showsAll: Bool) -> [Alert] {
+        showsAll || !needsFolding(alerts) ? alerts : Array(alerts.prefix(foldedCount))
+    }
+
+    static func needsFolding(_ alerts: [Alert]) -> Bool { alerts.count > foldedCount + 1 }
+
     static func relevant(_ alerts: [Alert], now: Date = .now, from: Date? = nil, to: Date? = nil) -> [Alert] {
         Array(Set(alerts.filter { $0.visible(now: now, from: from, to: to) }))
             // A fixed order: a Set's order changes between calls, and a list whose rows reorder

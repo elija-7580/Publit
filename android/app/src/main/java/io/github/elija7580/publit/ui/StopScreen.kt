@@ -139,13 +139,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             } }
             item("offline") { OfflineNote(client) }
             io.github.elija7580.publit.data.CoverageGuide.notice(at)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
-            if (alerts.isNotEmpty()) item("alerts") {
-                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        alerts.take(3).forEach { Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
-                    }
-                }
-            }
+            if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
             item("mode") {
                 BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),
                     Modifier.padding(horizontal = 12.dp)) { showLines = it }

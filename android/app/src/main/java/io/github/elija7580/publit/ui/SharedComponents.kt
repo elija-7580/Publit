@@ -65,6 +65,30 @@ fun InkCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
 }
 
 /**
+ * The one way to list a stop's or a line's alerts (iOS `ServiceAlertsView`): the most important first, the
+ * rest folded behind one "Show all alerts" row, like grouped notifications (wish #64: at a big station the
+ * alerts pushed the departures off the screen).
+ */
+@Composable
+fun AlertsCard(alerts: List<io.github.elija7580.publit.data.Alert>) {
+    val ink = LocalInk.current
+    var showsAll by remember(alerts) { mutableStateOf(false) }
+    InkCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            io.github.elija7580.publit.data.Alerts.folded(alerts, showsAll).forEach {
+                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            }
+            if (io.github.elija7580.publit.data.Alerts.needsFolding(alerts)) {
+                TextButton(onClick = { showsAll = !showsAll }) {
+                    Text(if (showsAll) L10n.t("Show fewer alerts") else L10n.f("Show all alerts (%lld)", alerts.size),
+                        fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                }
+            }
+        }
+    }
+}
+
+/**
  * The map as the picture at the top of a screen (iOS `MapHero`): edge to edge, no frame, fading into the
  * ground right above the first card, movable right there; the round key at the bottom opens the same map
  * full screen ([FullMap]). The same on every screen with a map at the top: a stop, a trip, a line, a route
