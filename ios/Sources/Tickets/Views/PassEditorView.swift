@@ -317,7 +317,7 @@ struct PassEditorView: View {
                 if let logoData { store.setLogo(logoData, source: logoCredit, for: saved.id) }
                 finish()
             } catch {
-                self.error = error.localizedDescription
+                self.error = ApiMessages.text(for: error)
             }
         case .edit:
             store.update(pass)

@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.AuthState
 import io.github.elija7580.publit.data.SherlaneAuth
 import io.github.elija7580.publit.sherlane.AppUpdates
@@ -78,7 +79,6 @@ import io.github.elija7580.publit.sherlane.ProfileApi
 import io.github.elija7580.publit.sherlane.ProfileDto
 import io.github.elija7580.publit.sherlane.TicketAiReadingDto
 import io.github.elija7580.publit.sherlane.TicketReadingConsent
-import io.github.elija7580.publit.sherlane.profileProblemText
 import io.github.elija7580.publit.ui.LocalInk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -110,7 +110,7 @@ fun ProfileScreen(onOpen: (String) -> Unit, onWhatsNew: () -> Unit, onTour: () -
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = profileProblemText(e)
+                problem = ApiMessages.of(e)
             }
             try {
                 val status = TicketReadingConsent.status()
@@ -204,7 +204,7 @@ fun ProfileScreen(onOpen: (String) -> Unit, onWhatsNew: () -> Unit, onTour: () -
                                     throw e
                                 } catch (e: Exception) {
                                     aiAllowed = before
-                                    problem = profileProblemText(e)
+                                    problem = ApiMessages.of(e)
                                 }
                             }
                         })
@@ -241,7 +241,7 @@ fun ProfileScreen(onOpen: (String) -> Unit, onWhatsNew: () -> Unit, onTour: () -
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                problem = profileProblemText(e)
+                                problem = ApiMessages.of(e)
                             }
                         }
                     }
@@ -278,7 +278,7 @@ fun ProfileScreen(onOpen: (String) -> Unit, onWhatsNew: () -> Unit, onTour: () -
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            problem = profileProblemText(e)
+                            problem = ApiMessages.of(e)
                         }
                     }
                 }) { Text(L10n.t("Delete account"), color = ink.danger) }

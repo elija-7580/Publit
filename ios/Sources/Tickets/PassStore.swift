@@ -189,3 +189,8 @@ final class PassStore {
 
     private func persist() { revision += 1; file.saveInBackground(passes) }
 }
+
+/// Its text is the app's own sentence, so a screen shows it through `ApiMessages.text(for:)` as it is.
+extension PassStore.Failure: UserFacingError {
+    var userMessage: String { errorDescription ?? L10n.t(ApiMessages.genericKey) }
+}

@@ -129,7 +129,7 @@ struct OnBoardPlanView: View {
             errorMessage = routes.isEmpty ? L10n.t("No connections found.") : nil
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-            errorMessage = error.localizedDescription
+            errorMessage = ApiMessages.text(for: error)
         }
     }
 }

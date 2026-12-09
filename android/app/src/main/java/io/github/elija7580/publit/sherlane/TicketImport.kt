@@ -30,7 +30,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
@@ -66,6 +65,9 @@ object TicketReadingConsent {
 
 /** The photo or PDF upload (`POST importedtickets/upload`, multipart field `file`) and the poll of its reading. */
 object TicketImport {
+    /** A file refused before it is sent (empty, or too large); its message is the rider's sentence. */
+    class FileRefused(message: String) : IllegalArgumentException(message)
+
     /** The multipart body of one file. Pure: the boundary and the bytes are given. */
     fun multipartBody(boundary: String, fileName: String, contentType: String, bytes: ByteArray): ByteArray {
         val out = ByteArrayOutputStream()
@@ -80,8 +82,8 @@ object TicketImport {
 
     /** Uploads one file. Refused locally when it is empty or over [TICKET_UPLOAD_MAX_BYTES]. A 401 refreshes the session once. */
     suspend fun upload(fileName: String, contentType: String, bytes: ByteArray): TicketUploadAnswer {
-        require(bytes.isNotEmpty()) { "The file is empty." }
-        require(bytes.size <= TICKET_UPLOAD_MAX_BYTES) { "The file is larger than 10 MB." }
+        if (bytes.isEmpty()) throw FileRefused(L10n.t("This file could not be read."))
+        if (bytes.size > TICKET_UPLOAD_MAX_BYTES) throw FileRefused(L10n.t("This file is too large for a ticket."))
         return try {
             send(fileName, contentType, bytes, SherlaneAuth.accessTokenOrNull())
         } catch (e: ApiProblem) {
@@ -118,7 +120,7 @@ object TicketImport {
             }
         }
         val parsed = apiJson.decodeFromString(TicketUploadAnswer.serializer(), reply.decodeToString())
-        if (parsed.blobKey.isBlank()) throw IOException("The upload gave no reading key.")
+        if (parsed.blobKey.isBlank()) throw IllegalStateException("The upload gave no reading key.")
         return parsed
     }
 

@@ -26,8 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.sherlane.ProfileApi
-import io.github.elija7580.publit.sherlane.profileProblemText
 import io.github.elija7580.publit.ui.InkButton
 import io.github.elija7580.publit.ui.InkCard
 import io.github.elija7580.publit.ui.LocalInk
@@ -54,7 +54,7 @@ fun PersonalInfoScreen(onBack: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            problem = profileProblemText(e)
+            problem = ApiMessages.of(e)
         }
     }
 
@@ -76,7 +76,7 @@ fun PersonalInfoScreen(onBack: () -> Unit) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            problem = profileProblemText(e)
+                            problem = ApiMessages.of(e)
                         } finally {
                             busy = false
                         }

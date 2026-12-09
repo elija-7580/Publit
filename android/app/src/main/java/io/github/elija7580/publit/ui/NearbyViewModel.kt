@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.elija7580.publit.CrashLog
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
@@ -219,7 +220,7 @@ class NearbyViewModel(
             throw e
         } catch (e: Exception) {
             log.note("nearby error: ${e.javaClass.simpleName}")
-            _state.update { it.copy(error = e.message ?: e.javaClass.simpleName) }
+            _state.update { it.copy(error = ApiMessages.of(e)) }
             // Try again soon, not after the full refresh interval.
             loadedAt = System.currentTimeMillis() - REFRESH_MS + 10_000
         } finally {

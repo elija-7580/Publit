@@ -224,7 +224,7 @@ struct ShiftRouteSection: View {
             }
         } catch {
             if !HangLog.isCancellation(error) {
-                note = L10n.t("The connection could not be loaded. Check your connection and try again.")
+                note = ApiMessages.textOr(for: error, screenGeneric: L10n.t("The connection could not be loaded. Check your connection and try again."))
             }
         }
         if let note { AccessibilityNotification.Announcement(note).post() }

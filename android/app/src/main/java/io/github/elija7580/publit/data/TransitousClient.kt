@@ -429,7 +429,7 @@ class TransitousClient(
         "ROUTING_REGION_NOT_DEPLOYED" -> L10n.t("Routing for this region is not available yet.")
         "ROUTING_REGION_UNAVAILABLE" -> L10n.t("Routing for this region is unavailable right now. Try again.")
         "PLAN_OUTSIDE_TIMETABLE" -> L10n.t("That date is outside the timetable we have.")
-        else -> p.title ?: p.code ?: L10n.f("Server error (HTTP %lld).", p.status)
+        else -> ApiMessages.of(p)
     }
 
     private fun onlyModes(times: List<StopTime>, modes: String?): List<StopTime> {

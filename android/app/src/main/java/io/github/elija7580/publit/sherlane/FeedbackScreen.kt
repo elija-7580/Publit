@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.TransitGraphClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -91,7 +92,7 @@ fun FeedbackScreen(stationId: Int?, onBack: () -> Unit) {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        status = L10n.t("Couldn't send your feedback. Your text is still here; try again.")
+                        status = ApiMessages.of(e, L10n.t("Couldn't send your feedback. Your text is still here; try again."))
                     } finally {
                         sending = false
                     }

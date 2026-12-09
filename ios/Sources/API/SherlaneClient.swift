@@ -6,26 +6,49 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// A failed call to one of the Sherlane servers: the HTTP status (0 when no answer came), the ProblemDetails `code`
-/// and `title` (absent when the body carried none). Used by both clients, the map's and the business API's.
+/// A failed call to one of the Sherlane servers: the HTTP status (0 when no answer came) and the ProblemDetails `code`,
+/// `title`, `detail` and `traceId` (each absent when the body carried none). Used by both clients, the map's and the
+/// business API's. What a screen shows is `ApiMessages.text(for:)`: never the code itself, the detail or the trace id.
 struct ApiProblem: Error, Equatable, Sendable {
     let status: Int
     let code: String?
     let title: String?
+    /// The server's detail, or the app's own note on a failure it raised itself. For logs only; never shown.
+    var detail: String? = nil
+    /// The server's trace id. For logs and reports only; never shown.
+    var traceId: String? = nil
 
     /// No answer from the server (offline, DNS, TLS, timeout).
     static let networkCode = "NETWORK_UNREACHABLE"
     /// A 2xx answer whose body is not the contract.
     static let unreadableCode = "RESPONSE_UNREADABLE"
 
-    /// Reads the ProblemDetails body. Only `code` and `title` are used; a body that is not JSON gives no code.
+    /// Reads the answer's body as Ballast's `ProblemReader` does: `code`, `title` (else `message`, else `error`), `detail`
+    /// and `traceId`. A bare JSON string is the title. A body that is not JSON gives nothing, and a code is only ever taken
+    /// from `code`, never from a title.
     static func decode(status: Int, data: Data) -> ApiProblem {
-        struct Body: Decodable {
-            let code: String?
-            let title: String?
+        guard let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+            return ApiProblem(status: status, code: nil, title: nil)
         }
-        let body = try? JSONDecoder().decode(Body.self, from: data)
-        return ApiProblem(status: status, code: body?.code, title: body?.title)
+        if let text = json as? String {
+            return ApiProblem(status: status, code: nil, title: ApiProblem.nonEmpty(text))
+        }
+        guard let object = json as? [String: Any] else { return ApiProblem(status: status, code: nil, title: nil) }
+        func field(_ name: String) -> String? {
+            if let value = object[name] as? String { return ApiProblem.nonEmpty(value) }
+            // ASP.NET answers in camelCase; any other casing of the same name is read too.
+            guard let key = object.keys.first(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) else { return nil }
+            return (object[key] as? String).flatMap { ApiProblem.nonEmpty($0) }
+        }
+        return ApiProblem(status: status,
+                          code: field("code"),
+                          title: field("title") ?? field("message") ?? field("error"),
+                          detail: field("detail"),
+                          traceId: field("traceId"))
+    }
+
+    private static func nonEmpty(_ text: String) -> String? {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : text
     }
 }
 
@@ -61,7 +84,7 @@ enum APITransport {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: error.localizedDescription)
+            throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: nil, detail: error.localizedDescription)
         }
     }
 
@@ -69,7 +92,7 @@ enum APITransport {
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
-            throw ApiProblem(status: 200, code: ApiProblem.unreadableCode, title: error.localizedDescription)
+            throw ApiProblem(status: 200, code: ApiProblem.unreadableCode, title: nil, detail: error.localizedDescription)
         }
     }
 }

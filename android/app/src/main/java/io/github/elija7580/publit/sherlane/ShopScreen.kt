@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.Fares
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -110,7 +111,7 @@ fun ShopScreen(onBack: () -> Unit) {
                         throw e
                     } catch (e: Exception) {
                         offers = emptyList()
-                        message = L10n.t("The search failed. Check your connection, sign in, and try again.")
+                        message = ApiMessages.of(e, L10n.t("The search failed. Check your connection, sign in, and try again."))
                     } finally {
                         busy = false
                     }
@@ -156,7 +157,7 @@ fun ShopScreen(onBack: () -> Unit) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            message = L10n.t("The booking failed. Nothing was paid. Try again.")
+                            message = ApiMessages.of(e, L10n.t("The booking failed. Nothing was paid. Try again."))
                         } finally {
                             busy = false
                         }
@@ -181,7 +182,7 @@ fun ShopScreen(onBack: () -> Unit) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            message = L10n.t("Couldn't read the order. Try again.")
+                            message = ApiMessages.of(e, L10n.t("Couldn't read the order. Try again."))
                         } finally {
                             busy = false
                         }

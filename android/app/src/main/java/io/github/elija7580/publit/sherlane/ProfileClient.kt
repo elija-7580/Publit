@@ -7,23 +7,9 @@ import android.app.Activity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
-import androidx.credentials.CredentialManager
-import androidx.credentials.CredentialManagerCallback
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.GetCredentialResponse
-import androidx.credentials.exceptions.GetCredentialException
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import io.github.elija7580.publit.BuildConfig
-import io.github.elija7580.publit.core.L10n
-import io.github.elija7580.publit.data.ApiProblem
+import io.github.elija7580.publit.data.SherlaneAuth
 import io.github.elija7580.publit.data.SherlaneClient
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /** `TravellerType` of the server. Kept by name, as the server reads it. */
 @Serializable
@@ -105,7 +91,7 @@ object ProfileApi {
 
     /** Links the Google account the person picks (`auth/external/google/link`). */
     suspend fun linkGoogle(activity: Activity) {
-        val idToken = googleIdToken(activity)
+        val idToken = SherlaneAuth.googleIdToken(activity)
         SherlaneClient.post<GoogleIdBody, Unit>("auth/external/google/link", GoogleIdBody(idToken))
         refresh()
     }
@@ -121,42 +107,4 @@ object ProfileApi {
         SherlaneClient.delete<Unit>("auth/external/apple")
         refresh()
     }
-
-    /** The Google ID token from Credential Manager, for the server's audience (the web client id in this build). */
-    private suspend fun googleIdToken(activity: Activity): String {
-        val clientId = BuildConfig.GOOGLE_SERVER_CLIENT_ID.trim()
-        check(clientId.isNotEmpty()) { "Google sign-in is not configured in this build" }
-        val option = GetSignInWithGoogleOption.Builder(clientId).build()
-        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
-        val response: GetCredentialResponse = suspendCancellableCoroutine { cont ->
-            val signal = android.os.CancellationSignal()
-            CredentialManager.create(activity).getCredentialAsync(
-                activity,
-                request,
-                signal,
-                ContextCompat.getMainExecutor(activity),
-                object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
-                    override fun onResult(result: GetCredentialResponse) {
-                        cont.resume(result)
-                    }
-
-                    override fun onError(e: GetCredentialException) {
-                        cont.resumeWithException(e)
-                    }
-                },
-            )
-            cont.invokeOnCancellation { signal.cancel() }
-        }
-        val credential = response.credential
-        if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-            throw IllegalStateException("Unexpected Google credential")
-        }
-        return GoogleIdTokenCredential.createFrom(credential.data).idToken
-    }
-}
-
-/** The text a rider sees for a failed account call: the server's title, else its code, else a plain line. */
-fun profileProblemText(e: Throwable): String = when (e) {
-    is ApiProblem -> e.title ?: e.code ?: L10n.t("The account could not be reached.")
-    else -> e.message ?: L10n.t("The account could not be reached.")
 }

@@ -118,6 +118,7 @@ import io.github.elija7580.publit.tickets.TicketPass
 import io.github.elija7580.publit.tickets.TicketRecognizer
 import io.github.elija7580.publit.tickets.TicketScan
 import io.github.elija7580.publit.tickets.TicketTextParser
+import io.github.elija7580.publit.tickets.ticketFileProblem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -640,7 +641,7 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
                 }
             }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
-            error = e.message ?: L10n.t("This file could not be read."); busy = false; job = null; loaded = null
+            error = ticketFileProblem(e, L10n.t("This file could not be read.")); busy = false; job = null; loaded = null
         }
     }
 
@@ -747,7 +748,7 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                     } else { store.update(final); final }
                     newLogo?.let { (png, src) -> store.setLogo(saved.id, png, src) } ?: run { if (removeLogo) store.setLogo(saved.id, null, null) }
                     onSaved(saved)
-                } catch (e: Exception) { error = e.message ?: L10n.t("Ticket could not be saved") }
+                } catch (e: Exception) { error = ticketFileProblem(e, L10n.t("Ticket could not be saved")) }
             }) { Text(L10n.t("Save"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
         }
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

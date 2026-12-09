@@ -119,7 +119,7 @@ struct TravellerFormView: View {
                 onSaved()
                 dismiss()
             } catch {
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
             busy = false
         }

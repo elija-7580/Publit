@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.serialization.json.JsonArray
 import java.time.Instant
@@ -104,7 +105,7 @@ internal object TransitGraphMapping {
     fun planRequest(from: LatLon, to: LatLon, time: Instant?, arriveBy: Boolean, options: RouteOptions): PlanRequestDto {
         val chosen = options.transitModesValue
         val modes = chosen?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
-        if (chosen != null && modes.isNullOrEmpty()) throw ApiException("Choose at least one kind of transport.")
+        if (chosen != null && modes.isNullOrEmpty()) throw ApiException(L10n.t("Choose at least one kind of transport."))
         return PlanRequestDto(
             fromLat = from.lat, fromLon = from.lon, toLat = to.lat, toLon = to.lon,
             departAt = time?.toString(), arriveBy = arriveBy,
@@ -117,7 +118,7 @@ internal object TransitGraphMapping {
      * be read is left out, and then the answer counts as partial, so the screen can say so.
      */
     fun planAnswer(body: String, headers: Map<String, String>): PlanResponse {
-        val entries = apiJson.parseToJsonElement(body) as? JsonArray ?: throw ApiException("The route answer was not a list.")
+        val entries = apiJson.parseToJsonElement(body) as? JsonArray ?: throw ApiException(L10n.t("Something went wrong. Please try again."))
         val itineraries = ArrayList<Itinerary>()
         var dropped = 0
         for (entry in entries) {
@@ -260,7 +261,7 @@ internal object TransitGraphMapping {
      * cancellation; a leg with no known status keeps what the plan said.
      */
     fun applyJourneyStatus(itinerary: Itinerary, indices: List<Int>, status: JourneyStatusResponseDto): Itinerary {
-        if (status.legs.size != indices.size) throw ApiException("The live status answer does not match the route.")
+        if (status.legs.size != indices.size) throw ApiException(L10n.t("Something went wrong. Please try again."))
         val legs = itinerary.legs.toMutableList()
         indices.forEachIndexed { k, index ->
             val answer = status.legs[k]

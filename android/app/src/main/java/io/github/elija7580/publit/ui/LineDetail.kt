@@ -61,7 +61,7 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                 try {
                     departures = StopTime.upcoming(client.departures(line.stopId, 100, 150).stopTimes).filter(line.anyDirection::matches)
                     error = null
-                } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: e.javaClass.simpleName }
+                } catch (e: CancellationException) { throw e } catch (e: Exception) { error = ApiMessages.of(e) }
                 loaded = true
                 delay(30_000)
             }
@@ -217,7 +217,7 @@ fun LineTimetableScreen(client: TransitousClient, line: SavedLine, stop: Place, 
                 .filter { it.toLocalDate() == day }.sorted().distinct()
             rows = mine.groupBy { it.hour }.toSortedMap().map { (h, l) -> h to l.map { it.minute } }
             error = null
-        } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: e.javaClass.simpleName; rows = emptyList() }
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { error = ApiMessages.of(e); rows = emptyList() }
     }
     val nowLocal = java.time.ZonedDateTime.now(zone)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {

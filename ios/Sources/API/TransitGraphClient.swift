@@ -99,7 +99,7 @@ final class TransitGraphClient: @unchecked Sendable {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: error.localizedDescription)
+            throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: nil, detail: error.localizedDescription)
         }
     }
 }

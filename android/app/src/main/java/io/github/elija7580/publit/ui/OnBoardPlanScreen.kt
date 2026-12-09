@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
@@ -75,7 +76,7 @@ fun OnBoardPlanScreen(client: TransitousClient, plan: PlanViewModel, trips: Trip
             routes = OnBoardPlan.routes(res.itineraries + res.direct, trip, pos)
             error = if (routes.isEmpty()) L10n.t("No connections found.") else null
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            error = e.message ?: e.javaClass.simpleName
+            error = ApiMessages.of(e)
         } finally { loading = false }
     }
 

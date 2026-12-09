@@ -206,7 +206,7 @@ actor AppSession {
         guard (200..<300).contains(status) else { throw ApiProblem.decode(status: status, data: data) }
         let reply = try APITransport.decode(TicketReply.self, from: data)
         guard !reply.ticket.isEmpty else {
-            throw ApiProblem(status: 200, code: "SERVER_UNAVAILABLE", title: "The server sent no web ticket.")
+            throw ApiProblem(status: 200, code: "SERVER_UNAVAILABLE", title: nil, detail: "The server sent no web ticket.")
         }
         return reply.ticket
     }
@@ -233,7 +233,7 @@ actor AppSession {
         guard (200..<300).contains(status) else { throw ApiProblem.decode(status: status, data: data) }
         let reply = try APITransport.decode(NonceReply.self, from: data)
         guard !reply.nonce.isEmpty else {
-            throw ApiProblem(status: 200, code: "SERVER_UNAVAILABLE", title: "The server sent no nonce.")
+            throw ApiProblem(status: 200, code: "SERVER_UNAVAILABLE", title: nil, detail: "The server sent no nonce.")
         }
         return reply.nonce
     }
@@ -252,13 +252,13 @@ actor AppSession {
         guard (200..<300).contains(status) else { throw ApiProblem.decode(status: status, data: data) }
         let issued = try APITransport.decode(IssuedReply.self, from: data)
         guard !issued.accessToken.isEmpty, issued.expiresInSeconds > 0 else {
-            throw ApiProblem(status: 200, code: "SERVER_UNAVAILABLE", title: "The server sent no usable session.")
+            throw ApiProblem(status: 200, code: "SERVER_UNAVAILABLE", title: nil, detail: "The server sent no usable session.")
         }
 
         let expiresAt = clock().addingTimeInterval(TimeInterval(issued.expiresInSeconds))
         guard secrets.write(Key.token, issued.accessToken),
               secrets.write(Key.expiresAt, String(expiresAt.timeIntervalSince1970)) else {
-            throw ApiProblem(status: 0, code: "SESSION_NOT_STORED", title: "The session could not be kept on this phone.")
+            throw ApiProblem(status: 0, code: "SESSION_NOT_STORED", title: nil, detail: "The session could not be kept on this phone.")
         }
         return issued.accessToken
     }

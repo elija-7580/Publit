@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.SavedLine
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -139,7 +140,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                         io.github.elija7580.publit.notify.TripNotifications.scheduleGetOff(ctx, leg.endingAt(it))
                     }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                    error = e.message ?: e.javaClass.simpleName
+                    error = ApiMessages.of(e)
                 }
                 delay(30_000)
             }

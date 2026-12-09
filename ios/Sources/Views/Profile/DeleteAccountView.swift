@@ -80,7 +80,7 @@ struct DeleteAccountView: View {
             } catch GoogleSignInFlow.Failure.cancelled {
                 // The rider closed Google's sheet: nothing to report.
             } catch {
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
             busy = false
         }

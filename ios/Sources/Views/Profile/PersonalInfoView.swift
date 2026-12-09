@@ -51,7 +51,7 @@ struct PersonalInfoView: View {
             do {
                 try await auth.refreshProfile()
             } catch {
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
         }
     }
@@ -72,7 +72,7 @@ struct PersonalInfoView: View {
                 try await auth.refreshProfile()
                 fillFromProfile()
             } catch {
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
             saving = false
         }

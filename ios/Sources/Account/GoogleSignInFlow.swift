@@ -25,8 +25,10 @@ final class GoogleSignInFlow: NSObject, @preconcurrency ASWebAuthenticationPrese
         case cancelled
         /// The answer did not carry our state, a code, or an ID token with our nonce.
         case unexpectedAnswer
-        /// Google's token endpoint could not be reached or refused the code.
+        /// Google's token endpoint refused the code or answered without an ID token.
         case tokenExchange
+        /// Google's token endpoint could not be reached.
+        case unreachable
     }
 
     private static let clientSuffix = ".apps.googleusercontent.com"
@@ -94,7 +96,8 @@ final class GoogleSignInFlow: NSObject, @preconcurrency ASWebAuthenticationPrese
                 } else if let web = error as? ASWebAuthenticationSessionError, web.code == .canceledLogin {
                     continuation.resume(throwing: Failure.cancelled)
                 } else {
-                    continuation.resume(throwing: error ?? Failure.unexpectedAnswer)
+                    // The sheet's own error text is never shown: it reads as "Couldn't sign in with Google".
+                    continuation.resume(throwing: Failure.unexpectedAnswer)
                 }
             }
             web.presentationContextProvider = self
@@ -125,7 +128,7 @@ final class GoogleSignInFlow: NSObject, @preconcurrency ASWebAuthenticationPrese
         do {
             result = try await urlSession.data(for: request)
         } catch {
-            throw Failure.tokenExchange
+            throw Failure.unreachable
         }
         let (data, response) = result
         guard (response as? HTTPURLResponse)?.statusCode == 200,
@@ -174,5 +177,19 @@ final class GoogleSignInFlow: NSObject, @preconcurrency ASWebAuthenticationPrese
         guard let data = Data(base64Encoded: payload),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return object[name] as? String
+    }
+}
+
+/// How `ApiMessages` reads Google's sheet, with the MAUI app's sentences: a closed sheet shows nothing, no connection is
+/// `GOOGLE_UNREACHABLE` ("Can't reach the server…"), and anything else (no client id in the build included) is
+/// "Couldn't sign in with Google. Please try again."
+extension GoogleSignInFlow.Failure: ApiCodedError {
+    var apiCode: String? {
+        switch self {
+        case .cancelled: return nil
+        case .notConfigured: return "GOOGLE_SIGNIN_NOT_CONFIGURED"
+        case .unreachable: return "GOOGLE_UNREACHABLE"
+        case .unexpectedAnswer, .tokenExchange: return "GOOGLE_TOKEN_INVALID"
+        }
     }
 }

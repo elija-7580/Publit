@@ -13,6 +13,7 @@ import androidx.credentials.CredentialManagerCallback
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.CustomCredential
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -107,17 +108,31 @@ object SherlaneAuth {
 
     /** Google (Credential Manager shows the account sheet). Throws when Google is not set up in this build. */
     suspend fun signInWithGoogle(activity: Activity) {
+        val idToken = googleIdToken(activity)
+        adopt(signIn("auth/external/google", mapOf("rememberMe" to "true"), encodeJson(GoogleBody(idToken))))
+    }
+
+    /**
+     * The Google ID token from Credential Manager, for the server's audience (the web client id in this build). A closed
+     * sheet is [SignInCancelled]; no client id in this build, or a sheet that fails, is a Google [AppProblem].
+     */
+    internal suspend fun googleIdToken(activity: Activity): String {
         val clientId = BuildConfig.GOOGLE_SERVER_CLIENT_ID.trim()
-        check(clientId.isNotEmpty()) { "Google sign-in is not configured in this build" }
+        if (clientId.isEmpty()) throw AppProblem("GOOGLE_SIGNIN_NOT_CONFIGURED")
         val option = GetSignInWithGoogleOption.Builder(clientId).build()
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
-        val response = getCredential(activity, request)
+        val response = try {
+            getCredential(activity, request)
+        } catch (e: GetCredentialCancellationException) {
+            throw SignInCancelled()
+        } catch (e: GetCredentialException) {
+            throw AppProblem("GOOGLE_TOKEN_INVALID").apply { initCause(e) }
+        }
         val credential = response.credential
         if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-            throw IllegalStateException("Unexpected Google credential")
+            throw AppProblem("GOOGLE_TOKEN_INVALID")
         }
-        val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-        adopt(signIn("auth/external/google", mapOf("rememberMe" to "true"), encodeJson(GoogleBody(idToken))))
+        return GoogleIdTokenCredential.createFrom(credential.data).idToken
     }
 
     /**
@@ -126,7 +141,7 @@ object SherlaneAuth {
      */
     suspend fun signInWithApple(context: Context) {
         val servicesId = BuildConfig.APPLE_SERVICES_ID.trim()
-        check(servicesId.isNotEmpty()) { "Apple sign-in is not configured in this build" }
+        if (servicesId.isEmpty()) throw AppProblem("APPLE_SIGNIN_NOT_CONFIGURED")
         val rawNonce = randomBase64Url(32)
         val state = randomBase64Url(16)
         val redirect = AppConfig.apiBaseUrl.trimEnd('/') + "/auth/external/apple/callback"
@@ -140,10 +155,11 @@ object SherlaneAuth {
             "nonce" to sha256Hex(rawNonce),
         ).joinToString("&") { (k, v) -> java.net.URLEncoder.encode(k, "UTF-8") + "=" + java.net.URLEncoder.encode(v, "UTF-8") }
 
-        val back = openAndAwait(context, url) ?: throw IllegalStateException("cancelled")
-        if (param(back, "state") != state) throw ApiProblem(400, "APPLE_STATE_MISMATCH", "The answer was not asked for.")
-        param(back, "error")?.let { throw ApiProblem(400, it, it) }
-        val idToken = param(back, "id_token")?.takeIf { it.isNotBlank() } ?: throw ApiProblem(400, "APPLE_TOKEN_INVALID", null)
+        val back = openAndAwait(context, url) ?: throw SignInCancelled()
+        // An answer that was not asked for, or Apple's own error, is a failed Apple sign-in; closing Apple's page is not.
+        if (param(back, "state") != state) throw AppProblem("APPLE_TOKEN_INVALID")
+        param(back, "error")?.let { throw if (it == "user_cancelled_authorize") SignInCancelled() else AppProblem("APPLE_TOKEN_INVALID") }
+        val idToken = param(back, "id_token")?.takeIf { it.isNotBlank() } ?: throw AppProblem("APPLE_TOKEN_INVALID")
         val code = param(back, "code") ?: ""
         adopt(signIn("auth/external/apple", emptyMap(), encodeJson(AppleBody(idToken, code, rawNonce))))
     }
@@ -273,7 +289,7 @@ object SherlaneAuth {
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
             return deferred.await()
         } catch (e: android.content.ActivityNotFoundException) {
-            throw IOException("No browser to open the sign-in", e)
+            throw AppProblem("APPLE_TOKEN_INVALID").apply { initCause(e) }
         } finally {
             if (pendingApple === deferred) pendingApple = null
         }

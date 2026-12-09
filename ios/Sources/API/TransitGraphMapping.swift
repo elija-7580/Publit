@@ -179,21 +179,21 @@ enum TransitGraphMapping {
     // MARK: Problems
 
     /// The message a screen shows for a failed call. Never a substitute answer; the caller shows it and offers a retry.
+    /// The routing codes have the map's own sentences; every other answer follows `ApiMessages` (a known code's sentence,
+    /// else the server's human title, else the generic sentence; no connection is `NETWORK_UNREACHABLE`'s sentence).
     static func error(for problem: ApiProblem) -> APIError {
         switch problem.code ?? "" {
         case "ROUTING_NOT_AVAILABLE_HERE":
-            return APIError(message: L10n.t("Routing does not cover this place yet."))
+            return APIError(message: L10n.t("Routing does not cover this place yet."), code: problem.code)
         case "ROUTING_REGION_NOT_DEPLOYED":
-            return APIError(message: L10n.t("Routing is not set up for this region yet."))
+            return APIError(message: L10n.t("Routing is not set up for this region yet."), code: problem.code)
         case "ROUTING_REGION_UNAVAILABLE":
-            return APIError(message: L10n.t("The routing service for this region is not answering. Try again in a moment."))
+            return APIError(message: L10n.t("The routing service for this region is not answering. Try again in a moment."),
+                            code: problem.code)
         case "PLAN_OUTSIDE_TIMETABLE":
-            return APIError(message: L10n.t("That time is outside the timetable we have."))
-        case ApiProblem.networkCode:
-            return APIError(message: L10n.t("Could not reach the server."))
+            return APIError(message: L10n.t("That time is outside the timetable we have."), code: problem.code)
         default:
-            if let title = problem.title, !title.isEmpty { return APIError(message: title) }
-            return APIError(message: L10n.f("Server error (HTTP %lld).", problem.status))
+            return APIError(message: ApiMessages.text(code: problem.code, fallback: problem.title), code: problem.code)
         }
     }
 

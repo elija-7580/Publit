@@ -91,7 +91,7 @@ struct SavedTravellersView: View {
             travellers = try await SherlaneProfile.travellers()
             message = nil
         } catch {
-            message = AccountMessage.text(for: error)
+            message = ApiMessages.text(for: error)
         }
         loaded = true
     }
@@ -101,7 +101,7 @@ struct SavedTravellersView: View {
             try await SherlaneProfile.deleteTraveller(id: traveller.id)
             await load()
         } catch {
-            message = AccountMessage.text(for: error)
+            message = ApiMessages.text(for: error)
         }
     }
 }

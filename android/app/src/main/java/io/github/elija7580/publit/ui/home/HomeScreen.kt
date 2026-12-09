@@ -70,6 +70,7 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.Alert
 import io.github.elija7580.publit.data.Alerts
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.FavoritesStore
 import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.data.StopGroup
@@ -241,7 +242,7 @@ private fun SavedStopCard(client: TransitousClient, place: SavedPlace, favorites
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    board.copy(error = e.message ?: e.javaClass.simpleName, loaded = true)
+                    board.copy(error = ApiMessages.of(e), loaded = true)
                 }
                 delay(30_000)
             }

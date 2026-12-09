@@ -111,7 +111,7 @@ final class SherlaneAuth: ObservableObject {
 
     private func adopt(_ reply: LoginReply) async throws {
         guard await tokens.save(access: reply.accessToken, refresh: reply.refreshToken) else {
-            throw ApiProblem(status: 0, code: "SESSION_NOT_STORED", title: "The session could not be kept on this phone.")
+            throw ApiProblem(status: 0, code: "SESSION_NOT_STORED", title: nil, detail: "The session could not be kept on this phone.")
         }
         await tokens.saveEmail(reply.user.email)
         profile = reply.user

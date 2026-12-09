@@ -216,7 +216,7 @@ final class SherlaneClientTests: XCTestCase {
     func testProblemDetailsDecodeCodeAndTitle() {
         let body = Data(#"{"status":404,"title":"Station not found","code":"STATION_NOT_FOUND","traceId":"abc"}"#.utf8)
         let problem = ApiProblem.decode(status: 404, data: body)
-        XCTAssertEqual(problem, ApiProblem(status: 404, code: "STATION_NOT_FOUND", title: "Station not found"))
+        XCTAssertEqual(problem, ApiProblem(status: 404, code: "STATION_NOT_FOUND", title: "Station not found", traceId: "abc"))
     }
 
     func testProblemDetailsWithoutAJsonBodyHaveNoCode() {

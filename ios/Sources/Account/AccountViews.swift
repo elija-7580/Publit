@@ -87,7 +87,7 @@ struct SherlaneAccountView: View {
             } catch GoogleSignInFlow.Failure.cancelled {
                 // The rider closed Google's sheet or declined there: nothing to report.
             } catch {
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
             busy = false
         }
@@ -104,33 +104,11 @@ struct SherlaneAccountView: View {
     }
 
     /// Google's own page in the system sign-in sheet (`GoogleSignInFlow`), then the ID token goes to Sherlane. A build
-    /// without a client id says so on the tap instead of showing a dead button.
+    /// without a client id answers the tap with "Couldn't sign in with Google" (as the MAUI app did), never a dead button.
     private func signInWithGoogle() {
         run {
             let idToken = try await GoogleSignInFlow.shared.signIn()
             try await auth.signInWithGoogle(idToken: idToken)
-        }
-    }
-}
-
-/// What to say when a call fails. Known codes get a sentence; anything else shows the server's title.
-enum AccountMessage {
-    static func text(for error: Error) -> String {
-        if let google = error as? GoogleSignInFlow.Failure {
-            switch google {
-            case .notConfigured: return L10n.t("Google sign-in is not set up yet.")
-            case .tokenExchange: return L10n.t("Could not reach Google. Please try again.")
-            case .cancelled, .unexpectedAnswer: return L10n.t("Google sign-in did not finish. Please try again.")
-            }
-        }
-        guard let problem = error as? ApiProblem else { return L10n.t("Something went wrong. Please try again.") }
-        switch problem.code {
-        case ApiProblem.networkCode: return L10n.t("Could not reach the server.")
-        case "ACCOUNT_EXISTS_USE_OTHER_SIGNIN": return L10n.t("An account with this address already exists. Sign in another way.")
-        case "APPLE_EMAIL_UNVERIFIED", "GOOGLE_EMAIL_UNVERIFIED": return L10n.t("That address is not verified with the sign-in provider.")
-        case "APPLE_SIGNIN_NOT_CONFIGURED": return L10n.t("Apple sign-in is not set up yet.")
-        case "GOOGLE_SIGNIN_NOT_CONFIGURED": return L10n.t("Google sign-in is not set up yet.")
-        default: return problem.title ?? L10n.t("Something went wrong. Please try again.")
         }
     }
 }
@@ -193,7 +171,8 @@ final class AppleSignInFlow: NSObject, @preconcurrency ASAuthorizationController
         if let apple = error as? ASAuthorizationError, apple.code == .canceled {
             finish(.failure(Failure.cancelled))
         } else {
-            finish(.failure(error))
+            // Apple's own error text is never shown: any other refusal reads as "Couldn't sign in with Apple".
+            finish(.failure(Failure.incomplete))
         }
     }
 
@@ -241,6 +220,17 @@ struct AppleSignInButton: UIViewRepresentable {
 
         @objc func tapped() {
             action()
+        }
+    }
+}
+
+/// How `ApiMessages` reads Apple's sheet: a closed sheet shows nothing, anything else is `APPLE_TOKEN_INVALID`'s sentence
+/// ("Couldn't sign in with Apple. Please try again."), as in the MAUI app.
+extension AppleSignInFlow.Failure: ApiCodedError {
+    var apiCode: String? {
+        switch self {
+        case .cancelled: return nil
+        case .incomplete: return "APPLE_TOKEN_INVALID"
         }
     }
 }

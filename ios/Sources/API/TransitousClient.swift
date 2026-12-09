@@ -5,6 +5,9 @@ import FoundationNetworking
 
 struct APIError: LocalizedError {
     let message: String
+    /// The server code behind the message, when it came from one (`TransitGraphMapping.error(for:)`); read by
+    /// `ApiMessages.textOr(for:screenGeneric:)`.
+    var code: String? = nil
     var errorDescription: String? { message }
 }
 

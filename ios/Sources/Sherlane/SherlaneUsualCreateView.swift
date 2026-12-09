@@ -116,7 +116,7 @@ struct SherlaneUsualCreateView: View {
             _ = try await SherlaneJourneySyncRunner.saveUsualRoute(name: trip.title, legs: legs, schedule: schedule)
             dismiss()
         } catch {
-            message = error.localizedDescription
+            message = ApiMessages.text(for: error)
         }
     }
 }

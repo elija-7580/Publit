@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Star
+import io.github.elija7580.publit.data.ApiMessages
 import kotlin.math.roundToInt
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
@@ -602,7 +603,7 @@ private fun ShiftRouteCard(route: Itinerary, search: io.github.elija7580.publit.
         scope.launch {
             val moved = try { io.github.elija7580.publit.data.RouteShift.shift(route, d, search) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { note = L10n.t("The connection could not be loaded. Check your connection and try again."); null }
+                catch (e: Exception) { note = ApiMessages.of(e, L10n.t("The connection could not be loaded. Check your connection and try again.")); null }
             busy = null
             if (moved != null) onShifted(moved)
             else if (note == null) note = L10n.t(if (d == io.github.elija7580.publit.data.RouteShift.Direction.EARLIER) "No earlier departure with the same lines found." else "No later departure with the same lines found.")

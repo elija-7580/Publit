@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.Fares
 import kotlinx.coroutines.CancellationException
 
@@ -71,7 +72,7 @@ fun JourneyPriceScreen(legsJson: String?, onBack: () -> Unit) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                PriceState.Failed(L10n.t("Couldn't check the prices. No price is estimated in their place."))
+                PriceState.Failed(ApiMessages.of(e, L10n.t("Couldn't check the prices. No price is estimated in their place.")))
             }
         }
     }

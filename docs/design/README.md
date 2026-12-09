@@ -132,6 +132,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
 | Round "+" over a tab's list (Trips, Tickets) | `FloatingAddLabel` (as a button or menu label) | — (Dec 2026, iOS first) |
 | Search field on a tab screen (soft well, magnifier, clear) | `TabSearchField` | — (Dec 2026, iOS first) |
+| Text of a failed call (server code, server title, no connection; as the MAUI app's `ApiMessageMapper`) | `ApiMessages` (`text(for:)`, `textOr(for:screenGeneric:)`) | `ApiMessages` (`data/ApiMessages.kt`) |
 
 ## 4. Screens
 

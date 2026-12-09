@@ -238,3 +238,8 @@ enum TicketRecognizer {
     }
 }
 #endif
+
+/// Its text is the app's own sentence, so a screen shows it through `ApiMessages.text(for:)` as it is.
+extension TicketRecognizer.Failure: UserFacingError {
+    var userMessage: String { errorDescription ?? L10n.t(ApiMessages.genericKey) }
+}

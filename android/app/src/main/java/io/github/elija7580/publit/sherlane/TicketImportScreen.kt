@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -56,7 +57,7 @@ fun TicketImportScreen(onBack: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            status = L10n.t("Couldn't load your choice. Check your connection.")
+            status = ApiMessages.of(e, L10n.t("Couldn't load your choice. Check your connection."))
         }
     }
 
@@ -71,18 +72,19 @@ fun TicketImportScreen(onBack: () -> Unit) {
                     status = L10n.t("Pick a photo or a PDF of the ticket.")
                     return@launch
                 }
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IllegalStateException("The file could not be opened.")
+                // A file that cannot be opened is not a lost connection: it says so in its own words.
+                val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+                    ?: throw TicketImport.FileRefused(L10n.t("This file could not be read."))
                 val name = uri.lastPathSegment?.substringAfterLast('/') ?: "ticket"
                 val answer = TicketImport.upload(name, type, bytes)
                 TicketReadingWatch.watch(context, answer.blobKey)
                 status = L10n.t("Sent. We'll notify you when the ticket is read.")
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IllegalArgumentException) {
+            } catch (e: TicketImport.FileRefused) {
                 status = e.message
             } catch (e: Exception) {
-                status = L10n.t("Couldn't send the ticket. Check your connection and try again.")
+                status = ApiMessages.of(e, L10n.t("Couldn't send the ticket. Check your connection and try again."))
             } finally {
                 busy = false
             }
@@ -108,7 +110,7 @@ fun TicketImportScreen(onBack: () -> Unit) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            status = L10n.t("Couldn't save your choice. Try again.")
+                            status = ApiMessages.of(e, L10n.t("Couldn't save your choice. Try again."))
                         }
                     }
                 },

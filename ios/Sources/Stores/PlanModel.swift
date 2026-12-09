@@ -543,7 +543,7 @@ final class PlanModel {
                 if options.isSlowSearch, (error as? URLError)?.code == .timedOut {
                     errorMessage = L10n.t("This search took too long. Try again, or choose walking to the first stop.")
                 } else {
-                    errorMessage = error.localizedDescription
+                    errorMessage = ApiMessages.text(for: error)
                 }
             }
         }
@@ -574,7 +574,7 @@ final class PlanModel {
             guard token == myToken, !Self.isCancellation(error) else { return }
             itineraries = []
             comparisons = []
-            errorMessage = error.localizedDescription
+            errorMessage = ApiMessages.text(for: error)
         }
     }
 
@@ -682,7 +682,7 @@ final class PlanModel {
             nextCursor = page
             loadedMore = true
         } catch {
-            if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
+            if !Self.isCancellation(error) { errorMessage = ApiMessages.text(for: error) }
         }
     }
 
@@ -724,7 +724,7 @@ final class PlanModel {
             keepsEarlier = true
             earlierCursor = res.previousPageCursor
         } catch {
-            if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
+            if !Self.isCancellation(error) { errorMessage = ApiMessages.text(for: error) }
         }
     }
 

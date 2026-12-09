@@ -87,7 +87,7 @@ struct SherlaneRegisterView: View {
                 try await auth.register(email: address, password: secret, fullName: name)
                 created = true
             } catch {
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
             busy = false
         }

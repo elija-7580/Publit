@@ -98,8 +98,21 @@ enum SherlaneShop {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         let (bytes, response) = try await URLSession.shared.bytes(for: urlRequest)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw ApiProblem(status: (response as? HTTPURLResponse)?.statusCode ?? 0, code: "SHOP_SEARCH_FAILED", title: nil)
+        guard let http = response as? HTTPURLResponse else {
+            throw ApiProblem(status: 0, code: ApiProblem.networkCode, title: nil)
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            // A refusal carries a ProblemDetails body like every other answer: read it (at most 64 KB) as the client does.
+            var body = Data()
+            for try await byte in bytes {
+                body.append(byte)
+                if body.count >= 64 * 1024 { break }
+            }
+            let problem = ApiProblem.decode(status: http.statusCode, data: body)
+            if problem.code == nil, problem.title == nil {
+                throw ApiProblem(status: http.statusCode, code: "SHOP_SEARCH_FAILED", title: nil)
+            }
+            throw problem
         }
         var results: [Result] = []
         for try await line in bytes.lines where !line.isEmpty {

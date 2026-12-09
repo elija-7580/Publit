@@ -14,18 +14,36 @@ import java.net.URL
 import java.net.URLEncoder
 
 /**
- * An answer that is not a success, as the server's ProblemDetails envelope says it (Ballast.AspNetCore: `code`, `title`,
- * `status`, `traceId`). [code] is the stable code (for example `APP_SESSION_REQUIRED`); [title] is the text for the rider.
+ * An answer that is not a success, read as Ballast's ProblemReader reads it: `code`, `title` (else `message`, else
+ * `error`), `detail` and `traceId`; a body that is a bare JSON string is the title. A code is never taken from a title.
+ * [code] is the stable code (for example `APP_SESSION_REQUIRED`). What the rider sees comes from [ApiMessages], never
+ * from these fields directly.
  */
-class ApiProblem(val status: Int, val code: String?, val title: String?) : Exception(title ?: code ?: "HTTP $status") {
+class ApiProblem(
+    val status: Int,
+    val code: String?,
+    val title: String?,
+    val detail: String? = null,
+    val traceId: String? = null,
+) : Exception(title ?: code ?: "HTTP $status") {
     companion object {
         /** Reads a failed answer's body; a body that is not JSON gives a problem with no code or title. */
         fun from(status: Int, body: String): ApiProblem {
-            val obj = runCatching { apiJson.parseToJsonElement(body) as? JsonObject }.getOrNull()
+            val element = runCatching { apiJson.parseToJsonElement(body) }.getOrNull()
+            // A bare string body ("Too many requests") is the title.
+            (element as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }?.let {
+                return ApiProblem(status, null, it)
+            }
+            val obj = element as? JsonObject
             // Only text counts: a number or a boolean in these fields is not a code or a title.
-            val code = (obj?.get("code") as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
-            val title = (obj?.get("title") as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
-            return ApiProblem(status, code, title)
+            fun text(name: String) = (obj?.get(name) as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+            return ApiProblem(
+                status,
+                code = text("code"),
+                title = text("title") ?: text("message") ?: text("error"),
+                detail = text("detail"),
+                traceId = text("traceId"),
+            )
         }
     }
 }

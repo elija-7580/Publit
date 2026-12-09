@@ -63,7 +63,7 @@ struct SherlaneFeedbackSheet: View {
             status = L10n.t("Thank you. Your feedback was sent.")
             message = ""
         } catch {
-            status = L10n.t("Couldn't send your feedback. Try again.")
+            status = ApiMessages.textOr(for: error, screenGeneric: L10n.t("Couldn't send your feedback. Try again."))
         }
     }
 }

@@ -27,8 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.sherlane.ProfileApi
-import io.github.elija7580.publit.sherlane.profileProblemText
 import io.github.elija7580.publit.ui.InkCard
 import io.github.elija7580.publit.ui.LocalInk
 import io.github.elija7580.publit.ui.SoftButton
@@ -54,7 +54,7 @@ fun SignInMethodsScreen(onBack: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            problem = profileProblemText(e)
+            problem = ApiMessages.of(e).ifEmpty { null }
         }
     }
 
@@ -67,7 +67,7 @@ fun SignInMethodsScreen(onBack: () -> Unit) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = profileProblemText(e)
+                problem = ApiMessages.of(e).ifEmpty { null }
             } finally {
                 busy = false
             }

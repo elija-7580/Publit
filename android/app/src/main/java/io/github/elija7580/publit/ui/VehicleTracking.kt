@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.RideLead
 import io.github.elija7580.publit.data.StopGroup
@@ -100,7 +101,7 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
                     // Same live times as the trip's stop list and the departure board (wish #58).
                     client.trip(target.stopTime.tripId).legs.firstOrNull { it.isTransit }
                         ?.let { l -> leg = io.github.elija7580.publit.data.TripLive.merge(l, target.stopTime); error = null }
-                } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message ?: e.javaClass.simpleName }
+                } catch (e: CancellationException) { throw e } catch (e: Exception) { error = ApiMessages.of(e) }
                 delay(15_000)
             }
         }

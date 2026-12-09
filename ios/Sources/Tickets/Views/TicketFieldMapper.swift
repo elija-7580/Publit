@@ -82,12 +82,12 @@ struct TicketFieldMapper: View {
                 }
             }
             catch is CancellationError { throw CancellationError() }
-            catch { self.error = error.localizedDescription }
+            catch { self.error = ApiMessages.text(for: error) }
             try Task.checkCancellation()
             loading = false
         } catch is CancellationError {
         } catch {
-            self.error = error.localizedDescription
+            self.error = ApiMessages.text(for: error)
             loading = false
         }
     }

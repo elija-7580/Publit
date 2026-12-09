@@ -191,3 +191,8 @@ enum WalletPassImport {
         return String(format: "%02X%02X%02X", nums[0], nums[1], nums[2])
     }
 }
+
+/// Its text is the app's own sentence, so a screen shows it through `ApiMessages.text(for:)` as it is.
+extension WalletPassImport.Failure: UserFacingError {
+    var userMessage: String { errorDescription ?? L10n.t(ApiMessages.genericKey) }
+}

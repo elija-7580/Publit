@@ -47,11 +47,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.sherlane.ProfileApi
 import io.github.elija7580.publit.sherlane.SavedTravellerDto
 import io.github.elija7580.publit.sherlane.TravellerBody
 import io.github.elija7580.publit.sherlane.TravellerType
-import io.github.elija7580.publit.sherlane.profileProblemText
 import io.github.elija7580.publit.ui.EmptyState
 import io.github.elija7580.publit.ui.InkButton
 import io.github.elija7580.publit.ui.InkCard
@@ -102,7 +102,7 @@ fun SavedTravellersScreen(onBack: () -> Unit) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = profileProblemText(e)
+                problem = ApiMessages.of(e)
             }
         }
     }
@@ -166,7 +166,7 @@ fun SavedTravellersScreen(onBack: () -> Unit) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            problem = profileProblemText(e)
+                            problem = ApiMessages.of(e)
                         }
                     }
                 }) { Text(L10n.t("Delete"), color = ink.danger) }
@@ -229,7 +229,7 @@ private fun TravellerEditor(existing: SavedTravellerDto?, onDismiss: () -> Unit,
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        serverProblem = profileProblemText(e)
+                        serverProblem = ApiMessages.of(e)
                     } finally {
                         busy = false
                     }

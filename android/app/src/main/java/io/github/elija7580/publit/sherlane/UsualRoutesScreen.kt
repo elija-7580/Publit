@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.AuthState
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.SherlaneAuth
@@ -74,7 +75,7 @@ fun UsualRoutesScreen(savedTrips: List<SavedTrip>, onBack: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = L10n.t("Couldn't load your usual routes. Check your connection and try again.")
+            error = ApiMessages.of(e, L10n.t("Couldn't load your usual routes. Check your connection and try again."))
         }
     }
 
@@ -133,7 +134,7 @@ fun UsualRoutesScreen(savedTrips: List<SavedTrip>, onBack: () -> Unit) {
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                checkResults = checkResults + (route.id to listOf(UsualLine(L10n.t("The check failed. Try again."), true)))
+                                checkResults = checkResults + (route.id to listOf(UsualLine(ApiMessages.of(e, L10n.t("The check failed. Try again.")), true)))
                             }
                         }
                     }) { Text(L10n.t("Check now")) }
@@ -147,7 +148,7 @@ fun UsualRoutesScreen(savedTrips: List<SavedTrip>, onBack: () -> Unit) {
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                error = L10n.t("Couldn't delete this usual route. Try again.")
+                                error = ApiMessages.of(e, L10n.t("Couldn't delete this usual route. Try again."))
                             }
                         }
                     }) { Text(L10n.t("Delete")) }
@@ -249,7 +250,7 @@ private fun UsualEditor(existing: JourneyDto?, trip: SavedTrip?, onDone: () -> U
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        message = L10n.t("Couldn't save this usual route. Try again.")
+                        message = ApiMessages.of(e, L10n.t("Couldn't save this usual route. Try again."))
                     } finally {
                         saving = false
                     }

@@ -121,7 +121,7 @@ struct AboardView: View {
             openMessage = nil
             chosen = Chosen(leg: leg, lineName: c.vehicle.lineName)
         } catch {
-            openMessage = error.localizedDescription
+            openMessage = ApiMessages.text(for: error)
         }
     }
 }

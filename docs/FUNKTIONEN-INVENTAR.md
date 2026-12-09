@@ -7,7 +7,7 @@
 
 ## `ios/Sources/Account/AccountViews.swift`
 - Views: `SherlaneAccountView`
-- Sichtbare Texte: Sherlane account · Email · Password · Sign in · Create account · Continue with Google · Your tickets and saved places stay with your account on every phone you sign in on. · Google sign-in is not set up yet. · Could not reach Google. Please try again. · Google sign-in did not finish. Please try again. · Something went wrong. Please try again. · Could not reach the server. · An account with this address already exists. Sign in another way. · That address is not verified with the sign-in provider. · Apple sign-in is not set up yet.
+- Sichtbare Texte: Sherlane account · Email · Password · Sign in · Create account · Continue with Google · Your tickets and saved places stay with your account on every phone you sign in on.
 
 ## `ios/Sources/Account/SherlaneRegisterView.swift`
 - Views: `SherlaneRegisterView`

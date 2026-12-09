@@ -481,7 +481,7 @@ struct NearbyView: View {
         } catch {
             guard loadGeneration == generation else { return }
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
-                errorMessage = error.localizedDescription
+                errorMessage = ApiMessages.text(for: error)
                 // Try again soon instead of waiting for the next regular refresh.
                 loadedAt = Date().addingTimeInterval(10 - Self.refreshInterval)
             } else {
@@ -810,7 +810,7 @@ struct StopDeparturesView: View {
             lastUpdated = Date()
         } catch {
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
-                errorMessage = error.localizedDescription
+                errorMessage = ApiMessages.text(for: error)
             }
         }
         loaded = true

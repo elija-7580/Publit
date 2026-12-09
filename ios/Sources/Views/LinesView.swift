@@ -162,7 +162,7 @@ struct LineDetailView: View {
             })
             errorMessage = nil
         } catch {
-            if !(error is CancellationError) { errorMessage = error.localizedDescription }
+            if !(error is CancellationError) { errorMessage = ApiMessages.text(for: error) }
         }
         loaded = true
     }
@@ -178,7 +178,7 @@ struct LineDetailView: View {
                 patterns[d.id] = pattern
             }
         } catch {
-            if !(error is CancellationError) { errorMessage = error.localizedDescription }
+            if !(error is CancellationError) { errorMessage = ApiMessages.text(for: error) }
         }
     }
 
@@ -349,7 +349,7 @@ struct LineTimetableView: View {
             }.value
             errorMessage = nil
         } catch {
-            if !(error is CancellationError) { errorMessage = error.localizedDescription }
+            if !(error is CancellationError) { errorMessage = ApiMessages.text(for: error) }
         }
     }
 }

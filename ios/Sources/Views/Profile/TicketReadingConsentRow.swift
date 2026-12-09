@@ -50,7 +50,7 @@ struct TicketReadingConsentRow: View {
                 try await SherlaneImport.setConsent(on)
             } catch {
                 allowed = previous
-                message = AccountMessage.text(for: error)
+                message = ApiMessages.text(for: error)
             }
         }
     }

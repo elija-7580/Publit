@@ -87,6 +87,8 @@ let core = [
     "Models/Aboard.swift",
     "Models/StopNotices.swift",
     "Shared/WhatsNew.swift",
+    // The one place a failed call becomes text (TransitGraphMapping reads it).
+    "Shared/ApiMessages.swift",
     "Models/CalendarTrips.swift",
     "Models/Support.swift",
     "Models/LineCatalog.swift",

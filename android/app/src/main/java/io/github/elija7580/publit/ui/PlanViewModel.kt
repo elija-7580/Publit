@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.ui
 
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.ParkAndRide
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -463,7 +464,7 @@ class PlanViewModel(
                 }
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 log.note("plan error ${e.javaClass.simpleName}")
-                _state.update { it.copy(loading = false, error = e.message ?: e.javaClass.simpleName) }
+                _state.update { it.copy(loading = false, error = ApiMessages.of(e)) }
             }
         }
     }
@@ -482,7 +483,7 @@ class PlanViewModel(
         if (lists.isEmpty()) {
             val e = results.firstNotNullOfOrNull { it.exceptionOrNull() }
             if (e is CancellationException) throw e
-            _state.update { it.copy(loading = false, error = e?.message ?: L10n.t("No connections found.")) }
+            _state.update { it.copy(loading = false, error = e?.let { ApiMessages.of(it) } ?: L10n.t("No connections found.")) }
             return
         }
         val all = io.github.elija7580.publit.data.AreaPlan.merge(lists, start, end, arriveBy)

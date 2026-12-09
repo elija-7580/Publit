@@ -75,7 +75,7 @@ struct SherlaneUsualRouteEditor: View {
             onSaved()
             dismiss()
         } catch {
-            message = L10n.t("Couldn't save this usual route.")
+            message = ApiMessages.textOr(for: error, screenGeneric: L10n.t("Couldn't save this usual route."))
         }
     }
 

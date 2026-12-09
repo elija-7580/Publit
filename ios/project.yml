@@ -214,6 +214,8 @@ targets:
       - Sources/Shared/WhatsNew.swift
       - Sources/Shared/ReleaseNotes.json
       - Sources/Shared/Localizable.xcstrings
+      # The text of a failed call (the API client's map messages read it).
+      - Sources/Shared/ApiMessages.swift
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
@@ -321,6 +323,8 @@ targets:
       - Sources/Shared/Localizable.xcstrings
       - Sources/Shared/NearbyBoard.swift
       - Sources/Shared/OneShotLocator.swift
+      # The text of a failed call (the API client's map messages read it).
+      - Sources/Shared/ApiMessages.swift
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift

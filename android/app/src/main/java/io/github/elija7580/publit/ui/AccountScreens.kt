@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.L10n
-import io.github.elija7580.publit.data.ApiProblem
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.AuthState
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.SherlaneAuth
@@ -64,7 +64,7 @@ fun AccountScreen(onBack: () -> Unit, onRegister: () -> Unit) {
             try {
                 block()
             } catch (e: Exception) {
-                problem = accountProblem(e)
+                problem = ApiMessages.of(e).ifEmpty { null }
             } finally {
                 busy = false
             }
@@ -118,17 +118,6 @@ fun AccountScreen(onBack: () -> Unit, onRegister: () -> Unit) {
     }
 }
 
-/** What a failed sign-in says: the server's own words, or that a provider is not set up yet. */
-internal fun accountProblem(e: Exception): String = when {
-    e is ApiProblem && e.code == "APPLE_SIGNIN_NOT_CONFIGURED" -> L10n.t("Apple sign-in is not set up yet.")
-    e is ApiProblem && e.code == "GOOGLE_SIGNIN_NOT_CONFIGURED" -> L10n.t("Google sign-in is not set up yet.")
-    e is IllegalStateException && e.message?.startsWith("Apple sign-in is not configured") == true -> L10n.t("Apple sign-in is not set up yet.")
-    e is IllegalStateException && e.message?.startsWith("Google sign-in is not configured") == true -> L10n.t("Google sign-in is not set up yet.")
-    e is IllegalStateException && e.message == "cancelled" -> ""
-    e is ApiProblem -> e.title ?: e.code ?: L10n.t("The account could not be reached.")
-    else -> e.message ?: L10n.t("The account could not be reached.")
-}
-
 /** Create account: its own screen with first and last name, email, password twice and the server's password rule. */
 @Composable
 fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
@@ -166,7 +155,7 @@ fun RegisterScreen(onBack: () -> Unit, onDone: () -> Unit) {
                 SherlaneAuth.register(mail, password, "${first.trim()} ${last.trim()}")
                 created = true
             } catch (e: Exception) {
-                problem = accountProblem(e)
+                problem = ApiMessages.of(e).ifEmpty { null }
             } finally {
                 busy = false
             }

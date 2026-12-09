@@ -131,7 +131,7 @@ struct SherlaneShopView: View {
         do {
             return try await SherlaneShop.placeSearch(query)
         } catch {
-            message = error.localizedDescription
+            message = ApiMessages.text(for: error)
             return []
         }
     }
@@ -162,7 +162,7 @@ struct SherlaneShopView: View {
             results = try await SherlaneShop.search(request)
         } catch {
             results = []
-            message = error.localizedDescription
+            message = ApiMessages.text(for: error)
         }
     }
 
@@ -183,7 +183,7 @@ struct SherlaneShopView: View {
                 travellers: [.init(givenName: given, familyName: family, bornOn: nil, type: 0)])
             order = created
         } catch {
-            message = error.localizedDescription
+            message = ApiMessages.text(for: error)
         }
     }
 
@@ -191,7 +191,7 @@ struct SherlaneShopView: View {
         do {
             order = try await SherlaneShop.orderStatus(id: id)
         } catch {
-            message = error.localizedDescription
+            message = ApiMessages.text(for: error)
         }
     }
 }

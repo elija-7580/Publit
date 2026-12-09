@@ -73,7 +73,7 @@ final class PlaceSearchModel {
         case .failure(let error):
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
             hits = []
-            errorMessage = error.localizedDescription
+            errorMessage = ApiMessages.text(for: error)
         }
     }
 

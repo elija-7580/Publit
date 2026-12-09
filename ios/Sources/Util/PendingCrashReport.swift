@@ -77,7 +77,7 @@ struct PendingCrashReportSheet: View {
             PendingCrashReport.clear()
             dismiss()
         } catch {
-            status = L10n.t("Couldn't send the report. We'll ask again next time.")
+            status = ApiMessages.textOr(for: error, screenGeneric: L10n.t("Couldn't send the report. We'll ask again next time."))
         }
     }
 }

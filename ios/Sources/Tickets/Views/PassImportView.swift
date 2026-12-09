@@ -152,7 +152,7 @@ struct PassImportView: View {
             } else { await read(data, pdf: true, page: 0) }
         } catch is CancellationError {
             // Dismissing the import must never turn into a late save.
-        } catch { stage = .failed(error.localizedDescription) }
+        } catch { stage = .failed(ApiMessages.text(for: error)) }
     }
 
     /// Apple Wallet passes (#20), e.g. shared from Wallet, Mail or a rail operator's website.
@@ -183,7 +183,7 @@ struct PassImportView: View {
             await accept(scan, data: data, pdf: pdf, page: page)
         } catch is CancellationError {
         } catch {
-            stage = .failed(error.localizedDescription)
+            stage = .failed(ApiMessages.text(for: error))
         }
     }
 
@@ -211,7 +211,7 @@ struct PassImportView: View {
             stage = .review(.new(pass, document: data, kind: pdf ? .pdf : .image, page: page,
                                  codes: scan.barcodes, colorFromTicket: scan.suggestedColor))
         } catch is CancellationError {
-        } catch { stage = .failed(error.localizedDescription) }
+        } catch { stage = .failed(ApiMessages.text(for: error)) }
     }
 }
 

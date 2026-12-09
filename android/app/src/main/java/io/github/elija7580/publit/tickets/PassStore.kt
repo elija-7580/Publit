@@ -99,3 +99,13 @@ class PassStore(dir: File) {
 
     companion object { const val MAX_DOCUMENT_BYTES = 25 * 1024 * 1024 }
 }
+
+/**
+ * What a failed ticket file says: the app's own sentence for a file it refused (too large, unreadable, not a Wallet pass),
+ * else [fallback]. A JVM exception's message is never shown.
+ */
+fun ticketFileProblem(e: Throwable, fallback: String): String = when (e) {
+    is kotlin.coroutines.cancellation.CancellationException -> throw e
+    is PassStore.TooLarge, is TicketRecognizer.Unreadable, is WalletPassImport.NotAPass -> e.message ?: fallback
+    else -> fallback
+}

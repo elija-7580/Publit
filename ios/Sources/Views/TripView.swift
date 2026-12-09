@@ -285,7 +285,7 @@ struct TripView: View {
             }
         } catch {
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
-                errorMessage = error.localizedDescription
+                errorMessage = ApiMessages.text(for: error)
             }
         }
     }

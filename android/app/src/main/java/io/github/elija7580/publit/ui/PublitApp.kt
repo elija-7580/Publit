@@ -217,7 +217,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 val r = read?.getOrNull()
                 if (r != null) {
                     pendingPass = PendingImport(r.pass, null, null, 0, null); openTab(PublitTab.TICKETS.id); openPassEditor = true
-                } else android.widget.Toast.makeText(linkContext, read?.exceptionOrNull()?.message ?: L10n.t("This file is not a Wallet pass Publit can read."), android.widget.Toast.LENGTH_LONG).show()
+                } else android.widget.Toast.makeText(linkContext, read?.exceptionOrNull()?.let { io.github.elija7580.publit.tickets.ticketFileProblem(it, L10n.t("This file is not a Wallet pass Publit can read.")) } ?: L10n.t("This file is not a Wallet pass Publit can read."), android.widget.Toast.LENGTH_LONG).show()
             } else if (link.startsWith("route:")) {
                 sharedRoute = io.github.elija7580.publit.data.SharedRoute.parse(link.removePrefix("route:"))
                 if (sharedRoute != null) openTab(PublitTab.HOME.id) { it.navigate("sharedroute") { launchSingleTop = true } }

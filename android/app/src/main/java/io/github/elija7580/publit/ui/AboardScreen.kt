@@ -48,6 +48,7 @@ import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.Aboard
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.TransitousClient
@@ -117,7 +118,7 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                                         val ride = OnBoardPlan.vehicleRide(client.trip(c.id), Instant.now())
                                         if (ride == null) openError = L10n.t("This ride has ended.") else onPick(ride, c.vehicle.name)
                                     } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                                        openError = e.message ?: e.javaClass.simpleName
+                                        openError = ApiMessages.of(e)
                                     } finally { opening = null }
                                 }
                             }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -48,6 +48,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Alerts
+import io.github.elija7580.publit.data.ApiMessages
 import io.github.elija7580.publit.data.LineAtStop
 import io.github.elija7580.publit.data.LineGrouping
 import io.github.elija7580.publit.data.ModeFilter
@@ -85,7 +86,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     alerts = Alerts.relevant(res.place?.alertsList.orEmpty() + res.stopTimes.flatMap { it.place.alertsList })
                     error = null
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                    error = e.message ?: e.javaClass.simpleName
+                    error = ApiMessages.of(e)
                 }
                 loaded = true
                 delay(30_000)

@@ -129,7 +129,7 @@ struct SherlaneImportView: View {
         do {
             phase = .ready(try await SherlaneImport.readingForm(blobKey: readyBlobKey))
         } catch {
-            phase = .failed(error.localizedDescription)
+            phase = .failed(ApiMessages.text(for: error))
         }
     }
 
@@ -181,7 +181,7 @@ struct SherlaneImportView: View {
                 try await SherlaneImport.setConsent(true)
                 consent = SherlaneImport.Consent(available: true, allowed: true)
             } catch {
-                phase = .failed(L10n.t("Couldn't save your answer. Try again."))
+                phase = .failed(ApiMessages.textOr(for: error, screenGeneric: L10n.t("Couldn't save your answer. Try again.")))
                 return
             }
         }
@@ -210,7 +210,7 @@ struct SherlaneImportView: View {
                 phase = .failed(L10n.t("The reading is still running. Open Import again in a few minutes."))
             }
         } catch {
-            phase = .failed(error.localizedDescription)
+            phase = .failed(ApiMessages.text(for: error))
         }
     }
 
@@ -241,7 +241,7 @@ struct SherlaneImportView: View {
             try await SherlaneClient.shared.postVoid("importedtickets", body: body)
             phase = .saved
         } catch {
-            phase = .failed(error.localizedDescription)
+            phase = .failed(ApiMessages.text(for: error))
         }
     }
 }
