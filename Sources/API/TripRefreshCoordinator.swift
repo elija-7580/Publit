@@ -14,7 +14,9 @@ actor TripRefreshCoordinator {
     /// that vehicle's trip.
     static func fetch(_ id: String) async throws -> Itinerary {
         if let ride = OnBoardPlan.parseRide(id) {
-            let trip = try await TransitousClient.shared.trip(id: ride.tripId)
+            // Where Transitous has no live times (Austria), the extra sources' delay (late train, 09.12.2026).
+            let fetched = try await TransitousClient.shared.trip(id: ride.tripId)
+            let trip = await TripLive.withExtraSources(fetched)
             guard let cut = OnBoardPlan.refreshed(id, trip: trip) else { throw RouteBuilder.NoLongerTheSame() }
             return cut
         }

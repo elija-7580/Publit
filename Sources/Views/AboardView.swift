@@ -96,7 +96,11 @@ struct AboardView: View {
         opening = c.id
         defer { opening = nil }
         do {
-            guard let leg = try await TransitousClient.shared.trip(id: c.vehicle.id).legs.first(where: \.isTransit),
+            // Late without live times from Transitous (Austria): the extra sources' delay, so the ride
+            // counts from where the vehicle really is.
+            let fetched = try await TransitousClient.shared.trip(id: c.vehicle.id)
+            let trip = await TripLive.withExtraSources(fetched)
+            guard let leg = trip.legs.first(where: \.isTransit),
                   OnBoardPlan.position(stops: leg.allStops, now: .now) != nil else {
                 errorMessage = L10n.t("This ride has ended.")
                 return

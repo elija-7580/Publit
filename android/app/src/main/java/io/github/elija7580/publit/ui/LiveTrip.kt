@@ -964,7 +964,7 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
                 else if (tripId == null) failed = true
                 else scope.launch {
                     loading = true
-                    val vehicle = runCatching { client.trip(tripId) }.getOrNull()?.legs?.firstOrNull { l -> l.isTransit }
+                    val vehicle = runCatching { io.github.elija7580.publit.data.TripLive.withExtraSources(client.trip(tripId)) }.getOrNull()?.legs?.firstOrNull { l -> l.isTransit }
                     loading = false
                     failed = vehicle == null
                     if (vehicle != null) onPlanFromVehicle(vehicle, notice.lineName)

@@ -84,6 +84,7 @@ struct DetectedRideView: View {
         if let known = AutoRideDetector.shared.tripLegs[m.candidate.tripId] { leg = known; return }
         do {
             leg = try await TransitousClient.shared.trip(id: m.candidate.tripId).legs.first(where: \.isTransit)
+                .map { TripLive.merge($0, opened: nil) }
             failed = leg == nil
         } catch {
             failed = true

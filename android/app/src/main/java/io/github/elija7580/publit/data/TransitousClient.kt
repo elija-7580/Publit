@@ -154,7 +154,8 @@ class TransitousClient(
         // A route planned from a vehicle (OnBoardPlan): the ride from the vehicle's trip, the rest from its planned route.
         OnBoardPlan.decodeId(itineraryId)?.let { ref ->
             val rest = ref.rest?.let { refreshPlanned(it) }
-            return OnBoardPlan.refreshed(ref, trip(ref.tripId), rest) ?: throw IllegalStateException("ride no longer found")
+            // Where Transitous has no live times (Austria), the extra sources' delay (late train, 09.12.2026).
+            return OnBoardPlan.refreshed(ref, TripLive.withExtraSources(trip(ref.tripId)), rest) ?: throw IllegalStateException("ride no longer found")
         }
         return refreshPlanned(itineraryId)
     }
