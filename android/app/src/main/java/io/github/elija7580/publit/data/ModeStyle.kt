@@ -51,6 +51,8 @@ object ModeStyle {
     private val highSpeedCodes = setOf("ICE", "ECE", "RJ", "RJX", "TGV", "INOUI", "OUIGO", "FR", "FA", "AVE", "EST", "ES", "THA", "EUROSTAR", "RAILJET", "FRECCIAROSSA")
     private val intercityCodes = setOf("IC", "ICD", "INTERCITY", "EC", "IR", "IRE", "INTERREGIO", "WB", "FLX", "FB", "ALVIA", "SC", "EX", "ICN", "ICL", "EIC", "TLK")
     private val nightCodes = setOf("NJ", "EN", "NIGHTJET", "EURONIGHT")
+    fun isTrain(mode: String): Boolean = mode in railModes
+
     private val railModes = setOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL")
 
     /** The tier of a train from its mode and names; null off the rails and for S-Bahn (iOS `ModeStyle.railTier`). */

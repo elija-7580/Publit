@@ -34,6 +34,11 @@ extension RouteStyled {
            let train = TransitLabels.trainName(short: routeShortName, display: displayName, longName: routeLongName) {
             return train
         }
+        // A train with no line name shows its number, as the map does (HŽPP: "581", not "Zagreb – Rijeka").
+        if TransitLabels.clean(routeShortName) == nil, VehicleKind.railModes.contains(mode),
+           let number = TransitLabels.clean(tripShortName?.replacingOccurrences(of: "_", with: " ")) {
+            return number
+        }
         return TransitLabels.lineName(TransitLabels.clean(routeShortName) ?? TransitLabels.clean(displayName), mode: mode)
             ?? ModeStyle.label(mode)
     }

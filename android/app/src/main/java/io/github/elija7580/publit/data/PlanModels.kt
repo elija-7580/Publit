@@ -42,7 +42,7 @@ data class Leg(
     /** Walking instructions (MOTIS steps). */
     val steps: List<StepInstruction>? = null,
     /** Train number where the feed has one ("3024" for NS), see `Crowding`. */
-    val tripShortName: String? = null,
+    override val tripShortName: String? = null,
     /** The operator's permanent id: `journeys/status` checks the ride by it. */
     val operatorGlobalId: String? = null,
 ) : RouteStyled {
