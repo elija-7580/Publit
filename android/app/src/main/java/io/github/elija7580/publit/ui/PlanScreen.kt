@@ -474,9 +474,13 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 modifier = Modifier.weight(1f, fill = false).semantics { changePart?.boardText?.let { b -> stateDescription = b } })
             // Then, always whole: the ride's departure ("10:58", live in the live colour, "+3" when late,
             // struck through when cancelled), "Connection cancelled" and the fare.
+            // The price: Sherlane's complete total for the route when it has one (fares/price-many), else the plan's own fare estimate.
+            androidx.compose.runtime.LaunchedEffect(it) { io.github.elija7580.publit.sherlane.RoutePrices.want(it) }
+            val sherlanePrice = io.github.elija7580.publit.sherlane.RoutePrices.prices[io.github.elija7580.publit.sherlane.RoutePrices.key(it)]
             val tail = listOfNotNull(
                 if (it.isCancelled) L10n.t("Connection cancelled") else null,
-                io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount,
+                (sherlanePrice as? io.github.elija7580.publit.sherlane.RowPrice.Total)?.text
+                    ?: io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount,
             )
             if (departure != null || tail.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
                 departure?.let { d ->

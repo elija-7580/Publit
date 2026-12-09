@@ -39,6 +39,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The map's API (TransitGraph), the app's one data source since 09.12.2026 (https).
         buildConfigField("String", "MAP_BASE_URL", "\"https://api.transitgraph.unseenhorizonshq.com/\"")
+        // The business API (Sherlane): the optional account, its trips, stops and usual routes, wallet, tickets, prices, shop.
+        // Https only: the manifest refuses cleartext.
+        buildConfigField("String", "API_BASE_URL", "\"https://api.sherlane.unseenhorizonshq.com/\"")
+        // The web client ID the server accepts for Google sign-in (SherlaneAPI's Google:ClientId; public, not a secret).
+        // Credential Manager asks Google for its token for this audience. The owner adds an Android OAuth client for
+        // io.github.elija7580.publit with the signing SHA-1 in the same Google Cloud project; until then sign-in refuses.
+        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"100518381218-fo0qortfr1r0a0dulqfca0fdnm0cfnqu.apps.googleusercontent.com\"")
+        // Apple Services ID for the Android web sign-in (empty until the owner sets it; the button then says it is not set up).
+        buildConfigField("String", "APPLE_SERVICES_ID", "\"\"")
         // Screenshot builds only: set to skip onboarding (demoDefaults). The data still comes from the map's API: the old
         // demo server answered in Transitous' format, which the app no longer reads.
         buildConfigField("String", "DEMO_API", "\"\"")
@@ -129,6 +138,13 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.opengl)
     implementation("androidx.glance:glance-appwidget:1.1.1")
+    // Sign in with Google for the optional Sherlane account (as a3ccb62): Credential Manager (androidx, Apache-2.0) and
+    // Google's ID token option. Without credentials-play-services-auth (it pulls in Google Play Services, which the
+    // phone app must not carry, Publit#226), so the Google sheet comes from the system's Credential Manager: Android 14
+    // and later. Older phones are told so; email and Apple sign-in work everywhere.
+    // NOTE for the owner: googleid is published under the Android SDK licence, not an open-source one (see PORTING.md).
+    implementation(libs.androidx.credentials)
+    implementation(libs.google.identity.googleid)
     // Tickets, read on the device: Tesseract (Apache-2.0) for text, models in src/main/assets/tessdata;
     // ZXing (Apache-2.0) reads and draws codes.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")

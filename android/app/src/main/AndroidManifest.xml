@@ -74,6 +74,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="publit" />
             </intent-filter>
+            <!-- The way back from Sign in with Apple (Sherlane's callback redirects here, SherlaneAuth.handleReturn). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="publit-auth" android:host="apple" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -92,6 +99,8 @@
             </intent-filter>
         </activity>
         <receiver android:name=".notify.ReminderReceiver" android:exported="false" />
+        <!-- A usual route's check before you leave and at 20:00 the evening before (inexact alarms; re-armed by BootReceiver). -->
+        <receiver android:name=".sherlane.UsualRouteReceiver" android:exported="false" />
         <service android:name=".notify.GetOffService" android:exported="false" android:foregroundServiceType="location" />
         <!-- Serves the trip under way to Publit on the paired Wear OS watch over Bluetooth LE (Publit#242). -->
         <service android:name=".watch.WatchLinkService" android:exported="false" android:foregroundServiceType="connectedDevice" />

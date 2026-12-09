@@ -390,6 +390,11 @@ class BootReceiver : BroadcastReceiver() {
             TripNotifications.liveTick(context)
             LineAlerts.schedule(context)
         }
+        // The usual routes' checks are armed again from this phone's copy (alarms do not survive a reboot).
+        runCatching {
+            val app = context.applicationContext as? PublitApplication ?: return@runCatching
+            io.github.elija7580.publit.sherlane.UsualRouteAlarms.syncAll(context, app.usualRoutes.routes.value)
+        }
     }
 }
 

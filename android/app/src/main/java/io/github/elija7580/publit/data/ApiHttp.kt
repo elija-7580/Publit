@@ -51,7 +51,7 @@ class ApiProblem(
 /** A success answer: its bytes and its response headers (names lower-cased; the first value of each). */
 class ApiAnswer(val body: ByteArray, val headers: Map<String, String>)
 
-/** The one JSON setup for the map: unknown fields ignored (the servers add fields), nulls left out of what we send. */
+/** The one JSON setup for both servers (the map and Sherlane): unknown fields ignored (the servers add fields), nulls left out of what we send. */
 @PublishedApi internal val apiJson: Json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
 /** Reads a success body as [T]. `Unit` ignores the body (a 200 `{ message }` or a 204). */
