@@ -128,7 +128,7 @@ struct VehicleTrackingView: View {
             if let errorMessage, leg == nil {
                 Text(verbatim: errorMessage).font(.subheadline).foregroundStyle(.secondary)
             } else if leg == nil {
-                ProgressView().frame(maxWidth: .infinity)
+                LogoLoader()
             } else {
                 Label(source.label, systemImage: source.symbol)
                     .font(.footnote)
@@ -172,7 +172,8 @@ struct VehicleTrackingView: View {
     private func load() async {
         do {
             let fresh = try await TransitousClient.shared.trip(id: stopTime.tripId)
-            guard let l = fresh.legs.first(where: \.isTransit) else { return }
+            // Same live times as the trip's stop list and the departure board (wish #58).
+            guard let l = fresh.legs.first(where: \.isTransit).map({ TripLive.merge($0, opened: stopTime) }) else { return }
             let first = leg == nil
             leg = l
             stops = l.allStops

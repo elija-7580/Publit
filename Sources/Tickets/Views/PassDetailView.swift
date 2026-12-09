@@ -14,7 +14,7 @@ struct PassDetailView: View {
         if let pass = store.pass(passId) {
             content(pass)
         } else {
-            ContentUnavailableView(L10n.t("Ticket deleted"), systemImage: "ticket")
+            EmptyState(title: L10n.t("Ticket deleted"), systemImage: "ticket")
         }
     }
 
@@ -33,6 +33,14 @@ struct PassDetailView: View {
                 if case .expired(let date) = pass.validity() {
                     Label(L10n.f("Expired on %@", PassFormat.date(date, end: true)), systemImage: "exclamationmark.circle")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.danger)
+                }
+
+                // A Wallet pass that names an update address (#325): newer versions come from the operator.
+                if let webService = pass.webService {
+                    Label(webService.lastUpdated.map { L10n.f("Updated %@", $0.formatted(.relative(presentation: .named))) }
+                          ?? L10n.t("Updates automatically"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("passUpdates")
                 }
 
                 VStack(spacing: 10) {
@@ -95,7 +103,7 @@ struct PassDetailView: View {
                     if let url = store.documentURL(pass), let document = pass.document {
                         ZoomableDocumentView(url: url, kind: document.kind, page: document.page)
                     } else {
-                        ContentUnavailableView(L10n.t("Ticket image unavailable"), systemImage: "doc")
+                        EmptyState(title: L10n.t("Ticket image unavailable"), systemImage: "doc")
                     }
                 }
                 .navigationTitle(L10n.t("Original ticket"))

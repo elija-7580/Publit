@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+# Two-way sync between the GitHub issues of Publit (iOS + Android since 06.12.2026), Publit-Android (old issues) and publit-site and the Notion
+# database "GitHub Issues" (Publit HQ → Development). Logic and rules: tools/issues_sync/notion_issues_sync.py.
+# Secrets: NOTION_TOKEN (Notion integration the database is shared with; without it the job does
+# nothing) and optionally ISSUES_SYNC_TOKEN (fine-grained token, Issues read/write on the three
+# repos; without it changes from Notion reach only this repo). Private repos are never synced.
+name: Notion issues sync
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted, transferred]
+  workflow_dispatch:
+concurrency:
+  group: notion-issues-sync
+  cancel-in-progress: false
+permissions:
+  issues: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/issues_sync
+      - run: python3 tools/issues_sync/test_notion_issues_sync.py
+      - name: Sync
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.ISSUES_SYNC_TOKEN || github.token }}
+          NOTION_ISSUES_DB: ${{ vars.NOTION_ISSUES_DB }}
+        run: python3 tools/issues_sync/notion_issues_sync.py

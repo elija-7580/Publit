@@ -1,0 +1,1 @@
+Publit 1.3.5: Faster route search (routes appear at once, cycling and driving follow), Nearby loads again when the server is briefly busy, and many layout fixes: wrapped texts, "Done" on the full-screen map, the gap under the trip bar. Publit is open source under AGPL-3.0.

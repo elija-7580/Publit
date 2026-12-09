@@ -6,7 +6,7 @@ import FoundationNetworking
 /// A way out of a station, from OpenStreetMap: `railway=subway_entrance`, `train_station_entrance`
 /// or `public_transport=entrance`. Signed with a number or letter ("A", "B2", "12") in `ref`, or with
 /// a name ("Nord", "Bahnhofplatz"); some have neither and only say where the door is.
-struct StationEntrance: Equatable, Sendable {
+struct StationEntrance: Codable, Equatable, Sendable {
     let id: Int64
     let ref: String?
     var name: String? = nil
@@ -21,7 +21,9 @@ struct StationEntrance: Equatable, Sendable {
 /// OpenStreetMap has the entrances with their number or name. Asked from Overpass once per station,
 /// kept for the session.
 final class StationExits: @unchecked Sendable {
-    static let shared = StationExits()
+    /// The app's instance keeps what it found on disk (`cacheFile`), so exits show at once, underground
+    /// without signal, and when Overpass is busy.
+    static let shared = StationExits(cacheFile: StationExits.defaultCacheFile)
     /// Settings → Data → "Exit numbers from OpenStreetMap" (on). Off: no Overpass lookups at all.
     static let enabledKey = "stationExitNumbers"
     static var enabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
@@ -50,9 +52,26 @@ final class StationExits: @unchecked Sendable {
     private var failed: [String: Date] = [:]
     private let session: URLSession
     let defaults: UserDefaults
+    /// Where found entrances are kept between launches; nil: for this session only (tests).
+    private let cacheFile: URL?
+    private var cacheLoaded = false
+    /// When each area was looked up (for `cacheLifetime`).
+    private var fetchedAt: [String: Date] = [:]
 
-    init(session: URLSession? = nil, defaults: UserDefaults = .standard) {
+    /// Entrances rarely change: an area found is trusted this long, one with none found a few days.
+    static let cacheLifetime: TimeInterval = 30 * 24 * 3600
+    static let emptyLifetime: TimeInterval = 3 * 24 * 3600
+    /// At most this many stations on disk (the oldest go first).
+    static let cacheLimit = 400
+
+    static var defaultCacheFile: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("station-exits-v1.json")
+    }
+
+    init(session: URLSession? = nil, defaults: UserDefaults = .standard, cacheFile: URL? = nil) {
         self.defaults = defaults
+        self.cacheFile = cacheFile
         if let session {
             self.session = session
         } else {
@@ -94,6 +113,7 @@ final class StationExits: @unchecked Sendable {
     /// Entrances around the station this walk leaves; nil when it does not leave one or nothing is loaded.
     func entrances(for leg: Leg) -> [StationEntrance]? {
         lock.lock(); defer { lock.unlock() }
+        loadCacheLocked()
         guard let area = walks[Self.walkKey(leg)] else { return nil }
         return areas[area]
     }
@@ -118,10 +138,16 @@ final class StationExits: @unchecked Sendable {
 
     private func claim(_ wanted: [(walk: String, area: String, at: LatLon)]) -> [(area: String, at: LatLon)] {
         lock.withLock {
+            loadCacheLocked()
             var fetch: [(area: String, at: LatLon)] = []
             for w in wanted {
                 walks[w.walk] = w.area
-                if areas[w.area] != nil || loading.contains(w.area) { continue }
+                if let found = areas[w.area] {
+                    // Kept from an earlier look: fresh enough, or looked up again (and kept meanwhile).
+                    let age = fetchedAt[w.area].map { Date().timeIntervalSince($0) } ?? 0
+                    if age < (found.isEmpty ? Self.emptyLifetime : Self.cacheLifetime) { continue }
+                }
+                if loading.contains(w.area) { continue }
                 if let f = failed[w.area], Date().timeIntervalSince(f) < 300 { continue }
                 loading.insert(w.area)
                 fetch.append((w.area, w.at))
@@ -131,26 +157,70 @@ final class StationExits: @unchecked Sendable {
     }
 
     private func finish(_ area: String, _ result: [StationEntrance]?) -> Bool {
-        lock.withLock {
+        let changed: Bool = lock.withLock {
             loading.remove(area)
+            // Failed: what is kept from before stays in use.
             guard let result else { failed[area] = Date(); return false }
+            let before = areas[area]
             areas[area] = result
-            return !result.isEmpty
+            fetchedAt[area] = Date()
+            return before != result
+        }
+        if changed { saveCache() }
+        return changed && !(lock.withLock { areas[area] ?? [] }).isEmpty
+    }
+
+    // MARK: Kept on disk
+
+    private struct CacheEntry: Codable {
+        var at: Date
+        var entrances: [StationEntrance]
+    }
+
+    /// Reads the disk cache once (call with the lock held).
+    private func loadCacheLocked() {
+        guard !cacheLoaded else { return }
+        cacheLoaded = true
+        guard let cacheFile, let data = try? Data(contentsOf: cacheFile),
+              let entries = try? JSONDecoder().decode([String: CacheEntry].self, from: data) else { return }
+        for (area, entry) in entries where areas[area] == nil {
+            areas[area] = entry.entrances
+            fetchedAt[area] = entry.at
         }
     }
 
+    private func saveCache() {
+        guard let cacheFile else { return }
+        let data: Data? = lock.withLock {
+            var entries: [String: CacheEntry] = [:]
+            for (area, list) in areas { entries[area] = CacheEntry(at: fetchedAt[area] ?? Date(), entrances: list) }
+            if entries.count > Self.cacheLimit {
+                let keep = entries.sorted { $0.value.at > $1.value.at }.prefix(Self.cacheLimit)
+                entries = Dictionary(uniqueKeysWithValues: keep.map { ($0.key, $0.value) })
+            }
+            return try? JSONEncoder().encode(entries)
+        }
+        if let data { try? data.write(to: cacheFile, options: .atomic) }
+    }
+
     /// For tests and previews.
-    func store(_ entrances: [StationEntrance], for leg: Leg) {
+    func store(_ entrances: [StationEntrance], for leg: Leg, at time: Date = Date()) {
         lock.lock(); defer { lock.unlock() }
         let area = Self.areaKey(leg.from.coordinate)
         walks[Self.walkKey(leg)] = area
         areas[area] = entrances
+        fetchedAt[area] = time
     }
 
     func removeAll() {
-        lock.lock(); defer { lock.unlock() }
-        areas = [:]; walks = [:]; failed = [:]
+        lock.lock()
+        areas = [:]; walks = [:]; failed = [:]; fetchedAt = [:]
+        lock.unlock()
+        if let cacheFile { try? FileManager.default.removeItem(at: cacheFile) }
     }
+
+    /// For tests: writes what is known to disk now.
+    func flush() { saveCache() }
 
     // MARK: The user's own exit
 
@@ -202,11 +272,16 @@ final class StationExits: @unchecked Sendable {
             + "node(around:\(at))[\"public_transport\"=\"entrance\"];);out;"
     }
 
+    /// Each server once, then the main one again after a short wait: it is often only busy for a moment
+    /// (429, 504), and the other public servers are down for days at times (seen 04.12.2026: both answered
+    /// "200" with an error page), so a single busy answer used to mean no exit numbers at all.
     private func request(around p: LatLon) async throws -> [StationEntrance] {
         var last: Error = URLError(.badServerResponse)
         for url in Self.endpoints {
             do { return try await request(url, around: p) } catch { last = error }
         }
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        do { return try await request(Self.endpoints[0], around: p) } catch { last = error }
         throw last
     }
 

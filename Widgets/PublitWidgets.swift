@@ -95,17 +95,25 @@ private struct PlatformChip: View {
     }
 }
 
+/// The countdown still ahead when the activity is drawn (see `ActivityCue`); the clock time once all are over.
 private struct Countdown: View {
     let state: TripActivityAttributes.ContentState
     var body: some View {
         // One reading of the clock: with two, the event could fall between them and the range trap.
         let now = Date.now
-        if state.nextEvent > now {
-            Text(timerInterval: now...state.nextEvent, countsDown: true)
+        if let target = state.cue(at: now) {
+            Text(timerInterval: now...target.at, countsDown: true)
                 .monospacedDigit()
         } else {
-            Text(state.nextEvent, style: .time)
+            Text(state.arrival, style: .time)
         }
+    }
+}
+
+extension TripActivityAttributes.ContentState {
+    func cue(at now: Date) -> (cue: ActivityCue, at: Date)? {
+        ActivityCue.pick(phase: phase, nextEvent: nextEvent, legTime: legTime, boarding: boardAt != nil,
+                         arrival: arrival, now: now)
     }
 }
 
@@ -129,7 +137,10 @@ private struct FamilyAdaptiveView: View {
         case .small:
             // The watch draws this card as in dark mode whatever the iPhone is set to. The iPhone's own
             // background is white in light mode, so text and ground are fixed here: light on dark (#176).
+            // Three lines fill the card at the standard text size; larger text pushed the third line out
+            // at the bottom (wish #55), so the card's text stays this size at most.
             SmallActivityView(state: state).padding(.horizontal, 8).padding(.vertical, 4)
+                .dynamicTypeSize(...DynamicTypeSize.large)
                 .foregroundStyle(.white)
                 .environment(\.colorScheme, .dark)
                 .activityBackgroundTint(Color(hexString: LineColors.smallActivitySurface.hex, fallback: .black))
@@ -140,57 +151,51 @@ private struct FamilyAdaptiveView: View {
     }
 }
 
-/// Watch Smart Stack: the countdown with what it counts to, what to do now, the vehicle, and how far
-/// along the trip is. The card is about three lines of text high (some 75 pt on a 44 mm watch, less
-/// room with large text) and whatever is taller is cut off at the top and the bottom (#309). So there
-/// are four layouts from full to short, and the first one that fits is shown: the progress bar goes
-/// first, then the vehicle line, then the second line of the sentence.
+/// Watch Smart Stack: the countdown with what it counts to, what to do now and the vehicle.
+/// The card is about three short lines high (some 70 pt on a 41 mm watch, less with large text) and
+/// whatever is taller is cut off at the top and the bottom (#309, wish #55). A Live Activity is laid out
+/// at its ideal size, so `ViewThatFits` always took the tallest variant and the card was still cut.
+/// The layout is therefore fixed at three lines that never wrap: countdown, headline, vehicle (or the
+/// destination on a walk). No progress bar here; the lock screen has it.
 private struct SmallActivityView: View {
     let state: TripActivityAttributes.ContentState
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            card(headlineLines: 2, vehicle: true, progress: true)
-            card(headlineLines: 2, vehicle: true, progress: false)
-            card(headlineLines: 2, vehicle: false, progress: false)
-            card(headlineLines: 1, vehicle: false, progress: false)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Whether there is anything to say about the vehicle (a walk to the destination has no such line).
-    private var hasVehicle: Bool {
-        state.lineName != nil || state.platform != nil || state.delayMinutes > 0 || state.direction != nil
-    }
-
-    private func card(headlineLines: Int, vehicle: Bool, progress: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            // "Get off in 29:14" on one line; the label used to sit above the time and cost a line.
-            HStack(spacing: 5) {
-                StepIcon(state: state, size: 20)
+        VStack(alignment: .leading, spacing: 2) {
+            // "Get off in 29:14" on one line; the label shrinks, the time is never cut.
+            HStack(alignment: .center, spacing: 5) {
+                StepIcon(state: state, size: 18)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    // Long labels ("Uitstappen over") shrink, then end in "…"; the time is never cut.
                     CueLabel(state: state).font(.caption2).foregroundStyle(.secondary)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     // A running timer takes all the width it can get: kept to the space of "1:23:45".
-                    Countdown(state: state).font(.headline.weight(.bold)).lineLimit(1)
-                        .frame(maxWidth: 72, alignment: .leading).layoutPriority(1)
+                    Countdown(state: state).font(.body.weight(.bold)).lineLimit(1)
+                        .frame(maxWidth: 70, alignment: .leading).layoutPriority(1)
                 }
                 Spacer(minLength: 0)
             }
-            Text(state.headline).font(.footnote.weight(.semibold))
-                .lineLimit(headlineLines).minimumScaleFactor(0.8)
-            if vehicle, hasVehicle {
+            Text(state.headline).font(.caption.weight(.semibold))
+                .lineLimit(1).minimumScaleFactor(0.75)
+            if hasVehicle {
                 HStack(spacing: 4) {
                     if state.lineName != nil { LineChip(state: state, dense: true) }
                     PlatformChip(state: state, dense: true)
                     DelayText(state: state).font(.caption2.weight(.semibold))
                     if let direction = state.direction {
-                        Text(verbatim: "→ " + direction).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        Text(verbatim: direction).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
+                .lineLimit(1)
+            } else if let destination = state.destination {
+                Text(verbatim: destination).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
-            if progress { TripProgressBar(state: state) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Whether there is anything to say about the vehicle (a walk to the destination has no such line).
+    private var hasVehicle: Bool {
+        state.phase != "arrived" && (state.lineName != nil || state.platform != nil || state.delayMinutes > 0)
     }
 }
 
@@ -216,12 +221,12 @@ private struct StepIcon: View {
 private struct CueLabel: View {
     let state: TripActivityAttributes.ContentState
     var body: some View {
-        switch state.phase {
-        case "beforeLeaving": Text("Leave in")
-        case "riding": Text("Get off in")
-        case "walking", "transfer":
-            if state.nextEvent >= state.arrival { Text("Arrive in") } else { Text("Departs in") }
-        default: EmptyView()
+        switch state.cue(at: .now)?.cue {
+        case .leave: Text("Leave in")
+        case .departs: Text("Departs in")
+        case .getOff: Text("Get off in")
+        case .arrive: Text("Arrive in")
+        case nil: EmptyView()
         }
     }
 }
@@ -246,7 +251,7 @@ private struct TripProgressBar: View {
                 EmptyView()
             }
             .progressViewStyle(.linear)
-            .tint(Color(hexString: state.lineColor, fallback: .accentColor))
+            .tint(Color(hexString: state.lineColor, fallback: .primary))
             .labelsHidden()
         }
     }
@@ -277,7 +282,9 @@ private struct VehicleRow: View {
 private struct ActivityContent: View {
     let attributes: TripActivityAttributes
     let state: TripActivityAttributes.ContentState
-    static let lockScreenTint = Color(.systemBackground).opacity(0.85)
+    /// The design's card surface (white, dark grey in dark mode), opaque: the system grey at 85 % let the
+    /// wallpaper through and read as the wrong colour next to Publit's own cards (wish #56).
+    static let lockScreenTint = Color(Palette.surface)
     var body: some View {
         if #available(iOS 18.0, *) {
             FamilyAdaptiveView(attributes: attributes, state: state)
@@ -400,7 +407,8 @@ private struct LockScreenView: View {
                             Label("Show ticket", systemImage: "ticket")
                                 .font(.caption.weight(.semibold))
                                 .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(.tint.opacity(0.15), in: Capsule())
+                                .foregroundStyle(Color(Palette.ink))
+                                .background(Color(Palette.fill), in: Capsule())
                         }
                     }
                 }

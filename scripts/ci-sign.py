@@ -95,7 +95,27 @@ for w in sorted(os.listdir(os.path.join(app, "Watch"))) if os.path.isdir(os.path
 plugins = os.path.join(app, "PlugIns")
 for p in sorted(os.listdir(plugins)) if os.path.isdir(plugins) else []:
     sign(os.path.join(plugins, p), "share" if "Share" in p else "widgets")
-sign(app, "app", {"com.apple.developer.healthkit": True, "com.apple.developer.healthkit.access": []})
+APP_EXTRA = {"com.apple.developer.healthkit": True, "com.apple.developer.healthkit.access": []}
+# CarPlay (driving task): only when the profile carries it, i.e. once the capability is on for the App ID.
+CARPLAY = "com.apple.developer.carplay-driving-task"
+if profile("app")[1]["Entitlements"].get(CARPLAY):
+    APP_EXTRA[CARPLAY] = True
+else:
+    print("warning: app profile without CarPlay; signing without it")
+# iCloud key-value storage ("Sync with iCloud", #59): only when the profile carries it, i.e. once iCloud is on for
+# the App ID. Then Info.plist gets PublitICloudSync, which shows the switch in Settings → Data; without it the app
+# never touches iCloud, so a build without the capability still ships and works.
+KVSTORE = "com.apple.developer.ubiquity-kvstore-identifier"
+if profile("app")[1]["Entitlements"].get(KVSTORE):
+    with open(os.path.join(app, "Info.plist"), "rb") as f:
+        info = plistlib.load(f)
+    APP_EXTRA[KVSTORE] = f"{TEAM}.{info['CFBundleIdentifier']}"
+    info["PublitICloudSync"] = True
+    with open(os.path.join(app, "Info.plist"), "wb") as f:
+        plistlib.dump(info, f, fmt=plistlib.FMT_BINARY)
+else:
+    print("warning: app profile without iCloud; signing without it (no \"Sync with iCloud\")")
+sign(app, "app", APP_EXTRA)
 
 work = tempfile.mkdtemp()
 os.makedirs(os.path.join(work, "Payload"))

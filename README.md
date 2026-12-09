@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6824481988"><img alt="Download on the App Store" src="https://img.shields.io/badge/App_Store-Download-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
-  <a href="https://github.com/elija-7580/Publit-Android/releases/tag/native-latest"><img alt="Android APK (beta)" src="https://img.shields.io/badge/Android-APK_beta-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://github.com/elija-7580/Publit/releases/tag/native-latest"><img alt="Android APK (beta)" src="https://img.shields.io/badge/Android-APK_beta-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
   <a href="https://publit.eu"><img alt="publit.eu" src="https://img.shields.io/badge/publit.eu-Website-FFC531?style=for-the-badge&logoColor=black"></a>
 </p>
 
@@ -61,7 +61,7 @@ Publit is built in the open and shaped by the people who use it.
 - ❤️ **Support Publit** with a monthly or one-time donation: [publit.eu/unterstuetzen](https://publit.eu/unterstuetzen/) or [GitHub Sponsors](https://github.com/sponsors/elija-7580)
 - 🌍 **Help translate** the app: [open a translation issue](https://github.com/elija-7580/Publit/issues/new?template=translation.md)
 
-**Source code:** iOS and watchOS here · Android in [Publit-Android](https://github.com/elija-7580/Publit-Android/tree/native-android) (native Kotlin/Compose, MapLibre maps; still in testing, Google Play release pending).
+**Source code:** everything is in this repository: iOS, watchOS and widgets in `Sources/`, `Watch/`, `Widgets/`; Android and Wear OS in [`android/`](android) (native Kotlin/Compose, MapLibre maps; see [android/README.md](android/README.md)). Android releases are tagged `android-vX.Y.Z`.
 
 ---
 
@@ -137,7 +137,7 @@ docs/             design, data sources, coverage, CI, localization notes
 
 - **Missing data:** `Sources/Models/Coverage.swift` knows where Transitous has no or only partial data (generated atlas, offline) and the app says "Not reliable here" with what is missing: Plan, route, Nearby, stops, search and a map layer.
 
-Details: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md), [docs/COVERAGE.md](docs/COVERAGE.md), [docs/tickets.md](docs/tickets.md), [services/pass-signer](services/pass-signer).
+Details: [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md), [docs/COVERAGE.md](docs/COVERAGE.md), [docs/tickets.md](docs/tickets.md). Server code (ticket shop, pass signer, routing, delay history, MCP) is in a private repository.
 
 ### Build
 

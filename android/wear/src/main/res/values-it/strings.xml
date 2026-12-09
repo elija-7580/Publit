@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">Nelle vicinanze</string>
+    <string name="refresh">Aggiorna</string>
+    <string name="waiting_location">In attesa della tua posizione…</string>
+    <string name="location_off">Posizione disattivata</string>
+    <string name="no_departures">Nessuna partenza nelle vicinanze</string>
+    <string name="try_again">Riprova</string>
+    <string name="updated">Aggiornato %1$s</string>
+    <string name="now">ora</string>
+    <string name="min">min</string>
+    <string name="live">In tempo reale</string>
+    <string name="cancelled">Soppresso</string>
+    <string name="allow_location">Consenti posizione</string>
+    <string name="far_note">Le partenze più vicine sono a %1$s, circa %2$d min a piedi.</string>
+    <string name="live_trip">Viaggio in corso</string>
+    <string name="leave_in">Parti tra</string>
+    <string name="departs_in">Parte tra</string>
+    <string name="get_off_in">Scendi tra</string>
+    <string name="arrive_in">Arrivo tra</string>
+    <string name="no_live_trip">Nessun viaggio in corso. Avviane uno in Publit sul telefono.</string>
+    <string name="from_stop">da %1$s</string>
+    <string name="stages">Tappe</string>
+    <string name="map">Mappa</string>
+    <string name="phone_link">Segue il viaggio sul tuo telefono</string>
+    <string name="trips_from_phone">Viaggi dal telefono</string>
+    <string name="trips_from_phone_note">Via Bluetooth, senza servizi Google</string>
+    <string name="phone_away">Telefono fuori portata · alle %1$s</string>
+</resources>

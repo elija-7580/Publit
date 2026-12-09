@@ -5,7 +5,7 @@ import FoundationNetworking
 
 /// Wallet export settings. Apple Wallet only accepts passes signed with a Pass Type ID certificate
 /// from a paid Apple Developer account. The private key must never ship in the app, so a small
-/// signing service holds it (see services/pass-signer). Without these Info.plist keys export stays off.
+/// signing service holds it (see Publit-core/services/pass-signer). Without these Info.plist keys export stays off.
 struct WalletPassConfig: Equatable, Sendable {
     let passTypeIdentifier: String
     let teamIdentifier: String

@@ -138,7 +138,8 @@ struct ChangeChanceRow: View {
                       systemImage: "arrow.uturn.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.ink)
-            } else if change.level != .safe {
+            } else if change.level != .safe, change.outgoing.alternatives != nil {
+                // Nil: a search far ahead or in sections did not ask for them (the live refresh does).
                 Text(L10n.t("No backup found if you miss it.")).font(.footnote).foregroundStyle(.secondary)
             }
         }

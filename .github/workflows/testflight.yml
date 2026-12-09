@@ -83,6 +83,18 @@ jobs:
           echo "$PROFILE_WIDGETS" | base64 --decode > "$RUNNER_TEMP/profiles/widgets.mobileprovision"
           echo "$PROFILE_WATCH" | base64 --decode > "$RUNNER_TEMP/profiles/watch.mobileprovision"
           echo "$PROFILE_SHARE" | base64 --decode > "$RUNNER_TEMP/profiles/share.mobileprovision"
+          # CarPlay (driving task, a managed capability): a fresh app profile with it from the API, once the
+          # capability is on for the App ID. Until then the secret's profile, and the build ships without CarPlay.
+          # iCloud (key-value storage, "Sync with iCloud", #59) comes along once it is on for the App ID: the profile
+          # is then made again with it. Without it the build ships without iCloud (scripts/ci-sign.py).
+          if python3 scripts/asc-profile.py "$KEY_ID" "$ISSUER_ID" "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+              io.github.elija7580.publit "Publit App Store CarPlay" "$RUNNER_TEMP/profiles/app-carplay.mobileprovision" \
+              com.apple.developer.carplay-driving-task --want com.apple.developer.ubiquity-kvstore-identifier; then
+            mv "$RUNNER_TEMP/profiles/app-carplay.mobileprovision" "$RUNNER_TEMP/profiles/app.mobileprovision"
+            echo "App profile with CarPlay"
+          else
+            echo "::warning::No app profile with CarPlay yet (turn on CarPlay Driving Task for the App ID); shipping without CarPlay"
+          fi
           # Watch complications: their own secret, else fetched or created with the API key. Without one
           # the build ships without complications (scripts/ci-sign.py leaves them out).
           if [ -n "$PROFILE_WATCH_WIDGETS" ]; then
@@ -92,6 +104,21 @@ jobs:
               io.github.elija7580.publit.watchkitapp.widgets "Publit Watch Complications App Store" \
               "$RUNNER_TEMP/profiles/watchwidgets.mobileprovision" || echo "::warning::No profile for the watch complications; shipping without them"
           fi
+          # App Group of the watch app and its complications (saved stops, the trip under way, #222). Until
+          # 04.12.2026 every build shipped without it, so the complication only knew "Nearest stop". Once the
+          # group group.io.github.elija7580.publit.watch is registered in the Developer portal and turned on
+          # for both watch App IDs, fresh profiles with it are made here; until then the ones above.
+          for t in "watchkitapp:watch:Publit Watch App Store Groups" "watchkitapp.widgets:watchwidgets:Publit Watch Complications Groups"; do
+            IFS=: read -r SUFFIX FILE NAME <<< "$t"
+            if python3 scripts/asc-profile.py "$KEY_ID" "$ISSUER_ID" "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+                "io.github.elija7580.publit.$SUFFIX" "$NAME" "$RUNNER_TEMP/profiles/$FILE-groups.mobileprovision" \
+                com.apple.security.application-groups; then
+              mv "$RUNNER_TEMP/profiles/$FILE-groups.mobileprovision" "$RUNNER_TEMP/profiles/$FILE.mobileprovision"
+              echo "Profile with the watch App Group for $SUFFIX"
+            else
+              echo "::warning::No profile with the App Group for $SUFFIX yet (register group.io.github.elija7580.publit.watch and turn on App Groups for the App ID); the complication only shows the nearest stop"
+            fi
+          done
           ID=$(security find-identity -v -p codesigning "$KC" | grep "Apple Distribution" | head -1 | awk '{print $2}')
           test -n "$ID" || { echo "::error::Distribution identity missing"; exit 1; }
           echo "SIGN_ID=$ID" >> "$GITHUB_ENV"

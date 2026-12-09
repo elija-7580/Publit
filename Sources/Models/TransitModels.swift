@@ -116,6 +116,8 @@ struct Alert: Codable, Hashable, Sendable {
 }
 
 struct Leg: Codable, Sendable, RouteStyled {
+    var brandAgency: String? { agencyName }
+    var brandTripId: String? { tripId }
     let mode: String
     var from: Place
     var to: Place
@@ -216,6 +218,16 @@ struct RoutePart: Codable, Hashable, Sendable {
     var itineraryId: String
     var firstLeg: Int
     var legCount: Int
+}
+
+extension Itinerary {
+    /// Searched without the next vehicles per ride (`TransitousClient.wantsLegAlternatives`): the server still sends
+    /// an empty list for each ride, which would read as "no backup". Nil says "not asked"; the live refresh fills it.
+    var withoutAskedAlternatives: Itinerary {
+        var it = self
+        for i in it.legs.indices { it.legs[i].alternatives = nil }
+        return it
+    }
 }
 
 struct Itinerary: Codable, Identifiable, Sendable {
@@ -477,6 +489,8 @@ extension StopTimesResponse {
 }
 
 struct StopTime: Decodable, Identifiable, Sendable, RouteStyled {
+    var brandAgency: String? { agencyName }
+    var brandTripId: String? { tripId }
     var place: Place
     let mode: String
     var realTime: Bool

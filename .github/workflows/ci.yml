@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['android/**', 'fastlane/metadata/android/**', 'docs/android/**', '.github/workflows/android*.yml', '.github/workflows/play-*.yml']
   pull_request:
+    paths-ignore: ['android/**', 'fastlane/metadata/android/**', 'docs/android/**', '.github/workflows/android*.yml', '.github/workflows/play-*.yml']
   workflow_dispatch:
     inputs:
       ui_only:
@@ -24,7 +26,7 @@ jobs:
       - run: swift test -Xlinker --allow-shlib-undefined
 
   feeds:
-    name: Feed converters and delay history
+    name: Feed converters
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,20 +36,10 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m unittest discover -s tests -v
-      - working-directory: services/delay-history
-        run: |
-          pip install -r requirements.txt
-          python -m unittest discover -s tests -v
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - working-directory: feeds/amtab-gtfsrt/worker
         run: node --test
-      - working-directory: services/ticket-shop
-        run: node --test
-      - working-directory: services/mcp
-        run: |
-          npm ci
-          node --test
 
   ios:
     name: iOS build, unit and UI tests
@@ -106,6 +98,9 @@ jobs:
             -skip-testing:PublitUITests/PublitUITests/testF42AppStoreRouteShots \
             -skip-testing:PublitUITests/PublitUITests/testF43AppStoreMoreShots \
             -skip-testing:PublitUITests/PublitUITests/testF44AppStoreMapShots \
+            -skip-testing:PublitUITests/PublitUITests/testF45ReleaseCheckMapLight \
+            -skip-testing:PublitUITests/PublitUITests/testF46ReleaseCheckMapDark \
+            -skip-testing:PublitUITests/PublitUITests/testF47ReleaseCheckPlanVia \
             -skip-testing:PublitUITests/PublitUITests/testF28WebsiteExtras 2>&1 | tee ci/ui.log | grep -E "Test Case|error:|Executed|HEROPROBE" || true
           mkdir -p ci/screenshots && cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
           grep -E ": error: |WATCHDOG" ci/ui.log | sed -E "s#${GITHUB_WORKSPACE}/##" > ci/ui-failures.txt || true

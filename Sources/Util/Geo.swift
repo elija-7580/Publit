@@ -73,3 +73,11 @@ enum PathGeometry {
         return d
     }
 }
+
+/// "Edit in OpenStreetMap" at a stop (wish #60): opens openstreetmap.org's editor there, where people
+/// sign in with their own OSM account and fix stairs, platforms or the stop itself. Publit never edits.
+enum OSMEdit {
+    static func url(at c: LatLon) -> URL {
+        URL(string: String(format: "https://www.openstreetmap.org/edit#map=19/%.6f/%.6f", locale: Locale(identifier: "en_US_POSIX"), c.lat, c.lon))!
+    }
+}

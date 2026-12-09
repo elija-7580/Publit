@@ -216,7 +216,7 @@ struct WideRoutesMap: View {
 /// Tickets and Saved in the iPad layout: the list on the left, what you open on the right.
 struct WideSplitScreen<Sidebar: View>: View {
     @ViewBuilder var list: Sidebar
-    let placeholder: LocalizedStringKey
+    let placeholder: String
     let symbol: String
 
     var body: some View {
@@ -224,7 +224,7 @@ struct WideSplitScreen<Sidebar: View>: View {
             list
                 .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 440)
         } detail: {
-            ContentUnavailableView(placeholder, systemImage: symbol)
+            EmptyState(title: placeholder, systemImage: symbol)
         }
         .navigationSplitViewStyle(.balanced)
         .liveTripBar()

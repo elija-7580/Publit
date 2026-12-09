@@ -201,6 +201,9 @@ struct LineDetailView: View {
                                         minutes: minutesFromStart(stop, first: stops[0]),
                                         isHere: stop.stopId == line.stopId || stop.parentId == line.stopId || stop.name == line.stopName)
                         }
+                        .linkIndicatorHidden()
+                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 16))
+                        .listRowSeparator(.hidden)
                         .accessibilityIdentifier("lineStop")
                     }
                 } header: {
@@ -269,6 +272,7 @@ struct LineDetailView: View {
             let pattern = direction.flatMap { patterns[$0.id] }
             Clocked(every: Energy.interval(5)) { now in
                 LineMap(line: line, shape: leg.legGeometry.mapPoints, stops: stops,
+                        disruption: DisruptionMap.of(leg),
                         vehicles: pattern.map { p in
                             LineVehicles.estimate(p, at: p.index(of: line.stopId, near: line.coordinate),
                                                   departures: vehicleDepartures, now: now)
@@ -337,6 +341,8 @@ private struct LineMap: View {
     let line: LineRef
     let shape: [LatLon]
     let stops: [Place]
+    /// Stretches of the line that do not run and stops with alerts (from the ride it is drawn from).
+    var disruption = DisruptionMap()
     let vehicles: [LineVehicles.Vehicle]
     /// Location button and compass: in the full map; the one at the top stays clean like Nearby.
     var controls = true
@@ -348,6 +354,7 @@ private struct LineMap: View {
         Map(initialPosition: .automatic) {
             MapPolyline(coordinates: shape.map(\.clCoordinate))
                 .stroke(line.lineStroke, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            DisruptionMarks(disruption: disruption)
             ForEach(Array(stops.enumerated()), id: \.offset) { _, s in
                 Annotation(s.name, coordinate: s.coordinate.clCoordinate, anchor: .center) {
                     Circle().fill(.white).frame(width: 9, height: 9)
@@ -373,6 +380,8 @@ private struct LineMap: View {
 }
 
 /// A stop on the line's route: a dot on a vertical line in the line colour, the name and minutes from the start.
+/// One stop of the line on the same rail as a trip's stops and the live trip's overview (`DiagramRow`):
+/// the line in its colour through every row, the stop you opened the line from as a ringed station.
 private struct LineStopRow: View {
     let stop: Place
     let index: Int
@@ -382,24 +391,17 @@ private struct LineStopRow: View {
     let isHere: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            ZStack {
-                Rectangle().fill(color)
-                    .frame(width: 4)
-                    .padding(.top, index == 0 ? 22 : 0)
-                    .padding(.bottom, index == count - 1 ? 22 : 0)
-                Circle().fill(isHere ? color : .white).frame(width: 12, height: 12)
-                    .overlay(Circle().stroke(color, lineWidth: 3))
-            }
-            .frame(width: 16)
-            .frame(maxHeight: .infinity)
-            Text(stop.name).font(isHere ? .body.weight(.semibold) : .body)
-            Spacer()
-            if let minutes, index > 0 {
-                Text(L10n.f("+%lld min", minutes)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+        DiagramRow(top: index == 0 ? .none : .line(done: false), bottom: index == count - 1 ? .none : .line(done: false),
+                   node: isHere ? .station : .stop, color: color, done: false) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: stop.name).font(.subheadline.weight(isHere ? .semibold : .regular)).lineLimit(2)
+                Spacer(minLength: 4)
+                if let minutes, index > 0 {
+                    Text(L10n.f("+%lld min", minutes)).font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                        .fixedSize()
+                }
             }
         }
-        .padding(.vertical, -4)
     }
 }
 

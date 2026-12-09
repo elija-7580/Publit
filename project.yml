@@ -10,8 +10,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.2"
-    CURRENT_PROJECT_VERSION: "137"
+    MARKETING_VERSION: "1.3"
+    CURRENT_PROJECT_VERSION: "155"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
 packages:
@@ -54,6 +54,15 @@ targets:
         NSCalendarsWriteOnlyAccessUsageDescription: Publit adds the trips you choose to your calendar.
         NSCalendarsFullAccessUsageDescription: Publit reads upcoming events that have a place to suggest routes there, only if you turn on calendar suggestions. Your calendar stays on your iPhone.
         NSSupportsLiveActivities: true
+        # CarPlay (driving task entitlement): its own scene with the start list and departures. The iPhone
+        # window stays SwiftUI's; one window on iPad as before.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneClassName: CPTemplateApplicationScene
+                UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         # Background check of saved lines for disruptions (LineAlertMonitor).
         BGTaskSchedulerPermittedIdentifiers: [io.github.elija7580.publit.lines]
         UIBackgroundModes: [fetch, location]
@@ -86,19 +95,24 @@ targets:
         PublitContact: https://github.com/elija-7580/Publit
         # Optional Google Places key for release builds (set GOOGLE_API_KEY as a build setting; empty otherwise).
         GoogleAPIKey: $(GOOGLE_API_KEY)
-        # Optional ticket shop (services/ticket-shop), e.g. https://shop.example.org. Empty: no "Buy tickets in Publit".
+        # Optional ticket shop (Publit-core/services/ticket-shop), e.g. https://shop.example.org. Empty: no "Buy tickets in Publit".
         # In an .xcconfig write the URL as https:/$()/shop.example.org, since // starts a comment there.
         PublitTicketShopURL: $(TICKET_SHOP_URL)
         # Optional ticket-link service (partner programs, /v1/partners). Empty: the ticket shop's address, else built-in list.
         PublitTicketLinksURL: $(TICKET_LINKS_URL)
-        # Optional own routing server (services/routing, MOTIS with commercially usable feeds). Empty: Transitous.
+        # Optional own routing server (Publit-core/services/routing, MOTIS with commercially usable feeds). Empty: Transitous.
         PublitRouterURL: $(ROUTER_URL)
     # Apple Health: read the walking speed for smart routing (read only).
+    # CarPlay: driving task app (managed capability, granted by Apple on 2 Dec 2026).
+    # iCloud key-value storage ("Sync with iCloud", #59) is deliberately not listed here: scripts/ci-sign.py adds it
+    # (and PublitICloudSync in Info.plist) only when the App Store profile has it, so local Personal Team builds and
+    # builds before the capability is on keep working, with the switch hidden.
     entitlements:
       path: Config/Publit.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        com.apple.developer.carplay-driving-task: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.elija7580.publit
@@ -149,6 +163,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
+      - Sources/Models/TripLive.swift
       # Routes built leg by leg are refreshed part by part (TripRefreshCoordinator).
       - Sources/Models/RouteBuilder.swift
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
@@ -217,6 +233,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
+      - Sources/Models/TripLive.swift
       # Routes built leg by leg are refreshed part by part (TripRefreshCoordinator).
       - Sources/Models/RouteBuilder.swift
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
@@ -326,6 +344,8 @@ targets:
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
+      # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
+      - Sources/Models/TripLive.swift
       - Sources/Models/RouteBuilder.swift
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
       - Sources/Models/OnBoardPlan.swift

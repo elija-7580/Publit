@@ -6,7 +6,7 @@ import SwiftUI
 private struct PublitMapStyle: ViewModifier {
     @AppStorage("mapBase") private var storedBase = MapBase.defaultValue
     @AppStorage("map3D") private var realistic3D = false
-    @AppStorage("mapPOI") private var pointsOfInterest = true
+    @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
 
     func body(content: Content) -> some View {

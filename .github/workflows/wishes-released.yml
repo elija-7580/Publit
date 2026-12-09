@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+# After every successful TestFlight upload, wish and roadmap issues that were closed as completed
+# before that build get the label "released" ("in progress"/"planned" are removed), so publit.eu
+# shows the wish as done without anyone labelling it by hand (tools/wishes/mark_released.py).
+# publit-site's "Wishes sync" picks the labels up on its next run.
+name: Wishes released
+on:
+  workflow_run:
+    workflows: [TestFlight]
+    types: [completed]
+  workflow_dispatch:
+concurrency: wishes-released
+permissions:
+  issues: write
+jobs:
+  label:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/wishes
+      - run: python3 tools/wishes/test_mark_released.py
+      - name: Label shipped wishes as released
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # The build started here; anything closed later is not in it. Manual runs use "now".
+          BUILD_STARTED: ${{ github.event.workflow_run.run_started_at || github.event.workflow_run.created_at }}
+        run: |
+          if [ -n "$BUILD_STARTED" ]; then
+            python3 tools/wishes/mark_released.py --before "$BUILD_STARTED"
+          else
+            python3 tools/wishes/mark_released.py
+          fi

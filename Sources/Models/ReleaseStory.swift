@@ -29,8 +29,9 @@ struct ReleaseStory: Sendable, Identifiable {
         case getOff
         /// Place names change, the app stays the same.
         case places([String])
-        /// Stops in between appear one after the other, each section with its own ride.
-        case sections(stops: [String], rides: [String])
+        /// Stops in between appear one after the other, each section with its own ride. `overnight` marks
+        /// the stop (index) you stay the night at, `arriveBy` the time to be at the last stop.
+        case sections(stops: [String], rides: [String], overnight: Int? = nil, arriveBy: String? = nil)
         /// Long-distance trains move along their lines across borders.
         case europe(trains: [String])
         /// Three departures tonight; the last one is marked as the last connection.
@@ -49,6 +50,14 @@ struct ReleaseStory: Sendable, Identifiable {
         case boarding
         /// Your own cycling speed from the health app makes the bike ride shorter.
         case cyclingSpeed
+        /// The live trip as tiles (ride, change, next ride) that swipe on by themselves; minutes count down.
+        case liveTiles
+        /// Route options as a grid of tiles that light up and can be tapped.
+        case routeTiles
+        /// A drawn city map: metro and tram lines, every bus fading in, a mode bar, an area without data.
+        case cityBuses
+        /// Line badges, each drawing its line in the same colour.
+        case lineColours
     }
 
     /// Where "Try it" leads.
@@ -100,6 +109,53 @@ struct ReleaseStory: Sendable, Identifiable {
 
     /// Newest first.
     static let all: [ReleaseStory] = [
+        ReleaseStory(
+            // Covers all TestFlight builds of 1.3 (the stable release, Elijá 06.12.2026); App Store users come from 1.2 (build 126).
+            // At most five cards (concept "Update-Screen"); the rest is listed under "Also new".
+            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 155,
+            headline: "Everything at a glance.",
+            thanks: "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+            fixCount: 9,
+            cards: [
+                Card(id: "live-tiles", symbol: "rectangle.stack", credit: .testers,
+                     title: "Your trip in tiles.",
+                     text: "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+                     demo: .liveTiles, target: nil),
+                Card(id: "route-tiles", symbol: "slider.horizontal.3", credit: .community,
+                     title: "Route options at a glance.",
+                     text: "Modes, walking and changes as tiles you tap, instead of long lists.",
+                     demo: .routeTiles, target: .plan),
+                Card(id: "city-buses", symbol: "bus.fill", credit: .community,
+                     title: "Every bus on the map.",
+                     text: "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+                     demo: .cityBuses, target: .nearby),
+                Card(id: "plan-sections", symbol: "point.topleft.down.to.point.bottomright.curvepath", credit: .community,
+                     title: "Plan in sections.",
+                     text: "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+                     demo: .sections(stops: ["Wien", "Salzburg", "München", "Zürich"],
+                                     rides: ["RJX 162 · 2 h 22", "RJ 63 · 1 h 31", "EC 195 · 3 h 32"],
+                                     overnight: 1, arriveBy: "18:00"),
+                     target: .plan),
+                Card(id: "line-colours", symbol: "paintpalette", credit: .testers,
+                     title: "Lines in their own colours.",
+                     text: "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+                     demo: .lineColours, target: .nearby),
+            ],
+            fixes: [
+                "Line colours on the map match the badges again.",
+                "A saved trip without rides no longer closes the app.",
+                "A damaged timetable or pass file no longer closes the app.",
+                "No stray straight lines across the city when zooming out.",
+                "Route options no longer hide behind each other.",
+            ],
+            alsoNew: [
+                "The map sits on top of stops, rides and lines, and opens full screen.",
+                "Buttons, lists and loading look the same everywhere.",
+                "Sign in on publit.eu, also with your authenticator app or a passkey (beta).",
+                "Saved trips show their line with all stops.",
+                "Stops on the way with their times.",
+                "Smoother animations when screens change.",
+            ]),
         ReleaseStory(
             // Only what is new since the last TestFlight builds (feedback on build 118: "not everything in
             // the update screen is new"); stops in between, the lock screen, last connection and own

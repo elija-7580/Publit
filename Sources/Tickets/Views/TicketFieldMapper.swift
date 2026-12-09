@@ -35,9 +35,7 @@ struct TicketFieldMapper: View {
                 }
                 .accessibilityIdentifier("ticketFieldCanvas")
             } else {
-                ContentUnavailableView {
-                    Label(L10n.t("This file could not be read."), systemImage: "doc")
-                } description: { Text(verbatim: error ?? "") }
+                EmptyState(title: L10n.t("This file could not be read."), systemImage: "doc", message: error)
             }
         }
         .background(Color.ground)

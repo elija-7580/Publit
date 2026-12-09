@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">Κοντά</string>
+    <string name="refresh">Ανανέωση</string>
+    <string name="waiting_location">Αναμονή για την τοποθεσία σας…</string>
+    <string name="location_off">Η τοποθεσία είναι απενεργοποιημένη</string>
+    <string name="no_departures">Καμία αναχώρηση κοντά</string>
+    <string name="try_again">Δοκιμάστε ξανά</string>
+    <string name="updated">Ενημερώθηκε %1$s</string>
+    <string name="now">τώρα</string>
+    <string name="min">λ.</string>
+    <string name="live">Ζωντανά</string>
+    <string name="cancelled">Ακυρώθηκε</string>
+    <string name="allow_location">Να επιτρέπεται η τοποθεσία</string>
+    <string name="far_note">Οι πλησιέστερες αναχωρήσεις απέχουν %1$s, περίπου %2$d λεπτά με τα πόδια.</string>
+    <string name="live_trip">Τρέχουσα διαδρομή</string>
+    <string name="leave_in">Ξεκινήστε σε</string>
+    <string name="departs_in">Αναχώρηση σε</string>
+    <string name="get_off_in">Αποβίβαση σε</string>
+    <string name="arrive_in">Άφιξη σε</string>
+    <string name="no_live_trip">Καμία διαδρομή σε εξέλιξη. Ξεκινήστε μία στο Publit στο τηλέφωνο.</string>
+    <string name="from_stop">από %1$s</string>
+    <string name="stages">Βήματα</string>
+    <string name="map">Χάρτης</string>
+    <string name="phone_link">Ακολουθεί τη διαδρομή στο τηλέφωνό σου</string>
+    <string name="trips_from_phone">Διαδρομές από το τηλέφωνο</string>
+    <string name="trips_from_phone_note">Μέσω Bluetooth, χωρίς υπηρεσίες Google</string>
+    <string name="phone_away">Τηλέφωνο εκτός εμβέλειας · στις %1$s</string>
+</resources>

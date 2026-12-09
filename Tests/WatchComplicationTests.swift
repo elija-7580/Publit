@@ -178,3 +178,20 @@ final class WatchComplicationTests: XCTestCase {
         XCTAssertEqual(ComplicationStore.read(from: nil), .empty)
     }
 }
+
+/// The complication falls back to where the watch app last found the watch (it often gets no fix itself).
+final class ComplicationPositionTests: XCTestCase {
+    func testLastPositionIsKeptForThreeHours() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "complication-position-test"))
+        defaults.removePersistentDomain(forName: "complication-position-test")
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertNil(ComplicationStore.lastPosition(now: t0, from: defaults))
+        ComplicationStore.notePosition(LatLon(lat: 48.2085, lon: 16.3721), at: t0, to: defaults)
+        let p = ComplicationStore.lastPosition(now: t0.addingTimeInterval(3600), from: defaults)
+        XCTAssertEqual(p?.lat ?? 0, 48.2085, accuracy: 1e-9)
+        XCTAssertNil(ComplicationStore.lastPosition(now: t0.addingTimeInterval(4 * 3600), from: defaults))
+        // Nonsense is not stored.
+        ComplicationStore.notePosition(LatLon(lat: 200, lon: 0), at: t0, to: defaults)
+        XCTAssertNotNil(ComplicationStore.lastPosition(now: t0, from: defaults))
+    }
+}

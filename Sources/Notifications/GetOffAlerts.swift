@@ -110,7 +110,8 @@ enum GetOffAlerts {
     private static func post(_ leg: Leg, stopsLeft: Int, estimated: Bool) async {
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
-        content.title = L10n.t("Get off soon")
+        // What to do and where first (#300): VoiceOver reads the title before the rest.
+        content.title = GetOffWatch.title(exit: leg.to.name)
         let message = GetOffWatch.message(exit: leg.to.name, stopsLeft: stopsLeft)
         // Without GPS the stop is counted, not seen: said so, so nobody gets off one stop early blindly.
         content.body = estimated ? L10n.f("%@ (Estimated position, no GPS.)", message) : message

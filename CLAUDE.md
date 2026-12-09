@@ -4,9 +4,17 @@
 
 `docs/FUNKTIONEN.md` beschreibt jede Funktion und jeden Screen der App (iPhone, iPad, Watch, Widgets, Share-Extension, Siri). **Bei jeder Änderung an `Sources/`, `Watch/`, `Widgets/` oder `Share/` diese Datei im selben Commit mit anpassen:** neue Screens/Views eintragen (auch im Anhang „Zuordnung aller übrigen Views“), geänderte Abläufe, Texte, Einstellungen oder Grenzen aktualisieren, entfernte Funktionen löschen, Versionsangabe oben nachziehen. Danach `python3 scripts/feature_inventory.py` (Inventar) und `python3 scripts/feature_inventory.py --check` ausführen; der Check muss ohne Warnung durchlaufen.
 
+## Android im selben Repository
+
+Die Android-App (Kotlin/Compose, Handy + Wear OS) liegt seit 06.12.2026 in `android/` (vorher Repo Publit-Android, Branch `native-android`); Regeln und Stand in `android/CLAUDE.md` und `android/PORTING.md`. Sie teilt keinen Code mit iOS, aber den Text-Katalog `Sources/Shared/Localizable.xcstrings` (CI erzeugt daraus die Android-Strings). Android-Workflows: `android*.yml`, `play-*.yml`; Release-Tags `android-vX.Y.Z` (GitHub-Release + Google Play), iOS-Tags bleiben `v*`. Eine Änderung an iOS und Android darf im selben PR landen.
+
+## Gemeinsame Bausteine statt Kopien
+
+Für jede wiederkehrende Aufgabe (Karte oben, Halte-Linie, Leer-/Fehlerzustand, Laden, Knöpfe, Chips, Segmente, Karten-Kästen …) gibt es genau einen Baustein: Tabelle „One building block per job“ in `docs/design/README.md` (iOS und Android). Neue Screens und Änderungen nutzen diese Bausteine, keine eigene Variante im Screen; braucht es etwas Neues, zuerst den Baustein anlegen bzw. erweitern und in die Tabelle eintragen, dann in iOS und Android verwenden.
+
 ## „What's new“ bei jedem Update
 
-Jedes Update mit für Nutzer sichtbaren Änderungen bekommt beim Hochzählen von `CURRENT_PROJECT_VERSION` (project.yml) **im selben PR** einen Eintrag in `Sources/Shared/ReleaseNotes.json` (neuester zuerst, #138): höchstens drei Punkte, je SF-Symbol, kurzer Titel und **ein** Satz, in Nutzer-Sprache (keine Interna), jeweils in allen 15 App-Sprachen direkt in der Datei. Bei einem Release zusätzlich `version`, `date` und `notes` (`en` und `de`: alle Änderungen, gleich viele Zeilen). Danach `python3 scripts/release_notes.py --check` und `python3 scripts/release_notes.py` (schreibt `docs/RELEASE_NOTES.md`). Dieselbe Datei nutzen Apple Watch und Android (`android-native`, Kopie als Asset). Das Blatt zeigt danach automatisch die Community-Karte (Wunschliste) – Publit ist ein Community-Projekt, Wünsche bleiben in Einstellungen ganz oben. Reine Interna-Builds brauchen keinen Eintrag (dann erscheint nichts).
+Jedes Update mit für Nutzer sichtbaren Änderungen bekommt beim Hochzählen von `CURRENT_PROJECT_VERSION` (project.yml) **im selben PR** einen Eintrag in `Sources/Shared/ReleaseNotes.json` (neuester zuerst, #138): höchstens drei Punkte, je SF-Symbol, kurzer Titel und **ein** Satz, in Nutzer-Sprache (keine Interna), jeweils in allen 15 App-Sprachen direkt in der Datei. Bei einem Release zusätzlich `version`, `date` und `notes` (`en` und `de`: alle Änderungen, gleich viele Zeilen). Danach `python3 scripts/release_notes.py --check` und `python3 scripts/release_notes.py` (schreibt `docs/RELEASE_NOTES.md`). Dieselbe Datei nutzen Apple Watch und Android (`android/`, Kopie als Asset in `android/app/src/main/assets/ReleaseNotes.json`). Das Blatt zeigt danach automatisch die Community-Karte (Wunschliste) – Publit ist ein Community-Projekt, Wünsche bleiben in Einstellungen ganz oben. Reine Interna-Builds brauchen keinen Eintrag (dann erscheint nichts).
 
 ## Lizenz und Herkunft (Schutz des Codes)
 

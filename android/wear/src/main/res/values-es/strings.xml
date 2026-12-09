@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">Cerca</string>
+    <string name="refresh">Actualizar</string>
+    <string name="waiting_location">Esperando tu ubicación…</string>
+    <string name="location_off">Ubicación desactivada</string>
+    <string name="no_departures">No hay salidas cerca</string>
+    <string name="try_again">Reintentar</string>
+    <string name="updated">Actualizado %1$s</string>
+    <string name="now">ahora</string>
+    <string name="min">min</string>
+    <string name="live">En directo</string>
+    <string name="cancelled">Cancelado</string>
+    <string name="allow_location">Permitir ubicación</string>
+    <string name="far_note">Las salidas más cercanas están a %1$s, unos %2$d min a pie.</string>
+    <string name="live_trip">Viaje en curso</string>
+    <string name="leave_in">Sal en</string>
+    <string name="departs_in">Sale en</string>
+    <string name="get_off_in">Bájate en</string>
+    <string name="arrive_in">Llegada en</string>
+    <string name="no_live_trip">No hay ningún viaje en curso. Inicia uno en Publit en tu móvil.</string>
+    <string name="from_stop">desde %1$s</string>
+    <string name="stages">Pasos</string>
+    <string name="map">Mapa</string>
+    <string name="phone_link">Sigue el viaje de tu teléfono</string>
+    <string name="trips_from_phone">Viajes desde el teléfono</string>
+    <string name="trips_from_phone_note">Por Bluetooth, sin servicios de Google</string>
+    <string name="phone_away">Teléfono fuera de alcance · a las %1$s</string>
+</resources>

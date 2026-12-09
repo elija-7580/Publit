@@ -2,17 +2,255 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.2 (build 137) – 2026-12-02
+## Publit 1.3 (build 155) – 2026-12-07
 
 ### Deutsch
 
-- Fahrzeug verfolgen: Fährst du mit, steht das Fahrzeug auf deinem Standort (danach ab dem letzten Fix fortgeschrieben); „Fahrzeug folgen“ sitzt jetzt oben links.
+- Fahrzeuge auf der Karte rasen nach der Rückkehr in die App nicht mehr an ihre Position.
+- Abfahrtstafel: Link „In OpenStreetMap bearbeiten“, um Steige und Treppen zu korrigieren.
 
 ### English
 
-- Track vehicle: while you ride it, the vehicle sits on your location (then carried on from your last fix); Follow vehicle moved to the top left.
+- Vehicles on the map no longer race to their position when you return to the app.
+- Stop departures: "Edit in OpenStreetMap" link to fix platforms and stairs.
 
-## Publit 1.2 (build 136) – 2026-12-02
+## Publit 1.3 (build 154) – 2026-12-06
+
+### Deutsch
+
+- iCloud-Sync lässt sich jetzt einschalten (Einstellungen → Daten); CarPlay ist wieder im Build.
+
+### English
+
+- iCloud sync can now be switched on (Settings → Data); CarPlay is back in the build.
+
+## Publit 1.3 (build 153) – 2026-12-06
+
+### Deutsch
+
+- Gespeichert: verlorene Zeit durch Verspätungen (Monat, Jahr, gesamt, längste Verspätung, häufigste Linien), nur auf dem Gerät.
+- Live-Daten der Verkehrsverbünde im Fahrtverlauf und auf der Karte.
+- Widgets: Uhr-Komplikationen passen in ihre Plätze, getönter Home-Bildschirm lesbar, Umgebung fragt nicht mehr fälschlich nach dem Standort.
+- Breites iPhone: keine schwarze Spalte neben der Seitenleiste.
+- Links: publit://plan?to=… plant eine Route, etwa aus Kurzbefehle.
+
+### English
+
+- Saved: lost time through delays (month, year, all time, longest delay, top lines), on device only.
+- Live data of local transit networks in the trip course and on the map.
+- Widgets: watch complications fit their slots, tinted Home Screen mode readable, Nearby no longer asks for location by mistake.
+- Wide iPhone: no black column beside the sidebar.
+- Links: publit://plan?to=… plans a route, for example from Shortcuts.
+
+## Publit 1.3 (build 152) – 2026-12-06
+
+### Deutsch
+
+- Karte: gesperrte Abschnitte rot gestrichelt und Warnzeichen an Halten mit Störungen, auf Routen, Linien und der Live-Fahrt.
+- Wünsche: ihr Status auf publit.eu aktualisiert sich selbst; bei Verspätung steht zuerst die Fahrplanzeit.
+- Zuhause und Arbeit: per langem Drücken ändern oder entfernen.
+- Abfahrten: nach Steig filtern.
+- Planen: nur Routen mit einer gewählten Linie.
+- Tickets: Wallet-Pässe (.pkpass) aktualisieren sich selbst.
+- iCloud-Sync ist optional.
+- Auslastung jetzt auch in der Schweiz und in Norwegen.
+
+### English
+
+- Map: closed stretches as red dashes and warning signs at stops with disruptions, on routes, lines and the live trip.
+- Wishes: their status on publit.eu updates itself; delayed departures show the timetable time first.
+- Home and Work: change or remove them with a long press.
+- Departures: filter by platform.
+- Plan: only routes with a chosen line.
+- Tickets: Wallet passes (.pkpass) update themselves.
+- iCloud sync is optional.
+- Crowding now also in Switzerland and Norway.
+
+## Publit 1.3 (build 151) – 2026-12-06
+
+### Deutsch
+
+- Was ist neu: eine interaktive Story mit Live-Demos der größten Neuerungen (Fahrt in Kacheln, Routenoptionen, alle Busse auf der Karte, in Abschnitten planen, Linienfarben).
+
+### English
+
+- What's new: an interactive story with live demos of the biggest changes (trip in tiles, route options, every bus on the map, plan in sections, line colours).
+
+## Publit 1.3 (build 150) – 2026-12-06
+
+### Deutsch
+
+- Karte: über einer ganzen Stadt jede Bus- und Straßenbahnlinie in ihrer Farbe mit Live-Fahrzeugen (kein graues Netz mehr); Gebiete ohne Fahrplandaten als ruhiger Schleier mit Etikett statt heller Schraffur.
+
+### English
+
+- Map: over a whole city every bus and tram line in its own colour with live vehicles (no more grey network); areas without timetable data as a quiet veil with a label instead of light hatching.
+
+## Publit 1.3 (build 149) – 2026-12-06
+
+### Deutsch
+
+- Gespeichert: Anstehende Fahrten zeigen ihre Linien als Abzeichen mit Zeitstreifen wie die Routen in Planen statt des alten Balkens.
+
+### English
+
+- Saved: upcoming trips show their lines as chips with the time strip, like the routes in Plan, instead of the old proportional bar.
+
+## Publit 1.3 (build 148) – 2026-12-06
+
+### Deutsch
+
+- Routenoptionen sind Kacheln und Kapseln statt eines langen Formulars; Smart Routing hat eine eigene Seite.
+- In Abschnitten planen sucht schneller, und jeder Halt hat ein eigenes Blatt: Aufenthalt, Abfahrtszeit, Ankunft bis.
+
+### English
+
+- Route options are tiles and capsules instead of a long form; smart routing has its own page.
+- Plan in sections searches faster and each stop has its own sheet: stay, departure time, be there by.
+
+## Publit 1.3 (build 146) – 2026-12-06
+
+### Deutsch
+
+- Live-Fahrt: Kacheln für Start, jede Fahrt, jeden Umstieg und die Ankunft statt getrennter Etappen-, Fahrt- und Umstiegskarten; nichts doppelt, mehr Karte sichtbar, weichere Zahlenwechsel.
+- Gespeicherte Fahrten: Schritte als durchgehende Linie wie in der Live-Fahrt.
+- Karte: Züge in der Farbe ihres Linien-Abzeichens, rausgezoomt und nah.
+- Planen: Netz und Aktualisierungszeit von unter „Earlier connections“ ans Ende der Liste verschoben.
+
+### English
+
+- Live trip: tiles for start, each ride, each change and arrival instead of separate stage, ride and change cards; nothing shown twice, more map in view, softer number changes.
+- Saved trips: steps as the continuous line of the live trip.
+- Map: trains drawn in the colour of their line badge, zoomed out and close in.
+- Plan: network and update time moved from under "Earlier connections" to the end of the list.
+
+## Publit 1.3 (build 145) – 2026-12-05
+
+### Deutsch
+
+- Haltestellenkarte: Rausgezoomt über einer Stadt bleiben U-Bahn- und Straßenbahnlinien bis etwa 65 km auf der Karte (vorher etwa 40 km), wie in der ÖV-Ansicht von Apple Karten; Fahrzeugpunkte nur hineingezoomt (in den Kartenebenen einschaltbar).
+- Planen: Zwischenhalte zeigen den vollen Namen mit dem Aufenthalt darunter, jede Route nennt jeden Zwischenhalt mit Uhrzeit, und die Schnellfilter wählt man in einem Menü „Filter“, die aktiven stehen als Kapseln mit x da.
+- Publit-Konto als Beta gekennzeichnet: Die Anmeldung klappt noch nicht bei allen.
+
+### English
+
+- Station map: zoomed out over a city, metro and tram lines stay on the map up to about 65 km (before about 40 km), like Apple Maps' transit view; vehicle dots only zoomed in (can be switched on in the map layers).
+- Plan: stops on the way show their full name with the stay below it, every route lists each stop on the way with its time, and the quick filters are picked from one "Filters" menu, the active ones shown as chips with an x.
+- Publit account marked as beta: signing in may not work for everyone yet.
+
+## Publit 1.3 (build 144) – 2026-12-05
+
+### Deutsch
+
+- Züge ohne eigene Farbe in den Daten zeigen jetzt die ihres Betreibers: S-Bahn Wien blau, S45 grün, Railjet ÖBB-rot, Nightjet dunkelblau, deutsche S-Bahn grün; in Listen und auf der Karte.
+
+### English
+
+- Trains without colours in their data now show their operator's own: S-Bahn Vienna blue, S45 green, Railjet ÖBB red, Nightjet navy, German S-Bahn green; in lists and on the map.
+
+## Publit 1.3 (build 143) – 2026-12-05
+
+### Deutsch
+
+- Abschnitte planen: an jedem Halt zu einer festen Zeit da sein, mit Lösungsvorschlag, wenn es zu spät wird.
+- Übernachten unterwegs und mehrtägige Reisen mit Überschrift für jeden Tag.
+- Optionen pro Abschnitt: ohne Fernzüge oder Fernbusse, Rad mitnehmen, stufenfrei, Anzahl Umstiege.
+- Eine Verbindung behalten, während du den Rest änderst; Warnung, wenn sie nicht mehr erreichbar ist.
+- Umstiegszeit an jedem Halt, frühere und spätere Abfahrten, Halt überall einfügen, Reise umkehren.
+- Abschnittspläne bleiben als Entwürfe gespeichert; Gesamtpreis für die ganze Reise.
+
+### English
+
+- Plan in sections: be there by a set time at any stop, with a fix when the plan is too late.
+- Overnight stays and multi-day journeys with a header for each day.
+- Options for each section: no long-distance trains or buses, bike on board, step-free, number of changes.
+- Keep a connection while you change the rest; a warning when it can no longer be reached.
+- Time to change at every stop, earlier and later departures, insert a stop anywhere, reverse the journey.
+- Section plans are kept as drafts; total price for the whole journey.
+
+## Publit 1.3 (build 142) – 2026-12-05
+
+### Deutsch
+
+- Live-Fahrt: Ist das Panel hochgezogen, verschwinden Überblicks- und Umstiegskarte oben; die Liste der Fahrt heißt „Halte und Umstieg“ und zeigt den Umstieg nach deinem Ausstieg, dann die nächste Linie mit ihren Halten.
+
+### English
+
+- Live trip: once the panel is pulled up, the ride glance and change cards leave the top; the ride's list becomes "Stops and change" with the change after the stop you get off at, then the next line and its stops.
+
+## Publit 1.3 (build 141) – 2026-12-05
+
+### Deutsch
+
+- Live-Fahrt: Eine Überblickskarte unter der aktuellen Etappe zeigt ohne Scrollen den vorigen Halt, wo du gerade bist oder den nächsten Halt, die folgenden Halte und den Ausstieg; die Liste darunter ist ein Linienplan mit Stationen, Zwischenhalten, Umstiegen mit Ausgangstipp und Fußwegen; die Karte markiert die Halte der aktuellen Fahrt.
+- Live-Aktivität: Der Countdown springt von selbst zum nächsten Ereignis, statt bei 0:00 stehen zu bleiben, und die Karte im Smart Stack der Apple Watch ist ein festes dreizeiliges Layout ohne Umbruch.
+- Widgets und Live-Aktivität nutzen die eigene Flächenfarbe der App statt Systemgrau.
+- Apple-Watch-Komplikation: nutzt bis zu drei Stunden lang den letzten bekannten Standort oder eine gespeicherte Haltestelle, wenn kein frischer Standort kommt; der Watch-Build wird jetzt mit der gemeinsamen App Group signiert.
+- Ausgänge: Gefundene Ausgänge bleiben 30 Tage auf dem Gerät und werden beim Fahrtstart geladen, mit einem zweiten Versuch, wenn der Kartenserver nicht antwortet.
+
+### English
+
+- Live trip: a glance card under the current stage shows the previous stop, where you are now or the next stop, the stops after it and the stop to get off, without scrolling; the trip list below is a line diagram with stations, intermediate stops, changes with exit advice and walks; the map marks the stops of the current ride.
+- Live Activity: the countdown moves on to the next event by itself instead of stopping at 0:00, and the Apple Watch Smart Stack card is a fixed three-line layout that never wraps.
+- Widgets and the Live Activity use the app's own surface colour instead of system grey.
+- Apple Watch complication: uses the last known position for up to three hours or a saved stop when no fresh location comes in; the watch build is now signed with the shared app group.
+- Station exits: found exits are kept on the device for 30 days and loaded when a trip starts, with a second try when the map server does not answer.
+
+## Publit 1.3 (build 140) – 2026-12-04
+
+### Deutsch
+
+- Stationskarte wie eine ÖV-Karte: feine Linien, herausgezoomt das ganze Netz, nur große Stationen beschriftet, gut lesbare Symbole im Dunkelmodus, Kompass bei den Knöpfen (#335).
+- Bis zu zwei Zwischenhalte mit Aufenthalt in der Von/Nach-Karte; Routen zeigen, wo sie vorbeikommen.
+- „In Abschnitten planen“ neu gebaut: Gesamtübersicht, feste Abfahrt pro Halt, Verkehrsmittel pro Abschnitt.
+- Routenoptionen und Schnellfilter in einer kompakten Zeile.
+- Routendetails: den nächsten nehmen statt einer Fahrt, die du verpasst (#324).
+- In der Nähe: Station direkt auf dem Bildschirm suchen, auch ohne Standort (#337).
+- Live-Fahrt: Fußweg antippen, um den Weg auf der Karte zu sehen (#322).
+- VoiceOver und TalkBack sagen Verspätungen und das Aussteigen an (#300).
+
+### English
+
+- Station map looks like a transit map: thin lines, the whole network zoomed out, only big stations named, readable symbols in dark mode, compass inside the controls (#335).
+- Up to two via stops with stay in the From/To card; routes show where they pass them.
+- Plan in sections rebuilt: journey summary, fixed departure per stop, mode per section.
+- Route options and quick filters in one compact row.
+- Route detail: take the next one instead of a ride you will miss (#324).
+- Nearby: search a stop right on the screen, also with location off (#337).
+- Live trip: tap the walk to see the way on the map (#322).
+- VoiceOver and TalkBack announce delays and when to get off (#300).
+
+## Publit 1.3 (build 139) – 2026-12-03
+
+### Deutsch
+
+- Niederlande: NS-Züge in Routen und in der Live-Fahrt zeigen die erwartete Auslastung für deinen Abschnitt (viele Plätze, wenige Plätze, Stehplätze) mit Zugtyp und Wagenzahl, aus der offenen NS-Prognose über NDOV (CC0), täglich auf publit.eu aufbereitet.
+
+### English
+
+- Netherlands: NS trains in routes and the live trip show expected crowding for your part of the ride (many seats, few seats, standing room) with train type and number of coaches, from NS' open forecast via NDOV (CC0), prepared daily on publit.eu.
+
+## Publit 1.3 (build 138) – 2026-12-02
+
+### Deutsch
+
+- Nearby: neue Tram-Taste „Ich sitze schon drin“ neben „Wohin jetzt?“. Zeigt die Fahrzeuge im Umkreis von 400 m (nächstes zuerst, wie auf der Live-Karte); ein Tipp öffnet „Vom Fahrzeug aus planen“ direkt bei „Wohin?“.
+
+### English
+
+- Nearby: new tram key “I'm already on board” next to “Where to now?”. It lists the vehicles within 400 m (nearest first, as on the live map); tapping one opens “Plan from this vehicle” straight at “Where to?”.
+
+## Publit 1.3 (build 137) – 2026-12-02
+
+### Deutsch
+
+- CarPlay: Publit ist jetzt eine CarPlay-App für die Fahrt zum Bahnhof oder zu Park & Ride. Sie zeigt die laufende Fahrt, deine gespeicherten Haltestellen und Bahnhöfe in der Nähe des Autos, jeweils mit den nächsten Abfahrten, Steig und Verspätung. Nur lesen, nichts tippen.
+
+### English
+
+- CarPlay: Publit is now a CarPlay app for driving to a station or park and ride. It shows the trip you follow, your saved stops and stations near the car, each with the next departures, platform and delay. Read only, nothing to type.
+
+## Publit 1.3 (build 136) – 2026-12-02
 
 ### Deutsch
 
@@ -22,7 +260,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Live trip: when GPS drops in a tunnel, the vehicle position carries on from your last location (ahead of or behind the times) instead of the plain timetable.
 
-## Publit 1.2 (build 135) – 2026-12-02
+## Publit 1.3 (build 135) – 2026-12-02
 
 ### Deutsch
 
@@ -32,7 +270,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Live trip: catching an earlier or later run of the same line is detected from your location, and the trip follows it (times, Live Activity, Watch), with an undo.
 
-## Publit 1.2 (build 134) – 2026-12-02
+## Publit 1.3 (build 134) – 2026-12-02
 
 ### Deutsch
 
@@ -44,7 +282,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Routes: earlier departures that only wait longer at a change are listed too, marked "Longer wait" with the minutes and the stop.
 - Trip screen: on the walk to the stop it says that it switches to the ride by itself.
 
-## Publit 1.2 (build 132) – 2026-12-02
+## Publit 1.3 (build 132) – 2026-12-02
 
 ### Deutsch
 
@@ -66,7 +304,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Widget "Departures nearby": both directions of a stop together, and stops to leave out.
 - Trains without their own colour are coloured by kind (Intercity blue, regional teal); orange is left for delays.
 
-## Publit 1.2 (build 131) – 2026-12-02
+## Publit 1.3 (build 131) – 2026-12-02
 
 ### Deutsch
 
@@ -76,7 +314,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Dynamic Island: during a trip the compact island is small again instead of spanning the whole screen.
 
-## Publit 1.2 (build 130) – 2026-12-02
+## Publit 1.3 (build 130) – 2026-12-02
 
 ### Deutsch
 
@@ -86,7 +324,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Park & Ride: with the car to the first stop, routes drive to the train station (for example Krems) instead of parking two minutes away for a bus.
 
-## Publit 1.2 (build 129) – 2026-12-02
+## Publit 1.3 (build 129) – 2026-12-02
 
 ### Deutsch
 
@@ -104,7 +342,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Plan before a search: Home, Work and your saved connections; after a search, tiles for transit, walking, cycling and driving.
 - Whole day: every connection of the day by hour; route cards show an estimated fare.
 
-## Publit 1.2 (build 128) – 2026-12-02
+## Publit 1.3 (build 128) – 2026-12-02
 
 ### Deutsch
 
@@ -114,7 +352,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Route list: "Earlier connections" is always at the top and "Later connections" always at the bottom, also for "Arrive by" and "Last".
 
-## Publit 1.2 (build 127) – 2026-12-01
+## Publit 1.3 (build 127) – 2026-12-01
 
 ### Deutsch
 
@@ -126,7 +364,7 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Optional Publit account: sign in with Apple, Google or e-mail in Settings.
 - Opt-in: saved places and routes in your account, shown on publit.eu.
 
-## Publit 1.2 (build 126) – 2026-12-01
+## Publit 1.3 (build 126) – 2026-12-01
 
 ### Deutsch
 
