@@ -30,7 +30,8 @@ jobs:
           gradle --no-daemon :app:assembleDebug :wear:assembleDebug 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Errors only
         if: failure()
-        run: grep -E "^e: |error:|FAILED|What went wrong" -A5 android/build.log | head -150
+        run: |
+          grep -E "^e: |error:|FAILED|What went wrong" -A5 android/build.log | head -150
       - name: Collect
         run: |
           mkdir out
