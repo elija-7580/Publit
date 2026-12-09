@@ -82,14 +82,6 @@ data class PlanVia(val name: String, val stopId: String, val stayMinutes: Int = 
 
         val stayChoices = listOf(0, 5, 10, 15, 30, 60, 120, 180)
 
-        /** The query items for the stops in between, in order: comma-separated `via` and `viaMinimumStay` (MOTIS `explode: false`). */
-        fun query(vias: List<PlanVia>): List<Pair<String, String>> {
-            val list = vias.take(MAX)
-            if (list.isEmpty()) return emptyList()
-            return listOf("via" to list.joinToString(",") { it.stopId },
-                "viaMinimumStay" to list.joinToString(",") { it.stayMinutes.coerceAtLeast(0).toString() })
-        }
-
         /** "Via Linz Hbf" or "Via Linz Hbf, Wels Hbf" for a route row: the stops in between it passes, in order. */
         fun line(vias: List<PlanVia>, it: Itinerary): String? {
             val names = vias.filter { v -> v.passage(it) != null }.map { v -> v.name }

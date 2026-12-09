@@ -19,7 +19,7 @@ class DeadlineExceededException(limitMs: Long) : SocketTimeoutException("No comp
  * connection when the overall limit is reached, however slowly the bytes arrive; the blocked read then fails.
  */
 object HttpDeadline {
-    /** Router (Transitous / MOTIS) requests. */
+    /** Router requests (the map's planner, MOTIS behind TransitGraph). */
     const val ROUTER_MS = 90_000L
 
     /** The operators' own live sources. */

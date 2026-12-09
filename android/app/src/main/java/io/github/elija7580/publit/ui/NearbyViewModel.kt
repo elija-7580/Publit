@@ -249,7 +249,7 @@ class NearbyViewModel(
             throw e
         } catch (e: Exception) {
             log.note("nearby error: ${e.javaClass.simpleName}")
-            _state.update { it.copy(error = io.github.elija7580.publit.data.TransitousClient.message(e, L10n.t("Transitous is busy right now. Try again in a moment."))) }
+            _state.update { it.copy(error = io.github.elija7580.publit.data.ApiMessages.of(e)) }
             // Try again soon, then less often while it keeps failing (10, 20, 40, 60 s): retrying every 10 s
             // kept a busy server (HTTP 429) busy and the board never came back.
             failures++

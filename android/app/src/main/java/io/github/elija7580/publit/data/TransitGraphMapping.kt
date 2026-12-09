@@ -1,0 +1,483 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+
+package io.github.elija7580.publit.data
+
+import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.core.LatLon
+import kotlinx.serialization.json.JsonArray
+import java.time.Instant
+
+/** A station the app has seen in a map answer: the number its board routes take, its permanent id, name and position. */
+data class StationRef(val id: Int, val globalId: String, val name: String, val lat: Double, val lon: Double)
+
+/**
+ * A planned leg's delay fact from the map's recorded history: the usual departure delay at its boarding stop ([delay] is
+ * "Late" or "Early", as the server gives it), with the minutes and the number of recorded runs it was read from. [legIndex] is
+ * the leg's index in the planned route. No chance and no percentage: the app never shows one.
+ */
+data class LegDelayFact(
+    val legIndex: Int,
+    val delay: String?,
+    val minutesLow: Int?,
+    val minutesHigh: Int?,
+    val observations: Long?,
+    val notRunOneIn: Int?,
+    val cancelledOneIn: Int?,
+    val notable: Boolean,
+)
+
+/**
+ * The delay facts of a planned route. [badge] is the server's reliability word ("Reliable", "UsuallyOk", "Risky" or "NoData"),
+ * or null when the answer carried no reliability read. "NoData" is shown as "Not enough history yet", never as a guess.
+ */
+data class DelayFacts(val badge: String?, val legs: List<LegDelayFact>)
+
+/** One notice of a station's agency: its header and description as the server gives them; [ai] when an AI reading made it. */
+data class StopNotice(val header: String, val description: String, val url: String?, val ai: Boolean)
+
+/** The notices one agency has at a station (`stations/{id}/notices`). */
+data class StopNoticeGroup(val operatorGlobalId: String, val operatorName: String, val notices: List<StopNotice>)
+
+/**
+ * Pure mapping from TransitGraphAPI's answers to the app's own models (Itinerary, Leg, StopTime, GeocodeMatch, RentalsResponse).
+ * No network and no Android types here, so the JVM tests can drive it with fixtures.
+ *
+ * Rules that hold throughout: a missing coordinate or time is absence (the item is dropped, never placed at 0,0 or "now"); a
+ * place time is shown in the place's own zone, and a zone the answer does not give stays null (the screen says so); an
+ * itinerary with a leg that cannot be read is dropped whole, never shown with the leg missing.
+ */
+internal object TransitGraphMapping {
+
+    /** An ISO instant. Instants without an offset are read as UTC (every `…Utc` field is UTC by contract). Anything else is null. */
+    fun instant(text: String?): Instant? {
+        val value = text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val withZone = if (value.endsWith("Z") || Regex("[+-]\\d\\d:?\\d\\d$").containsMatchIn(value)) value else value + "Z"
+        return runCatching { InstantSerializer.parse(withZone) }.getOrNull()
+    }
+
+    /** The app's mode name for a board row's route type (the server's RouteType names). Unknown types are OTHER. */
+    fun modeOfRouteType(name: String?): String = when (name?.lowercase()) {
+        "tram", "cabletram" -> "TRAM"
+        "subway" -> "SUBWAY"
+        "train" -> "RAIL"
+        "bus" -> "BUS"
+        "ferry" -> "FERRY"
+        "cablecar" -> "CABLE_CAR"
+        "funicular" -> "FUNICULAR"
+        "trolleybus" -> "TROLLEYBUS"
+        "monorail" -> "MONORAIL"
+        "airplane" -> "AIRPLANE"
+        "bicycle" -> "BIKE"
+        "scooter" -> "RENTAL"
+        else -> "OTHER"
+    }
+
+    /** FNV-1a, 64 bit, as hex: a stable short key for a text (the itinerary ids, the response cache file names). */
+    fun stableKey(text: String): String {
+        var h = -0x340d631b7bdddcdbL
+        for (b in text.toByteArray()) { h = h xor (b.toLong() and 0xff); h *= 0x100000001b3L }
+        return java.lang.Long.toHexString(h)
+    }
+
+    /** A station from a station list (StationResponse): needs its permanent id and a position. */
+    fun station(dto: StationDto): StationRef? {
+        val globalId = dto.globalId?.takeIf { it.isNotBlank() } ?: return null
+        val lat = dto.latitude ?: return null
+        val lon = dto.longitude ?: return null
+        return StationRef(dto.id, globalId, dto.name, lat, lon)
+    }
+
+    /** The stations a search row covers (its members, with their permanent ids): the ones the app can ask boards for. */
+    fun searchStations(row: SearchRowDto): List<StationRef> {
+        val members = row.station?.members.orEmpty()
+        return members.mapNotNull { member ->
+            val globalId = member.globalId?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val lat = member.lat ?: return@mapNotNull null
+            val lon = member.lon ?: return@mapNotNull null
+            StationRef(member.id, globalId, row.title, lat, lon)
+        }
+    }
+
+    // --- Planning ------------------------------------------------------------------------------------------------
+
+    /** The `POST plan` body for the app's search. Throws when the rider's filters leave no transit mode at all. */
+    fun planRequest(from: LatLon, to: LatLon, time: Instant?, arriveBy: Boolean, options: RouteOptions): PlanRequestDto {
+        val chosen = options.transitModesValue
+        val modes = chosen?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+        if (chosen != null && modes.isNullOrEmpty()) throw ApiException(L10n.t("Choose at least one kind of transport."))
+        return PlanRequestDto(
+            fromLat = from.lat, fromLon = from.lon, toLat = to.lat, toLon = to.lon,
+            departAt = time?.toString(), arriveBy = arriveBy,
+            transitModes = modes, includeSharedMobility = options.sharing, wheelchair = options.wheelchair,
+        )
+    }
+
+    /**
+     * The plan answer: a bare list of itineraries (the headers say whether it is partial or truncated). An itinerary that cannot
+     * be read is left out, and then the answer counts as partial, so the screen can say so.
+     */
+    fun planAnswer(body: String, headers: Map<String, String>): PlanResponse {
+        val entries = apiJson.parseToJsonElement(body) as? JsonArray ?: throw ApiException(L10n.t("Something went wrong. Please try again."))
+        val itineraries = ArrayList<Itinerary>()
+        var dropped = 0
+        for (entry in entries) {
+            val dto = runCatching { apiJson.decodeFromJsonElement(PlanItineraryDto.serializer(), entry) }.getOrNull()
+            val itinerary = dto?.let { itinerary(it) }
+            if (itinerary == null) dropped++ else itineraries += itinerary
+        }
+        return PlanResponse(
+            itineraries = itineraries,
+            partial = headers["x-plan-partial"] == "true" || dropped > 0,
+            truncated = headers["x-plan-truncated"]?.takeIf { it.isNotBlank() },
+        )
+    }
+
+    fun itinerary(dto: PlanItineraryDto): Itinerary? {
+        val legs = ArrayList<Leg>(dto.legs.size)
+        for (legDto in dto.legs) legs += (leg(legDto) ?: return null)
+        if (legs.isEmpty()) return null
+        val start = instant(dto.startTime) ?: legs.first().startTime
+        val end = instant(dto.endTime) ?: legs.last().endTime
+        val itinerary = Itinerary(
+            duration = dto.durationSeconds,
+            startTime = start,
+            endTime = end,
+            transfers = (legs.count { it.isTransit } - 1).coerceAtLeast(0),
+            legs = legs,
+        )
+        // The key a refresh finds the route by (the server's ids change with every delay).
+        return itinerary.copy(id = stableKey(itinerary.routeKey + "@" + start.epochSecond))
+    }
+
+    fun leg(dto: PlanLegDto): Leg? {
+        val start = instant(dto.startTime) ?: return null
+        val end = instant(dto.endTime) ?: return null
+        val scheduledStart = instant(dto.scheduledStartTime)
+        val scheduledEnd = instant(dto.scheduledEndTime)
+        val from = place(dto.from, arrival = null, departure = start, scheduledArrival = null, scheduledDeparture = scheduledStart, zone = dto.fromTimeZone)
+            ?: return null
+        val to = place(dto.to, arrival = end, departure = null, scheduledArrival = scheduledEnd, scheduledDeparture = null, zone = dto.toTimeZone)
+            ?: return null
+        val stops = dto.intermediateStops?.mapNotNull { stop ->
+            val lat = stop.lat ?: return@mapNotNull null
+            val lon = stop.lon ?: return@mapNotNull null
+            Place(
+                name = stop.name.orEmpty(), lat = lat, lon = lon,
+                arrival = instant(stop.arrivalUtc), departure = instant(stop.departureUtc),
+            )
+        }
+        return Leg(
+            mode = dto.mode,
+            from = from,
+            to = to,
+            duration = (end.epochSecond - start.epochSecond).toInt().coerceAtLeast(0),
+            startTime = start,
+            endTime = end,
+            scheduledStartTime = scheduledStart,
+            scheduledEndTime = scheduledEnd,
+            realTime = dto.realtimeState,
+            distance = dto.distanceMeters,
+            // The answer has no headsign or line colours: the screens fall back to the mode's own (reported as a gap).
+            routeShortName = dto.routeShortName,
+            displayName = dto.routeLongName,
+            operatorGlobalId = dto.operatorGlobalId,
+            tripId = dto.tripGtfsId,
+            cancelled = if (dto.isTransit) dto.isCancelled else null,
+            intermediateStops = stops,
+            alerts = dto.alerts.map { planAlert(it) },
+            legGeometry = dto.geometry?.takeIf { it.isNotBlank() }?.let { EncodedPolyline(points = it, precision = 5) },
+            tripShortName = dto.tripShortName,
+        )
+    }
+
+    private fun place(
+        dto: PlanPlaceDto?,
+        arrival: Instant?,
+        departure: Instant?,
+        scheduledArrival: Instant?,
+        scheduledDeparture: Instant?,
+        zone: String?,
+    ): Place? {
+        val place = dto ?: return null
+        val lat = place.lat ?: return null
+        val lon = place.lon ?: return null
+        return Place(
+            name = place.name ?: place.operatorStopName.orEmpty(),
+            // The MOTIS stop id stays on the stop (journeys/status reads it). The station's permanent id is kept beside it;
+            // the client gives the place its board number (parentId) once that station has been seen in an answer.
+            stopId = place.stopId,
+            globalId = place.stationGlobalId,
+            lat = lat,
+            lon = lon,
+            tz = zone,
+            arrival = arrival,
+            departure = departure,
+            scheduledArrival = scheduledArrival,
+            scheduledDeparture = scheduledDeparture,
+            track = place.track,
+        )
+    }
+
+    private fun planAlert(dto: PlanAlertDto): Alert =
+        Alert(headerText = dto.header.orEmpty(), descriptionText = dto.description.orEmpty(), url = dto.noticeUrl, effect = dto.effect)
+
+    private fun departureAlert(dto: DepartureAlertDto): Alert = Alert(
+        headerText = dto.header.orEmpty(),
+        descriptionText = dto.description.orEmpty(),
+        url = dto.url,
+        effect = dto.effect,
+        severityLevel = dto.severity,
+    )
+
+    /** The legs of [itinerary] that `journeys/status` can check, with their index in the itinerary (a leg with no operator cannot be asked). */
+    fun journeyStatusRequest(itinerary: Itinerary): Pair<JourneyStatusRequestDto, List<Int>> {
+        val indices = ArrayList<Int>()
+        val legs = ArrayList<JourneyStatusLegRequestDto>()
+        itinerary.legs.forEachIndexed { index, leg ->
+            val operator = leg.operatorGlobalId
+            if (leg.isTransit && !operator.isNullOrBlank()) {
+                indices += index
+                legs += JourneyStatusLegRequestDto(
+                    operatorGlobalId = operator,
+                    tripId = leg.tripId,
+                    fromStopId = leg.from.stopId,
+                    toStopId = leg.to.stopId,
+                    startTime = leg.startTime.toString(),
+                    endTime = leg.endTime.toString(),
+                    scheduledStartTime = leg.scheduledStartTime?.toString(),
+                    scheduledEndTime = leg.scheduledEndTime?.toString(),
+                    routeShortName = leg.routeShortName,
+                    fromName = leg.from.name,
+                    toName = leg.to.name,
+                )
+            }
+        }
+        return JourneyStatusRequestDto(legs = legs) to indices
+    }
+
+    /**
+     * The route with the live times `journeys/status` gives: a leg whose trip status is known takes its estimated times and its
+     * cancellation; a leg with no known status keeps what the plan said.
+     */
+    fun applyJourneyStatus(itinerary: Itinerary, indices: List<Int>, status: JourneyStatusResponseDto): Itinerary {
+        if (status.legs.size != indices.size) throw ApiException(L10n.t("Something went wrong. Please try again."))
+        val legs = itinerary.legs.toMutableList()
+        indices.forEachIndexed { k, index ->
+            val answer = status.legs[k]
+            if (!answer.tripStatusKnown) return@forEachIndexed
+            val leg = legs[index]
+            val estimatedStart = instant(answer.estimatedDepartureUtc)
+            val estimatedEnd = instant(answer.estimatedArrivalUtc)
+            val start = estimatedStart ?: leg.startTime
+            val end = estimatedEnd ?: leg.endTime
+            legs[index] = leg.copy(
+                startTime = start,
+                endTime = end,
+                cancelled = answer.cancelled,
+                realTime = answer.delayMeasured && (estimatedStart != null || estimatedEnd != null),
+                from = leg.from.copy(departure = start),
+                to = leg.to.copy(arrival = end),
+            )
+        }
+        return itinerary.copy(legs = legs, startTime = legs.first().startTime, endTime = legs.last().endTime)
+    }
+
+    // --- Boards --------------------------------------------------------------------------------------------------
+
+    /** One board row at [station], its times in the board's [zone] (null when the answer gave none). Null without a scheduled time. */
+    fun stopTime(dto: DepartureDto, station: StationRef, zone: String?): StopTime? {
+        val scheduled = instant(dto.scheduledDepartureUtc) ?: return null
+        val estimated = instant(dto.estimatedDeparture)
+        val place = Place(
+            name = station.name,
+            // A station's board is asked by its number, the map's own (stations/{id}/departures); its permanent id rides beside it.
+            stopId = station.id.toString(),
+            globalId = station.globalId,
+            lat = station.lat,
+            lon = station.lon,
+            tz = zone,
+            departure = estimated ?: scheduled,
+            scheduledDeparture = scheduled,
+            alerts = dto.alerts.map { departureAlert(it) },
+        )
+        return StopTime(
+            place = place,
+            mode = modeOfRouteType(dto.routeType),
+            realTime = estimated != null && dto.delayMeasured,
+            headsign = dto.direction,
+            routeShortName = dto.routeName,
+            displayName = dto.routeName,
+            tripId = dto.tripId,
+            cancelled = dto.isCancelled,
+            tripCancelled = dto.isCancelled,
+        )
+    }
+
+    /**
+     * A live vehicle's whole trip as one ride, from its first stop to its last, with the stops between. Each stop must name a
+     * station [known] by its number and have a time; a trip with a stop that cannot be placed, or with fewer than two stops,
+     * is null. A position is never guessed.
+     */
+    fun vehicleTrip(dto: VehicleTripDto, key: String, known: Map<String, StationRef>): Itinerary? {
+        if (!dto.found) return null
+        val stops = dto.stops.filter { !it.skipped }
+        if (stops.size < 2) return null
+        val placed = ArrayList<Place>(stops.size)
+        for (stop in stops) {
+            val station = stop.stationId?.let { known[it.toString()] } ?: return null
+            val delay = (stop.delaySeconds ?: 0).toLong()
+            val scheduledArrival = instant(stop.scheduledArrivalUtc)
+            val scheduledDeparture = instant(stop.scheduledDepartureUtc)
+            placed += Place(
+                name = station.name,
+                stopId = station.id.toString(),
+                globalId = station.globalId,
+                lat = station.lat,
+                lon = station.lon,
+                tz = dto.timeZone,
+                arrival = instant(stop.estimatedArrivalUtc) ?: scheduledArrival?.plusSeconds(delay),
+                departure = scheduledDeparture?.plusSeconds(delay),
+                scheduledArrival = scheduledArrival,
+                scheduledDeparture = scheduledDeparture,
+            )
+        }
+        val first = placed.first()
+        val last = placed.last()
+        val start = first.departure ?: return null
+        val end = last.arrival ?: return null
+        val leg = Leg(
+            mode = modeOfRouteType(dto.routeType),
+            from = first,
+            to = last,
+            duration = (end.epochSecond - start.epochSecond).toInt().coerceAtLeast(0),
+            startTime = start,
+            endTime = end,
+            scheduledStartTime = first.scheduledDeparture,
+            scheduledEndTime = last.scheduledArrival,
+            realTime = dto.hasRealtime,
+            headsign = dto.tripHeadsign,
+            routeShortName = dto.routeShortName,
+            displayName = dto.routeLongName,
+            tripId = key,
+            cancelled = dto.cancelled,
+            intermediateStops = placed.subList(1, placed.size - 1).takeIf { it.isNotEmpty() },
+        )
+        return Itinerary(id = stableKey(key), duration = leg.duration, startTime = start, endTime = end, transfers = 0, legs = listOf(leg))
+    }
+
+    /** A trip id of ours: a MOTIS trip id (`YYYYMMDD_HH:MM_{tag}_{version}:{trip}`), the form a planned leg carries. */
+    fun isMotisTripId(id: String): Boolean = Regex("^\\d{8}_\\d{2}:\\d{2}_.+:.+$").matches(id)
+
+    /**
+     * A live vehicle from `realtime/vehicles` as a track of one piece: the server's reported position, held from [start] to
+     * [end]. The answer has no next stop and no shape, so the vehicle is drawn where it was reported and never moved along a
+     * route. Its id is the key `veh:{feedId}:{vehicleId}` that [TransitousClient.trip] reads back. A vehicle with no feed id or
+     * no position is left out.
+     */
+    fun vehicleTrack(dto: VehicleResponseDto, start: Instant, end: Instant): VehicleTrack? {
+        val feedId = dto.feedId?.takeIf { it.isNotBlank() } ?: return null
+        if (dto.vehicleId.isBlank()) return null
+        val lat = dto.latitude ?: return null
+        val lon = dto.longitude ?: return null
+        val mode = modeOfRouteType(dto.routeType)
+        val delay = dto.delaySeconds?.let { Math.round(it / 60.0).toInt() } ?: 0
+        val piece = VehicleTrack.Piece(start, end, PolylineRuler(listOf(LatLon(lat, lon))), "", delay)
+        val name = TransitLabels.clean(dto.routeShortName) ?: TransitLabels.clean(dto.routeLongName) ?: ModeStyle.label(mode)
+        return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, LiveMap.colorHex(dto.routeColor, mode), dto.isRealtime, listOf(piece))
+    }
+
+    /**
+     * The delay facts of a planned route from its `journeys/status` answer. [indices] are the itinerary's legs that were asked
+     * for, in request order: a habit's legIndex is its position there. A habit that points past them is left out. The answer's
+     * chance is never read.
+     */
+    fun delayFacts(status: JourneyStatusResponseDto, indices: List<Int>): DelayFacts {
+        val reliability = status.reliability ?: return DelayFacts(badge = null, legs = emptyList())
+        val legs = reliability.legs.mapNotNull { habit ->
+            val index = indices.getOrNull(habit.legIndex) ?: return@mapNotNull null
+            LegDelayFact(
+                legIndex = index,
+                delay = habit.delay,
+                minutesLow = habit.minutesLow,
+                minutesHigh = habit.minutesHigh,
+                observations = habit.observations,
+                notRunOneIn = habit.notRunOneIn,
+                cancelledOneIn = habit.cancelledOneIn,
+                notable = habit.notable,
+            )
+        }
+        return DelayFacts(badge = reliability.badge.takeIf { it.isNotBlank() }, legs = legs)
+    }
+
+    /**
+     * A station's notices by agency, from `stations/{id}/notices`. A notice with neither a header nor a description is
+     * left out, and an agency with none left is left out. The notice's words are the server's, unchanged.
+     */
+    fun stopNotices(groups: List<AgencyNoticesDto>): List<StopNoticeGroup> = groups.mapNotNull { group ->
+        val notices = group.items.mapNotNull { item ->
+            val header = item.header.orEmpty().trim()
+            val description = item.description.orEmpty().trim()
+            if (header.isEmpty() && description.isEmpty()) null
+            else StopNotice(header = header, description = description, url = item.noticeUrl?.takeIf { it.isNotBlank() }, ai = item.ai)
+        }
+        val unique = distinctNotices(notices)
+        if (unique.isEmpty()) null else StopNoticeGroup(operatorGlobalId = group.operatorGlobalId, operatorName = group.operatorName, notices = unique)
+    }
+
+    /**
+     * One notice per header: the server can list a notice twice (its title alone, then with its text), and the same
+     * notice comes once per saved stop. The copy with the longest text is kept, in the order first seen.
+     */
+    fun distinctNotices(notices: List<StopNotice>): List<StopNotice> {
+        val byHeader = LinkedHashMap<String, StopNotice>()
+        notices.forEach { n ->
+            val key = n.header.ifEmpty { n.description }.lowercase()
+            val kept = byHeader[key]
+            if (kept == null || n.description.length > kept.description.length) byHeader[key] = n
+        }
+        return byHeader.values.toList()
+    }
+
+    // --- Places and rentals --------------------------------------------------------------------------------------
+
+    /** A search row as the app's place-search model. Station rows are "STOP" and carry their permanent id. */
+    fun geocodeMatch(row: SearchRowDto): GeocodeMatch? {
+        val lat = row.lat ?: return null
+        val lon = row.lon ?: return null
+        val isStation = row.station != null || row.kind.equals("station", ignoreCase = true)
+        return GeocodeMatch(
+            type = if (isStation) "STOP" else row.kind.uppercase(),
+            name = row.title,
+            id = row.station?.members?.firstOrNull()?.globalId.orEmpty(),
+            lat = lat,
+            lon = lon,
+            country = row.countryCode,
+            areas = listOfNotNull(row.area?.let { GeocodeArea(it) }),
+        )
+    }
+
+    /** Bike and scooter stations and free vehicles. A free vehicle's answer names no provider, so its provider group is empty. */
+    fun rentals(stations: List<MobilityStationDto>, vehicles: List<MobilityVehicleDto>): RentalsResponse {
+        val stationRows = stations.mapNotNull { s ->
+            val lat = s.latitude ?: return@mapNotNull null
+            val lon = s.longitude ?: return@mapNotNull null
+            RentalsResponse.Station(
+                id = s.stationId,
+                providerGroupId = s.providerName,
+                name = s.name,
+                lat = lat,
+                lon = lon,
+                numVehiclesAvailable = s.availableVehicles,
+                formFactors = listOf(s.formFactor),
+            )
+        }
+        val vehicleRows = vehicles.mapNotNull { v ->
+            val lat = v.latitude ?: return@mapNotNull null
+            val lon = v.longitude ?: return@mapNotNull null
+            RentalsResponse.Vehicle(id = v.vehicleId, providerGroupId = "", lat = lat, lon = lon, formFactor = v.formFactor)
+        }
+        val groups = stations.map { it.providerName }.distinct().map { RentalsResponse.Group(id = it, name = it) }
+        return RentalsResponse(providerGroups = groups, stations = stationRows, vehicles = vehicleRows)
+    }
+}

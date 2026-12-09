@@ -51,6 +51,8 @@ object ModeStyle {
     private val highSpeedCodes = setOf("ICE", "ECE", "RJ", "RJX", "TGV", "INOUI", "OUIGO", "FR", "FA", "AVE", "EST", "ES", "THA", "EUROSTAR", "RAILJET", "FRECCIAROSSA")
     private val intercityCodes = setOf("IC", "ICD", "INTERCITY", "EC", "IR", "IRE", "INTERREGIO", "WB", "FLX", "FB", "ALVIA", "SC", "EX", "ICN", "ICL", "EIC", "TLK")
     private val nightCodes = setOf("NJ", "EN", "NIGHTJET", "EURONIGHT")
+    fun isTrain(mode: String): Boolean = mode in railModes
+
     private val railModes = setOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL")
 
     /** The tier of a train from its mode and names; null off the rails and for S-Bahn (iOS `ModeStyle.railTier`). */
@@ -111,7 +113,7 @@ object TransitLabels {
     fun identity(value: String): String = value.uppercase().filter { it.isLetterOrDigit() }
 
     /*
-     * Austrian regional trains (ÖBB feed in Transitous): the feed puts the train number in the short name
+     * Austrian regional trains (ÖBB feed; seen in Transitous, the router until 09.12.2026): the feed puts the train number in the short name
      * ("REX 2855", "R 6050"), which changes with every run, while people and the ÖBB app know the line
      * ("REX 4" Krems – Wien, "R 44" Krems – St. Pölten). The line is in the route ID: "…Data-2026_2-RW4-j26-…"
      * = category 2 (REX), line 4; "_3-R44-" = R 44; "_4-CJ5-" = CJX 5. Only REX, R and CJX are renamed;

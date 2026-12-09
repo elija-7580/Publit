@@ -8,7 +8,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** One vehicle trip between two consecutive stops, with the shape it travels on (/api/v6/map/trips). */
+/** One vehicle trip between two consecutive stops, with the shape it travels on (built from the map's vehicle positions since 09.12.2026). */
 @Serializable
 data class TripSegment(
     val trips: List<TripInfo> = emptyList(), val routeColor: String? = null, val mode: String, val distance: Double = 0.0,
@@ -18,7 +18,7 @@ data class TripSegment(
     @Serializable data class TripInfo(val tripId: String, val displayName: String? = null, val routeShortName: String? = null)
 }
 
-/** Bike and scooter sharing in a map rectangle (/api/v1/rentals). */
+/** Bike and scooter sharing in a map rectangle (the map's mobility stations and vehicles). */
 @Serializable
 data class RentalsResponse(val providerGroups: List<Group> = emptyList(), val stations: List<Station> = emptyList(), val vehicles: List<Vehicle> = emptyList()) {
     @Serializable data class Group(val id: String, val name: String, val color: String? = null)
@@ -372,7 +372,7 @@ object LiveMap {
             val key = shapeKey(s, color, straight = !way.followsTracks)
             shapes.getOrPut(key) { LineShape(key, s.mode, color, points) }
             if (!moves(s.mode, tier)) continue
-            // Without live data from Transitous, the delay the departure board found (extra live sources such as
+            // Without live data from the router, the delay the departure board found (extra live sources such as
             // VRR's) moves the vehicle too (wish #58).
             val shift = if (s.realTime) 0L else knownShift(s, known[trip.tripId])
             val departure = s.departure.plusSeconds(shift)

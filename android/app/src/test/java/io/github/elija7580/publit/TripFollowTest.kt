@@ -15,7 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The watch keeps the trip's times live from Transitous while the phone is out of reach (Publit#242). */
+/** Moving the trip's times on the watch by the rides' current times while the phone is out of reach (Publit#242). */
 class TripFollowTest {
     private val min = 60_000L
     private val t0 = 1_800_000_000_000L

@@ -30,7 +30,9 @@ class PublitApplication : Application() {
         runCatching { version()?.let { BuildConfigInfo.version = it } }
         runCatching { loadStrings() }
         if (BuildConfig.DEMO_API.isNotEmpty()) demoDefaults()
-        io.github.elija7580.publit.live.LiveOverlay.enabled = getSharedPreferences("publit", MODE_PRIVATE).getBoolean("extraLiveSources", true)
+        // The extra live sources (Wiener Linien, ÖBB, VRR …) found rides by Transitous' stop and trip ids; with the map's
+        // data (TransitGraph) they are off until they are checked against its ids (09.12.2026).
+        io.github.elija7580.publit.live.LiveOverlay.enabled = false
         io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.DelayHistoryStore.init(this)
@@ -40,11 +42,10 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
-        client = if (BuildConfig.DEMO_API.isNotEmpty()) TransitousClient(base = BuildConfig.DEMO_API, cacheDir = null)
-            else TransitousClient(cacheDir = cacheDir)
+        // The map's API (TransitGraph) for every build, the screenshot build included.
+        client = TransitousClient(cacheDir = cacheDir)
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
-        Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
         Thread { runCatching { client.pruneDisk() } }.start()
         // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
         io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
@@ -71,11 +72,11 @@ class PublitApplication : Application() {
         }
     }
 
-    /** Screenshot builds only (android/screenshots): skip onboarding, no extra live sources besides the demo server. */
+    /** Screenshot builds only (android/screenshots): skip onboarding and the "What's new" note. */
     private fun demoDefaults() {
         val p = getSharedPreferences("publit", MODE_PRIVATE)
         // Demo data has no onboarding and no "What's new" note or story in front of the views (publit://whatsnew opens it).
-        if (!p.contains("onboardingDone")) p.edit().putBoolean("onboardingDone", true).putBoolean("extraLiveSources", false)
+        if (!p.contains("onboardingDone")) p.edit().putBoolean("onboardingDone", true)
             .putInt(io.github.elija7580.publit.data.ReleaseNotes.SEEN_BUILD_KEY, Int.MAX_VALUE)
             .putLong(io.github.elija7580.publit.data.ReleaseNotes.SEEN_VERSION_KEY, Long.MAX_VALUE).apply()
     }

@@ -25,13 +25,6 @@ class PlanViaSectionsTest {
         startTime = legs.first().startTime, endTime = legs.last().endTime, transfers = maxOf(0, legs.count { it.isTransit } - 1), legs = legs.toList())
     private fun via(id: String, stay: Int = 0) = PlanVia(id, id, stay)
 
-    @Test fun stopsInBetweenGoToTheServerInOrderWithTheirStays() {
-        assertEquals(emptyList<Pair<String, String>>(), PlanVia.query(emptyList()))
-        assertEquals(listOf("via" to "a,b", "viaMinimumStay" to "10,0"), PlanVia.query(listOf(via("a", 10), via("b"))))
-        // More than the server takes: the first two.
-        assertEquals(listOf("via" to "a,b", "viaMinimumStay" to "0,0"), PlanVia.query(listOf(via("a"), via("b"), via("c", 5))))
-    }
-
     @Test fun stopsInBetweenAddMoveAndReplace() {
         var list = PlanVia.added(emptyList(), via("a"))
         list = PlanVia.added(list, via("a"))

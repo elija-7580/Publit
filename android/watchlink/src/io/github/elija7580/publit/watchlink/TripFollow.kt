@@ -7,17 +7,17 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * The watch keeps the trip's times live by itself while the phone is out of reach (Publit#242). The phone sends,
- * with every state, a reference for each ride: the vehicle's trip id at Transitous, where it is boarded and left,
- * and the times the phone showed. Out of reach, the watch asks Transitous for those rides (the same open API the
- * phone uses; no Publit server) and moves the countdown, the vehicle's time and the arrival by as much as the
- * rides moved since the phone's last state. The phone's next state replaces all of it.
+ * Moving the trip's times on the watch while the phone is out of reach (Publit#242). The phone sends, with every
+ * state, a reference for each ride: the vehicle's trip id, where it is boarded and left, and the times the phone
+ * showed. Given the rides' current times, the countdown, the vehicle's time and the arrival move by as much as the
+ * rides moved since the phone's last state; the phone's next state replaces all of it. Since 09.12.2026 the watch
+ * fetches no times itself (it calls no server), so nothing asks for the rides out of reach for now.
  */
 object TripFollow {
-    /** One ride of the trip as the phone sent it: leg index, Transitous trip id, stop ids, times shown (epoch ms). */
+    /** One ride of the trip as the phone sent it: leg index, trip id, stop ids, times shown (epoch ms). */
     data class LegRef(val leg: Int, val trip: String, val from: String, val to: String, val dep: Long, val arr: Long)
 
-    /** A stop of a ride as Transitous gives it now (epoch ms; null where the feed has no time). */
+    /** A stop of a ride as the timetable gives it now (epoch ms; null where the feed has no time). */
     data class StopTime(val stopId: String, val arrival: Long?, val departure: Long?)
 
     /** The times on the watch that move with the rides. */
@@ -64,7 +64,7 @@ object TripFollow {
         return Times(next, base.legTime?.plus(lineShift), base.end + endShift, delay)
     }
 
-    /** The rides to ask Transitous for: the one shown and the last one (once when they are the same). */
+    /** The rides to ask about: the one shown and the last one (once when they are the same). */
     fun wanted(refs: List<LegRef>, lineLeg: Int?): List<LegRef> =
         listOfNotNull(refs.firstOrNull { it.leg == lineLeg }, refs.maxByOrNull { it.leg }).distinct()
 }

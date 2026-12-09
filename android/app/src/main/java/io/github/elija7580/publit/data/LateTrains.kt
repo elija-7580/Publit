@@ -5,7 +5,7 @@ package io.github.elija7580.publit.data
 import java.time.Instant
 
 /**
- * Late trains in a route search (iOS LateTrains, build 110). Transitous plans Austria and other regions on
+ * Late trains in a route search (iOS LateTrains, build 110). Transitous (the router until 09.12.2026) planned Austria and other regions on
  * the timetable; the delays come from other operators afterwards (LiveOverlay). So a train whose timetable
  * departure has passed is missing from a "now" search although it is late and still leaves (feedback
  * 27 Nov 2026: "the train is late, the app shows it on time, then it is gone").

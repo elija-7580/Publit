@@ -32,8 +32,6 @@ class AreaSectionPlanTest {
         assertTrue(list.isNotEmpty())
         assertTrue(list.all { it.preModes == null && it.postModes != null })
         assertTrue(AreaPlan.carSeconds(5) in AreaPlan.MIN_CAR_SECONDS..AreaPlan.MAX_STREET_SECONDS)
-        val q = AreaPlan.query(listOf("fromPlace" to "a", "postTransitModes" to "WALK"), list.first())
-        assertEquals(1, q.count { it.first == "postTransitModes" })
     }
 
     @Test fun areaTrimsTheStreetPartAndKeepsTheRides() {

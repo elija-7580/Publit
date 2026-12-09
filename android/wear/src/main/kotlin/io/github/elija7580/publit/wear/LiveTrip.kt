@@ -138,12 +138,12 @@ object LiveTripStore {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)?.let(LiveTrip::parse)
 
     private val refreshed = MutableStateFlow<Long?>(null)
-    /** When the watch last moved the times itself from Transitous (null since the phone's last state). */
+    /** When the watch last moved the times itself (null since the phone's last state). Nothing moves them since 09.12.2026. */
     val refreshedAt: StateFlow<Long?> get() = refreshed
 
     /**
-     * The phone's last state with the times the watch got from Transitous while the phone is out of reach
-     * (TripFollower). Not stored: the phone's own state stays the base, and its next one replaces this.
+     * The phone's last state, with the times the watch has since shifted by. Not stored: the phone's own state
+     * stays the base, and its next one replaces this. (The watch fetches no times itself any more.)
      */
     fun follow(ctx: Context, tripId: String, times: TripFollow.Times, at: Long) {
         val base = phoneState(ctx)?.takeIf { it.id == tripId } ?: return

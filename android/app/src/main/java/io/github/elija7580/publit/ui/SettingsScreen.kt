@@ -352,37 +352,10 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     Group(L10n.t("Data"), footer = listOf(
                         L10n.t("Times marked live come from the operator's real-time feed; all others are timetable times."),
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
-                        LinkRow(L10n.t("Routing and timetables: Transitous and its data sources")) { open("https://transitous.org/sources/") }
+                        // Routing, timetables and live times come from the map's API (TransitGraph), which lists its sources and licences.
+                        LinkRow(L10n.t("Data sources")) { open(io.github.elija7580.publit.data.AppConfig.mapBaseUrl + "map/data-sources.html") }
                         Line()
                         LinkRow(L10n.t("Map data © OpenStreetMap contributors")) { open("https://www.openstreetmap.org/copyright") }
-                        Line()
-                        var extra by remember { mutableStateOf(prefs.getBoolean("extraLiveSources", true)) }
-                        SwitchRow(L10n.t("Live data from more operators"), extra) {
-                            extra = it; prefs.edit().putBoolean("extraLiveSources", it).apply(); io.github.elija7580.publit.live.LiveOverlay.enabled = it
-                        }
-                        Line()
-                        var sources by remember { mutableStateOf(false) }
-                        LinkRow(L10n.t("Live data sources")) { sources = !sources }
-                        if (sources) Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Transitous" to ("Europe and beyond" to "Routes, timetables and live times where operators publish them"),
-                                "Wiener Linien" to ("Vienna" to "Live departures, disruptions, lifts out of service"),
-                                "ÖBB" to ("Austria" to "Trains, and buses and trams where reported: delays, cancellations, construction work"),
-                                "search.ch" to ("Switzerland" to "Delays, cancellations and track changes of trains, trams, buses and boats"),
-                                "VRR" to ("North Rhine-Westphalia" to "Live times of buses, trams and trains where Transitous has none"),
-                                "VBB" to ("Berlin and Brandenburg" to "Live times of buses, trams and trains where Transitous has none"),
-                                "RMV" to ("Hesse" to "Live times of buses, trams and trains where Transitous has none"),
-                                "VBN" to ("Lower Saxony and Bremen" to "Live times of buses, trams and trains where Transitous has none"),
-                                "NAH.SH" to ("Schleswig-Holstein" to "Live times of buses, trams and trains where Transitous has none"),
-                                "VRN" to ("Rhineland-Palatinate" to "Live times of buses, trams and trains where Transitous has none"),
-                                "ACTV" to ("Venice" to "Live times of waterbuses and buses"),
-                                "SL" to ("Stockholm" to "Live departures and disruptions"),
-                                "Carris Metropolitana" to ("Lisbon area" to "Live times of buses around Lisbon"),
-                                "TfL" to ("London" to "Line status and disruptions (Powered by TfL Open Data)"),
-                            ).forEach { (n, d) ->
-                                Column { Text(n + " · " + L10n.t(d.first), fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text(L10n.t(d.second), color = ink.muted, fontSize = 13.sp) }
-                            }
-                            Text(L10n.t("The extra operators only get the stop, line and time of a ride, never your location or account."), color = ink.muted, fontSize = 13.sp)
-                        }
                     }
                 }
                 item {
@@ -468,7 +441,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
-    DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
+    DATA("Data", Icons.Filled.Storage, listOf("Data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));
 

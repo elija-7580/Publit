@@ -3,8 +3,6 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
-import io.github.elija7580.publit.data.CoverageArea
-import io.github.elija7580.publit.data.CoverageLevel
 import io.github.elija7580.publit.data.LineColors
 import io.github.elija7580.publit.data.LineShape
 import io.github.elija7580.publit.data.LiveMap
@@ -124,15 +122,5 @@ class MapLookTest {
         assertEquals("the short bus hop stays, the long straight one goes", 1, city.shapes.size)
         val detail = LiveMap.build(segs, ModeFilter(), 5, 1.0, tier = LiveMap.Tier.DETAIL, buses = true)
         assertEquals("close in both stay", 2, detail.shapes.size)
-    }
-
-    /** A U shape: the middle of its bounds lies in the gap of the U, the gap's label goes into an arm. */
-    @Test fun gapLabelLiesInside() {
-        val u = listOf(LatLon(0.0, 0.0), LatLon(0.0, 3.0), LatLon(3.0, 3.0), LatLon(3.0, 2.0),
-            LatLon(1.0, 2.0), LatLon(1.0, 1.0), LatLon(3.0, 1.0), LatLon(3.0, 0.0))
-        val area = CoverageArea("u", CoverageLevel.NONE, emptyList(), "U", "U", "", null, listOf(u))
-        val p = area.labelPoint
-        assertNotNull(p)
-        assertTrue(area.contains(p!!))
     }
 }

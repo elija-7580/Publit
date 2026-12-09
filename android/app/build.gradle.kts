@@ -40,7 +40,10 @@ android {
         // Optional Google Wallet export: the signing service's HTTPS URL (services/google-wallet-signer).
         // Without it the button stays hidden. The issuer key never goes into the app.
         manifestPlaceholders["walletSignerUrl"] = (project.findProperty("publit.walletSignerUrl") as String?) ?: ""
-        // Demo data server for website screenshots; empty = the real Transitous API (every normal build).
+        // The map's API (TransitGraph), the app's one data source since 09.12.2026 (https).
+        buildConfigField("String", "MAP_BASE_URL", "\"https://api.transitgraph.unseenhorizonshq.com/\"")
+        // Screenshot builds only: set to skip onboarding (demoDefaults). The data still comes from the map's API: the old
+        // demo server answered in Transitous' format, which the app no longer reads.
         buildConfigField("String", "DEMO_API", "\"\"")
     }
 

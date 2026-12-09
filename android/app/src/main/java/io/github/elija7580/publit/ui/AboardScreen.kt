@@ -50,7 +50,6 @@ import io.github.elija7580.publit.data.Aboard
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.TransitousClient
-import io.github.elija7580.publit.data.TripLive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -107,9 +106,7 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                                 opening = c.id
                                 scope.launch {
                                     try {
-                                        // Late without live times from Transitous (Austria): the extra sources' delay,
-                                        // so the ride counts from where the vehicle really is (09.12.2026).
-                                        val ride = OnBoardPlan.vehicleRide(TripLive.withExtraSources(client.trip(c.id)), Instant.now())
+                                        val ride = OnBoardPlan.vehicleRide(client.trip(c.id), Instant.now())
                                         if (ride == null) error = L10n.t("This ride has ended.") else onPick(ride, c.vehicle.name)
                                     } catch (e: CancellationException) { throw e } catch (e: Exception) {
                                         error = e.message ?: e.javaClass.simpleName

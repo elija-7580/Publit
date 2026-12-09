@@ -138,7 +138,6 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
             } }
             item("offline") { OfflineNote(client) }
-            io.github.elija7580.publit.data.CoverageGuide.notice(at)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
             if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
             item("mode") {
                 BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),

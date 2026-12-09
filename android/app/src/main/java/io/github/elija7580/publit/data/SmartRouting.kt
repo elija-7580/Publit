@@ -475,29 +475,6 @@ object SmartRouting {
         changes(it, now).firstOrNull { c -> c.outgoing.startTime > now && c.incoming.endTime > now.minusSeconds(120) && c.chance < 0.5 }
 
     /**
-     * What smart routing adds to the search. "Arrive by" asks without the slower direct rides: with them
-     * Transitous also plans routes from the destination back to the start (boarding and getting off swapped,
-     * the stops in between and their times in reverse; Publit#188, reported again 30.11.2026). In "Arrive by"
-     * they add no other route (checked 30.11.2026 in eight cities), so nothing is lost (iOS build 122).
-     */
-    fun queryItems(arriveBy: Boolean = false, legAlternatives: Boolean = true): List<Pair<String, String>> {
-        if (!isEnabled) return emptyList()
-        // The next vehicles per ride (for [backup]) nearly triple the answer (Dec 2026: 0.33 → 0.9 MB compressed for
-        // Vienna–Munich): only searches leaving soon ask for them (TransitousClient.wantsLegAlternatives, as iOS).
-        val q = if (legAlternatives) mutableListOf("numLegAlternatives" to "2") else mutableListOf()
-        if (!arriveBy) q += listOf("slowDirect" to "true", "fastestSlowDirectFactor" to "1.5")
-        val p = prefs
-        if (p != null && p.getBoolean(OWN_SPEED, false)) p.getFloat(MEASURED_SPEED, 0f).toDouble().takeIf { it in 0.6..2.2 }?.let {
-            q += "pedestrianSpeed" to (Math.round(it * 100) / 100.0).toString()
-        }
-        ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
-        val extra = prefs?.getInt(EXTRA_TRANSFER, 0) ?: 0
-        if (extra > 0) q += "additionalTransferTime" to extra.toString()
-        if (prefs?.getBoolean(FLAT_WALKS, false) == true) q += "elevationCosts" to "LOW"
-        return q
-    }
-
-    /**
      * Average speed of bike rides (CyclingPace): total distance over total time. Needs at least 3 km in all, so one
      * short test ride does not set it; rides under 200 m or a minute, or faster than 72 km/h (a car trip logged as
      * a ride), are left out. Same rule as on iOS.

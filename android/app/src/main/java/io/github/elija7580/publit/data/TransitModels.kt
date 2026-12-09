@@ -79,6 +79,8 @@ data class Place(
     /** MOTIS: what the time is based on (NO_RT_DATA, PREDICTED …); see [TripLive] (wish #58). */
     val arrivalTimestampReason: String? = null,
     val departureTimestampReason: String? = null,
+    /** The station's permanent id (GlobalId) when the map gives one; the board is asked by [stopId] (the map's station number). */
+    val globalId: String? = null,
 ) {
     val coordinate get() = LatLon(lat, lon)
     val alertsList get() = alerts.orEmpty()
@@ -105,10 +107,14 @@ interface RouteStyled {
     val brandAgency: String? get() = null
     /** MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours. */
     val brandTripId: String? get() = null
+    /** The train's own number (GTFS `trip_short_name`), for a train whose route has no short name (HŽPP). */
+    val tripShortName: String? get() = null
 
     /** The compact, operator-defined line identifier. Never a destination. */
     val lineName: String
         get() = TransitLabels.railLine(routeId, routeShortName) ?: TransitLabels.clean(routeShortName)
+            // A train with no line name shows its number, as the map does (HŽPP: "581", not "Zagreb – Rijeka").
+            ?: TransitLabels.clean(tripShortName)?.takeIf { ModeStyle.isTrain(mode) }
             ?: TransitLabels.clean(displayName) ?: ModeStyle.label(mode)
 
     /** Additional service identity (e.g. ICE 615), kept apart from the line badge. */
@@ -184,6 +190,8 @@ data class StopTimesResponse(
     val stopTimes: List<StopTime> = emptyList(),
     val place: Place? = null,
     val nextPageCursor: String? = null,
+    /** Nearby: every station the map found around the point, also those with no departures. */
+    val stations: List<Place> = emptyList(),
 )
 
 @Serializable

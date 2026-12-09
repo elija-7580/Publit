@@ -7,7 +7,7 @@ import io.github.elija7580.publit.core.Polyline
 import kotlin.math.cos
 
 /**
- * A ride's line without the server's detours (iOS `LegShape`, Publit#114). Transitous draws a ride along the
+ * A ride's line without the server's detours (iOS `LegShape`, Publit#114). Transitous (the router until 09.12.2026) drew a ride along the
  * tracks of OpenStreetMap; around large stations that line can leave the route between two stops in a row, run
  * along other tracks and come back (Paris, checked on 2026-11-27: RER A from Châtelet to Auber, 1.7 km apart,
  * came with 14 km of line reaching 5 km away; métro 5 and 7 around Gare de l'Est likewise). The map then drew

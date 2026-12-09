@@ -212,8 +212,8 @@ object TripNotifications {
                 .put("stages", stageList)
                 .put("legs", watchShapes(it))
                 .put("current", steps.getOrNull(current)?.legIndex ?: 0)
-                // Each ride's Transitous trip id and stops, so the watch can keep the times live by itself while
-                // this phone is out of reach (watchlink/TripFollow, Publit#242).
+                // Each ride's trip id and stops (watchlink/TripFollow, Publit#242). The watch no longer fetches times
+                // itself (09.12.2026); the references stay in the protocol.
                 .put("refs", watchRefs(it))
             leg?.takeIf { live }?.let { l ->
                 payload.put("line", l.lineName).put("lineColor", l.lineColors.background).put("lineText", l.lineColors.text)

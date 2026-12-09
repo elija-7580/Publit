@@ -50,16 +50,6 @@ object AreaPlan {
         return listOf(legs("CAR", ::carSeconds), legs("WALK", ::walkSeconds))
     }
 
-    /** A plan query with the area ends' street legs in place of the usual ones. */
-    fun query(base: List<Pair<String, String>>, legs: StreetLegs): List<Pair<String, String>> {
-        val replaced = LinkedHashMap<String, String>()
-        legs.preModes?.let { replaced["preTransitModes"] = it.joinToString(",") }
-        legs.preSeconds?.let { replaced["maxPreTransitTime"] = it.toString() }
-        legs.postModes?.let { replaced["postTransitModes"] = it.joinToString(",") }
-        legs.postSeconds?.let { replaced["maxPostTransitTime"] = it.toString() }
-        return base.filter { it.first !in replaced } + replaced.toSortedMap().map { it.key to it.value }
-    }
-
     /** The route from the first stop or to the last one; null when a stop lies outside its area or nothing is ridden. */
     fun trimmed(it: Itinerary, from: Area?, to: Area?): Itinerary? {
         val firstRide = it.legs.indexOfFirst { l -> l.isTransit }

@@ -99,7 +99,7 @@ sealed class TripProgress {
 
 /**
  * Where a vehicle's position on the map comes from, said next to it (VehiclePositionSource on iOS).
- * Publit has no GPS positions from vehicles: Transitous does not pass them on, so there is no "GPS" label.
+ * Publit shows no "GPS" label: the map's vehicle positions are not marked as GPS fixes.
  */
 enum class VehiclePositionSource(val label: String) {
     /** Placed between stops by the live (real-time) stop times. */

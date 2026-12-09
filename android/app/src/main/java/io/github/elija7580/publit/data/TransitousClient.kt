@@ -1,181 +1,351 @@
 package io.github.elija7580.publit.data
 
-import io.github.elija7580.publit.BuildConfigInfo
+import io.github.elija7580.publit.core.moveOver
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 class ApiException(message: String) : IOException(message)
 
 /**
- * Transitous (MOTIS) API, as TransitousClient in the iOS app. Usage policy: open source,
- * non-commercial, identifying User-Agent, visible attribution.
+ * The one way this client asks the map. The app uses [TransitGraphTransport]; the tests put their own in.
+ */
+interface GraphTransport {
+    suspend fun get(path: String, query: List<Pair<String, String>>): ApiAnswer
+    suspend fun post(path: String, json: String): ApiAnswer
+}
+
+/** The app's transport: TransitGraph through [TransitGraphClient]. */
+object TransitGraphTransport : GraphTransport {
+    override suspend fun get(path: String, query: List<Pair<String, String>>): ApiAnswer = TransitGraphClient.getAnswer(path, query)
+    override suspend fun post(path: String, json: String): ApiAnswer = TransitGraphClient.postAnswer(path, json)
+}
+
+/**
+ * The app's data client, backed by TransitGraph (the map's API) only. Every call goes to one of the map's routes, and no
+ * Transitous server is called any more (09.12.2026). The name is kept so the screens keep compiling.
+ *
+ * Where a screen asks for something no route of ours gives, the call throws an [ApiException] that says so. It never answers
+ * "nothing found" in its place.
  */
 class TransitousClient(
-    private val base: String = "https://api.transitous.org",
     private val cacheDir: File? = null,
-    /** Overall limit for one whole request, however slowly its answer arrives (Publit#218). */
-    private val deadlineMs: Long = HttpDeadline.ROUTER_MS,
+    private val transport: GraphTransport = TransitGraphTransport,
 ) {
-    val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
+    val json: Json = apiJson
 
-    private class Entry(val url: String, val body: String, val at: Long)
+    private class Entry(val answer: ApiAnswer, val at: Long)
     private val memory = ConcurrentHashMap<String, Entry>()
+    /** Stations the app has seen in a map answer, by their permanent id. */
+    private val knownStations = ConcurrentHashMap<String, StationRef>()
+    /** The same stations by the number the map gives them: a stop id in the app is that number (as text). */
+    private val knownStationsById = ConcurrentHashMap<String, StationRef>()
+    /** Routes planned in this run, by id: a refresh finds the route it is asked about here. */
+    private val knownRoutes = ConcurrentHashMap<String, Itinerary>()
 
-    /** Departures around a point; `modes` from ModeFilter.apiValue, null for all. */
+    /** Set while screens show a disk copy because the network failed (OfflineNote). */
+    val offlineFrom = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
+    private val diskDir: File? = cacheDir?.let { File(it, "responses").apply { mkdirs() } }
+    private val diskWritten = ConcurrentHashMap<String, Long>()
+
+    /**
+     * Departures from the stations around a point (`stations`, then `stations/departures/batch`). `radius` is metres.
+     * `modes` is a comma list of the app's mode names, null for all.
+     */
     suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null): StopTimesResponse {
-        val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
-        modes?.let { q += "mode" to it }
-        val body = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
-        return off {
-            val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-            if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
-            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+        val found = nearStations(near, radius).take(MAX_BOARDS)
+        if (found.isEmpty()) return StopTimesResponse(stopTimes = emptyList())
+        // Every station is listed, also one whose board is empty: that is the stop's own state, said on its card.
+        val stations = found.map { Place(name = it.name, stopId = it.id.toString(), globalId = it.globalId, lat = it.lat, lon = it.lon) }
+        // Each station's own board, in parallel: the batch call took over 30 s for 16 stations (Dec 2026) and names no
+        // station's permanent id. A board that fails leaves its station out (not shown as "no departures"); all failing is an error.
+        val per = count.coerceIn(1, 100).toString()
+        val boards = coroutineScope {
+            found.map { station ->
+                async {
+                    runCatching {
+                        val answer = get("stations/${station.id}/departures", listOf("count" to per), maxAgeSeconds = 20)
+                        val rows = apiJson.decodeFromString(ListSerializer(DepartureDto.serializer()), answer.body.decodeToString())
+                        val zone = answer.headers["x-board-timezone"]?.takeIf { it.isNotBlank() }
+                        station to rows.mapNotNull { TransitGraphMapping.stopTime(it, station, zone) }
+                    }
+                }
+            }.awaitAll()
         }
-    }
-
-    /** Departures at a stop; `radius` also includes the other platforms of the station. */
-    suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
-                           time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
-        val q = mutableListOf("stopId" to stopId, "n" to count.toString(), "withAlerts" to "true")
-        time?.let { q += "time" to it.toString() }
-        window?.let { q += "window" to it.toString() }
-        radius?.let { q += "radius" to it.toString() }
-        modes?.let { q += "mode" to it }
-        val body = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
-        return off {
-            val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
-        }
-    }
-
-    /** Places and stops for a search text, nearby ones first. `type` asks for one kind only ("STOP"). */
-    suspend fun geocode(text: String, near: LatLon?, language: String, type: String? = null): List<GeocodeMatch> {
-        val q = mutableListOf("text" to text, "numResults" to "15", "language" to language)
-        type?.let { q += "type" to it }
-        near?.let { q += "place" to LatLon.format(it.lat, 2) + "," + LatLon.format(it.lon, 2); q += "placeBias" to "5" }
-        val body = get("/api/v1/geocode", q, 3600)
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
-    }
-
-    /** What lies at a point (ChooseOnMapView on iOS): nearest addresses and places first. */
-    suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> {
-        val body = get("/api/v1/reverse-geocode",
-            listOf("place" to LatLon.format(at.lat, 5) + "," + LatLon.format(at.lon, 5), "language" to language), 86_400)
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
-    }
-
-    /** Routes; `maxWalk` (s) to the first and from the last stop. `time` null = now. */
-    suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
-                     pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
-                     vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null,
-                     legAlternatives: Boolean = wantsLegAlternatives(time)): PlanResponse {
-        var q = mutableListOf(
-            // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
-            "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
-            "useRoutedTransfers" to "true", "maxPreTransitTime" to maxWalk.toString(), "withFares" to "true",
-            "maxPostTransitTime" to maxWalk.toString(), "maxDirectTime" to "3600", "directModes" to "WALK",
-        )
-        if (options.preTransitModes != listOf("WALK")) q += "preTransitModes" to options.preTransitModes.joinToString(",")
-        if (options.postTransitModes != listOf("WALK")) q += "postTransitModes" to options.postTransitModes.joinToString(",")
-        options.transitModesValue?.let { q += "transitModes" to it }
-        options.maxTransfers?.let { q += "maxTransfers" to it.toString() }
-        if (options.wheelchair) q += "pedestrianProfile" to "WHEELCHAIR"
-        // Own bike on board: only rides that carry bikes.
-        if (options.bikeAlong) q += "requireBikeTransport" to "true"
-        time?.let { q += "time" to it.toString() }
-        pageCursor?.let { q += "pageCursor" to it }
-        // Stops in between (wish #35), in order: only routes through them, staying at least that long at each
-        // (0 = riding through); at most two, what the server takes.
-        q += PlanVia.query(vias)
-        // "Arrive by" without slower direct rides: with them the server adds routes from the destination to the start
-        // (Publit#188); `facing` below stays as a safety net.
-        q += SmartRouting.queryItems(arriveBy, legAlternatives)
-        // "Anywhere nearby" (Publit#223): the area ends' street legs in place of the usual walk.
-        area?.let { q = AreaPlan.query(q, it).toMutableList() }
-        val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch || area != null) 45_000 else 20_000)
-        val res = off { json.decodeFromString(PlanResponse.serializer(), body).facing(from, to) }
-        // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here;
-        // so do long-distance trains by name with "Without long-distance trains".
-        val covered = if (!options.filtersRides) res.itineraries else res.itineraries.filter(options::allows)
-        // The line of each ride without the server's detours over other tracks (LegShape, Publit#114).
-        // Not asked for the next vehicles per ride: the server still sends an empty list each, which would read as
-        // "no backup". Null says "not asked"; the live refresh fills them in.
-        val tidy = off { covered.map { LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })) } }
-        return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(tidy))
-    }
-
-    /** Cycling or driving the whole way, for the comparison under the routes (reused for 15 min). */
-    suspend fun streetRoutes(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, mode: String): List<Itinerary> {
-        val q = mutableListOf("fromPlace" to from.apiValue, "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
-            "transitModes" to "", "directModes" to mode, "maxDirectTime" to "21600")
-        time?.let { q += "time" to it.toString() }
-        // "Use my cycling speed": the bike comparison at your own pace.
-        if (mode == "BIKE") SmartRouting.ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
-        val body = get("/api/v6/plan", q, 900)
-        return off { json.decodeFromString(PlanResponse.serializer(), body).direct }
-    }
-
-    /** Stops in a box, for the station map. */
-    suspend fun mapStops(min: LatLon, max: LatLon, zoom: Int): List<MapStop> {
-        val body = get("/api/v6/map/stops", listOf("min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString()), 3600)
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(MapStop.serializer()), body) }
-    }
-
-    /** Vehicle segments in a box and time window, for the live map. */
-    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
-        val body = get("/api/v6/map/trips", listOf(
-            "min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString(), "startTime" to start.toString(), "endTime" to end.toString(),
-            "precision" to if (zoom >= 14) "5" else "4"), 15)
-        // Zoomed out over several countries the answer is about 1 MB: never parsed on the main thread.
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(TripSegment.serializer()), body) }
-    }
-
-    /** Bike and scooter sharing stations and free vehicles in a box. */
-    suspend fun rentals(min: LatLon, max: LatLon): RentalsResponse {
-        val body = get("/api/v1/rentals", listOf(
-            "min" to min.apiValue, "max" to max.apiValue, "withProviders" to "false", "withStations" to "true", "withVehicles" to "true", "withZones" to "false"), 60)
-        return off { json.decodeFromString(RentalsResponse.serializer(), body) }
-    }
-
-    /** New live times for a planned route (refresh-itinerary). */
-    suspend fun refresh(itineraryId: String): Itinerary {
-        // A route planned from a vehicle (OnBoardPlan): the ride from the vehicle's trip, the rest from its planned route.
-        OnBoardPlan.decodeId(itineraryId)?.let { ref ->
-            val rest = ref.rest?.let { refreshPlanned(it) }
-            // Where Transitous has no live times (Austria), the extra sources' delay (late train, 09.12.2026).
-            return OnBoardPlan.refreshed(ref, TripLive.withExtraSources(trip(ref.tripId)), rest) ?: throw IllegalStateException("ride no longer found")
-        }
-        return refreshPlanned(itineraryId)
-    }
-
-    private suspend fun refreshPlanned(itineraryId: String): Itinerary {
-        val body = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
-        val tidy = off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
-        return io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
-    }
-
-    /** One vehicle's whole trip, with live stop times. */
-    suspend fun trip(id: String): Itinerary {
-        val body = get("/api/v6/trip", listOf("tripId" to id), 15)
-        return off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
+        boards.firstOrNull { it.isFailure }?.takeIf { boards.all { b -> b.isFailure } }?.exceptionOrNull()?.let { throw it }
+        val read = boards.mapNotNull { it.getOrNull() }
+        val readIds = read.map { it.first.id }.toSet()
+        val times = read.flatMap { it.second }
+        val result = StopTimesResponse(stopTimes = onlyModes(times, modes).sortedBy { it.departureTime }, stations = stations.filter { (it.stopId?.toIntOrNull() ?: -1) in readIds })
+        saveLastNearby(result, near, modes)
+        return result
     }
 
     /**
+     * The departures of one station, by its permanent id (`stations/{id}/departures`, the board's own zone). The board already
+     * holds every platform of the station, so [radius] is not sent. A station not seen in this run is read from the map first
+     * (`stations/{id}` takes the number or the permanent id).
+     */
+    suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
+                           time: Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
+        val station = resolveStation(stopId)
+        val query = mutableListOf("count" to count.coerceIn(1, 100).toString())
+        time?.let { query += "from" to it.toString() }
+        window?.let { query += "to" to (time ?: Instant.now()).plusSeconds(it.toLong()).toString() }
+        val answer = get("stations/${station.id}/departures", query, maxAge)
+        val rows = apiJson.decodeFromString(ListSerializer(DepartureDto.serializer()), answer.body.decodeToString())
+        // The board's zone travels in the header; without it the times are shown in the viewer's zone, labelled, not guessed.
+        val zone = answer.headers["x-board-timezone"]?.takeIf { it.isNotBlank() }
+        return StopTimesResponse(stopTimes = onlyModes(rows.mapNotNull { TransitGraphMapping.stopTime(it, station, zone) }, modes))
+    }
+
+    /**
+     * Places and stops for a search text (`search`), nearest first when [near] is given. `type` "STOP" keeps only stations.
+     * The app's language and result count are not sent: the server answers in its own order.
+     */
+    suspend fun geocode(text: String, near: LatLon?, language: String, type: String? = null): List<GeocodeMatch> {
+        val query = mutableListOf("q" to text)
+        near?.let { query += "lat" to fmt(it.lat); query += "lon" to fmt(it.lon) }
+        val answer = get("search", query, maxAgeSeconds = 3600)
+        val res = apiJson.decodeFromString(SearchResponseDto.serializer(), answer.body.decodeToString())
+        for (row in res.results) TransitGraphMapping.searchStations(row).forEach { remember(it) }
+        return res.results.mapNotNull { TransitGraphMapping.geocodeMatch(it) }
+            .filter { type == null || (type == "STOP" && it.isStop) || it.type == type }
+    }
+
+    /** What lies at a point (ChooseOnMapView on iOS). Our map has no reverse lookup route, so this says so. */
+    suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> {
+        throw ApiException(L10n.t("Choosing a place on the map is not available yet."))
+    }
+
+    /**
+     * Routes (`POST plan`). `maxWalk` and `language` are not sent: the server decides its own walks. `fromStop` is not sent
+     * either: the route starts at the coordinates given. Stops in between, "anywhere nearby", bike on board and park and ride
+     * have no route of ours yet; asking for them throws. The "most changes" limit is applied here, after the answer.
+     */
+    suspend fun plan(from: LatLon, to: LatLon, time: Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
+                     pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
+                     vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null): PlanResponse {
+        if (pageCursor != null) throw ApiException(L10n.t("No more routes to show."))
+        if (vias.isNotEmpty()) throw ApiException(L10n.t("Stops in between are not available yet."))
+        if (area != null) throw ApiException(L10n.t("Routes from anywhere nearby are not available yet."))
+        if (options.bikeAlong) throw ApiException(L10n.t("Bike on board is not available yet."))
+        if (options.firstMile != FirstMile.WALK) throw ApiException(L10n.t("Park and ride is not available yet."))
+        val body = encodeJson(TransitGraphMapping.planRequest(from, to, time, arriveBy, options))
+        val answer = cached("POST plan $body", if (time == null) 20 else 60) { call { transport.post("plan", body) } }
+        val res = off { TransitGraphMapping.planAnswer(answer.body.decodeToString(), answer.headers) }.facing(from, to)
+        // Long-distance trains by name come out here with "Without long-distance trains" (an IC filed as plain RAIL),
+        // and coaches with "No coaches".
+        val covered = if (!options.filtersRides) res.itineraries else res.itineraries.filter(options::allows)
+        val withinChanges = options.maxTransfers?.let { max -> covered.filter { it.transfers <= max } } ?: covered
+        // The line of each ride without the detours over other tracks (LegShape, Publit#114).
+        val tidy = off { withinChanges.map { LegShape.tidy(withBoards(it)) } }
+        tidy.forEach { remember(it) }
+        return res.copy(itineraries = tidy)
+    }
+
+    /** Cycling or driving the whole way. No route of ours gives it, so this says so. */
+    suspend fun streetRoutes(from: LatLon, to: LatLon, time: Instant?, arriveBy: Boolean, mode: String): List<Itinerary> {
+        throw ApiException(L10n.t("Cycling and driving routes are not available yet."))
+    }
+
+    /** Stations in a box, for the station map (`stations` around the box's centre, kept inside the box). `zoom` is not sent. */
+    suspend fun mapStops(min: LatLon, max: LatLon, zoom: Int): List<MapStop> {
+        val (center, radiusKm) = box(min, max)
+        val answer = get("stations", listOf("lat" to fmt(center.lat), "lon" to fmt(center.lon), "radiusKm" to fmt(radiusKm)), maxAgeSeconds = 3600)
+        val page = apiJson.decodeFromString(PagedStationsDto.serializer(), answer.body.decodeToString())
+        return page.data.mapNotNull { dto ->
+            val station = TransitGraphMapping.station(dto) ?: return@mapNotNull null
+            remember(station)
+            if (!inBox(station.lat, station.lon, min, max)) return@mapNotNull null
+            MapStop(name = station.name, stopId = station.globalId, lat = station.lat, lon = station.lon)
+        }
+    }
+
+    /**
+     * The live vehicles in a box (`realtime/vehicles`, the four bounds rounded to two decimals as the map rounds them). Each
+     * vehicle is one track held at its reported position from [start] to [end]; see [TransitGraphMapping.vehicleTrack].
+     */
+    suspend fun mapTrips(min: LatLon, max: LatLon, start: Instant, end: Instant): List<VehicleTrack> {
+        val answer = get("realtime/vehicles", listOf(
+            "minLat" to coarse(minOf(min.lat, max.lat)),
+            "minLon" to coarse(minOf(min.lon, max.lon)),
+            "maxLat" to coarse(maxOf(min.lat, max.lat)),
+            "maxLon" to coarse(maxOf(min.lon, max.lon)),
+        ), maxAgeSeconds = 15)
+        val vehicles = apiJson.decodeFromString(ListSerializer(VehicleResponseDto.serializer()), answer.body.decodeToString())
+        return off { vehicles.mapNotNull { TransitGraphMapping.vehicleTrack(it, start, end) } }
+    }
+
+    /** Bike and scooter stations and free vehicles in a box (`mobility/stations`, `mobility/vehicles`). */
+    suspend fun rentals(min: LatLon, max: LatLon): RentalsResponse {
+        val (center, radiusKm) = box(min, max)
+        val around = listOf("lat" to fmt(center.lat), "lon" to fmt(center.lon), "radiusKm" to fmt(radiusKm))
+        val stationsAnswer = get("mobility/stations", around, maxAgeSeconds = 60)
+        val stations = apiJson.decodeFromString(PagedMobilityDto.serializer(), stationsAnswer.body.decodeToString()).data
+        val vehiclesAnswer = get("mobility/vehicles", around, maxAgeSeconds = 60)
+        val vehicles = apiJson.decodeFromString(ListSerializer(MobilityVehicleDto.serializer()), vehiclesAnswer.body.decodeToString())
+        return TransitGraphMapping.rentals(
+            stations = stations.filter { inBox(it.latitude, it.longitude, min, max) },
+            vehicles = vehicles.filter { inBox(it.latitude, it.longitude, min, max) },
+        )
+    }
+
+    /**
+     * New live times for a planned route (`POST journeys/status`). The route is found by the id a plan gave it, in this run; a
+     * route from before a restart says so. Legs with no operator, or whose status is unknown, keep the times the plan gave.
+     */
+    suspend fun refresh(itineraryId: String): Itinerary {
+        if (OnBoardPlan.decodeId(itineraryId) != null) {
+            throw ApiException(L10n.t("Live times for a ride from a vehicle are not available yet."))
+        }
+        val planned = knownRoutes[itineraryId] ?: throw ApiException(L10n.t("This route is no longer known. Plan it again."))
+        val (request, indices) = TransitGraphMapping.journeyStatusRequest(planned)
+        if (indices.isEmpty()) return planned
+        val answer = call { transport.post("journeys/status", encodeJson(request)) }
+        val status = apiJson.decodeFromString(JourneyStatusResponseDto.serializer(), answer.body.decodeToString())
+        return off { LegShape.tidy(TransitGraphMapping.applyJourneyStatus(planned, indices, status)) }.also { remember(it) }
+    }
+
+    /**
+     * The delay facts of a planned route (`POST journeys/status`, its reliability read): the usual departure delay of each
+     * transit leg with its recorded runs, quoted as the server gives them. Nothing is computed here, and no chance is read.
+     * A route with no operator leg asks nothing and has no facts.
+     */
+    suspend fun delayFacts(itinerary: Itinerary): DelayFacts {
+        val (request, indices) = TransitGraphMapping.journeyStatusRequest(itinerary)
+        if (indices.isEmpty()) return DelayFacts(badge = null, legs = emptyList())
+        val answer = call { transport.post("journeys/status", encodeJson(request)) }
+        val status = apiJson.decodeFromString(JourneyStatusResponseDto.serializer(), answer.body.decodeToString())
+        return off { TransitGraphMapping.delayFacts(status, indices) }
+    }
+
+    /**
+     * The notices of a station, one group per agency (`stations/{id}/notices`, cached for two minutes). A station the
+     * app has not seen is read from the map first, as the departures are. Empty when no agency has a notice there.
+     */
+    suspend fun stopNotices(stopId: String): List<StopNoticeGroup> {
+        val station = resolveStation(stopId)
+        val answer = get("stations/${station.id}/notices", emptyList(), maxAgeSeconds = 120)
+        val groups = apiJson.decodeFromString(ListSerializer(AgencyNoticesDto.serializer()), answer.body.decodeToString())
+        return off { TransitGraphMapping.stopNotices(groups) }
+    }
+
+    /**
+     * A ride's whole trip: a live vehicle by its key `veh:{feedId}:{vehicleId}` (`realtime/vehicles/{feedId}/{vehicleId}/trip`),
+     * or a planned leg by its MOTIS trip id (`realtime/rides?tripId=`). Any other id is refused; a timetable that no longer
+     * holds the trip says so. The planned route itself is refreshed by [refresh].
+     */
+    suspend fun trip(id: String): Itinerary {
+        if (id.startsWith(VEHICLE_KEY)) return vehicleTrip(id)
+        if (!TransitGraphMapping.isMotisTripId(id)) {
+            throw ApiException(L10n.t("This ride can't be followed by its old id. Start it again."))
+        }
+        val answer = get("realtime/rides", listOf("tripId" to id), maxAgeSeconds = 15)
+        return tripFrom(answer, id, L10n.t("This ride's stops are not available right now."))
+    }
+
+    private suspend fun vehicleTrip(id: String): Itinerary {
+        val body = id.removePrefix(VEHICLE_KEY)
+        val colon = body.indexOf(':')
+        if (colon <= 0 || colon == body.length - 1) {
+            throw ApiException(L10n.t("This ride can't be followed by its old id. Start it again."))
+        }
+        val feedId = body.substring(0, colon)
+        val vehicleId = body.substring(colon + 1)
+        val path = "realtime/vehicles/${pathSegment(feedId)}/${pathSegment(vehicleId)}/trip"
+        val answer = get(path, emptyList(), maxAgeSeconds = 15)
+        return tripFrom(answer, id, L10n.t("This vehicle's trip is not available right now."))
+    }
+
+    /** One VehicleTripResponse as a ride. [unavailable] is the message when its stops cannot be shown. */
+    private suspend fun tripFrom(answer: ApiAnswer, key: String, unavailable: String): Itinerary {
+        val dto = apiJson.decodeFromString(VehicleTripDto.serializer(), answer.body.decodeToString())
+        if (!dto.found && dto.reason == "TripNotInTimetable") {
+            throw ApiException(L10n.t("The timetable changed. Plan this trip again."))
+        }
+        resolveStations(dto)
+        val itinerary = off { TransitGraphMapping.vehicleTrip(dto, key, knownStationsById) }
+            ?: throw ApiException(unavailable)
+        return off { LegShape.tidy(itinerary) }
+    }
+
+    /** The stops' stations this run has not seen are read from the map (their numbers, in parallel), so each stop can be placed. */
+    private suspend fun resolveStations(dto: VehicleTripDto) {
+        val unseen = dto.stops.filter { !it.skipped }.mapNotNull { it.stationId }.distinct()
+            .filter { knownStationsById[it.toString()] == null }
+        if (unseen.isEmpty()) return
+        coroutineScope { unseen.map { async { resolveStation(it.toString()) } }.awaitAll() }
+    }
+
+    /**
+     * A stop id of the app: the map's station number or its permanent id (`gt-…`). One not seen in this run is read from the map
+     * (`stations/{id}`, which takes either). Any other id is an old Transitous id: refused, never read as another station.
+     */
+    private suspend fun resolveStation(stopId: String): StationRef {
+        knownStationsById[stopId]?.let { return it }
+        knownStations[stopId]?.let { return it }
+        val key = when {
+            isMapStationKey(stopId) -> stopId
+            // The map's star and the account's favourite stops carry the station's OnestopId (`s-…`): the map says
+            // which permanent station it names now (following a merge), and that one is read.
+            isOnestopId(stopId) -> globalIdOf(stopId)
+            else -> throw ApiException(L10n.t("This saved stop comes from an older routing service. Choose the stop again."))
+        }
+        val answer = get("stations/${pathSegment(key)}", emptyList(), 300)
+        val dto = apiJson.decodeFromString(StationDto.serializer(), answer.body.decodeToString())
+        val station = TransitGraphMapping.station(dto)
+            ?: throw ApiException(L10n.t("This stop's timetable is not available right now."))
+        remember(station)
+        return station
+    }
+
+    /** Gives each place of [itinerary] its board number, where the station has been seen in this run (the board then opens). */
+    private fun withBoards(itinerary: Itinerary): Itinerary {
+        fun board(place: Place): Place {
+            val station = place.globalId?.let { knownStations[it] } ?: return place
+            return place.copy(parentId = station.id.toString())
+        }
+        return itinerary.copy(legs = itinerary.legs.map { leg ->
+            leg.copy(from = board(leg.from), to = board(leg.to), intermediateStops = leg.intermediateStops?.map { board(it) })
+        })
+    }
+
+    /** A station's OnestopId as the map gives it (`s-{geohash}-{name}~{kind}`). */
+    internal fun isOnestopId(id: String): Boolean = id.startsWith("s-") && id.length > 3
+
+    /** The permanent id an OnestopId names now (`stations/resolve`). A station that is gone or unknown is said, never guessed. */
+    private suspend fun globalIdOf(onestopId: String): String {
+        val answer = get("stations/resolve", listOf("ids" to onestopId), 3600)
+        val rows = apiJson.decodeFromString(ListSerializer(StationIdAnswerDto.serializer()), answer.body.decodeToString())
+        val row = rows.firstOrNull { it.id == onestopId }
+        return row?.globalId?.takeIf { row.status == "Active" || row.status == "Replaced" }
+            ?: throw ApiException(L10n.t("This stop is no longer on the map. Search for it again."))
+    }
+
+    /** The station number (a whole number above 0) or a permanent station id (`gt-` and lower-case letters, digits, hyphens). */
+    internal fun isMapStationKey(id: String): Boolean =
+        (id.toIntOrNull()?.let { it > 0 } ?: false) || Regex("^gt-[a-z0-9]+(-[a-z0-9]+)*$").matches(id)
+
+    private fun pathSegment(text: String): String = java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+
+    /** A coordinate as the map page sends it in a box: rounded to two decimals. */
+    private fun coarse(value: Double): String = LatLon.format(Math.round(value * 100) / 100.0, 2)
+
+    /**
      * Parsing and shaping answers off the main thread. `get` only moved the download to IO: the
-     * JSON (a route list, a live map of several countries, about 1 MB) was then parsed on the caller's
-     * thread, which for screens is the main thread, and the app froze for a moment on every refresh.
+     * JSON (a route list, about 1 MB) was then parsed on the caller's thread, which for screens is the main thread.
      */
     private suspend fun <T> off(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
 
@@ -192,25 +362,14 @@ class TransitousClient(
         }.getOrNull()
     }
 
-    private fun saveLastNearby(body: String, center: LatLon, modes: String?) {
+    private fun saveLastNearby(result: StopTimesResponse, center: LatLon, modes: String?) {
         val dir = cacheDir ?: return
         runCatching {
             val tmp = File(dir, "last-nearby.json.tmp")
+            val body = json.encodeToString(StopTimesResponse.serializer(), result)
             tmp.writeText(json.encodeToString(LastNearby.serializer(), LastNearby(center.lat, center.lon, modes, System.currentTimeMillis(), body)))
-            tmp.renameTo(File(dir, "last-nearby.json"))
+            tmp.moveOver(File(dir, "last-nearby.json"))
         }
-    }
-
-    /** Set while screens show a disk copy because the network failed (OfflineNote). */
-    val offlineFrom = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
-    private val diskDir: File? = cacheDir?.let { File(it, "responses").apply { mkdirs() } }
-    private val diskWritten = ConcurrentHashMap<String, Long>()
-
-    /** Stable short file name for a key (FNV-1a, 64 bit), as ResponseCache on iOS. */
-    private fun fileName(key: String): String {
-        var h = -0x340d631b7bdddcdbL
-        for (b in key.toByteArray()) { h = h xor (b.toLong() and 0xff); h *= 0x100000001b3L }
-        return java.lang.Long.toHexString(h)
     }
 
     /** Disk copies older than a week go, and the oldest above 60 MB (called at launch). */
@@ -221,132 +380,93 @@ class TransitousClient(
         for (f in files) { total += f.length(); if (total > 60L * 1024 * 1024 || f.lastModified() < weekAgo) f.delete() }
     }
 
-    /** Identical requests that overlap share one download (two screens, a quick reload; RequestCoalescer on iOS). */
-    private val running = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<String>>()
-    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
-
-    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): String {
-        val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
-        val url = "$base$path?$qs"
-        memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
-        // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
-        val job = running.computeIfAbsent(url) {
-            scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, maxAgeSeconds, readTimeoutMs) } finally { running.remove(url) }
-            }
-        }
-        job.start()
-        return job.await()
+    /** The stations within [radius] metres of [near], in the map's order (its `stations` list). */
+    private suspend fun nearStations(near: LatLon, radius: Int): List<StationRef> {
+        val answer = get("stations", listOf("lat" to fmt(near.lat), "lon" to fmt(near.lon), "radiusKm" to fmt(radius / 1000.0)), maxAgeSeconds = 300)
+        val page = apiJson.decodeFromString(PagedStationsDto.serializer(), answer.body.decodeToString())
+        return page.data.mapNotNull { dto -> TransitGraphMapping.station(dto)?.also { remember(it) } }
     }
 
-    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int): String {
-        val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
-        val (status, body) = try {
-            withRetry { gate.withPermit { fetch(url, readTimeoutMs) } }
-        } catch (e: IOException) {
-            // No connection: the last copy on disk, however old, with a note on screen.
-            return offlineCopy(disk) ?: throw e
-        }
-        if (status !in 200..299) {
-            // Busy (429) or down (5xx) even after the retry: the last copy rather than an empty screen (as iOS).
-            if (status == 429 || status >= 500) {
-                memory[url]?.let { return it.body }
-                offlineCopy(disk)?.let { return it }
-            }
-            if (status == 429) throw ApiException(L10n.t("Transitous is busy right now. Try again in a moment."))
-            val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
-            throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
-        }
-        if (memory.size > 40) memory.clear()
-        val now = System.currentTimeMillis()
-        memory[url] = Entry(url, body, now)
-        offlineFrom.value = null
-        // Offline copy, at most every 2 min per request (live boards change every few seconds).
-        if (disk != null && now - (diskWritten[url] ?: 0) > 120_000) {
-            diskWritten[url] = now
-            runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeText(body); tmp.renameTo(disk) }
-        }
-        return body
+    /** A GET through the cache: memory first, the answer, then the disk copy when the network failed (with its note). */
+    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long): ApiAnswer {
+        val key = "GET " + path + "?" + query.joinToString("&") { (k, v) -> "$k=$v" }
+        return cached(key, maxAgeSeconds) { call { transport.get(path, query) } }
     }
 
-    private fun offlineCopy(disk: File?): String? {
-        val copy = disk?.takeIf { it.exists() } ?: return null
-        offlineFrom.value = copy.lastModified()
-        return runCatching { copy.readText() }.getOrNull()
-    }
-
-    /** One request; the status and body, whatever the status. */
-    private fun fetch(url: String, readTimeoutMs: Int): Pair<Int, String> {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = readTimeoutMs
-            setRequestProperty("User-Agent", BuildConfigInfo.userAgent)
-            setRequestProperty("Accept", "application/json")
-        }
+    private suspend fun cached(key: String, maxAgeSeconds: Long, load: suspend () -> ApiAnswer): ApiAnswer = withContext(Dispatchers.IO) {
+        memory[key]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return@withContext it.answer }
+        val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, TransitGraphMapping.stableKey(key)) }
         try {
-            return HttpDeadline.within(conn, deadlineMs) {
-                val code = conn.responseCode
-                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                code to (stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: "")
+            val answer = load()
+            if (memory.size > 40) memory.clear()
+            val now = System.currentTimeMillis()
+            memory[key] = Entry(answer, now)
+            offlineFrom.value = null
+            // Offline copy, at most every 2 min per request (live boards change every few seconds).
+            if (disk != null && now - (diskWritten[key] ?: 0) > 120_000) {
+                diskWritten[key] = now
+                runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeBytes(answer.body); tmp.moveOver(disk) }
             }
-        } finally {
-            conn.disconnect()
+            answer
+        } catch (e: IOException) {
+            if (e is ApiException) throw e
+            // No connection: the last copy on disk, however old, with a note on screen. Its headers are not kept.
+            val copy = disk?.takeIf { it.exists() } ?: throw e
+            offlineFrom.value = copy.lastModified()
+            ApiAnswer(copy.readBytes(), emptyMap())
         }
     }
 
-    @Serializable private data class ServerError(val error: String)
+    /** Runs one call to the map. A refused answer becomes an [ApiException] with the rider's words; the rest pass through. */
+    private suspend fun <T> call(block: suspend () -> T): T = try {
+        block()
+    } catch (e: ApiProblem) {
+        throw ApiException(problemMessage(e))
+    }
+
+    private fun problemMessage(p: ApiProblem): String = when (p.code) {
+        "ROUTING_NOT_AVAILABLE_HERE" -> L10n.t("Not covered here yet: routing is not available for this place.")
+        "ROUTING_REGION_NOT_DEPLOYED" -> L10n.t("Routing for this region is not available yet.")
+        "ROUTING_REGION_UNAVAILABLE" -> L10n.t("Routing for this region is unavailable right now. Try again.")
+        "PLAN_OUTSIDE_TIMETABLE" -> L10n.t("That date is outside the timetable we have.")
+        else -> ApiMessages.of(p)
+    }
+
+    private fun onlyModes(times: List<StopTime>, modes: String?): List<StopTime> {
+        val allowed = modes?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: return times
+        return times.filter { it.mode in allowed }
+    }
+
+    private fun remember(station: StationRef) {
+        knownStations[station.globalId] = station
+        knownStationsById[station.id.toString()] = station
+    }
+
+    private fun remember(itinerary: Itinerary) {
+        if (knownRoutes.size > MAX_ROUTES) knownRoutes.clear()
+        knownRoutes[itinerary.id] = itinerary
+    }
+
+    /** The centre of a box and the radius (km) that reaches its far corner. */
+    private fun box(min: LatLon, max: LatLon): Pair<LatLon, Double> {
+        val center = LatLon((min.lat + max.lat) / 2, (min.lon + max.lon) / 2)
+        return center to center.distanceTo(max) / 1000.0
+    }
+
+    private fun inBox(lat: Double?, lon: Double?, min: LatLon, max: LatLon): Boolean {
+        if (lat == null || lon == null) return false
+        return lat in minOf(min.lat, max.lat)..maxOf(min.lat, max.lat) && lon in minOf(min.lon, max.lon)..maxOf(min.lon, max.lon)
+    }
+
+    private fun fmt(value: Double): String = LatLon.format(value, 6)
 
     companion object {
-        /**
-         * At most this many requests to Transitous at once from the whole app (Nearby, map, widgets, route search):
-         * bursts of parallel requests were answered with HTTP 429 and Nearby stayed empty.
-         */
-        const val MAX_PARALLEL = 6
+        /** Stations asked for one nearby board: the nearest twenty. */
+        private const val MAX_BOARDS = 20
+        private const val MAX_ROUTES = 200
+        private const val VEHICLE_KEY = "veh:"
 
-        /**
-         * Dec 2026, "requests time out, planning got slow": the next vehicles per ride (numLegAlternatives) made every
-         * answer nearly three times as large, and Plan in sections asks several at once. They serve the live trip (a
-         * missed change: the next one), so only a search leaving within this window asks for them (as iOS).
-         */
-        const val LEG_ALTERNATIVES_WINDOW_SECONDS = 2 * 3600L
-
-        fun wantsLegAlternatives(time: java.time.Instant?, now: java.time.Instant = java.time.Instant.now()): Boolean =
-            time == null || time.isBefore(now.plusSeconds(LEG_ALTERNATIVES_WINDOW_SECONDS))
-
-        /**
-         * A saved route's live refresh. With smart routing the next vehicles per ride come with it (far-ahead searches
-         * and Plan in sections leave them out), so a missed change still shows its backup; before, the first refresh
-         * dropped them. About 85 instead of 26 KB compressed for a route with one change.
-         */
-        fun refreshQuery(itineraryId: String, smart: Boolean): List<Pair<String, String>> =
-            listOf("itineraryId" to itineraryId, "withFares" to "false") + (if (smart) listOf("numLegAlternatives" to "2") else emptyList())
-        private val gate = kotlinx.coroutines.sync.Semaphore(MAX_PARALLEL)
-
-        /** Pause before the one retry: longer for a busy server (429), as `withRetry` on iOS. */
-        const val RETRY_MS = 800L
-        const val BUSY_RETRY_MS = 2_000L
-
-        /** One retry for a busy server (429), a gateway error (502–504) or a dropped connection. */
-        suspend fun withRetry(op: suspend () -> Pair<Int, String>): Pair<Int, String> {
-            var wait = RETRY_MS
-            try {
-                val r = op()
-                if (r.first == 429) wait = BUSY_RETRY_MS else if (r.first !in setOf(502, 503, 504)) return r
-            } catch (e: java.net.SocketTimeoutException) {
-                throw e // already waited long enough
-            } catch (e: ApiException) {
-                throw e
-            } catch (e: IOException) {
-                // A dropped or refused connection: once more.
-            }
-            kotlinx.coroutines.delay(wait)
-            return op()
-        }
-
-        /** Words for the screen: the server's own message, otherwise [fallback] (never a bare "timeout" or class name). */
-        fun message(e: Throwable, fallback: String): String = when (e) {
-            is ApiException -> e.message ?: fallback
-            else -> fallback
-        }
+        /** Words for the screen: the app's own refusal or the server's sentence ([ApiMessages]), otherwise [fallback]. */
+        fun message(e: Throwable, fallback: String): String = ApiMessages.of(e, fallback)
     }
 }
