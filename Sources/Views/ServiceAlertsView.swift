@@ -20,7 +20,23 @@ struct ServiceAlertRow: View {
     }
 }
 
+/// The one way to list alerts: the most important first, the rest folded behind one row,
+/// like grouped notifications (wish #64).
 struct ServiceAlertsView: View {
     let alerts: [Alert]
-    var body: some View { ForEach(alerts, id: \.self) { ServiceAlertRow(alert: $0) } }
+    @State private var showsAll = false
+    var body: some View {
+        ForEach(Alert.folded(alerts, showsAll: showsAll), id: \.self) { ServiceAlertRow(alert: $0) }
+        if Alert.needsFolding(alerts) {
+            Button {
+                withAnimation(.snappy) { showsAll.toggle() }
+            } label: {
+                Label(showsAll ? L10n.t("Show fewer alerts") : L10n.f("Show all alerts (%lld)", alerts.count),
+                      systemImage: showsAll ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("toggleAlerts")
+        }
+    }
 }

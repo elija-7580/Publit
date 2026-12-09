@@ -127,12 +127,9 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                     }
                 }
             }
-            val alerts = departures.flatMap { it.serviceAlerts }.distinctBy { it.headerText }
-            if (alerts.isNotEmpty()) item("alerts") {
-                InkCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    alerts.take(3).forEach { a -> Text(a.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
-                } }
-            }
+            // Sorted across all departures, so the two shown first are the most important (#387 review).
+            val alerts = departures.flatMap { it.serviceAlerts }.distinctBy { it.headerText }.sortedBy { Alerts.priority(it) }
+            if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
             when {
                 leg != null -> {
                     val stops = leg.allStops

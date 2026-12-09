@@ -14,6 +14,16 @@ object Alerts {
         return true
     }
 
+    /** How many alerts show before the rest fold behind "Show all alerts" (wish #64, as iOS `Alert.foldedCount`). */
+    const val FOLDED_COUNT = 2
+
+    /** Folding pays only when it hides at least two alerts. */
+    fun needsFolding(alerts: List<Alert>): Boolean = alerts.size > FOLDED_COUNT + 1
+
+    /** The alerts to show: all when asked or when folding would hide only one, otherwise the most important first. */
+    fun folded(alerts: List<Alert>, showsAll: Boolean): List<Alert> =
+        if (showsAll || !needsFolding(alerts)) alerts else alerts.take(FOLDED_COUNT)
+
     fun relevant(alerts: List<Alert>, now: Instant = Instant.now(), from: Instant? = null, to: Instant? = null): List<Alert> =
         alerts.filter { visible(it, now, from, to) }.distinct()
             .sortedWith(compareBy<Alert>({ priority(it) }, { it.headerText }, { it.descriptionText }))

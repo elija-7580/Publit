@@ -351,6 +351,7 @@
 
 ## `Sources/Views/ServiceAlertsView.swift`
 - Views: `ServiceAlertRow`, `ServiceAlertsView`
+- Sichtbare Texte: Show fewer alerts · Show all alerts (%lld)
 
 ## `Sources/Views/SettingsCategory.swift`
 - Sichtbare Texte: General · Travel preferences · Map · Stations · Search · Tickets · Apple Watch · Notifications · Data · Diagnostics · About
