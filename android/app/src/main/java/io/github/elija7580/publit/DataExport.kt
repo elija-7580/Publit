@@ -42,21 +42,3 @@ object DataExport {
         ctx.startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
-
-/** Which app opens walking directions ("Open directions in" on iOS). */
-object DirectionsApp {
-    val choices = listOf("google" to "Google Maps", "osmand" to "OsmAnd", "citymapper" to "Citymapper")
-    fun current(ctx: Context) = ctx.getSharedPreferences("publit", Context.MODE_PRIVATE).getString("directionsApp", "google") ?: "google"
-    fun open(ctx: Context, lat: Double, lon: Double, name: String) {
-        val enc = android.net.Uri.encode(name)
-        val url = when (current(ctx)) {
-            "osmand" -> "osmand.navigation:q=$lat,$lon"
-            "citymapper" -> "https://citymapper.com/directions?endcoord=$lat,$lon&endname=$enc"
-            else -> "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon&travelmode=walking"
-        }
-        val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { ctx.startActivity(i) }.onFailure {
-            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("geo:$lat,$lon?q=$lat,$lon($enc)")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        }
-    }
-}

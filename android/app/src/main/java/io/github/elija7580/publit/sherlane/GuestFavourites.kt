@@ -18,6 +18,7 @@ private const val TAG = "GuestFavourites"
 @Serializable
 data class StationDetail(
     val id: Int = 0,
+    val globalId: String = "",
     val onestopId: String = "",
     val name: String = "",
     val latitude: Double = 0.0,
@@ -46,9 +47,32 @@ object GuestFavourites {
                 subtitle = null,
                 lat = station.latitude,
                 lon = station.longitude,
-                stopId = onestopId,
+                // Home reads the stop by its permanent id (`gt-…`); the OnestopId stays the item's id, so the
+                // map's star finds it again.
+                stopId = station.globalId.ifBlank { onestopId },
             ),
         )
+    }
+
+    /**
+     * The signed-in rider's favourite stops (`favouritestops`) that are not on this phone yet are added to its list, so
+     * Home shows their departures and alerts. A stop that cannot be read is left for the next time.
+     */
+    suspend fun addFromAccount(favorites: FavoritesStore, account: List<FavouriteStopDto>) {
+        for (fav in account) {
+            if (fav.kind == "Dock" || fav.stationId <= 0) continue
+            val saved = favorites.state.value.items.any { it.id == fav.stationOnestopId || it.stopId == fav.stationOnestopId }
+            if (saved) continue
+            try {
+                val station = station(fav.stationId)
+                favorites.toggle(SavedPlace(id = fav.stationOnestopId, name = station.name.ifBlank { fav.name }, subtitle = null,
+                    lat = station.latitude, lon = station.longitude, stopId = station.globalId.ifBlank { fav.stationOnestopId }))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "account favourite not added: ${e.javaClass.simpleName}")
+            }
+        }
     }
 
     /** The star's callback: runs [toggle] on the caller's scope and logs a failure. */

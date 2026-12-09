@@ -315,3 +315,12 @@ internal data class AgencyNoticeItemDto(
     val noticeUrl: String? = null,
     val ai: Boolean = false,
 )
+
+/** `StationIdAnswerResponse` (`GET stations/resolve`): what a station id names now. */
+@Serializable
+data class StationIdAnswerDto(
+    val id: String = "",
+    val status: String = "",
+    val globalId: String? = null,
+    val onestopId: String? = null,
+)

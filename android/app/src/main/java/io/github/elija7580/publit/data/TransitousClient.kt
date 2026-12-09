@@ -283,10 +283,14 @@ class TransitousClient(
     private suspend fun resolveStation(stopId: String): StationRef {
         knownStationsById[stopId]?.let { return it }
         knownStations[stopId]?.let { return it }
-        if (!isMapStationKey(stopId)) {
-            throw ApiException(L10n.t("This stop comes from an old Transitous id. Search for it again."))
+        val key = when {
+            isMapStationKey(stopId) -> stopId
+            // The map's star and the account's favourite stops carry the station's OnestopId (`s-…`): the map says
+            // which permanent station it names now (following a merge), and that one is read.
+            isOnestopId(stopId) -> globalIdOf(stopId)
+            else -> throw ApiException(L10n.t("This stop comes from an old Transitous id. Search for it again."))
         }
-        val answer = get("stations/${pathSegment(stopId)}", emptyList(), 300)
+        val answer = get("stations/${pathSegment(key)}", emptyList(), 300)
         val dto = apiJson.decodeFromString(StationDto.serializer(), answer.body.decodeToString())
         val station = TransitGraphMapping.station(dto)
             ?: throw ApiException(L10n.t("This stop's timetable is not available right now."))
@@ -303,6 +307,18 @@ class TransitousClient(
         return itinerary.copy(legs = itinerary.legs.map { leg ->
             leg.copy(from = board(leg.from), to = board(leg.to), intermediateStops = leg.intermediateStops?.map { board(it) })
         })
+    }
+
+    /** A station's OnestopId as the map gives it (`s-{geohash}-{name}~{kind}`). */
+    internal fun isOnestopId(id: String): Boolean = id.startsWith("s-") && id.length > 3
+
+    /** The permanent id an OnestopId names now (`stations/resolve`). A station that is gone or unknown is said, never guessed. */
+    private suspend fun globalIdOf(onestopId: String): String {
+        val answer = get("stations/resolve", listOf("ids" to onestopId), 3600)
+        val rows = apiJson.decodeFromString(ListSerializer(StationIdAnswerDto.serializer()), answer.body.decodeToString())
+        val row = rows.firstOrNull { it.id == onestopId }
+        return row?.globalId?.takeIf { row.status == "Active" || row.status == "Replaced" }
+            ?: throw ApiException(L10n.t("This stop is no longer on the map. Search for it again."))
     }
 
     /** The station number (a whole number above 0) or a permanent station id (`gt-` and lower-case letters, digits, hyphens). */

@@ -356,7 +356,22 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         // The star: the server's favourite stops when signed in, else the app's own favourites on this phone.
                         onStopStar = { stationId, onestopId, name, isDock ->
                             if (io.github.elija7580.publit.data.SherlaneAuth.state.value is io.github.elija7580.publit.data.AuthState.SignedIn) {
-                                io.github.elija7580.publit.sherlane.SherlaneFavourites.launchToggle(favouriteScope, stationId, onestopId, name, isDock)
+                                // The account's list decides; the phone's list (what Home shows) follows it.
+                                favouriteScope.launch {
+                                    try {
+                                        val nowFavourite = io.github.elija7580.publit.sherlane.SherlaneFavourites.toggle(stationId, onestopId, name, isDock)
+                                        val local = favorites.state.value.items.firstOrNull { it.id == onestopId || it.stopId == onestopId }
+                                        if (nowFavourite && local == null && !isDock) {
+                                            io.github.elija7580.publit.sherlane.GuestFavourites.toggle(favorites, stationId, onestopId, name)
+                                        } else if (!nowFavourite && local != null) {
+                                            favorites.toggle(local)
+                                        }
+                                    } catch (e: kotlinx.coroutines.CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        android.util.Log.w("PublitApp", "favourite stop not saved: ${e.javaClass.simpleName}")
+                                    }
+                                }
                             } else {
                                 io.github.elija7580.publit.sherlane.GuestFavourites.launchToggle(favouriteScope, favorites, stationId, onestopId, name)
                             }
@@ -389,7 +404,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     }
                 }
                 composable("plan") {
-                    PlanScreen(plan, onSettings = { nav.navigate("settings") }, saved = favorites.state.collectAsStateWithLifecycle().value.items, favorites = favorites, onSetRole = { role, p -> favorites.set(p, role) }) { it, from, to -> TripActionBar(trips, it, from, to) { t -> nav.navigate("savedtrip?id=${t.id}") } }
+                    PlanScreen(plan, onSettings = { openTab(PublitTab.PROFILE.id) { c -> c.navigate("settings") { launchSingleTop = true } } }, saved = favorites.state.collectAsStateWithLifecycle().value.items, favorites = favorites, onSetRole = { role, p -> favorites.set(p, role) }) { it, from, to -> TripActionBar(trips, it, from, to) { t -> nav.navigate("savedtrip?id=${t.id}") } }
                 }
                 composable("savedtrip?id={id}&details={details}", arguments = listOf(
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->

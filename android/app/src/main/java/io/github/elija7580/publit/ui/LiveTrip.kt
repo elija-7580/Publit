@@ -618,10 +618,6 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
             }
         }
     }
-    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 16.dp))
-    Row(Modifier.fillMaxWidth().clickable { io.github.elija7580.publit.DirectionsApp.open(ctx, leg.to.lat, leg.to.lon, target) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Filled.Map, null); Spacer(Modifier.width(10.dp)); Text(L10n.t("Open in Maps"))
-    }
     if (!away && route.maneuvers.size > 2) {
         HorizontalDivider(color = ink.hairline)
         Text(L10n.t("Directions").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))

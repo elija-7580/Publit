@@ -2,6 +2,8 @@ package io.github.elija7580.publit.ui
 
 import android.content.Intent
 import kotlinx.coroutines.launch
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -99,75 +101,64 @@ fun PublitAppIcon(size: Dp) {
     }
 }
 
-/** Settings (SettingsView on iOS). [initialPage] opens one of its pages directly (About from Profile). */
+/**
+ * Settings: one page, its sections one under the other (Travel, Nearby, Notifications, Data and diagnostics, About), so
+ * back always returns to where Settings was opened. [initialPage] scrolls to that section; the search finds every setting
+ * and scrolls to its section.
+ */
 @Composable
 fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = null, onStory: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SettingsCategory?>(initialPage) }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
-    if (page != null) androidx.activity.compose.BackHandler { page = null }
-    var whatsNew by remember { mutableStateOf(false) }
-    if (whatsNew) WhatsNewFromSettings { whatsNew = false }
-    /** The story of the newest version (ReleaseStory), or the plain note when there is none. */
-    val openWhatsNew: () -> Unit = { if (io.github.elija7580.publit.data.ReleaseStory.all.isNotEmpty()) onStory() else { whatsNew = true } }
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    val sectionTops = remember { androidx.compose.runtime.mutableStateMapOf<SettingsCategory, Int>() }
+    val scrollScope = androidx.compose.runtime.rememberCoroutineScope()
+    fun jumpTo(c: SettingsCategory) { sectionTops[c]?.let { y -> scrollScope.launch { scroll.animateScrollTo(y) } } }
+    var jumped by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(initialPage, sectionTops[initialPage]) {
+        val y = initialPage?.let { sectionTops[it] }
+        if (!jumped && y != null) { jumped = true; scroll.scrollTo(y) }
+    }
+    @Composable
+    fun Section(c: SettingsCategory, content: @Composable () -> Unit) {
+        Column(Modifier.fillMaxWidth().onGloballyPositioned { sectionTops[c] = it.positionInParent().y.toInt() },
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(c.title, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 2.dp))
+            content()
+        }
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (page != null) page = null else onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
-            Text(page?.title ?: L10n.t("Settings"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+            Text(L10n.t("Settings"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
-        // Layout A (iOS #170): a start page with search, the community card and the categories; each category is a
-        // short page of its own with the groups it always had. The search finds every single setting.
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            if (page == null) {
-                item {
-                    androidx.compose.material3.OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        placeholder = { Text(L10n.t("Search settings")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                        leadingIcon = { Icon(Icons.Filled.Search, null) },
-                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = ink.fill, unfocusedContainerColor = ink.fill,
-                            focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent))
-                }
-                if (query.isBlank()) {
-                // What's new and the guided tour (as on iOS).
-                item {
-                    Group(null) {
-                        CommunityRow(Icons.Filled.AutoAwesome, L10n.t("What's new in Publit"), openWhatsNew)
-                        Line()
-                        // The guided tour of the first start, again: Settings closes and the tour begins.
-                        CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
-                    }
-                }
-                    item {
-                        Group(null) {
-                            SettingsCategory.entries.forEachIndexed { i, c ->
-                                if (i > 0) Line()
-                                CategoryRow(c) { page = c }
-                            }
-                        }
-                    }
-                } else {
-                    val hits = SettingsCategory.search(query)
-                    item {
-                        Group(null) {
-                            if (hits.isEmpty()) Text(L10n.t("No settings match your search."), color = ink.muted, modifier = Modifier.padding(16.dp))
-                            hits.forEachIndexed { i, (title, c) ->
-                                if (i > 0) Line()
-                                Column(Modifier.fillMaxWidth().clickable { page = c }.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                                    Text(title, fontSize = 15.sp)
-                                    Text(c.title, color = ink.muted, fontSize = 13.sp)
-                                }
-                            }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                placeholder = { Text(L10n.t("Search settings")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
+                leadingIcon = { Icon(Icons.Filled.Search, null) },
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = ink.fill, unfocusedContainerColor = ink.fill,
+                    focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent))
+            if (query.isNotBlank()) {
+                val hits = SettingsCategory.search(query)
+                Group(null) {
+                    if (hits.isEmpty()) Text(L10n.t("No settings match your search."), color = ink.muted, modifier = Modifier.padding(16.dp))
+                    hits.forEachIndexed { i, (title, c) ->
+                        if (i > 0) Line()
+                        Column(Modifier.fillMaxWidth().clickable { query = ""; jumpTo(c) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            Text(title, fontSize = 15.sp)
+                            Text(c.title, color = ink.muted, fontSize = 13.sp)
                         }
                     }
                 }
             }
-            if (page == SettingsCategory.TRAVEL) {
-                item { Box(Modifier.padding(horizontal = 12.dp)) { SmartRoutingSettings() } }
+            Section(SettingsCategory.TRAVEL) {
+                run { Box(Modifier.padding(horizontal = 12.dp)) { SmartRoutingSettings() } }
                 // Calendar events with a clear place as destinations (CalendarSettingsSection on iOS).
-                item { Box(Modifier.padding(horizontal = 12.dp)) { CalendarSettingsSection() } }
+                run { Box(Modifier.padding(horizontal = 12.dp)) { CalendarSettingsSection() } }
                 // When the get-off reminder of a started trip comes (iOS #69); by location unless "By the clock only".
-                item {
+                run {
                     var getOff by remember { mutableStateOf(io.github.elija7580.publit.data.GetOffAlert.current(prefs)) }
                     var rideCheck by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, true)) }
                     val askLocation = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
@@ -197,8 +188,8 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                     }
                 }
                 // The trip under way on a Wear OS watch over Bluetooth (Publit#242).
-                item { Box(Modifier.padding(horizontal = 12.dp)) { WatchLinkSettings() } }
-                item {
+                run { Box(Modifier.padding(horizontal = 12.dp)) { WatchLinkSettings() } }
+                run {
                     var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", true)) }
                     var guide by remember { mutableStateOf(false) }
                     Group(L10n.t("Travel preferences")) {
@@ -209,9 +200,8 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                     if (guide) ConnectionGuide { guide = false }
                 }
             }
-            if (page == SettingsCategory.MAP) {
-                item {
-                    var dirApp by remember { mutableStateOf(io.github.elija7580.publit.DirectionsApp.current(context)) }
+            Section(SettingsCategory.MAP) {
+                run {
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
                     var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
                     val widgetScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -252,17 +242,10 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Group(L10n.t("Map")) {
-                        Text(L10n.t("Open directions in"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp))
-                        BevelSegmented(dirApp, io.github.elija7580.publit.DirectionsApp.choices.map { (k, t) -> k to t }, Modifier.padding(16.dp)) { k ->
-                            dirApp = k; prefs.edit().putString("directionsApp", k).apply()
-                        }
-                    }
                 }
             }
-            if (page == SettingsCategory.NOTIFICATIONS) {
-                item {
+            Section(SettingsCategory.NOTIFICATIONS) {
+                run {
                     var alerts by remember { mutableStateOf(io.github.elija7580.publit.notify.LineAlerts.enabled(context)) }
                     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
                         alerts = ok; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, ok)
@@ -277,8 +260,8 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                     }
                 }
             }
-            if (page == SettingsCategory.NOTIFICATIONS && android.os.Build.VERSION.SDK_INT >= 31) {
-                item {
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                run {
                     // Android 14+ does not grant exact alarms by itself: without them reminders can be minutes late.
                     val alarms = context.getSystemService(android.app.AlarmManager::class.java)
                     if (alarms != null && !alarms.canScheduleExactAlarms()) {
@@ -295,23 +278,21 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                     }
                 }
             }
-            if (page == SettingsCategory.DATA) {
-                item {
-                    Group(L10n.t("Data"), footer = listOf(
+            Section(SettingsCategory.DATA) {
+                run {
+                    Group(null, footer = listOf(
                         L10n.t("Times marked live come from the operator's real-time feed; all others are timetable times."),
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
+                        LinkRow(L10n.t("Export my data")) { io.github.elija7580.publit.DataExport.share(context) }
+                        Line()
                         LinkRow(L10n.t("Data sources")) { open(io.github.elija7580.publit.data.AppConfig.mapBaseUrl + "map/data-sources.html") }
+                        Line()
                         LinkRow(L10n.t("Map data © OpenStreetMap contributors")) { open("https://www.openstreetmap.org/copyright") }
                     }
                 }
-                item {
-                    Group(L10n.t("Data")) {
-                        LinkRow(L10n.t("Export my data")) { io.github.elija7580.publit.DataExport.share(context) }
-                    }
-                }
             }
-            if (page == SettingsCategory.DIAGNOSTICS) {
-                item {
+            run {
+                run {
                     var crashes by remember { mutableStateOf(if (io.github.elija7580.publit.CrashLog(context).peek() != null) 1 else 0) }
                     Group(L10n.t("Diagnostics"), footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."))) {
                         Text(L10n.f("Crashes: %lld", crashes), modifier = Modifier.padding(16.dp))
@@ -322,8 +303,8 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                     }
                 }
             }
-            if (page == SettingsCategory.ABOUT) {
-                item {
+            Section(SettingsCategory.ABOUT) {
+                run {
                     Group(null) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             PublitAppIcon(56.dp)
@@ -336,13 +317,9 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                     }
                 }
                 // Publit is a community project: what comes next is voted on, so this comes first.
-                item {
-                    Group(L10n.t("About"), footer = listOf(
-                        L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device."),
-                        "Publit ${BuildConfigInfo.version}")) {
+                run {
+                    Group(null, footer = listOf("Publit ${BuildConfigInfo.version}")) {
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
-                        Line()
-                        LinkRow(L10n.t("Privacy policy")) { open(PublitLinks.PRIVACY) }
                     }
                 }
             }
@@ -350,42 +327,13 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
     }
 }
 
-/** A row under the community card: a yellow symbol in a soft tile, the name, and a chevron (SettingsView on iOS). */
-@Composable
-private fun CommunityRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
-    val ink = LocalInk.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(ink.fill), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(16.dp), tint = Signature)
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
-    }
-}
-
-/** One category on the start page: a symbol in a soft tile, the name, and a chevron (opens a page). */
-@Composable
-private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
-    val ink = LocalInk.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(ink.fill), contentAlignment = Alignment.Center) {
-            Icon(c.icon, null, Modifier.size(16.dp), tint = ink.ink)
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(c.title, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
-    }
-}
-
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
-    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
+    MAP("Nearby", Icons.Filled.Map, listOf("Departures nearby", "Both directions together", "Show less in Nearby", "Hidden stops")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
-    DATA("Data", Icons.Filled.Storage, listOf("Export my data")),
-    DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Delete diagnostics")),
-    ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));
+    DATA("Data", Icons.Filled.Storage, listOf("Export my data", "Data sources", "Diagnostics", "Share diagnostics", "Delete diagnostics")),
+    ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback"));
 
     val title: String get() = L10n.t(key)
 

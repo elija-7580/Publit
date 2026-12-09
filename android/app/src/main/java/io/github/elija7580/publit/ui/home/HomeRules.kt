@@ -30,7 +30,7 @@ object HomeRules {
      */
     fun byAgency(groups: List<StopNoticeGroup>): List<StopNoticeGroup> =
         groups.groupBy { it.operatorGlobalId }.map { (agency, parts) ->
-            val notices = parts.flatMap { it.notices }.distinctBy { listOf(it.header, it.description, it.url.orEmpty()) }
+            val notices = io.github.elija7580.publit.data.TransitGraphMapping.distinctNotices(parts.flatMap { it.notices })
             StopNoticeGroup(operatorGlobalId = agency, operatorName = parts.first().operatorName, notices = notices)
         }
 

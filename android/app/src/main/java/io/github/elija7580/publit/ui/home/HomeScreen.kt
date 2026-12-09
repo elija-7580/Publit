@@ -129,6 +129,20 @@ fun HomeScreen(vm: NearbyViewModel, client: TransitousClient, favorites: Favorit
         onPauseOrDispose { vm.setActive(false) }
     }
 
+    // A signed-in rider's favourite stops (the map's star) join the phone's list, so Home shows them too.
+    LaunchedEffect(Unit) {
+        if (io.github.elija7580.publit.data.SherlaneAuth.state.value is io.github.elija7580.publit.data.AuthState.SignedIn) {
+            try {
+                io.github.elija7580.publit.sherlane.GuestFavourites.addFromAccount(favorites,
+                    io.github.elija7580.publit.sherlane.SherlaneFavourites.list())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("HomeScreen", "account favourites not read: ${e.javaClass.simpleName}")
+            }
+        }
+    }
+
     // Notices of the saved stops, one group per agency, read every two minutes while Home is in front. A stop whose read
     // fails adds nothing: the section only lists notices that were read.
     val savedStopKeys = fav.stops.map { it.stopId ?: it.id }
@@ -220,7 +234,8 @@ private fun SavedStopCard(client: TransitousClient, place: SavedPlace, favorites
                     val at = Instant.now()
                     StopBoard(
                         departures = StopTime.upcoming(reply.stopTimes, at).take(5),
-                        alerts = Alerts.relevant(reply.place?.alertsList.orEmpty(), at),
+                        // The board's alerts travel on each departure's place (as on the stop screen).
+                        alerts = Alerts.relevant(reply.place?.alertsList.orEmpty() + reply.stopTimes.flatMap { it.place.alertsList }, at),
                         loaded = true,
                     )
                 } catch (e: CancellationException) {
@@ -356,20 +371,25 @@ private fun LocationPrompt(state: NearbyState, requestLocation: () -> Unit) {
 @Composable
 private fun AgencyAlertsCard(group: StopNoticeGroup) {
     val ink = LocalInk.current
-    var open by remember(group.operatorGlobalId) { mutableStateOf(true) }
+    // Closed it is one line (the agency and how many notices); open, each notice's title, and its text on a touch.
+    var open by remember(group.operatorGlobalId) { mutableStateOf(false) }
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column {
             Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Warning, null, Modifier.size(20.dp), tint = ink.delay)
                 Spacer(Modifier.width(10.dp))
-                Text(group.operatorName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(group.operatorName + " · " + group.notices.size, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.size(20.dp), tint = ink.muted)
             }
             if (open) group.notices.forEach { notice ->
+                var text by remember(notice) { mutableStateOf(false) }
                 HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (notice.header.isNotEmpty()) Text(notice.header, color = ink.delay, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    if (notice.description.isNotEmpty()) Text(notice.description, color = ink.muted, fontSize = 13.sp)
+                Column(Modifier.fillMaxWidth().clickable(enabled = notice.description.isNotEmpty()) { text = !text }
+                    .padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(notice.header.ifEmpty { notice.description }, color = ink.delay, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        maxLines = if (text) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+                    if (text && notice.header.isNotEmpty() && notice.description.isNotEmpty()) Text(notice.description, color = ink.muted, fontSize = 13.sp)
                     if (notice.ai) Text(L10n.t("Read by AI, may be wrong."), color = ink.muted, fontSize = 12.sp)
                 }
             }

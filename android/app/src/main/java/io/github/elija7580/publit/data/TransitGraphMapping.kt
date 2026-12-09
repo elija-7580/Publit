@@ -420,7 +420,22 @@ internal object TransitGraphMapping {
             if (header.isEmpty() && description.isEmpty()) null
             else StopNotice(header = header, description = description, url = item.noticeUrl?.takeIf { it.isNotBlank() }, ai = item.ai)
         }
-        if (notices.isEmpty()) null else StopNoticeGroup(operatorGlobalId = group.operatorGlobalId, operatorName = group.operatorName, notices = notices)
+        val unique = distinctNotices(notices)
+        if (unique.isEmpty()) null else StopNoticeGroup(operatorGlobalId = group.operatorGlobalId, operatorName = group.operatorName, notices = unique)
+    }
+
+    /**
+     * One notice per header: the server can list a notice twice (its title alone, then with its text), and the same
+     * notice comes once per saved stop. The copy with the longest text is kept, in the order first seen.
+     */
+    fun distinctNotices(notices: List<StopNotice>): List<StopNotice> {
+        val byHeader = LinkedHashMap<String, StopNotice>()
+        notices.forEach { n ->
+            val key = n.header.ifEmpty { n.description }.lowercase()
+            val kept = byHeader[key]
+            if (kept == null || n.description.length > kept.description.length) byHeader[key] = n
+        }
+        return byHeader.values.toList()
     }
 
     // --- Places and rentals --------------------------------------------------------------------------------------

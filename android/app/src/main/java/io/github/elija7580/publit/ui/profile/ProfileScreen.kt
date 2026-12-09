@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -183,15 +184,8 @@ fun ProfileScreen(onOpen: (String) -> Unit, onWhatsNew: () -> Unit, onTour: () -
                 ProfileDivider()
                 ProfileRow(L10n.t("Appearance"), value = appearanceLabel(AppPreferences.appearance), icon = Icons.Filled.Palette) { onOpen("appearance") }
                 ProfileDivider()
-                ProfileRow(L10n.t("Travel settings"), icon = Icons.Filled.DirectionsWalk) { onOpen("settings?page=TRAVEL") }
-                ProfileDivider()
-                ProfileRow(L10n.t("Notifications"), icon = Icons.Filled.Notifications) { onOpen("settings?page=NOTIFICATIONS") }
-                ProfileDivider()
-                ProfileRow(L10n.t("Map"), icon = Icons.Filled.Map) { onOpen("settings?page=MAP") }
-                ProfileDivider()
-                ProfileRow(L10n.t("Data"), icon = Icons.Filled.Storage) { onOpen("settings?page=DATA") }
-                ProfileDivider()
-                ProfileRow(L10n.t("Diagnostics"), icon = Icons.Filled.BugReport) { onOpen("settings?page=DIAGNOSTICS") }
+                // Every other setting is on the one Settings page (Travel, Nearby, Notifications, Data, About).
+                ProfileRow(L10n.t("Settings"), icon = Icons.Filled.Settings) { onOpen("settings") }
             }
         }
         if (signedIn && aiStatus?.available == true) {
