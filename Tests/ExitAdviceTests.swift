@@ -99,6 +99,23 @@ final class ExitAdviceTests: XCTestCase {
         XCTAssertNil(ExitAdvice.part(arriving: ride, towards: offset(stop, metres: 900, bearing: h)), "another station")
     }
 
+    /// Some rail shapes (NS) run on past the stop and jump back to it: front and back must not turn around (Publit#289).
+    func testAShapeThatRunsOnPastTheStopKeepsFrontAndBack() throws {
+        var ride = try munich().legs[3]
+        let h = try heading(ride)
+        let stop = ride.to.coordinate
+        var path = ride.legGeometry.coordinates
+        path.removeLast()
+        path.append(offset(stop, metres: 15, bearing: h + 90))
+        path.append(offset(stop, metres: 90, bearing: h))
+        path.append(stop)
+        ride.legGeometry = EncodedPolyline(coordinates: path, precision: ride.legGeometry.precision)
+        XCTAssertEqual(ExitAdvice.part(arriving: ride, towards: offset(stop, metres: 60, bearing: h)), .front)
+        XCTAssertEqual(ExitAdvice.part(arriving: ride, towards: offset(stop, metres: 60, bearing: h + 180)), .back)
+        let pass = try XCTUnwrap(PathGeometry.firstPass(stop, on: path))
+        XCTAssertLessThan(pass, PathGeometry.length(path) - 100, "the first pass, not the jump back")
+    }
+
     func testTheWatchGetsTheAdviceWithoutTheDirections() throws {
         let it = try munich()
         let exits = StationExits(defaults: defaults())

@@ -40,6 +40,44 @@ enum PathGeometry {
         return best
     }
 
+    /// Where a vehicle running along `path` first passes `p` (metres along it), searching only the last
+    /// `window` metres. Rail shapes from some feeds run on past the stop and then jump back to it
+    /// (NS, Publit#289); the plain nearest point is then that jump, which points the wrong way. Here
+    /// the first stretch that comes close to `p` wins (within `slack` metres of the closest approach,
+    /// and at least `radius`), and it ends where the path turns back (more than `reversal` degrees),
+    /// which tracks never do. Nil for a path with fewer than two points.
+    static func firstPass(_ p: LatLon, on path: [LatLon], window: Double = 2_000, radius: Double = 40,
+                          slack: Double = 25, reversal: Double = 120) -> Double? {
+        guard path.count > 1 else { return nil }
+        let kx = 111_320 * cos(p.lat * .pi / 180), ky = 110_540.0
+        var hits: [(along: Double, offset: Double, heading: Double?)] = []
+        var walked = 0.0
+        for (a, b) in zip(path, path.dropFirst()) {
+            let ax = (a.lon - p.lon) * kx, ay = (a.lat - p.lat) * ky
+            let dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky
+            let seg2 = dx * dx + dy * dy
+            let t = seg2 > 0 ? min(max(-(ax * dx + ay * dy) / seg2, 0), 1) : 0
+            let cx = ax + t * dx, cy = ay + t * dy
+            // Along the path in the same metres as `point(at:on:)`: the flat scale around `p` drifts over a long ride.
+            let seg = a.distance(to: b)
+            hits.append((walked + t * seg, (cx * cx + cy * cy).squareRoot(), seg2 > 0 ? atan2(dx, dy) * 180 / .pi : nil))
+            walked += seg
+        }
+        let from = walked - window
+        let near = hits.filter { $0.along >= from }
+        guard let closest = near.map(\.offset).min() else { return nil }
+        let reach = max(radius, closest + slack)
+        var best: (along: Double, offset: Double)?
+        var heading: Double?
+        for h in near {
+            if best != nil, h.offset > reach { break }
+            if best != nil, let was = heading, let now = h.heading, abs(turn(from: was, to: now)) > reversal { break }
+            if h.offset <= reach, best == nil || h.offset < best!.offset { best = (h.along, h.offset) }
+            if let now = h.heading { heading = now }
+        }
+        return best?.along
+    }
+
     /// The point `along` metres into `path` (clamped to its ends).
     static func point(at along: Double, on path: [LatLon]) -> LatLon? {
         guard var prev = path.first else { return nil }

@@ -54,6 +54,45 @@ object PathGeometry {
         return null
     }
 
+    /**
+     * Where a vehicle running along the path first passes p (metres along it), searching only the last `window`
+     * metres (PathGeometry.firstPass on iOS). Some rail shapes run on past the stop and jump back to it (NS,
+     * Publit#289); the plain nearest point is then that jump, which points the wrong way. Here the first stretch
+     * that comes close wins (within `slack` metres of the closest approach, and at least `radius`), and it ends
+     * where the path turns back (more than `reversal` degrees), which tracks never do.
+     */
+    fun firstPass(p: LatLon, on: List<LatLon>, window: Double = 2_000.0, radius: Double = 40.0, slack: Double = 25.0,
+                  reversal: Double = 120.0): Double? {
+        if (on.size < 2) return null
+        val k = 111_320.0 * cos(Math.toRadians(p.lat))
+        data class Pass(val along: Double, val offset: Double, val heading: Double?)
+        val hits = ArrayList<Pass>(on.size)
+        var walked = 0.0
+        for ((a, b) in on.zipWithNext()) {
+            val ax = (a.lon - p.lon) * k; val ay = (a.lat - p.lat) * 110_540.0
+            val bx = (b.lon - p.lon) * k; val by = (b.lat - p.lat) * 110_540.0
+            val dx = bx - ax; val dy = by - ay; val len2 = dx * dx + dy * dy
+            val t = if (len2 == 0.0) 0.0 else (-(ax * dx + ay * dy) / len2).coerceIn(0.0, 1.0)
+            // Along the path in the same metres as point(): the flat scale around p drifts over a long ride.
+            val seg = a.distanceTo(b)
+            hits.add(Pass(walked + t * seg, hypot(ax + t * dx, ay + t * dy), if (len2 > 0) Math.toDegrees(atan2(dx, dy)) else null))
+            walked += seg
+        }
+        val near = hits.filter { it.along >= walked - window }
+        val closest = near.minOfOrNull { it.offset } ?: return null
+        val reach = maxOf(radius, closest + slack)
+        var best: Pass? = null
+        var heading: Double? = null
+        for (h in near) {
+            if (best != null && h.offset > reach) break
+            val was = heading
+            if (best != null && was != null && h.heading != null && abs(turn(was, h.heading)) > reversal) break
+            if (h.offset <= reach && (best == null || h.offset < best.offset)) best = h
+            if (h.heading != null) heading = h.heading
+        }
+        return best?.along
+    }
+
     data class Hit(val along: Double, val offset: Double)
 
     /** Nearest point of the path to p: metres along it and metres away from it. */
