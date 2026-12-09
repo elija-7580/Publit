@@ -499,6 +499,13 @@ enum LiveMap {
     /// 2.6 km apart) takes the bridge 2 km east, 7.5 km in all, and was drawn straight across the
     /// Danube (feedback 2026-11-30). Every broken Valencia piece runs out much farther.
     static let minStrayMeters = 1_500.0
+    /// ... and only when the vehicle could not cover the shape in its scheduled time: Wien Westbahnhof
+    /// to Wien Meidling is 2.5 km apart, but the tracks run out west via Penzing, 10.5 km in 21 minutes
+    /// (about 30 km/h). Straightened, the EC 202/144 ran north-south through Sechshaus on the map
+    /// (feedback 2026-12-09). Every broken Valencia piece needs 94 km/h or more (tram) and 142 km/h or
+    /// more (metro) to make sense. Trains may be faster than city lines.
+    static let maxCityShapeSpeed = 60.0 / 3.6
+    static let maxRailShapeSpeed = 160.0 / 3.6
 
     /// The way a segment is drawn and travelled: its shape, or the straight hop between its stops
     /// when the shape wanders far off (`followsTracks` false then, as for feeds without shapes).
@@ -509,6 +516,8 @@ enum LiveMap {
         guard length > direct * maxDetourRatio, length - direct > minDetourMeters else { return (raw, true) }
         let stray = raw.reduce(0) { Swift.max($0, Swift.min($1.distance(to: s.from.coordinate), $1.distance(to: s.to.coordinate))) }
         guard stray > Swift.max(direct, minStrayMeters) else { return (raw, true) }
+        let seconds = s.arrival.timeIntervalSince(s.departure)
+        if seconds > 0, length / seconds <= (isRail(s.mode) ? maxRailShapeSpeed : maxCityShapeSpeed) { return (raw, true) }
         return ([s.from.coordinate, s.to.coordinate], false)
     }
 

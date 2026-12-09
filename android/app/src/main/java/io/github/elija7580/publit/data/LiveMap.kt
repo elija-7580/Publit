@@ -405,6 +405,14 @@ object LiveMap {
      * bridge, was drawn straight across the Danube, feedback 2026-11-30). Same as iOS.
      */
     const val MIN_STRAY_METERS = 1_500.0
+    /**
+     * ... and only when the vehicle could not cover the shape in its scheduled time: Wien Westbahnhof to Wien
+     * Meidling is 2.5 km apart, but the tracks run out west via Penzing, 10.5 km in 21 minutes (about 30 km/h).
+     * Straightened, the EC 202/144 ran north-south through Sechshaus on the map (feedback 2026-12-09). Every broken
+     * Valencia piece needs 94 km/h or more (tram) and 142 km/h or more (metro). Trains may be faster. Same as iOS.
+     */
+    const val MAX_CITY_SHAPE_SPEED = 60.0 / 3.6
+    const val MAX_RAIL_SHAPE_SPEED = 160.0 / 3.6
 
     /** The way a segment is drawn and travelled (LiveMap.trackPoints on iOS). */
     class Way(val points: List<LatLon>, val followsTracks: Boolean)
@@ -417,7 +425,10 @@ object LiveMap {
         val length = raw.zipWithNext { a, b -> a.distanceTo(b) }.sum()
         if (length <= direct * MAX_DETOUR_RATIO || length - direct <= MIN_DETOUR_METERS) return Way(raw, true)
         val stray = raw.maxOf { minOf(it.distanceTo(from), it.distanceTo(to)) }
-        return if (stray > maxOf(direct, MIN_STRAY_METERS)) Way(listOf(from, to), false) else Way(raw, true)
+        if (stray <= maxOf(direct, MIN_STRAY_METERS)) return Way(raw, true)
+        val seconds = (s.arrival.epochSecond - s.departure.epochSecond).toDouble()
+        if (seconds > 0 && length / seconds <= (if (isRail(s.mode)) MAX_RAIL_SHAPE_SPEED else MAX_CITY_SHAPE_SPEED)) return Way(raw, true)
+        return Way(listOf(from, to), false)
     }
 
     /** One drawing per hop and colour; a straight hop is the same line both ways, so drawn once for A–B and B–A. */

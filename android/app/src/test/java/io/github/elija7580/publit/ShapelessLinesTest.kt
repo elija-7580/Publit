@@ -78,4 +78,23 @@ class ShapelessLinesTest {
         val mid = LatLon((s.from.lat + s.to.lat) / 2, (s.from.lon + s.to.lon) / 2)
         assertTrue(v.coordinate.distanceTo(mid) < 50)
     }
+
+    /**
+     * EC 202 and EC 144 between Wien Westbahnhof and Wien Meidling (recorded 9 Dec 2026): 2.5 km apart, the tracks
+     * run out west via Penzing, 10.5 km. Straightened, they ran north-south through Sechshaus (feedback 2026-12-09).
+     */
+    @Test fun trainLoopAroundTheCityIsKept() {
+        val vienna: List<TripSegment> = json.decodeFromString(
+            ListSerializer(TripSegment.serializer()),
+            javaClass.classLoader!!.getResource("map_trips_vienna_westbahn.json")!!.readText(),
+        )
+        assertTrue(vienna.isNotEmpty())
+        for (s in vienna) {
+            val raw = Polyline.decode(s.polyline, 5)
+            assertTrue(length(raw) > 9_000)
+            val way = LiveMap.trackPoints(s, raw)
+            assertTrue(s.trips.firstOrNull()?.displayName, way.followsTracks)
+            assertEquals(raw, way.points)
+        }
+    }
 }
