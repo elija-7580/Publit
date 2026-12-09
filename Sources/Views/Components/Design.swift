@@ -10,6 +10,7 @@ extension Color {
     static let onInk = Color(Palette.onInk)
     static let signature = Color(Palette.signature)
     static let inkAction = Color(Palette.inkAction)
+    static let wideTint = Color(Palette.wideTint)
     static let routeAhead = Color(Palette.routeAhead)
     static let routeTraveled = Color(Palette.routeTraveled)
 }
