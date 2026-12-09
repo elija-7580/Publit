@@ -8,6 +8,7 @@ import io.github.elija7580.publit.data.RouteSort
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitLabels
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -52,11 +53,18 @@ class UxFeedbackTest {
     @Test fun routesAreInTimeOrderForDepartAndArrive() {
         val list = listOf(route("2026-11-03T18:30:00Z", "2026-11-03T19:10:00Z"), route("2026-11-03T17:30:00Z", "2026-11-03T18:40:00Z"),
             route("2026-11-03T17:30:00Z", "2026-11-03T18:20:00Z"))
-        for (arriveBy in listOf(false, true)) for (sort in listOf(RouteSort.RECOMMENDED, RouteSort.DEPARTURE)) {
+        for (arriveBy in listOf(false, true)) for (sort in listOf(RouteSort.DEPARTURE)) {
             val out = sort.apply(list, arriveBy)
             assertEquals(listOf("2026-11-03T17:30:00Z|2026-11-03T18:20:00Z", "2026-11-03T17:30:00Z|2026-11-03T18:40:00Z", "2026-11-03T18:30:00Z|2026-11-03T19:10:00Z"),
                 out.map { "${it.startTime}|${it.endTime}" })
         }
+    }
+
+    @Test fun thePlannersOrderIsKeptUnlessTheRiderSorts() {
+        val list = listOf(route("2026-11-03T18:30:00Z", "2026-11-03T19:10:00Z"), route("2026-11-03T17:30:00Z", "2026-11-03T18:40:00Z"))
+        assertEquals(list, RouteSort.PLANNER.apply(list))
+        assertEquals(RouteSort.DEPARTURE, RouteSort.PLANNER.effective)
+        assertFalse(RouteSort.PLANNER in RouteSort.offered)
     }
 
     @Test fun nextDayIsNamed() {

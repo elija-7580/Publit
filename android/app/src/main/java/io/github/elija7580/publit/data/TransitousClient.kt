@@ -132,8 +132,8 @@ class TransitousClient(
         val body = encodeJson(TransitGraphMapping.planRequest(from, to, time, arriveBy, options))
         val answer = cached("POST plan $body", if (time == null) 20 else 60) { call { transport.post("plan", body) } }
         val res = off { TransitGraphMapping.planAnswer(answer.body.decodeToString(), answer.headers) }.facing(from, to)
-        // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here;
-        // so do long-distance trains by name with "Without long-distance trains".
+        // Long-distance trains by name come out here with "Without long-distance trains" (an IC filed as plain RAIL),
+        // and coaches with "No coaches".
         val covered = if (!options.filtersRides) res.itineraries else res.itineraries.filter(options::allows)
         val withinChanges = options.maxTransfers?.let { max -> covered.filter { it.transfers <= max } } ?: covered
         // The line of each ride without the detours over other tracks (LegShape, Publit#114).

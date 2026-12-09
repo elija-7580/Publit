@@ -35,9 +35,8 @@ class PublitApplication : Application() {
         // The language and appearance the rider chose (Profile), before any text is shown.
         io.github.elija7580.publit.ui.profile.AppPreferences.init(this)
         runCatching { reloadStrings() }
-        io.github.elija7580.publit.data.SmartRouting.prefs = getSharedPreferences("publit", MODE_PRIVATE)
+        io.github.elija7580.publit.data.RouteChanges.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         io.github.elija7580.publit.data.ExitAdviceCorrections.prefs = getSharedPreferences("publit", MODE_PRIVATE)
-        io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
         // Exit numbers found before stay on disk (no outside server is asked for them any more).
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }

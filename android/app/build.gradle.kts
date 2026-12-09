@@ -151,7 +151,6 @@ dependencies {
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.google.zxing:core:3.5.4")
     // Walking speed for smart routing, only when switched on.
-    implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)

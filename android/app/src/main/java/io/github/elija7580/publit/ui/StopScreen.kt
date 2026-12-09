@@ -52,8 +52,6 @@ import io.github.elija7580.publit.data.LineAtStop
 import io.github.elija7580.publit.data.LineGrouping
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
-import io.github.elija7580.publit.data.PlatformChoice
-import io.github.elija7580.publit.data.PlatformGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import kotlinx.coroutines.CancellationException
@@ -96,14 +94,8 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     }
 
     val shown = departures.filter { filter.allows(it.mode) }
-    // One platform or bay at a time (wish #57, Publit#348; iOS PlatformChipsSection): not for a single street stop.
-    val groups = remember(shown, exact) { if (exact) emptyList() else PlatformGrouping.groups(shown) }
-    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val choice = remember(appContext) { PlatformChoice(appContext.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)) }
-    var platform by remember(stopId) { mutableStateOf(if (exact) null else choice.get(stopId)) }
-    // A remembered platform with nothing leaving now means "All" until it runs again.
-    val current = groups.firstOrNull { it.id == platform }
-    val listed = if (exact) shown else PlatformGrouping.departures(shown, platform)
+    // The station's board as the map sends it: the map already merges its stops into one station.
+    val listed = shown
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 4.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.t("Back")) }
@@ -126,13 +118,8 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             // The map at the top, as on Nearby, a trip, a line and a route (iOS StopDeparturesView + MapHero).
             at?.let { c -> item("map") {
-                // A station with several platforms: each as a named key ("A", "3"), the chosen one bigger.
-                val content = remember(c, ink.dark, groups, current?.id) {
-                    MapContent(dots = if (groups.size > 1) groups.map { g ->
-                        val on = g.id == current?.id
-                        MapContent.Dot(g.coordinate, ink.ink, if (on) Signature else Color.White, if (on) 11f else 8f, 2f, id = g.id,
-                            label = g.pinText, labelSize = if (on) 13f else 11f, labelBold = true)
-                    } else listOf(MapContent.Dot(c, ink.ink, Color.White, 9f, 2f, label = name)))
+                val content = remember(c, ink.dark) {
+                    MapContent(dots = listOf(MapContent.Dot(c, ink.ink, Color.White, 9f, 2f, label = name)))
                 }
                 MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
             } }
@@ -150,15 +137,6 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             }
             if (available.size > 1 || filter.isActive) item("chips") {
                 ModeChips(available, filter.included, filter.isActive) { filter = filter.toggleOnly(it) }
-            }
-            // "All · A · B · 1 · 2": the board narrowed to one platform, remembered for this stop (not over the line summary).
-            if (!showLines && groups.size > 1) item("platforms") {
-                val choices = listOf(Choice<String?>(null, L10n.t("All"))) + groups.map { Choice<String?>(it.id, it.pinText, it.title) }
-                TextChips(choices, current?.id) { id ->
-                    val next = if (id != null && id == current?.id) null else id
-                    platform = next
-                    choice.set(next, stopId)
-                }
             }
             if (shown.isEmpty()) item("status") {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {

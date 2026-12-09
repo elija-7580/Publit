@@ -26,7 +26,7 @@ object CircularLine {
     private val letter = Regex("\\s+[A-Z]$")
 
     fun baseName(name: String): String =
-        StopGrouping.normalizedName(name.replace(quoted, "").replace(bracket, "").replace(letter, ""))
+        StopGroup.normalizedName(name.replace(quoted, "").replace(bracket, "").replace(letter, ""))
 
     fun isLoop(headsign: String?, origin: String): Boolean {
         val h = TransitLabels.clean(headsign) ?: return false

@@ -166,7 +166,7 @@ object SectionPlan {
             val stops = leg.intermediateStops.orEmpty().toMutableList()
             if (i < rides.size - 1) stops += leg.to
             if (i > 0) stops.add(0, leg.from)
-            for (p in stops) if (seen.add(StopGrouping.normalizedName(p.name))) result += p
+            for (p in stops) if (seen.add(StopGroup.normalizedName(p.name))) result += p
         }
         return result
     }

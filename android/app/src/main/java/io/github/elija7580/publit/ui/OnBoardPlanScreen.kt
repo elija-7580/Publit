@@ -139,7 +139,7 @@ fun OnBoardPlanScreen(client: TransitousClient, plan: PlanViewModel, trips: Trip
                     Text(error!!, color = ink.muted, modifier = Modifier.padding(horizontal = 28.dp))
                 }
                 items(routes, key = { it.routeKey }) { r ->
-                    RouteCard(r, emptyList(), null) { opened = r }
+                    RouteCard(r) { opened = r }
                 }
             }
         }

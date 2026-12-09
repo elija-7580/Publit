@@ -169,8 +169,8 @@ class TripStore(dir: File) {
     @Synchronized fun reroute(id: String, with: Itinerary, from: String) =
         set(trips.map { if (it.id == id) it.copy(itinerary = with, fromName = from, refreshedAt = Instant.now()) else it })
 
-    // Changes come from the main thread and from the live refresh of a started trip (a background thread, see
-    // TripLearningSession): every change is one step under the store's lock, so none is lost and the file is
+    // Changes come from the main thread and from background refreshes of a started trip
+    // (other threads): every change is one step under the store's lock, so none is lost and the file is
     // never written by two threads at once.
     @Synchronized private fun set(list: List<SavedTrip>) {
         _state.value = _state.value.copy(trips = list)

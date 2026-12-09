@@ -6,7 +6,7 @@ import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.ChangeWatch
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
-import io.github.elija7580.publit.data.SmartRouting
+import io.github.elija7580.publit.data.RouteChanges
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,20 +20,20 @@ class ChangeWatchTest {
     private val stop = Place(name = "P", stopId = "p", lat = 48.2, lon = 16.37)
 
     /** Arrives at t0, leaves at t0 + [leaveMinutes]; the walk between is [walk] seconds. */
-    private fun change(leaveMinutes: Int, walk: Int = 0, cancelled: Boolean? = null, at: Place = stop): SmartRouting.Change {
+    private fun change(leaveMinutes: Int, walk: Int = 0, cancelled: Boolean? = null, at: Place = stop): RouteChanges.Change {
         val incoming = Leg(mode = "BUS", from = stop, to = at, duration = 600, startTime = t0.minusSeconds(600), endTime = t0,
             tripId = "bus")
         val outgoing = Leg(mode = "TRAM", from = at, to = stop, duration = 600, startTime = t0.plusSeconds(leaveMinutes * 60L),
             endTime = t0.plusSeconds(leaveMinutes * 60L + 600), tripId = "tram", cancelled = cancelled)
         val spare = (leaveMinutes * 60 - walk) / 60.0
-        return SmartRouting.Change(stopName = "P", incoming = incoming, outgoing = outgoing, outgoingIndex = 1, walkSeconds = walk, spareMinutes = spare)
+        return RouteChanges.Change(stopName = "P", incoming = incoming, outgoing = outgoing, outgoingIndex = 1, walkSeconds = walk, spareMinutes = spare)
     }
 
     @Test fun aTightChangeIsWarnedAboutOnce() {
         val tight = change(leaveMinutes = 1)
         val due = ChangeWatch.due(listOf(tight), emptyMap(), t0.minusSeconds(600))
         assertEquals(listOf(tight), due)
-        val warned = mapOf(ChangeWatch.key(tight) to ChangeWatch.Warned(SmartRouting.Change.State.Tight, 1.0))
+        val warned = mapOf(ChangeWatch.key(tight) to ChangeWatch.Warned(RouteChanges.Change.State.Tight, 1.0))
         assertTrue(ChangeWatch.due(listOf(tight), warned, t0.minusSeconds(600)).isEmpty())
     }
 
@@ -45,14 +45,14 @@ class ChangeWatchTest {
 
     @Test fun tightBecomingMissedIsWarnedAgain() {
         val before = change(leaveMinutes = 1)
-        val warned = mapOf(ChangeWatch.key(before) to ChangeWatch.Warned(SmartRouting.Change.State.Tight, 1.0))
+        val warned = mapOf(ChangeWatch.key(before) to ChangeWatch.Warned(RouteChanges.Change.State.Tight, 1.0))
         val missed = change(leaveMinutes = 1, walk = 180)
-        assertEquals(SmartRouting.Change.State.Missed, missed.state)
+        assertEquals(RouteChanges.Change.State.Missed, missed.state)
         assertEquals(listOf(missed), ChangeWatch.due(listOf(missed), warned, t0.minusSeconds(600)))
     }
 
     @Test fun twoMinutesWorseIsWarnedAgainButOneIsNot() {
-        val warnedMissed = mapOf(ChangeWatch.key(change(-1)) to ChangeWatch.Warned(SmartRouting.Change.State.Missed, -1.0))
+        val warnedMissed = mapOf(ChangeWatch.key(change(-1)) to ChangeWatch.Warned(RouteChanges.Change.State.Missed, -1.0))
         // Spare -2 (one minute worse): not again. Spare -4 (three minutes worse): again.
         assertTrue(ChangeWatch.due(listOf(change(-1, walk = 60)), warnedMissed, t0.minusSeconds(600)).isEmpty())
         assertEquals(1, ChangeWatch.due(listOf(change(-1, walk = 180)), warnedMissed, t0.minusSeconds(600)).size)
@@ -75,11 +75,11 @@ class ChangeWatchTest {
         val now = t0.plusSeconds(60)
         val measured = ChangeWatch.onFoot(c, away, now, 1.3)!!
         assertTrue(measured.spareMinutes < 0)
-        assertEquals(SmartRouting.Change.State.Missed, measured.state)
+        assertEquals(RouteChanges.Change.State.Missed, measured.state)
         assertEquals("9 min left for a 17 min walk", ChangeWatch.message(measured, onFoot = true))
         // Standing at the platform: plenty of time.
         val there = ChangeWatch.onFoot(c, LatLon(stop.lat, stop.lon), now, 1.3)!!
-        assertEquals(SmartRouting.Change.State.Ok, there.state)
+        assertEquals(RouteChanges.Change.State.Ok, there.state)
         // Outside the walk: nothing.
         assertNull(ChangeWatch.onFoot(c, away, t0.minusSeconds(600), 1.3))
         assertFalse(ChangeWatch.onFootWindow(c, t0.plusSeconds(15 * 60)))

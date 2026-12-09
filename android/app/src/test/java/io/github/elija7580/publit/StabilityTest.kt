@@ -4,7 +4,6 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.LastConnection
-import io.github.elija7580.publit.data.LateTrains
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.TripStore
@@ -60,19 +59,7 @@ class StabilityTest {
         assertEquals(100, TripStore(dir).trips.size)
     }
 
-    @Test fun lateTrainsWithNothingToGoOn() {
-        assertTrue(LateTrains.stillReachable(emptyList(), t0, t0, emptySet()).isEmpty())
-        // A walk only: no ride that could be late.
-        val walk = ride("walk", mode = "WALK")
-        assertFalse(LateTrains.isLate(walk))
-        assertTrue(LateTrains.stillReachable(listOf(walk), t0, t0, emptySet()).isEmpty())
-        // No timetable time beside the live one: not late, and not listed as a late train.
-        val bare = ride("bare", startMin = 5, scheduled = false)
-        assertFalse(LateTrains.isLate(bare))
-        assertTrue(LateTrains.stillReachable(listOf(bare), t0, t0, emptySet()).isEmpty())
-    }
-
-    @Test fun aLateTrainOverMidnightIsStillOffered() {
+    @Test fun aLateTrainOverMidnightIsTheLastConnection() {
         val vienna = ZoneId.of("Europe/Vienna")
         fun local(day: Int, h: Int, m: Int) = LocalDateTime.of(2026, 11, day, h, m).atZone(vienna).toInstant()
         // Due 23:55, 12 min late, searched at 00:02 the next day.
@@ -82,7 +69,6 @@ class StabilityTest {
             scheduledStartTime = due, scheduledEndTime = due.plusSeconds(1800), realTime = true, tripId = "N1")
         val night = Itinerary(id = "night", duration = 1800, startTime = start, endTime = leg.endTime, legs = listOf(leg))
         val now = local(24, 0, 2)
-        assertEquals(listOf("night"), LateTrains.stillReachable(listOf(night), now, now, emptySet()).map { it.id })
         // The service day of 00:02 ends at 04:00 the same morning; the train is the last one of it.
         assertEquals(local(24, 4, 0), LastConnection.deadline(now, vienna))
         assertEquals("night", LastConnection.last(LastConnection.upcoming(listOf(night), now))?.id)

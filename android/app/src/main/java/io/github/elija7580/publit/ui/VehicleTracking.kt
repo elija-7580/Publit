@@ -50,7 +50,7 @@ import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.RideLead
-import io.github.elija7580.publit.data.StopGrouping
+import io.github.elija7580.publit.data.StopGroup
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripProgress
 import io.github.elija7580.publit.data.VehiclePositionSource
@@ -164,11 +164,11 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
                     if (progress == TripProgress.Finished) Text(L10n.f("Arrived at %@", stops.lastOrNull()?.name ?: ""), fontSize = 15.sp)
                 } else {
                     Text(L10n.t("Next stops"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
-                    val station = StopGrouping.normalizedName(target.stationName)
+                    val station = StopGroup.normalizedName(target.stationName)
                     upcoming.take(4).forEach { s ->
                         Row {
                             Text(s.name, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                                fontWeight = if (StopGrouping.normalizedName(s.name) == station) FontWeight.Bold else FontWeight.Normal)
+                                fontWeight = if (StopGroup.normalizedName(s.name) == station) FontWeight.Bold else FontWeight.Normal)
                             Spacer(Modifier.width(8.dp))
                             Text((s.arrival ?: s.departure)?.let { Fmt.time(it, s.tz) } ?: "–", fontSize = 15.sp)
                         }

@@ -51,8 +51,9 @@ data class SavedPlace(
         if (!isStop || !other.isStop) return false
         if (stopId == other.stopId) return true
         if (exact == true || other.exact == true) return false
-        return StopGrouping.normalizedName(name) == StopGrouping.normalizedName(other.name) &&
-            coordinate.distanceTo(other.coordinate) < StopGrouping.MERGE_RADIUS
+        // A stop saved under an older stop ID: the same name close by is the same saved station.
+        return StopGroup.normalizedName(name) == StopGroup.normalizedName(other.name) &&
+            coordinate.distanceTo(other.coordinate) < SAME_STATION_RADIUS
     }
 
     /** A stable ID of its own for an address whose ID another saved address already has. */
@@ -64,6 +65,8 @@ data class SavedPlace(
     companion object {
         /** Two addresses with the same ID closer than this (metres) are one saved place. */
         const val SAME_SPOT_RADIUS = 30.0
+        /** A saved stop and a stop of the same name closer than this are one saved station (older stop IDs). */
+        const val SAME_STATION_RADIUS = 300.0
 
         fun of(m: GeocodeMatch) = SavedPlace(m.id, m.name, m.subtitle, m.lat, m.lon, if (m.isStop) m.id else null)
     }

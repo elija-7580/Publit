@@ -9,7 +9,6 @@ import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.data.StopGroup
-import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.location.Fix
@@ -168,7 +167,7 @@ class NearbyViewModel(
 
     private fun regroup(around: LatLon? = _state.value.fix?.coordinate) {
         val filter = _state.value.filter
-        val grouped = StopGrouping.group(StopTime.upcoming(lastStopTimes).filter { filter.allows(it.mode) }, around)
+        val grouped = StopGroup.byStation(StopTime.upcoming(lastStopTimes).filter { filter.allows(it.mode) }, around)
         _state.update { it.copy(groups = grouped, farDistance = far(grouped)) }
     }
 
@@ -204,7 +203,7 @@ class NearbyViewModel(
             val present = ModeGroup.present(res.stopTimes.map { it.mode }).toSet()
             val filter = _state.value.filter
             val grouped = withContext(Dispatchers.Default) {
-                StopGrouping.group(StopTime.upcoming(res.stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here)
+                StopGroup.byStation(StopTime.upcoming(res.stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here)
             }
             log.note("nearby loaded: ${grouped.size} stops, ${res.stopTimes.size} departures, radius $radius m")
             _state.update {

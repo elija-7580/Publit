@@ -49,7 +49,7 @@ object NearbyPrefs {
     fun isSame(h: HiddenStop, g: StopGroup): Boolean {
         if (h.id == g.id) return true
         if ((h.stopIds + h.id).any { it in g.stopIds }) return true
-        return StopGrouping.normalizedName(h.name) == StopGrouping.normalizedName(g.name) && h.coordinate.distanceTo(g.coordinate) <= 60
+        return StopGroup.normalizedName(h.name) == StopGroup.normalizedName(g.name) && h.coordinate.distanceTo(g.coordinate) <= 60
     }
 
     /** Nearby without the hidden stops. */

@@ -6,7 +6,7 @@ import io.github.elija7580.publit.data.LineColors
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Place
-import io.github.elija7580.publit.data.StopGrouping
+import io.github.elija7580.publit.data.StopGroup
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.StopTimesResponse
 import io.github.elija7580.publit.data.TransitousClient
@@ -28,15 +28,17 @@ class CoreLogicTest {
             mode = mode, headsign = headsign, tripId = "$stopId-$minutes-$mode",
         )
 
-    @Test fun platformsOfOneStationAreGrouped() {
+    @Test fun departuresAreGroupedByTheMapsStation() {
+        // The map merges stops into stations: two stations of one name stay two, one station's departures stay together.
         val list = listOf(
             st("Wien Hbf", "a", 48.1850, 16.3760, "RAIL", 5),
-            st("Wien Hbf", "b", 48.1855, 16.3765, "SUBURBAN", 3),
+            st("Wien Hbf", "a", 48.1850, 16.3760, "SUBURBAN", 3),
+            st("Wien Hbf", "b", 48.1855, 16.3765, "RAIL", 4),
             st("Südtiroler Platz", "c", 48.1870, 16.3740, "SUBWAY", 2),
         )
-        val groups = StopGrouping.group(list, LatLon(48.1851, 16.3761))
-        assertEquals(2, groups.size)
-        assertEquals("Wien Hbf", groups[0].name)
+        val groups = StopGroup.byStation(list, LatLon(48.1850, 16.3760))
+        assertEquals(3, groups.size)
+        assertEquals("a", groups[0].id)
         assertEquals(2, groups[0].departures.size)
         // sorted by time inside a station
         assertEquals("SUBURBAN", groups[0].departures[0].mode)
@@ -47,15 +49,15 @@ class CoreLogicTest {
             st("Kirche", "n", 48.0, 16.0, "BUS", 2, "Nord"),
             st("Kirche", "s", 48.0003, 16.0, "BUS", 4, "Süd"),
         )
-        val groups = StopGrouping.group(list, LatLon(48.0, 16.0))
+        val groups = StopGroup.byStation(list, LatLon(48.0, 16.0))
         assertEquals(2, groups.size)
         assertTrue(groups.all { it.isPole })
         assertEquals(listOf("Nord"), groups.first { it.id == "n" }.directions)
     }
 
     @Test fun normalizedNameFoldsAccentsAndCase() {
-        assertEquals("sudtiroler platz", StopGrouping.normalizedName(" Südtiroler Platz "))
-        assertEquals("istanbul", StopGrouping.normalizedName("İstanbul"))
+        assertEquals("sudtiroler platz", StopGroup.normalizedName(" Südtiroler Platz "))
+        assertEquals("istanbul", StopGroup.normalizedName("İstanbul"))
     }
 
     @Test fun modeFilterChips() {

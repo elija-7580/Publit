@@ -162,12 +162,11 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, delayFacts = { r -> vm.delayFacts(r) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
-            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
+            onChange = { change = it }, onOpen = { vm.open(it) },
             onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         dayView && state.to != null -> DayOverviewScreen(vm, state.from.title + " → " + (state.to?.title ?: ""), onBack = { dayView = false }) { r -> vm.open(r) }
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
-            recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
             title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
         // "Arrive by" carries over as "Be there by" at the destination.
         sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, time = if (state.lastConnection) null else state.time,
@@ -413,15 +412,13 @@ private fun EndpointRow(label: String, value: String, placeholder: Boolean = fal
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.data.SmartRouting.Badge>, reason: String?, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null,
-                       dayTint: androidx.compose.ui.graphics.Color? = null,
-                       wait: io.github.elija7580.publit.data.LongerWait.Mark? = null, via: String? = null, onClick: () -> Unit) {
+internal fun RouteCard(it: Itinerary, lastConnection: Boolean = false, timeStrip: Boolean = true, leave: Boolean = false, day: String? = null,
+                       dayTint: androidx.compose.ui.graphics.Color? = null, via: String? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     val tz = it.legs.firstOrNull()?.from?.tz
     // Already gone (loaded with "Earlier connections"): said, and the card steps back (iOS, Publit#256).
     val departed = it.startTime.isBefore(java.time.Instant.now().minusSeconds(60))
-    // An earlier departure that only waits longer (LongerWait) steps back a little.
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else if (wait != null) 0.8f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (departed) Text(L10n.t("Departed"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
             // From your location, leaving now (GoNowView on iOS): when to set off is the first thing.
@@ -430,23 +427,13 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                 Text(if (it.isDirect) L10n.t("Walk all the way") else if (mins <= 0) L10n.t("Leave now") else L10n.f("Leave in %lld min", mins),
                     fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (!it.isDirect && mins <= 2) ink.delay else ink.muted)
             }
-            // One quiet line above the route in one style (iOS RouteTagLine): the day, then
-            // "✦ Recommended – reason" in ink and the other labels in grey, instead of coloured chips.
-            if (day != null || badges.isNotEmpty()) {
-                val rec = io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED
-                val last = io.github.elija7580.publit.data.SmartRouting.Badge.LAST_CONNECTION
+            // One quiet line above the route in one style (iOS RouteTagLine): the day, then "☾ Last connection".
+            if (day != null || lastConnection) {
                 val parts = ArrayList<androidx.compose.ui.text.AnnotatedString>()
                 day?.let { d -> parts += androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = dayTint ?: ink.delay)); append(d); pop() } }
-                if (last in badges) parts += androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.ink)); append("☾ " + last.title); pop() }
-                if (rec in badges) parts += androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.ink)); append("✦ " + rec.title); pop()
-                    reason?.let { r -> pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted, fontWeight = FontWeight.Medium)); append(" – $r"); pop() }
-                }
-                val others = badges.filter { b -> b != rec && b != last }.map { b -> b.title }
-                if (others.isNotEmpty()) parts += androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted)); append(others.joinToString(" · ")); pop() }
+                if (lastConnection) parts += androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.ink)); append("☾ " + L10n.t("Last connection")); pop() }
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     parts.forEachIndexed { i, p -> if (i > 0) { pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted)); append("  ·  "); pop() }; append(p) }
                 }, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -500,13 +487,6 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             // "Via Linz Hbf": the stops in between the route was asked to pass (iOS ItineraryRow.viaLine).
             // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
             via?.let { v -> Text("◉ " + v, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass).
-            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth().background(ink.muted.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(14.dp), tint = ink.muted)
-                Spacer(Modifier.width(6.dp))
-                Text(wait.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
         }
     }
 }
@@ -526,7 +506,6 @@ private fun LegBadge(leg: Leg) {
 fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, top: @Composable () -> Unit = {},
                     tickets: @Composable () -> Unit = {}, bar: @Composable () -> Unit = {},
                     onChange: ((LegChange) -> Unit)? = null,
-                    findEarlier: (suspend (Itinerary) -> io.github.elija7580.publit.data.CatchEarlier.Rescue?)? = null,
                     onOpen: ((Itinerary) -> Unit)? = null,
                     onReturnTrip: (() -> Unit)? = null,
                     shift: io.github.elija7580.publit.data.RouteShift.Search? = null,
@@ -535,13 +514,10 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     /** The delay facts of the route's transit legs (`journeys/status`); a failed read shows nothing. */
                     delayFacts: (suspend (Itinerary) -> io.github.elija7580.publit.data.DelayFacts)? = null) {
     val ink = LocalInk.current
-    // A broken or unlikely change before the trip has started: an earlier way to the same connection (iOS build 109).
-    var earlier by remember(it.routeKey) { mutableStateOf<io.github.elija7580.publit.data.CatchEarlier.Rescue?>(null) }
     val liveTimes = it.legs.joinToString("|") { l -> "${l.startTime.epochSecond}-${l.endTime.epochSecond}" }
     val facts by androidx.compose.runtime.produceState<io.github.elija7580.publit.data.DelayFacts?>(null, it.routeKey) {
         value = delayFacts?.let { load -> try { load(it) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null } }
     }
-    if (findEarlier != null && onOpen != null) LaunchedEffect(it.routeKey, liveTimes) { earlier = findEarlier(it) }
     // Overview at the top, then the steps, then tickets and fares; the actions are the bar pinned to the bottom
     // (iOS route screen, layout A), so they never sit between the overview and the steps.
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
@@ -557,13 +533,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         // The route as the map at the top, like Nearby, a stop, a trip and a line (iOS route screen + MapHero).
         item("map") { MapHero(L10n.t("Route"), title ?: L10n.t("Route")) { m, _ -> RouteMap(it, m) } }
         item("top") { top() }
-        val changes = io.github.elija7580.publit.data.SmartRouting.changes(it)
-        if (io.github.elija7580.publit.data.SmartRouting.isEnabled && !it.isDirect) item("felt") {
-            val felt = io.github.elija7580.publit.data.SmartRouting.feltMinutes(it).roundToInt()
-            Text(L10n.f("Feels like %@", Fmt.duration(felt * 60)) + if (changes.isEmpty()) " · " + L10n.t("No change: nothing to miss") else "",
-                color = ink.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 28.dp))
-        }
-        earlier?.let { r -> if (onOpen != null) item("earlier") { CatchEarlierCard(r) { onOpen(r.route) } } }
+        val changes = io.github.elija7580.publit.data.RouteChanges.changes(it)
         if (changes.isNotEmpty()) item("changes") { ChangesCard(changes) }
         if (it.transitLegs.any { l -> l.endTime > java.time.Instant.now() }) item("getoff") { GetOffCard(it) }
         // A saved trip: its steps as the one line of the live trip (iOS TripLineDiagram, Publit#353), not the old timeline.
@@ -619,7 +589,6 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
     }
 }
 
-/** "Still catch REX 2814 · Leave 6 min earlier, at 7:35 · U1 at 7:39": opens that route (CatchEarlierRow on iOS). */
 /** "Same connection, another time" (ShiftRouteSection on iOS): the same lines one departure earlier or later. */
 @Composable
 private fun ShiftRouteCard(route: Itinerary, search: io.github.elija7580.publit.data.RouteShift.Search, onShifted: (Itinerary) -> Unit) {
@@ -661,49 +630,25 @@ private fun ShiftRouteCard(route: Itinerary, search: io.github.elija7580.publit.
 }
 
 @Composable
-private fun CatchEarlierCard(r: io.github.elija7580.publit.data.CatchEarlier.Rescue, onOpen: () -> Unit) {
+private fun ChangesCard(changes: List<io.github.elija7580.publit.data.RouteChanges.Change>) {
     val ink = LocalInk.current
-    val leave = Fmt.time(r.route.startTime, r.route.legs.firstOrNull()?.from?.tz)
-    val parts = mutableListOf(if (r.minutesEarlier > 0) L10n.f("Leave %@ earlier, at %@", Fmt.duration(r.minutesEarlier * 60), leave) else L10n.f("Leave at %@", leave))
-    r.route.transitLegs.firstOrNull()?.let { l -> parts += L10n.f("%@ at %@", l.lineName, Fmt.time(l.startTime, l.from.tz)) }
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clickable(onClick = onOpen), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.History, null, tint = ink.live)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(L10n.f("Still catch %@", r.connection.lineName), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                Text(parts.joinToString(" · "), color = ink.muted, fontSize = 12.sp)
-            }
-            Text("›", color = ink.muted, fontSize = 20.sp)
-        }
-    }
-}
-
-@Composable
-private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouting.Change>) {
-    val ink = LocalInk.current
-    val learned = if (io.github.elija7580.publit.data.TripLearning.isEnabled) io.github.elija7580.publit.data.TripLearning.observations() else emptyList()
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             changes.forEachIndexed { i, c ->
                 val state = c.state
                 val color = when (state) {
-                    io.github.elija7580.publit.data.SmartRouting.Change.State.Missed, io.github.elija7580.publit.data.SmartRouting.Change.State.Cancelled -> ink.danger
-                    io.github.elija7580.publit.data.SmartRouting.Change.State.Tight -> ink.delay
+                    io.github.elija7580.publit.data.RouteChanges.Change.State.Missed, io.github.elija7580.publit.data.RouteChanges.Change.State.Cancelled -> ink.danger
+                    io.github.elija7580.publit.data.RouteChanges.Change.State.Tight -> ink.delay
                     else -> ink.muted
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(L10n.f("Change at %@", c.stopName), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(c.text(), color = color, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                    if (state != io.github.elija7580.publit.data.SmartRouting.Change.State.ThroughRun) {
-                        io.github.elija7580.publit.data.TripLearning.ownRecordText(io.github.elija7580.publit.data.TripLearning.key(c), learned)
-                            ?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
-                    }
-                    val b = io.github.elija7580.publit.data.SmartRouting.backup(c.outgoing)
+                    val b = io.github.elija7580.publit.data.RouteChanges.backup(c.outgoing)
                     if (b != null) {
                         val then = if (i == changes.lastIndex) L10n.f("Arrive %@", Fmt.time(b.arrival, c.outgoing.to.tz)) else L10n.t("still makes the next change")
                         Text(L10n.f("If missed: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) + " · " + then, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    } else if (state != io.github.elija7580.publit.data.SmartRouting.Change.State.Ok && state != io.github.elija7580.publit.data.SmartRouting.Change.State.ThroughRun)
+                    } else if (state != io.github.elija7580.publit.data.RouteChanges.Change.State.Ok && state != io.github.elija7580.publit.data.RouteChanges.Change.State.ThroughRun)
                         Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 12.sp)
                 }
             }
@@ -712,37 +657,12 @@ private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouti
 }
 
 /** Route options (RouteOptionsView on iOS). Dec 2026, "more to see, less to read": modes, the way to the first stop and
- *  the extras are tiles, changes and walking are capsules; the long explanations went, smart routing has its own page. */
+ *  the extras are tiles, changes and walking are capsules; the long explanations went. */
 @Composable
 fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, onDone: (io.github.elija7580.publit.data.RouteOptions) -> Unit) {
     val ink = LocalInk.current
     var o by remember { mutableStateOf(initial) }
-    var pickingTickets by remember { mutableStateOf(false) }
-    var smartRouting by remember { mutableStateOf(false) }
-    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as io.github.elija7580.publit.PublitApplication
-    val passes by app.passes.passes.collectAsStateWithLifecycle()
-    val savedTickets = remember(passes) { passes.mapNotNull { io.github.elija7580.publit.data.OwnTicket.recognise(it.title) }.toSet() }
     val reduceMotion = rememberReduceMotion()
-    if (pickingTickets) {
-        BackHandler { pickingTickets = false }
-        OwnTicketsScreen(o.ownTickets, savedTickets, onBack = { pickingTickets = false }) { sel ->
-            o = o.copy(tickets = io.github.elija7580.publit.data.OwnTicket.entries.filter { it in sel }.map { it.raw })
-        }
-        return
-    }
-    if (smartRouting) {
-        // The same settings as Settings → Smart routing, one tap away instead of a page of text in the options.
-        BackHandler { smartRouting = false }
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { smartRouting = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
-                Text(L10n.t("Smart routing"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Spacer(Modifier.width(48.dp))
-            }
-            LazyColumn(contentPadding = PaddingValues(12.dp)) { item { SmartRoutingSettings() } }
-        }
-        return
-    }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton({ o = io.github.elija7580.publit.data.RouteOptions(compareStreetModes = o.compareStreetModes, sort = o.sort) }, enabled = !o.isDefault) { Text(L10n.t("Reset")) }
@@ -803,24 +723,6 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                     },
                 ))
             }
-            item {
-                val own = o.ownTickets
-                val saved = io.github.elija7580.publit.data.OwnTicket.entries.firstOrNull { it in savedTickets }
-                OptionGroup(null, if (own.isEmpty() && saved != null) L10n.f("Your %@ is saved in Tickets.", saved.title) else null) {
-                    Row(Modifier.fillMaxWidth().clickable { pickingTickets = true }.padding(16.dp).testTag("routeOwnTickets"), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.ConfirmationNumber, null, Modifier.size(20.dp), tint = ink.ink)
-                        Text("  " + L10n.t("My tickets"), Modifier.weight(1f))
-                        Text(if (own.isEmpty()) L10n.t("None") else io.github.elija7580.publit.data.OwnTicket.summary(own), color = ink.muted, maxLines = 1)
-                        Text("  ›", color = ink.muted)
-                    }
-                    HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 16.dp))
-                    Row(Modifier.fillMaxWidth().clickable { smartRouting = true }.padding(16.dp).testTag("routeSmartRouting"), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(20.dp), tint = ink.ink)
-                        Text("  " + L10n.t("Smart routing"), Modifier.weight(1f))
-                        Text("  ›", color = ink.muted)
-                    }
-                }
-            }
         }
     }
 }
@@ -833,44 +735,6 @@ private fun TileSection(title: String, content: @Composable () -> Unit) {
         Text(title, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 4.dp).semantics { heading() })
         content()
-    }
-}
-
-/** Tickets that cover a whole country or region, by country (OwnTicketsView on iOS). */
-@Composable
-fun OwnTicketsScreen(initial: Set<io.github.elija7580.publit.data.OwnTicket>, saved: Set<io.github.elija7580.publit.data.OwnTicket>,
-                     onBack: () -> Unit, onChange: (Set<io.github.elija7580.publit.data.OwnTicket>) -> Unit) {
-    val ink = LocalInk.current
-    var sel by remember { mutableStateOf(initial) }
-    fun set(v: Set<io.github.elija7580.publit.data.OwnTicket>) { sel = v; onChange(v) }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onBack) { Text(L10n.t("Done"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
-            Text(L10n.t("My tickets"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            TextButton({ set(emptySet()) }, enabled = sel.isNotEmpty()) { Text(L10n.t("None")) }
-        }
-        LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            io.github.elija7580.publit.data.OwnTicket.Country.entries.forEach { c ->
-                item {
-                    OptionGroup(c.title, null) {
-                        io.github.elija7580.publit.data.OwnTicket.inCountry(c).forEach { t ->
-                            Row(Modifier.fillMaxWidth().clickable { set(if (t in sel) sel - t else sel + t) }.padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(t.title)
-                                    Text(if (t in saved) L10n.f("%@ · %@", t.detail, L10n.t("Saved in Tickets")) else t.detail, color = ink.muted, fontSize = 12.sp)
-                                }
-                                if (t in sel) Text("✓", fontWeight = FontWeight.Bold, color = ink.ink)
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                Text(L10n.t("Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
-            }
-        }
     }
 }
 
@@ -893,116 +757,13 @@ fun SwitchRow(title: String, on: Boolean, enabled: Boolean = true, onChange: (Bo
     }
 }
 
-/** Settings → Smart routing (SmartRoutingSettingsSection on iOS). Walking speed from the step counter is not on Android yet. */
-/** "Use my walking speed" from Health Connect (the step counter), measured on the device. */
+/** Settings → Change alerts: a warning when a change of a started trip gets tight, is missed or is cancelled. */
 @Composable
-private fun WalkingSpeedRows(p: android.content.SharedPreferences) {
-    val S = io.github.elija7580.publit.data.SmartRouting
-    val W = io.github.elija7580.publit.location.WalkingPace
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    if (!W.available(ctx)) return
-    val ink = LocalInk.current
-    var on by remember { mutableStateOf(p.getBoolean(S.OWN_SPEED, false)) }
-    var speed by remember { mutableStateOf(p.getFloat(S.MEASURED_SPEED, 0f).toDouble()) }
-    var measuring by remember { mutableStateOf(false) }
-    var trigger by remember { mutableStateOf(0) }
-    LaunchedEffect(on, trigger) {
-        if (!on) return@LaunchedEffect
-        measuring = true
-        W.measure(ctx)?.let { speed = it }
-        measuring = false
-    }
-    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { granted ->
-        on = granted.isNotEmpty(); p.edit().putBoolean(S.OWN_SPEED, on).apply(); trigger++
-    }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    SwitchRow(L10n.t("Use my walking speed"), on) { v ->
-        if (!v) { on = false; p.edit().putBoolean(S.OWN_SPEED, false).apply() }
-        else scope.launch { if (W.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_SPEED, true).apply(); trigger++ } else ask.launch(W.permissions) }
-    }
-    if (on) Text(when {
-        measuring -> L10n.t("Your walking speed") + " …"
-        speed > 0 -> L10n.t("Your walking speed") + ": " + String.format(L10n.locale, "%.1f km/h", speed * 3.6) + " · " + L10n.t("From the step counter")
-        else -> L10n.t("Not enough walking measured yet.")
-    }, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-}
-
-/** "Use my cycling speed" from the bike rides in Health Connect (CyclingPace), measured on the device. */
-@Composable
-private fun CyclingSpeedRows(p: android.content.SharedPreferences) {
-    val S = io.github.elija7580.publit.data.SmartRouting
-    val C = io.github.elija7580.publit.location.CyclingPace
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    if (!C.available(ctx)) return
-    val ink = LocalInk.current
-    var on by remember { mutableStateOf(p.getBoolean(S.OWN_CYCLING_SPEED, false)) }
-    var speed by remember { mutableStateOf(p.getFloat(S.MEASURED_CYCLING_SPEED, 0f).toDouble()) }
-    var measuring by remember { mutableStateOf(false) }
-    var trigger by remember { mutableStateOf(0) }
-    LaunchedEffect(on, trigger) {
-        if (!on) return@LaunchedEffect
-        measuring = true
-        C.measure(ctx)?.let { speed = it }
-        measuring = false
-    }
-    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { granted ->
-        on = granted.containsAll(C.permissions); p.edit().putBoolean(S.OWN_CYCLING_SPEED, on).apply(); trigger++
-    }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    SwitchRow(L10n.t("Use my cycling speed"), on) { v ->
-        if (!v) { on = false; p.edit().putBoolean(S.OWN_CYCLING_SPEED, false).apply() }
-        else scope.launch { if (C.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_CYCLING_SPEED, true).apply(); trigger++ } else ask.launch(C.permissions) }
-    }
-    Text(when {
-        !on -> L10n.t("From your bike rides in Health Connect")
-        measuring -> L10n.t("Your cycling speed") + " …"
-        speed in S.cyclingSpeedRange -> L10n.t("Your cycling speed") + ": " + String.format(L10n.locale, "%.0f km/h", speed * 3.6) + " · " + L10n.t("From your bike rides in Health Connect")
-        else -> L10n.t("No bike rides found in Health Connect yet.")
-    }, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-}
-
-@Composable
-fun SmartRoutingSettings() {
-    val S = io.github.elija7580.publit.data.SmartRouting
-    val p = S.prefs ?: return
-    var enabled by remember { mutableStateOf(S.isEnabled) }
-    var minutes by remember { mutableStateOf(S.weights.transferMinutes.toFloat()) }
-    var extra by remember { mutableStateOf(p.getInt(S.EXTRA_TRANSFER, 0)) }
-    var flat by remember { mutableStateOf(p.getBoolean(S.FLAT_WALKS, false)) }
-    var learn by remember { mutableStateOf(S.learns) }
-    OptionGroup(L10n.t("Smart routing"), L10n.t(if (enabled)
-        "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows how likely it works and what to take if you miss it. Your choices tune this on your iPhone only."
-        else "Routes are listed by departure, as the planner returns them.").replace("iPhone", "Android")) {
-        SwitchRow(L10n.t("Smart routing"), enabled) { enabled = it; p.edit().putBoolean(S.ENABLED, it).apply() }
-        if (enabled) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                Row { Text(L10n.t("Faster"), fontSize = 13.sp); Spacer(Modifier.weight(1f)); Text(L10n.t("Fewer changes"), fontSize = 13.sp) }
-                androidx.compose.material3.Slider(minutes, { minutes = it }, valueRange = 3f..30f,
-                    onValueChangeFinished = { p.edit().putFloat(S.TRANSFER_MINUTES, minutes).apply() })
-                Text(L10n.f("A change counts like %lld extra minutes.", minutes.toInt()), color = LocalInk.current.muted, fontSize = 12.sp)
-            }
-            Text(L10n.t("Extra time for changes"), modifier = Modifier.padding(start = 16.dp, top = 8.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
-                S.extraTransferChoices.forEachIndexed { i, m ->
-                    SegmentedButton(extra == m, { extra = m; p.edit().putInt(S.EXTRA_TRANSFER, m).apply() }, SegmentedButtonDefaults.itemShape(i, S.extraTransferChoices.size)) {
-                        Text(if (m == 0) L10n.t("None") else L10n.f("+%lld min", m), fontSize = 12.sp)
-                    }
-                }
-            }
-            WalkingSpeedRows(p)
-            CyclingSpeedRows(p)
-            SwitchRow(L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
-            SwitchRow(L10n.t("Learn from my choices"), learn) { learn = it; p.edit().putBoolean(S.LEARN, it).apply() }
-            var learnTrips by remember { mutableStateOf(p.getBoolean(S.LEARN_TRIPS, false)) }
-            var learned by remember { mutableStateOf(io.github.elija7580.publit.data.TripLearning.observations().size) }
-            SwitchRow(L10n.t("Learn from my trips"), learnTrips) { learnTrips = it; p.edit().putBoolean(S.LEARN_TRIPS, it).apply() }
-            Text((if (learned > 0) L10n.f("Learned from %lld changes. Stays on this iPhone.", learned)
-                else L10n.t("How long your changes take, from your started trips. Stays on this iPhone.")).replace("iPhone", "Android"),
-                color = LocalInk.current.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
-            var alerts by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, true)) }
-            SwitchRow(L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
-            TextButton({ S.resetLearning(); learned = 0; minutes = S.DEFAULT_TRANSFER_MINUTES.toFloat() }, Modifier.padding(horizontal = 4.dp)) { Text(L10n.t("Reset learned preferences")) }
-        }
+fun ChangeAlertSettings() {
+    val p = io.github.elija7580.publit.data.RouteChanges.prefs ?: return
+    var alerts by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, true)) }
+    OptionGroup(null, null) {
+        SwitchRow(L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
     }
 }
 
@@ -1372,7 +1133,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             MoreRoutesButton(earlier = true, title = L10n.t("Earlier connections"),
                 detail = L10n.f("Before %@", Fmt.time(firstOut.startTime, firstOut.legs.firstOrNull()?.from?.tz)), onClick = vm::earlier)
         }
-        val rec = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
         // Time order: a heading where the day changes, so connections tomorrow are not mistaken for today's.
         // The heading is the date itself ("Sun, 29 Nov", never "Yesterday") in the weekday's colour, and every
         // card of a list that spans days has a dot in that colour (iOS dayMarks, Publit#256).
@@ -1398,10 +1158,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             }
             item(r.routeKey) {
                 Box(animateRoute()) {
-                RouteCard(r, state.badges[r.routeKey].orEmpty(),
-                    if (r.routeKey == rec) io.github.elija7580.publit.data.SmartRouting.reason(r, state.routes) else null, timelines,
+                RouteCard(r, r.routeKey == state.lastKey, timelines,
                     leave = state.from == Endpoint.Here && state.time == null && !state.lastConnection, day = if (inTimeOrder) null else label,
-                    dayTint = tint, wait = state.waits[r.routeKey],
+                    dayTint = tint,
                     via = if (state.vias.isEmpty()) null else io.github.elija7580.publit.data.PlanVia.timedLine(state.vias, r)) { vm.open(r) }
                 }
             }
@@ -1492,7 +1251,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, delayFacts = { r -> vm.delayFacts(r) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
-            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
+            onChange = { change = it }, onOpen = { vm.open(it) },
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {
             BackHandler(onBack = onBack)
@@ -1504,8 +1263,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
                             modifier = Modifier.weight(1f).clickable { searching = true })
                     }
                 }
-                (state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
-                    ?.let { k -> state.routes.firstOrNull { it.routeKey == k } } ?: state.sorted.firstOrNull { !it.isDirect })?.let { first -> item("map") {
+                state.sorted.firstOrNull { !it.isDirect }?.let { first -> item("map") {
                     MapHero(L10n.t("Routes"), state.to?.title ?: L10n.t("Route")) { m, _ -> RouteMap(first, m) }
                 } }
                 item("from") {

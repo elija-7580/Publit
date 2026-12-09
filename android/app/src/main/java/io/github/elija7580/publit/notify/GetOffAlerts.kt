@@ -126,8 +126,6 @@ class GetOffService : Service(), LocationListener {
             // Caught an earlier or later run of the same line: the trip follows it (Publit#306).
             runCatching { RunSwitchWatch.handle(this, location, trip!!) }
         }
-        // Learn from my trips and change alerts on foot (on the device only).
-        if (TripLearningSession.wantsTracking(trip)) runCatching { TripLearningSession.handle(this, location, trip!!) }
     }
 
     @Deprecated("Deprecated in Java") override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
@@ -146,9 +144,9 @@ class GetOffService : Service(), LocationListener {
     private fun activeTrip(): SavedTrip? = (applicationContext as? PublitApplication)?.trips?.activeTrip
 
     companion object {
-        /** Location for the get-off alert, or for learning from the trip. */
+        /** Location for the get-off alert. */
         fun tracks(ctx: Context, trip: SavedTrip?) =
-            GetOffAlerts.wantsTracking(trip, GetOffAlerts.alert(ctx)) || TripLearningSession.wantsTracking(trip)
+            GetOffAlerts.wantsTracking(trip, GetOffAlerts.alert(ctx))
         fun hasLocation(ctx: Context) = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
         /** Starts or stops tracking to match the active trip and the setting. Call while the app is in front. */

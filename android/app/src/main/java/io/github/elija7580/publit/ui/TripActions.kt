@@ -102,7 +102,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                         }
                     } else {
                         BarIcon(if (saved != null) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, L10n.t(if (saved != null) "Saved" else "Save trip")) {
-                            if (saved != null) { TripSession.forget(ctx, store, saved) } else { store.save(it, fromName, toName); io.github.elija7580.publit.data.SmartRouting.learn(it) }
+                            if (saved != null) { TripSession.forget(ctx, store, saved) } else { store.save(it, fromName, toName) }
                         }
                         BarIcon(Icons.Filled.CalendarMonth, L10n.t("Add to Calendar")) { openCalendar(ctx, ensureSaved()) }
                         BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), share)

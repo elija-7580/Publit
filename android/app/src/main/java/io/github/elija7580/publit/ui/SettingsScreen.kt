@@ -153,7 +153,7 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                 }
             }
             Section(SettingsCategory.TRAVEL) {
-                run { Box(Modifier.padding(horizontal = 12.dp)) { SmartRoutingSettings() } }
+                run { Box(Modifier.padding(horizontal = 12.dp)) { ChangeAlertSettings() } }
                 // Calendar events with a clear place as destinations (CalendarSettingsSection on iOS).
                 run { Box(Modifier.padding(horizontal = 12.dp)) { CalendarSettingsSection() } }
                 // When the get-off reminder of a started trip comes (iOS #69); by location unless "By the clock only".
@@ -201,16 +201,6 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
             }
             Section(SettingsCategory.MAP) {
                 run {
-                    // Wish #41: the nearby widget by station, both directions of a street stop together.
-                    var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
-                    val widgetScope = androidx.compose.runtime.rememberCoroutineScope()
-                    Spacer(Modifier.height(12.dp))
-                    Group(L10n.t("Departures nearby")) {
-                        SwitchRow(L10n.t("Both directions together"), byStation) {
-                            byStation = it; prefs.edit().putBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, it).apply()
-                            widgetScope.launch { runCatching { io.github.elija7580.publit.widget.NearbyWidget.refreshAll(context) } }
-                        }
-                    }
                     // Wishes #38/#39: kinds shown less and stops hidden for good, on this device only.
                     var less by remember { mutableStateOf(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null)) }
                     var hiddenRaw by remember { mutableStateOf(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null)) }
@@ -322,8 +312,8 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
 
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
-    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
-    MAP("Nearby", Icons.Filled.Map, listOf("Departures nearby", "Both directions together", "Show less in Nearby", "Hidden stops")),
+    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Change alerts", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    MAP("Nearby", Icons.Filled.Map, listOf("Show less in Nearby", "Hidden stops")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Export my data", "Data sources", "Diagnostics", "Share diagnostics", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, emptyList());

@@ -91,7 +91,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val rideFix = if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) RideLead.position(leg, now, here) else null
     val ride = rideFix?.progress
     val check = if (index == live) TripGuide.check(step, it, now, here, fix?.accuracy?.toDouble() ?: 50.0) else TripGuide.Check.FINE
-    val risk = if (index == live && SmartRouting.isEnabled) SmartRouting.changeAtRisk(it, now) else null
+    val risk = if (index == live) RouteChanges.changeAtRisk(it, now) else null
     val cancelled = it.isCancelled && it.endTime > now
     // "Wrong vehicle?" / "Missed your stop?" from the ride watch (iOS RideCheckRow, Publit#273): replaces the general card.
     val rideNotices by io.github.elija7580.publit.notify.RideWatch.notices.collectAsState()
@@ -103,9 +103,9 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         check == TripGuide.Check.OFF_ROUTE -> L10n.t("You seem to be off the route.")
         check == TripGuide.Check.MISSED -> L10n.t("Missed it?")
         cancelled -> L10n.t("Connection cancelled")
-        risk != null -> (if (risk.state == SmartRouting.Change.State.Tight) L10n.f("Change at %@: %lld min to change", risk.stopName, risk.minutesToChange)
+        risk != null -> (if (risk.state == RouteChanges.Change.State.Tight) L10n.f("Change at %@: %lld min to change", risk.stopName, risk.minutesToChange)
             else L10n.f("Change at %@ no longer works", risk.stopName)) +
-            (SmartRouting.backup(risk.outgoing)?.let { b -> " " + L10n.f("Backup: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) } ?: "")
+            (RouteChanges.backup(risk.outgoing)?.let { b -> " " + L10n.f("Backup: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) } ?: "")
         else -> null
     }
     // Nothing wrong and walking to a ride: one quiet look from here whether another stop or an earlier
@@ -670,28 +670,28 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
         PlatformLine(leg.from, big = true)
         if ((leg.mode == "BUS" || leg.mode == "COACH") && (leg.routeShortName ?: "").uppercase().let { n -> n.startsWith("SEV") || n.startsWith("EV") || n.contains("ERSATZ") }) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold)
         if (leg.cancelled == true) Text(L10n.t("This trip is cancelled."), color = ink.danger, fontWeight = FontWeight.SemiBold)
-        SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
+        RouteChanges.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
         Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", leg.to.name)).joinToString(" · "), color = ink.muted, fontSize = 14.sp)
     }
 }
 
 @Composable
-private fun ChangeLine(c: SmartRouting.Change) {
+private fun ChangeLine(c: RouteChanges.Change) {
     val ink = LocalInk.current
     val text = when (c.state) {
-        SmartRouting.Change.State.ThroughRun -> L10n.t("Stay on board")
-        SmartRouting.Change.State.Cancelled -> L10n.t("Cancelled")
-        SmartRouting.Change.State.Missed -> L10n.t("Missed: arrives after the next one leaves")
+        RouteChanges.Change.State.ThroughRun -> L10n.t("Stay on board")
+        RouteChanges.Change.State.Cancelled -> L10n.t("Cancelled")
+        RouteChanges.Change.State.Missed -> L10n.t("Missed: arrives after the next one leaves")
         else -> L10n.f("Change at %@: %lld min to change", c.stopName, c.minutesToChange)
     }
     Text(text, color = stateColor(c.state, ink), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
 }
 
 /** Red for a change that will not work, orange when tight, the normal text colour otherwise (no "safe" green). */
-private fun stateColor(state: SmartRouting.Change.State, ink: Ink): Color = when (state) {
-    SmartRouting.Change.State.Missed, SmartRouting.Change.State.Cancelled -> ink.danger
-    SmartRouting.Change.State.Tight -> ink.delay
+private fun stateColor(state: RouteChanges.Change.State, ink: Ink): Color = when (state) {
+    RouteChanges.Change.State.Missed, RouteChanges.Change.State.Cancelled -> ink.danger
+    RouteChanges.Change.State.Tight -> ink.delay
     else -> ink.muted
 }
 
@@ -720,7 +720,7 @@ private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: Trip
         }?.let { Text(it, color = ink.muted, fontSize = 15.sp) }
         LinearProgressIndicator(progress = { value.toFloat().coerceIn(0f, 1f) }, color = lineStroke(leg, ink.dark), trackColor = ink.fill, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
         Text(L10n.t(if (fromLastFix) "Estimated from your last location and the stop times." else if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 12.sp)
-        SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex > legIndex }?.let { c -> ChangeLine(c) }
+        RouteChanges.changes(it).firstOrNull { c -> c.outgoingIndex > legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
     }
 }
@@ -822,7 +822,7 @@ private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: In
 
 /** A change on the live trip (NextChangeCard / LiveChanges on iOS): where, minutes to spare, platforms, line, its facts. */
 private data class LiveChange(val index: Int, val stop: String, val spareSeconds: Int, val fromTrack: String?, val toTrack: String?,
-                              val toLine: String, val cancelled: Boolean, val change: SmartRouting.Change?,
+                              val toLine: String, val cancelled: Boolean, val change: RouteChanges.Change?,
                               /** Where to ride and which way out of the ride that ends here ("Front of the train · Exit B2"). */
                               val exit: String? = null) {
     val missed get() = spareSeconds < 0
@@ -845,7 +845,7 @@ private data class LiveChange(val index: Int, val stop: String, val spareSeconds
             return LiveChange(index, arriving.to.name, (leg.startTime.epochSecond - arriving.endTime.epochSecond).toInt() - walk,
                 arriving.to.track?.takeIf { t -> t.isNotBlank() }, leg.from.track?.takeIf { t -> t.isNotBlank() }, leg.lineName,
                 arriving.cancelled == true || leg.cancelled == true,
-                runCatching { SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == index } }.getOrNull(),
+                runCatching { RouteChanges.changes(it).firstOrNull { c -> c.outgoingIndex == index } }.getOrNull(),
                 io.github.elija7580.publit.data.ExitAdvice.forRide(p, it.legs)?.short)
         }
     }

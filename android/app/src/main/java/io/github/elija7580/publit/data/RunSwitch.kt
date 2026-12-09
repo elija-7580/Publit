@@ -123,6 +123,17 @@ object RunSwitch {
         return null
     }
 
+    /** The same line and direction: by route ID, else by line name; the headsign must agree where the leg has one. */
+    fun sameLine(d: StopTime, leg: Leg): Boolean {
+        val a = d.routeId; val b = leg.routeId
+        val route = if (a != null && b != null) a == b
+            else if (d.routeShortName != null && leg.routeShortName != null) d.routeShortName == leg.routeShortName
+            else return false
+        if (!route) return false
+        val h = leg.headsign
+        return h.isNullOrEmpty() || d.headsign == h
+    }
+
     /**
      * Your run among the departures at the boarding stop: the same line and direction, leaving closest to when yours
      * left. Null when the planned run is about as close (a late planned run without live times is still yours) or
@@ -133,7 +144,7 @@ object RunSwitch {
         var best: StopTime? = null
         var bestGap = Double.MAX_VALUE
         for (d in departures) {
-            if (d.tripId == leg.tripId || d.isCancelled || !CatchEarlier.sameLine(d, leg)) continue
+            if (d.tripId == leg.tripId || d.isCancelled || !sameLine(d, leg)) continue
             val g = abs(seconds(d.departureTime, left))
             if (g < bestGap) { bestGap = g; best = d }
         }

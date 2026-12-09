@@ -50,14 +50,13 @@ import io.github.elija7580.publit.data.RoutesOnMap
 /**
  * All routes found in Plan on one map (CompareRoutesMapView on iOS, build 99). The picked route is drawn in
  * its line colours on top, the others grey below it; the row under the map picks the route, "Show route"
- * opens it. The map frames all routes and stays there when another one is picked. `recommended` is the
- * route picked at first (the list's recommended one), otherwise the first.
+ * opens it. The map frames all routes and stays there when another one is picked. The first route is picked at first.
  */
 @Composable
-fun RoutesMapScreen(routes: List<Itinerary>, recommended: String?, title: String, onBack: () -> Unit, onOpen: (Itinerary) -> Unit) {
+fun RoutesMapScreen(routes: List<Itinerary>, title: String, onBack: () -> Unit, onOpen: (Itinerary) -> Unit) {
     val ink = LocalInk.current
     BackHandler(onBack = onBack)
-    var picked by rememberSaveable { mutableStateOf(RoutesOnMap.current(routes, recommended)?.routeKey) }
+    var picked by rememberSaveable { mutableStateOf(RoutesOnMap.current(routes, null)?.routeKey) }
     val current = RoutesOnMap.current(routes, picked)
     val keys = routes.map { it.routeKey }
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)

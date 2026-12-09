@@ -17,9 +17,9 @@ data class PlanVia(val name: String, val stopId: String, val stayMinutes: Int = 
     /** Where a route passes this stop (iOS PlanVia.passage): a stop of one of its rides (getting on, off or riding
      *  through) or the end of a walk, matched by stop ID (or its station) and else by name; null when it does not. */
     fun passage(it: Itinerary): Place? {
-        val wanted = StopGrouping.normalizedName(name)
+        val wanted = StopGroup.normalizedName(name)
         fun matches(p: Place): Boolean =
-            p.stopId == stopId || p.parentId == stopId || (wanted.isNotEmpty() && StopGrouping.normalizedName(p.name) == wanted)
+            p.stopId == stopId || p.parentId == stopId || (wanted.isNotEmpty() && StopGroup.normalizedName(p.name) == wanted)
         for (leg in it.legs) {
             if (matches(leg.from)) return leg.from
             leg.intermediateStops.orEmpty().firstOrNull { p -> matches(p) }?.let { p -> return p }
@@ -33,9 +33,9 @@ data class PlanVia(val name: String, val stopId: String, val stayMinutes: Int = 
     data class Window(val place: Place, val arrival: java.time.Instant?, val departure: java.time.Instant?)
 
     fun window(it: Itinerary): Window? {
-        val wanted = StopGrouping.normalizedName(name)
+        val wanted = StopGroup.normalizedName(name)
         fun matches(p: Place): Boolean =
-            p.stopId == stopId || p.parentId == stopId || (wanted.isNotEmpty() && StopGrouping.normalizedName(p.name) == wanted)
+            p.stopId == stopId || p.parentId == stopId || (wanted.isNotEmpty() && StopGroup.normalizedName(p.name) == wanted)
         var first: Place? = null
         var arrival: java.time.Instant? = null
         var departure: java.time.Instant? = null

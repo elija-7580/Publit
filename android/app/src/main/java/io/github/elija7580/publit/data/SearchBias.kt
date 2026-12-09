@@ -6,20 +6,10 @@ import io.github.elija7580.publit.core.LatLon
 import java.util.Locale
 
 /**
- * Where the place search is anchored and what counts as another town (`SearchBias` on iOS, #112 and #227,
- * Publit#255). Pure, unit-tested (`PlaceSearchBiasTest`).
+ * Where the place search is anchored, and the stops spelt "…str." (`SearchBias` on iOS, #112 and #227, Publit#255). The
+ * map's search ranks its rows by the anchor itself, so the app keeps the server's order. Pure, unit-tested (`PlaceSearchBiasTest`).
  */
 object SearchBias {
-    /** Farther than this (metres) from where the search is anchored, a hit is in another town
-     *  ("Torstr" in Berlin listed the stops in Ulm, Lübeck and Merzig first). */
-    const val FAR_DISTANCE = 40_000.0
-
-    /** The hit lies far from `near` (never when there is no anchor). */
-    fun isFar(m: GeocodeMatch, near: LatLon?): Boolean {
-        if (near == null || !near.isValid) return false
-        return near.distanceTo(LatLon(m.lat, m.lon)) > FAR_DISTANCE
-    }
-
     /** Where the search is anchored: the position, else Home, Work or another saved place, so a search
      *  without location access (setting Home in onboarding) still prefers your town. */
     fun anchor(location: LatLon?, saved: List<LatLon>): LatLon? =
@@ -43,13 +33,5 @@ object SearchBias {
     fun adding(extra: List<GeocodeMatch>, to: List<GeocodeMatch>): List<GeocodeMatch> {
         val seen = to.mapTo(HashSet()) { key(it) }
         return to + extra.filter { seen.add(key(it)) }
-    }
-
-    /** Everything near the anchor in the router's order, then the other towns in the router's order.
-     *  Unchanged without an anchor. */
-    fun nearFirst(list: List<GeocodeMatch>, near: LatLon?): List<GeocodeMatch> {
-        if (near == null || !near.isValid) return list
-        val (far, close) = list.partition { isFar(it, near) }
-        return close + far
     }
 }

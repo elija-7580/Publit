@@ -11,7 +11,6 @@ import io.github.elija7580.publit.data.SearchBias
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,57 +27,13 @@ class PlaceSearchBiasTest {
     private fun geocode(name: String): List<GeocodeMatch> =
         json.decodeFromString(ListSerializer(GeocodeMatch.serializer()), javaClass.classLoader!!.getResource("$name.json")!!.readText())
 
-    private fun nearBeforeFar(hits: List<GeocodeMatch>): Boolean {
-        val far: List<Boolean> = hits.map { SearchBias.isFar(it, berlin) }
-        val firstFar: Int = far.indexOf(true)
-        return firstFar < 0 || !far.subList(firstFar, far.size).contains(false)
-    }
-
-    // Order with recorded answers
-
-    @Test fun torstrListsBerlinBeforeOtherTowns() {
-        val router: List<GeocodeMatch> = geocode("geocode_berlin_torstr")
-        assertEquals(15, router.size)
-        assertFalse("the router's own order mixes Berlin and other towns", nearBeforeFar(router))
-        val hits: List<GeocodeMatch> = SearchBias.nearFirst(router, berlin)
-        assertTrue("a hit in Berlin after one in another town", nearBeforeFar(hits))
-        assertEquals("Torstraße", hits[0].name)
-        assertTrue(hits[0].subtitle.contains("Berlin"))
-        assertFalse(SearchBias.isFar(hits[0], berlin))
-        // Nothing lost, nothing added, and each group keeps the router's order.
-        assertEquals(router.size, hits.size)
-        assertEquals(router.filter { !SearchBias.isFar(it, berlin) } + router.filter { SearchBias.isFar(it, berlin) }, hits)
-        val ulm: Int = hits.indexOfFirst { it.name == "Ulm Torstraße" }
-        assertTrue(ulm > 0)
-        assertTrue(SearchBias.isFar(hits[ulm], berlin))
-        assertTrue(hits.subList(0, ulm).none { SearchBias.isFar(it, berlin) })
-    }
-
-    /** Without an anchor nothing is "far": the order stays as the router gave it. */
-    @Test fun withoutAnAnchorTheOrderIsUnchanged() {
-        val router: List<GeocodeMatch> = geocode("geocode_berlin_torstr")
-        assertEquals(router, SearchBias.nearFirst(router, null))
-        assertEquals(router, SearchBias.nearFirst(router, LatLon(Double.NaN, 13.40)))
-    }
-
-    /** Berlin's stops are named "Friedrichstr."; the full spelling finds no stop there. */
+    /** Berlin's stops are named "Friedrichstr.": they are added after the first answer, which stays in front, in its order. */
     @Test fun friedrichstrasseFindsTheBerlinStation() {
         val full: List<GeocodeMatch> = geocode("geocode_berlin_friedrichstrasse")
         val shortStops: List<GeocodeMatch> = geocode("geocode_berlin_friedrichstr_stops")
-        assertTrue("the full spelling finds no Berlin stop", full.none { it.isStop && !SearchBias.isFar(it, berlin) })
         assertTrue(shortStops.all { it.isStop })
-
-        val hits: List<GeocodeMatch> = SearchBias.nearFirst(SearchBias.adding(shortStops, full), berlin)
-        val station: Int = hits.indexOfFirst { it.isStop && it.name == "S+U Friedrichstr. Bhf (Berlin)" }
-        assertTrue("the Berlin station is listed", station >= 0)
-        val firstFar: Int = hits.indexOfFirst { SearchBias.isFar(it, berlin) }
-        assertTrue("there are stops in other towns", firstFar >= 0)
-        assertTrue("the Berlin station before every other town", station < firstFar)
-        assertTrue(nearBeforeFar(hits))
-        // The stop in Munich, all the full spelling used to find, comes after everything in and around Berlin.
-        val munich: Int = hits.indexOfFirst { it.isStop && it.name == "Friedrichstraße" }
-        assertTrue(munich > hits.indexOfLast { !SearchBias.isFar(it, berlin) })
-        // What the first answer found stays in front, in its order.
+        val hits: List<GeocodeMatch> = SearchBias.adding(shortStops, full)
+        assertTrue("the Berlin station is listed", hits.any { it.isStop && it.name == "S+U Friedrichstr. Bhf (Berlin)" })
         assertEquals(full, hits.subList(0, full.size))
         assertEquals(hits.size, hits.distinct().size)
         assertEquals(full.size + shortStops.size, hits.size)
@@ -132,16 +87,5 @@ class PlaceSearchBiasTest {
         )
         assertEquals(listOf(LatLon(52.50, 13.40), LatLon(52.53, 13.38), LatLon(52.49, 13.42)), FavoritesStore.State(items).anchors)
         assertEquals(emptyList<LatLon>(), FavoritesStore.State().anchors)
-    }
-
-    @Test fun farMeansAnotherTown() {
-        val router: List<GeocodeMatch> = geocode("geocode_berlin_torstr")
-        val ulm: GeocodeMatch = router.first { it.name == "Ulm Torstraße" }
-        val mitte: GeocodeMatch = router.first { it.name == "Torstraße" }
-        assertTrue(SearchBias.isFar(ulm, berlin))
-        assertFalse(SearchBias.isFar(mitte, berlin))
-        assertFalse(SearchBias.isFar(ulm, null))
-        assertFalse(SearchBias.isFar(ulm, LatLon(Double.NaN, 13.40)))
-        assertEquals(40_000.0, SearchBias.FAR_DISTANCE, 0.0)
     }
 }

@@ -43,7 +43,6 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.data.StopGroup
-import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.WidgetPosition
 import kotlinx.coroutines.flow.first
@@ -78,17 +77,14 @@ class NearbyWidget : GlanceAppWidget() {
         /** Saved stops this close (metres) go first (iOS `NearbyBoard.favoriteRadius`). */
         const val FAVORITE_RADIUS = 600.0
 
-        /** Both directions of a street stop together in the widget (wish #41, a widget option on iOS). */
-        const val BY_STATION_KEY = "nearbyWidgetByStation"
-
         suspend fun refreshAll(context: Context) = NearbyWidget().updateAll(context)
 
         /** Closest first, but saved stops within `FAVORITE_RADIUS` before all others (pure, unit-tested). */
         fun ordered(groups: List<StopGroup>, saved: List<SavedPlace>): List<Pair<StopGroup, Boolean>> {
             val stops = saved.filter { it.isStop }
             fun favorite(g: StopGroup) = (g.distance ?: Double.MAX_VALUE) <= FAVORITE_RADIUS &&
-                stops.any { s -> s.stopId in g.stopIds || (StopGrouping.normalizedName(s.name) == StopGrouping.normalizedName(g.name) &&
-                    s.coordinate.distanceTo(g.coordinate) < StopGrouping.MERGE_RADIUS) }
+                stops.any { s -> s.stopId in g.stopIds || (StopGroup.normalizedName(s.name) == StopGroup.normalizedName(g.name) &&
+                    s.coordinate.distanceTo(g.coordinate) < SavedPlace.SAME_STATION_RADIUS) }
             return groups.map { it to favorite(it) }.sortedWith(compareBy<Pair<StopGroup, Boolean>> { if (it.second) 0 else 1 }
                 .thenBy { it.first.distance ?: Double.MAX_VALUE })
         }
@@ -141,12 +137,11 @@ class NearbyWidget : GlanceAppWidget() {
                     res = app.client.departures(here, r, 60)
                 }
                 val now = Instant.now()
-                // Wish #41: both directions of a street stop as one; wish #38: stops hidden in Nearby stay out here too.
+                // The map's stations as they come; wish #38: stops hidden in Nearby stay out here too.
                 val prefs = context.getSharedPreferences("publit", Context.MODE_PRIVATE)
-                val byStation = prefs.getBoolean(BY_STATION_KEY, false)
                 val hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null))
                 val groups = io.github.elija7580.publit.data.NearbyPrefs.visible(
-                    StopGrouping.group(StopTime.upcoming(res.stopTimes, now), here, separatePoles = !byStation), hidden)
+                    StopGroup.byStation(StopTime.upcoming(res.stopTimes, now), here), hidden)
                 val list = JSONArray()
                 for ((g, fav) in ordered(groups, app.favorites.state.value.items).take(3)) {
                     val rows = departureRows(g.departures.take(4))

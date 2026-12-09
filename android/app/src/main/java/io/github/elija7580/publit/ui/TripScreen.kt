@@ -60,7 +60,7 @@ import io.github.elija7580.publit.data.Alert
 import io.github.elija7580.publit.data.Alerts
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Place
-import io.github.elija7580.publit.data.StopGrouping
+import io.github.elija7580.publit.data.StopGroup
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripProgress
@@ -125,10 +125,10 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     val fresh = client.trip(stopTime.tripId).let { t ->
                         t.copy(legs = t.legs.map { l -> if (l.isTransit) io.github.elija7580.publit.data.TripLive.merge(l, stopTime) else l })
                     }
-                    val station = StopGrouping.normalizedName(target.stationName)
+                    val station = StopGroup.normalizedName(target.stationName)
                     val leg = fresh.legs.firstOrNull { it.isTransit }
                     val all = leg?.allStops.orEmpty()
-                    focus = all.indices.filter { StopGrouping.normalizedName(all[it].name) == station }.toSet()
+                    focus = all.indices.filter { StopGroup.normalizedName(all[it].name) == station }.toSet()
                     alerts = Alerts.relevant(stopTime.serviceAlerts + leg?.serviceAlerts.orEmpty())
                     stops = all
                     trip = fresh
