@@ -28,9 +28,11 @@ final class ReviewPromptTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let it = Itinerary(id: "x", duration: 600, startTime: now, endTime: now, transfers: 0, legs: [])
-        XCTAssertFalse(ReviewPrompt.recordArrival(it, now: now, version: "1.3", defaults: defaults))
-        XCTAssertFalse(ReviewPrompt.recordArrival(it, now: now, version: "1.3", defaults: defaults))
-        XCTAssertTrue(ReviewPrompt.recordArrival(it, now: now, version: "1.3", defaults: defaults))
-        XCTAssertFalse(ReviewPrompt.recordArrival(it, now: now, version: "1.3", defaults: defaults))
+        XCTAssertFalse(ReviewPrompt.recordArrival(it, tripId: "a", now: now, version: "1.3", defaults: defaults))
+        // The same trip again (screen reopened, "arrived" flipped) does not count twice.
+        XCTAssertFalse(ReviewPrompt.recordArrival(it, tripId: "a", now: now, version: "1.3", defaults: defaults))
+        XCTAssertFalse(ReviewPrompt.recordArrival(it, tripId: "b", now: now, version: "1.3", defaults: defaults))
+        XCTAssertTrue(ReviewPrompt.recordArrival(it, tripId: "c", now: now, version: "1.3", defaults: defaults))
+        XCTAssertFalse(ReviewPrompt.recordArrival(it, tripId: "d", now: now, version: "1.3", defaults: defaults))
     }
 }

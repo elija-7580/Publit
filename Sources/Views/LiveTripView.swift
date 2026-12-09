@@ -238,14 +238,9 @@ struct LiveTripView: View {
         .onChange(of: finished) { _, done in
             guard done else { return }
             // A trip that arrived on time is the moment to ask for a rating (`ReviewPrompt`).
-            let ask = ReviewPrompt.recordArrival(trip.itinerary)
-            Task {
-                await TripSession.stop(trip, in: trips)
-                if ask {
-                    try? await Task.sleep(for: .seconds(2))
-                    requestReview()
-                }
-            }
+            // Asked before the trip stops, while this screen (and its environment action) is still there.
+            if ReviewPrompt.recordArrival(trip.itinerary, tripId: trip.id) { requestReview() }
+            Task { await TripSession.stop(trip, in: trips) }
         }
         .sheet(isPresented: $showTickets) {
             NavigationStack {

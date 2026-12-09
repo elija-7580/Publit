@@ -41,10 +41,14 @@ object ReviewPrompt {
         return true
     }
 
-    /** Counts a trip that reached its destination and sets [pending] when now is the moment to ask. */
-    fun recordArrival(ctx: Context, itinerary: Itinerary, now: Instant = Instant.now()) {
-        if (arrivalDelayMinutes(itinerary) > MAX_DELAY_MINUTES) return
+    /** Counts a trip that reached its destination (once per trip) and sets [pending] when now is the moment to ask. */
+    fun recordArrival(ctx: Context, itinerary: Itinerary, tripId: String, now: Instant = Instant.now()) {
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Each trip counts once: the effect also runs when the screen is composed again (rotation,
+        // reopening) or when live times make "arrived" flip.
+        if (prefs.getString("lastTrip", null) == tripId) return
+        prefs.edit().putString("lastTrip", tripId).apply()
+        if (arrivalDelayMinutes(itinerary) > MAX_DELAY_MINUTES) return
         val count = prefs.getInt("goodArrivals", 0) + 1
         prefs.edit().putInt("goodArrivals", count).apply()
         if (!fromPlay(ctx)) return

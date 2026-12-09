@@ -16,6 +16,7 @@ enum ReviewPrompt {
     private static let arrivalsKey = "review.goodArrivals"
     private static let askedAtKey = "review.askedAt"
     private static let askedVersionKey = "review.askedVersion"
+    private static let lastTripKey = "review.lastTrip"
 
     /// Late by this many minutes at the destination (negative when early), from the last ride or walk.
     static func arrivalDelay(_ itinerary: Itinerary) -> Int {
@@ -23,9 +24,13 @@ enum ReviewPrompt {
         return Int((last.endTime.timeIntervalSince(last.scheduledEndTime) / 60).rounded())
     }
 
-    /// Counts a trip that reached its destination. True when now is a good moment to ask.
-    static func recordArrival(_ itinerary: Itinerary, now: Date = .now,
+    /// Counts a trip that reached its destination (each trip once, also when the screen opens again or
+    /// live times make "arrived" flip). True when now is a good moment to ask; the caller asks right away,
+    /// while its screen is still there.
+    static func recordArrival(_ itinerary: Itinerary, tripId: String, now: Date = .now,
                               version: String = appVersion, defaults: UserDefaults = .standard) -> Bool {
+        guard defaults.string(forKey: lastTripKey) != tripId else { return false }
+        defaults.set(tripId, forKey: lastTripKey)
         guard arrivalDelay(itinerary) <= maxDelayMinutes else { return false }
         let count = defaults.integer(forKey: arrivalsKey) + 1
         defaults.set(count, forKey: arrivalsKey)
