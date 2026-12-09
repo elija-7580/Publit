@@ -113,10 +113,10 @@ enum GooglePlaces {
 
 /// Who answers the place search.
 enum SearchProvider: String, CaseIterable, Identifiable {
-    /// Transitous (OpenStreetMap) for stops, addresses and places, with Apple Maps for addresses and
-    /// places OpenStreetMap lacks (house numbers). Raw value kept for stored settings.
+    /// The map's search (TransitGraph) for stops, addresses and places, with Apple Maps for addresses and
+    /// places it lacks (house numbers). Raw value kept for stored settings.
     case transitous
-    /// Google Places: shops, restaurants and sights as in Google Maps; stops still come from Transitous.
+    /// Google Places: shops, restaurants and sights as in Google Maps; stops still come from the map's search.
     case google
 
     static let defaultsKey = "searchProvider"

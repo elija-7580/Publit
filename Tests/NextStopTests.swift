@@ -42,11 +42,4 @@ final class NextStopTests: XCTestCase {
         st.nextStops = UpcomingStops(names: [st.place.name, "Somewhere", st.headsign])
         XCTAssertEqual(st.nextStopName, "Somewhere")
     }
-
-    func testBoardsAskForTheStops() {
-        // Both board requests carry fetchStops; checked on the query the client builds.
-        let source = try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("Sources/API/TransitousClient.swift"), encoding: .utf8)
-        XCTAssertEqual(source?.components(separatedBy: "\"fetchStops\"").count, 3)
-    }
 }

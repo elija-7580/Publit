@@ -7,7 +7,7 @@ import Foundation
 /// iPhone; `ShareLinks.web` wraps any link in an https address that can be sent to anyone.
 enum DeepLink: Hashable, Identifiable {
     case trip(String)
-    /// A route someone shared: fetched again from Transitous with its live state.
+    /// A route someone shared: fetched again from the map (TransitGraph) with its live state.
     case route(SharedRoute)
     case ticket(String?)
     /// Tickets for one saved trip (its single tickets plus valid passes): `publit://tickets/<trip id>`.

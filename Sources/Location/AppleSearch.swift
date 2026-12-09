@@ -1,8 +1,8 @@
 import MapKit
 
-/// Addresses and places from Apple Maps, for the place search next to Transitous.
+/// Addresses and places from Apple Maps, for the place search next to the map (TransitGraph).
 ///
-/// Transitous' geocoder (OpenStreetMap) often lacks house numbers, and in many towns whole
+/// The map's search (OpenStreetMap) often lacks house numbers, and in many towns whole
 /// streets; people could not set their own street and number as Home. Apple's address data
 /// fills that gap. The map already shows Apple Maps and its search already asked Apple, so no
 /// new party learns anything: only the typed text and the area around the position go to Apple.

@@ -404,8 +404,6 @@ struct RootView: View {
                 // Learn from my trips and change alerts on foot (on the device only).
                 if learn { Task { await TripLearningSession.handle(fix, trip: trip, trips: trips) } }
             }
-            // Where open timetable data is missing changes every week; get the newest map of it.
-            Task.detached(priority: .utility) { await CoverageAtlasStore.shared.refreshIfNeeded() }
             for trip in await LiveTripActivity.resume({ trips.trip($0) }) {
                 LiveTripActivity.start(trip, hasTicket: !passes.passes(forTrip: trip.id, at: trip.startTime).isEmpty)
             }

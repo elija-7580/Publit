@@ -96,11 +96,6 @@ struct WatchPlanView: View {
 
     @ViewBuilder
     private var content: some View {
-        let hereCoordinate = WatchLocator.shared.last
-        if to != nil {
-            WatchCoverageNote(notices: CoverageGuide.notices(start: from.coordinate(here: hereCoordinate), destination: to?.coordinate(here: hereCoordinate)))
-                .listRowBackground(Color.clear)
-        }
         switch phase {
         case .idle:
             EmptyView()
@@ -265,7 +260,6 @@ struct WatchPlaceChooser: View {
                     Text(verbatim: match.subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
-            WatchCoverageMark(point: LatLon(lat: match.lat, lon: match.lon))
         }
         .accessibilityElement(children: .combine)
     }
@@ -296,7 +290,6 @@ struct WatchPlaceRow: View {
                     Text(verbatim: subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
-            WatchCoverageMark(point: place.coordinate)
         }
         .accessibilityElement(children: .combine)
     }

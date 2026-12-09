@@ -892,9 +892,9 @@ final class PlanModel {
 
     nonisolated static func coverageMessage(startCovered: Bool, destinationCovered: Bool) -> String? {
         switch (startCovered, destinationCovered) {
-        case (false, false): return L10n.t("No timetable data for this area yet. Publit uses open timetables (Transitous), and none are published here.")
-        case (false, true): return L10n.t("No timetable data around the start yet. Publit uses open timetables (Transitous), and none are published there.")
-        case (true, false): return L10n.t("No timetable data around the destination yet. Publit uses open timetables (Transitous), and none are published there.")
+        case (false, false): return L10n.t("No timetable data for this area yet.")
+        case (false, true): return L10n.t("No timetable data around the start yet.")
+        case (true, false): return L10n.t("No timetable data around the destination yet.")
         case (true, true): return nil
         }
     }

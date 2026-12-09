@@ -93,7 +93,7 @@ final class AppleCompleter: NSObject, MKLocalSearchCompleterDelegate {
 }
 
 /// The place search shared by Plan (From/To), Nearby ("Where to now?"), saved places and the map:
-/// stops from Transitous, addresses and places from Apple Maps' autocomplete (or Google's, when it
+/// stops from the map (TransitGraph), addresses and places from Apple Maps' autocomplete (or Google's, when it
 /// is switched on in Settings), in one list ordered like Apple Maps (`PlaceSearchRanking`).
 @MainActor
 @Observable
@@ -129,7 +129,7 @@ final class PlaceSearchModel {
         guard text.count >= MapSearch.minLength else { clear(); return }
         let mine = UUID()
         token = mine
-        // Short pause while typing; Apple's completer answers quickly, Transitous is asked once.
+        // Short pause while typing; Apple's completer answers quickly, the map (TransitGraph) is asked once.
         try? await Task.sleep(for: .milliseconds(220))
         guard !Task.isCancelled, token == mine else { return }
         isSearching = true
@@ -159,7 +159,7 @@ final class PlaceSearchModel {
         } onCancel: { transitTask.cancel() }
         guard !Task.isCancelled, token == mine else { transitTask.cancel(); return }
 
-        // Apple's suggestions on screen at once when Transitous takes a while; the stops join them.
+        // Apple's suggestions on screen at once when the map (TransitGraph) takes a while; the stops join them.
         let early = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled, let self, self.token == mine, !suggestions.isEmpty else { return }
@@ -184,7 +184,7 @@ final class PlaceSearchModel {
             searched = key
         case .failure(let error):
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-            // Transitous failed: Apple's or Google's addresses and places still help (not the stops).
+            // The map (TransitGraph) failed: Apple's or Google's addresses and places still help (not the stops).
             if !suggestions.isEmpty {
                 hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
                 errorMessage = nil
@@ -196,7 +196,7 @@ final class PlaceSearchModel {
         }
     }
 
-    /// Stops (and for Transitous-only searches its addresses and places), with a wider second
+    /// Stops (and for map-only searches its addresses and places), with a wider second
     /// search when nothing near you carries every word (a big street across town).
     private static func transit(_ text: String, near: LatLon?, scope: PlaceSearchScope) async throws -> [GeocodeMatch] {
         let type = scope.apiType

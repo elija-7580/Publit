@@ -91,7 +91,7 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.zip-archive]
         ITSAppUsesNonExemptEncryption: false
-        # Contact sent in the User-Agent, required by the Transitous usage policy.
+        # Contact sent in the User-Agent, as OpenStreetMap's tile and Overpass policies ask.
         PublitContact: https://github.com/elija-7580/Publit
         # Optional Google Places key for release builds (set GOOGLE_API_KEY as a build setting; empty otherwise).
         GoogleAPIKey: $(GOOGLE_API_KEY)
@@ -100,8 +100,9 @@ targets:
         PublitTicketShopURL: $(TICKET_SHOP_URL)
         # Optional ticket-link service (partner programs, /v1/partners). Empty: the ticket shop's address, else built-in list.
         PublitTicketLinksURL: $(TICKET_LINKS_URL)
-        # Optional own routing server (Publit-core/services/routing, MOTIS with commercially usable feeds). Empty: Transitous.
-        PublitRouterURL: $(ROUTER_URL)
+        # The map server (TransitGraphAPI) for stops, departures, search, routes and live data. Optional MAP_BASE_URL build
+        # setting (https only); empty: https://api.transitgraph.unseenhorizonshq.com/ (AppConfig).
+        SherlaneMapURL: $(MAP_BASE_URL)
     # Apple Health: read the walking speed for smart routing (read only).
     # CarPlay: driving task app (managed capability, granted by Apple on 2 Dec 2026).
     # iCloud key-value storage ("Sync with iCloud", #59) is deliberately not listed here: scripts/ci-sign.py adds it
@@ -188,6 +189,8 @@ targets:
       - Sources/Models/TransitExtras.swift
       - Sources/Models/Reach.swift
       - Sources/Models/CircularLine.swift
+      # The map's live vehicles (TransitGraphMapping, TransitousClient.mapTrips).
+      - Sources/Models/LiveMap.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
       - Sources/Util/Geo.swift
@@ -197,7 +200,7 @@ targets:
       - Sources/Util/Palette.swift
       - Sources/Util/L10n.swift
       - Sources/Util/PerformanceTrace.swift
-      # TransitousClient notes failed requests in the diagnostics (in the widget they stay in its own container).
+      # The map client (TransitousClient) notes failed requests in the diagnostics (in the widget they stay in its own container).
       - Sources/Util/HangLog.swift
       - Sources/Util/MainThreadSampler.swift
     info:
@@ -205,7 +208,7 @@ targets:
       properties:
         CFBundleDisplayName: Publit
         PublitContact: https://github.com/elija-7580/Publit
-        PublitRouterURL: $(ROUTER_URL)
+        SherlaneMapURL: $(MAP_BASE_URL)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # "Departures nearby" uses the location the app may use (asked once in the app, never in the widget).
@@ -230,6 +233,8 @@ targets:
       - Sources/Shared/WhatsNew.swift
       - Sources/Shared/ReleaseNotes.json
       - Sources/Shared/Localizable.xcstrings
+      # The map's error codes as sentences (TransitGraphMapping).
+      - Sources/Shared/ApiMessages.swift
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
@@ -258,7 +263,7 @@ targets:
       - Sources/Models/Reach.swift
       - Sources/Models/CircularLine.swift
       - Sources/Stores/StopGrouping.swift
-      # What the iPhone sends (saved trips and places, tickets), the rules for the live trip, and the coverage warnings.
+      # What the iPhone sends (saved trips and places, tickets) and the rules for the live trip.
       - Sources/Models/SavedTrip.swift
       - Sources/Models/SavedPlace.swift
       - Sources/Models/WatchTrip.swift
@@ -272,8 +277,8 @@ targets:
       - Sources/Models/StationExits.swift
       - Sources/Models/ExitAdvice.swift
       - Sources/Models/TripGuide.swift
-      - Sources/Models/Coverage.swift
-      - Sources/Models/CoverageAtlasData.swift
+      # The map's live vehicles (TransitGraphMapping, TransitousClient.mapTrips).
+      - Sources/Models/LiveMap.swift
       - Sources/Stores/JSONFileStore.swift
       - Sources/Tickets/TicketPass.swift
       - Sources/Tickets/PassStyle.swift
@@ -302,7 +307,7 @@ targets:
           - TripActivityAttributes
         NSLocationWhenInUseUsageDescription: Publit uses your location to show departures near you.
         PublitContact: https://github.com/elija-7580/Publit
-        PublitRouterURL: $(ROUTER_URL)
+        SherlaneMapURL: $(MAP_BASE_URL)
     # Shared with the complications (#222): the saved stops and the trip under way (ComplicationStore).
     entitlements:
       path: Config/PublitWatch.entitlements
@@ -341,6 +346,8 @@ targets:
       - Sources/Shared/Localizable.xcstrings
       - Sources/Shared/NearbyBoard.swift
       - Sources/Shared/OneShotLocator.swift
+      # The map's error codes as sentences (TransitGraphMapping).
+      - Sources/Shared/ApiMessages.swift
       - Sources/API
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
@@ -368,6 +375,8 @@ targets:
       - Sources/Models/TransitExtras.swift
       - Sources/Models/Reach.swift
       - Sources/Models/CircularLine.swift
+      # The map's live vehicles (TransitGraphMapping, TransitousClient.mapTrips).
+      - Sources/Models/LiveMap.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
       - Sources/Util/Geo.swift
@@ -384,7 +393,7 @@ targets:
       properties:
         CFBundleDisplayName: Publit
         PublitContact: https://github.com/elija-7580/Publit
-        PublitRouterURL: $(ROUTER_URL)
+        SherlaneMapURL: $(MAP_BASE_URL)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSWidgetWantsLocation: true

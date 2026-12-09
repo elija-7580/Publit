@@ -96,9 +96,13 @@ struct AboardView: View {
         opening = c.id
         defer { opening = nil }
         do {
-            // Late without live times from Transitous (Austria): the extra sources' delay, so the ride
-            // counts from where the vehicle really is.
-            let fetched = try await TransitousClient.shared.trip(id: c.vehicle.id)
+            // A live vehicle's ride is opened by its feed and vehicle ids (`vehicleTripId`), never by the track's own id.
+            guard let rideId = c.vehicle.rideId else {
+                errorMessage = L10n.t("This vehicle's trip is not available right now.")
+                return
+            }
+            // Without live times from the map: the extra sources' delay (switched off with them, `LiveOverlay.enabled`).
+            let fetched = try await TransitousClient.shared.trip(id: rideId)
             let trip = await TripLive.withExtraSources(fetched)
             guard let leg = trip.legs.first(where: \.isTransit),
                   OnBoardPlan.position(stops: leg.allStops, now: .now) != nil else {

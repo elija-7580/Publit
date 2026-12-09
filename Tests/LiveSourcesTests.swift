@@ -203,6 +203,17 @@ final class LiveSourcesTests: XCTestCase {
         XCTAssertFalse(covered(48.21, 16.37, tz: "Europe/Berlin"))
     }
 
+    /// Switched off with the move to the map's API (TransitGraph), whatever the old setting says.
+    func testOverlayIsOff() async {
+        UserDefaults.standard.set(true, forKey: LiveOverlay.defaultsKey)
+        defer { UserDefaults.standard.removeObject(forKey: LiveOverlay.defaultsKey) }
+        XCTAssertFalse(LiveOverlay.enabled)
+        let ride = LiveRide(point: LatLon(lat: 48.21, lon: 16.37), stopId: nil, stopName: "", lines: ["U1"], headsign: nil,
+                            scheduled: Date(), mode: "SUBWAY")
+        let found = await LiveOverlay.lookup([ride], now: Date(), budget: 1)
+        XCTAssertTrue(found.isEmpty)
+    }
+
     func testOverlayStaysOutsideCoveredAreas() async throws {
         // Munich: no extra source, nothing is asked and the routes come back unchanged.
         let json = """

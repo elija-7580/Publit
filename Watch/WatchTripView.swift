@@ -126,8 +126,6 @@ struct WatchTripOverview: View {
             let live = started || (now >= itinerary.startTime.addingTimeInterval(-3600) && now <= itinerary.endTime.addingTimeInterval(300))
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    // Missing data first: it decides how far the times below can be trusted.
-                    WatchCoverageNote(notices: CoverageGuide.notices(for: itinerary))
                     header
                     if live { status(now: now) }
                     if let first = tickets.first {

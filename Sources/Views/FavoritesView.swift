@@ -127,7 +127,6 @@ struct FavoritesView: View {
                             HStack(spacing: 8) {
                                 PlaceLabel(name: s.name, subtitle: s.subtitle, isStop: true)
                                 Spacer(minLength: 0)
-                                CoverageMark(point: s.coordinate)
                             }
                         }
                     }
@@ -142,7 +141,6 @@ struct FavoritesView: View {
                             HStack(spacing: 8) {
                                 PlaceLabel(name: p.name, subtitle: p.subtitle, isStop: false)
                                 Spacer(minLength: 0)
-                                CoverageMark(point: p.coordinate)
                             }
                         }
                         .swipeActions(edge: .leading) {

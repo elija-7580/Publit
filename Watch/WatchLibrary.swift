@@ -112,7 +112,7 @@ final class WatchLibrary: NSObject, WCSessionDelegate {
         for saved in snapshot.places where place.isSaved(as: saved) { perform(.removePlace(saved.id)) }
     }
 
-    /// Fresh times for a saved trip, straight from Transitous.
+    /// Fresh times for a saved trip, straight from the map (TransitGraph).
     func refresh(trip id: String) async {
         guard let trip = snapshot.trip(id),
               let fresh = try? await TripRefreshCoordinator.shared.refresh(route: trip.itinerary) else { return }

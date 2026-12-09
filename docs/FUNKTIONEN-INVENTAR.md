@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**333 Views, 11 App Intents, 5 Widgets in 125 Dateien.**
+**327 Views, 11 App Intents, 5 Widgets in 120 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -89,7 +89,7 @@
 
 ## `Sources/Views/AboardView.swift`
 - Views: `AboardView`
-- Sichtbare Texte: Waiting for your location… · No vehicles near you right now. · Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest. · I'm already on board · Done · Next stop: %@ · %@ away · %lld min late · This ride has ended.
+- Sichtbare Texte: Waiting for your location… · No vehicles near you right now. · Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest. · I'm already on board · Done · Next stop: %@ · %@ away · %lld min late · This vehicle's trip is not available right now. · This ride has ended.
 
 ## `Sources/Views/AreaPlanViews.swift`
 - Views: `AreaRadiusButton`, `AreaRadiusSheet`, `AreaMeetingRow`
@@ -118,10 +118,6 @@
 ## `Sources/Views/CompareRoutesMapView.swift`
 - Views: `CompareRoutesMapView`
 - Sichtbare Texte: Done · Show route
-
-## `Sources/Views/Components/CoverageBanner.swift`
-- Views: `CoverageBanner`, `CoverageMapNote`, `CoverageMark`
-- Sichtbare Texte: Not reliable here · Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong. · Coverage map · Close
 
 ## `Sources/Views/Components/DepartureRow.swift`
 - Views: `DepartureRow`
@@ -223,10 +219,6 @@
 - Views: `LinesView`, `LineRefRow`, `LineDetailView`, `LineMap`, `LineStopRow`, `LineTimetableView`
 - Sichtbare Texte: Saved lines · At %@ · Allow location access to see the lines around you, or search for a station. · No lines found nearby. · No lines for these modes. · No line nearby matches. Try a station below. · Stations · Lines · Line, destination or station · Direction · Towards %@ · %lld stops · Tap a stop for its timetable. · Vehicle positions are estimated from live departure times. · Done · Saved line · Save line · %@ to %@, next stop %@ · +%lld min · Day · No departures on this day. · %lld departures · Scheduled times. Live delays are on the departure board.
 
-## `Sources/Views/LiveSourcesView.swift`
-- Views: `LiveSourcesView`
-- Sichtbare Texte: Europe and beyond · Routes, timetables and live times where operators publish them · Vienna · Live departures, disruptions, lifts out of service · Austria · Trains, and buses and trams where reported: delays, cancellations, construction work · Switzerland · Delays, cancellations and track changes of trains, trams, buses and boats · North Rhine-Westphalia · Live times of buses, trams and trains where Transitous has none · Berlin and Brandenburg · Hesse · Lower Saxony and Bremen · Schleswig-Holstein · Rhineland-Palatinate · Venice · Live times of waterbuses and buses · Stockholm · Live departures and disruptions · Lisbon area · Live times of buses around Lisbon · London · Line status and disruptions (Powered by TfL Open Data) · The extra operators only get the stop, line and time of a ride, never your location or account. · Live data sources
-
 ## `Sources/Views/LiveTripChanges.swift`
 - Views: `NextChangeCard`, `LiveChangeRow`
 - Sichtbare Texte: Pl. %@ · Stay on board · Safe change · Change should work · Risky change · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Change at %@
@@ -243,15 +235,9 @@
 - Views: `DisruptionSign`
 - Sichtbare Texte: Disruption at %@: %@
 
-## `Sources/Views/Map/GoogleMapView.swift`
-- Sichtbare Texte: Apple Maps
-
 ## `Sources/Views/Map/OSMTileOverlay.swift`
 - Views: `OSMAttribution`, `RailNetworkAttribution`
 - Sichtbare Texte: Map data © OpenStreetMap contributors · Rail network © OpenRailwayMap (CC BY-SA), © OpenStreetMap contributors
-
-## `Sources/Views/Map/TransitMapView.swift`
-- Sichtbare Texte: Dropped pin · Available now: %lld · Available now · Show rental details
 
 ## `Sources/Views/Map/VehicleIconArt.swift`
 - Views: `VehicleIconStrip`
@@ -270,13 +256,13 @@
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
 - Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Edit in OpenStreetMap · Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too. · Done · Save · Direction unavailable · Next: %@ · Platform %@ · now
 
-## `Sources/Views/OnBoardPlanView.swift`
-- Views: `OnBoardPlanView`
-- Sichtbare Texte: Where to? · Routes start with this ride: stay on, or change at a stop still ahead. Idea: BudapestGO (BKK Budapest). · Plan from this vehicle · Done · On board %@ · Now at %@ · Next stop: %@, in %lld min · This ride has ended. · No connections found.
-
 ## `Sources/Views/OnboardingView.swift`
 - Views: `OnboardingView`
 - Sichtbare Texte: Page %lld of %lld · Welcome to Publit · Skip · Continue · Show me around · Public transport, without the noise. · Departures near you, routes wherever you go and a guide until you get off. No ads, no account, no tracking. · Tour · A quick tour · One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.
+
+## `Sources/Views/OnBoardPlanView.swift`
+- Views: `OnBoardPlanView`
+- Sichtbare Texte: Where to? · Routes start with this ride: stay on, or change at a stop still ahead. Idea: BudapestGO (BKK Budapest). · Plan from this vehicle · Done · On board %@ · Now at %@ · Next stop: %@, in %lld min · This ride has ended. · No connections found.
 
 ## `Sources/Views/OwnTimetablesView.swift`
 - Views: `OwnTimetablesView`, `OwnFeedRow`
@@ -353,12 +339,9 @@
 - Views: `ServiceAlertRow`, `ServiceAlertsView`
 - Sichtbare Texte: Show fewer alerts · Show all alerts (%lld)
 
-## `Sources/Views/SettingsCategory.swift`
-- Sichtbare Texte: General · Travel preferences · Map · Stations · Search · Tickets · Apple Watch · Notifications · Data · Diagnostics · About
-
 ## `Sources/Views/SettingsView.swift`
 - Views: `SettingsView`, `SettingsButton`
-- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · General · Save a stop with the star on its departures first. · Publit opens with this stop's departures; Done goes on to Nearby. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Stations · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · Place search · Google API key · Search · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Data · Times marked live come from the operator's real-time feed; all others are timetable times. · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Diagnostics · Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
+- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · General · Save a stop with the star on its departures first. · Publit opens with this stop's departures; Done goes on to Nearby. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Stations · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · Place search · Google API key · Search · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Exit numbers from OpenStreetMap · Own timetables · Export my data · Data · Times marked live come from the operator's real-time feed; all others are timetable times. · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Diagnostics · Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
 
 ## `Sources/Views/SharedRouteView.swift`
 - Views: `SharedRouteView`
@@ -370,7 +353,7 @@
 
 ## `Sources/Views/StationMapView.swift`
 - Views: `StationMapView`, `MapLayersSheet`, `MapPlaceView`, `MapSelectionView`, `RentalDetailView`, `VehicleTripView`
-- Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · Search this area · Zoom in to see stations · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Data gaps · Rail network · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it. · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Live position · Position from the timetable · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable
+- Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · Search this area · Zoom in to see stations · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Rail network · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it. · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Live position · Position from the timetable · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable · This vehicle's trip is not available right now.
 
 ## `Sources/Views/StationViews.swift`
 - Views: `StopMap`, `PlatformChipsSection`, `PlatformMapSection`, `PlatformPin`, `PlatformSummaryRow`, `FlowLines`, `PlatformHeaderRow`, `ChangeGuideCard`
@@ -448,8 +431,7 @@
 - Sichtbare Texte: Current location · Where to? · Plan · Refresh · Try again · Later connections · Search · No place found for “%@”. · Saved · From
 
 ## `Watch/WatchRoute.swift`
-- Views: `WatchRouteView`, `WatchMessage`, `WatchCoverageNote`, `WatchCoverageMark`
-- Sichtbare Texte: Not reliable here
+- Views: `WatchRouteView`, `WatchMessage`
 
 ## `Watch/WatchSavedView.swift`
 - Views: `WatchSavedView`, `WatchSavedTripRow`, `WatchStopView`
@@ -461,7 +443,7 @@
 
 ## `Watch/WatchTripMapView.swift`
 - Views: `WatchTripMapView`
-- Sichtbare Texte: Not reliable here · Trip overview · Map
+- Sichtbare Texte: Trip overview · Map
 
 ## `Watch/WatchTripView.swift`
 - Views: `WatchTripView`, `WatchTripOverview`, `WatchLegPage`

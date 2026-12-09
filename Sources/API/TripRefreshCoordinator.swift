@@ -14,7 +14,7 @@ actor TripRefreshCoordinator {
     /// that vehicle's trip.
     static func fetch(_ id: String) async throws -> Itinerary {
         if let ride = OnBoardPlan.parseRide(id) {
-            // Where Transitous has no live times (Austria), the extra sources' delay (late train, 09.12.2026).
+            // The extra sources' delay where the map has no live times (switched off with them, `LiveOverlay.enabled`).
             let fetched = try await TransitousClient.shared.trip(id: ride.tripId)
             let trip = await TripLive.withExtraSources(fetched)
             guard let cut = OnBoardPlan.refreshed(id, trip: trip) else { throw RouteBuilder.NoLongerTheSame() }
@@ -39,7 +39,12 @@ actor TripRefreshCoordinator {
     /// Fresh live times for a route. One built leg by leg (#91) is made of several planned routes:
     /// each is refreshed on its own and the route is put together again from them.
     func refresh(route: Itinerary, now: Date = .now) async throws -> Itinerary {
-        guard route.builtFrom != nil else { return try await refresh(route.id, now: now) }
+        guard route.builtFrom != nil else {
+            // A ride from the vehicle you are on is cut again from that vehicle's trip. A planned route is refreshed from
+            // its own legs (`journeys/status`): the map has no route to fetch a plan by its id.
+            if OnBoardPlan.parseRide(route.id) != nil { return try await refresh(route.id, now: now) }
+            return try await TransitousClient.shared.refresh(itinerary: route)
+        }
         var fresh: [String: Itinerary] = [:]
         for id in RouteBuilder.refreshIds(of: route) { fresh[id] = try await refresh(id, now: now) }
         guard let built = RouteBuilder.refreshed(route, with: fresh) else { throw RouteBuilder.NoLongerTheSame() }

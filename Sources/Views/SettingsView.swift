@@ -16,7 +16,6 @@ struct SettingsView: View {
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
-    @AppStorage(LiveOverlay.defaultsKey) private var extraLive = true
     @AppStorage(StationExits.enabledKey) private var exitNumbers = true
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
     @AppStorage("mapPOI") private var mapPOI = false
@@ -506,8 +505,8 @@ struct SettingsView: View {
             Text(L10n.t("Search"))
         } footer: {
             Text(L10n.t(searchProvider == SearchProvider.google.rawValue
-                        ? "Shops, restaurants and sights come from Google; stops still come from Transitous. What you type and your approximate location go to Google."
-                        : "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map."))
+                        ? "Shops, restaurants and sights come from Google; stops still come from the timetable data (Data sources). What you type and your approximate location go to Google."
+                        : "Stops from the timetable data (Data sources). Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map."))
         }
     }
 
@@ -593,20 +592,14 @@ struct SettingsView: View {
             }
         }
         Section {
-            Link("Routing and timetables: Transitous and its data sources", destination: AppInfo.sourcesURL)
+            // Routing, timetables and live times come from the map's API (TransitGraph), which lists its sources and licences.
+            Link("Data sources", destination: AppConfig.dataSourcesURL)
+                .accessibilityIdentifier("dataSources")
             Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
-            Toggle(isOn: $extraLive) {
-                Label("Live data from more operators", systemImage: "dot.radiowaves.left.and.right")
-            }
-            .accessibilityIdentifier("extraLiveToggle")
             Toggle(isOn: $exitNumbers) {
                 Label("Exit numbers from OpenStreetMap", systemImage: "door.right.hand.open")
             }
             .accessibilityIdentifier("exitNumbersToggle")
-            NavigationLink { LiveSourcesView() } label: {
-                Label("Live data sources", systemImage: "antenna.radiowaves.left.and.right")
-            }
-            .accessibilityIdentifier("liveSources")
             NavigationLink { OwnTimetablesView() } label: {
                 Label("Own timetables", systemImage: "calendar.badge.plus")
             }
@@ -622,7 +615,6 @@ struct SettingsView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Times marked live come from the operator's real-time feed; all others are timetable times.")
-                Text("Where Transitous has no live times, Publit also asks ÖBB, Wiener Linien, search.ch (Switzerland), regional networks in Germany (VRR, VBB, RMV, VBN, NAH.SH, VRN), ACTV (Venice), SL (Stockholm) and TfL (London, Powered by TfL Open Data) about delays, cancellations and disruptions. They only get the stop, line and time of a ride.")
                 Text("For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.")
                 Text("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice.")
                     .accessibilityIdentifier("noGuaranteeSettings")

@@ -74,6 +74,16 @@ struct LiveVehicle: Identifiable, Hashable, Sendable {
     var compact = false
     /// Size of that dot in points (`LiveMap.dotSize`).
     var dotSize: Double = 8
+    /// The map's feed and vehicle ids of this vehicle (`realtime/vehicles/{feedId}/{vehicleId}`), when the map gave them.
+    /// The ride is opened by `TransitousClient.vehicleTripId`; without them there is no vehicle trip to open.
+    var feedId: String? = nil
+    var vehicleId: String? = nil
+
+    /// The trip id `TransitousClient.trip(id:)` reads this vehicle's ride by, or nil when the map gave no vehicle ids.
+    var rideId: String? {
+        guard let feedId, let vehicleId else { return nil }
+        return TransitousClient.vehicleTripId(feedId: feedId, vehicleId: vehicleId)
+    }
 }
 
 /// Part of a line's route, drawn once however many vehicles use it.

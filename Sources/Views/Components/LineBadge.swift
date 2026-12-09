@@ -81,7 +81,8 @@ private struct BadgeFill: ViewModifier {
 struct AttributionFooter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Link("Routing and timetables: Transitous and its data sources", destination: AppInfo.sourcesURL)
+            // Routing, timetables and live times come from the map's API (TransitGraph), which lists its sources and licences.
+            Link("Data sources", destination: AppConfig.dataSourcesURL)
             Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
         }
         .font(.footnote)

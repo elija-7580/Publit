@@ -21,8 +21,6 @@ final class TransitMapModel {
     @ObservationIgnored private var stationsRetryAt: Date?
     /// The first live layer arrived; later refreshes update silently.
     var hasLive = false
-    /// Local lines running in the area last loaded (see `CoverageGuide.isContradicted`).
-    var localLines = 0
     @ObservationIgnored private var liveRetryAt: Date?
 
     var filter = ModeFilter() { didSet { if filter != oldValue { rebuildLive(); bumpStations() } } }
@@ -40,9 +38,8 @@ final class TransitMapModel {
 
     @ObservationIgnored private var region: MKCoordinateRegion?
     @ObservationIgnored private var allStations: [MapStation] = []
-    @ObservationIgnored private var segments: [TripSegment] = []
-    @ObservationIgnored private var segmentPrecision = 5
-    @ObservationIgnored private var tracks: [VehicleTrack] = []
+    /// The map's live vehicles of the last answer, at their reported positions (`realtime/vehicles`).
+    @ObservationIgnored private var liveVehicles: [LiveVehicle] = []
     @ObservationIgnored private var shapes: [String: LineShape] = [:]
     @ObservationIgnored private var liveBox: (min: LatLon, max: LatLon, at: Date)?
     @ObservationIgnored private var rentalBox: (min: LatLon, max: LatLon, at: Date)?
@@ -59,7 +56,6 @@ final class TransitMapModel {
     @ObservationIgnored private var stationCoverage: MapStopCache.Coverage?
     @ObservationIgnored private var rawStops: [MapStop] = []
     @ObservationIgnored private var separation = MapStation.Separation.none
-    @ObservationIgnored private var buildGeneration = UUID()
 
     /// Spans (degrees latitude) above which a layer is not loaded: too much to show or download.
     static let maxStationSpan = 0.08
@@ -146,8 +142,20 @@ final class TransitMapModel {
     func tick(now: Date = .now) {
         guard active, let r = region else { return }
         let (lo, hi) = Self.box(r, grow: 0.1)
-        let at = now.addingTimeInterval(Self.glideSeconds)
-        var list = vehiclesShown && !liveHidden ? LiveMap.vehicles(tracks, at: at, min: lo, max: hi) : []
+        // The map gives positions, not runs along a shape: a vehicle stands where it was last reported.
+        let tier = liveTier, f = filter
+        var list: [LiveVehicle] = !vehiclesShown || liveHidden ? [] : liveVehicles.filter {
+            $0.coordinate.lat >= lo.lat && $0.coordinate.lat <= hi.lat && $0.coordinate.lon >= lo.lon && $0.coordinate.lon <= hi.lon
+                && !LiveMap.excludedModes.contains($0.mode) && f.allows($0.mode) && LiveMap.moves($0.mode, tier: tier)
+        }.map { v -> LiveVehicle in
+            var v = v
+            v.compact = tier != .detail
+            v.dotSize = LiveMap.dotSize(tier)
+            return v
+        }
+        if list.count > LiveMap.maxVehicles {
+            list = Array(list.sorted { LiveMap.rank($0.mode) > LiveMap.rank($1.mode) }.prefix(LiveMap.maxVehicles))
+        }
         // Close in, a badge that would touch another becomes a small dot (Apple Maps thins out its labels too).
         if liveTier == .detail { list = LiveMap.declutter(list, metersPerPoint: r.span.latitudeDelta * 111_000 / Self.assumedMapHeight) }
         if list.isEmpty && content.vehicles.isEmpty { return }
@@ -237,8 +245,7 @@ final class TransitMapModel {
         guard active, !Task.isCancelled, !isLoadingLive, let r = region else { return }
         guard r.span.latitudeDelta <= Self.maxOverviewSpan else {
             liveHidden = true
-            localLines = 0
-            tracks = []
+            liveVehicles = []
             if !content.shapes.isEmpty { content.shapes = []; content.shapesVersion += 1 }
             if !content.hubs.isEmpty { content.hubs = []; content.hubsVersion += 1 }
             return
@@ -252,19 +259,14 @@ final class TransitMapModel {
             liveTier = tier
             liveOverview = overview
             liveBox = nil
-            segments = []
-            tracks = []
+            liveVehicles = []
             shapes = [:]
             publishShapes()
             tick()
         }
         let wasHidden = liveHidden
         liveHidden = false
-        if wasHidden, !segments.isEmpty { rebuildLive() }
-        // Zooming within the city view keeps the last answer: buses come in or go, and the station
-        // names thin out or fill in, without a new download.
-        else if tier != .detail, !segments.isEmpty,
-                (tier == .city && (span <= Self.cityBusSpan) != lastShapeBuses) || abs(log2(span / max(lastBuildSpan, 0.0001))) > 0.5 { rebuildLive() }
+        if wasHidden, !liveVehicles.isEmpty { rebuildLive() }
         // Zoomed out with both switched off in Settings: nothing to download.
         guard linesShown || vehiclesShown else { return }
         let (vlo, vhi) = Self.box(r, grow: 0)
@@ -272,17 +274,6 @@ final class TransitMapModel {
         if !force, let b = liveBox, vlo.lat >= b.min.lat, vlo.lon >= b.min.lon, vhi.lat <= b.max.lat, vhi.lon <= b.max.lon,
            Date().timeIntervalSince(b.at) < liveRefreshEvery { return }
         let (lo, hi) = Self.box(r, grow: 0.25)
-        let first = liveBox == nil || shapes.isEmpty
-        // The server leaves buses, trams and ferries out below zoom 14 (only trains): at the widest
-        // view that still shows lines, ask as if zoomed in, so every line that runs there is drawn.
-        // Zoomed out, a low zoom keeps the answer to trains (and coaches, dropped here).
-        // Wider than a region, zoom 6 keeps the answer to long-distance trains (regional ones come from zoom 7).
-        // The city view asks at zoom 10 or more: every mode, so trams and metros are drawn too.
-        let zoom = switch tier {
-        case .detail: max(14, Self.zoom(r))
-        case .city: max(10, Self.zoom(r))
-        case .overview: span > Self.regionalSpan ? min(6, Self.zoom(r)) : min(8, Self.zoom(r))
-        }
         let now = Date()
         liveBox = (lo, hi, now)
         isLoadingLive = true
@@ -290,65 +281,27 @@ final class TransitMapModel {
             isLoadingLive = false
             if liveQueued, active { liveQueued = false; liveTask = Task { await loadLive(force: false) } }
         }
-        guard let segs = try? await TransitousClient.shared.mapTrips(
-            min: lo, max: hi, zoom: zoom, start: now.addingTimeInterval(-LiveMap.lookBack),
-            end: now.addingTimeInterval(LiveMap.window(tier: tier, wide: span > Self.regionalSpan, first: first))) else {
-                liveBox = nil
-                if !Task.isCancelled { liveError = L10n.t("Live layer unavailable. Stations still work."); liveRetryAt = Date().addingTimeInterval(10) }
-                return
-            }
-        guard !Task.isCancelled else { liveBox = nil; return }
+        // The map's live vehicles at their reported positions (`realtime/vehicles`): its answer has no line shapes and
+        // no timetable runs, so the lines under the vehicles and the city view's stations are not drawn.
+        guard let found = try? await TransitousClient.shared.mapTrips(min: lo, max: hi) else {
+            liveBox = nil
+            if !Task.isCancelled { liveError = L10n.t("Live layer unavailable. Stations still work."); liveRetryAt = Date().addingTimeInterval(10) }
+            return
+        }
+        guard !Task.isCancelled, tier == liveTier else { liveBox = nil; return }
         liveError = nil; liveRetryAt = nil
         hasLive = true
-        segments = segs
-        localLines = overview ? 0 : CoverageGuide.localLines(segs)
-        // Lines running where the atlas says there is next to no data: the atlas is out of date.
-        if !overview, let notice = CoverageGuide.notice(at: LatLon(lat: r.center.latitude, lon: r.center.longitude)),
-           CoverageGuide.isContradicted(notice, localLines: localLines) {
-            Task.detached(priority: .utility) { await CoverageAtlasStore.shared.recheck() }
-        }
-        segmentPrecision = zoom >= 14 ? 5 : 4
+        liveVehicles = found
         rebuildLive()
     }
 
-    /// Shapes and tracks from the last answer (also when the filter changes).
+    /// The vehicles of the last answer drawn again (also when the filter changes). The map's answer has no line shapes
+    /// and no stations of the city view, so none are kept.
     private func rebuildLive() {
-        let generation = UUID()
-        buildGeneration = generation
-        let segs = segments, f = filter, precision = segmentPrecision, tier = liveTier
-        let span = region?.span.latitudeDelta ?? 0.02
-        let tolerance = LiveMap.tolerance(spanMeters: span * 111_000)
-        let buses = span <= Self.cityBusSpan
-        lastBuildSpan = span
-        // Above the stations' own pins only: closer in those show the stations. Over a region only the
-        // biggest few, named, and only up to `overviewHubSpan`.
-        let hubsWanted = showStations && linesShown && span > Self.maxStationSpan
-            && (tier == .city || (tier == .overview && span <= Self.overviewHubSpan))
-        // Delays the departure board found with extra live sources (VRR …) move these vehicles too (wish #58).
-        let known = LiveTripMemory.shared.delays()
-        Task {
-            let (snap, hubs) = await Task.detached(priority: .userInitiated) {
-                (LiveMap.build(segs, filter: f, precision: precision, tolerance: tolerance, tier: tier, buses: buses, known: known),
-                 hubsWanted ? LiveMap.hubs(segs, filter: f, spanMeters: span * 111_000, tier: tier) : [])
-            }.value
-            guard tier == liveTier else { return }
-            guard active, buildGeneration == generation, !Task.isCancelled else { return }
-            tracks = snap.tracks
-            if hubs != content.hubs { content.hubs = hubs; content.hubsVersion += 1 }
-            // Lines stay drawn after their vehicles have passed; a new filter (or buses in or out
-            // of the city view) starts over.
-            if f != lastShapeFilter || buses != lastShapeBuses { shapes = [:]; lastShapeFilter = f; lastShapeBuses = buses }
-            if shapes.count > LiveMap.maxShapes { shapes = [:] }
-            var changed = false
-            for s in snap.shapes where shapes[s.id] == nil { shapes[s.id] = s; changed = true }
-            if changed || content.shapes.isEmpty != shapes.isEmpty { publishShapes() }
-            tick()
-        }
+        if !shapes.isEmpty { shapes = [:]; publishShapes() }
+        if !content.hubs.isEmpty { content.hubs = []; content.hubsVersion += 1 }
+        tick()
     }
-
-    @ObservationIgnored private var lastShapeFilter = ModeFilter()
-    @ObservationIgnored private var lastShapeBuses = true
-    @ObservationIgnored private var lastBuildSpan = 0.0
 
     private func publishShapes() {
         content.shapes = linesShown && !liveHidden
@@ -417,7 +370,7 @@ struct StationMapView: View {
     @State private var showLayers = false
     @State private var query = ""
     @State private var searching = false
-    /// Stops from Transitous, addresses and places from Apple Maps' autocomplete (as in Plan).
+    /// Stops from the map (TransitGraph), addresses and places from Apple Maps' autocomplete (as in Plan).
     @State private var placeSearch = PlaceSearchModel()
     @State private var focus: MapFocus?
     @State private var recenter = 0
@@ -449,8 +402,6 @@ struct StationMapView: View {
     /// shops and beaches show and can be tapped for "Route here".
     @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
-    /// On by default: a map must not look complete where the timetable data is not.
-    @AppStorage("mapCoverage") private var showCoverage = true
     /// On by default: zoomed out to a country or Europe, the railway lines (OpenRailwayMap).
     @AppStorage("mapRailNetwork") private var showRailNetwork = true
 
@@ -471,7 +422,7 @@ struct StationMapView: View {
     var body: some View {
         NavigationStack {
             TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
-                           look: look, coverage: coverageShown, railNetwork: railNetworkShown, focus: focus,
+                           look: look, railNetwork: railNetworkShown, focus: focus,
                            glide: TransitMapModel.glideSeconds,
                            vehicleIcons: vehicleIcons,
                            onRegion: { model.regionChanged($0); region = $0 },
@@ -586,7 +537,7 @@ struct StationMapView: View {
                 .sheet(isPresented: $showLayers) {
                     MapLayersSheet(base: $storedBase, realistic3D: $realistic3D, pointsOfInterest: $pointsOfInterest, traffic: $traffic,
                                    stations: $showStations, lines: $showLines, vehicles: $showVehicles, vehicleIcons: $vehicleIcons,
-                                   sharing: $showSharing, coverage: $showCoverage, railNetwork: $showRailNetwork,
+                                   sharing: $showSharing, railNetwork: $showRailNetwork,
                                    openStreetMap: look.openStreetMap)
                         .presentationDetents([.medium, .large])
                 }
@@ -647,17 +598,7 @@ struct StationMapView: View {
                     .matteSurface(in: Capsule())
                     .mapShadow()
             }
-            if let notice = mapCoverage { CoverageMapNote(notice: notice) }
         }
-    }
-
-    /// The area in the middle of the map has missing timetable data: said at once, over the map.
-    /// Not when the map shows a whole country or more (nothing is "here" then).
-    private var mapCoverage: CoverageNotice? {
-        guard let r = region, r.span.latitudeDelta < 8, CLLocationCoordinate2DIsValid(r.center),
-              let notice = CoverageGuide.notice(at: LatLon(lat: r.center.latitude, lon: r.center.longitude)) else { return nil }
-        // Many lines running right here: the warning is out of date, not the map.
-        return CoverageGuide.isContradicted(notice, localLines: model.localLines) ? nil : notice
     }
 
     /// The category on the map: how many, "Search this area" after moving, and ✕ to clear it.
@@ -715,9 +656,6 @@ struct StationMapView: View {
 
     /// The rail network is drawn: switched on and the map zoomed out to a country or more.
     private var railNetworkShown: Bool { showRailNetwork && RailTiles.shows(span: region?.span.latitudeDelta ?? 0) }
-    /// Data gaps only up to a country's size: zoomed out further, whole countries of shading drown out
-    /// the rail network and the trains (and read like closed areas, not like missing timetables).
-    private var coverageShown: Bool { showCoverage && (region?.span.latitudeDelta ?? 0) <= TransitMapModel.regionalSpan }
 
     private var layersButton: some View {
         Button {
@@ -906,7 +844,6 @@ struct MapLayersSheet: View {
     @Binding var vehicles: Bool
     @Binding var vehicleIcons: Bool
     @Binding var sharing: Bool
-    @Binding var coverage: Bool
     @Binding var railNetwork: Bool
     /// The map is OpenStreetMap's (Settings → Map): Apple's styles, 3D, places and traffic do not apply.
     var openStreetMap = false
@@ -944,8 +881,6 @@ struct MapLayersSheet: View {
                         .accessibilityIdentifier("mapVehicleIconsToggle")
                     if vehicleIcons && vehicles { VehicleIconStrip() }
                     Toggle(isOn: $sharing) { Label("Bikes and scooters", systemImage: "bicycle") }
-                    Toggle(isOn: $coverage) { Label("Data gaps", systemImage: "exclamationmark.triangle") }
-                        .accessibilityIdentifier("mapCoverageToggle")
                     Toggle(isOn: $railNetwork) { Label("Rail network", systemImage: "point.3.connected.trianglepath.dotted") }
                         .accessibilityIdentifier("mapRailNetworkToggle")
                 } header: {
@@ -1175,8 +1110,12 @@ struct VehicleTripView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             do {
-                // Live times from every source the departure board uses, not only the trip's ends (wish #58).
-                leg = try await TransitousClient.shared.trip(id: vehicle.id).legs.first(where: \.isTransit)
+                // A live vehicle's ride is opened by its feed and vehicle ids (`vehicleTripId`), never by the pin's own id.
+                guard let rideId = vehicle.rideId else {
+                    errorMessage = L10n.t("This vehicle's trip is not available right now.")
+                    return
+                }
+                leg = try await TransitousClient.shared.trip(id: rideId).legs.first(where: \.isTransit)
                     .map { TripLive.merge($0, opened: nil) }
             } catch {
                 errorMessage = error.localizedDescription

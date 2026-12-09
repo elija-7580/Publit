@@ -70,8 +70,6 @@ struct TransitMapView: UIViewRepresentable {
     let content: TransitMapContent
     let initialCenter: LatLon?
     var look = MapLook()
-    /// Draws the areas with missing timetable data ("Data gaps" layer).
-    var coverage = false
     /// OpenRailwayMap's rail network under the lines, zoomed out (see `RailTiles`).
     var railNetwork = false
     /// Search hit to show with a marker; nil removes the marker.
@@ -116,7 +114,6 @@ struct TransitMapView: UIViewRepresentable {
         map.register(VehiclePinView.self, forAnnotationViewWithReuseIdentifier: VehiclePinView.reuseId)
         map.register(RentalPinView.self, forAnnotationViewWithReuseIdentifier: RentalPinView.reuseId)
         map.register(HubPinView.self, forAnnotationViewWithReuseIdentifier: HubPinView.reuseId)
-        map.register(CoverageLabelView.self, forAnnotationViewWithReuseIdentifier: CoverageLabelView.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: SearchPin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: PlacePin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
@@ -151,7 +148,6 @@ struct TransitMapView: UIViewRepresentable {
         context.coordinator.apply(content, to: map)
         context.coordinator.applyLook(look, to: map, animated: true)
         context.coordinator.applyVehicleIcons(vehicleIcons, to: map)
-        context.coordinator.applyCoverage(coverage, to: map)
         context.coordinator.applyRailNetwork(railNetwork, to: map)
         context.coordinator.applyFocus(focus, to: map)
         context.coordinator.applyPlaces(places, version: placesVersion, to: map)
@@ -198,10 +194,6 @@ struct TransitMapView: UIViewRepresentable {
         private var rentalPins: [String: RentalPin] = [:]
         private var hubPins: [String: HubPin] = [:]
         private var overlays: [MKOverlay] = []
-        private var coverageOverlays: [MKOverlay] = []
-        private var coverageLabels: [CoverageLabel] = []
-        private var coverageShown = false
-        private var coverageVersion = -1
         private var reportedRegion = false
         private var appliedLook: MapLook?
         private var tileOverlay: OSMTileOverlay?
@@ -281,29 +273,6 @@ struct TransitMapView: UIViewRepresentable {
                 guard let view = map.view(for: pin) as? VehiclePinView else { continue }
                 view.iconStyle = on
                 view.show(pin.vehicle, restyle: true)
-            }
-        }
-
-        /// Shows or hides the areas with missing data. They go under the lines: the lines are put back on top.
-        func applyCoverage(_ on: Bool, to map: MKMapView) {
-            // A newer atlas (downloaded in the background) redraws the layer.
-            guard on != coverageShown || (on && CoverageAtlas.version != coverageVersion) else { return }
-            coverageShown = on
-            if on {
-                coverageVersion = CoverageAtlas.version
-                map.removeOverlays(coverageOverlays)
-                map.removeOverlays(overlays)
-                coverageOverlays = CoverageOverlays.make()
-                map.addOverlays(coverageOverlays, level: .aboveRoads)
-                map.addOverlays(overlays, level: .aboveRoads)
-                map.removeAnnotations(coverageLabels)
-                coverageLabels = CoverageOverlays.labels()
-                map.addAnnotations(coverageLabels)
-            } else {
-                map.removeOverlays(coverageOverlays)
-                coverageOverlays = []
-                map.removeAnnotations(coverageLabels)
-                coverageLabels = []
             }
         }
 
@@ -484,17 +453,6 @@ struct TransitMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-            let darkMap = mapView.traitCollection.userInterfaceStyle == .dark
-            if let polygon = overlay as? CoveragePolygon {
-                let r = MKPolygonRenderer(polygon: polygon)
-                CoverageOverlays.style(r, level: polygon.level, dark: darkMap)
-                return r
-            }
-            if let circle = overlay as? CoverageCircle {
-                let r = MKCircleRenderer(circle: circle)
-                CoverageOverlays.style(r, level: circle.level, dark: darkMap)
-                return r
-            }
             if let tiles = overlay as? OSMTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
             if let rail = overlay as? RailNetworkOverlay {
                 let r = MKTileOverlayRenderer(tileOverlay: rail)
@@ -544,10 +502,6 @@ struct TransitMapView: UIViewRepresentable {
             case let pin as HubPin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: HubPinView.reuseId, for: pin) as! HubPinView
                 v.show(pin.hub)
-                return v
-            case let label as CoverageLabel:
-                let v = mapView.dequeueReusableAnnotationView(withIdentifier: CoverageLabelView.reuseId, for: label) as! CoverageLabelView
-                v.show(label)
                 return v
             case let pin as PlacePin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: PlacePin.reuseId, for: pin) as! MKMarkerAnnotationView

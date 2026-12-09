@@ -299,7 +299,10 @@ enum LiveMerge {
 
 enum LiveOverlay {
     static let defaultsKey = "extraLiveSources"
-    static var enabled: Bool { UserDefaults.standard.object(forKey: defaultsKey) as? Bool ?? true }
+    /// Switched off with the move to the map's API (TransitGraph), as in the Android app: the extra sources found their
+    /// rides by Transitous' stop and trip ids, which the map's answers do not carry. The code stays for when they are
+    /// matched to the map's ids; the old setting is no longer read.
+    static var enabled: Bool { false }
 
     static let sources: [any LiveSource] = [WienerLinienSource(), HafasSource.oebb, SearchChSource(), EFASource.vrr,
                                             HafasSource.vbb, HafasSource.rmv, HafasSource.vbn, HafasSource.nahsh, EFASource.vrn,
@@ -346,7 +349,7 @@ enum LiveOverlay {
     /// Looks up rides side by side and returns what arrived within `budget`. Late answers
     /// still land in the caches, so the next refresh has them.
     static func lookup(_ rides: [LiveRide], now: Date, budget: TimeInterval) async -> [LiveRide: LiveFix] {
-        guard !rides.isEmpty else { return [:] }
+        guard enabled, !rides.isEmpty else { return [:] }
         let box = Collector()
         for r in rides {
             Task.detached(priority: .utility) {

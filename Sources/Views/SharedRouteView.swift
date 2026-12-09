@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A route opened from a link: fetched again from Transitous (live times), not from this device.
+/// A route opened from a link: fetched again from the map (TransitGraph) (live times), not from this device.
 /// If it is one of the saved trips, that trip opens. A link without a usable ID (from the publit.eu planner, or
 /// an old one) is found again by searching the same places at the shared time; only if that fails too can the
 /// same places be searched again by hand.

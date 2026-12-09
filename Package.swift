@@ -5,6 +5,11 @@ import PackageDescription
 
 let core = [
     "API/TransitousClient.swift",
+    "API/TransitGraphClient.swift",
+    "API/TransitGraphMapping.swift",
+    "API/ApiProblem.swift",
+    "API/AppConfig.swift",
+    "Shared/ApiMessages.swift",
     "API/ResponseCache.swift",
     "API/MapStopCache.swift",
     "API/TripRefreshCoordinator.swift",
@@ -65,10 +70,8 @@ let core = [
     "Models/WatchTrip.swift",
     "Models/WatchSync.swift",
     "Models/WatchComplication.swift",
-    "Models/Coverage.swift",
     "Models/AreaPlan.swift",
     "Models/LastConnection.swift",
-    "Models/CoverageAtlasData.swift",
     "Util/Polyline.swift",
     "Util/LineColors.swift",
     "Util/Geo.swift",

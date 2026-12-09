@@ -5,74 +5,44 @@ import FoundationNetworking
 
 struct APIError: LocalizedError {
     let message: String
+    /// The server code behind the message, when it came from one (`TransitGraphMapping.error(for:)`); read by
+    /// `ApiMessages.textOr(for:screenGeneric:)`.
+    var code: String? = nil
     var errorDescription: String? { message }
 }
 
-private struct ServerError: Decodable { let error: String }
-
-/// Client for the Transitous MOTIS 2 API (https://transitous.org/api/).
+/// Publit's client for the map (TransitGraphAPI). The name is kept while the callers use it; it is backed by TransitGraph,
+/// not by Transitous (09.12.2026, as on the `sherlane-backend` branch and in the Android app). Every call goes to the map
+/// through `TransitGraphClient.shared`, with no session and no account. No other server is asked, and a failed call is an
+/// error the screen shows, never another server's answer.
 ///
-/// Usage policy: open-source, non-commercial, identifying User-Agent, visible attribution.
+/// Where a screen asks for something no route of the map gives yet, the call throws an `APIError` that says so. It never
+/// answers "nothing found" in its place.
 final class TransitousClient: @unchecked Sendable {
-    static let shared = TransitousClient(base: routerURL)
+    static let shared = TransitousClient()
 
-    /// Transitous, the default router (non-commercial use only).
-    static let transitousURL = URL(string: "https://api.transitous.org")!
-
-    /// Publit's own MOTIS server when `PublitRouterURL` is set in Info.plist (see Publit-core/services/routing), else Transitous.
-    /// Same engine and API, and the same data set names, so saved stops and trips stay valid.
-    static var routerURL: URL {
-        let raw = (Bundle.main.object(forInfoDictionaryKey: "PublitRouterURL") as? String)?
-            .trimmingCharacters(in: .whitespaces)
-        return router(raw) ?? transitousURL
-    }
-
-    /// An own router address is used only when it is a complete https URL (an unset build setting stays "$(…)").
-    static func router(_ raw: String?) -> URL? {
-        guard let raw, !raw.isEmpty, !raw.hasPrefix("$("), let url = URL(string: raw),
-              url.scheme == "https", url.host?.isEmpty == false else { return nil }
-        return url
-    }
-
-    private let base: URL
-    /// Asked only while `base` cannot be reached or fails (see `ServerFailover`).
-    private let backups: [URL]
-    let failover = ServerFailover()
-    private let session: URLSession
-    /// Same settings with a 45 s idle timeout, for Park & Ride and sharing searches.
-    private let slowSession: URLSession
-    private let userAgent: String
-    let decoder: JSONDecoder
+    private let mapApi: TransitGraphClient
     let cache: ResponseCache
+    let decoder: JSONDecoder
     private let mapStopCache = MapStopCache()
+    private let lock = NSLock()
+    /// The last nearby board per modes filter, for an instant first screen.
+    private var lastBoards: [String: (response: StopTimesResponse, center: LatLon, date: Date)] = [:]
+    /// Routes planned in this run, by id: a refresh by id (`refresh(itineraryId:)`) finds the route it is asked about here.
+    private var knownRoutes: [String: Itinerary] = [:]
+    /// The ids of `knownRoutes`, oldest first.
+    private var knownRouteOrder: [String] = []
+    /// One download for identical requests that overlap (two screens or a quick reload asking for the same board).
+    private let running = RequestCoalescer()
 
-    /// The MOTIS project's Europe server: the same engine (and so the same API), the same data
-    /// sets and IDs as Transitous, run separately at TU Darmstadt. Saved stops and trips stay valid.
-    static let backupServer = URL(string: "https://europe.motis-project.de")!
+    /// A nearby board reads this many stations, the nearest first.
+    static let nearbyStationLimit = 5
+    /// Routes kept for `refresh(itineraryId:)` at most; the oldest go first.
+    static let knownRouteLimit = 300
 
-    init(base: URL = TransitousClient.transitousURL,
-         // No fallback by default: Transitous' policy allows apps only on api.transitous.org,
-         // not on the servers behind it (*.motis-project.de). `backupServer` stays for tests.
-         backups: [URL] = [],
-         userAgent: String = AppInfo.userAgent,
-         cache: ResponseCache = ResponseCache()) {
-        self.base = base
-        self.backups = backups
-        self.userAgent = userAgent
+    init(map: TransitGraphClient = .shared, cache: ResponseCache = ResponseCache()) {
+        mapApi = map
         self.cache = cache
-        let cfg = URLSessionConfiguration.default
-        cfg.timeoutIntervalForRequest = 20
-        // The idle timeout alone never ends an answer that trickles in (hotel Wi-Fi, a train's hotspot):
-        // the spinner would stay for as long as a byte arrives now and then.
-        cfg.timeoutIntervalForResource = 90
-        cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
-        // Responses are kept by `ResponseCache`; a second copy in URLCache would only cost memory and disk.
-        cfg.urlCache = nil
-        session = URLSession(configuration: cfg)
-        let slow = cfg.copy() as! URLSessionConfiguration
-        slow.timeoutIntervalForRequest = 45
-        slow.timeoutIntervalForResource = 150
-        slowSession = URLSession(configuration: slow)
         decoder = TransitousClient.makeDecoder()
     }
 
@@ -89,72 +59,83 @@ final class TransitousClient: @unchecked Sendable {
 
     // MARK: Endpoints
 
-    /// - Parameter type: `STOP`, `ADDRESS` or `PLACE` to search only those; nil for everything.
+    /// Places and stops for a search text (`search`), biased towards `near` (to about 1 km) when given.
+    /// - Parameter type: `STOP`, `ADDRESS` or `PLACE` to keep only those; nil for everything.
+    /// `language` is not sent: the map answers with the names it holds.
     func geocode(_ text: String, near: LatLon?, type: String? = nil,
                  language: String? = Locale.current.language.languageCode?.identifier) async throws -> [GeocodeMatch] {
-        var q = [URLQueryItem(name: "text", value: text), URLQueryItem(name: "numResults", value: "15")]
-        if let type { q.append(URLQueryItem(name: "type", value: type)) }
+        var query = [URLQueryItem(name: "q", value: text)]
         if let near {
-            q.append(URLQueryItem(name: "place", value: near.coarseAPIValue))
-            q.append(URLQueryItem(name: "placeBias", value: "5"))
+            query.append(URLQueryItem(name: "lat", value: LatLon.format(near.lat, 2)))
+            query.append(URLQueryItem(name: "lon", value: LatLon.format(near.lon, 2)))
         }
-        if let language { q.append(URLQueryItem(name: "language", value: language)) }
-        return try await get("/api/v1/geocode", q, cache: .search)
+        let answer = try await get("search", query, cache: .search)
+        let search = try TransitGraphMapping.decodeWire(TransitGraphMapping.SearchWire.self, answer.data, decoder: decoder)
+        let matches = try TransitGraphMapping.geocodes(search, decoder: decoder)
+        return Array(matches.filter { type == nil || $0.type == type }.prefix(15))
     }
 
-    /// Walking limits for the first and last leg and for walk-only routes (seconds).
-    /// The server default of 15 min drops many real connections, e.g. to airports or
-    /// stations at the edge of town; 30 min matches what people actually walk.
+    /// Walking limits for the first and last leg and for walk-only routes (seconds). The map sets its own walk limits;
+    /// these are kept for the request helpers below and the wider search steps (`Reach.walkSteps`).
     static let walkLimits = (prePost: 1800, direct: 3600)
     /// Second attempt when nothing was found; further steps in `Reach.walkSteps`.
     static var widerWalkLimit: Int { Reach.walkSteps[1] }
 
-    /// - Parameter stops: when start or destination is a stop, route from/to the stop itself. With only its
-    ///   coordinates the server adds a walk from the point to the platform ("Walk 43 m" before the train,
-    ///   "Walk 5 m, 2 min" after arriving at the station itself). An ID the server does not know (any more,
-    ///   e.g. saved before a yearly feed change) or one that finds nothing falls back to the coordinates.
+    /// Routes (`POST plan`). Start and destination are sent as their coordinates; `maxWalk` and the stop ids in `stops`
+    /// are not sent (the map plans its own walks from the coordinates). The next vehicles per ride (`legAlternatives`)
+    /// are not in the map's answer. The "most changes" limit is applied here, after the answer.
+    ///
+    /// Later routes (`pageCursor`), stops in between, own bike on board and Bike or Park & Ride have no route of the map
+    /// yet: asking for them throws, never answers without them.
     func plan(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, pageCursor: String? = nil,
               maxWalk: Int = TransitousClient.walkLimits.prePost, options: RouteOptions = RouteOptions(),
               stops: PlanStops = .none, legAlternatives: Bool? = nil) async throws -> PlanResponse {
-        let legAlternatives = legAlternatives ?? Self.wantsLegAlternatives(time: time)
-        if !stops.isEmpty {
-            do {
-                let res = try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: pageCursor,
-                                                maxWalk: maxWalk, options: options, stops: stops, legAlternatives: legAlternatives)
-                if !res.itineraries.isEmpty || pageCursor != nil { return res }
-            } catch {
-                if error is CancellationError || (error as? URLError)?.code == .cancelled { throw error }
-            }
-            // A cursor belongs to the stop-ID query; the coordinate query starts on its own first page.
-            return try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: nil,
-                                         maxWalk: maxWalk, options: options, stops: stops.viaOnly, legAlternatives: legAlternatives)
-        }
-        return try await planRequest(from: from, to: to, time: time, arriveBy: arriveBy, pageCursor: pageCursor,
-                                     maxWalk: maxWalk, options: options, stops: stops.viaOnly, legAlternatives: legAlternatives)
+        if pageCursor != nil { throw APIError(message: L10n.t("No more routes to show.")) }
+        if !stops.vias.isEmpty { throw APIError(message: L10n.t("Stops in between are not available yet.")) }
+        if options.bikeAlong { throw APIError(message: L10n.t("Bike on board is not available yet.")) }
+        if options.firstMile != .walk { throw APIError(message: L10n.t("Park and ride is not available yet.")) }
+
+        let body = try JSONSerialization.data(withJSONObject: Self.planBody(from: from, to: to, time: time, arriveBy: arriveBy, options: options),
+                                              options: [.sortedKeys])
+        // "Now" searches change by the minute; planned ones can be reused a little longer.
+        let answer = try await post("plan", json: body, cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true))
+        var itineraries = try TransitGraphMapping.itineraries(answer.data, decoder: decoder)
+        if let most = options.maxTransfers { itineraries = itineraries.filter { $0.transfers <= most } }
+        // The map says when a list is not the whole answer (a leg it could not plan, a cap it reached).
+        let partial = answer.headers["x-plan-partial"] == "true" || answer.headers["x-plan-truncated"] != nil
+        let response = PlanResponse(direct: [], itineraries: itineraries, previousPageCursor: nil, nextPageCursor: nil,
+                                    partial: partial ? true : nil)
+        let usable = Self.usable(response, from: from, to: to, options: options)
+        remember(usable.itineraries)
+        return usable
     }
 
-    /// Dec 2026, "requests time out, planning got slow": the next vehicles per ride (`numLegAlternatives`) made every
-    /// answer nearly three times as large, and Plan in sections asks several at once. They serve the live trip
-    /// (missed change: the next one), so only a search leaving within `legAlternativesWindow` asks for them.
+    /// The map's plan request (`PlanRequest`). Shared bikes and scooters are asked only when the rider picked them.
+    static func planBody(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, options: RouteOptions) -> [String: Any] {
+        var body: [String: Any] = [
+            "fromLat": from.lat,
+            "fromLon": from.lon,
+            "toLat": to.lat,
+            "toLon": to.lon,
+            "arriveBy": arriveBy,
+            "wheelchair": options.wheelchair,
+            "includeSharedMobility": options.sharing,
+        ]
+        // Without a time the map plans from now.
+        if let time { body["departAt"] = DateParsing.format(time) }
+        let modes = (options.transitModesValue ?? "").split(separator: ",").map { String($0) }.filter { !$0.isEmpty }
+        if !modes.isEmpty { body["transitModes"] = modes }
+        return body
+    }
+
+    /// Dec 2026, "requests time out, planning got slow": the next vehicles per ride made every MOTIS answer nearly three
+    /// times as large, so only a search leaving within `legAlternativesWindow` asked for them. The map sends none; the
+    /// rule stays for the request shapes below and their tests.
     static let legAlternativesWindow: TimeInterval = 2 * 3600
 
     static func wantsLegAlternatives(time: Date?, now: Date = Date()) -> Bool {
         guard let time else { return true }
         return time.timeIntervalSince(now) < legAlternativesWindow
-    }
-
-    private func planRequest(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, pageCursor: String?,
-                             maxWalk: Int, options: RouteOptions, stops: PlanStops, legAlternatives: Bool) async throws -> PlanResponse {
-        // "Now" searches change by the minute; planned ones can be reused a little longer.
-        let res: PlanResponse = try await get("/api/v6/plan", Self.planQuery(from: from, to: to, time: time, arriveBy: arriveBy,
-                                                     pageCursor: pageCursor, maxWalk: maxWalk, options: options, stops: stops,
-                                                     legAlternatives: legAlternatives),
-                      cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true),
-                      timeout: options.isSlowSearch ? 45 : nil)
-        // "Arrive by" with slower direct rides: the server adds routes from the destination to the start (#188).
-        // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here.
-        let list = Self.usable(res, from: from, to: to, options: options)
-        return legAlternatives ? list : list.replacingItineraries(list.itineraries.map(\.withoutAskedAlternatives))
     }
 
     /// The server's answer without what must never be listed: routes that run the wrong way round
@@ -166,6 +147,8 @@ final class TransitousClient: @unchecked Sendable {
         return res.replacingItineraries(list.map { $0.tidyingShapes() })
     }
 
+    /// The MOTIS query of a route search. Nothing sends it since the map took over (09.12.2026); it is kept with its
+    /// tests as the record of what each option asked of the router.
     static func planQuery(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool,
                           pageCursor: String? = nil, maxWalk: Int = walkLimits.prePost,
                           options: RouteOptions = RouteOptions(),
@@ -210,26 +193,18 @@ final class TransitousClient: @unchecked Sendable {
         return q
     }
 
-    /// "Anywhere within N km" (#223): the usual plan search with the area ends' street legs (`AreaPlan.query`).
+    /// "Anywhere within N km" (#223) needs a search the map does not offer yet.
     func planArea(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, legs: AreaPlan.StreetLegs,
                   options: RouteOptions = RouteOptions()) async throws -> PlanResponse {
-        let alternatives = Self.wantsLegAlternatives(time: time)
-        let base = Self.planQuery(from: from, to: to, time: time, arriveBy: arriveBy, options: options, legAlternatives: alternatives)
-        let res: PlanResponse = try await get("/api/v6/plan", AreaPlan.query(base, legs: legs),
-                                              cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true), timeout: 45)
-        let list = Self.usable(res, from: from, to: to, options: options)
-        return alternatives ? list : list.replacingItineraries(list.itineraries.map(\.withoutAskedAlternatives))
+        throw APIError(message: L10n.t("Routes from anywhere nearby are not available yet."))
     }
 
-    /// Cycling or driving the whole way, for the comparison under the routes. Without transit
-    /// (`transitModes` empty), so the server only routes on the streets. Street routes do not
-    /// follow the timetable: they are reused for a quarter of an hour.
+    /// Cycling or driving the whole way, for the comparison under the routes: the map does not route on the streets alone.
     func streetRoutes(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, mode: String) async throws -> [Itinerary] {
-        let res: PlanResponse = try await get("/api/v6/plan", Self.streetQuery(from: from, to: to, time: time, arriveBy: arriveBy, mode: mode),
-                                              cache: CachePolicy(maxAge: 900, persist: true))
-        return res.direct
+        throw APIError(message: L10n.t("Cycling and driving routes are not available yet."))
     }
 
+    /// The MOTIS query of a whole-way bike or car route. Nothing sends it since the map took over; kept with its tests.
     static func streetQuery(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, mode: String,
                             cyclingSpeed: Double? = SmartRouting.ownCyclingSpeed()) -> [URLQueryItem] {
         var q = [
@@ -245,117 +220,226 @@ final class TransitousClient: @unchecked Sendable {
         return q
     }
 
-    /// Fresh real-time state of a saved route (same vehicles, current delays and cancellations).
-    /// Without fares: they do not change, `TripStore.update` keeps the ones saved with the trip,
-    /// and the answer is smaller (this runs every minute or two for a Live Activity).
+    /// Fresh live state of a route planned in this run, by the id the plan gave it (`refresh(itinerary:)`). A route from
+    /// before a restart, or a ride started from a vehicle, says so; it is never answered with the old times.
     func refresh(itineraryId: String) async throws -> Itinerary {
-        let fresh: Itinerary = try await get("/api/v6/refresh-itinerary", Self.refreshQuery(itineraryId: itineraryId), cache: .noStore)
-        // Where the feed has no live times (Austria, Venice, Stockholm …), other operators' data.
-        return await LiveOverlay.apply(fresh.tidyingShapes(), budget: 3)
+        if OnBoardPlan.parseRide(itineraryId) != nil {
+            throw APIError(message: L10n.t("Live times for a ride from a vehicle are not available yet."))
+        }
+        guard let planned = withLock({ knownRoutes[itineraryId] }) else {
+            throw APIError(message: L10n.t("This route is no longer known. Plan it again."))
+        }
+        return try await refresh(itinerary: planned)
     }
 
-    /// With smart routing the next vehicles per ride come with the refresh (searches far ahead and Plan in
-    /// sections leave them out, `wantsLegAlternatives`), so a missed change still shows its backup (before,
-    /// the first refresh dropped them). About 85 instead of 26 KB compressed for a route with one change.
+    /// The MOTIS refresh query. Nothing sends it since the map took over; kept with its tests.
     static func refreshQuery(itineraryId: String, smart: Bool = SmartRouting.isEnabled) -> [URLQueryItem] {
         var q = [URLQueryItem(name: "itineraryId", value: itineraryId), URLQueryItem(name: "withFares", value: "false")]
         if smart { q.append(URLQueryItem(name: "numLegAlternatives", value: "2")) }
         return q
     }
 
-    /// Stops inside a map rectangle, for the interactive station map.
+    /// The most legs `journeys/status` checks in one call (the map refuses more).
+    static let statusLegLimit = 20
+
+    /// Live status of a route's transit legs (`journeys/status`): cancellations and estimated times. A leg without its
+    /// operator or trip id cannot be asked, and keeps its times. The answer lists the legs asked, in order, so each leg is
+    /// matched by its position in its own call (at most `statusLegLimit` legs per call).
+    func refresh(itinerary: Itinerary) async throws -> Itinerary {
+        let asked = Self.askedLegs(itinerary)
+        var current = itinerary
+        for start in stride(from: 0, to: asked.count, by: Self.statusLegLimit) {
+            let chunk = Array(asked[start..<Swift.min(start + Self.statusLegLimit, asked.count)])
+            let legs = chunk.map { Self.statusRequest(current.legs[$0]) }
+            let body = try JSONSerialization.data(withJSONObject: ["legs": legs], options: [.sortedKeys])
+            let answer = try await post("journeys/status", json: body, cache: .noStore)
+            current = try TransitGraphMapping.applyStatus(answer.data, to: current, asked: chunk, decoder: decoder)
+        }
+        return current
+    }
+
+    /// The indices of the transit legs the map can check: an operator and a trip id on the leg.
+    static func askedLegs(_ itinerary: Itinerary) -> [Int] {
+        itinerary.legs.indices.filter { index in
+            let leg = itinerary.legs[index]
+            return leg.isTransit && leg.operatorGlobalId != nil && leg.tripId != nil
+        }
+    }
+
+    private static func statusRequest(_ leg: Leg) -> [String: Any] {
+        var object: [String: Any] = [
+            "operatorGlobalId": leg.operatorGlobalId ?? "",
+            "tripId": leg.tripId ?? "",
+            "startTime": TransitGraphMapping.iso(leg.startTime),
+            "endTime": TransitGraphMapping.iso(leg.endTime),
+            "scheduledStartTime": TransitGraphMapping.iso(leg.scheduledStartTime),
+            "scheduledEndTime": TransitGraphMapping.iso(leg.scheduledEndTime),
+            "fromName": leg.from.name,
+            "toName": leg.to.name,
+        ]
+        if let stop = leg.from.stopId { object["fromStopId"] = stop }
+        if let stop = leg.to.stopId { object["toStopId"] = stop }
+        if let line = leg.routeShortName { object["routeShortName"] = line }
+        return object
+    }
+
+    /// Stations inside a map rectangle, for the station map. The map answers by a point and a radius, so the stations are
+    /// read round the rectangle's centre and kept inside it. `zoom` is not sent.
     func mapStops(min: LatLon, max: LatLon, zoom: Int) async throws -> [MapStop] {
         if let cached = mapStopCache.covering(min: min, max: max, zoom: zoom) { return cached }
-        let stops: [MapStop] = try await get("/api/v6/map/stops", [
-            URLQueryItem(name: "min", value: min.apiValue),
-            URLQueryItem(name: "max", value: max.apiValue),
-            URLQueryItem(name: "zoom", value: String(zoom)),
-        ], cache: .search)
-        let valid = stops.filter { $0.coordinate.isValidCoordinate }
-        mapStopCache.store(valid, min: min, max: max, zoom: zoom)
-        return valid
+        let answer = try await get("stations", Self.areaQuery(min: min, max: max, perPage: 500), cache: .search)
+        let page = try TransitGraphMapping.decodeWire(TransitGraphMapping.PagedStationsWire.self, answer.data, decoder: decoder)
+        let stops = TransitGraphMapping.mapStops(page.data).filter { stop in
+            stop.coordinate.isValidCoordinate && Self.inBox(stop.coordinate, min: min, max: max)
+        }
+        mapStopCache.store(stops, min: min, max: max, zoom: zoom)
+        return stops
     }
 
+    /// Departures around a point, from the nearest stations (`stations`, then each station's board, in parallel).
+    /// `radius` is metres. The first `nearbyStationLimit` stations are read; each board is cut to `count`, and the rows are
+    /// sorted by departure time. A board that fails leaves its station out; all of them failing is an error.
     /// - Parameter modes: only these modes (`ModeFilter.apiValue`); nil for all.
     func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil) async throws -> StopTimesResponse {
-        var q = [
-            URLQueryItem(name: "center", value: center.apiValue),
-            URLQueryItem(name: "withAlerts", value: "true"),
-            URLQueryItem(name: "radius", value: String(radius)),
-            URLQueryItem(name: "n", value: String(count)),
-            // The next stops say which way a line goes better than a destination nobody knows.
-            URLQueryItem(name: "fetchStops", value: "true"),
-        ]
-        if let modes { q.append(URLQueryItem(name: "mode", value: modes)) }
-        // A filtered board has its own slot: "only trams" must not come back as the full board offline.
-        let res: StopTimesResponse = try await get("/api/v6/stoptimes", q,
-                                                   cache: CachePolicy(maxAge: 20, persist: true, slot: modes.map { "nearby|\($0)" } ?? "nearby"))
-        return await LiveOverlay.apply(res)
+        let board = try await nearbyBoard(center: center, radius: radius, count: count, from: nil, to: nil, modes: modes)
+        withLock { lastBoards[modes ?? ""] = (board, center, Date()) }
+        return board
     }
 
-    /// Departures at a stop. `radius` (metres) also includes nearby platforms of the same station.
+    /// Departures at a saved stop: `stations/{id}/departures` for the stop's number or permanent id
+    /// (`stationKey(fromSaved:)`). The board holds every platform of the station, so `radius` is not sent. A stop id from
+    /// the old routing service is refused with a message, never read as another station.
     func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil) async throws -> StopTimesResponse {
-        var q = [
-            URLQueryItem(name: "stopId", value: stopId),
-            URLQueryItem(name: "n", value: String(count)),
-            URLQueryItem(name: "withAlerts", value: "true"),
-            URLQueryItem(name: "fetchStops", value: "true"),
-        ]
-        if let radius { q.append(URLQueryItem(name: "radius", value: String(radius))) }
-        if let modes { q.append(URLQueryItem(name: "mode", value: modes)) }
-        let res: StopTimesResponse = try await get("/api/v6/stoptimes", q, cache: .live)
-        return await LiveOverlay.apply(res)
+        let station = try await savedStation(stopId)
+        let board = try await boardOf(station: station, count: count, from: nil, to: nil, cache: .live)
+        return Self.boardFiltered(board, modes: modes)
     }
 
     /// Departures over a time span, e.g. a whole day for a line timetable or the lines around a place.
     /// - Parameters:
-    ///   - window: seconds from `time`; the server returns every departure in it.
-    ///   - modes: only these modes; keeps busy stations' answers small.
+    ///   - window: seconds from `time`; the board is asked from `time` to `time + window`.
+    ///   - modes: only these modes.
     func departures(stopId: String? = nil, center: LatLon? = nil, radius: Int? = nil, time: Date, window: Int,
                     modes: String? = nil, count: Int = 20, maxAge: TimeInterval) async throws -> StopTimesResponse {
-        var q: [URLQueryItem] = []
-        if let stopId { q.append(URLQueryItem(name: "stopId", value: stopId)) }
-        if let center { q.append(URLQueryItem(name: "center", value: center.apiValue)) }
-        if let radius { q.append(URLQueryItem(name: "radius", value: String(radius))) }
-        q += [
-            URLQueryItem(name: "time", value: DateParsing.format(time)),
-            URLQueryItem(name: "window", value: String(window)),
-            URLQueryItem(name: "n", value: String(count)),
-            URLQueryItem(name: "withAlerts", value: "false"),
+        let to = time.addingTimeInterval(TimeInterval(window))
+        if let stopId {
+            let station = try await savedStation(stopId)
+            let board = try await boardOf(station: station, count: count, from: time, to: to,
+                                          cache: CachePolicy(maxAge: maxAge, persist: maxAge >= 600))
+            return Self.boardFiltered(board, modes: modes)
+        }
+        guard let center else { throw APIError(message: L10n.t("This stop's timetable is not available right now.")) }
+        return try await nearbyBoard(center: center, radius: radius ?? 500, count: count, from: time, to: to, modes: modes)
+    }
+
+    /// The live vehicles in a map rectangle (`realtime/vehicles`, the box of all four bounds, rounded to hundredths as the
+    /// map page rounds them), each at the position the map last reported. The answer has no shapes and no next stop, so a
+    /// vehicle is drawn where it was reported and never moved along a route. A failed call is an error the caller shows;
+    /// an empty answer is an empty list.
+    func mapTrips(min: LatLon, max: LatLon) async throws -> [LiveVehicle] {
+        let query = [
+            URLQueryItem(name: "minLat", value: Self.hundredths(Swift.min(min.lat, max.lat))),
+            URLQueryItem(name: "minLon", value: Self.hundredths(Swift.min(min.lon, max.lon))),
+            URLQueryItem(name: "maxLat", value: Self.hundredths(Swift.max(min.lat, max.lat))),
+            URLQueryItem(name: "maxLon", value: Self.hundredths(Swift.max(min.lon, max.lon))),
         ]
-        if let modes { q.append(URLQueryItem(name: "mode", value: modes)) }
-        return try await get("/api/v6/stoptimes", q, cache: CachePolicy(maxAge: maxAge, persist: maxAge >= 600))
+        let answer = try await get("realtime/vehicles", query, cache: CachePolicy(maxAge: 15, persist: false))
+        return try TransitGraphMapping.liveVehicles(answer.data, decoder: decoder)
     }
 
-    /// Vehicles running in a map rectangle between `start` and `end`, stop to stop with their shapes.
-    /// Answers are a few hundred KB: asked only for what is on screen, a few minutes ahead.
-    func mapTrips(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
-        try await get("/api/v6/map/trips", [
-            URLQueryItem(name: "min", value: min.apiValue),
-            URLQueryItem(name: "max", value: max.apiValue),
-            URLQueryItem(name: "zoom", value: String(zoom)),
-            URLQueryItem(name: "startTime", value: DateParsing.format(start)),
-            URLQueryItem(name: "endTime", value: DateParsing.format(end)),
-            URLQueryItem(name: "precision", value: zoom >= 14 ? "5" : "4"),
-        ], cache: CachePolicy(maxAge: 15, persist: false))
+    /// A coordinate rounded to hundredths, as text (the map page's own rounding of its box).
+    static func hundredths(_ value: Double) -> String {
+        LatLon.format((value * 100).rounded() / 100, 2)
     }
 
-    /// Bike and scooter sharing stations and free vehicles in a map rectangle.
+    /// Bike and scooter sharing stations and free vehicles in a map rectangle (`mobility/stations`, `mobility/vehicles`).
     func rentals(min: LatLon, max: LatLon) async throws -> RentalsResponse {
-        try await get("/api/v1/rentals", [
-            URLQueryItem(name: "min", value: min.apiValue),
-            URLQueryItem(name: "max", value: max.apiValue),
-            URLQueryItem(name: "withProviders", value: "false"),
-            URLQueryItem(name: "withStations", value: "true"),
-            URLQueryItem(name: "withVehicles", value: "true"),
-            URLQueryItem(name: "withZones", value: "false"),
-        ], cache: CachePolicy(maxAge: 60, persist: false))
+        let query = Self.areaQuery(min: min, max: max)
+        let policy = CachePolicy(maxAge: 60, persist: false)
+        async let stationsAnswer = get("mobility/stations", query, cache: policy)
+        async let vehiclesAnswer = get("mobility/vehicles", query, cache: policy)
+        let stationsData = try await stationsAnswer.data
+        let vehiclesData = try await vehiclesAnswer.data
+        let stations: [TransitGraphMapping.MobilityStationWire]
+        if let bare = try? decoder.decode([TransitGraphMapping.MobilityStationWire].self, from: stationsData) {
+            stations = bare
+        } else {
+            stations = try TransitGraphMapping.decodeWire(TransitGraphMapping.PagedMobilityWire.self, stationsData, decoder: decoder).data
+        }
+        let vehicles = try TransitGraphMapping.decodeWire([TransitGraphMapping.MobilityVehicleWire].self, vehiclesData, decoder: decoder)
+        return try TransitGraphMapping.rentals(
+            stations.filter { Self.inBox(LatLon(lat: $0.latitude, lon: $0.longitude), min: min, max: max) },
+            vehicles: vehicles.filter { vehicle in
+                guard let lat = vehicle.latitude, let lon = vehicle.longitude else { return false }
+                return Self.inBox(LatLon(lat: lat, lon: lon), min: min, max: max)
+            },
+            decoder: decoder)
     }
 
-    /// The whole trip of one vehicle, with all stops and real-time times.
+    /// A ride's whole trip as one transit leg, by its id. A `veh:` id (`vehicleTripId`) is a live vehicle, read from
+    /// `realtime/vehicles/{feedId}/{vehicleId}/trip`. A planned leg's MOTIS trip id is read from `realtime/rides?tripId=`
+    /// with its live estimates. Any other id (the old routing service's) is refused; a timetable that no longer holds the
+    /// trip says so.
     func trip(id: String) async throws -> Itinerary {
-        let trip: Itinerary = try await get("/api/v6/trip", [URLQueryItem(name: "tripId", value: id)], cache: CachePolicy(maxAge: 15, persist: true))
-        return trip.tidyingShapes()
+        if id.hasPrefix(Self.vehiclePrefix) {
+            guard let vehicle = Self.vehicleKey(id) else {
+                throw APIError(message: L10n.t("This ride can't be followed by its old id. Start it again."))
+            }
+            let path = "realtime/vehicles/\(Self.pathSegment(vehicle.feedId))/\(Self.pathSegment(vehicle.vehicleId))/trip"
+            let answer = try await get(path, [], cache: CachePolicy(maxAge: 15, persist: true))
+            return try await tripFrom(answer.data, id: id, ride: false)
+        }
+        guard Self.isMotisTripId(id) else {
+            throw APIError(message: L10n.t("This ride can't be followed by its old id. Start it again."))
+        }
+        let answer = try await get("realtime/rides", [URLQueryItem(name: "tripId", value: id)],
+                                   cache: CachePolicy(maxAge: 15, persist: true))
+        return try await tripFrom(answer.data, id: id, ride: true)
+    }
+
+    /// One `VehicleTripResponse` as a ride, its stations read from the map.
+    private func tripFrom(_ data: Data, id: String, ride: Bool) async throws -> Itinerary {
+        let ids = try TransitGraphMapping.vehicleTripStationIds(data, decoder: decoder, ride: ride)
+        let stations = try await stationsById(ids)
+        return try TransitGraphMapping.vehicleTrip(data, id: id, stations: stations, decoder: decoder, ride: ride).tidyingShapes()
+    }
+
+    private static let vehiclePrefix = "veh:"
+
+    /// The trip id of a live vehicle, which `trip(id:)` reads back.
+    static func vehicleTripId(feedId: String, vehicleId: String) -> String { "\(vehiclePrefix)\(feedId):\(vehicleId)" }
+
+    /// The feed and vehicle of a `vehicleTripId`; nil for any other id. The feed id ends at its first colon, the vehicle id is the rest.
+    static func vehicleKey(_ id: String) -> (feedId: String, vehicleId: String)? {
+        guard id.hasPrefix(vehiclePrefix) else { return nil }
+        let rest = id.dropFirst(vehiclePrefix.count)
+        guard let colon = rest.firstIndex(of: ":") else { return nil }
+        let feedId = String(rest[..<colon])
+        let vehicleId = String(rest[rest.index(after: colon)...])
+        guard !feedId.isEmpty, !vehicleId.isEmpty else { return nil }
+        return (feedId, vehicleId)
+    }
+
+    /// A trip id of the map's router: a MOTIS trip id (`YYYYMMDD_HH:MM_{tag}_{version}:{trip}`), the form a planned leg carries.
+    static func isMotisTripId(_ id: String) -> Bool {
+        id.range(of: #"^\d{8}_\d{2}:\d{2}_.+:.+$"#, options: .regularExpression) != nil
+    }
+
+    /// The map key of a saved stop: its station number as text, or its permanent GlobalId (`gt-…`); the map reads a station
+    /// and its board by either. Any other id came from the old routing service and cannot be read from the map: it is refused,
+    /// never guessed.
+    static func stationKey(fromSaved stopId: String) throws -> String {
+        if let id = Int(stopId), id > 0 { return String(id) }
+        if stopId.hasPrefix("gt-"), stopId.count > 3,
+           stopId.allSatisfy({ ($0.isASCII && ($0.isLowercase || $0.isNumber)) || $0 == "-" }) {
+            return stopId
+        }
+        throw APIError(message: L10n.t("This saved stop comes from an older routing service. Choose the stop again."))
+    }
+
+    /// One path segment, every character outside letters, digits and `-._~` encoded (so no `/` can split it).
+    static func pathSegment(_ value: String) -> String {
+        value.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? value
     }
 
     // MARK: Transport
@@ -368,176 +452,221 @@ final class TransitousClient: @unchecked Sendable {
 
     /// Last "departures near me" response and where it was asked, for an instant first screen.
     func lastNearby(maxAge: TimeInterval, modes: String? = nil) async -> (response: StopTimesResponse, center: LatLon, date: Date)? {
-        guard let e = cache.stale(modes.map { "nearby|\($0)" } ?? "nearby"), Date().timeIntervalSince(e.date) < maxAge,
-              let res = try? decoder.decode(StopTimesResponse.self, from: e.data),
-              let center = URLComponents(string: e.url)?.queryItems?.first(where: { $0.name == "center" })?.value
-                .flatMap(LatLon.init(apiValue:)) else { return nil }
-        return (res, center, e.date)
+        guard let last = withLock({ lastBoards[modes ?? ""] }), Date().timeIntervalSince(last.date) < maxAge else { return nil }
+        return last
     }
 
-    private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], cache policy: CachePolicy,
-                                   timeout: TimeInterval? = nil) async throws -> T {
+    /// An answer's body and its response headers (lower-cased names), as kept in the cache.
+    private struct Answer: Codable {
+        let data: Data
+        let headers: [String: String]
+    }
+
+    private func get(_ path: String, _ query: [URLQueryItem], cache policy: CachePolicy) async throws -> (data: Data, headers: [String: String]) {
+        let key = "GET " + path + "?" + query.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        let api = mapApi
+        return try await ask(key, kind: Self.requestKind(path), policy: policy) { try await api.getAnswer(path, query: query) }
+    }
+
+    private func post(_ path: String, json: Data, cache policy: CachePolicy) async throws -> (data: Data, headers: [String: String]) {
+        let key = "POST " + path + " " + (String(data: json, encoding: .utf8) ?? "")
+        let api = mapApi
+        return try await ask(key, kind: Self.requestKind(path), policy: policy) { try await api.postAnswer(path, json: json) }
+    }
+
+    /// One call to the map, through the cache. A fresh copy (younger than `policy.maxAge`) is reused; identical calls that
+    /// overlap share one download. When no answer came at all (no connection), a saved copy of the same call is offered
+    /// with the "Offline" note (`Connectivity`), never in silence; any answer from the map, a refusal included, is shown
+    /// as it is. A problem answer becomes the message the screen shows.
+    private func ask(_ key: String, kind: String, policy: CachePolicy,
+                     _ load: @escaping @Sendable () async throws -> (data: Data, headers: [String: String])) async throws
+        -> (data: Data, headers: [String: String]) {
+        if let hit = cache.fresh(key, maxAge: policy.maxAge), let answer = try? JSONDecoder().decode(Answer.self, from: hit.data) {
+            return (answer.data, answer.headers)
+        }
         let trace = PerformanceTrace.begin("Transit request")
         defer { PerformanceTrace.end(trace, "Transit request") }
-        var comps = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        comps.queryItems = query
-        // URLComponents leaves "+" as it is, and the server reads it as a space: itinerary and trip
-        // IDs (base64) then come back as HTTP 400. Encoded, "+" stays a plus.
-        comps.percentEncodedQuery = Self.encodePlus(comps.percentEncodedQuery)
-        let url = comps.url!
-        let key = policy.slot ?? url.absoluteString
-        if let hit = cache.fresh(key, maxAge: policy.maxAge),
-           hit.url == url.absoluteString || (policy.slot?.hasPrefix("nearby") == true && Self.sameNearbyRequest(savedURL: hit.url, requestedURL: url)) {
-            // Decoded once per answer: back navigation and a second screen reuse the models.
-            if let value = hit.decoded as? T { return value }
-            if let value = try? decoder.decode(T.self, from: hit.data) {
-                cache.remember(key, decoded: value, for: hit)
-                return value
-            }
-        }
-        // Stations/search data are static enough to reuse a fresh disk copy after relaunch.
-        if policy.persist, policy.maxAge >= 600, let hit = cache.stale(key), hit.url == url.absoluteString,
-           Date().timeIntervalSince(hit.date) < policy.maxAge,
-           let value = try? decoder.decode(T.self, from: hit.data) {
-            cache.store(key, data: hit.data, url: hit.url, persist: false, now: hit.date, decoded: value)
-            return value
-        }
-        var req = URLRequest(url: url)
-        // The server computes Park & Ride before sending a byte; the default 20 s would cut it off.
-        if let timeout { req.timeoutInterval = timeout }
-        req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-
-        let data: Data
-        let status: Int
-        // Diagnostics: the request type only ("plan", "stoptimes"), never its places or IDs.
-        let kind = Self.requestKind(path)
         let started = Date()
+        let blob: Data
         do {
-            (data, status) = try await fetchFailingOver(req, kind: kind)
-        } catch {
-            HangLog.shared.error("request \(kind)", error)
-            if Self.isOffline(error), let value: T = await offlineCopy(key, url: url, policy: policy) { return value }
-            throw error
+            blob = try await running.run(key) {
+                let answer = try await load()
+                return (try JSONEncoder().encode(Answer(data: answer.data, headers: answer.headers)), 200)
+            }.0
+        } catch let problem as ApiProblem {
+            // Diagnostics: the request type only ("plan", "departures"), never its places or ids.
+            HangLog.shared.error("request \(kind)", problem)
+            if Self.isOffline(problem), let copy = await offlineCopy(key, policy: policy) { return copy }
+            throw TransitGraphMapping.error(for: problem)
         }
-        HangLog.shared.note(String(format: "net %@ %d %.1f s", kind, status, Date().timeIntervalSince(started)))
-        guard (200..<300).contains(status) else {
-            HangLog.shared.error("request \(kind)", APIError(message: "HTTP \(status)"))
-            if status >= 500, let value: T = await offlineCopy(key, url: url, policy: policy) { return value }
-            // Still too many requests after the retry: say so in words, not as a status code.
-            if status == 429 { throw APIError(message: L10n.t("Transitous is busy right now. Try again in a moment.")) }
-            if let err = try? JSONDecoder().decode(ServerError.self, from: data) {
-                throw APIError(message: err.error)
-            }
-            throw APIError(message: L10n.f("Server error (HTTP %lld).", status))
-        }
-        let value: T
-        do {
-            let decodeTrace = PerformanceTrace.begin("Decode transit response")
-            defer { PerformanceTrace.end(decodeTrace, "Decode transit response") }
-            value = try decoder.decode(T.self, from: data)
-        } catch {
-            HangLog.shared.error("answer \(kind)", error)
+        HangLog.shared.note(String(format: "net %@ %.1f s", kind, Date().timeIntervalSince(started)))
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: blob) else {
             throw APIError(message: L10n.t("Unexpected response from the routing service."))
         }
-        // Live answers (fresh for seconds) go to disk at most every two minutes; the offline copy
-        // does not need to be newer, and the flash is spared a write on every refresh.
-        cache.store(key, data: data, url: url.absoluteString, persist: policy.persist, decoded: value,
-                    diskInterval: policy.maxAge < 600 ? ResponseCache.minDiskInterval : 0)
+        if policy.maxAge > 0 || policy.persist {
+            // Live answers (fresh for seconds) go to disk at most every two minutes; the offline copy does not need to
+            // be newer, and the flash is spared a write on every refresh.
+            cache.store(key, data: blob, url: key, persist: policy.persist,
+                        diskInterval: policy.maxAge < 600 ? ResponseCache.minDiskInterval : 0)
+        }
         await Connectivity.shared.reachedServer()
-        return value
+        return (answer.data, answer.headers)
+    }
+
+    /// The saved answer of the same call, when it is recent enough to be worth offering (a day; a week for station and
+    /// search data). Its age is shown with it (`Connectivity.servedOffline`).
+    private func offlineCopy(_ key: String, policy: CachePolicy) async -> (data: Data, headers: [String: String])? {
+        guard policy.persist, let e = cache.stale(key), e.url == key,
+              Date().timeIntervalSince(e.date) <= (policy.maxAge >= 3600 ? 7 * 24 * 3600 : 24 * 3600),
+              let answer = try? JSONDecoder().decode(Answer.self, from: e.data) else { return nil }
+        await Connectivity.shared.servedOffline(from: e.date)
+        return (answer.data, answer.headers)
+    }
+
+    private func withLock<T>(_ body: () -> T) -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return body()
+    }
+
+    /// Keeps the planned routes for `refresh(itineraryId:)`, the oldest dropped past `knownRouteLimit`.
+    private func remember(_ routes: [Itinerary]) {
+        withLock {
+            for route in routes {
+                if knownRoutes.updateValue(route, forKey: route.id) == nil { knownRouteOrder.append(route.id) }
+            }
+            while knownRouteOrder.count > Self.knownRouteLimit {
+                knownRoutes[knownRouteOrder.removeFirst()] = nil
+            }
+        }
+    }
+
+    /// The point and radius (km, at most 50) that cover a rectangle round its centre.
+    private static func areaQuery(min: LatLon, max: LatLon, perPage: Int? = nil) -> [URLQueryItem] {
+        let center = LatLon(lat: (min.lat + max.lat) / 2, lon: (min.lon + max.lon) / 2)
+        let radiusKm = Swift.min(50, Swift.max(0.1, center.distance(to: max) / 1000))
+        var query = [
+            URLQueryItem(name: "lat", value: LatLon.format(center.lat, 5)),
+            URLQueryItem(name: "lon", value: LatLon.format(center.lon, 5)),
+            URLQueryItem(name: "radiusKm", value: LatLon.format(radiusKm, 3)),
+        ]
+        if let perPage { query.append(URLQueryItem(name: "perPage", value: String(perPage))) }
+        return query
+    }
+
+    private static func inBox(_ p: LatLon, min: LatLon, max: LatLon) -> Bool {
+        p.lat >= min.lat && p.lat <= max.lat && p.lon >= min.lon && p.lon <= max.lon
+    }
+
+    private func nearbyBoard(center: LatLon, radius: Int, count: Int, from: Date?, to: Date?, modes: String?) async throws -> StopTimesResponse {
+        let radiusKm = Swift.min(50, Swift.max(0.1, Double(radius) / 1000))
+        let query = [
+            URLQueryItem(name: "lat", value: LatLon.format(center.lat, 5)),
+            URLQueryItem(name: "lon", value: LatLon.format(center.lon, 5)),
+            URLQueryItem(name: "radiusKm", value: LatLon.format(radiusKm, 3)),
+            URLQueryItem(name: "perPage", value: String(Self.nearbyStationLimit)),
+        ]
+        let answer = try await get("stations", query, cache: CachePolicy(maxAge: 300, persist: true))
+        let page = try TransitGraphMapping.decodeWire(TransitGraphMapping.PagedStationsWire.self, answer.data, decoder: decoder)
+        let nearest = Array(page.data
+            .sorted { center.distance(to: LatLon(lat: $0.latitude, lon: $0.longitude)) < center.distance(to: LatLon(lat: $1.latitude, lon: $1.longitude)) }
+            .prefix(Self.nearbyStationLimit))
+        guard !nearest.isEmpty else { return StopTimesResponse(stopTimes: [], place: nil, nextPageCursor: nil) }
+        let policy: CachePolicy = from == nil ? .live : CachePolicy(maxAge: 60, persist: false)
+        let boards = await withTaskGroup(of: (Int, Result<StopTimesResponse, Error>).self) { group in
+            for (index, station) in nearest.enumerated() {
+                group.addTask {
+                    do { return (index, .success(try await self.boardOf(station: station, count: count, from: from, to: to, cache: policy))) }
+                    catch { return (index, .failure(error)) }
+                }
+            }
+            var results: [(Int, Result<StopTimesResponse, Error>)] = []
+            for await result in group { results.append(result) }
+            return results.sorted { $0.0 < $1.0 }.map(\.1)
+        }
+        var rows: [StopTime] = []
+        var failure: Error?
+        var anyRead = false
+        for board in boards {
+            switch board {
+            case .success(let response):
+                rows += response.stopTimes
+                anyRead = true
+            case .failure(let error):
+                failure = failure ?? error
+            }
+        }
+        // A board that fails leaves its station out (never shown as "no departures"); all of them failing is the error.
+        if !anyRead, let failure { throw failure }
+        // Each board is already cut to `count`. The merged rows are not cut again: a station whose departures fell
+        // behind a busier one's would otherwise be listed as having none.
+        let sorted = Self.filtered(rows, modes: modes).sorted { $0.departureTime < $1.departureTime }
+        return StopTimesResponse(stopTimes: sorted, place: nil, nextPageCursor: nil)
+    }
+
+    /// One station's board (`stations/{id}/departures`), read in the zone the board names.
+    private func boardOf(station: TransitGraphMapping.StationWire, count: Int, from: Date?, to: Date?,
+                         cache policy: CachePolicy) async throws -> StopTimesResponse {
+        var query = [URLQueryItem(name: "count", value: String(Swift.min(Swift.max(count, 1), 100)))]
+        if let from { query.append(URLQueryItem(name: "from", value: DateParsing.format(from))) }
+        if let to { query.append(URLQueryItem(name: "to", value: DateParsing.format(to))) }
+        let answer = try await get("stations/\(station.id)/departures", query, cache: policy)
+        let rows = try TransitGraphMapping.decodeWire([TransitGraphMapping.DepartureWire].self, answer.data, decoder: decoder)
+        return try TransitGraphMapping.board(rows, station: station, zone: answer.headers["x-board-timezone"], decoder: decoder)
+    }
+
+    /// The station a saved stop id names, read from the map (`stations/{id}`, which takes the number or the permanent id).
+    private func savedStation(_ stopId: String) async throws -> TransitGraphMapping.StationWire {
+        do {
+            return try await station(key: try Self.stationKey(fromSaved: stopId))
+        } catch let error as APIError where error.code == "NOT_FOUND" {
+            throw APIError(message: L10n.t("This stop is no longer on the map. Search for it again."), code: error.code)
+        }
+    }
+
+    private func station(key: String) async throws -> TransitGraphMapping.StationWire {
+        let answer = try await get("stations/\(Self.pathSegment(key))", [], cache: CachePolicy(maxAge: 300, persist: true))
+        return try TransitGraphMapping.decodeWire(TransitGraphMapping.StationWire.self, answer.data, decoder: decoder)
+    }
+
+    /// The stations of several ids, read in parallel. One that fails fails the whole read: no trip is shown with a missing stop.
+    private func stationsById(_ ids: [Int]) async throws -> [Int: TransitGraphMapping.StationWire] {
+        try await withThrowingTaskGroup(of: (Int, TransitGraphMapping.StationWire).self,
+                                        returning: [Int: TransitGraphMapping.StationWire].self) { group in
+            for id in ids {
+                group.addTask { (id, try await self.station(key: String(id))) }
+            }
+            var stations: [Int: TransitGraphMapping.StationWire] = [:]
+            for try await (id, station) in group { stations[id] = station }
+            return stations
+        }
+    }
+
+    /// A board with the modes asked for kept (see `filtered`).
+    private static func boardFiltered(_ board: StopTimesResponse, modes: String?) -> StopTimesResponse {
+        StopTimesResponse(stopTimes: filtered(board.stopTimes, modes: modes), place: board.place, nextPageCursor: nil)
+    }
+
+    /// The rows of the modes asked for (MOTIS names, as the app's filters send them); all rows when nil.
+    private static func filtered(_ rows: [StopTime], modes: String?) -> [StopTime] {
+        guard let modes else { return rows }
+        let wanted = Set(modes.split(separator: ",").map { String($0) })
+        return rows.filter { wanted.contains($0.mode) }
     }
 
     static func encodePlus(_ query: String?) -> String? {
         query?.replacingOccurrences(of: "+", with: "%2B")
     }
 
-    /// "/api/v5/plan" → "plan": what kind of request, for the diagnostics steps.
+    /// "stations/12/departures" → "departures": what kind of request, for the diagnostics steps.
     static func requestKind(_ path: String) -> String {
         path.split(separator: "/").last.map(String.init) ?? path
     }
 
-    private let running = RequestCoalescer()
-
-    /// One download for identical requests that overlap (two screens or a quick reload asking for
-    /// the same board), and one retry for a dropped connection or a busy server.
-    private func fetch(_ req: URLRequest) async throws -> (Data, Int) {
-        let session = req.timeoutInterval > 20 && req.timeoutInterval < 60 ? slowSession : session
-        return try await running.run(req.url?.absoluteString ?? "") {
-            try await Self.withRetry {
-                let (d, response) = try await session.data(for: req)
-                return (d, (response as? HTTPURLResponse)?.statusCode ?? 0)
-            }
-        }
-    }
-
-    /// Transitous first; while it is down the backup first (for `ServerFailover.holdOff`), so not
-    /// every request waits for a dead server. Cache keys and offline copies keep Transitous' URL.
-    private func fetchFailingOver(_ req: URLRequest, kind: String) async throws -> (Data, Int) {
-        guard let url = req.url, !backups.isEmpty else { return try await fetch(req) }
-        let servers = failover.primaryFirst() ? [base] + backups : backups + [base]
-        var lastAnswer: (Data, Int)?
-        var lastError: Error?
-        for (index, server) in servers.enumerated() {
-            var attempt = req
-            attempt.url = Self.moved(url, to: server)
-            // A second server is a fallback, not a reason to keep someone waiting twice as long.
-            if index > 0 { attempt.timeoutInterval = min(req.timeoutInterval, Self.backupTimeout) }
-            let isPrimary = server == base
-            do {
-                let answer = try await fetch(attempt)
-                if Self.serverFailed(status: answer.1) {
-                    if isPrimary { failover.primaryFailed() }
-                    lastAnswer = answer
-                    continue
-                }
-                if isPrimary { failover.primaryAnswered() } else { HangLog.shared.note("backup server \(kind)") }
-                return answer
-            } catch {
-                guard Self.shouldFailOver(error) else { throw error }
-                if isPrimary { failover.primaryFailed() }
-                lastError = error
-            }
-        }
-        if let lastAnswer { return lastAnswer }
-        // No server could be reached: most likely the iPhone's connection, not Transitous.
-        // Asking the backup first next time would only add its wait to every request.
-        failover.reset()
-        throw lastError ?? URLError(.cannotConnectToHost)
-    }
-
-    static let backupTimeout: TimeInterval = 15
-
-    /// Same path and query on another server.
-    static func moved(_ url: URL, to server: URL) -> URL {
-        guard var c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
-        c.scheme = server.scheme
-        c.host = server.host
-        c.port = server.port
-        return c.url ?? url
-    }
-
-    /// The server is overloaded or broken; another one may answer. 4xx is the request's fault.
-    static func serverFailed(status: Int) -> Bool { status == 429 || status >= 500 }
-
-    /// The server could not be reached. Not when the iPhone itself is offline or the request was
-    /// cancelled: another server would fail the same way.
-    static func shouldFailOver(_ error: Error) -> Bool {
-        guard let e = error as? URLError else { return false }
-        switch e.code {
-        case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed, .timedOut, .networkConnectionLost,
-             .secureConnectionFailed, .badServerResponse, .cannotParseResponse, .serverCertificateUntrusted,
-             .serverCertificateHasBadDate, .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot:
-            return true
-        default:
-            return false
-        }
-    }
-
     /// Tries once more after `delay` when the connection dropped or the server answered 502–504,
-    /// and after `busyDelay` when Transitous asked to slow down (429): a burst of searches passes
-    /// in a second or two, asking again at once would only extend it.
-    /// Not for timeouts: the user has waited long enough by then.
+    /// and after `busyDelay` when the server asked to slow down (429).
+    /// Not for timeouts: the user has waited long enough by then. The map's calls are made once
+    /// (`TransitGraphClient`); this stays with the tests of its rule.
     static func withRetry(delay: Duration = .milliseconds(800), busyDelay: Duration = .seconds(2),
                           _ op: @Sendable () async throws -> (Data, Int)) async throws -> (Data, Int) {
         var wait = delay
@@ -553,16 +682,6 @@ final class TransitousClient: @unchecked Sendable {
         }
         try await Task.sleep(for: wait)
         return try await op()
-    }
-
-    /// Saved response for the same request (or the same slot, e.g. the last nearby board).
-    private func offlineCopy<T: Decodable>(_ key: String, url: URL, policy: CachePolicy) async -> T? {
-        guard policy.persist, let e = cache.stale(key),
-              Date().timeIntervalSince(e.date) <= (policy.maxAge >= 3600 ? 7 * 24 * 3600 : 24 * 3600),
-              Self.sameOfflineRequest(savedURL: e.url, requestedURL: url, slot: policy.slot),
-              let value = try? decoder.decode(T.self, from: e.data) else { return nil }
-        await Connectivity.shared.servedOffline(from: e.date)
-        return value
     }
 
     /// Tiny GPS refinements do not invalidate a 20-second board. All other parameters must match.
@@ -589,8 +708,9 @@ final class TransitousClient: @unchecked Sendable {
         return a.distance(to: b) < 400
     }
 
-    /// No connection (as opposed to a cancelled request or a server answer).
+    /// No connection (as opposed to a cancelled request or a server answer): no answer came from the map.
     static func isOffline(_ error: Error) -> Bool {
+        if let problem = error as? ApiProblem { return problem.status == 0 && problem.code == ApiProblem.networkCode }
         guard let e = error as? URLError else { return false }
         switch e.code {
         case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost,
@@ -716,33 +836,6 @@ actor RequestCoalescer {
     var count: Int { running.count }
 }
 
-/// Remembers that Transitous failed, so the next requests go to the backup server first.
-/// After `holdOff` Transitous is asked first again; an answer from it ends the failover.
-final class ServerFailover: @unchecked Sendable {
-    static let holdOff: TimeInterval = 180
-    private let lock = NSLock()
-    private var primaryDownSince: Date?
-
-    func primaryFirst(now: Date = Date()) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        guard let since = primaryDownSince else { return true }
-        return now.timeIntervalSince(since) >= Self.holdOff
-    }
-
-    func primaryFailed(now: Date = Date()) {
-        lock.lock(); primaryDownSince = now; lock.unlock()
-    }
-
-    func primaryAnswered() {
-        lock.lock(); primaryDownSince = nil; lock.unlock()
-    }
-
-    func reset() { primaryAnswered() }
-
-    /// Requests go to the backup server right now.
-    var onBackup: Bool { !primaryFirst() }
-}
-
 /// How far a place search is pulled towards where you are. Reported from Milan: a major street in
 /// the centre could not be found from home, because the strong bias towards the phone's position
 /// filled the list with nearer, partly matching places.
@@ -790,7 +883,7 @@ enum SearchBias {
         return own == number || inName ? 0 : 1
     }
 
-    /// Transitous and Apple hits in one list. Transitous first (it knows the stops), same place
+    /// The map's and Apple's hits in one list. The map's first (it knows the stops), same place
     /// under the same name only once; then the hits that carry every word of the query, and
     /// for an address with a house number the one with that number, move to the top.
     static func combine(_ transit: [GeocodeMatch], _ apple: [GeocodeMatch], query: String, limit: Int = 20) -> [GeocodeMatch] {

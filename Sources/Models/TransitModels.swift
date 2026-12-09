@@ -98,6 +98,9 @@ struct Place: Codable, Hashable, Sendable {
     /// MOTIS event-level time source. Optional for older feeds and saved trips.
     var arrivalTimestampReason: String? = nil
     var departureTimestampReason: String? = nil
+    /// The station's permanent TransitGraph GlobalId, when the map gave one. `stopId` is the station's integer id for a map
+    /// stop (what its board is read by); this is kept beside it.
+    var globalId: String? = nil
 
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }
     var alertsList: [Alert] { alerts ?? [] }
@@ -169,6 +172,9 @@ struct Leg: Codable, Sendable, RouteStyled {
     var tripFrom: SegmentStop? = nil
     /// Where to ride and which way out, worked out on the iPhone for the watch (nil elsewhere).
     var exitAdvice: ExitAdvice? = nil
+    /// The operator's TransitGraph GlobalId for a transit leg from the map's plan. A saved route's live status
+    /// (`journeys/status`) is asked with it; older saved legs have none.
+    var operatorGlobalId: String? = nil
 
     var directionName: String? { TransitLabels.direction(headsign: headsign, tripEnd: tripTo?.name) }
     var isTransit: Bool { ModeStyle.isTransit(mode) }
@@ -427,10 +433,13 @@ struct PlanResponse: Decodable, Sendable {
     let itineraries: [Itinerary]
     let previousPageCursor: String?
     let nextPageCursor: String?
+    /// The map says this answer is not the whole of it (`X-Plan-Partial` or `X-Plan-Truncated`). Nil when it is whole or the
+    /// answer came from the older routing service, which never said so.
+    var partial: Bool? = nil
 
     /// The same answer with another list of routes (paging cursors stay those of this search).
     func replacingItineraries(_ list: [Itinerary]) -> PlanResponse {
-        PlanResponse(direct: direct, itineraries: list, previousPageCursor: previousPageCursor, nextPageCursor: nextPageCursor)
+        PlanResponse(direct: direct, itineraries: list, previousPageCursor: previousPageCursor, nextPageCursor: nextPageCursor, partial: partial)
     }
 }
 
@@ -605,6 +614,8 @@ struct GeocodeMatch: Decodable, Identifiable, Hashable, Sendable {
     let areas: [GeocodeArea]
     /// What kind of place (OSM based, e.g. "place_6", "suburb", "village", "restaurant_14"). Not for stops.
     let category: String?
+    /// The station's permanent GlobalId for a station row, when the map gave one (`id` is then the integer id as text).
+    var globalId: String? = nil
 
     var isStop: Bool { type == "STOP" }
     var subtitle: String {
@@ -662,6 +673,8 @@ struct MapStop: Decodable, Identifiable, Hashable, Sendable {
     let lon: Double
     let importance: Double?
     let modes: [String]?
+    /// The station's permanent GlobalId, when the map gave one (`stopId` is the integer id as text).
+    var globalId: String? = nil
 
     var id: String { stopId }
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }

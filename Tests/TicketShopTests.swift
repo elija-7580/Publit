@@ -102,14 +102,16 @@ final class TicketShopTests: XCTestCase {
         }
     }
 
-    func testOwnRouterIsUsedOnlyWithACompleteHttpsAddress() {
-        XCTAssertEqual(TransitousClient.router("https://route.example.org")?.host, "route.example.org")
-        XCTAssertNil(TransitousClient.router(nil))
-        XCTAssertNil(TransitousClient.router(""))
-        XCTAssertNil(TransitousClient.router("$(ROUTER_URL)"))
-        XCTAssertNil(TransitousClient.router("http://route.example.org"))
-        // The test bundle sets no router, so the app keeps using Transitous.
-        XCTAssertEqual(TransitousClient.routerURL, TransitousClient.transitousURL)
+    func testMapAddressIsUsedOnlyWithACompleteHttpsAddress() {
+        XCTAssertNil(AppConfig.parse(nil))
+        XCTAssertNil(AppConfig.parse(""))
+        XCTAssertNil(AppConfig.parse("$(MAP_BASE_URL)"), "an unexpanded build setting falls back")
+        XCTAssertNil(AppConfig.parse("http://insecure.example.test/"))
+        XCTAssertEqual(AppConfig.parse("https://api.example.test")?.absoluteString, "https://api.example.test/")
+        XCTAssertEqual(AppConfig.parse("https://api.example.test/v1/")?.absoluteString, "https://api.example.test/v1/")
+        // The test bundle sets no map address, so the app uses the production map.
+        XCTAssertEqual(AppConfig.mapBaseURL, AppConfig.defaultMapBaseURL)
+        XCTAssertEqual(AppConfig.dataSourcesURL.absoluteString, "https://api.transitgraph.unseenhorizonshq.com/map/data-sources.html")
     }
 }
 

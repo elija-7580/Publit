@@ -14,7 +14,7 @@ struct PlaceSuggestion: Identifiable, Hashable, Sendable {
     var isStop = false
 }
 
-/// One line in the place search: a hit with coordinates (Transitous, a map link, a resolved place)
+/// One line in the place search: a hit with coordinates (the map (TransitGraph), a map link, a resolved place)
 /// or an autocomplete suggestion.
 enum PlaceHit: Identifiable, Hashable, Sendable {
     case match(GeocodeMatch)
@@ -71,7 +71,7 @@ enum PlaceSearchScope: String, CaseIterable, Identifiable, Sendable {
 
 /// Order of the place search, like Apple Maps: what you are typing comes first.
 ///
-/// Stops come from Transitous (they route best by their ID), addresses and places from Apple's
+/// Stops come from the map (TransitGraph) (they route best by their ID), addresses and places from Apple's
 /// autocomplete, which finds every street and house number as you type. Stops that carry every
 /// word of the query head the list; an address query with a house number puts the addresses first.
 /// Hits in another town (farther than `SearchBias.farDistance` from `near`) come after everything
@@ -100,7 +100,7 @@ enum PlaceSearchRanking {
         let stopNames = Set(stops.map { StopGrouping.normalizedName($0.name) })
         let kept = suggestions.filter { $0.isAddress || !stopNames.contains(StopGrouping.normalizedName($0.title)) }
         let keptNames = Set(kept.map { StopGrouping.normalizedName($0.title) })
-        // Transitous' own addresses and places only when Apple has none of that name.
+        // The map's own addresses and places only when Apple has none of that name.
         let allOthers = sorted(transit.filter { !$0.isStop && !keptNames.contains(StopGrouping.normalizedName($0.name)) })
         let others = allOthers.filter { !isFar($0) }
         let farOthers = allOthers.filter(isFar)
@@ -122,7 +122,7 @@ enum PlaceSearchRanking {
                 out = strongStops.prefix(3).map(PlaceHit.match) + kept.map(PlaceHit.suggestion)
                     + strongStops.dropFirst(3).map(PlaceHit.match)
             }
-            // Without any suggestion (offline, Apple has nothing) Transitous' hits are all there is.
+            // Without any suggestion (offline, Apple has nothing) the map's hits are all there is.
             let rest = kept.isEmpty ? others : others.filter { rank($0) == 0 }
             out += rest.map(PlaceHit.match) + weakStops.map(PlaceHit.match)
             // Other towns last: the stop "Ulm Torstraße" after Berlin's Torstraße.

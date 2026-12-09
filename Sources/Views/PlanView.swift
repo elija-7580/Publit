@@ -145,13 +145,6 @@ struct PlanView: View {
                 .listRowSeparator(.hidden)
             }
 
-            // Data missing at the start or the destination: said before any route is trusted.
-            let coverage = CoverageGuide.notices(start: plan.from.coordinate(current: location.coordinate),
-                                                 destination: plan.to?.coordinate(current: location.coordinate))
-            if !coverage.isEmpty {
-                CoverageBanner(notices: coverage).coverageRow()
-            }
-
             // Recent searches live in the place search (tap From or To), not under the form
             // (feedback 2026-11-17): the plan shows only results once a search has started.
             if plan.to != nil && plan.searchStarted {
