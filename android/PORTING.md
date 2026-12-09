@@ -306,7 +306,7 @@ Quelle: elija-7580/publit `docs/FUNKTIONEN.md`. Per Textsuche fehlende Funktione
 - [x] Routendetail: "Feels like", "Remind me to get off"
 - [x] Live-Leiste: "Open trip", "Start trip", "Hide", "Arrived"
 - [x] Tickets: "Default ticket", "Show ticket"
-- [x] Einstellungen: Zeitleisten, "How to read connections", "Open directions in", "Export my data", Diagnose
+- [x] Einstellungen: Zeitleisten, "How to read connections", "Export my data", Diagnose ("Open directions in" am 09.12.2026 entfernt)
 - [x] Teilen aus anderen Apps, publit://place, publit://go/home|work
 - [x] Routen-Link für Kurzbefehle/Automations-Apps (iOS Publit#366): `publit://plan?to=…[&from=…]` (auch `destination`/`origin`), `publit://place?name=…` ohne Koordinaten; Namen nahe dem Standort gesucht (`data/PlanLink.kt`, `PlanViewModel.openLink`)
 - [x] Geteilte Routen und Haltestellen im iOS-Linkformat (https://publit.eu/open/#route?…), in beide Richtungen
@@ -560,3 +560,10 @@ So läuft es:
 - Live-Fahrzeuge (Aboard): „Couldn't load live vehicles“ mit „Try again“ bei einem Fehler; „No live vehicles here right now.“ bei einer leeren Antwort.
 - Was ist neu: `assets/ReleaseNotes.json` hat einen neuen Eintrag mit `build` 155 (der nächste iOS-Build nach 154, der schon die iCloud-Meldung trägt); der Android-Versionscode hängt nicht daran. Texte in `tools/strings-android.json` (76 Schlüssel, je 15 Sprachen, Entwürfe, die noch nicht im iOS-Katalog stehen).
 - Nicht am Gerät getestet; nicht gebaut (kein Gradle auf diesem PC).
+
+## Stabilisierung nach dem Zusammenführen (09.12.2026)
+- [x] Karte: Die WebView hatte keine LayoutParams, Compose maß sie als wrap_content, die Seite war 0 px hoch (Karte leer, nichts bedienbar). Jetzt MATCH_PARENT. Ein `WebChromeClient` gibt der Seite Androids Standortfreigabe (vorher lud jeder Tipp auf „Mein Standort“ die Seite neu). Die WebView beginnt unter der Statusleiste; der Zurück-Pfeil über dem Suchfeld ist weg.
+- [x] Erster Start: Standort und (ab Android 13) Mitteilungen werden zusammen gefragt. Stellt Auto Backup „Onboarding erledigt“ auf einer neuen Installation wieder her, kommt das Onboarding trotzdem (`ONBOARDING_INSTALL_KEY`).
+- [x] Home: Hinweise markierter Haltestellen. Der Stern der Karte speicherte die OnestopId, die der Client ablehnte; jetzt löst der Client sie über `stations/resolve` auf, neue Sterne speichern die GlobalId, Lieblingshaltestellen des Kontos kommen in die Liste des Telefons. Doppelte Hinweise werden zu einem, die Karte zeigt je Betreiber eine Zeile.
+- [x] Einstellungen: eine Seite mit Abschnitten statt Startseite mit Unterseiten; Profil hat eine Zeile „Settings“. „Open directions in“ und „Open in Maps“ entfernt.
+- [ ] Karten-Skin von Publit in der App: wartet auf die Entscheidung, ob die Seite einen Publit-Look anbietet (API) oder die App Stil einspielt (bricht die Regel „nichts wird eingespielt“).
