@@ -46,9 +46,8 @@ class OurMapHandoffParserTest {
     }
 
     @Test
-    fun legacySchemeStillWorksWithoutAnOrigin() {
-        val nav = parser.classify("gtapp://stop?id=12&onestop=abc&name=Trg%20Bana", base)
-        assertEquals(MapNavigation.Handoff(OurMapHandoff.Stop(12, "abc", "Trg Bana", false)), nav)
+    fun legacySchemeIsBlocked() {
+        assertEquals(MapNavigation.Block, parser.classify("gtapp://stop?id=12&onestop=abc&name=Trg%20Bana", base))
     }
 
     @Test
@@ -72,11 +71,16 @@ class OurMapHandoffParserTest {
     }
 
     @Test
-    fun offlineBoardAndReportNeedAPositiveStationId() {
-        assertEquals(OurMapHandoff.OfflineBoard(7), parser.parseHandoff("offlineboard", "id=7"))
-        assertEquals(OurMapHandoff.Ignored, parser.parseHandoff("offlineboard", "id=0"))
-        assertEquals(OurMapHandoff.Ignored, parser.parseHandoff("offlineboard", "id=+7"))
+    fun reportNeedsAPositiveStationId() {
         assertEquals(OurMapHandoff.Report(7, "abc", "Trg"), parser.parseHandoff("report", "id=7&onestop=abc&name=Trg"))
+        assertEquals(OurMapHandoff.Ignored, parser.parseHandoff("report", "id=0"))
+        assertEquals(OurMapHandoff.Ignored, parser.parseHandoff("report", "id=+7"))
+    }
+
+    @Test
+    fun removedCompareAndOfflineBoardAreIgnored() {
+        assertEquals(OurMapHandoff.Ignored, parser.parseHandoff("compare", "itins=%5B%5D"))
+        assertEquals(OurMapHandoff.Ignored, parser.parseHandoff("offlineboard", "id=7"))
     }
 
     @Test

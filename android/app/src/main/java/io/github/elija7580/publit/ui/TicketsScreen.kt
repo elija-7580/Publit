@@ -51,7 +51,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -148,7 +147,6 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
     val now = Instant.now()
     var query by rememberSaveable { mutableStateOf("") }
     var sheet by remember { mutableStateOf(false) }
-    var refreshing by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     var cards by remember { mutableStateOf<List<ReadingCard>>(emptyList()) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -209,12 +207,8 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
         cards = cards.filterNot { it.blobKey == card.blobKey }
     }
 
-    // Wallet passes with an update address (Publit#325): newer versions from the operator, each at most every 6 hours;
-    // pulling down asks again at once.
-    LaunchedEffect(Unit) { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store) }
     Box(Modifier.fillMaxSize()) {
-        androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, modifier = Modifier.fillMaxSize(), onRefresh = {
-            scope.launch { refreshing = true; try { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(store, manual = true) } finally { refreshing = false } }
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = false, modifier = Modifier.fillMaxSize(), onRefresh = {
             reloadReadings()
         }) {
             LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp),
@@ -503,15 +497,6 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PassCard(p, compact = false, store = store) { PassCode(store, p, onTap = { fullCode = true }) }
-            // A Wallet pass that names an update address (Publit#325): newer versions come from the operator.
-            p.webService?.let { ws ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-                    Icon(Icons.Filled.Sync, null, tint = ink.muted, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                    Text(ws.lastUpdated?.let { L10n.f("Updated %@", android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli(),
-                        System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()) } ?: L10n.t("Updates automatically"),
-                        color = ink.muted, fontSize = 13.sp)
-                }
-            }
             if (p.document != null) OutlinedSurfaceButton(L10n.t("Show original")) { original = true }
             // Plan around this ticket (iOS Publit#23, #24): the way to its start, or on from its end.
             if (onPlan != null && (p.origin != null || p.destination != null)) {
@@ -638,11 +623,6 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
             // A Wallet pass (.pkpass, iOS Publit#20): its code and fields as they are, no recognition needed.
             if (io.github.elija7580.publit.tickets.WalletPassImport.isZip(bytes)) {
                 val r = withContext(Dispatchers.Default) { io.github.elija7580.publit.tickets.WalletPassImport.read(bytes) }
-                // Saved before Publit kept the update address (Publit#325): the same pass again turns updates on for it.
-                r.pass.webService?.let { ws ->
-                    store.passes.value.filter { it.webService == null && it.barcode != null && it.barcode == r.pass.barcode }
-                        .forEach { store.setWebService(it.id, ws) }
-                }
                 onRead(PendingImport(r.pass.copy(tripId = tripId), null, null, 0, null)); return@LaunchedEffect
             }
             val pdf = pdfHint || (bytes.size > 4 && String(bytes, 0, 4) == "%PDF")

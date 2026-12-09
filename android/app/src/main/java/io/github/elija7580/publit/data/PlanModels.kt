@@ -12,9 +12,6 @@ data class EncodedPolyline(val points: String = "", val precision: Int = 6, val 
 }
 
 @Serializable
-data class TicketUrls(val ios: String? = null, val android: String? = null, val web: String? = null)
-
-@Serializable
 data class Leg(
     override val mode: String,
     val from: Place,
@@ -32,10 +29,6 @@ data class Leg(
     override val routeShortName: String? = null,
     override val displayName: String? = null,
     val agencyName: String? = null,
-    val agencyUrl: String? = null,
-    val agencyFareUrl: String? = null,
-    /** The feed's booking links (GTFS-Fares / route ticketing), if any. */
-    val ticketUrls: TicketUrls? = null,
     override val routeId: String? = null,
     val tripId: String? = null,
     val cancelled: Boolean? = null,
@@ -44,8 +37,6 @@ data class Leg(
     val legGeometry: EncodedPolyline? = null,
     /** Extra live source that corrected this ride ("ÖBB"). */
     val liveSource: String? = null,
-    val fareTransferIndex: Int? = null,
-    val effectiveFareLegIndex: Int? = null,
     /** Other vehicles for this ride (numLegAlternatives), for the backup of a change. */
     val alternatives: List<List<Leg>>? = null,
     /** Walking instructions (MOTIS steps). */
@@ -85,7 +76,6 @@ data class Itinerary(
     val endTime: ApiInstant,
     val transfers: Int = 0,
     val legs: List<Leg>,
-    val fareTransfers: List<FareTransfer>? = null,
 ) {
     val transitLegs: List<Leg> get() = legs.filter { it.isTransit }
     val isDirect: Boolean get() = transitLegs.isEmpty()

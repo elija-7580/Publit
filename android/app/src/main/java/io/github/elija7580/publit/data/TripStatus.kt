@@ -102,20 +102,3 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
         }
     }
 }
-
-/** How often the open app refreshes a running trip (seconds). */
-object LiveRefresh {
-    const val IDLE = 300L
-
-    fun interval(start: Instant, end: Instant, nextEvent: Instant, now: Instant = Instant.now()): Long {
-        val toStart = start.epochSecond - now.epochSecond
-        if (now >= end) return IDLE
-        if (toStart > 3600) return 600
-        if (toStart > 20 * 60) return 180
-        if (toStart > 0) return 60
-        return if (nextEvent.epochSecond - now.epochSecond > 10 * 60) 120 else 60
-    }
-
-    fun interval(trips: List<Itinerary>, now: Instant = Instant.now()): Long =
-        trips.minOfOrNull { interval(it.startTime, it.endTime, TripStatus.at(now, it).nextEvent, now) } ?: IDLE
-}

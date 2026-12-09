@@ -161,7 +161,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
             searching = null
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, delayFacts = { r -> vm.delayFacts(r) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
+        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, delayFacts = { r -> vm.delayFacts(r) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
@@ -469,7 +469,7 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             val factColor = if (it.isCancelled) ink.danger else ink.muted
             Row(verticalAlignment = Alignment.CenterVertically) {
             changePart?.part?.let { part -> TrainPartGlyph(part); Spacer(Modifier.width(6.dp)) }
-            // Up to the boarding stop: a long stop name is cut here, before the ride's time and the fare.
+            // Up to the boarding stop: a long stop name is cut here, before the ride's time.
             Text(listOfNotNull(
                 // Walking the whole way: "Walk · 1.2 km", not "Direct" (that is a ride without a change).
                 if (it.isDirect) L10n.t("Walk") else if (it.transfers == 0) L10n.t("Direct") else if (it.transfers == 1) L10n.t("1 change") else L10n.f("%lld changes", it.transfers),
@@ -478,10 +478,9 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             ).joinToString(" · "), color = factColor, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false).semantics { changePart?.boardText?.let { b -> stateDescription = b } })
             // Then, always whole: the ride's departure ("10:58", live in the live colour, "+3" when late,
-            // struck through when cancelled), "Connection cancelled" and the fare.
+            // struck through when cancelled) and "Connection cancelled".
             val tail = listOfNotNull(
                 if (it.isCancelled) L10n.t("Connection cancelled") else null,
-                io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount,
             )
             if (departure != null || tail.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
                 departure?.let { d ->
@@ -615,34 +614,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             }
         }
         item("tickets") { tickets() }
-        val products = io.github.elija7580.publit.data.Fares.products(it)
-        if (products.isNotEmpty()) item("fares") { FareCard(it, products) }
     }
     bar()
-    }
-}
-
-@Composable
-private fun FareCard(it: Itinerary, products: List<io.github.elija7580.publit.data.FareProduct>) {
-    val ink = LocalInk.current
-    Column(Modifier.padding(horizontal = 12.dp)) {
-        Text(L10n.t("Fare information"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                io.github.elija7580.publit.data.Fares.estimate(it)?.let { e ->
-                    Row { Text(L10n.t("Fare estimate"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text(e.formattedAmount, fontWeight = FontWeight.SemiBold) }
-                }
-                products.take(6).forEach { p ->
-                    Column {
-                        Row { Text(p.name, Modifier.weight(1f)); Text(p.formattedAmount) }
-                        p.riderCategory?.let { c -> Text(c.riderCategoryName, color = ink.muted, fontSize = 12.sp) }
-                        p.media?.fareMediaName?.let { m -> Text(m, color = ink.muted, fontSize = 12.sp) }
-                    }
-                }
-            }
-        }
-        Text(L10n.t("Experimental operator fare data, not a binding quote. Product options are not necessarily the total trip price. Check eligibility and the operator's price before buying."),
-            color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
     }
 }
 
@@ -1518,7 +1491,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
             vm.route(Endpoint.Here, e); searching = false
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, delayFacts = { r -> vm.delayFacts(r) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
+        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, delayFacts = { r -> vm.delayFacts(r) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {

@@ -6,8 +6,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import io.github.elija7580.publit.ui.profile.AppPreferences
 
 /** "Ink & Dot": warm grey ground, white cards, ink for the main action, yellow dot as the signature. */
@@ -23,6 +25,15 @@ val DarkInk = Ink(Color(0xFF0B0B0C), Color(0xFF19191B), Color(0xFF2A2A2D), Color
 val Signature = Color(0xFFFFC531)
 
 val LocalInk = staticCompositionLocalOf { LightInk }
+
+/** True when the system's "Remove animations" is on: animations then show their end state (Reduce Motion on iOS). */
+@Composable
+internal fun rememberReduceMotion(): Boolean {
+    val context = LocalContext.current
+    return remember {
+        runCatching { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
+    }
+}
 
 @Composable
 fun PublitTheme(content: @Composable () -> Unit) {

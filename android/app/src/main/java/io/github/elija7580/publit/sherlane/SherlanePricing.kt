@@ -88,7 +88,7 @@ data class PriceSummary(
             // The server counts unknown prices with the failed ones in it, as the map's parser does.
             val unknown = maxOf(0, price.unknownPriceCount - failed)
             val totals = price.totals.filter { it.currency.matches(currencyCode) && it.amount.isFinite() && it.amount >= 0.0 }
-            val asOf = price.tickets.mapNotNull { it.priceAsOf }.maxOrNull()
+            val asOf = price.tickets.mapNotNull { if (it.amount == null) null else it.priceAsOf }.minOrNull() // the oldest price, as iOS
             val buy = price.tickets.flatMap { it.purchaseOptions }.distinctBy { it.channel to it.url }
             return PriceSummary(totals, price.tickets, unknown, failed, asOf, buy)
         }

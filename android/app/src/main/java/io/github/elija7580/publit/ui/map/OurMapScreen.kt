@@ -84,7 +84,6 @@ private sealed interface MapDialog {
  *
  * @param onJourney the planner's chosen itinerary, as the JSON the page sent (the trip page consumes it later).
  * @param onStopStar a station or dock star: id, onestop id, name, and whether it is a dock.
- * @param onCompare a comparison request's itineraries JSON.
  * @param onReport a station's feedback handoff.
  */
 @Composable
@@ -92,7 +91,6 @@ fun OurMapScreen(
     onBack: () -> Unit,
     onJourney: (String) -> Unit = {},
     onStopStar: (Int, String, String, Boolean) -> Unit = { _, _, _, _ -> },
-    onCompare: (String) -> Unit = {},
     onReport: (Int) -> Unit = {},
     /** The page's query inputs (`flagged=`, `planfrom=`… `planpick=`), already encoded; empty for none. */
     extraQuery: String = "",
@@ -193,8 +191,6 @@ fun OurMapScreen(
             }
             is OurMapHandoff.Stop -> onStopStar(handoff.stationId, handoff.onestopId, handoff.name, handoff.isDock)
             is OurMapHandoff.Filters -> prefs.edit().putString(FILTERS_KEY, handoff.state).apply()
-            is OurMapHandoff.Compare -> onCompare(handoff.itinerariesJson)
-            is OurMapHandoff.OfflineBoard -> dialog = MapDialog.Message(L10n.t("No offline schedule in this app"))
             is OurMapHandoff.Report -> onReport(handoff.stationId)
             OurMapHandoff.Session -> renewSession()
             OurMapHandoff.Location -> askLocation()

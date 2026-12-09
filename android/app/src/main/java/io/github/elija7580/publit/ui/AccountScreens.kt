@@ -114,14 +114,3 @@ fun AccountScreen(onBack: () -> Unit) {
         problem?.let { item { Text(it, color = ink.danger, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp)) } }
     }
 }
-
-/**
- * The ticket cards of a connection: the operators' links. Publit's own ticket sale (PublitTicketBuyCard) went with
- * the retired Publit account (Sherlane merge); the Sherlane shop is not on Android yet.
- */
-@Composable
-fun ConnectionTickets(it: Itinerary) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TicketLinksCard(it)
-    }
-}

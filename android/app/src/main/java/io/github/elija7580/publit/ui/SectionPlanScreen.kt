@@ -106,7 +106,6 @@ import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
-import io.github.elija7580.publit.data.Fares
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.PlanVia
 import io.github.elija7580.publit.data.RouteOptions
@@ -396,10 +395,6 @@ private fun JourneyCard(model: SectionPlanModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Fmt.time(summary.start, route.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(summary.end, route.legs.lastOrNull()?.to?.tz),
                     fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
-                summary.price?.let { p ->
-                    Text("≈ " + p.formattedAmount, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                        modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = L10n.f("Fare estimate: %@", p.formattedAmount) })
-                }
                 Text(Fmt.duration(summary.durationSeconds.toInt()), fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
             RouteStrip(route, showsTime = true)
@@ -820,7 +815,6 @@ private fun SectionSummary(r: Itinerary, mode: SectionMode, canChoose: Boolean =
             Text(Fmt.time(r.startTime, r.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(r.endTime, r.legs.lastOrNull()?.to?.tz),
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
             if (pinned) Icon(Icons.Filled.PushPin, L10n.t("Connection kept"), Modifier.padding(end = 6.dp).size(14.dp), tint = ink.ink)
-            Fares.estimate(r)?.let { f -> Text("≈ " + f.formattedAmount + "  ", color = ink.muted, fontSize = 13.sp, maxLines = 1) }
             Text(Fmt.duration(r.duration), color = ink.muted, fontSize = 13.sp, maxLines = 1)
             if (canChoose) Icon(Icons.Filled.ExpandMore, null, Modifier.padding(start = 4.dp).size(16.dp), tint = ink.muted)
         }

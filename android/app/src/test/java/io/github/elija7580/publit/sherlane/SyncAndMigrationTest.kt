@@ -37,30 +37,6 @@ class JourneySyncRulesTest {
     }
 }
 
-class TransitousMigrationRulesTest {
-    @Test
-    fun digitsGlobalIdsAndVehicleIdsAreKept() {
-        assertFalse(TransitousIds.isDropped("123"))
-        assertFalse(TransitousIds.isDropped("gt-st-9f2"))
-        assertFalse(TransitousIds.isDropped("sl-st-1"))
-        assertFalse(TransitousIds.isDropped("veh:12:345"))
-    }
-
-    @Test
-    fun anyOtherIdIsDroppedAndNullIsNot() {
-        assertTrue(TransitousIds.isDropped("de-DELFI_de:09162:6"))
-        assertTrue(TransitousIds.isDropped("s-u33d-zagreb-glavni"))
-        assertFalse(TransitousIds.isDropped(null))
-        assertFalse(TransitousIds.isDropped(""))
-    }
-
-    @Test
-    fun aTripIsDroppedWhenAnyOfItsIdsIsDropped() {
-        assertTrue(TransitousIds.anyDropped(listOf("123", "hr-ZET:1234")))
-        assertFalse(TransitousIds.anyDropped(listOf("123", null)))
-    }
-}
-
 class AppUpdateRulesTest {
     @Test
     fun requiredBelowMinimumAvailableBelowLatest() {

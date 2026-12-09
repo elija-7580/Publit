@@ -567,3 +567,12 @@ So läuft es:
 - [x] Home: Hinweise markierter Haltestellen. Der Stern der Karte speicherte die OnestopId, die der Client ablehnte; jetzt löst der Client sie über `stations/resolve` auf, neue Sterne speichern die GlobalId, Lieblingshaltestellen des Kontos kommen in die Liste des Telefons. Doppelte Hinweise werden zu einem, die Karte zeigt je Betreiber eine Zeile.
 - [x] Einstellungen: eine Seite mit Abschnitten statt Startseite mit Unterseiten; Profil hat eine Zeile „Settings“. „Open directions in“ und „Open in Maps“ entfernt.
 - [x] Karten-Skin von Publit nur in der App (Entscheidung des Owners, 09.12.2026): `ui/map/PublitMapSkin.kt` setzt nach jedem Laden die Design-Tokens der Seite (`--accent`, `--bg`, …) auf die „Ink & Dot“-Farben der App, hell oder dunkel wie die App. Nur feste Farb- und Radiuswerte, kein Markup, keine Daten. Die Seite selbst bleibt für alle anderen unverändert.
+- [x] Aufgeräumt (Entscheidung des Owners, 09.12.2026), die App spricht nur noch mit TransitGraph und Sherlane:
+  - Ticket-Links zu fremden Shops entfernt (`TicketLinks`, `PartnerLinks`, `ShopSearch`, `FlixCities`, die Karte „Tickets“ unter einer Verbindung). Gekauft wird nur im Sherlane-Shop.
+  - MOTIS-Preisschätzung entfernt (`Fares.estimate`, Karte „Fare information“, „≈ Preis“ in Verbindungen und in „Plan in sections“, `fareTransfers`). Von `Fares` bleibt nur `format` für die Sherlane-Preise.
+  - Transitous-Reste: `assets/coverage.txt` (las niemand) und die einmalige P8-Bereinigung `TransitousMigration` mit ihrem Hinweis entfernt.
+  - „What's new“-Story (`ReleaseStory`, `ReleaseStoryScreen`, Demos) entfernt; nach einem Update, aus Profil und über `publit://whatsnew` kommt das einfache „What's new“-Blatt. `rememberReduceMotion` liegt jetzt in `Theme.kt`.
+  - Wallet-Pässe holen keine Updates mehr beim Aussteller (`WalletPassUpdates`, `TicketPass.webService`, „Updates automatically“); der Import von `.pkpass` bleibt.
+  - Toter Code: `KeyRow`, `moveActions`, `PlaceText`, `LineDeparturesScreen` (SavedScreen), `LiveRefresh` (TripStatus).
+  - Karten-Übergaben `compare` und `offlineboard` sowie das alte Schema `gtapp://` entfernt (unbekannte Sentinels werden still abgebrochen, `gtapp://` blockiert).
+  - Feedback nur noch über das Sherlane-Formular (`feedback?station=`); die Zeile „Source code and feedback“ (GitHub) in Einstellungen › Über ist weg, die Versionsangabe bleibt.

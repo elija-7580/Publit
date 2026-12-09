@@ -52,11 +52,11 @@ class SherlanePricingTest {
     }
 
     @Test
-    fun asOfIsTheLatestDayNamed() {
+    fun asOfIsTheOldestPricedDay() {
         val price = JourneyPrice(
             tickets = listOf(ticket(TicketPriceState.PRICED, 1.0, "2026-11-02"), ticket(TicketPriceState.PRICED, 2.0, "2026-12-03")),
         )
-        assertEquals("2026-12-03", PriceSummary.of(price).asOf)
+        assertEquals("2026-11-02", PriceSummary.of(price).asOf)
         assertNull(PriceSummary.of(JourneyPrice()).asOf)
     }
 

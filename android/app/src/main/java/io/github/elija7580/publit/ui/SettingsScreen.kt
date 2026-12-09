@@ -92,7 +92,6 @@ import io.github.elija7580.publit.ui.profile.PublitLinks
 const val ONBOARDING_DONE_KEY = "onboardingDone"
 /** The install (first install time) the onboarding was done on; a restored backup on a new install does not match. */
 const val ONBOARDING_INSTALL_KEY = "onboardingInstall"
-private const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
 @Composable
 fun PublitAppIcon(size: Dp) {
@@ -107,7 +106,7 @@ fun PublitAppIcon(size: Dp) {
  * and scrolls to its section.
  */
 @Composable
-fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = null, onStory: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = null, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -305,7 +304,7 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
             }
             Section(SettingsCategory.ABOUT) {
                 run {
-                    Group(null) {
+                    Group(null, footer = listOf("Publit ${BuildConfigInfo.version}")) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             PublitAppIcon(56.dp)
                             Spacer(Modifier.width(14.dp))
@@ -314,12 +313,6 @@ fun SettingsScreen(prefs: SharedPreferences, initialPage: SettingsCategory? = nu
                                 Text(L10n.t("Public transport, without the noise."), color = ink.muted, fontSize = 14.sp)
                             }
                         }
-                    }
-                }
-                // Publit is a community project: what comes next is voted on, so this comes first.
-                run {
-                    Group(null, footer = listOf("Publit ${BuildConfigInfo.version}")) {
-                        LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                     }
                 }
             }
@@ -333,7 +326,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     MAP("Nearby", Icons.Filled.Map, listOf("Departures nearby", "Both directions together", "Show less in Nearby", "Hidden stops")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Export my data", "Data sources", "Diagnostics", "Share diagnostics", "Delete diagnostics")),
-    ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback"));
+    ABOUT("About", Icons.Filled.Info, emptyList());
 
     val title: String get() = L10n.t(key)
 

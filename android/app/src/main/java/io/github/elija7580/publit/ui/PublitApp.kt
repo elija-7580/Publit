@@ -85,7 +85,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
@@ -162,23 +161,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false) || restoredOnFreshInstall) }
         /** A fresh install gets the onboarding, not the "What's new" note. */
         val freshInstall = remember { onboarding }
-        /** The "What's new" story opened from Profile, Settings or publit://whatsnew (without "Try it", as on iOS). */
-        var storyOpen by remember { mutableStateOf(false) }
+        /** "What's new" opened from Profile or publit://whatsnew. */
+        var whatsNewOpen by remember { mutableStateOf(false) }
         val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
         val tripLink by openTrip.collectAsStateWithLifecycle()
         val linkContext = androidx.compose.ui.platform.LocalContext.current
-        // Tickets from Wallet passes that update themselves (Publit#325), each at most every 6 hours, when the app comes to the front.
-        val passUpdateScope = androidx.compose.runtime.rememberCoroutineScope()
-        LifecycleResumeEffect(Unit) {
-            passUpdateScope.launch { io.github.elija7580.publit.tickets.WalletPassUpdates.refresh(passes) }
-            onPauseOrDispose { }
-        }
-        // P8: saved Transitous ids are dropped once on the first start of this build, with a one-line notice.
-        var p8Notice by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            io.github.elija7580.publit.sherlane.TransitousMigration.runOnce(linkContext, trips, favorites)
-            p8Notice = io.github.elija7580.publit.sherlane.TransitousMigration.noticePending(linkContext)
-        }
         // Trips saved on this phone are pushed to the account once it is signed in (the server's journeys).
         val accountState = io.github.elija7580.publit.data.SherlaneAuth.state.collectAsStateWithLifecycle().value
         LaunchedEffect(accountState) {
@@ -188,17 +175,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             }
         }
         io.github.elija7580.publit.sherlane.UpdateNotice(build = io.github.elija7580.publit.BuildConfig.VERSION_CODE)
-        if (p8Notice) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { io.github.elija7580.publit.sherlane.TransitousMigration.noticeShown(linkContext); p8Notice = false },
-                text = { androidx.compose.material3.Text(L10n.t(io.github.elija7580.publit.sherlane.TransitousMigration.NOTICE_TEXT)) },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
-                        io.github.elija7580.publit.sherlane.TransitousMigration.noticeShown(linkContext); p8Notice = false
-                    }) { androidx.compose.material3.Text(L10n.t("OK")) }
-                },
-            )
-        }
         var sharedRoute by remember { mutableStateOf<io.github.elija7580.publit.data.SharedRoute?>(null) }
         var pendingPass by remember { mutableStateOf<PendingImport?>(null) }
         /** A Wallet pass from another app waits for the Tickets tab's screens before its editor opens. */
@@ -264,8 +240,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 val p = favorites.state.value.place(role)
                 if (p == null) openTab(PublitTab.HOME.id) else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
             } else if (link == "whatsnew:") {
-                // publit://whatsnew: the story of this version, as from Settings (e.g. for the CI view check).
-                storyOpen = true
+                // publit://whatsnew: what's new in this version, as from Profile (e.g. for the CI view check).
+                whatsNewOpen = true
             } else if (link == "map:") {
                 // publit://map: the Map tab, e.g. for the website screenshots.
                 openTab(PublitTab.MAP.id)
@@ -499,13 +475,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
                 composable(PublitTab.PROFILE.id) {
-                    ProfileScreen(onOpen = { r -> nav.navigate(r) { launchSingleTop = true } }, onWhatsNew = { storyOpen = true },
+                    ProfileScreen(onOpen = { r -> nav.navigate(r) { launchSingleTop = true } }, onWhatsNew = { whatsNewOpen = true },
                         onTour = { TourGuide.start() })
                 }
                 composable("settings?page={page}", arguments = listOf(
                     androidx.navigation.navArgument("page") { type = androidx.navigation.NavType.StringType; defaultValue = "" })) { e ->
                     val page = e.arguments?.getString("page").orEmpty()
-                    SettingsScreen(prefs, initialPage = SettingsCategory.entries.firstOrNull { it.name == page }, onStory = { storyOpen = true }) { nav.popBackStack() }
+                    SettingsScreen(prefs, initialPage = SettingsCategory.entries.firstOrNull { it.name == page }) { nav.popBackStack() }
                 }
                 composable("account") { AccountScreen(onBack = { nav.popBackStack() }) }
                 composable("personal") { PersonalInfoScreen(onBack = { nav.popBackStack() }) }
@@ -554,11 +530,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) { LaunchSplash() }
         CrashDialog(crashReport)
         // After each update: what's new; never over the onboarding.
-        WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
-            onTry = { _ -> openTab(PublitTab.HOME.id) })
-        if (storyOpen) io.github.elija7580.publit.data.ReleaseStory.all.firstOrNull()?.let { story ->
-            ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
-        }
+        WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash)
+        if (whatsNewOpen) WhatsNewFromSettings { whatsNewOpen = false }
     }
 }
 
@@ -767,7 +740,7 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
     }
     val loaded = it
     when {
-        loaded != null -> ItineraryDetail(loaded, onBack, title = route.toName, tickets = { ConnectionTickets(loaded) },
+        loaded != null -> ItineraryDetail(loaded, onBack, title = route.toName,
             bar = { TripActionBar(trips, loaded, route.fromName, route.toName, onStarted) })
         else -> androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().statusBarsPadding()) {
             androidx.compose.material3.IconButton(onClick = onBack) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }

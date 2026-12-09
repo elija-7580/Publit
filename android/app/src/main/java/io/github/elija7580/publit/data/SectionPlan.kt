@@ -12,7 +12,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -122,9 +121,9 @@ object SectionPlan {
 
     /** The whole journey at a glance (iOS SectionPlanModel.Summary): first departure, last arrival, the rides,
      *  the changes between them (also where one section's ride meets the next one's), the time at the stops, the
-     *  calendar days it touches (1: all on one day) and the sections' fares added up ([price]). */
+     *  calendar days it touches (1: all on one day). */
     data class Summary(val start: Instant, val end: Instant, val rides: Int, val changes: Int, val stayedSeconds: Long,
-                       val days: Int = 1, val price: FareEstimate? = null) {
+                       val days: Int = 1) {
         val durationSeconds: Long get() = end.epochSecond - start.epochSecond
     }
 
@@ -134,22 +133,7 @@ object SectionPlan {
         val rides = chosen.sumOf { r -> r.legs.count { it.isTransit } }
         val stayed = chosen.zipWithNext().sumOf { (a, b) -> maxOf(0L, b.startTime.epochSecond - a.endTime.epochSecond) }
         return Summary(first.startTime, last.endTime, rides, maxOf(0, rides - 1), stayed,
-            days = dayCount(first.startTime, last.endTime, zone), price = price(chosen))
-    }
-
-    /** The fare of the whole journey: the sections' fares added up. Sections on foot, by bike or by car cost nothing
-     *  here; null when a section with a ride has no fare or the currencies differ. */
-    fun price(chosen: List<Itinerary>): FareEstimate? = sum(chosen.filter { it.transitLegs.isNotEmpty() }.map { Fares.estimate(it) })
-
-    fun sum(fares: List<FareEstimate?>): FareEstimate? {
-        var total = BigDecimal.ZERO
-        var currency: String? = null
-        for (fare in fares) {
-            if (fare == null || (currency != null && currency != fare.currency)) return null
-            currency = fare.currency
-            total += BigDecimal.valueOf(fare.amount)
-        }
-        return currency?.let { FareEstimate(total.toDouble(), it) }
+            days = dayCount(first.startTime, last.endTime, zone))
     }
 
     /** [MORNING_HOUR] o'clock on the day after [date]. */

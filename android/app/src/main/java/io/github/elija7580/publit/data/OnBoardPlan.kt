@@ -58,7 +58,7 @@ object OnBoardPlan {
             scheduledEndTime = b.scheduledArrival ?: b.scheduledDeparture ?: end,
             duration = maxOf(0, (end.epochSecond - start.epochSecond).toInt()), distance = null,
             legGeometry = EncodedPolyline(Polyline.encode(cut, geometry?.precision ?: 6), geometry?.precision ?: 6, cut.size),
-            alternatives = null, fareTransferIndex = null, effectiveFareLegIndex = null)
+            alternatives = null)
     }
 
     /** The part of `path` between the points closest to `a` and (after it) to `b`. */

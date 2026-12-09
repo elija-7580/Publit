@@ -3,7 +3,6 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
-import io.github.elija7580.publit.data.FareEstimate
 import io.github.elija7580.publit.data.FirstMile
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
@@ -493,14 +492,6 @@ class SectionPlanTest {
         } finally {
             dir.deleteRecursively()
         }
-    }
-
-    @Test fun theFaresOfTheSectionsAddUp() {
-        fun eur(n: Double) = FareEstimate(n, "EUR")
-        assertEquals(eur(5.5), SectionPlan.sum(listOf(eur(2.5), eur(3.0))))
-        assertNull(SectionPlan.sum(listOf(eur(2.5), null)))
-        assertNull(SectionPlan.sum(listOf(eur(2.5), FareEstimate(3.0, "CHF"))))
-        assertNull(SectionPlan.sum(emptyList()))
     }
 
     /** Every query asked, in order (iOS `Asked` / `recording`). */

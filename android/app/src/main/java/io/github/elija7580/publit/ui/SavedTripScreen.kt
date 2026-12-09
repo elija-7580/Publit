@@ -121,7 +121,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     val search = remember(client) { io.github.elija7580.publit.data.RouteShift.search(client) }
     shifted?.let { moved ->
         androidx.activity.compose.BackHandler { shifted = null }
-        ItineraryDetail(moved, { shifted = null }, title = trip.toName, tickets = { ConnectionTickets(moved) },
+        ItineraryDetail(moved, { shifted = null }, title = trip.toName,
             shift = search, onShifted = { shifted = it },
             bar = { TripActionBar(store, moved, trip.fromName, trip.toName) { } })
         return
@@ -136,10 +136,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
             }
         },
         tickets = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ConnectionTickets(trip.itinerary)
-                tickets(trip)
-            }
+            tickets(trip)
         },
         shift = search, onShifted = { shifted = it },
         bar = { TripActionBar(store, trip.itinerary, trip.fromName, trip.toName) { } })

@@ -21,7 +21,7 @@ import java.time.format.DateTimeParseException
 
 /** Where a navigation inside the map WebView goes. See [OurMapHandoffParser.classify]. */
 sealed interface MapNavigation {
-    /** A handoff sentinel from the map's own origin (or the legacy `gtapp://` form). The screen acts on it. */
+    /** A handoff sentinel from the map's own origin. The screen acts on it. */
     data class Handoff(val handoff: OurMapHandoff) : MapNavigation
 
     /** A page the app loads the map from, or `about:blank`. The WebView shows it. */
@@ -50,12 +50,6 @@ sealed interface OurMapHandoff {
 
     /** `/__gtapp/filters?state=…`: the page's filter snapshot, to remember. */
     data class Filters(val state: String) : OurMapHandoff
-
-    /** `/__gtapp/compare?itins=…`: a comparison request. The compare page is removed in MAUI; the screen passes it on. */
-    data class Compare(val itinerariesJson: String) : OurMapHandoff
-
-    /** `/__gtapp/offlineboard?id=…`: the station's offline schedule was asked for. This app has none. */
-    data class OfflineBoard(val stationId: Int) : OurMapHandoff
 
     /** `/__gtapp/report?id=…&onestop=…&name=…`: the feedback handoff for a station. */
     data class Report(val stationId: Int, val onestopId: String?, val name: String?) : OurMapHandoff
@@ -99,7 +93,6 @@ object OurMapHandoffParser {
     const val MAX_ITINERARIES = 20
     const val MAX_KEY = 19
 
-    private const val LEGACY_PREFIX = "gtapp://"
     private const val MARKER = "/__gtapp/"
     private const val LOOKUP_FAILED = "LookupFailed"
     private val requestIdPattern = Regex("[a-z0-9-]{1,40}")
@@ -115,12 +108,6 @@ object OurMapHandoffParser {
      */
     fun classify(url: String?, mapBase: String): MapNavigation {
         if (url.isNullOrBlank()) return MapNavigation.Block
-
-        // The legacy scheme has no origin to check. Only a cached copy of the page can emit it.
-        if (url.startsWith(LEGACY_PREFIX, ignoreCase = true)) {
-            val kind = pathOf(url).substring(LEGACY_PREFIX.length).trimEnd('/')
-            return MapNavigation.Handoff(parseHandoff(kind, queryOf(url)))
-        }
 
         if (url.trim().equals("about:blank", ignoreCase = true)) return MapNavigation.Internal
 
@@ -156,8 +143,6 @@ object OurMapHandoffParser {
             "prices" -> prices(p["req"], p["keys"], p["itins"])
             "stop" -> stop(p)
             "filters" -> filters(p["state"])
-            "compare" -> compare(p["itins"])
-            "offlineboard" -> intId(p["id"])?.let { OurMapHandoff.OfflineBoard(it) } ?: OurMapHandoff.Ignored
             "report" -> report(p)
             "session" -> OurMapHandoff.Session
             "location" -> OurMapHandoff.Location
@@ -314,12 +299,6 @@ object OurMapHandoffParser {
         if (state.isNullOrEmpty()) return OurMapHandoff.Ignored
         if (state.length > MAX_FILTER_CHARS) return OurMapHandoff.Refused("filters")
         return OurMapHandoff.Filters(state)
-    }
-
-    private fun compare(itins: String?): OurMapHandoff {
-        if (itins.isNullOrEmpty()) return OurMapHandoff.Ignored
-        if (itins.length > MAX_PAYLOAD_CHARS) return OurMapHandoff.Refused("compare")
-        return OurMapHandoff.Compare(itins)
     }
 
     private fun report(p: Map<String, String>): OurMapHandoff {
