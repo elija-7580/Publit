@@ -20,6 +20,10 @@ public enum Palette {
     /// Filled controls with a white label (swipe actions): ink in light mode, dark grey in dark mode,
     /// where light ink would hide the label.
     public static let inkAction = Tone(light: "111111", dark: "3a3a3d")
+    /// The accent on iPad and other wide screens: ink in light mode, dark grey in dark mode (Elijá's
+    /// choice, Dec 2026). iPadOS fills focused and selected rows (sidebar, menus with a keyboard)
+    /// with the accent and writes white on it, so the light ink of dark mode made them unreadable (#367).
+    public static let wideTint = Tone(light: "111111", dark: "3a3a3d")
     /// Route lines on maps, as in Apple Maps: the way still ahead in blue (walks; rides keep their
     /// line colour), the part already behind you in light blue, whatever the mode.
     public static let routeAhead    = Tone(light: "0a7cff", dark: "409cff")

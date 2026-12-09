@@ -243,6 +243,8 @@ struct RootView: View {
                 }
             }
         }
+        // iPad and wide screens: an accent that white text can sit on in dark mode (#367).
+        .tint(wide || UIDevice.current.userInterfaceIdiom == .pad ? Color.wideTint : Color.ink)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rootWidth = $0 }
         .sheet(item: $app.sharedTicketFile) { file in
             PassImportView(sharedURL: file.url)
