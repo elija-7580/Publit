@@ -433,8 +433,11 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             // From your location, leaving now (GoNowView on iOS): when to set off is the first thing.
             if (leave) {
                 val mins = kotlin.math.ceil((it.startTime.epochSecond - java.time.Instant.now().epochSecond) / 60.0).toLong()
-                Text(if (it.isDirect) L10n.t("Walk all the way") else if (mins <= 0) L10n.t("Leave now") else L10n.f("Leave in %lld min", mins),
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (!it.isDirect && mins <= 2) ink.delay else ink.muted)
+                // "Departs in 4 min" / "Board here" when the route starts with the ride; nothing beyond the hour,
+                // where the card's own times already say when (iOS Reach.leaveText, ItineraryRow.leave).
+                io.github.elija7580.publit.data.Reach.cardLeaveText(it, mins.toInt())?.let { text ->
+                    Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (!it.isDirect && mins <= 2) ink.delay else ink.muted)
+                }
             }
             // One quiet line above the route in one style (iOS RouteTagLine): the day, then
             // "✦ Recommended – reason" in ink and the other labels in grey, instead of coloured chips.
@@ -467,43 +470,10 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             }
             // The rides as chips with their full names and a thin strip of how the time is split (iOS build 115).
             if (it.transitLegs.isNotEmpty()) RouteStrip(it, showsTime = timeStrip)
-            val first = it.transitLegs.firstOrNull()
-            // Where to board for the first change, as three cars (iOS: next to "1 change").
-            val changePart = remember(it) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
-            // When the first ride itself leaves, after a walk worth saying (wish #34, iOS RideDeparture).
-            val departure = remember(it) { io.github.elija7580.publit.data.RideDeparture.make(it) }
-            val factColor = if (it.isCancelled) ink.danger else ink.muted
-            Row(verticalAlignment = Alignment.CenterVertically) {
-            changePart?.part?.let { part -> TrainPartGlyph(part); Spacer(Modifier.width(6.dp)) }
-            // Up to the boarding stop: a long stop name is cut here, before the ride's time and the fare.
-            Text(listOfNotNull(
-                // Walking the whole way: "Walk · 1.2 km", not "Direct" (that is a ride without a change).
-                if (it.isDirect) L10n.t("Walk") else if (it.transfers == 0) L10n.t("Direct") else if (it.transfers == 1) L10n.t("1 change") else L10n.f("%lld changes", it.transfers),
-                if (it.isDirect) it.legs.mapNotNull { l -> l.distance }.sum().takeIf { d -> d > 0 }?.let { d -> Fmt.distance(d) } else null,
-                first?.let { f -> L10n.f("%@ from %@", f.lineName, f.from.name) },
-            ).joinToString(" · "), color = factColor, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false).semantics { changePart?.boardText?.let { b -> stateDescription = b } })
-            // Then, always whole: the ride's departure ("10:58", live in the live colour, "+3" when late,
-            // struck through when cancelled), "Connection cancelled" and the fare.
-            val tail = listOfNotNull(
-                if (it.isCancelled) L10n.t("Connection cancelled") else null,
-                io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount,
-            )
-            if (departure != null || tail.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
-                departure?.let { d ->
-                    append(" ")
-                    pushStyle(androidx.compose.ui.text.SpanStyle(
-                        color = if (d.isCancelled) ink.danger else if (d.isLive) ink.live else factColor, fontWeight = FontWeight.SemiBold,
-                        textDecoration = if (d.isCancelled) androidx.compose.ui.text.style.TextDecoration.LineThrough else null))
-                    append(d.time); pop()
-                    d.delayMark?.let { m ->
-                        append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.delay, fontWeight = FontWeight.SemiBold)); append(m); pop()
-                    }
-                }
-                tail.forEach { t -> append(" · "); append(t) }
-            }, color = factColor, fontSize = 13.sp, maxLines = 1, softWrap = false,
-                modifier = Modifier.semantics { departure?.let { d -> contentDescription = (listOf(d.spoken) + tail).joinToString(", ") } })
-            }
+            // Where to get on (with the walk there) on the left, the changes on the right: two facts
+            // with their own symbol instead of one run of text joined by dots (iOS RouteFacts, build 114).
+            RouteFacts(it)
+            if (it.isCancelled) Text(L10n.t("Connection cancelled"), color = ink.danger, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             // "Via Linz Hbf": the stops in between the route was asked to pass (iOS ItineraryRow.viaLine).
             // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
             via?.let { v -> Text("◉ " + v, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
@@ -517,6 +487,76 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
         }
     }
 }
+
+/**
+ * The facts under a route's bar (iOS RouteFacts): where you get on, with the walk there and when the ride
+ * itself leaves ("🚶 6 min  Unter-Meisling Ort · Pl. 3 · 10:58", wish #34), on the right how often you
+ * change (with where to board for the first change) and the fare. Replaces one run of text joined by dots.
+ */
+@Composable
+private fun RouteFacts(it: Itinerary) {
+    val ink = LocalInk.current
+    val color = if (it.isCancelled) ink.danger else ink.muted
+    val first = it.transitLegs.firstOrNull()
+    // Where to board for the first change, as three cars (iOS: next to "1 change").
+    val changePart = remember(it) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
+    // When the first ride itself leaves, after a walk worth saying (wish #34, iOS RideDeparture).
+    val departure = remember(it) { io.github.elija7580.publit.data.RideDeparture.make(it) }
+    val fare = io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).semantics(mergeDescendants = true) {
+            departure?.let { d -> contentDescription = listOfNotNull(first?.let { f -> routeFactsStop(f) }, d.spoken).joinToString(", ") }
+        }, verticalAlignment = Alignment.CenterVertically) {
+            if (first != null) {
+                val walk = io.github.elija7580.publit.data.RideDeparture.walkSeconds(it)
+                val walks = walk >= io.github.elija7580.publit.data.RideDeparture.MINIMUM_WALK_SECONDS
+                // A drive or a bike ride to the station shows its own symbol, not a walker (Publit#308).
+                val access = io.github.elija7580.publit.data.RideDeparture.accessLeg(it)?.mode ?: "WALK"
+                Icon(if (walks) modeIcon(access) else Icons.Filled.Place, null, Modifier.size(15.dp), tint = color)
+                Spacer(Modifier.width(4.dp))
+                if (walks) {
+                    Text(Fmt.duration(walk), color = color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    Spacer(Modifier.width(6.dp))
+                }
+                // The stop name gives way first on a narrow phone; the departure time stays whole.
+                Text(routeFactsStop(first), color = color, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false))
+                departure?.let { d ->
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        append(" · ")
+                        pushStyle(androidx.compose.ui.text.SpanStyle(
+                            color = if (d.isCancelled) ink.danger else if (d.delayMinutes > 0) ink.delay else if (d.isLive) ink.live else color,
+                            fontWeight = FontWeight.SemiBold,
+                            textDecoration = if (d.isCancelled) androidx.compose.ui.text.style.TextDecoration.LineThrough else null))
+                        append(d.time); pop()
+                        d.delayMark?.let { m -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.delay, fontWeight = FontWeight.Bold)); append(m); pop() }
+                    }, color = color, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                }
+            } else {
+                Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = color)
+                Spacer(Modifier.width(4.dp))
+                val meters = it.legs.mapNotNull { l -> l.distance }.sum()
+                Text(if (meters > 0) Fmt.distance(meters) else Fmt.duration(it.duration), color = color, fontSize = 13.sp, maxLines = 1)
+            }
+        }
+        if (!it.isDirect) {
+            Spacer(Modifier.width(12.dp))
+            Row(Modifier.semantics(mergeDescendants = true) { changePart?.boardText?.let { b -> stateDescription = b } },
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (it.transfers == 0) Icons.AutoMirrored.Filled.ArrowForward else Icons.Filled.SwapHoriz, null, Modifier.size(15.dp), tint = color)
+                Spacer(Modifier.width(4.dp))
+                Text(if (it.transfers == 0) L10n.t("Direct") else if (it.transfers == 1) L10n.t("1 change") else L10n.f("%lld changes", it.transfers),
+                    color = color, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                changePart?.part?.let { part -> Spacer(Modifier.width(6.dp)); TrainPartGlyph(part) }
+            }
+        }
+        fare?.let { f -> Text("  ·  $f", color = color, fontSize = 13.sp, maxLines = 1, softWrap = false) }
+    }
+}
+
+/** "Unter-Meisling Ort · Pl. 3": the stop where the first ride starts, with its platform (iOS RouteFacts.stop). */
+internal fun routeFactsStop(leg: io.github.elija7580.publit.data.Leg): String =
+    listOfNotNull(leg.from.name, io.github.elija7580.publit.data.TransitLabels.clean(leg.from.track)?.let { t -> L10n.f("Pl. %@", t) }).joinToString(" · ")
 
 @Composable
 private fun LegBadge(leg: Leg) {
@@ -1300,7 +1340,7 @@ fun TimelineBar(it: Itinerary, start: java.time.Instant, end: java.time.Instant)
             last?.let { p -> if (l.startTime > p) drawLine(ink.muted, androidx.compose.ui.geometry.Offset(x(p), mid), androidx.compose.ui.geometry.Offset(x(l.startTime), mid), 2f,
                 pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 6f))) }
             if (l.isTransit) drawRoundRect(lineStroke(l, ink.dark), androidx.compose.ui.geometry.Offset(x(l.startTime), 0f),
-                androidx.compose.ui.geometry.Size((x(l.endTime) - x(l.startTime)).coerceAtLeast(4f), size.height), androidx.compose.ui.geometry.CornerRadius(6f))
+                androidx.compose.ui.geometry.Size((x(l.endTime) - x(l.startTime)).coerceAtLeast(6.dp.toPx()), size.height), androidx.compose.ui.geometry.CornerRadius(6f))
             else drawLine(ink.hairline, androidx.compose.ui.geometry.Offset(x(l.startTime), mid), androidx.compose.ui.geometry.Offset(x(l.endTime), mid), 6f)
             last = l.endTime
         }

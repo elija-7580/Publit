@@ -155,7 +155,7 @@ object TripGuide {
         }
         return when (step.kind) {
             GuideStep.Kind.WALK -> withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}",
-                L10n.f("Walk to %@", it.legs.drop(step.legIndex + 1).firstOrNull { l -> l.isTransit }?.from?.name ?: leg.to.name)))
+                ModeStyle.goTo(it.legs.drop(step.legIndex + 1).firstOrNull { l -> l.isTransit }?.from?.name ?: leg.to.name, leg.mode)))
             GuideStep.Kind.WAIT -> {
                 val d = leg.shownDirection; val t = TransitLabels.clean(leg.from.track)
                 withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", when {
