@@ -21,6 +21,7 @@ enum LiveChanges {
     }
 
     /// "Pl. 2 → Pl. 3 · R 1990 · Front of the train · Exit B2", the facts after the stop's name.
+    static func detail(_ info: TransferInfo, exit: ExitAdvice?) -> String {
         var parts: [String] = []
         let from = TransitLabels.clean(info.fromTrack).map { L10n.f("Pl. %@", $0) }
         let to = TransitLabels.clean(info.toTrack).map { L10n.f("Pl. %@", $0) }
