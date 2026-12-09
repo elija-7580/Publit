@@ -226,15 +226,15 @@ struct ItineraryDetailView: View {
                                    onShowOnMap: { showOnMap(index) },
                                    onSkip: canChange(leg) ? { skipRide(index) } : nil,
                                    isSkipping: skipping == index)
-                    if let fact = legDelayFacts[index], let text = fact.text {
-                        DelayFactNote(text: text, basis: fact.basisText)
-                    }
                     // Wish #47 (#324): a ride you won't catch, swiped aside; the next one replaces it.
                     .swipeActions(edge: .trailing) {
                         if canChange(leg) {
                             Button { skipRide(index) } label: { Label(L10n.t("Next one"), systemImage: "forward.end") }
                                 .tint(Color.inkAction)
                         }
+                    }
+                    if let fact = legDelayFacts[index], let text = fact.text {
+                        DelayFactNote(text: text, basis: fact.basisText)
                     }
                 }
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
