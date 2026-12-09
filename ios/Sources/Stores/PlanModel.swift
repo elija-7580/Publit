@@ -926,8 +926,6 @@ final class AppState {
     var deepLink: DeepLink?
     /// PDF/image handed to the app by iOS Open In / Copy to Publit.
     var sharedTicketFile: SharedTicketFile?
-    /// A GTFS timetable (.zip) handed to the app by iOS Open In / Copy to Publit (#171).
-    var sharedTimetableFile: SharedTicketFile?
     /// Nearby shows "Where to now?" results (also opened by Siri: "Take me home").
     var showGoNow = false
     /// The first departure board is on screen (or could not load): the launch animation may end.
@@ -939,11 +937,6 @@ final class AppState {
     @ObservationIgnored var nearHere: @MainActor () async -> LatLon? = { nil }
 
     func open(_ url: URL) {
-        if url.isFileURL, url.pathExtension.lowercased() == "zip" {
-            deepLink = nil
-            sharedTimetableFile = SharedTicketFile(url: url)
-            return
-        }
         if url.isFileURL, Features.passes {
             deepLink = nil
             tab = .tickets

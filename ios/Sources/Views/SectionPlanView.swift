@@ -261,14 +261,6 @@ struct SectionPlanView: View {
                         .font(.headline.monospacedDigit())
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 8)
-                    if let price = summary.price {
-                        Text(verbatim: "≈ " + price.formattedAmount)
-                            .font(.footnote.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .layoutPriority(-1)
-                            .accessibilityLabel(Text(verbatim: L10n.f("Fare estimate: %@", price.formattedAmount)))
-                    }
                     DurationFigure(seconds: summary.duration, size: 22)
                 }
                 RouteStrip(itinerary: route)

@@ -83,63 +83,6 @@ extension View {
     }
 }
 
-/// A tab in the iPad layout: the map over the whole screen, the tab's screens in a floating panel.
-struct WideMapScreen<Panel: View>: View {
-    @ViewBuilder var panel: Panel
-    @State private var state = WideMapState()
-
-    var body: some View {
-        GeometryReader { geo in
-            let width = WideLayout.panelWidth(for: geo.size.width)
-            ZStack(alignment: .topLeading) {
-                WideMapCanvas(leadingInset: width + WideLayout.margin * 2)
-                    .ignoresSafeArea()
-                NavigationStack { panel.panelMargins() }
-                    .liveTripBar()
-                    // The panel is a phone-sized column: its screens lay out as on iPhone.
-                    .environment(\.horizontalSizeClass, .compact)
-                    // Only the panel's own edges count: no screen insets or margins from outside it
-                    // (iPhone Duo's upright tab bar narrowed the list, #113; see PanelMargins.swift).
-                    .panelSafeArea()
-                    .frame(width: width)
-                    .frame(maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
-                    .padding(WideLayout.margin)
-            }
-        }
-        .environment(state)
-    }
-}
-
-/// The big map behind the panel.
-struct WideMapCanvas: View {
-    let leadingInset: CGFloat
-    @Environment(WideMapState.self) private var state
-
-    var body: some View {
-        let scene = state.scene
-        ZStack {
-            switch scene {
-            case .explore:
-                // The main map is the map page in a web view. The route scenes below stay native.
-                OurMapView()
-                    .transition(.opacity)
-            case .routes(let its, let selected):
-                WideRoutesMap(itineraries: its, selectedId: selected ?? its.first?.routeKey, leadingInset: leadingInset)
-                    .id(scene.key)
-                    .transition(.opacity)
-            case .route(let it, let focus):
-                WideRoutesMap(itineraries: [it], selectedId: it.routeKey, leadingInset: leadingInset, focusedLeg: focus)
-                    // The same map while steps are tapped: it moves to them instead of starting over.
-                    .id("route|\(it.routeKey)")
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: 0.25), value: scene.key)
-    }
-}
-
 /// Routes on the big map, framed in the part the panel leaves free: the selected one in its line
 /// colours with line badges, start, changes and destination; the others pale underneath.
 struct WideRoutesMap: View {

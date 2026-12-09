@@ -89,3 +89,15 @@ extension Leg {
         return serviceAlerts.filter(\.isTrainDivisionInfo)
     }
 }
+
+/// Links that come from feeds (alerts) open only as web pages. A custom scheme from third-party data could
+/// otherwise start a call, a message or another app.
+enum WebLink {
+    static func url(_ s: String?) -> URL? {
+        guard let s = s?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty else { return nil }
+        let withScheme = s.contains("://") ? s : "https://" + s
+        guard let u = URL(string: withScheme), let scheme = u.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", u.host?.isEmpty == false else { return nil }
+        return u
+    }
+}

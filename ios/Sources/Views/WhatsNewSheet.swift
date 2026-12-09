@@ -5,19 +5,14 @@ private struct ShownNote: Identifiable {
     let items: [WhatsNewItem]
 }
 
-/// The "What's new" note after an update, and the release story it opens first.
+/// The "What's new" note after an update.
 struct WhatsNewSheet: ViewModifier {
-    @Environment(AppState.self) private var app
     /// Captured at launch: true when this start shows the onboarding (fresh install).
     let freshInstall: Bool
     let ready: Bool
     /// The note's items, handed to the sheet as its item: a sheet shown with `isPresented` could
     /// render before the items arrived and show an empty note (seen on build 115).
     @State private var shown: ShownNote?
-    @State private var story: ReleaseStory?
-    private var presented: Binding<Bool> {
-        Binding(get: { shown != nil }, set: { if !$0 { shown = nil } })
-    }
 
     func body(content: Content) -> some View {
         content
@@ -30,12 +25,6 @@ struct WhatsNewSheet: ViewModifier {
                     return
                 }
                 let seen = defaults.integer(forKey: WhatsNew.seenKey)
-                if let found = ReleaseStory.story(seen: seen, current: current) {
-                    try? await Task.sleep(for: .seconds(1.2))
-                    guard !Task.isCancelled else { return }
-                    story = found
-                    return
-                }
                 let new = WhatsNew.items(seen: seen, current: current)
                 guard !new.isEmpty else {
                     if current > seen { defaults.set(current, forKey: WhatsNew.seenKey) }
@@ -47,20 +36,27 @@ struct WhatsNewSheet: ViewModifier {
             }
             .sheet(item: $shown, onDismiss: markSeen) { shown in
                 NavigationStack {
-                    note(shown.items)
+                    WhatsNewNote(items: shown.items) { self.shown = nil }
                 }
                 .presentationDetents([.medium, .large])
             }
-            .fullScreenCover(item: $story, onDismiss: markSeen) { story in
-                ReleaseStoryView(story: story, onTry: { _ in
-                    markSeen()
-                    self.story = nil
-                    app.tab = .home
-                }, onClose: { self.story = nil })
-            }
     }
 
-    private func note(_ items: [WhatsNewItem]) -> some View {
+    private func markSeen() {
+        UserDefaults.standard.set(Int(AppInfo.build) ?? 0, forKey: WhatsNew.seenKey)
+    }
+}
+
+/// The note itself: the items, then Continue. After an update, and again on request from Profile and Settings
+/// (the latest build's items).
+struct WhatsNewNote: View {
+    let items: [WhatsNewItem]
+    let onClose: () -> Void
+
+    /// The items of the newest entry in `ReleaseNotes.json`, for "What's new in Publit" on request.
+    static var latest: [WhatsNewItem] { WhatsNew.entries.first?.items ?? [] }
+
+    var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("What's new in Publit").font(.title2.weight(.bold))
@@ -79,17 +75,13 @@ struct WhatsNewSheet: ViewModifier {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                Button { presented.wrappedValue = false } label: { Text("Continue").frame(maxWidth: .infinity) }
+                Button { onClose() } label: { Text("Continue").frame(maxWidth: .infinity) }
                     .buttonStyle(.soft)
                     .accessibilityIdentifier("whatsNewContinue")
             }
             .padding(24)
         }
         .accessibilityIdentifier("whatsNew")
-    }
-
-    private func markSeen() {
-        UserDefaults.standard.set(Int(AppInfo.build) ?? 0, forKey: WhatsNew.seenKey)
     }
 }
 

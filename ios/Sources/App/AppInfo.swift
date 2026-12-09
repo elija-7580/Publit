@@ -2,9 +2,7 @@ import Foundation
 
 /// Features that are built but not shipped yet.
 enum Features {
-    /// Stored tickets, ticket apps and "Buy ticket" links. Off until the ticket screen is redesigned.
-    static let tickets = false
-    /// Tickets as passes (Tickets tab, trip tickets, Wallet). Replaces `tickets`.
+    /// Tickets as passes (Tickets tab, trip tickets, Wallet).
     static let passes = true
 }
 
@@ -23,8 +21,6 @@ enum AppInfo {
 
     static var repositoryURL: URL { URL(string: contact) ?? URL(string: "https://github.com")! }
     static let websiteURL = URL(string: "https://publit.eu/")!
-    /// Where "Report a problem → By email" goes.
-    static let supportEmail = "support@publit.eu"
     /// Publit's privacy policy and terms of use, on the SherlaneAPI server (Profile → Support and more).
     static let privacyURL = URL(string: "https://api.sherlane.unseenhorizonshq.com/legal/privacy.html")!
     static let termsURL = URL(string: "https://api.sherlane.unseenhorizonshq.com/legal/terms.html")!

@@ -65,12 +65,9 @@ final class OurMapHandoffParserTests: XCTestCase {
         XCTAssertEqual(parser.parse(sentinel("filters", "state=" + escape(state))), .filters(state: state))
     }
 
-    func testCompareHandoffIsRecognisedAndIgnored() {
-        XCTAssertEqual(parser.parse(sentinel("compare", "ids=1,2")), .compare)
-    }
-
-    func testOfflineBoardHandoffReadsTheStation() {
-        XCTAssertEqual(parser.parse(sentinel("offlineboard", "id=7")), .offlineBoard(stationID: "7"))
+    func testRemovedHandoffsAreIgnoredButCancelled() {
+        XCTAssertEqual(parser.parse(sentinel("compare", "ids=1,2")), .ignored(kind: "compare"))
+        XCTAssertEqual(parser.parse(sentinel("offlineboard", "id=7")), .ignored(kind: "offlineboard"))
     }
 
     func testReportHandoffReadsTheStation() {
@@ -87,8 +84,10 @@ final class OurMapHandoffParserTests: XCTestCase {
         XCTAssertEqual(parser.parse(sentinel("location", "reason=denied")), .location)
     }
 
-    func testLegacySchemeIsAcceptedWithoutAnOrigin() {
-        XCTAssertEqual(parser.parse(URL(string: "gtapp://session?reason=expired")!), .session)
+    func testLegacySchemeIsCancelled() {
+        let url = URL(string: "gtapp://session?reason=expired")!
+        XCTAssertNil(parser.parse(url))
+        XCTAssertEqual(parser.verdict(for: url), .cancel)
     }
 
     func testUnknownSentinelFromTheMapIsIgnoredButCancelled() {

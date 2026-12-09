@@ -742,13 +742,6 @@ extension SectionPlanTests {
         XCTAssertEqual(reloaded.drafts.count, SectionPlanDrafts.limit - 1)
     }
 
-    func testTheFaresOfTheSectionsAddUp() {
-        let eur = { (n: Decimal) in FareEstimate(amount: n, currency: "EUR") }
-        XCTAssertEqual(SectionPlanModel.sum([eur(2.5), eur(3)]), eur(5.5))
-        XCTAssertNil(SectionPlanModel.sum([eur(2.5), nil]), "a section without a fare: no total")
-        XCTAssertNil(SectionPlanModel.sum([eur(2.5), FareEstimate(amount: 3, currency: "CHF")]))
-        XCTAssertNil(SectionPlanModel.sum([]))
-    }
 
     /// Dec 2026, "Plan in sections is slow": a section leaving at a set time is searched ahead, side by side with
     /// the one in front, and that answer is used (asked once); a guess that turns out wrong is searched again.

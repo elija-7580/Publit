@@ -105,16 +105,13 @@ final class CalendarSuggestions {
         return s
     }
 
-    /// Coordinates for the event's place: the calendar's own pin, else an address lookup
-    /// (Apple's place search first, then the open geocoder). Only called when its route is opened.
+    /// Coordinates for the event's place: the calendar's own pin, else an address lookup in the map's search.
+    /// Only called when its route is opened.
     func resolve(_ a: CalendarAppointment, near: LatLon?) async -> SavedPlace? {
         if let c = a.coordinate { return a.place(at: c) }
         guard resolving == nil else { return nil }
         resolving = a.id
         defer { resolving = nil }
-        if let m = await AppleSearch.places(a.searchText, near: near).first {
-            return a.place(at: LatLon(lat: m.lat, lon: m.lon))
-        }
         if let m = try? await TransitousClient.shared.geocode(a.searchText, near: near).first {
             return a.place(at: LatLon(lat: m.lat, lon: m.lon))
         }

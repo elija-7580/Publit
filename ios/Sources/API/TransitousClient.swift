@@ -14,12 +14,6 @@ struct APIError: LocalizedError {
 final class TransitousClient: @unchecked Sendable {
     static let shared = TransitousClient()
 
-    /// Transitous, no longer asked by any request. Kept only because the MOTIS query helpers below are still read by tests.
-    static let transitousURL = URL(string: "https://api.transitous.org")!
-
-    /// Our own MOTIS servers are gone from the app: the map plans. Kept with `backupServer` for the same reason.
-    static let backupServer = URL(string: "https://europe.motis-project.de")!
-
     private let mapApi: TransitGraphClient
     let cache: ResponseCache
     let decoder: JSONDecoder
@@ -528,34 +522,6 @@ final class TransitousClient: @unchecked Sendable {
         path.split(separator: "/").last.map(String.init) ?? path
     }
 
-    static let backupTimeout: TimeInterval = 15
-
-    /// Same path and query on another server.
-    static func moved(_ url: URL, to server: URL) -> URL {
-        guard var c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
-        c.scheme = server.scheme
-        c.host = server.host
-        c.port = server.port
-        return c.url ?? url
-    }
-
-    /// The server is overloaded or broken; another one may answer. 4xx is the request's fault.
-    static func serverFailed(status: Int) -> Bool { status == 429 || status >= 500 }
-
-    /// The server could not be reached. Not when the iPhone itself is offline or the request was
-    /// cancelled: another server would fail the same way.
-    static func shouldFailOver(_ error: Error) -> Bool {
-        guard let e = error as? URLError else { return false }
-        switch e.code {
-        case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed, .timedOut, .networkConnectionLost,
-             .secureConnectionFailed, .badServerResponse, .cannotParseResponse, .serverCertificateUntrusted,
-             .serverCertificateHasBadDate, .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot:
-            return true
-        default:
-            return false
-        }
-    }
-
     /// Tries once more after `delay` when the connection dropped or the server answered 502–504,
     /// and after `busyDelay` when Transitous asked to slow down (429): a burst of searches passes
     /// in a second or two, asking again at once would only extend it.
@@ -684,85 +650,6 @@ enum DateParsing {
         } ?? nil
     }
     static func format(_ d: Date) -> String { plain.string(from: d) }
-}
-
-/// Shares downloads by URL. Each caller can leave immediately on cancellation;
-/// only abandoning the last waiter cancels the underlying URLSession request.
-actor RequestCoalescer {
-    typealias Result = (Data, Int)
-    private struct Flight {
-        let id: UUID
-        let task: Task<Void, Never>
-        var waiters: [UUID: CheckedContinuation<Result, Error>]
-    }
-    private var running: [String: Flight] = [:]
-
-    func run(_ key: String, _ load: @escaping @Sendable () async throws -> Result) async throws -> Result {
-        try Task.checkCancellation()
-        let waiter = UUID()
-        return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                guard !Task.isCancelled else { continuation.resume(throwing: CancellationError()); return }
-                if running[key] != nil {
-                    running[key]!.waiters[waiter] = continuation
-                } else {
-                    let id = UUID()
-                    let task = Task {
-                        let result: Swift.Result<Result, Error>
-                        do { result = .success(try await load()) } catch { result = .failure(error) }
-                        finish(key, id: id, result: result)
-                    }
-                    running[key] = Flight(id: id, task: task, waiters: [waiter: continuation])
-                }
-            }
-        } onCancel: {
-            Task { await self.cancel(key, waiter: waiter) }
-        }
-    }
-
-    private func finish(_ key: String, id: UUID, result: Swift.Result<Result, Error>) {
-        guard let flight = running[key], flight.id == id else { return }
-        running[key] = nil
-        for waiter in flight.waiters.values { waiter.resume(with: result) }
-    }
-
-    private func cancel(_ key: String, waiter: UUID) {
-        guard let continuation = running[key]?.waiters.removeValue(forKey: waiter) else { return }
-        continuation.resume(throwing: CancellationError())
-        if let flight = running[key], flight.waiters.isEmpty {
-            running[key] = nil
-            flight.task.cancel()
-        }
-    }
-
-    var count: Int { running.count }
-}
-
-/// Remembers that Transitous failed, so the next requests go to the backup server first.
-/// After `holdOff` Transitous is asked first again; an answer from it ends the failover.
-final class ServerFailover: @unchecked Sendable {
-    static let holdOff: TimeInterval = 180
-    private let lock = NSLock()
-    private var primaryDownSince: Date?
-
-    func primaryFirst(now: Date = Date()) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        guard let since = primaryDownSince else { return true }
-        return now.timeIntervalSince(since) >= Self.holdOff
-    }
-
-    func primaryFailed(now: Date = Date()) {
-        lock.lock(); primaryDownSince = now; lock.unlock()
-    }
-
-    func primaryAnswered() {
-        lock.lock(); primaryDownSince = nil; lock.unlock()
-    }
-
-    func reset() { primaryAnswered() }
-
-    /// Requests go to the backup server right now.
-    var onBackup: Bool { !primaryFirst() }
 }
 
 /// How far a place search is pulled towards where you are. Reported from Milan: a major street in

@@ -17,7 +17,6 @@ struct OurMapView: View {
     var onJourney: (String) -> Void = { _ in }
     var onStopStar: (OurMapStopStar) -> Void = { _ in }
     var onReport: (OurMapStationReport) -> Void = { _ in }
-    var onCompare: () -> Void = {}
 
     @State private var controller = OurMapController()
     @Environment(\.scenePhase) private var scenePhase
@@ -42,14 +41,10 @@ struct OurMapView: View {
             controller.onJourney = onJourney
             controller.onStopStar = onStopStar
             controller.onReport = onReport
-            controller.onCompare = onCompare
             controller.load(request)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { controller.sceneBecameActive() }
-        }
-        .alert(L10n.t("No offline schedule in this app"), isPresented: alertBinding(.offlineSchedule)) {
-            Button(L10n.t("OK"), role: .cancel) {}
         }
         .alert(L10n.t("Location is off"), isPresented: alertBinding(.locationOff)) {
             Button(L10n.t("Open Settings")) { controller.openSettings() }
@@ -163,7 +158,6 @@ final class OurMapController {
     }
 
     enum Alert: Equatable {
-        case offlineSchedule
         case locationOff
     }
 
@@ -175,7 +169,6 @@ final class OurMapController {
     var onJourney: (String) -> Void = { _ in }
     var onStopStar: (OurMapStopStar) -> Void = { _ in }
     var onReport: (OurMapStationReport) -> Void = { _ in }
-    var onCompare: () -> Void = {}
 
     @ObservationIgnored let webView: WKWebView
     @ObservationIgnored let parser: OurMapHandoffParser
@@ -258,10 +251,6 @@ final class OurMapController {
             onStopStar(star)
         case .filters(let state):
             filters = state
-        case .compare:
-            onCompare()
-        case .offlineBoard:
-            alert = .offlineSchedule
         case .report(let report):
             onReport(report)
         case .session:

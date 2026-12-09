@@ -149,8 +149,6 @@ struct Leg: Codable, Sendable, RouteStyled {
     var legGeometry: EncodedPolyline
     /// Bike or scooter sharing for `RENTAL` legs.
     var rental: LegRental? = nil
-    var fareTransferIndex: Int? = nil
-    var effectiveFareLegIndex: Int? = nil
     /// Walking (and cycling) directions: streets, stairs and levels, each with its piece of the path.
     var steps: [StepInstruction]? = nil
     /// The planner says the vehicle continues from the previous leg (stay seated).
@@ -233,7 +231,6 @@ struct Itinerary: Codable, Identifiable, Sendable {
     var endTime: Date
     let transfers: Int
     var legs: [Leg]
-    var fareTransfers: [FareTransfer]? = nil
     /// Only for a route built leg by leg (#91, `RouteBuilder`): the planned routes it is made of,
     /// in order. Routes from the server, saved trips and older versions have none.
     var builtFrom: [RoutePart]? = nil
@@ -517,8 +514,6 @@ struct StopTime: Decodable, Identifiable, Sendable, RouteStyled {
     var nextStops: UpcomingStops? = nil
     /// Extra real-time source that corrected this departure ("Wiener Linien"), see `LiveOverlay`.
     var liveSource: String? = nil
-    /// From a timetable the user added (Settings → Own timetables, #171): its name. Scheduled times only.
-    var ownTimetable: String? = nil
 
     /// By the timetable time where known: a new delay must not turn a row into a different row
     /// (in a list that would close a screen opened from it).

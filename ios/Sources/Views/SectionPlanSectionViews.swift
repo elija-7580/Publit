@@ -226,12 +226,6 @@ struct SectionSummary: View {
                     Image(systemName: "pin.fill").font(.caption.weight(.bold)).foregroundStyle(Color.ink)
                         .accessibilityLabel(Text("Connection kept"))
                 }
-                if let fare = route.fareEstimate {
-                    Text(verbatim: "≈ " + fare.formattedAmount)
-                        .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .layoutPriority(-1)
-                }
                 Text(verbatim: Fmt.duration(seconds: route.duration))
                     .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                     .lineLimit(1)

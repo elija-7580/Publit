@@ -37,7 +37,6 @@ extension Itinerary {
         // Where to ride and which exit, worked out here while the walking directions are still there.
         var it = withExitAdvice()
         it.legs = it.legs.map { $0.forWatch() }
-        it.fareTransfers = nil
         return it
     }
 }
@@ -59,8 +58,6 @@ extension TicketPass {
         p.notes = nil
         p.logo = nil
         p.legacyId = nil
-        // The update address and its token stay on the iPhone, which does the updating (#325).
-        p.webService = nil
         if let b = barcode {
             p.barcode = TicketPass.Barcode(format: b.format, altText: b.altText)
         }

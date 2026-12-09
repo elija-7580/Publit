@@ -40,10 +40,11 @@ struct ProfileView: View {
         .sheet(isPresented: $showingFeedback) {
             NavigationStack { SherlaneFeedbackSheet(stationName: nil) }
         }
-        .fullScreenCover(isPresented: $showingStory) {
-            if let story = ReleaseStory.all.first {
-                ReleaseStoryView(story: story, onClose: { showingStory = false })
+        .sheet(isPresented: $showingStory) {
+            NavigationStack {
+                WhatsNewNote(items: WhatsNewNote.latest) { showingStory = false }
             }
+            .presentationDetents([.medium, .large])
         }
     }
 
@@ -279,7 +280,7 @@ struct ProfileView: View {
             .inkCard()
             .accessibilityIdentifier("profileTerms")
 
-            if ReleaseStory.all.first != nil {
+            if !WhatsNewNote.latest.isEmpty {
                 Button {
                     showingStory = true
                 } label: {

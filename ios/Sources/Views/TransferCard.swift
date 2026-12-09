@@ -99,7 +99,7 @@ struct TrainDivisionNotice: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if !alert.headerText.isEmpty { Text(verbatim: alert.headerText).font(.subheadline.weight(.medium)) }
                         if !alert.descriptionText.isEmpty { Text(verbatim: alert.descriptionText).font(.subheadline) }
-                        if let url = TicketLinks.webURL(alert.url) { Link("Operator details", destination: url) }
+                        if let url = WebLink.url(alert.url) { Link("Operator details", destination: url) }
                     }
                 }
                 Text(verbatim: L10n.transfer("Check the destination of your train section. Carriage allocation is not available in Publit."))

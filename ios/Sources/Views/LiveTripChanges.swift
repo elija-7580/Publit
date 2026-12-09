@@ -49,52 +49,6 @@ enum LiveChanges {
     }
 }
 
-/// The next change, always under the stage card: where, the minutes to change, platforms, which exit.
-/// A tap opens the change (the wait for the next vehicle) with the change guide.
-struct NextChangeCard: View {
-    let info: TransferInfo
-    let exit: ExitAdvice?
-    let onTap: () -> Void
-
-    static let height: CGFloat = 68
-
-    var body: some View {
-        let tint = LiveChanges.tint(info)
-        HStack(spacing: 12) {
-            Image(systemName: tint == .danger ? "exclamationmark.triangle.fill" : "arrow.triangle.swap")
-                .font(.title3.weight(.semibold)).foregroundStyle(tint == .secondary ? Color.ink : tint)
-                .frame(width: 36)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.f("Change at %@", info.arrivalStop.name)).font(.headline).lineLimit(1)
-                Text(verbatim: LiveChanges.detail(info, exit: exit))
-                    .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-            }
-            Spacer(minLength: 8)
-            if !info.isCancelled && !info.isMissed {
-                // Numbers first: the minutes left to change, large and tabular, the unit small.
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(verbatim: "\(max(0, info.spareSeconds / 60))").font(.title2.weight(.heavy).monospacedDigit())
-                        .foregroundStyle(tint == .secondary ? Color.ink : tint)
-                    Text(verbatim: "min").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
-                }
-                .accessibilityHidden(true)
-            }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.primary.opacity(0.06)))
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .onTapGesture(perform: onTap)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [L10n.f("Change at %@", info.arrivalStop.name), LiveChanges.spare(info),
-                                            LiveChanges.detail(info, exit: exit)].joined(separator: ", ")))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("liveNextChange")
-    }
-}
-
 /// A change as its own row in the trip's timeline, between the ride that ends there and the next one.
 struct LiveChangeRow: View {
     let info: TransferInfo

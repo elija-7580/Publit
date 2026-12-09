@@ -170,25 +170,6 @@ enum WalletPassBuilder {
     }
 }
 
-/// Produces the detached PKCS #7 signature of manifest.json.
-protocol WalletPassSigning: Sendable {
-    func signature(passJSON: Data, manifest: Data) async throws -> Data
-}
-
-enum WalletPassExport {
-    /// `images` needs at least icon.png; icon@2x.png and icon@3x.png are recommended.
-    static func make(pass: TicketPass, images: [String: Data], config: WalletPassConfig,
-                     signer: any WalletPassSigning, calendar: Calendar = .current) async throws -> Data {
-        guard images["icon.png"] != nil else { throw WalletPassError.missingIcon }
-        let json = try WalletPassBuilder.passJSON(for: pass, config: config, calendar: calendar)
-        var files = images
-        files["pass.json"] = json
-        let manifest = try WalletPassBuilder.manifest(files)
-        let signature = try await signer.signature(passJSON: json, manifest: manifest)
-        return WalletPassBuilder.package(files: files, manifest: manifest, signature: signature)
-    }
-}
-
 private extension Array {
     var nilIfEmpty: [Element]? { isEmpty ? nil : self }
 }

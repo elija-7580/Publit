@@ -11,12 +11,6 @@ final class PassStore {
     @ObservationIgnored let documentDirectory: URL
     @ObservationIgnored private var commitTail: Task<Void, Never>?
     @ObservationIgnored private var revision = 0
-    /// IDs of first-version tickets already taken over, also when their pass was deleted later,
-    /// so a deleted ticket does not come back on the next launch or update.
-    @ObservationIgnored private let importedLegacyFile: JSONFile<[String]>
-    @ObservationIgnored private var importedLegacyIds: Set<String> = []
-    /// Called with the old ticket's ID when its pass is deleted, so the first-version copy goes too.
-    @ObservationIgnored var onRemoveLegacy: ((String) -> Void)?
 
     /// Documents above this size are rejected; tickets are a few pages at most.
     static let maxDocumentBytes = 25 * 1024 * 1024
@@ -32,8 +26,6 @@ final class PassStore {
         documentDirectory = dir.appendingPathComponent("passes", isDirectory: true)
         try? FileManager.default.createDirectory(at: documentDirectory, withIntermediateDirectories: true)
         passes = file.loadList() ?? []
-        importedLegacyFile = JSONFile(name: "imported-legacy-tickets.json", directory: dir)
-        importedLegacyIds = Set(importedLegacyFile.load() ?? []).union(passes.compactMap(\.legacyId))
     }
 
     func pass(_ id: String) -> TicketPass? { passes.first { $0.id == id } }
@@ -186,80 +178,13 @@ final class PassStore {
         persist()
     }
 
-    /// The update address of an imported Wallet pass (#325), without counting as an edit of the ticket.
-    func setWebService(_ webService: TicketPass.WebService?, for id: String) {
-        guard let i = passes.firstIndex(where: { $0.id == id }), passes[i].webService != webService else { return }
-        passes[i].webService = webService
-        persist()
-    }
-
-    /// A newer version of an imported Wallet pass from its server, merged into the latest saved state
-    /// (the user may have edited the ticket while it was loading).
-    func applyWalletUpdate(_ newer: TicketPass, lastModified: String?, to id: String, now: Date = .now) {
-        guard let i = passes.firstIndex(where: { $0.id == id }) else { return }
-        passes[i] = WalletPassUpdates.merged(passes[i], with: newer, lastModified: lastModified, now: now)
-        persist()
-    }
-
     func remove(_ id: String) {
-        let legacyId = pass(id)?.legacyId
         if let p = pass(id) {
             if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
             if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
         }
         passes.removeAll { $0.id == id }
         persist()
-        if let legacyId {
-            rememberImported([legacyId])
-            onRemoveLegacy?(legacyId)
-        }
-    }
-
-    /// The tickets after an iCloud sync (`ICloudSync`, wish #59). A ticket deleted on another device takes its
-    /// original and logo on this one with it; tickets from another device come without their original.
-    func applyCloud(_ new: [TicketPass]) {
-        guard new != passes else { return }
-        let kept = Set(new.map(\.id))
-        for p in passes where !kept.contains(p.id) {
-            if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
-            if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
-            if let legacyId = p.legacyId {
-                rememberImported([legacyId])
-                onRemoveLegacy?(legacyId)
-            }
-        }
-        passes = new
-        persist()
-    }
-
-    /// Takes over tickets from the first ticket version (screenshot + name + validity). Runs once per ticket:
-    /// a ticket deleted after the takeover stays deleted.
-    @discardableResult
-    func importLegacy(_ tickets: [Ticket], imageDirectory: URL, now: Date = .now) -> Int {
-        var count = 0
-        for t in tickets where !importedLegacyIds.contains(t.id) && !passes.contains(where: { $0.legacyId == t.id }) {
-            var pass = TicketPass(title: t.name, category: t.kind == .pass ? .period : .single, validUntil: t.validUntil,
-                                  tripId: t.tripId, legacyId: t.id, createdAt: t.addedAt, updatedAt: now)
-            if let file = t.imageFile {
-                let source = imageDirectory.appendingPathComponent(file)
-                let name = "\(pass.id).img"
-                if (try? FileManager.default.copyItem(at: source, to: documentDirectory.appendingPathComponent(name))) != nil {
-                    pass.document = TicketPass.Document(file: name, kind: .image, page: 0)
-                }
-            }
-            if let link = t.appLink { pass.notes = link }
-            passes.append(pass)
-            count += 1
-        }
-        if count > 0 { persist() }
-        rememberImported(tickets.map(\.id))
-        return count
-    }
-
-    private func rememberImported(_ ids: [String]) {
-        let before = importedLegacyIds.count
-        importedLegacyIds.formUnion(ids)
-        if importedLegacyIds.count != before { importedLegacyFile.saveInBackground(importedLegacyIds.sorted()) }
     }
 
     private func persist() { revision += 1; file.saveInBackground(passes) }

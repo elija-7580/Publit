@@ -15,7 +15,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .travel: return L10n.t("Travel preferences")
         case .map: return L10n.t("Map")
         case .stations: return L10n.t("Stations")
-        case .tickets: return Features.tickets ? L10n.t("Tickets") : L10n.t("Apple Watch")
+        case .tickets: return L10n.t("Apple Watch")
         case .notifications: return L10n.t("Notifications")
         case .data: return L10n.t("Data")
         case .diagnostics: return L10n.t("Diagnostics")
@@ -28,7 +28,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .travel: return "figure.walk.departure"
         case .map: return "map"
         case .stations: return "tram.fill"
-        case .tickets: return Features.tickets ? "ticket" : "applewatch"
+        case .tickets: return "applewatch"
         case .notifications: return "bell"
         case .data: return "externaldrive"
         case .diagnostics: return "stethoscope"
@@ -36,22 +36,20 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Tickets and the watch only when either is in this build.
-    var isShown: Bool { self != .tickets || Features.tickets || Features.passes }
+    /// The watch page only when tickets go to the watch in this build.
+    var isShown: Bool { self != .tickets || Features.passes }
 
     /// The settings on this page, by the words on screen (catalog keys), for the search.
     var settings: [String] {
         switch self {
         case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
                               "Smart routing", "Changes", "Calendar", "Appointments as destinations"]
-        case .map: return ["Nearby", "Map style", "Points of interest",
-                           "Open directions in"]
-        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]
-        case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
-            + (Features.passes ? ["Tickets on Apple Watch"] : [])
+        case .map: return ["Nearby", "Map style", "Points of interest"]
+        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Show less in Nearby", "Hidden stops"]
+        case .tickets: return Features.passes ? ["Tickets on Apple Watch"] : []
         case .notifications: return ["Disruptions on saved lines"]
-        case .data: return (ICloudSync.isAvailable ? ["Sync with iCloud"] : []) + ["Own timetables", "Export my data"]
-        case .diagnostics: return ["Share diagnostics", "Report a problem", "Delete diagnostics"]
+        case .data: return ["Export my data"]
+        case .diagnostics: return ["Share diagnostics", "Delete diagnostics"]
         case .about: return ["Source code and feedback", "Privacy policy", "Version"]
         }
     }

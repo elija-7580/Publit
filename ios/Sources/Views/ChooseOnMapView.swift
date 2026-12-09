@@ -5,7 +5,8 @@ import MapKit
 /// Maps; move the map under it. The map behaves like any map (pinch, double-tap to zoom in, two-finger
 /// tap to zoom out, rotate): no own tap gesture on it, which used to swallow double-taps and made the
 /// map jump (feedback 2026-11-17). The pin lifts while the map moves and sets down where it stops;
-/// "Confirm location" fills the field with that point (and the street, once it is known).
+/// "Confirm location" fills the field with that point, named "Dropped pin" (no address lookup: the app asks
+/// only its own servers).
 /// Nothing else in the planner changes.
 struct ChooseOnMapView: View {
     /// Where the map opens: where you are (else wherever MapKit starts).
@@ -14,11 +15,8 @@ struct ChooseOnMapView: View {
 
     @State private var camera: MapCameraPosition
     @State private var center: LatLon?
-    @State private var address: String?
-    @State private var lookingUp = false
     /// The map is being moved: the pin is lifted.
     @State private var moving = false
-    @State private var geocoder = CLGeocoder()
 
     init(start: LatLon?, onConfirm: @escaping (SavedPlace) -> Void) {
         self.start = start
@@ -44,16 +42,14 @@ struct ChooseOnMapView: View {
                 .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
                 .onMapCameraChange(frequency: .continuous) { _ in
                     guard !moving else { return }
-                    address = nil
                     withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { moving = true }
                 }
                 .onMapCameraChange(frequency: .onEnd) { _ in
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { moving = false }
                     guard let c = proxy.convert(tip, from: .local) else { return }
                     let point = LatLon(lat: c.latitude, lon: c.longitude)
-                    guard point.isValidCoordinate, point != center || address == nil else { return }
+                    guard point.isValidCoordinate else { return }
                     center = point
-                    lookUp(point)
                 }
                 .overlay { CenterPin(lifted: moving).allowsHitTesting(false) }
                 .sensoryFeedback(.impact(weight: .light), trigger: moving) { was, now in was && !now }
@@ -63,26 +59,24 @@ struct ChooseOnMapView: View {
         .navigationTitle("Choose on map")
         .navigationBarTitleDisplayMode(.inline)
         .screenTrail("Choose on map")
-        .onDisappear { geocoder.cancelGeocode() }
     }
 
     private var confirmBar: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "mappin.and.ellipse").foregroundStyle(.secondary)
-                if let address {
-                    Text(verbatim: address).font(.subheadline.weight(.semibold)).lineLimit(2)
+                if let center, !moving {
+                    Text(verbatim: String(format: "%.5f, %.5f", center.lat, center.lon))
+                        .font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1)
                 } else {
-                    Group {
-                        if lookingUp || moving { Text("Finding the address…") } else { Text("Move the map to place the pin") }
-                    }
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    Text("Move the map to place the pin")
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
             }
             Button {
                 guard let center else { return }
-                onConfirm(Self.place(at: center, address: address))
+                onConfirm(Self.place(at: center))
             } label: {
                 Text("Confirm location").frame(maxWidth: .infinity)
             }
@@ -96,26 +90,9 @@ struct ChooseOnMapView: View {
         .padding(.bottom, 8)
     }
 
-    /// The street and number under the pin, to show and to name the place.
-    private func lookUp(_ point: LatLon) {
-        geocoder.cancelGeocode()
-        address = nil
-        lookingUp = true
-        geocoder.reverseGeocodeLocation(CLLocation(latitude: point.lat, longitude: point.lon)) { marks, _ in
-            DispatchQueue.main.async {
-                // A later move wins: only the answer for the point the pin is on now counts.
-                guard center == point else { return }
-                lookingUp = false
-                guard let mark = marks?.first else { return }
-                let street = [mark.thoroughfare, mark.subThoroughfare].compactMap { $0 }.joined(separator: " ")
-                address = street.isEmpty ? (mark.name ?? mark.locality) : street
-            }
-        }
-    }
-
-    /// The pinned point as a place: named after its street when known, else "Dropped pin".
-    static func place(at point: LatLon, address: String?) -> SavedPlace {
-        SavedPlace(match: .picked(name: address ?? L10n.t("Dropped pin"), at: point))
+    /// The pinned point as a place, named "Dropped pin".
+    static func place(at point: LatLon) -> SavedPlace {
+        SavedPlace(match: .picked(name: L10n.t("Dropped pin"), at: point))
     }
 }
 

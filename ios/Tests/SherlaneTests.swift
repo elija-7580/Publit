@@ -196,45 +196,6 @@ final class SherlaneTests: XCTestCase {
         XCTAssertTrue(SherlaneUsualChangeLedger.markIfNew(routeID: 5, signature: "line-6-cancelled", defaults: suite))
     }
 
-    // MARK: - Tracking rules
-
-    func testOnlyACityRideNearItsDepartureMayBeReplacedByItself() {
-        XCTAssertEqual(SherlaneTracking.rideKind(mode: "BUS", departsIn: 5 * 60), .city)
-        XCTAssertEqual(SherlaneTracking.rideKind(mode: "BUS", departsIn: 40 * 60), .fixed)
-        XCTAssertEqual(SherlaneTracking.rideKind(mode: "RAIL", departsIn: 0), .fixed)
-        XCTAssertEqual(SherlaneTracking.rideKind(mode: "FERRY", departsIn: 0), .fixed)
-        XCTAssertEqual(SherlaneTracking.rideKind(mode: "AIRPLANE", departsIn: 0), .fixed)
-        XCTAssertFalse(SherlaneTracking.mayReplaceAutomatically(.fixed))
-        XCTAssertTrue(SherlaneTracking.mayReplaceAutomatically(.city))
-    }
-
-    func testTrackingStopsTwoHoursAfterPlannedArrivalWithoutArriving() throws {
-        let arrival = try zagrebDate(2026, 12, 7, 10, 0)
-        XCTAssertFalse(SherlaneTracking.isTrackingStopped(plannedArrival: arrival, now: arrival.addingTimeInterval(119 * 60)))
-        XCTAssertTrue(SherlaneTracking.isTrackingStopped(plannedArrival: arrival, now: arrival.addingTimeInterval(2 * 60 * 60)))
-    }
-
-    func testAFixedRideIsMissedOnlyAfterTheGraceOrWhenWalkedAway() throws {
-        let due = try zagrebDate(2026, 12, 7, 10, 0)
-        XCTAssertEqual(SherlaneTracking.fixedRideState(due: due, hasLiveData: false, walkedAway: false,
-                                                       now: due.addingTimeInterval(60)), .dueWithoutLiveData)
-        XCTAssertEqual(SherlaneTracking.fixedRideState(due: due, hasLiveData: false, walkedAway: false,
-                                                       now: due.addingTimeInterval(16 * 60)), .missed)
-        XCTAssertEqual(SherlaneTracking.fixedRideState(due: due, hasLiveData: false, walkedAway: true,
-                                                       now: due.addingTimeInterval(60)), .missed)
-        XCTAssertEqual(SherlaneTracking.fixedRideState(due: due, hasLiveData: true, walkedAway: true,
-                                                       now: due.addingTimeInterval(60 * 60)), .onTime)
-        XCTAssertEqual(SherlaneTracking.fixedRideState(due: due, hasLiveData: false, walkedAway: true,
-                                                       now: due.addingTimeInterval(-60)), .onTime)
-    }
-
-    func testGetOffReminderIsOncePerRideAndOnlyAtTheAlightingStop() {
-        XCTAssertTrue(SherlaneTracking.shouldSendGetOffReminder(nextStopIsAlighting: true, alreadySent: false, enabled: true))
-        XCTAssertFalse(SherlaneTracking.shouldSendGetOffReminder(nextStopIsAlighting: true, alreadySent: true, enabled: true))
-        XCTAssertFalse(SherlaneTracking.shouldSendGetOffReminder(nextStopIsAlighting: false, alreadySent: false, enabled: true))
-        XCTAssertFalse(SherlaneTracking.shouldSendGetOffReminder(nextStopIsAlighting: true, alreadySent: false, enabled: false))
-    }
-
     // MARK: - Transitous clean-up (P8)
 
     func testOnlyOurIdsSurviveTheCleanUp() {

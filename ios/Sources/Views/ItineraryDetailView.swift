@@ -101,7 +101,6 @@ struct ItineraryDetailView: View {
     @State private var showsAll = false
     /// Counts the user's "Not right?" corrections of a boarding part: the advice under the rides is worked out again.
     @State private var exitsChanged = 0
-    @State private var addingTicket = false
     /// A change no longer works: leaving earlier still catches the same connection (`CatchEarlier`).
     @State private var earlier: CatchEarlier.Rescue?
     /// The ride being skipped (#324) and what to say when no next one was found.
@@ -174,18 +173,6 @@ struct ItineraryDetailView: View {
                 if StreetComparison.streetMode(itinerary) == "CAR" {
                     Label("Driving times are without traffic and parking.", systemImage: "info.circle")
                         .font(.footnote).foregroundStyle(.secondary)
-                }
-                if let mode = StreetComparison.streetMode(itinerary), let start = itinerary.legs.first?.from,
-                   let end = itinerary.legs.last?.to {
-                    let app = DirectionsApp.current
-                    Button {
-                        app.open(end.coordinate, name: resolvedTo, mode: DirectionsApp.mode(street: mode),
-                                 from: (start.coordinate, resolvedFrom))
-                    } label: {
-                        Label(app.openLabel, systemImage: "arrow.up.forward.app").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.soft)
-                    .accessibilityIdentifier("openStreetRouteInMaps")
                 }
             }
 
@@ -292,7 +279,7 @@ struct ItineraryDetailView: View {
             // 4. Tickets and fares for every network along the way, after the steps.
             // Cycling and driving are shown for comparison only: no trip, reminder or fares.
             if !isBikeOrCar {
-                TripTicketSections(itinerary: itinerary, fromName: resolvedFrom, toName: resolvedTo) { addingTicket = true }
+                TripTicketSections(itinerary: itinerary, fromName: resolvedFrom, toName: resolvedTo)
             }
 
             Section {
@@ -303,7 +290,6 @@ struct ItineraryDetailView: View {
             }
         }
         .readableWidth()
-        .sheet(isPresented: $addingTicket) { AddTicketView(tripId: trips.saved(itinerary)?.id) }
         .inkList(hero: wideMap == nil, onExpand: { mapFocus = nil; showsMap = true }) { insets in
             ZStack {
                 Color.surface
@@ -1080,7 +1066,6 @@ struct TimelineLegRow: View {
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLegAt")
                 }
-                RideTicketButton(leg: leg)
                 GetOffButton(leg: leg)
             }
         }

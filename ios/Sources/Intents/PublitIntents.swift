@@ -213,19 +213,6 @@ struct GoToPlaceIntent: AppIntent {
     }
 }
 
-/// "Show my ticket": opens the valid pass full screen at maximum brightness.
-struct ShowTicketIntent: AppIntent {
-    static var title: LocalizedStringResource = "Show ticket"
-    static var description = IntentDescription("Opens your ticket full screen.")
-    static var openAppWhenRun = true
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        IntentBridge.open(DeepLink.ticket(nil).url)
-        return .result()
-    }
-}
-
 struct PublitShortcuts: AppShortcutsProvider {
     // Siri needs the app's name in every phrase; several wordings each, so "Route home with Publit",
     // "Take me home with Publit" and "Publit, way home" all work without setting anything up.
@@ -267,6 +254,5 @@ struct PublitShortcuts: AppShortcutsProvider {
             "Stops near me in \(.applicationName)",
             "Stops nearby in \(.applicationName)",
         ], shortTitle: "Stops nearby", systemImageName: "mappin.and.ellipse")
-        // "Show ticket" returns with the ticket feature (Features.tickets).
     }
 }

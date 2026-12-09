@@ -107,35 +107,3 @@ enum PlaceCategory: String, CaseIterable, Identifiable, Sendable {
         }
     }
 }
-
-/// What the map search looks for, chosen under the search field.
-enum MapSearchScope: String, CaseIterable, Identifiable, Sendable {
-    case all, stops, places, addresses
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .all: return L10n.t("All")
-        case .stops: return L10n.t("Stops")
-        case .places: return L10n.t("Places")
-        case .addresses: return L10n.t("Addresses")
-        }
-    }
-
-    /// Asks Apple Maps too (it knows shops and sights, not stops).
-    var usesApple: Bool { self != .stops }
-    /// Asks the transit geocoder (stops, towns, addresses).
-    var usesTransit: Bool { self != .places }
-
-    func keeps(_ m: GeocodeMatch) -> Bool {
-        switch self {
-        case .all: return true
-        case .stops: return m.isStop
-        case .addresses: return m.type == "ADDRESS" || (m.type == GeocodeMatch.pickedType && m.category == nil && m.street != nil)
-        case .places: return !m.isStop && m.type != "ADDRESS" && !(m.type == GeocodeMatch.pickedType && m.category == nil && m.street != nil)
-        }
-    }
-
-    func filter(_ results: [GeocodeMatch]) -> [GeocodeMatch] { results.filter(keeps) }
-}

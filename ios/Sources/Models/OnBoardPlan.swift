@@ -65,8 +65,6 @@ enum OnBoardPlan {
                                           precision: trip.legGeometry.precision)
         leg.interlineWithPreviousLeg = nil
         leg.alternatives = nil
-        leg.fareTransferIndex = nil
-        leg.effectiveFareLegIndex = nil
         return leg
     }
 

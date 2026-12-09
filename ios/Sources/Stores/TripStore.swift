@@ -197,23 +197,10 @@ final class TripStore {
     func update(_ id: String, with itinerary: Itinerary, replacing old: Itinerary? = nil, at date: Date = .now) -> Bool {
         guard let i = trips.firstIndex(where: { $0.id == id }) else { return false }
         if let old, Self.matchKey(old) != Self.matchKey(trips[i].itinerary) { return false }
-        trips[i].itinerary = Self.keepingSteps(of: trips[i].itinerary,
-                                               in: Self.keepingFares(of: trips[i].itinerary, in: itinerary))
+        trips[i].itinerary = Self.keepingSteps(of: trips[i].itinerary, in: itinerary)
         trips[i].refreshedAt = date
         persistSoon()
         return true
-    }
-
-    /// Live refreshes come without fares (smaller answers); the fares saved with the trip stay.
-    nonisolated static func keepingFares(of old: Itinerary, in new: Itinerary) -> Itinerary {
-        guard new.fareTransfers == nil, old.fareTransfers != nil, old.legs.count == new.legs.count else { return new }
-        var fresh = new
-        fresh.fareTransfers = old.fareTransfers
-        for j in fresh.legs.indices {
-            fresh.legs[j].fareTransferIndex = old.legs[j].fareTransferIndex
-            fresh.legs[j].effectiveFareLegIndex = old.legs[j].effectiveFareLegIndex
-        }
-        return fresh
     }
 
     /// Walking directions and the walk's path stay when a refresh comes without them. Live refreshes

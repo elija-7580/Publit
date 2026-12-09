@@ -3,8 +3,7 @@
 
 import Foundation
 
-/// What the map page hands over by navigating to a same-origin `/__gtapp/<kind>?…` path (or the legacy
-/// `gtapp://<kind>?…`, which only a cached copy of the page sends). The rules are the MAUI app's
+/// What the map page hands over by navigating to a same-origin `/__gtapp/<kind>?…` path. The rules are the MAUI app's
 /// (`MapHandoffMatcher`, `RoutePrices`, `MapPage`), GetThere CLAUDE.md "One-way JavaScript→native handoff".
 enum OurMapHandoff: Equatable {
     /// `journey?legs=`: the selected itinerary's legs as JSON (unescaped), for the trip screen.
@@ -15,10 +14,6 @@ enum OurMapHandoff: Equatable {
     case stop(OurMapStopStar)
     /// `filters?state=`: the page's filter snapshot, kept in memory for the next load.
     case filters(state: String)
-    /// `compare`: an old page's compare request. Cancelled; the caller decides what, if anything, opens.
-    case compare
-    /// `offlineboard?id=`: "Show offline schedule" on a failed board. There is no offline schedule in this app.
-    case offlineBoard(stationID: String?)
     /// `report?id=&onestop=&name=`: feedback about a station.
     case report(OurMapStationReport)
     /// `session?reason=expired`: the page's data calls were refused for want of an app session.
@@ -71,7 +66,6 @@ struct OurMapHandoffParser {
     static let maxKey = 19
 
     private static let marker = "/__gtapp/"
-    private static let legacyScheme = "gtapp://"
 
     /// The origin the map is loaded from (`AppConfig.mapBaseURL`). Only a sentinel from it is trusted.
     let trustedOrigin: URL
@@ -91,15 +85,9 @@ struct OurMapHandoffParser {
         let (rawPath, rawQuery) = Self.split(url.absoluteString)
         let path = Self.trimTrailingSlashes(rawPath)
 
-        let kind: String
-        if path.lowercased().hasPrefix(Self.legacyScheme) {
-            // gtapp://kind: the kind is the authority. Only a cached copy of the page sends it, and it has no origin to check.
-            kind = String(path.dropFirst(Self.legacyScheme.count))
-        } else {
-            guard let range = path.range(of: Self.marker, options: [.caseInsensitive, .backwards]) else { return nil }
-            guard Self.sameOrigin(url, trustedOrigin) else { return nil }
-            kind = String(path[range.upperBound...])
-        }
+        guard let range = path.range(of: Self.marker, options: [.caseInsensitive, .backwards]) else { return nil }
+        guard Self.sameOrigin(url, trustedOrigin) else { return nil }
+        let kind = String(path[range.upperBound...])
         guard !kind.isEmpty, !kind.contains("/") else { return nil }
 
         let query = OurMapQuery(rawQuery)
@@ -129,12 +117,6 @@ struct OurMapHandoffParser {
                   let state = query.value("state")
             else { return .ignored(kind: kind) }
             return .filters(state: state)
-
-        case "compare":
-            return .compare
-
-        case "offlineboard":
-            return .offlineBoard(stationID: query.value("id"))
 
         case "report":
             return .report(OurMapStationReport(id: query.value("id"), onestop: query.value("onestop"), name: query.value("name")))
@@ -187,7 +169,7 @@ struct OurMapHandoffParser {
     /// True for a navigation whose path carries the sentinel marker. Such a navigation is always cancelled.
     static func isSentinelPath(_ raw: String) -> Bool {
         let (path, _) = split(raw)
-        return path.range(of: marker, options: .caseInsensitive) != nil || path.lowercased().hasPrefix(legacyScheme)
+        return path.range(of: marker, options: .caseInsensitive) != nil
     }
 
     /// Same scheme, host and port (https 443 and http 80 by default).

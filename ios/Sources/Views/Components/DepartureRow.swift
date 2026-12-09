@@ -95,13 +95,6 @@ struct DepartureRow: View {
 
     @ViewBuilder
     private var serviceNote: some View {
-        // From a timetable the user added (#171): scheduled times, never live.
-        if stopTime.ownTimetable != nil {
-            Label("Own timetable", systemImage: "calendar.badge.plus")
-                .font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                .labelStyle(CompactLabelStyle())
-                .accessibilityIdentifier("ownTimetableLabel")
-        }
         if stopTime.isReplacementBus { Label("Rail replacement bus", systemImage: "bus.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.delay) }
         if let alert = stopTime.serviceAlerts.first {
             Label(alert.headerText, systemImage: "exclamationmark.triangle.fill")
@@ -153,7 +146,6 @@ struct DepartureRow: View {
         else { parts.append(L10n.t("Direction unavailable")) }
         if let next = stopTime.nextStopName { parts.append(L10n.f("Next: %@", next)) }
         if stopTime.isReplacementBus { parts.append(L10n.t("Rail replacement bus")) }
-        if stopTime.ownTimetable != nil { parts.append(L10n.t("Own timetable")) }
         parts.append(contentsOf: stopTime.serviceAlerts.map(\.headerText))
         parts.append(L10n.f("at %@", Fmt.time(stopTime.departureTime, tz: stopTime.place.tz)))
         if stopTime.isCancelled { parts.append(L10n.t("cancelled")) }

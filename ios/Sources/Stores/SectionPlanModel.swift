@@ -176,8 +176,6 @@ final class SectionPlanModel {
         var stayed: Int
         /// Calendar days the journey touches (1: all on one day).
         var days = 1
-        /// The sections' fares added up, where every section with a ride has one (`price`).
-        var price: FareEstimate?
         var duration: Int { Int(end.timeIntervalSince(start)) }
     }
 
@@ -569,24 +567,7 @@ final class SectionPlanModel {
         let rides = chosen.reduce(0) { $0 + $1.legs.filter(\.isTransit).count }
         let stayed = zip(chosen, chosen.dropFirst()).reduce(0) { $0 + max(0, Int($1.1.startTime.timeIntervalSince($1.0.endTime))) }
         return Summary(start: first.startTime, end: last.endTime, rides: rides, changes: max(0, rides - 1), stayed: stayed,
-                       days: dayCount(from: first.startTime, to: last.endTime, timeZone: timeZone), price: price(chosen))
-    }
-
-    /// The fare of the whole journey: the sections' fares added up. Sections on foot, by bike or by car cost
-    /// nothing here; nil when a section with a ride has no fare or the currencies differ.
-    nonisolated static func price(_ chosen: [Itinerary]) -> FareEstimate? {
-        sum(chosen.filter { !$0.transitLegs.isEmpty }.map(\.fareEstimate))
-    }
-
-    nonisolated static func sum(_ fares: [FareEstimate?]) -> FareEstimate? {
-        var total = Decimal.zero
-        var currency: String?
-        for fare in fares {
-            guard let fare, currency == nil || currency == fare.currency else { return nil }
-            currency = fare.currency
-            total += fare.amount
-        }
-        return currency.map { FareEstimate(amount: total, currency: $0) }
+                       days: dayCount(from: first.startTime, to: last.endTime, timeZone: timeZone))
     }
 
     // MARK: Conflicts and changes

@@ -91,7 +91,7 @@ struct TourOverlay: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if case .live = step.kind {
-                StoryDemo(demo: .getOff, active: true)
+                GetOffDemo(active: true)
                     .padding(12)
                     .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }

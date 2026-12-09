@@ -7,7 +7,6 @@ struct PublitApp: App {
     @State private var location = LocationManager()
     @State private var favorites = FavoritesStore()
     @State private var trips = TripStore()
-    @State private var tickets = TicketStore()
     @State private var passes = PassStore()
     @State private var history = SearchHistoryStore.shared
     /// Profile → Appearance: the phone's choice, or light or dark (`AppearanceChoice`).
@@ -63,7 +62,6 @@ struct PublitApp: App {
                 .environment(location)
                 .environment(favorites)
                 .environment(trips)
-                .environment(tickets)
                 .environment(passes)
                 .environment(history)
                 // Publit-core removed (Sherlane merge): .environment(account)
@@ -113,10 +111,6 @@ struct PublitApp: App {
                     #endif
                     // First launch: the onboarding asks for the location with a reason first.
                     if !OnboardingView.needed { location.start() }
-                    // Tickets of the first ticket version become passes (once per ticket).
-                    // A deleted pass takes its first-version ticket with it, so it is not imported again.
-                    passes.onRemoveLegacy = { [tickets] id in tickets.remove(id) }
-                    passes.importLegacy(tickets.tickets, imageDirectory: tickets.imageDirectory)
                     app.nearHere = { [location] in await location.freshCoordinate(maxAge: 600, wait: 3) }
                     NotificationRouter.shared.open = { [app] url in app.open(url) }
                     IntentBridge.connect { [app] url in app.open(url) }
@@ -128,13 +122,7 @@ struct PublitApp: App {
                     // Opt-in ride detection (#239): off unless turned on in Settings → Travel preferences.
                     AutoRideDetector.shared.attach(trips: trips)
                     // Publit-core removed (Sherlane merge): account.attach(favorites:trips:)
-                    // Opt-in "Sync with iCloud" (#59): saved places, settings and tickets in the person's own iCloud.
-                    ICloudSync.shared.attach(favorites: favorites, passes: passes)
                 }
-                .onChange(of: favorites.items) { ICloudSync.shared.syncSoon() }
-                .onChange(of: favorites.connections) { ICloudSync.shared.syncSoon() }
-                .onChange(of: favorites.lines) { ICloudSync.shared.syncSoon() }
-                .onChange(of: passes.passes) { ICloudSync.shared.syncSoon() }
                 // Publit-core removed (Sherlane merge): account.syncSoon() on trip changes.
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
@@ -278,16 +266,6 @@ struct RootView: View {
         }
         // Optional automatic ride detection (#239): "On the U3 to …?" with the likely rides.
         .sheet(item: detectedRide) { DetectedRideView(suggestion: $0) }
-        .sheet(item: $app.sharedTimetableFile) { file in
-            NavigationStack {
-                OwnTimetablesView(sharedFile: file.url)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { app.sharedTimetableFile = nil }
-                        }
-                    }
-            }
-        }
         // Full screen, not a sheet: a sheet could still be swiped away while pulling the trip panel
         // down ("the live view is suddenly gone"). It closes with Minimize or Done only.
         .fullScreenCover(item: tripLink) { id in
@@ -362,10 +340,6 @@ struct RootView: View {
             switch scenePhase {
             case .active:
                 HangLog.shared.note("app active"); HangLog.shared.scene(active: true)
-                // Tickets from Wallet passes that update themselves (#325), each at most every 6 hours.
-                Task { await WalletPassRefresher.refresh(passes) }
-                // And from iCloud (only with "Sync with iCloud" on).
-                ICloudSync.shared.refresh()
             case .inactive: HangLog.shared.note("app inactive")
             case .background:
                 HangLog.shared.note("app background"); HangLog.shared.scene(active: false)

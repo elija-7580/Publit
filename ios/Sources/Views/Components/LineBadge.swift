@@ -76,14 +76,3 @@ private struct BadgeFill: ViewModifier {
         }
     }
 }
-
-/// Clock time is primary; countdown, delay and provenance are always secondary.
-struct AttributionFooter: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Link("Data sources", destination: AppConfig.mapBaseURL.appendingPathComponent("map/data-sources.html"))
-            Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
-        }
-        .font(.footnote)
-    }
-}

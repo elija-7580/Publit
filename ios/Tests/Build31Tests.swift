@@ -20,13 +20,6 @@ final class QueryEncodingTests: XCTestCase {
         XCTAssertEqual(TransitousClient.encodePlus(query), query, "encoding must be idempotent")
         XCTAssertNil(TransitousClient.encodePlus(nil))
     }
-
-    func testBackupPreservesEncodedPlus() {
-        let url = URL(string: "https://api.transitous.org/api/v6/refresh-itinerary?itineraryId=a%2Bb%2Fc%3D")!
-        let backup = TransitousClient.moved(url, to: TransitousClient.backupServer)
-        XCTAssertEqual(URLComponents(url: backup, resolvingAgainstBaseURL: false)?.percentEncodedQuery,
-                       "itineraryId=a%2Bb%2Fc%3D")
-    }
 }
 
 final class TicketFieldMappingTests: XCTestCase {

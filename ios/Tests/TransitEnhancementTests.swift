@@ -50,18 +50,6 @@ final class TransitEnhancementTests: XCTestCase {
     private func place(_ n: Int) -> SavedPlace {
         SavedPlace(id: "p\(n)", name: "Place \(n)", subtitle: nil, lat: 48, lon: 11, stopId: nil)
     }
-    private func covered(_ trip: Itinerary, valid: Bool = true) -> Itinerary {
-        var legs = trip.legs
-        for i in legs.indices where legs[i].isTransit { legs[i].fareTransferIndex = valid ? 0 : nil; legs[i].effectiveFareLegIndex = valid ? 0 : nil }
-        var result = Itinerary(id: trip.id, duration: trip.duration, startTime: trip.startTime, endTime: trip.endTime,
-                               transfers: trip.transfers, legs: legs)
-        result.fareTransfers = trip.fareTransfers
-        return result
-    }
-    private func product(_ amount: Decimal, currency: String = "EUR", child: Bool = false) -> FareProduct {
-        FareProduct(name: "Single ticket", amount: amount, currency: currency,
-                    riderCategory: child ? .init(riderCategoryName: "Child", isDefaultFareCategory: false) : nil, media: nil)
-    }
 
     func testLineAndSpecificTrainIdentityAreSeparate() {
         let route = TestRoute(mode: "RAIL", routeShortName: " ICE ", displayName: "ICE 615")
@@ -97,26 +85,6 @@ final class TransitEnhancementTests: XCTestCase {
         XCTAssertEqual(Alert.relevant([closure, closure], now: now, from: now.addingTimeInterval(110)).count, 1)
         XCTAssertEqual(closure.priority, 0)
         XCTAssertTrue(closure.isReplacementInfo)
-    }
-    func testFareEstimateDoesNotDoubleCountCoveredTransferLegs() throws {
-        var trip = try itinerary()
-        trip = covered(trip)
-        trip.fareTransfers = [.init(rule: "A_AB", transferProducts: [product(1)], effectiveFareLegProducts: [[[product(3)]], [[product(99)]]])]
-        XCTAssertEqual(trip.fareEstimate, .init(amount: 4, currency: "EUR"))
-        trip.fareTransfers = [.init(rule: "AB", transferProducts: [product(4)], effectiveFareLegProducts: [[[product(99)]]])]
-        XCTAssertEqual(trip.fareEstimate?.amount, 4)
-    }
-    func testFareEstimateRejectsChildOnlyAmbiguousAndUncoveredPrices() throws {
-        var trip = try itinerary()
-        trip = covered(trip)
-        trip.fareTransfers = [.init(rule: nil, transferProducts: nil, effectiveFareLegProducts: [[[product(1, child: true)]]])]
-        XCTAssertNil(trip.fareEstimate)
-        trip.fareTransfers = [.init(rule: nil, transferProducts: nil, effectiveFareLegProducts: [[[product(3)], [product(4)]]])]
-        XCTAssertNil(trip.fareEstimate)
-        trip.fareTransfers = [.init(rule: nil, transferProducts: nil, effectiveFareLegProducts: [[[product(3), product(4, currency: "CHF")]]])]
-        XCTAssertNil(trip.fareEstimate)
-        trip = covered(trip, valid: false)
-        XCTAssertNil(trip.fareEstimate)
     }
     @MainActor
     func testHistoryIsBoundedDeduplicatedPersistedAndClearable() async {
@@ -204,16 +172,6 @@ final class TransitEnhancementTests: XCTestCase {
                        "a trip started by hand for a later day stays in the bar")
         store.markForRemoval(b.id)
         XCTAssertEqual(store.current(now: a.startTime)?.id, a.id, "an unsaved trip is not shown")
-    }
-    @MainActor
-    func testAsyncTicketImportPreservesExactImageBytes() async throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { JSONPersistence.flush(); try? FileManager.default.removeItem(at: dir) }
-        let store = TicketStore(directory: dir)
-        let original = Data([0, 1, 2, 3, 254, 255])
-        let ticket = try await store.addAsync(name: "Test", kind: .pass, image: original, appLink: nil, validUntil: nil)
-        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.imageURL(ticket))), original)
-        XCTAssertEqual(TicketStore(directory: dir).tickets.count, 1)
     }
     func testConcurrentLiveRefreshesShareOneRequestAndFailuresCanRetry() async throws {
         actor Counter {

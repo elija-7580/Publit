@@ -10,17 +10,12 @@ struct TripActionsSection: View {
     let fromName: String
     let toName: String
 
-    @Environment(TripStore.self) private var trips
-    @State private var addingTicket = false
-
     var body: some View {
         Section {
             TripActionBar(itinerary: itinerary, fromName: fromName, toName: toName, pinned: false)
                 .listRowSeparator(.hidden)
-                // On the one row, not on a Section: there it is copied onto every row.
-                .sheet(isPresented: $addingTicket) { AddTicketView(tripId: trips.saved(itinerary)?.id) }
         }
-        TripTicketSections(itinerary: itinerary, fromName: fromName, toName: toName) { addingTicket = true }
+        TripTicketSections(itinerary: itinerary, fromName: fromName, toName: toName)
     }
 }
 
@@ -215,62 +210,22 @@ struct TripActionBar: View {
     }
 }
 
-/// Everything about tickets for a route in one place at the end of the route screen: how tickets work in
-/// each network along the way, operator fares, the user's tickets and where to buy.
+/// The tickets of a saved or started trip, at the end of the route screen.
 struct TripTicketSections: View {
     let itinerary: Itinerary
     let fromName: String
     let toName: String
-    /// "Add ticket for this trip" (after saving it); the caller shows the sheet, on a single row or the list,
-    /// because a presentation on a list section is copied onto every row.
-    let onAddTicket: () -> Void
 
     @Environment(TripStore.self) private var trips
-    @Environment(TicketStore.self) private var tickets
 
     private var saved: SavedTrip? { trips.saved(itinerary) }
 
     var body: some View {
-        let regions = TransitRegion.along(itinerary)
-        let regionLinks = Set(regions.compactMap(\.link))
-        // The network rows already link their ticket page; the operator links add the rest (#90).
-        let links = TicketLinks.links(for: itinerary, userLinked: tickets.linkedApps).filter { !regionLinks.contains($0.url) }
-        let unknown = TicketLinks.operatorsWithoutShop(itinerary, userLinked: tickets.linkedApps)
-        if !itinerary.isDirect, !regions.isEmpty || !links.isEmpty || !unknown.isEmpty {
-            Section {
-                ForEach(regions, id: \.network) { RegionTicketRow(region: $0) }
-                ForEach(links) { l in
-                    TicketLinkButton(link: l) {
-                        Label(l.title, systemImage: l.source == .userLinked ? "arrow.up.forward.app" : "cart")
-                    }
-                    .accessibilityIdentifier("operatorTicketLink")
-                }
-                ForEach(unknown, id: \.self) { UnknownTicketShopRow(operatorName: $0) }
-            } header: {
-                Text("Tickets")
-            } footer: {
-                if links.contains(where: \.isPartner) {
-                    Text("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you.")
-                } else {
-                    Text("Ticket links open the official shop of each operator or network.")
-                }
-            }
-        }
-        // Tickets Publit sells itself (tickets.publit.eu): only shown when there is one for this route.
-        // Publit-core removed (Sherlane merge): PublitTicketBuySection (tickets Publit sells itself).
-        FareSection(itinerary: itinerary)
-        if Features.tickets {
-            TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {
-                trips.ensureSaved(itinerary, from: fromName, to: toName)
-                onAddTicket()
-            })
-        }
         // Looking at a route shows no tickets; a saved or started trip does.
         if Features.passes, !itinerary.isDirect, saved != nil {
             TripPassSection(tripId: saved?.id, at: itinerary.startTime,
                             ensureTrip: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
         }
-        // Publit-core removed (Sherlane merge): TicketShopSection (the Publit ticket shop).
     }
 }
 
@@ -303,124 +258,6 @@ struct EndTripButtonStyle: ButtonStyle {
     }
 }
 
-
-/// The user's own tickets for a trip (older ticket feature); where to buy is in `TripTicketSections`.
-struct TicketSection: View {
-    let itinerary: Itinerary
-    let tripId: String?
-    let onAddTicket: () -> Void
-
-    @Environment(TicketStore.self) private var tickets
-
-    var body: some View {
-        let mine = tickets.tickets(forTrip: tripId)
-        if !itinerary.isDirect {
-            Section {
-                ForEach(mine.prefix(2)) { ticket in
-                    TicketCardButton(ticket: ticket)
-                }
-                Button(action: onAddTicket) {
-                    Label("Add ticket for this trip", systemImage: "plus.rectangle.on.rectangle")
-                }
-            } header: {
-                Text("My tickets")
-            }
-        }
-    }
-}
-
-/// An operator Publit knows no ticket shop for: says so, and searches the web for its tickets on tap.
-struct UnknownTicketShopRow: View {
-    let operatorName: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.f("Publit does not know the ticket shop for %@ yet.", operatorName))
-                .font(.footnote).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if let url = TicketShopDirectory.searchURL(forOperator: operatorName) {
-                Link(destination: url) {
-                    Label { Text(L10n.f("Search the web for %@ tickets", operatorName)) } icon: { Image(systemName: "magnifyingglass") }
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.ink)
-                }
-            }
-        }
-        .padding(.vertical, 2)
-        .accessibilityIdentifier("unknownTicketShop")
-    }
-}
-
-/// "Tickets for this ride" in an opened ride of the route timeline: the operator's or network's shop,
-/// or a web search when Publit knows none.
-struct RideTicketButton: View {
-    let leg: Leg
-    @Environment(TicketStore.self) private var tickets
-
-    var body: some View {
-        if let link = TicketLinks.link(for: leg, userLinked: tickets.linkedApps) {
-            TicketLinkButton(link: link) { label(L10n.t("Tickets for this ride")) }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("rideTicketLink")
-        } else if let url = TicketShopDirectory.searchURL(forOperator: TicketLinks.operatorName(leg)) {
-            Link(destination: url) { label(L10n.f("Search the web for %@ tickets", TicketLinks.operatorName(leg))) }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("rideTicketSearch")
-        }
-    }
-
-    private func label(_ text: String) -> some View {
-        Label(text, systemImage: "ticket").font(.subheadline.weight(.semibold))
-    }
-}
-
-/// Opens a ticket link. A FlixBus search first looks up the two cities (only on tap), then opens the shop on
-/// the user's connection; DB searches and all other links open at once.
-struct TicketLinkButton<Content: View>: View {
-    let link: TicketLink
-    @ViewBuilder let label: () -> Content
-    @Environment(\.openURL) private var openURL
-    @State private var opening = false
-
-    var body: some View {
-        if link.search == nil || link.search?.shop == .db {
-            Link(destination: link.url, label: label)
-        } else {
-            Button {
-                guard !opening else { return }
-                opening = true
-                Task {
-                    let url = await TicketLinks.resolve(link)
-                    opening = false
-                    openURL(url)
-                }
-            } label: {
-                HStack {
-                    label()
-                    if opening { Spacer(); ProgressView() }
-                }
-            }
-        }
-    }
-}
-
-/// One ticket row that owns its own full-screen presentation.
-/// A presentation modifier on a `Group`/`Section` inside a `List` is copied onto every row,
-/// so several covers competed for one binding and the ticket never opened reliably.
-struct TicketCardButton: View {
-    let ticket: Ticket
-    @State private var showing = false
-    /// fullScreenCover does not inherit the presenter's Dynamic Type; re-apply so UI samples (and a11y sizes) reach the ticket.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        Button { showing = true } label: { TicketSummaryCard(ticket: ticket) }
-            .buttonStyle(.plain)
-            .fullScreenCover(isPresented: $showing) {
-                TicketDisplayView(tickets: [ticket])
-                    .dynamicTypeSize(dynamicTypeSize)
-            }
-    }
-}
 
 /// System "New Event" sheet, prefilled. Needs no calendar permission (iOS 17 write-only via EventKitUI).
 struct CalendarEventSheet: UIViewControllerRepresentable {

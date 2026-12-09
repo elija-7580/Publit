@@ -5,14 +5,13 @@ import SwiftUI
 struct RouteOptionsView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @Environment(TicketStore.self) private var tickets
     @Environment(PassStore.self) private var passes
     @State private var draft = RouteOptions()
     @State private var loaded = false
 
     /// Area tickets saved in Tickets (by their titles), offered first.
     private var savedTickets: Set<OwnTicket> {
-        Set(tickets.tickets.compactMap { OwnTicket.recognise($0.name) } + passes.passes.compactMap { OwnTicket.recognise($0.title) })
+        Set(passes.passes.compactMap { OwnTicket.recognise($0.title) })
     }
 
     var body: some View {
@@ -147,7 +146,7 @@ struct RouteOptionsView: View {
 struct RouteOptionsButton: View {
     /// One small line (Plan): the options are there, but not in the way.
     var compact = false
-    /// A tile (`PlanOptionTile`, the release story's picture of the Plan form).
+    /// A tile (`PlanOptionTile`).
     var tile = false
     /// A chip in the Plan form's options row (`PlanOptionsRow`): the filters themselves when set.
     var chip = false
@@ -228,8 +227,6 @@ struct StreetComparisonSection: View {
                         ItineraryDetailView(itinerary: c.itinerary, fromName: fromName, toName: toName)
                     } label: { row(c) }
                     .accessibilityIdentifier("compare-\(c.mode)")
-                    .contextMenu { openButton(c) }
-                    .swipeActions(edge: .trailing) { openButton(c).tint(Color.inkAction) }
                 }
             } header: {
                 Text("Other ways")
@@ -238,17 +235,6 @@ struct StreetComparisonSection: View {
                     Text("Driving times are without traffic and parking.")
                 }
             }
-        }
-    }
-
-    /// The same way in Apple Maps (or the app chosen in Settings), with traffic and turn-by-turn.
-    @ViewBuilder
-    private func openButton(_ c: StreetComparison) -> some View {
-        if let start = c.itinerary.legs.first?.from, let end = c.itinerary.legs.last?.to {
-            let app = DirectionsApp.current
-            Button {
-                app.open(end.coordinate, name: toName, mode: DirectionsApp.mode(street: c.mode), from: (start.coordinate, fromName))
-            } label: { Label(app.openLabel, systemImage: "arrow.up.forward.app") }
         }
     }
 
@@ -281,53 +267,6 @@ struct StreetComparisonSection: View {
         let diff = seconds - best
         if abs(diff) < 180 { return L10n.t("About as fast") }
         return diff < 0 ? L10n.f("%@ faster", Fmt.duration(seconds: -diff)) : L10n.f("%@ slower", Fmt.duration(seconds: diff))
-    }
-}
-
-/// Quick choice in the planner: how to get to the first stop. The results then mix
-/// variants (walk to the tram, cycle or drive to the train), like other trip planners.
-struct FirstMilePicker: View {
-    @Environment(AppState.self) private var app
-
-    var body: some View {
-        let current = app.routeOptions.firstMile
-        VStack(alignment: .leading, spacing: 8) {
-            Text("To the first stop")
-                .font(.subheadline.weight(.semibold))
-            HStack(spacing: 8) {
-                ForEach(FirstMile.allCases) { mode in
-                    let selected = mode == current
-                    Button {
-                        guard !selected else { return }
-                        var o = app.routeOptions
-                        o.firstMile = mode
-                        app.setRouteOptions(o)
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: mode.symbol).font(.body.weight(.semibold))
-                            Text(verbatim: mode.title)
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .foregroundStyle(selected ? Color.onInk : Color.primary)
-                        .background(selected ? Color.ink : Color.inkFill,
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(verbatim: mode.summary))
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("firstMile-\(mode.rawValue)")
-                }
-            }
-            if current == .car {
-                Text("Park & Ride searches take longer.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 4)
     }
 }
 

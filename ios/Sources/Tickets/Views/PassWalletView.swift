@@ -62,8 +62,6 @@ struct PassWalletView: View {
         .sheet(isPresented: $showsFilter) {
             WalletFilterSheet(filter: $filter, kinds: WalletList.kinds(in: store.passes))
         }
-        // Wallet passes with an update address (#325): newer versions from the operator, each at most every 6 hours.
-        .task { await WalletPassRefresher.refresh(store) }
     }
 
     private var list: some View {
@@ -125,7 +123,6 @@ struct PassWalletView: View {
             .background(Color.ground)
         }
         .refreshable {
-            await WalletPassRefresher.refresh(store, manual: true)
             refreshID += 1
         }
     }

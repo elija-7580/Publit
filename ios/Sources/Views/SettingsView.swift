@@ -6,7 +6,6 @@ struct SettingsView: View {
     /// Set when a Profile row opens one page of Settings directly (pushed, no start page). Nil shows the whole start page.
     var category: SettingsCategory?
     @Environment(\.dismiss) private var dismiss
-    @Environment(TicketStore.self) private var tickets
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
     @AppStorage(RideWatch.enabledKey) private var rideCheck = true
     @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
@@ -14,10 +13,8 @@ struct SettingsView: View {
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
     @AppStorage("mapPOI") private var mapPOI = false
-    @AppStorage(DirectionsApp.defaultsKey) private var directionsApp = DirectionsApp.apple.rawValue
     @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
-    @State private var icloud = ICloudSync.shared
     @AppStorage(WatchSettings.ticketsKey) private var watchTickets = true
     @AppStorage(StationViews.platformMapKey) private var platformMap = true
     @AppStorage(StationViews.byPlatformKey) private var byPlatform = false
@@ -27,64 +24,13 @@ struct SettingsView: View {
     @State private var summary: HangLog.Summary?
     @State private var reportURL: URL?
     @State private var showSupport = false
-    /// "Report a problem" from the start page: by email or on GitHub.
-    @State private var showReport = false
-    @Environment(\.openURL) private var openURL
-    /// The latest "What's new" story, again on request.
+    /// The latest "What's new" note, again on request.
     @State private var showStory = false
     /// Text in the settings search.
     @State private var query = ""
 
     init(category: SettingsCategory? = nil) {
         self.category = category
-    }
-
-    /// Version, device and what Publit recorded, under every report (email or GitHub).
-    private var reportFooter: String {
-        let s = summary ?? HangLog.Summary()
-        return """
-        Publit \(AppInfo.version) (\(AppInfo.build)) · \(HangLog.device) · iOS \(UIDevice.current.systemVersion)
-        Recorded: \(s.freezes) freezes, \(s.errors) failed requests, \(s.crashes) crashes, \(s.exits) unexpected exits
-        """
-    }
-
-    /// A new GitHub issue with version, device and counts filled in; the diagnostics file is attached by hand.
-    private var issueURL: URL {
-        let body = """
-        **What happened?**
-
-
-        **What did you expect?**
-
-
-        ---
-        \(reportFooter)
-        If you can, attach the file from Settings → Diagnostics → Share diagnostics.
-        """
-        var c = URLComponents(url: AppInfo.repositoryURL.appendingPathComponent("issues/new"), resolvingAgainstBaseURL: false)
-        c?.queryItems = [URLQueryItem(name: "body", value: body)]
-        return c?.url ?? AppInfo.repositoryURL
-    }
-
-    /// An email to support with version and device filled in: no GitHub account needed
-    /// (tester feedback 2 Dec 2026: "where can I report minor bugs?").
-    private var mailURL: URL? {
-        let body = """
-        What happened?
-
-
-        What did you expect?
-
-
-        ---
-        \(reportFooter)
-        """
-        var c = URLComponents()
-        c.scheme = "mailto"
-        c.path = AppInfo.supportEmail
-        c.queryItems = [URLQueryItem(name: "subject", value: "Publit \(AppInfo.version) (\(AppInfo.build)): problem"),
-                        URLQueryItem(name: "body", value: body)]
-        return c.url
     }
 
     var body: some View {
@@ -118,7 +64,7 @@ struct SettingsView: View {
                         }
                         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                         .accessibilityIdentifier("supportOpen")
-                        if ReleaseStory.all.first != nil {
+                        if !WhatsNewNote.latest.isEmpty {
                             Button { showStory = true } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: "sparkles")
@@ -161,37 +107,6 @@ struct SettingsView: View {
                         }
                         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                         .accessibilityIdentifier("settingsTour")
-                        // Found at once, not only under Diagnostics: by email (no account) or on GitHub.
-                        Button { showReport = true } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "exclamationmark.bubble")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(Color.signature)
-                                    .frame(width: 28, height: 28)
-                                    .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                    .accessibilityHidden(true)
-                                Text(L10n.t("Report a problem")).foregroundStyle(Color.ink)
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-                        .accessibilityIdentifier("settingsReport")
-                        .confirmationDialog(L10n.t("Report a problem"), isPresented: $showReport, titleVisibility: .visible) {
-                            Button(L10n.t("By email")) {
-                                // No mail app set up: GitHub instead, so the tap still leads somewhere.
-                                if let mailURL {
-                                    openURL(mailURL) { opened in if !opened { openURL(issueURL) } }
-                                } else {
-                                    openURL(issueURL)
-                                }
-                            }
-                            Button(L10n.t("On GitHub (account needed)")) { openURL(issueURL) }
-                        } message: {
-                            Text(L10n.t("Tell us what went wrong. Version and device are filled in for you."))
-                        }
                     } header: {
                         Text("Publit")
                     }
@@ -223,10 +138,11 @@ struct SettingsView: View {
             // back in, and rows appearing and disappearing made the screen jump back and forth.
             .task { await loadReports() }
             .navigationDestination(isPresented: $showSupport) { SupportView() }
-            .fullScreenCover(isPresented: $showStory) {
-                if let story = ReleaseStory.all.first {
-                    ReleaseStoryView(story: story, onClose: { showStory = false })
+            .sheet(isPresented: $showStory) {
+                NavigationStack {
+                    WhatsNewNote(items: WhatsNewNote.latest) { showStory = false }
                 }
+                .presentationDetents([.medium, .large])
             }
             .navigationTitle("Settings")
             .screenTrail("Settings")
@@ -348,10 +264,6 @@ struct SettingsView: View {
                 ForEach(MapBase.allCases) { Text($0.title).tag($0.rawValue) }
             }
             Toggle(L10n.t("Points of interest"), isOn: $mapPOI)
-            Picker(L10n.t("Open directions in"), selection: $directionsApp) {
-                ForEach(DirectionsApp.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-            .accessibilityIdentifier("directionsApp")
         } header: {
             Text(L10n.t("Map"))
         }
@@ -414,28 +326,6 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var ticketSections: some View {
-        if Features.tickets {
-            Section("Tickets") {
-                NavigationLink {
-                    TicketsView()
-                } label: {
-                    LabeledContent {
-                        Text("\(tickets.tickets.count)")
-                    } label: {
-                        Label("My tickets", systemImage: "ticket")
-                    }
-                }
-                NavigationLink {
-                    LinkedTicketAppsView()
-                } label: {
-                    LabeledContent {
-                        Text("\(tickets.linkedApps.count)")
-                    } label: {
-                        Label("Ticket apps per operator", systemImage: "arrow.up.forward.app")
-                    }
-                }
-            }
-        }
         if Features.passes {
             Section {
                 Toggle(L10n.t("Tickets on Apple Watch"), isOn: $watchTickets)
@@ -468,27 +358,9 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var dataSections: some View {
-        // Wish #59: only in builds signed with iCloud (scripts/ci-sign.py); off until turned on.
-        if ICloudSync.isAvailable {
-            Section {
-                Toggle(isOn: Binding(get: { icloud.isOn }, set: { icloud.setOn($0) })) {
-                    Label(L10n.t("Sync with iCloud"), systemImage: "icloud")
-                }
-                .accessibilityIdentifier("icloudSyncToggle")
-            } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.t("Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit."))
-                    Text(L10n.t("A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along."))
-                }
-            }
-        }
         Section {
             Link("Data sources", destination: AppConfig.mapBaseURL.appendingPathComponent("map/data-sources.html"))
             Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
-            NavigationLink { OwnTimetablesView() } label: {
-                Label("Own timetables", systemImage: "calendar.badge.plus")
-            }
-            .accessibilityIdentifier("ownTimetables")
             if let exportURL {
                 ShareLink(item: exportURL) {
                     Label("Export my data", systemImage: "square.and.arrow.up.on.square")
@@ -523,9 +395,6 @@ struct SettingsView: View {
                     Label("Share diagnostics", systemImage: "square.and.arrow.up")
                 }
                 .accessibilityIdentifier("shareFreezeLog")
-            }
-            Link(destination: issueURL) {
-                Label("Report a problem", systemImage: "exclamationmark.bubble")
             }
             if summary?.total ?? 0 > 0 {
                 Button(role: .destructive) {

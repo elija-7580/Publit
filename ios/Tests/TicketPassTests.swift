@@ -316,11 +316,7 @@ final class WalletPassTests: XCTestCase {
         XCTAssertNotNil(WalletPassConfig(passTypeIdentifier: "pass.io.github.publit", teamIdentifier: "ABCDE12345", signerURL: "https://x.example/sign"))
     }
 
-    private struct FakeSigner: WalletPassSigning {
-        func signature(passJSON: Data, manifest: Data) async throws -> Data { Data([0x30]) + Data(repeating: 1, count: 100) }
-    }
-
-    func testPassJSONAndManifest() async throws {
+    func testPassJSONAndManifest() throws {
         let config = WalletPassConfig(passTypeIdentifier: "pass.io.github.publit", teamIdentifier: "ABCDE12345", signerURL: "https://x.example/sign")!
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Vienna")!
@@ -340,17 +336,9 @@ final class WalletPassTests: XCTestCase {
         XCTAssertEqual((object["barcodes"] as? [[String: Any]])?.first?["format"] as? String, "PKBarcodeFormatQR")
         XCTAssertNil(object["generic"])
 
-        let data = try await WalletPassExport.make(pass: pass, images: ["icon.png": Data([9])], config: config,
-                                                   signer: FakeSigner(), calendar: calendar)
-        XCTAssertEqual([UInt8](data.prefix(4)), [0x50, 0x4B, 0x03, 0x04])
         let manifest = try WalletPassBuilder.manifest(["pass.json": json, "icon.png": Data([9])])
         let hashes = try XCTUnwrap(JSONSerialization.jsonObject(with: manifest) as? [String: String])
         XCTAssertEqual(hashes["pass.json"], SHA1.hex(json))
-
-        do {
-            _ = try await WalletPassExport.make(pass: pass, images: [:], config: config, signer: FakeSigner())
-            XCTFail("needs an icon")
-        } catch { XCTAssertEqual(error as? WalletPassError, .missingIcon) }
     }
 
     func testPassWithoutRouteUsesGenericStyle() throws {
@@ -514,43 +502,5 @@ final class PassStoreTests: XCTestCase {
         XCTAssertEqual(store.passes(forTrip: "t1", at: now).map(\.id), [own.id, valid.id, undated.id])
         XCTAssertEqual(store.passes(forTrip: nil, at: now).map(\.id), [valid.id, undated.id])
         XCTAssertEqual(Set(store.passes(forTrip: "t1", at: now).map(\.id)).count, 3)
-    }
-
-    func testImportsLegacyTicketsOnce() async throws {
-        let dir = directory()
-        let images = dir.appendingPathComponent("tickets", isDirectory: true)
-        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
-        try Data([1, 2, 3]).write(to: images.appendingPathComponent("a.img"))
-        let legacy = Ticket(id: "a", name: "KlimaTicket", kind: .pass, imageFile: "a.img", appLink: "https://example.com",
-                            validUntil: nil, tripId: nil, addedAt: Date(timeIntervalSince1970: 0))
-        let store = PassStore(directory: dir)
-        XCTAssertEqual(store.importLegacy([legacy], imageDirectory: images), 1)
-        XCTAssertEqual(store.importLegacy([legacy], imageDirectory: images), 0)
-        let pass = try XCTUnwrap(store.passes.first)
-        XCTAssertEqual(pass.title, "KlimaTicket")
-        XCTAssertEqual(pass.category, .period)
-        XCTAssertEqual(pass.document?.kind, .image)
-        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.documentURL(pass))), Data([1, 2, 3]))
-    }
-
-    /// A KlimaTicket from the first ticket version came back on every launch after its pass was deleted.
-    func testDeletedLegacyTicketStaysDeleted() async throws {
-        let dir = directory()
-        let images = dir.appendingPathComponent("tickets", isDirectory: true)
-        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
-        let legacy = Ticket(id: "k", name: "KlimaTicket Ö", kind: .pass, imageFile: nil, appLink: nil,
-                            validUntil: nil, tripId: nil, addedAt: Date(timeIntervalSince1970: 0))
-        let store = PassStore(directory: dir)
-        var removedLegacy: [String] = []
-        store.onRemoveLegacy = { removedLegacy.append($0) }
-        XCTAssertEqual(store.importLegacy([legacy], imageDirectory: images), 1)
-        store.remove(try XCTUnwrap(store.passes.first).id)
-        XCTAssertEqual(removedLegacy, ["k"])
-        XCTAssertEqual(store.importLegacy([legacy], imageDirectory: images), 0)
-        JSONPersistence.flush()
-        // Next launch or update: a fresh store still knows the ticket was taken over.
-        let relaunched = PassStore(directory: dir)
-        XCTAssertEqual(relaunched.importLegacy([legacy], imageDirectory: images), 0)
-        XCTAssertTrue(relaunched.passes.isEmpty)
     }
 }

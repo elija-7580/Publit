@@ -1,100 +1,9 @@
 import Foundation
-import MapKit
-
-/// Apple Maps' autocomplete, the same suggestions as typing into Apple Maps: every street and
-/// house number as you type ("Hauptstr 1" already offers "Hauptstraße 12"), shops and sights by
-/// name. Only the typed text and the area around you go to Apple, as for the map itself.
-@MainActor
-final class AppleCompleter: NSObject, MKLocalSearchCompleterDelegate {
-    private let completer = MKLocalSearchCompleter()
-    private var waiting: CheckedContinuation<[MKLocalSearchCompletion], Never>?
-    /// Each request has its own number, so a late timeout never answers a newer request.
-    private var generation = 0
-    /// The completions of the last answer, to look one up when it is picked.
-    private var byId: [String: MKLocalSearchCompletion] = [:]
-
-    override init() {
-        super.init()
-        completer.delegate = self
-        completer.resultTypes = [.address, .pointOfInterest]
-    }
-
-    func complete(_ text: String, near: LatLon?, scope: PlaceSearchScope) async -> [PlaceSuggestion] {
-        let types: MKLocalSearchCompleter.ResultType
-        switch scope {
-        case .stops: return []
-        case .addresses: types = .address
-        case .places: types = .pointOfInterest
-        case .all: types = [.address, .pointOfInterest]
-        }
-        finish(nil)
-        generation += 1
-        let mine = generation
-        if completer.resultTypes != types { completer.resultTypes = types }
-        if let near, near.isValidCoordinate {
-            completer.region = MKCoordinateRegion(center: near.clCoordinate, latitudinalMeters: 60_000, longitudinalMeters: 60_000)
-        }
-        let completions: [MKLocalSearchCompletion] = await withTaskCancellationHandler {
-            await withCheckedContinuation { (c: CheckedContinuation<[MKLocalSearchCompletion], Never>) in
-                waiting = c
-                if completer.queryFragment == text, !completer.isSearching {
-                    finish(completer.results)
-                } else {
-                    completer.queryFragment = text
-                }
-                // Apple does not answer (no network): carry on with the stops after a moment.
-                Task { @MainActor [weak self] in
-                    try? await Task.sleep(for: .seconds(3))
-                    guard let self, self.generation == mine else { return }
-                    self.finish(self.completer.results)
-                }
-            }
-        } onCancel: {
-            Task { @MainActor [weak self] in
-                guard let self, self.generation == mine else { return }
-                self.finish(nil)
-            }
-        }
-        guard !Task.isCancelled, generation == mine else { return [] }
-        var list: [PlaceSuggestion] = []
-        var ids: [String: MKLocalSearchCompletion] = [:]
-        for c in completions.prefix(15) where !c.title.isEmpty {
-            let id = c.title + "|" + c.subtitle
-            guard ids[id] == nil else { continue }
-            ids[id] = c
-            let isAddress = types == .address || (c.title.contains { $0.isNumber } && types.contains(.address))
-            list.append(PlaceSuggestion(id: id, title: c.title, subtitle: c.subtitle, source: .apple, isAddress: isAddress))
-        }
-        byId = ids
-        return list
-    }
-
-    /// The picked suggestion with its coordinates.
-    func resolve(_ s: PlaceSuggestion) async -> GeocodeMatch? {
-        guard let c = byId[s.id] else { return nil }
-        let response = try? await MKLocalSearch(request: MKLocalSearch.Request(completion: c)).start()
-        guard let item = response?.mapItems.first else { return nil }
-        return AppleSearch.match(item, fallbackName: c.title)
-    }
-
-    private func finish(_ results: [MKLocalSearchCompletion]?) {
-        guard let w = waiting else { return }
-        waiting = nil
-        w.resume(returning: results ?? [])
-    }
-
-    nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
-        MainActor.assumeIsolated { finish(completer.results) }
-    }
-
-    nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
-        MainActor.assumeIsolated { finish([]) }
-    }
-}
+import Observation
 
 /// The place search shared by Plan (From/To), Nearby ("Where to now?"), saved places and the map:
-/// stops from Transitous, addresses and places from Apple Maps' autocomplete, in one list ordered
-/// like Apple Maps (`PlaceSearchRanking`).
+/// stops, addresses and places from the map's search (TransitGraph), in one list ordered by
+/// `PlaceSearchRanking`.
 @MainActor
 @Observable
 final class PlaceSearchModel {
@@ -106,7 +15,6 @@ final class PlaceSearchModel {
     /// The suggestion being looked up after a tap.
     private(set) var resolving: String?
 
-    @ObservationIgnored private let apple = AppleCompleter()
     @ObservationIgnored private var token = UUID()
 
     static func key(_ text: String, _ scope: PlaceSearchScope) -> String {
@@ -127,7 +35,7 @@ final class PlaceSearchModel {
         guard text.count >= MapSearch.minLength else { clear(); return }
         let mine = UUID()
         token = mine
-        // Short pause while typing; Apple's completer answers quickly, Transitous is asked once.
+        // Short pause while typing: the map's search is asked once.
         try? await Task.sleep(for: .milliseconds(220))
         guard !Task.isCancelled, token == mine else { return }
         isSearching = true
@@ -149,46 +57,24 @@ final class PlaceSearchModel {
         }
 
         let near = SearchBias.position(for: query, location: location)
-        let transitTask = Task { try await Self.transit(query, near: near, scope: scope) }
-        let suggestions: [PlaceSuggestion] = await withTaskCancellationHandler {
-            return await apple.complete(query, near: near, scope: scope)
-        } onCancel: { transitTask.cancel() }
-        guard !Task.isCancelled, token == mine else { transitTask.cancel(); return }
-
-        // Apple's suggestions on screen at once when Transitous takes a while; the stops join them.
-        let early = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(600))
-            guard !Task.isCancelled, let self, self.token == mine, !suggestions.isEmpty else { return }
-            self.hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
-            self.errorMessage = nil
+        let transit: Result<[GeocodeMatch], Error>
+        do {
+            transit = .success(try await Self.transit(query, near: near, scope: scope))
+        } catch {
+            transit = .failure(error)
         }
-        let transit = await withTaskCancellationHandler { await transitTask.result } onCancel: { transitTask.cancel() }
-        early.cancel()
         guard !Task.isCancelled, token == mine else { return }
 
         switch transit {
         case .success(let found):
-            var fallback: [GeocodeMatch] = []
-            // Apple suggested nothing: one full Apple search before giving up.
-            if suggestions.isEmpty, scope != .stops {
-                fallback = await AppleSearch.places(query, near: near, addresses: scope != .places, places: scope != .addresses)
-                guard !Task.isCancelled, token == mine else { return }
-            }
-            hits = PlaceSearchRanking.order(transit: SearchBias.combine(found, fallback, query: query, limit: 40),
-                                            suggestions: suggestions, query: query, scope: scope, near: near)
+            hits = PlaceSearchRanking.order(transit: SearchBias.combine(found, [], query: query, limit: 40),
+                                            suggestions: [], query: query, scope: scope, near: near)
             errorMessage = nil
             searched = key
         case .failure(let error):
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
-            // Transitous failed: Apple's addresses and places still help (not the stops).
-            if !suggestions.isEmpty {
-                hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
-                errorMessage = nil
-                searched = key
-            } else {
-                hits = []
-                errorMessage = error.localizedDescription
-            }
+            hits = []
+            errorMessage = error.localizedDescription
         }
     }
 
@@ -219,17 +105,9 @@ final class PlaceSearchModel {
         return r
     }
 
-    /// The place behind a suggestion, with coordinates; nil (and a message) when it cannot be found.
+    /// The place behind a suggestion. Every hit of the map's search already has coordinates, so no
+    /// suggestion is made any more; one that still arrives cannot be looked up.
     func resolve(_ s: PlaceSuggestion) async -> GeocodeMatch? {
-        resolving = s.id
-        defer { resolving = nil }
-        switch s.source {
-        case .apple:
-            if let m = await apple.resolve(s) { return m }
-            // The completion is gone (a newer search): ask Apple by its words.
-            let text = s.subtitle.isEmpty ? s.title : s.title + ", " + s.subtitle
-            if let m = await AppleSearch.places(text, near: nil).first { return m }
-        }
         errorMessage = L10n.t("No matches.")
         return nil
     }

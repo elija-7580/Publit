@@ -25,8 +25,6 @@ struct LiveTripView: View {
     @State private var picked: String?
     /// The whole trip on the map instead of one stage (first card of the pager).
     @State private var overview = false
-    /// The way on foot from where you are, when you are away from the planned walk.
-    @State private var detour = WalkDetour()
     /// A tap on the walk's "450 m · 6 min" (#322): the panel goes down and the map follows you, turned your way.
     @State private var walkMapRequests = 0
     @State private var panelLowerRequests = 0
@@ -95,11 +93,6 @@ struct LiveTripView: View {
         // marker beside it (straight between stops, or from the timetable) only looks like another bus.
         let vehicle = step.kind == .ride && ride?.basis.isConfirmed != true
             ? ride.flatMap { TripProgress.position($0.progress, stops: leg.allStops, path: leg.overviewPath) } : nil
-        // Away from the planned walk (it started where the trip was planned): walk from where you are now.
-        let detourTarget: LatLon? = index == live && step.kind == .walk && walkPos == nil && here != nil ? leg.to.coordinate : nil
-        let detourRoute = detourTarget.flatMap { t in detour.route?.to == t ? detour.route : nil }
-        let detourKey = detourTarget.flatMap { t in here.map { h in
-            "\(t.lat),\(t.lon)|\((h.lat * 2000).rounded())|\((h.lon * 2000).rounded())" } } ?? ""
         let finished = steps[live].kind == .arrive && TripGuide.isFinished(it, at: now, location: here)
         // The whole trip or where you are now: a round key in the map's own column at the top left.
         let away = overview || picked != nil
@@ -116,7 +109,6 @@ struct LiveTripView: View {
              focus: walkPos.flatMap { p in walk?.maneuvers[safe: p.index + 1]?.coordinate },
              trace: TripTrace.Progress(legIndex: steps[live].legIndex, kind: steps[live].kind,
                                        point: index == live && step.kind == .ride ? (vehicle ?? here) : here),
-             detour: detourRoute.map { (legIndex: step.legIndex, points: $0.points) },
              exit: walk?.exitDoor,
              isLive: index == live,
              // Walking navigation only on the walk you are on and near its path. Every other stage
@@ -164,7 +156,7 @@ struct LiveTripView: View {
         }
         .padding(.horizontal, 12)
         let panelDetails = details(it: it, steps: steps, step: step, leg: leg, index: index, live: live, here: here, walk: walk,
-                walkPos: walkPos, detour: detourRoute, ride: ride, check: check, wrong: wrong, wrongMessage: wrongMessage,
+                walkPos: walkPos, ride: ride, check: check, wrong: wrong, wrongMessage: wrongMessage,
                 searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice)
         Group {
             if WideLayout.isWide(width: screenWidth, sizeClass: sizeClass) {
@@ -222,7 +214,6 @@ struct LiveTripView: View {
             // Closing the screen keeps the trip running (the live bar brings it back); ending it is in this menu.
             ToolbarItem(placement: .topBarTrailing) { tripMenu }
         }
-        .task(id: detourKey) { await detour.update(from: here, to: detourTarget) }
         // Fresh live times at once and every 30 s while the screen is open and the app in front.
         .task(id: scenePhase == .active ? trip.id : "") {
             guard scenePhase == .active else { return }
@@ -270,7 +261,7 @@ struct LiveTripView: View {
     /// What the panel shows under the stage card: the shown stage in detail, then the whole trip as a timeline.
     @ViewBuilder
     private func details(it: Itinerary, steps: [GuideStep], step: GuideStep, leg: Leg, index: Int, live: Int, here: LatLon?,
-                         walk: WalkRoute?, walkPos: WalkRoute.Position?, detour: WalkDetour.Route?,
+                         walk: WalkRoute?, walkPos: WalkRoute.Position?,
                          ride: (progress: TripProgress, basis: RideEstimate.Basis)?,
                          check: TripGuide.Check, wrong: Bool, wrongMessage: String,
                          searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = [],
@@ -306,7 +297,7 @@ struct LiveTripView: View {
             if !overview {
                 // Only the stage in front: the others are the cards above and the route details.
                 switch step.kind {
-                case .walk: walkSections(leg, index: step.legIndex, in: it, route: walk!, position: walkPos, detour: detour, check: check, isLive: index == live)
+                case .walk: walkSections(leg, index: step.legIndex, in: it, route: walk!, position: walkPos, check: check, isLive: index == live)
                 case .wait: waitSection(leg, index: step.legIndex, in: it)
                 case .ride: rideSections(leg, index: step.legIndex, in: it, progress: ride?.progress ?? .notStarted, basis: ride?.basis ?? .timetable, check: check)
                 case .arrive: arriveSection(it, here: here)
@@ -353,16 +344,15 @@ struct LiveTripView: View {
 
     @ViewBuilder
     private func walkSections(_ leg: Leg, index: Int, in it: Itinerary, route: WalkRoute,
-                              position: WalkRoute.Position?, detour: WalkDetour.Route?, check: TripGuide.Check,
+                              position: WalkRoute.Position?, check: TripGuide.Check,
                               isLive: Bool = true) -> some View {
         let next = it.legs[(index + 1)...].first(where: \.isTransit)
         let target = next?.from.name ?? (index == it.legs.count - 1 ? trip.toName : ItineraryDetailView.placeName(leg.to))
-        let away = position == nil ? detour : nil
-        let remaining = position?.remaining ?? away?.distance ?? leg.distance ?? route.length * route.scale
+        let remaining = position?.remaining ?? leg.distance ?? route.length * route.scale
         let pace = (leg.distance ?? 0) > 0 ? Double(leg.duration) / (leg.distance ?? 1) : 1 / 1.3
         // At the stop already: nothing left to walk, so no "40 m · 1 min".
-        let atStop = next != nil && (position != nil || away != nil) && Reach.isAtStop(meters: remaining)
-        let walkSeconds = atStop ? 0 : away.map { Int($0.seconds) } ?? Int(remaining * pace)
+        let atStop = next != nil && position != nil && Reach.isAtStop(meters: remaining)
+        let walkSeconds = atStop ? 0 : Int(remaining * pace)
         let nextIndex = it.legs[(index + 1)...].firstIndex(where: \.isTransit)
         Section {
             VStack(alignment: .leading, spacing: 8) {
@@ -417,7 +407,7 @@ struct LiveTripView: View {
                 }
             }
             .padding(.vertical, 4)
-            if away == nil, let b = route.bearing(at: position?.along ?? 0) {
+            if let b = route.bearing(at: position?.along ?? 0) {
                 HeadingRow(bearing: b, title: Compass.head(Compass.point(b)))
             }
             if let position, let nextMove = route.maneuvers[safe: position.index + 1] {
@@ -436,19 +426,7 @@ struct LiveTripView: View {
             }
             // The change's facts (where, platforms, minutes to spare) are on its tile; here only how to get there.
             if changeGuide, let nextIndex, let guide = ChangeGuideCard(before: nextIndex, in: it) { guide }
-            // A later walk starts where the trip will be then, not where you stand now.
-            Button { Self.openInMaps(leg.to, name: target, from: isLive ? nil : leg.from) } label: {
-                Label(DirectionsApp.current.openLabel, systemImage: "map")
-            }
         }
-        if let away {
-            // The way from here, from Apple Maps, instead of the one planned from where you were.
-            Section("Directions") {
-                ForEach(Array(away.steps.enumerated()), id: \.offset) { _, line in
-                    Label(line, systemImage: "figure.walk").font(.subheadline)
-                }
-            }
-        } else {
         Section("Directions") {
             ForEach(Array(route.maneuvers.enumerated()), id: \.offset) { i, m in
                 let isNow = position?.index == i
@@ -471,7 +449,6 @@ struct LiveTripView: View {
                 .foregroundStyle(isPast ? Color.secondary : Color.primary)
                 .accessibilityElement(children: .combine)
             }
-        }
         }
     }
 
@@ -783,11 +760,6 @@ struct LiveTripView: View {
         case .between(let s, _): return i <= s ? .past : i == s + 1 ? .next : .ahead
         }
     }
-
-    static func openInMaps(_ place: Place, name: String, from start: Place? = nil) {
-        DirectionsApp.current.open(place.coordinate, name: name, mode: .walking,
-                                   from: start.map { (point: $0.coordinate, name: ItineraryDetailView.placeName($0)) })
-    }
 }
 
 /// The words for a stage, shared by the stage cards and the timeline. (The stage strip that once showed
@@ -913,8 +885,6 @@ private struct GuideMap: View {
     let focus: LatLon?
     /// Where the trip is now: what lies behind is drawn light blue.
     let trace: TripTrace.Progress
-    /// The walk from where you are, replacing the planned one of that leg.
-    let detour: (legIndex: Int, points: [LatLon])?
     /// The station door the walk goes out by, with its number or name.
     var exit: (point: LatLon, label: String?)? = nil
     /// The stage shown is the one you are on: only then does a walk follow your position.
@@ -1010,11 +980,6 @@ private struct GuideMap: View {
             guard !followHeading, !overview else { return }
             withAnimation { camera = stageCamera(s) }
         }
-        // The way from where you are came in: frame it once (not on every update while you walk).
-        .onChange(of: detour == nil) { _, _ in
-            guard !followHeading, !overview, step.kind == .walk, !followsYou else { return }
-            withAnimation { camera = stageCamera(step) }
-        }
         .onChange(of: followsYou) { _, _ in
             guard !followHeading, !overview else { return }
             withAnimation { camera = stageCamera(step) }
@@ -1040,8 +1005,7 @@ private struct GuideMap: View {
             ForEach(Array(itinerary.legs.enumerated()), id: \.offset) { i, leg in
                 let active = overview || i == step.legIndex
                 let width: CGFloat = active ? 6 : 4
-                let part = detour?.legIndex == i ? TripTrace.Parts(done: [], ahead: detour?.points ?? [])
-                    : TripTrace.split(i == step.legIndex ? leg.mapPath : leg.overviewPath, legIndex: i, at: trace)
+                let part = TripTrace.split(i == step.legIndex ? leg.mapPath : leg.overviewPath, legIndex: i, at: trace)
                 if part.done.count > 1 {
                     MapPolyline(coordinates: part.done.map(\.clCoordinate))
                         .stroke(Color.routeTraveled, style: .leg(true, width: width))
@@ -1132,16 +1096,16 @@ private struct GuideMap: View {
 
     /// The camera for a stage on this map: following you on the walk you are on, else the stage's place.
     private func stageCamera(_ step: GuideStep) -> MapCameraPosition {
-        Self.camera(step, itinerary, follow: followsYou, detour: detour?.points)
+        Self.camera(step, itinerary, follow: followsYou)
     }
 
-    static func camera(_ step: GuideStep, _ it: Itinerary, follow: Bool = false, detour: [LatLon]? = nil) -> MapCameraPosition {
+    static func camera(_ step: GuideStep, _ it: Itinerary, follow: Bool = false) -> MapCameraPosition {
         let leg = it.legs[step.legIndex]
         switch step.kind {
         case .walk:
-            // Not on this walk (a later one, or you are still elsewhere): its own way from start to end;
-            // away from it with a way from here, that way. Only on the walk does the map follow you.
-            let points = (detour?.count ?? 0) > 1 ? detour! : leg.legGeometry.mapPoints + [leg.from.coordinate, leg.to.coordinate]
+            // Not on this walk (a later one, or you are still elsewhere): its own way from start to end.
+            // Only on the walk does the map follow you.
+            let points = leg.legGeometry.mapPoints + [leg.from.coordinate, leg.to.coordinate]
             let whole = MapCameraPosition.rect(rect(points))
             return follow ? .userLocation(fallback: whole) : whole
         case .wait:
@@ -1624,31 +1588,3 @@ final class FasterWay {
     }
 }
 
-/// A walk from where you are to the stop, from Apple Maps; asked again as you move (about every 50 m).
-@MainActor @Observable
-final class WalkDetour {
-    struct Route {
-        let to: LatLon
-        let points: [LatLon]
-        let distance: Double
-        let seconds: TimeInterval
-        let steps: [String]
-    }
-
-    private(set) var route: Route?
-
-    func update(from: LatLon?, to: LatLon?) async {
-        guard let from, let to else { return }
-        let request = MKDirections.Request()
-        request.source = MKMapItem(placemark: MKPlacemark(coordinate: from.clCoordinate))
-        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: to.clCoordinate))
-        request.transportType = .walking
-        guard let found = try? await MKDirections(request: request).calculate().routes.first, !Task.isCancelled else { return }
-        let line = found.polyline
-        var coords = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: line.pointCount)
-        line.getCoordinates(&coords, range: NSRange(location: 0, length: line.pointCount))
-        route = Route(to: to, points: [from] + coords.map { LatLon(lat: $0.latitude, lon: $0.longitude) },
-                      distance: found.distance, seconds: found.expectedTravelTime,
-                      steps: found.steps.map(\.instructions).filter { !$0.isEmpty })
-    }
-}

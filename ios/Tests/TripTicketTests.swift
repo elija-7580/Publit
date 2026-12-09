@@ -45,39 +45,6 @@ final class ModelCodingTests: XCTestCase {
     }
 }
 
-final class TicketLinkTests: XCTestCase {
-    /// #90: the feed only has Atac's home page; the ticket page from `TicketShopDirectory` comes first.
-    func testOperatorTicketPageBeatsTheFeedWebsite() throws {
-        let it = try plan("plan_roma").itineraries[0]
-        let links = TicketLinks.links(for: it)
-        XCTAssertEqual(links.count, 1, "two Atac legs, one link")
-        XCTAssertEqual(links.first?.operatorName, "Atac")
-        XCTAssertEqual(links.first?.url.absoluteString, "https://www.atac.roma.it/en/tickets")
-        XCTAssertEqual(links.first?.source, .shop)
-    }
-
-    func testUserLinkedAppWins() throws {
-        let it = try plan("plan_roma").itineraries[0]
-        let links = TicketLinks.links(for: it, userLinked: [TicketLinks.operatorKey("ATAC"): "myatac://tickets"])
-        XCTAssertEqual(links.first?.source, .userLinked)
-        XCTAssertEqual(links.first?.url.scheme, "myatac")
-    }
-
-    func testLinkForShortOperatorNameAppliesToSubsidiaries() {
-        let linked = [TicketLinks.operatorKey("DB"): "https://int.bahn.de", TicketLinks.operatorKey("DB Regio"): "dbregio://"]
-        XCTAssertEqual(TicketLinks.userLink(for: "DB Fernverkehr AG", in: linked), "https://int.bahn.de")
-        XCTAssertEqual(TicketLinks.userLink(for: "DB Regio AG Bayern", in: linked), "dbregio://")
-        XCTAssertNil(TicketLinks.userLink(for: "Deutsche Bahn", in: linked))
-    }
-
-    func testURLParsing() {
-        XCTAssertEqual(TicketLinks.url("www.oebb.at")?.absoluteString, "https://www.oebb.at")
-        XCTAssertNil(TicketLinks.url("  "))
-        XCTAssertNil(TicketLinks.url("https://"))
-        XCTAssertEqual(TicketLinks.url("dbnavigator://")?.scheme, "dbnavigator")
-    }
-}
-
 final class DeepLinkTests: XCTestCase {
     func testRoundTrip() {
         for l in [DeepLink.trip("A1B2-C3"), .ticket("T9"), .ticket(nil), .tripTickets("A1")] {
@@ -109,27 +76,6 @@ final class TripStoreTests: XCTestCase {
         XCTAssertNotNil(again.saved(its[0]))
         again.remove(a.id)
         XCTAssertNil(TripStore(directory: dir).trip(a.id))
-    }
-}
-
-@MainActor
-final class TicketStoreTests: XCTestCase {
-    func testPassesAndSingleTickets() async {
-        let dir = tempDir()
-        let s = TicketStore(directory: dir)
-        let pass = s.add(name: "KlimaTicket", kind: .pass, image: Data([1, 2, 3]), appLink: nil, validUntil: nil)
-        let single = s.add(name: "Roma BIT", kind: .single, image: Data([4]), appLink: nil, validUntil: nil, tripId: "trip-1")
-        _ = s.add(name: "Expired", kind: .pass, image: nil, appLink: "https://example.org", validUntil: Date(timeIntervalSince1970: 0))
-        XCTAssertEqual(s.tickets(forTrip: "trip-1").map(\.id), [single.id, pass.id], "own ticket first, expired pass hidden")
-        XCTAssertEqual(s.tickets(forTrip: nil).map(\.id), [pass.id])
-        XCTAssertEqual(try? Data(contentsOf: s.imageURL(pass)!), Data([1, 2, 3]))
-
-        s.linkApp("wienmobil://", forOperator: "Wiener Linien")
-        let again = TicketStore(directory: dir)
-        XCTAssertEqual(again.tickets.count, 3)
-        XCTAssertEqual(again.linkedApps[TicketLinks.operatorKey("wiener  linien")], "wienmobil://")
-        again.remove(pass.id)
-        XCTAssertNil(again.imageURL(pass).flatMap { try? Data(contentsOf: $0) })
     }
 }
 
@@ -211,17 +157,6 @@ final class MapStationTests: XCTestCase {
 }
 
 final class KnownShopTests: XCTestCase {
-    func testMunichOperatorsGetAShopButNotTheNonMVVBus() throws {
-        let p = try TransitousClient.makeDecoder().decode(PlanResponse.self, from: Fixtures.data("plan_muc"))
-        let legs = p.itineraries.flatMap(\.transitLegs)
-        let ubahn = legs.first { $0.agencyName == "U-Bahn München" }.flatMap { TicketLinks.link(for: $0) }
-        XCTAssertEqual(ubahn?.url.host, "www.mvg.de")
-        let sbahn = legs.first { $0.agencyName == "DB Regio AG S-Bahn München" }.flatMap { TicketLinks.link(for: $0) }
-        XCTAssertEqual(sbahn?.url.host, "www.mvv-muenchen.de", "most specific entry beats plain DB")
-        let bus = legs.first { $0.agencyName == "Nicht in MVV integriert" }.flatMap { TicketLinks.link(for: $0) }
-        XCTAssertNil(bus)
-    }
-
     func testMapLabelsDropTheCity() {
         XCTAssertEqual(MapStation.shortName("München, Karolinenplatz"), "Karolinenplatz")
         XCTAssertEqual(MapStation.shortName("Wien Hauptbahnhof"), "Wien Hauptbahnhof")

@@ -66,35 +66,3 @@ struct ConnectionSymbols: View {
         Label(L10n.t("Wait"), systemImage: "ellipsis")
     }
 }
-
-struct ConnectionLegendRow: View {
-    let start, end: Date
-    var tz: String? = nil
-    /// The walk/change/… symbols under the time axis (Plan leaves them out).
-    var showSymbols = true
-    @State private var showing = false
-    @AppStorage("routeTimelines") private var enabled = true
-
-    var body: some View {
-        if enabled {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(verbatim: Fmt.time(start, tz: tz)).monospacedDigit()
-                    Spacer()
-                    Button { showing = true } label: { Label(L10n.t("Time axis"), systemImage: "questionmark.circle") }
-                        .buttonStyle(.plain).accessibilityIdentifier("connectionGuide")
-                    Spacer()
-                    Text(verbatim: Fmt.time(end, tz: tz)).monospacedDigit()
-                }
-                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                if showSymbols { ConnectionSymbols() }
-            }
-            .sheet(isPresented: $showing) {
-                NavigationStack {
-                    ConnectionGuideView().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showing = false } } }
-                }
-                .environment(\.liveBarInset, 0)
-            }
-        }
-    }
-}

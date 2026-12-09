@@ -37,21 +37,6 @@ final class Build49Tests: XCTestCase {
         XCTAssertTrue(try c("CAR", 300).isRealistic(bestTransit: 600))
     }
 
-    func testRegionLabelAndTicketText() throws {
-        let venice = TransitRegion.at(LatLon(lat: 45.438, lon: 12.335))
-        XCTAssertEqual(venice?.network, "ACTV")
-        XCTAssertTrue(venice?.title.contains("ACTV") == true)
-        XCTAssertFalse(venice?.ticketText.isEmpty ?? true)
-        XCTAssertNotNil(venice?.link)
-        XCTAssertNil(TransitRegion.at(LatLon(lat: 0, lon: 0)))
-        // Rides only, each network once, in order.
-        let it = itinerary([try leg("WALK", start: 0, end: 5, from: (45.44, 12.33), to: (45.44, 12.33)),
-                            try leg("BUS", start: 5, end: 30, from: (45.44, 12.33), to: (48.2, 16.37)),
-                            try leg("TRAM", start: 35, end: 40, from: (48.2, 16.37), to: (48.21, 16.38))])
-        XCTAssertEqual(TransitRegion.along(it).map(\.network), ["ACTV", "Wiener Linien"])
-        for r in TransitRegion.all { XCTAssertNotNil(r.link, r.network); XCTAssertLessThan(r.box.minLat, r.box.maxLat) }
-    }
-
     func testOldHistoryWithoutSourceStillLoads() throws {
         let old = #"{"id":"1","from":{"currentLocation":{}},"to":{"currentLocation":{}},"mode":"now","date":0,"searchedAt":0}"#
         if let entry = try? JSONDecoder().decode(RecentSearch.self, from: Data(old.utf8)) {

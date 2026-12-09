@@ -58,29 +58,3 @@ enum TicketImageLoader {
         return loaded?.image
     }
 }
-
-/// No disk access or full-resolution image decode during a SwiftUI body evaluation.
-/// The stored file is unchanged; Original bypasses the display thumbnail.
-struct TicketAttachmentView: View {
-    let url: URL
-    let label: String
-    var original = false
-    @State private var image: UIImage?
-    @State private var loading = true
-
-    var body: some View {
-        Group {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFit().accessibilityLabel(label)
-            } else if loading { LogoLoader().frame(minHeight: 140) }
-            else { Text("Ticket image unavailable").foregroundStyle(.secondary) }
-        }
-        .task(id: url) {
-            loading = true
-            let result = await TicketImageLoader.load(url, original: original)
-            guard !Task.isCancelled else { return }
-            image = result
-            loading = false
-        }
-    }
-}

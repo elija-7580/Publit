@@ -644,38 +644,26 @@ final class PublitUITests: XCTestCase {
         XCTAssertFalse(app.buttons["tourNext"].exists, "the tour is over")
     }
 
-    /// The interactive "What's new" after updating from the App Store version (build 65): every
-    /// page once, then "Continue" closes it and it does not come back on the next start.
-    func testF30WhatsNewStory() {
+    /// The "What's new" note after updating from the App Store version (build 65): "Continue" closes it
+    /// and it does not come back on the next start.
+    func testF30WhatsNewNote() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.1372, longitude: 11.5755))
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "65",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launch()
         allowLocation()
-        XCTAssertTrue(app.otherElements["releaseStory"].waitForExistence(timeout: 20)
-                      || app.buttons["storyNext"].waitForExistence(timeout: 5), "story after the update")
-        sleep(1)
-        snap("story-0-intro")
-        var page = 1
-        while app.buttons["storyNext"].exists, page < 12 {
-            app.buttons["storyNext"].tap()
-            sleep(3) // let the demo play (typing, the moving bus)
-            snap("story-\(page)")
-            page += 1
-        }
-        // From build 65 the newest story is shown: 1.3 with five cards (as 1.2 before it).
-        XCTAssertGreaterThanOrEqual(page, 8, "intro, five cards, fixes and community")
-        XCTAssertTrue(app.buttons["storyDone"].waitForExistence(timeout: 5))
-        app.buttons["storyDone"].tap()
+        XCTAssertTrue(app.buttons["whatsNewContinue"].waitForExistence(timeout: 20), "note after the update")
+        snap("whats-new")
+        app.buttons["whatsNewContinue"].tap()
         sleep(2)
-        XCTAssertFalse(app.buttons["storyDone"].exists, "Continue closes the story")
+        XCTAssertFalse(app.buttons["whatsNewContinue"].exists, "Continue closes the note")
         app.terminate()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launch()
         sleep(4)
-        XCTAssertFalse(app.buttons["storyNext"].exists, "shown once only")
+        XCTAssertFalse(app.buttons["whatsNewContinue"].exists, "shown once only")
     }
 
     /// Ticket passes and the widgets, light.
@@ -746,21 +734,17 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(end.isHittable)
         end.tap()
         XCTAssertTrue(app.buttons["startTrip"].waitForExistence(timeout: 5))
-        // The ticket part of this flow returns with Features.tickets.
+        // No ticket is added in this flow.
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ticket-Beispiel")).firstMatch.exists)
     }
 
-    func testF11DisruptionDetailsAndConditionalFareEstimate() {
-        var app = sample("alerts")
+    func testF11DisruptionDetails() {
+        let app = sample("alerts")
         let alert = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Demo: U3")).firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Testmeldung")).firstMatch.waitForExistence(timeout: 5))
         snap("disruption-details")
-        app.terminate()
-        app = sample("fare")
-        XCTAssertTrue(app.staticTexts["Preisschätzung"].waitForExistence(timeout: 5))
-        snap("fare-conditional-demo")
         app.terminate()
     }
 

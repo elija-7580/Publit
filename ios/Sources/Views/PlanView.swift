@@ -688,21 +688,11 @@ struct PlanView: View {
         }
     }
 
-    /// Under the last route, centred in one line: "Venice · ACTV · Updated 9:12".
+    /// Under the last route, centred in one line: "Updated 9:12".
     @ViewBuilder
     private func routesStatus(_ plan: PlanModel, its: [Itinerary]) -> some View {
-        let region = Self.commonRegion(its)
-        if region != nil || (!its.isEmpty && plan.updatedAt != nil) {
+        if !its.isEmpty && plan.updatedAt != nil {
             HStack(spacing: 6) {
-                if let region {
-                    Text(verbatim: region.title)
-                        .font(.caption).foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("resultsRegion")
-                    if !its.isEmpty, plan.updatedAt != nil {
-                        Text(verbatim: "·").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
-                    }
-                }
                 updatedLabel(plan, its: its)
             }
             .frame(maxWidth: .infinity)
@@ -722,12 +712,6 @@ struct PlanView: View {
                 .textCase(nil)
                 .accessibilityIdentifier("routesUpdated")
         }
-    }
-
-    /// "Venice · ACTV" when all routes start in one network.
-    private static func commonRegion(_ its: [Itinerary]) -> TransitRegion? {
-        its.first.flatMap({ TransitRegion.along($0).first })
-            .flatMap { r in its.allSatisfy({ TransitRegion.along($0).first == r }) ? r : nil }
     }
 }
 
@@ -906,16 +890,6 @@ struct ItineraryRow: View {
                         .accessibilityLabel("Live data")
                 }
                 Spacer(minLength: 8)
-                // The fare where the operators' data gives one for the whole route ("≈ €4.20"); gives way first.
-                if let fare = itinerary.fareEstimate {
-                    Text(verbatim: "≈ " + fare.formattedAmount)
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .layoutPriority(-1)
-                        .accessibilityLabel(Text(verbatim: L10n.f("Fare estimate: %@", fare.formattedAmount)))
-                        .accessibilityIdentifier("routeFare")
-                }
                 DurationFigure(seconds: itinerary.duration, size: 22)
             }
             // The rides as chips with their full names, and a thin strip of how the time is split.

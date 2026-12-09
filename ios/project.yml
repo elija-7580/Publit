@@ -80,11 +80,6 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [com.apple.pkpass]
-          # Own GTFS timetables (#171): a .zip shared from Files, Mail or Safari.
-          - CFBundleTypeName: GTFS timetable
-            CFBundleTypeRole: Viewer
-            LSHandlerRank: Alternate
-            LSItemContentTypes: [public.zip-archive]
         ITSAppUsesNonExemptEncryption: false
         # Contact sent in the User-Agent.
         PublitContact: https://github.com/elija-7580/Publit
@@ -93,9 +88,6 @@ targets:
         SherlaneApiURL: $(API_BASE_URL)
     # Apple Health: read the walking speed for smart routing (read only).
     # CarPlay: driving task app (managed capability, granted by Apple on 2 Dec 2026).
-    # iCloud key-value storage ("Sync with iCloud", #59) is deliberately not listed here: scripts/ci-sign.py adds it
-    # (and PublitICloudSync in Info.plist) only when the App Store profile has it, so local Personal Team builds and
-    # builds before the capability is on keep working, with the switch hidden.
     entitlements:
       path: Config/Publit.entitlements
       properties:
@@ -158,7 +150,6 @@ targets:
       - Sources/Models/OnBoardPlan.swift
       - Sources/Models/TripProgress.swift
       - Sources/Models/ServiceAlerts.swift
-      - Sources/Models/Fares.swift
       - Sources/Models/ModeStyle.swift
       - Sources/Models/RouteStyle.swift
       - Sources/Models/DeepLink.swift
@@ -227,7 +218,6 @@ targets:
       # Rides planned from a vehicle are refreshed from its trip (TripRefreshCoordinator).
       - Sources/Models/OnBoardPlan.swift
       - Sources/Models/ServiceAlerts.swift
-      - Sources/Models/Fares.swift
       - Sources/Models/ModeStyle.swift
       - Sources/Models/RouteStyle.swift
       - Sources/Models/DeepLink.swift
@@ -336,7 +326,6 @@ targets:
       - Sources/Models/OnBoardPlan.swift
       - Sources/Models/TripProgress.swift
       - Sources/Models/ServiceAlerts.swift
-      - Sources/Models/Fares.swift
       - Sources/Models/ModeStyle.swift
       - Sources/Models/RouteStyle.swift
       - Sources/Models/DeepLink.swift

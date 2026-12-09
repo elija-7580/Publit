@@ -488,12 +488,12 @@ final class PolylineSimplifyTests: XCTestCase {
 
 final class LinkSafetyTests: XCTestCase {
     func testFeedLinksOpenOnlyAsWebPages() {
-        XCTAssertEqual(TicketLinks.webURL("https://www.mvv-muenchen.de/x")?.host, "www.mvv-muenchen.de")
-        XCTAssertEqual(TicketLinks.webURL("www.oebb.at")?.scheme, "https")
-        XCTAssertNil(TicketLinks.webURL("tel://0800123"))
-        XCTAssertNil(TicketLinks.webURL("sms://123"))
-        XCTAssertNil(TicketLinks.webURL("publit://ticket"))
-        XCTAssertNil(TicketLinks.webURL("someapp://open"))
+        XCTAssertEqual(WebLink.url("https://www.mvv-muenchen.de/x")?.host, "www.mvv-muenchen.de")
+        XCTAssertEqual(WebLink.url("www.oebb.at")?.scheme, "https")
+        XCTAssertNil(WebLink.url("tel://0800123"))
+        XCTAssertNil(WebLink.url("sms://123"))
+        XCTAssertNil(WebLink.url("publit://ticket"))
+        XCTAssertNil(WebLink.url("someapp://open"))
     }
 
     func testStopLinkRejectsImpossibleCoordinates() {

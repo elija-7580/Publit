@@ -15,22 +15,6 @@ extension AppState {
     }
 }
 
-/// Picks the symbol of an own shortcut.
-struct ShortcutSymbolMenu: View {
-    let place: SavedPlace
-    @Environment(FavoritesStore.self) private var favorites
-
-    var body: some View {
-        Menu {
-            ForEach(SavedPlace.shortcutSymbols, id: \.self) { symbol in
-                Button { favorites.setSymbol(symbol, for: place.id) } label: { Image(systemName: symbol) }
-            }
-        } label: {
-            Label("Icon", systemImage: place.shownSymbol)
-        }
-    }
-}
-
 /// A saved line: badge, its direction (when saved for one) and stop, and the next times there.
 struct SavedLineRow: View {
     let line: SavedLine
@@ -64,47 +48,5 @@ struct SavedLineRow: View {
     static func subtitle(_ line: SavedLine) -> String {
         let at = L10n.f("At %@", line.stopName)
         return line.headsign.map { "→ \($0) · \(at)" } ?? at
-    }
-}
-
-/// A saved connection: from → to, and when the next one leaves (with its first line).
-struct SavedConnectionRow: View {
-    let connection: SavedConnection
-    @State private var next: Itinerary?
-    @State private var loaded = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "arrow.triangle.swap")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.ink)
-                .frame(width: 34, height: 34)
-                .background(Color.inkFill, in: Circle())
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: connection.from.name).font(.body.weight(.semibold)).lineLimit(1)
-                Text(verbatim: "→ " + connection.to.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer(minLength: 4)
-            if let next {
-                VStack(alignment: .trailing, spacing: 2) {
-                    if let leg = next.firstTransitLeg { LineBadge(leg) }
-                    Text(Fmt.time(next.firstDeparture ?? next.startTime))
-                        .font(.subheadline.weight(.semibold)).monospacedDigit()
-                        .foregroundStyle(next.hasRealtime ? Color.live : .primary)
-                }
-            } else if !loaded {
-                ProgressView().controlSize(.small)
-            }
-        }
-        .frame(minHeight: 46)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .task(id: connection.id) {
-            let res = try? await TransitousClient.shared.plan(
-                from: connection.from.coordinate, to: connection.to.coordinate, time: nil, arriveBy: false,
-                stops: PlanStops(from: connection.from.stopId, to: connection.to.stopId))
-            next = res?.itineraries.first { !$0.isCancelled && ($0.firstDeparture ?? $0.startTime) > .now.addingTimeInterval(-60) }
-            loaded = true
-        }
     }
 }
