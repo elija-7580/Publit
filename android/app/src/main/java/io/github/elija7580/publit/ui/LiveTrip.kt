@@ -154,7 +154,12 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     }
     // At the destination the trip ends by itself.
     val finished = steps[live].kind == GuideStep.Kind.ARRIVE && TripGuide.isFinished(it, now, here)
-    LaunchedEffect(finished) { if (finished) TripSession.stop(ctx, store, trip) }
+    LaunchedEffect(finished) {
+        if (!finished) return@LaunchedEffect
+        // A trip that arrived on time is the moment to ask for a rating (`ReviewPrompt`).
+        io.github.elija7580.publit.core.ReviewPrompt.recordArrival(ctx, trip.itinerary, trip.id)
+        TripSession.stop(ctx, store, trip)
+    }
     // The get-off alert by location runs while the app is in front to start it (Android may not start it later).
     LaunchedEffect(trip.id) { io.github.elija7580.publit.notify.GetOffService.sync(ctx) }
 

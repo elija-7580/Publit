@@ -417,6 +417,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         androidx.compose.animation.AnimatedVisibility(splash, enter = androidx.compose.animation.EnterTransition.None,
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) { LaunchSplash() }
         CrashDialog(crashReport)
+        ReviewAskDialog()
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
             onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") },
@@ -425,6 +426,21 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
         }
     }
+}
+
+/** Asks for a rating on Google Play after the third on-time trip (`ReviewPrompt`). */
+@Composable
+private fun ReviewAskDialog() {
+    var pending by io.github.elija7580.publit.core.ReviewPrompt.pending
+    if (!pending) return
+    val ctx = LocalContext.current
+    AlertDialog(
+        onDismissRequest = { pending = false },
+        title = { Text(io.github.elija7580.publit.core.L10n.t("Enjoying Publit?")) },
+        text = { Text(io.github.elija7580.publit.core.L10n.t("A rating on Google Play helps other people find Publit.")) },
+        confirmButton = { TextButton(onClick = { pending = false; io.github.elija7580.publit.core.ReviewPrompt.openStore(ctx) }) { Text(io.github.elija7580.publit.core.L10n.t("Rate Publit")) } },
+        dismissButton = { TextButton(onClick = { pending = false }) { Text(io.github.elija7580.publit.core.L10n.t("Not now")) } },
+    )
 }
 
 @Composable
