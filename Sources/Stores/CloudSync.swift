@@ -264,7 +264,7 @@ enum CloudSettings {
         // General
         "startTab", "startStop", "tabBarTickets",
         // Travel
-        "getOffAlert", "rideCheck", "estimateUnderground", "routeTimelines", "routeOptions",
+        "getOffAlert", "rideCheck", "estimateUnderground", "liveActivityStops", "routeTimelines", "routeOptions",
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",
         // Map
         "nearbyMap", "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",

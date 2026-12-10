@@ -36,6 +36,9 @@ struct TripActivityAttributes: ActivityAttributes {
         var boardAt: String? = nil
         /// When the vehicle that matters leaves (waiting) or arrives (on board).
         var legTime: Date? = nil
+        /// On board, when the person chose stops instead of time (wish #65): stops until getting off,
+        /// counted from where the phone is. Shown in place of the countdown; nil keeps the countdown.
+        var stopsLeft: Int? = nil
     }
 
     var tripId: String
@@ -46,3 +49,8 @@ struct TripActivityAttributes: ActivityAttributes {
     var ticketsURL: URL { URL(string: "publit://tickets/\(tripId)")! }
 }
 #endif
+
+/// Setting (wish #65): on board, the Live Activity counts the stops until getting off instead of the time.
+enum LiveActivityStops {
+    static let defaultsKey = "liveActivityStops"
+}

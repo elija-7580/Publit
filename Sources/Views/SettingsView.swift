@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(TicketStore.self) private var tickets
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
+    @AppStorage(LiveActivityStops.defaultsKey) private var liveActivityStops = false
     @AppStorage(RideWatch.enabledKey) private var rideCheck = true
     @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
     @AppStorage("mapVehicles") private var mapVehicles = true
@@ -360,6 +361,9 @@ struct SettingsView: View {
             Toggle(L10n.t("Estimate the position underground"), isOn: $estimateUnderground)
                 .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
                 .accessibilityIdentifier("settingEstimateUnderground")
+            Toggle(L10n.t("Live Activity: stops instead of time"), isOn: $liveActivityStops)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingLiveActivityStops")
         } header: {
             Text(L10n.t("Started trips"))
         } footer: {
@@ -369,6 +373,7 @@ struct SettingsView: View {
                 Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
                 Text(L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable."))
                 Text(L10n.t("Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”."))
+                Text(L10n.t("Stops instead of time: on board, the Live Activity shows how many stops are left until you get off, as soon as Publit knows where you are."))
             }
         }
         RideDetectionSettingsSection()

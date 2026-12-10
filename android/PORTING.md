@@ -580,3 +580,7 @@ So läuft es:
 
 - `data/TripProgress.kt` `StopDwell.line(stop)`: bei mindestens 60 s Aufenthalt „Arr. %@ · dep. %@“ (Katalog-String), sonst nichts. `TripScreen.kt` `StopTimeRow` zeigt die Zeile klein unter dem Haltnamen. Test `StopDwellTest`.
 - Wunsch #67 (letzte Suche stellt Start und Ziel wieder her) gab es auf Android schon (`RecentSearches` in `PlanScreen.kt`).
+
+## Halte statt Zeit in der laufenden Mitteilung (2026-12-10, Wunsch #65, Port von iOS `LiveActivityStops`)
+
+- Einstellung „Live notification: stops instead of time“ (`GetOffAlerts.STOPS_KEY` = `liveActivityStops`, Standard aus, nur mit ortsbasiertem Aussteige-Alarm). `GetOffAlerts` merkt sich je Fahrt die Halte bis zum Aussteigen; `TripNotifications.showLive` zeigt dann „3 stops“ im Subtext statt der Countdown-Uhr.
