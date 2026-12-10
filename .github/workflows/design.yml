@@ -19,7 +19,7 @@ jobs:
   shots:
     name: Design screenshots
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Generate project
@@ -40,6 +40,7 @@ jobs:
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \
+            -only-testing:PublitUITests/PublitUITests/testF48DesignStats \
             -only-testing:PublitUITests/PublitUITests/testF45ReleaseCheckMapLight \
             -only-testing:PublitUITests/PublitUITests/testF46ReleaseCheckMapDark \
             -only-testing:PublitUITests/PublitUITests/testF47ReleaseCheckPlanVia \
@@ -52,8 +53,11 @@ jobs:
             -only-testing:PublitUITests/PublitUITests/testF29WebsiteMissed \
             -only-testing:PublitUITests/PublitUITests/testF28WebsiteExtras \
             -retry-tests-on-failure -test-iterations 2 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
-          cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
           tools/ci/sim.sh stop
+      # Separate step so the screenshots taken so far are kept when the run times out or a test hangs.
+      - name: Collect screenshots
+        if: always()
+        run: mkdir -p ci/screenshots && cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

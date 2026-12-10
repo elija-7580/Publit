@@ -547,6 +547,23 @@ final class PublitUITests: XCTestCase {
         }
     }
 
+    /// "Your statistics" with a sample year, light and dark.
+    func testF48DesignStats() {
+        for dark in [false, true] {
+            let suffix = dark ? "-dark" : ""
+            let app = sample("stats", dark: dark)
+            sleep(3)
+            snap("design-stats\(suffix)")
+            app.swipeUp()
+            sleep(1)
+            snap("design-stats-2\(suffix)")
+            app.swipeUp()
+            sleep(1)
+            snap("design-stats-3\(suffix)")
+            app.terminate()
+        }
+    }
+
     func testF47ReleaseCheckPlanVia() {
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",

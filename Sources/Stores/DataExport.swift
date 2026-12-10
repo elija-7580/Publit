@@ -5,7 +5,7 @@ import Foundation
 enum DataExport {
     static let defaultsKeys = ["places": "publit.favorites.v1", "lines": "publit.lines.v1"]
     static let files = ["trips": "trips.json", "searchHistory": "search-history.json",
-                        "tickets": "tickets.json", "lostTime": "lost-time.json", "ticketApps": "ticket-apps.json", "passes": "passes.json"]
+                        "tickets": "tickets.json", "lostTime": "lost-time.json", "travelLog": "travel-log.json", "ticketApps": "ticket-apps.json", "passes": "passes.json"]
 
     /// The combined JSON; sections without data are left out.
     static func json(defaults: UserDefaults = .standard, directory: URL = JSONFile<[String]>.defaultDirectory,
