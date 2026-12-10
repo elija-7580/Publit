@@ -8,9 +8,6 @@ import io.github.elija7580.publit.data.AppUpdateVerdict
 import io.github.elija7580.publit.data.AppVersionInfo
 import io.github.elija7580.publit.data.AppVersionService
 import io.github.elija7580.publit.data.decodeJson
-import io.github.elija7580.publit.sherlane.JourneySuggestion
-import io.github.elija7580.publit.sherlane.JourneySuggestionRules
-import io.github.elija7580.publit.sherlane.SaveSuggestion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -79,43 +76,5 @@ class AppUpdateTest {
         assertEquals("https://play.google.com/store/apps/details?id=x", AppUpdateRules.storeUrl(decoded, "p"))
         assertEquals("https://play.google.com/store/apps/details?id=p", AppUpdateRules.storeUrl(info(1, 0, "http://example.org"), "p"))
         assertEquals("https://play.google.com/store/apps/details?id=p", AppUpdateRules.storeUrl(null, "p"))
-    }
-}
-
-/** Suggested trips (`GET journeys/suggestions`): what is shown, what a dismissal keeps and what a save sends. */
-class JourneySuggestionsTest {
-    private fun suggestion(imported: List<Int>, name: String = "Zagreb → Split") =
-        JourneySuggestion(suggestedName = name, reason = "Back-to-back tickets", importedTicketIds = imported)
-
-    @Test fun theAnswerIsReadLeniently() {
-        val json = """[{ "suggestedName": "Zagreb → Split", "reason": "Back-to-back tickets",
-            "legs": [{ "id": 1, "isImported": true, "originName": "Zagreb", "destinationName": "Split", "status": "Active" }],
-            "importedTicketIds": [2, 1], "ticketIds": [] }]"""
-        val list: List<JourneySuggestion> = decodeJson(json.toByteArray())
-        assertEquals("Zagreb → Split", list.first().legs.first().title)
-        assertEquals("i:1,2|t:", list.first().key)
-    }
-
-    @Test fun aDismissedSuggestionStaysAway() {
-        val a = suggestion(listOf(1, 2))
-        val b = suggestion(listOf(3, 4))
-        val dismissed = JourneySuggestionRules.dismissing(a, emptyList())
-        assertEquals(listOf(b), JourneySuggestionRules.shown(listOf(a, b), dismissed))
-        assertEquals(emptyList<JourneySuggestion>(), JourneySuggestionRules.shown(listOf(suggestion(listOf(2, 1))), dismissed))
-        assertEquals(emptyList<JourneySuggestion>(), JourneySuggestionRules.shown(listOf(suggestion(emptyList())), emptyList()))
-        assertEquals(dismissed, JourneySuggestionRules.parse(JourneySuggestionRules.format(dismissed)))
-    }
-
-    @Test fun dismissalsAreCapped() {
-        var dismissed = emptyList<String>()
-        repeat(JourneySuggestionRules.DISMISSED_LIMIT + 10) { dismissed = JourneySuggestionRules.dismissing(suggestion(listOf(it)), dismissed) }
-        assertEquals(JourneySuggestionRules.DISMISSED_LIMIT, dismissed.size)
-    }
-
-    @Test fun aSaveSendsTheNameAndTheTicketIds() {
-        assertEquals(SaveSuggestion("Trip from your tickets", listOf(5, 6), emptyList()),
-            JourneySuggestionRules.request(suggestion(listOf(5, 6), name = "  "), "Trip from your tickets"))
-        assertEquals(JourneySuggestionRules.NAME_LIMIT,
-            JourneySuggestionRules.request(suggestion(listOf(5), name = "x".repeat(300)), "x").name.length)
     }
 }

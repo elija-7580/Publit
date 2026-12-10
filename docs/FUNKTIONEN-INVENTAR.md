@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**335 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
+**334 Views, 11 App Intents, 5 Widgets in 127 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -389,10 +389,6 @@
 ## `Sources/Views/StationViews.swift`
 - Views: `StopMap`, `PlatformChipsSection`, `PlatformMapSection`, `PlatformPin`, `PlatformSummaryRow`, `FlowLines`, `PlatformHeaderRow`, `ChangeGuideCard`
 - Sichtbare Texte: All · Platforms · Next: %@ · Get off here · Board here · Same platform · %@ walk · Step-free · With stairs
-
-## `Sources/Views/SuggestedTripsSection.swift`
-- Views: `SuggestedTripsSection`
-- Sichtbare Texte: Trip from your tickets · Saved to your account. · This trip wasn't saved. Please try again. · Save as trip · Dismiss · Suggested trips · Tickets on your account that are in no trip yet. Saving keeps them together as one trip on your account.
 
 ## `Sources/Views/SupportView.swift`
 - Views: `SupportView`
