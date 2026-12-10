@@ -78,7 +78,7 @@ jobs:
           sleep 3
           adb reverse tcp:8765 tcp:8765 || true
           python3 perf.py --out "$OUT" --apk "main=$GITHUB_WORKSPACE/apks/base.apk" --apk "dieser Branch=$GITHUB_WORKSPACE/apks/head.apk"
-          { echo "### Android-Performance (Emulator, Software-Grafik: nur die Spalten vergleichen)"; echo; cat "$OUT/perf.md"; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Android-Performance (Emulator mit Software-Grafik: Bildraten nicht aussagekräftig, Start und Speicher vergleichen)"; echo; cat "$OUT/perf.md"; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-perf, path: '${{ env.OUT }}' }

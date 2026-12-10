@@ -105,6 +105,25 @@ def measure(dev, apk, label, server, runs, cfg):
     return r
 
 
+def combine(runs):
+    """One column per APK from several rounds: start times pooled (median), the rest averaged."""
+    out = {"label": runs[0]["label"], "apk": runs[0]["apk"], "apk_mb": runs[0]["apk_mb"]}
+    for key in ("start_verify", "start_profile"):
+        pooled = [t for r in runs for t in r.get(key + "_all", [])]
+        out[key + "_all"] = pooled
+        out[key + "_ms"] = statistics.median(pooled) if pooled else None
+    for key in ("nearby_pss_mb", "map_pss_mb"):
+        vals = [r[key] for r in runs if r.get(key) is not None]
+        out[key] = round(statistics.mean(vals)) if vals else None
+    for key in ("nearby_scroll", "plan_scroll", "map_pan"):
+        merged = {}
+        for field in ("janky_pct", "p90", "p99"):
+            vals = [r[key][field] for r in runs if r.get(key, {}).get(field) is not None]
+            merged[field] = round(statistics.mean(vals), 1) if vals else None
+        out[key] = merged
+    return out
+
+
 def table(results):
     rows = [("APK size (MB)", "apk_mb"), ("Cold start, no compiled code (ms, median)", "start_verify_ms"),
             ("Cold start, with profile (ms, median)", "start_profile_ms"),
@@ -129,6 +148,7 @@ def main():
     ap.add_argument("--out", default="perf-out")
     ap.add_argument("--server", default="http://127.0.0.1:8765")
     ap.add_argument("--runs", type=int, default=10)
+    ap.add_argument("--rounds", type=int, default=2, help="each APK measured this many times, in A B B A order")
     a = ap.parse_args()
     cfg = json.load(open(os.path.join(C.HERE, "scenes.json"), encoding="utf-8"))
     cfg["package"] = "io.github.elija7580.publit.perf"
@@ -139,12 +159,17 @@ def main():
     # Animations on, as on a phone (setup() turns them off for screenshots).
     for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         C.shell(f"settings put global {k} 1", check=False)
-    results = []
-    for spec in a.apk:
-        label, path = spec.split("=", 1)
+    specs = [s.split("=", 1) for s in a.apk]
+    # A B B A …: the emulator settles over the run, so neither APK always gets the fresh or the warm one.
+    order = []
+    for r in range(a.rounds):
+        order += specs if r % 2 == 0 else list(reversed(specs))
+    runs = []
+    for label, path in order:
         C.log("measuring", label, path)
-        results.append(measure(dev, path, label, a.server, a.runs, cfg))
-        json.dump(results, open(os.path.join(a.out, "perf.json"), "w"), indent=1)
+        runs.append(measure(dev, path, label, a.server, a.runs, cfg))
+        json.dump(runs, open(os.path.join(a.out, "perf.json"), "w"), indent=1)
+    results = [combine([r for r in runs if r["label"] == label]) for label, _ in specs]
     md = table(results)
     open(os.path.join(a.out, "perf.md"), "w").write(md + "\n")
     print(md)
