@@ -15,23 +15,50 @@ final class TripStore {
     /// Kept when a past trip is deleted, so the totals stay.
     private(set) var lostTime: [LostTime.Entry] = []
     @ObservationIgnored private let lostTimeFile: JSONFile<[LostTime.Entry]>
+    /// "Your statistics": every trip that is over (rides, distance, country), on the device only.
+    /// Kept when a past trip is deleted, like `lostTime`.
+    private(set) var travelLog: [TravelLog.Entry] = []
+    @ObservationIgnored private let travelLogFile: JSONFile<[TravelLog.Entry]>
 
     init(directory: URL? = nil) {
         file = JSONFile(name: "trips.json", directory: directory)
         activeFile = JSONFile(name: "active-trip.json", directory: directory)
         lostTimeFile = JSONFile(name: LostTime.fileName, directory: directory)
+        travelLogFile = JSONFile(name: TravelLog.fileName, directory: directory)
         trips = file.loadList() ?? []
         let active = activeFile.load() ?? ""
         activeTripId = trips.contains { $0.id == active } ? active : nil
         lostTime = lostTimeFile.loadList() ?? []
+        travelLog = travelLogFile.loadList() ?? []
         recordLostTime()
     }
 
     /// Notes the arrival of every saved trip that is over (launch, past trips opened, before a delete).
+    /// Also notes the trip for "Your statistics".
     func recordLostTime(now: Date = .now) {
+        if let log = TravelLog.merged(travelLog, with: trips, now: now) {
+            travelLog = log
+            travelLogFile.saveInBackground(log)
+        }
         guard let next = LostTime.merged(lostTime, with: trips, now: now) else { return }
         lostTime = next
         lostTimeFile.saveInBackground(next)
+    }
+
+    #if DEBUG
+    /// Design screenshots only: sample statistics in memory (nothing written).
+    func showSampleStatistics(log: [TravelLog.Entry], lost: [LostTime.Entry]) {
+        travelLog = log
+        lostTime = lost
+    }
+    #endif
+
+    /// "Reset statistics": forgets the travel log and the lost time (the trips themselves stay).
+    /// Trips still saved are counted again the next time.
+    func resetStatistics() {
+        travelLog = []
+        travelLogFile.saveInBackground([])
+        resetLostTime()
     }
 
     /// "Reset lost time": forgets all entries (the trips themselves stay).

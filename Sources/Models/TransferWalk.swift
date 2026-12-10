@@ -112,3 +112,40 @@ struct WalkModel: Equatable, Sendable, Codable {
 
     static let z: [Double] = [-1.465, -0.792, -0.366, 0, 0.366, 0.792, 1.465]
 }
+
+/// The minimum time the router keeps for every change (MOTIS `minTransferTime`, minutes). Without it
+/// Transitous plans a change in a minute whenever the stops are close: in Vienna about a third of the
+/// U-Bahn → bus changes on a morning test (10 routes, Dec 2026), U1 → 26A at Kagran with the bus leaving
+/// one timetable minute after the train. Timetable minutes are rounded down (Wiener Linien plans in
+/// 15/30 s steps), so that minute is often 20 s in real life, and the way down from the platform takes
+/// longer: the app offered buses one cannot catch. Two minutes is what other planners keep for such changes.
+enum TransferTime {
+    static let minimumMinutes = 2
+
+    /// The router puts its minimum into the walk itself (a 56 m walk lasting exactly 2 min). Plans the
+    /// app judges live ("Change no longer works", minutes to spare, the chance of a change) use the
+    /// real walk instead, else a U-Bahn half a minute late would already break the change. Only walks
+    /// between two rides that last exactly the minimum and have a distance are shortened, to the
+    /// router's own walking time: distance at `speed`, rounded up to whole minutes, at least one
+    /// (matches Transitous' walks of 56–350 m, Dec 2026). The wait moves to the stop.
+    static func natural(_ it: Itinerary, speed: Double? = nil) -> Itinerary {
+        let pace = (speed ?? 0) > 0.3 ? speed! : 1.2
+        let padded = minimumMinutes * 60
+        var out = it
+        var changed = false
+        for i in it.legs.indices where it.legs[i].mode == "WALK" && it.legs[i].duration == padded {
+            guard let d = it.legs[i].distance, d > 0,
+                  it.legs[..<i].contains(where: \.isTransit), it.legs[(i + 1)...].contains(where: \.isTransit) else { continue }
+            let walk = max(60, Int((d / pace / 60).rounded(.up)) * 60)
+            guard walk < padded else { continue }
+            var l = it.legs[i]
+            l.duration = walk
+            l.endTime = l.startTime.addingTimeInterval(Double(walk))
+            l.scheduledEndTime = l.scheduledStartTime.addingTimeInterval(Double(walk))
+            l.to.arrival = l.endTime
+            out.legs[i] = l
+            changed = true
+        }
+        return changed ? out : it
+    }
+}

@@ -32,7 +32,8 @@ import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -80,32 +81,32 @@ fun symbolIcon(symbol: ModeSymbol): ImageVector = when (symbol) {
 }
 
 @Composable
-fun LineBadge(stopTime: io.github.elija7580.publit.data.RouteStyled) {
+fun LineBadge(stopTime: io.github.elija7580.publit.data.RouteStyled, compact: Boolean = false) {
     val ink = LocalInk.current
     val colors = stopTime.lineColors
     val bg = hexColor(colors.background)
     val edge = if (LineColors.blendsIn(colors.background, ink.dark)) ink.ink.copy(alpha = 0.45f) else ink.ink.copy(alpha = 0.12f)
     Row(
-        Modifier.defaultMinSize(minWidth = 44.dp).clip(RoundedCornerShape(6.dp)).background(bg)
-            .border(BorderStroke(1.dp, edge), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.defaultMinSize(minWidth = if (compact) 0.dp else 44.dp).clip(RoundedCornerShape(6.dp)).background(bg)
+            .border(BorderStroke(1.dp, edge), RoundedCornerShape(6.dp))
+            .padding(horizontal = if (compact) 7.dp else 8.dp, vertical = if (compact) 3.dp else 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 4.dp),
     ) {
-        Icon(modeIcon(stopTime.mode), null, Modifier.size(16.dp), tint = hexColor(colors.text))
-        Text(stopTime.lineName, color = hexColor(colors.text), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2)
+        Icon(modeIcon(stopTime.mode), null, Modifier.size(if (compact) 14.dp else 16.dp), tint = hexColor(colors.text))
+        Text(stopTime.lineName, color = hexColor(colors.text), fontWeight = FontWeight.Bold, fontSize = if (compact) 13.sp else 15.sp,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/** The destination of a departure, the first thing you look for: no "Towards", one line, "…" at the end (iOS `DepartureRow`). */
 @Composable
-fun DirectionLabel(stopTime: StopTime) {
+fun DirectionLabel(stopTime: StopTime, modifier: Modifier = Modifier, maxLines: Int = 1) {
     val ink = LocalInk.current
     val dir = stopTime.shownDirection
     when {
-        dir != null -> Row {
-            Text(L10n.t("Towards") + " ", color = ink.muted, fontSize = 14.sp)
-            Text(dir, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        stopTime.isCircular -> Text(L10n.t("Circle line"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-        else -> Text(L10n.t("Direction unavailable"), color = ink.muted, fontSize = 14.sp)
+        dir != null -> Text(dir, modifier, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        stopTime.isCircular -> Text(L10n.t("Circle line"), modifier, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 1)
+        else -> Text(L10n.t("Direction unavailable"), modifier, color = ink.muted, fontSize = 17.sp, maxLines = 1)
     }
 }
 
@@ -113,65 +114,78 @@ fun DirectionLabel(stopTime: StopTime) {
 fun shownClockTime(st: StopTime): Instant =
     if (st.delayMinutes > 0 && !st.isCancelled) st.scheduledDepartureTime ?: st.departureTime else st.departureTime
 
-/** The minutes are the figure; clock time, delay and live state small underneath. */
+/** "ICE 123 · Pl. 51 · 11:22" (service, platform, timetable time); the delay or "Cancelled" follows in colour. */
+fun departureDetailText(st: StopTime): String {
+    val parts = mutableListOf<String>()
+    st.serviceDetail?.let { parts += it }
+    st.place.track?.trim()?.takeIf { it.isNotEmpty() }?.let { parts += L10n.f("Pl. %@", it) }
+    parts += Fmt.time(shownClockTime(st), st.place.tz)
+    return parts.joinToString(" · ")
+}
+
+/**
+ * The figure on the right: the minutes (orange when late), "now", or the clock time from an hour on. Live or
+ * timetable is a small symbol in front of it (green waves / grey calendar), never a word on every row.
+ */
 @Composable
 fun DepartureTime(st: StopTime, now: Instant, offline: Boolean = false) {
     val ink = LocalInk.current
     val minutes = Math.ceil((st.departureTime.epochSecond - now.epochSecond) / 60.0).toInt()
-    val delayed = st.delayMinutes > 0
-    Column(horizontalAlignment = Alignment.End) {
+    val color = if (st.delayMinutes > 0) ink.delay else ink.ink
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         if (st.isCancelled) {
-            Text(Fmt.time(st.departureTime, st.place.tz), color = ink.danger, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+            Text(Fmt.time(st.departureTime, st.place.tz), color = ink.danger, fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1,
                 style = MaterialTheme.typography.titleMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough))
-            Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
         } else {
-            when {
-                minutes <= 0 -> Text(L10n.t("now"), fontWeight = FontWeight.Bold, fontSize = 28.sp)
-                minutes < 60 -> Row(verticalAlignment = Alignment.Bottom) {
-                    Text(minutes.toString(), fontWeight = FontWeight.Bold, fontSize = 28.sp, color = if (delayed) ink.delay else ink.ink)
-                    Text(" min", color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
-                }
-                else -> Text(Fmt.time(st.departureTime, st.place.tz), fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                // Wish #54 (Publit #344): like other apps, the timetable time stays and the delay follows it ("11:22 +2 min").
-                if (minutes < 60 || delayed) Text(Fmt.time(shownClockTime(st), st.place.tz), color = ink.muted, fontSize = 12.sp)
-                if (delayed) Text(L10n.f("+%lld min", st.delayMinutes), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            }
             val live = st.realTime && !offline
-            Text(if (live) L10n.t("Live") else L10n.t("Timetable"), color = if (live) ink.live else ink.muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Icon(if (live) Icons.Filled.Sensors else Icons.Filled.CalendarToday, L10n.t(if (live) "Live" else "Timetable"),
+                Modifier.size(14.dp).padding(bottom = 1.dp).align(Alignment.CenterVertically), tint = if (live) ink.live else ink.muted)
+            when {
+                minutes <= 0 -> Text(L10n.t("now"), fontWeight = FontWeight.Bold, fontSize = 22.sp, color = color, maxLines = 1)
+                minutes < 60 -> {
+                    Text(minutes.toString(), fontWeight = FontWeight.Bold, fontSize = 22.sp, color = color, maxLines = 1,
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                    Text("min", color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
+                }
+                else -> Text(Fmt.time(st.departureTime, st.place.tz), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color, maxLines = 1)
+            }
         }
     }
 }
 
+/**
+ * Ink & Dot board row, two lines (iOS `DepartureRow`): line badge and destination, the minutes on the right;
+ * "Pl. 51 · 11:22 · +2 min" in one grey line underneath. Notes only when there is one.
+ */
 @Composable
 fun DepartureRow(st: StopTime, now: Instant, onClick: (() -> Unit)? = null) {
     val ink = LocalInk.current
-    Row((if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row((if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LineBadge(st)
-                st.serviceDetail?.let { Text(it, fontWeight = FontWeight.SemiBold, fontSize = 12.sp) }
+                DirectionLabel(st, Modifier.weight(1f, fill = false))
             }
-            DirectionLabel(st)
-            TransitLabelsPlatform(st)
-            if (st.isReplacementBus) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Row {
+                Text(departureDetailText(st), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false))
+                when {
+                    st.isCancelled -> Text(" · " + L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                    st.delayMinutes > 0 -> Text(" · " + L10n.f("+%lld min", st.delayMinutes), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                }
+            }
+            if (st.isReplacementBus) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             st.serviceAlerts.firstOrNull()?.let {
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(Icons.Filled.Warning, null, Modifier.size(14.dp).padding(top = 2.dp), tint = ink.delay)
-                    Text(" " + it.headerText, color = ink.delay, fontSize = 12.sp)
+                    Text(" " + it.headerText, color = ink.delay, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         Spacer(Modifier.width(12.dp))
         DepartureTime(st, now)
     }
-}
-
-@Composable
-private fun TransitLabelsPlatform(st: StopTime) {
-    val track = st.place.track?.trim()?.takeIf { it.isNotEmpty() } ?: return
-    Text(L10n.f("Platform %@", track), color = LocalInk.current.muted, fontSize = 12.sp)
 }
 
 @Composable
@@ -198,15 +212,14 @@ fun StationHeader(group: StopGroup, nearest: Boolean) {
 }
 
 @Composable
-fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onToggle: (ModeGroup) -> Unit) {
+fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onMap: Boolean = false, onToggle: (ModeGroup) -> Unit) {
     androidx.compose.foundation.lazy.LazyRow(
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = if (onMap) 6.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(available.size) { i ->
             val g = available[i]
-            FilterChip(selected = active && g in selected, onClick = { onToggle(g) },
-                label = { Text(g.title) }, leadingIcon = { Icon(symbolIcon(g.symbol), null, Modifier.size(18.dp)) })
+            InkChip(g.title, selected = active && g in selected, onMap = onMap, icon = symbolIcon(g.symbol)) { onToggle(g) }
         }
     }
 }
@@ -221,8 +234,8 @@ fun <T> TextChips(choices: List<Choice<T>>, selected: T, onSelect: (T) -> Unit) 
     ) {
         items(choices.size) { i ->
             val c = choices[i]
-            FilterChip(selected = c.value == selected, onClick = { onSelect(c.value) }, label = { Text(c.title) },
-                modifier = c.description?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier)
+            InkChip(c.title, selected = c.value == selected,
+                modifier = c.description?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier) { onSelect(c.value) }
         }
     }
 }
@@ -239,4 +252,11 @@ fun OfflineNote(client: io.github.elija7580.publit.data.TransitousClient) {
         Text(" " + L10n.f("Offline. Showing data from %@.", io.github.elija7580.publit.core.Fmt.time(Instant.ofEpochMilli(at))),
             color = LocalInk.current.muted, fontSize = 13.sp)
     }
+}
+
+/** A place's name for the screen: MOTIS calls coordinate endpoints "START" and "END" (iOS `ItineraryDetailView.placeName`). */
+fun shownPlaceName(name: String): String = when (name) {
+    "START" -> L10n.t("Start")
+    "END" -> L10n.t("Destination")
+    else -> name
 }

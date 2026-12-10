@@ -89,7 +89,7 @@ struct CalendarPlanSection: View {
                             Button { CalendarRouting.open(a, app: app, near: location.coordinate) } label: {
                                 CalendarAppointmentRow(appointment: a, resolving: calendar.resolving == a.id)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .accessibilityIdentifier("calendarAppointment")
                         }
                     } header: {

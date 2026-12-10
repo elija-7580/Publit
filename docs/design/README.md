@@ -119,11 +119,14 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A line with a symbol in a card ("Not right?", "Reminder set", ride summary, ride actions) | `.labelStyle(.cardRow)` / `.cardRowInfo` (`CardRowLabelStyle`) | — |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
-| Line badge | `LineBadge` | `LineBadge` |
+| Line badge | `LineBadge` | `LineBadge` (`compact` in route steps) |
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
-| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
-| Segment (2–3 choices) | `BevelSegmented` | `BevelSegmented` |
+| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
+| Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |
+| Switch in a setting (live green when on, grey knob in a soft well when off) | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
+| Time column of a timeline (route steps, trip line, a ride's stops) | `TimelineTime.width` | `TimelineTime.width` |
+| Section header above a card | system list header | sentence case, 13 sp semibold, grey (never uppercased) |
 | Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |
 | Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
@@ -134,7 +137,9 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
 | Save / favourite key that confirms (symbol swap, one swell, a tap) | `.confirmPulse(isOn)` | `ConfirmIcon` |
+| Press feel of any key (shrink + spring while held) | built into the button styles; `.buttonStyle(.pressable)` / `.pressFeel(_:)` | built into the keys; `Modifier.pressFeel(source)` + `pressClick(source)` |
 | A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
+| Charts of numbers (bars over time, on-time ring, share bar, weekday × time heat map): ink for amounts, green / orange / red only for on time / late | Swift Charts as in `TravelStatsSections` (heat map as a plain `Grid` of rounded cells) | Canvas pieces in `TravelStatsCard` |
 
 ## 4. Screens
 
@@ -188,6 +193,7 @@ Small and quiet: motion confirms or explains, never decorates. Every rule below 
 7. **Fitts's law.** The main action is big and in thumb reach at the bottom (Search routes, the action bar with Start trip); touch targets ≥ 44 pt; destructive keys never next to the main one without space.
 8. **Hick's law.** Few choices at once: one row of chips, at most two alerts before "Show all", options behind "Route options". A new filter replaces or joins an existing row, it does not add one.
 9. **Doherty threshold.** Something answers within 0.4 s: a tap changes the key at once (optimistic), a search shows the `LogoLoader` in place of the list, old results stay until new ones arrive. Never a frozen key or a blank screen.
+10. **Keys give way.** Every key (ink, soft, chip, map control, the Earlier/Later capsule, cards that open) shrinks a little with a quick spring while held and springs back on release, so a tap is seen (iOS `PressFeel`: built into `.ink`/`.soft`/`.chip`/`.mapControl`, `.pressable` for keys with their own look; Android `Modifier.pressFeel` + `pressClick`, built into `InkButton`/`SoftButton`/`InkChip`/`MapRoundKey`). Wide keys 0.97, capsules 0.94–0.96, round map keys 0.92, whole rows and wide cards 0.985 (`.pressableRow`); every key dims to 75 %. No `.buttonStyle(.plain)` in screens: use `.pressable` or `.pressableRow`. Loading answers with a light tick when the new content is in. Never a key that only dims.
 
 ## 6. Writing
 - Short, plain, second person: "Leave in 6 min", "Board at Rialto", "Get off at San Marco".

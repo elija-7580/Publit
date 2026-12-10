@@ -147,7 +147,7 @@ struct PassCardView: View {
             .background(.white, in: RoundedRectangle(cornerRadius: 14))
         if let onCodeTap {
             Button { onCodeTap() } label: { image }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityHint(L10n.t("Shows the code full screen."))
         } else {
             image

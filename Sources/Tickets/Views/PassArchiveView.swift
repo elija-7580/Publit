@@ -15,7 +15,7 @@ struct PassArchiveView: View {
             if all.isEmpty {
                 EmptyState(title: L10n.t("No archived tickets"), systemImage: "archivebox")
             } else if shown.isEmpty {
-                ContentUnavailableView.search(text: query)
+                EmptyState(title: L10n.t("No matches."), systemImage: "magnifyingglass")
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {

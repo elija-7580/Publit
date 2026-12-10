@@ -256,7 +256,7 @@ private struct PDFPageChoice: View {
                 Text(verbatim: L10n.f("Page %lld", page + 1)).font(.subheadline)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityIdentifier("ticketPage-\(page)")
         .task {
             let image = await Task.detached(priority: .userInitiated) {

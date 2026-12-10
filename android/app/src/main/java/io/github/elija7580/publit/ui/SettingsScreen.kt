@@ -222,8 +222,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         io.github.elija7580.publit.notify.GetOffService.sync(context)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Started trips"), L10n.t("Get-off alert: a notification with sound before your stop, so you know when to get off.") + "\n\n" + L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.").replace("iPhone", "Android") + "\n\n" +
-                            L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable.")) {
+                        OptionGroup(L10n.t("Started trips"), L10n.t("Get-off alert: a notification with sound before your stop, so you know when to get off.") + "\n\n" + L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.").replace("iPhone", "Android")) {
                             Text(L10n.t("Get-off alert"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
                             io.github.elija7580.publit.data.GetOffAlert.entries.forEach { a ->
                                 Row(Modifier.fillMaxWidth().clickable {
@@ -261,7 +260,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     var dirApp by remember { mutableStateOf(io.github.elija7580.publit.DirectionsApp.current(context)) }
                     var nearbyMap by remember { mutableStateOf(prefs.getBoolean(NEARBY_MAP_KEY, true)) }
-                    Group(L10n.t("Nearby"), footer = listOf(L10n.t("The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list."))) {
+                    Group(L10n.t("Nearby")) {
                         SwitchRow(L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
                     }
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
@@ -320,7 +319,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         alerts = ok; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, ok)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Notifications"), L10n.t("Publit checks your saved lines when you open it and from time to time in the background (iOS decides when), and tells you about alerts and cancelled departures.").replace(" (iOS decides when)", "")) {
+                        OptionGroup(L10n.t("Notifications"), null) {
                             SwitchRow(L10n.t("Disruptions on saved lines"), alerts) { on ->
                                 if (on && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                 else { alerts = on; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, on) }
@@ -350,7 +349,6 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             if (page == SettingsCategory.DATA) {
                 item {
                     Group(L10n.t("Data"), footer = listOf(
-                        L10n.t("Times marked live come from the operator's real-time feed; all others are timetable times."),
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
                         LinkRow(L10n.t("Routing and timetables: Transitous and its data sources")) { open("https://transitous.org/sources/") }
                         Line()
@@ -386,7 +384,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     }
                 }
                 item {
-                    Group(L10n.t("Data")) {
+                    Group(null) {
                         LinkRow(L10n.t("Export my data")) { io.github.elija7580.publit.DataExport.share(context) }
                     }
                 }
@@ -491,7 +489,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
 
 @Composable
 private fun LinkRow(title: String, onClick: () -> Unit) =
-    Text(title, color = LocalInk.current.ink, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
+    Text(title, color = LocalInk.current.ink, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
 
 @Composable
 private fun Group(title: String?, footer: List<String> = emptyList(), content: @Composable () -> Unit) {

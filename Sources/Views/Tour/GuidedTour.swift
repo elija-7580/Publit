@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 
 import SwiftUI
+import UIKit
 
 /// Places on the screens the guided tour points at. A view marks itself with `.tourTarget(_:)`.
 enum TourTarget: String, Hashable, CaseIterable, Sendable {
@@ -140,6 +141,40 @@ final class TourGuide {
             index = i
             exploring = false
         }
+        // The tab just changed and its bar keys come in late: measure again once things have settled.
+        Task { @MainActor [weak self] in
+            for wait in [350, 900] {
+                try? await Task.sleep(for: .milliseconds(wait))
+                guard let self, self.index == i else { return }
+                NotificationCenter.default.post(name: Self.remeasure, object: nil)
+                self.findBarKey()
+            }
+        }
+    }
+
+    static let remeasure = Notification.Name("TourRemeasure")
+
+    /// Keys in the navigation bar that the tour points at, by accessibility identifier.
+    static let barKeys: [TourTarget: String] = [.stationMap: "stationMapKey", .addTicket: "addPass"]
+
+    /// Fallback for a key in the navigation bar that did not report a usable place (UIKit can turn a
+    /// toolbar button into its own bar item): look it up in the window by its identifier.
+    private func findBarKey() {
+        guard let target = step?.target, let id = Self.barKeys[target] else { return }
+        if let f = frames[target], f.minX > 1 || f.minY > 1 { return }
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        for window in windows where !window.isHidden {
+            if let view = Self.find(id, in: window) {
+                report(target, frame: view.convert(view.bounds, to: nil))
+                return
+            }
+        }
+    }
+
+    private static func find(_ id: String, in view: UIView) -> UIView? {
+        if view.accessibilityIdentifier == id, view.window != nil, !view.bounds.isEmpty { return view }
+        for sub in view.subviews { if let hit = find(id, in: sub) { return hit } }
+        return nil
     }
 
     /// A marked view reports where it is (nil: gone from the screen).
@@ -154,14 +189,71 @@ final class TourGuide {
     }
 }
 
+/// Measures the marked view in window coordinates. SwiftUI's `.global` space is the hosting view's,
+/// and a toolbar key has a hosting view of its own: the map key and "+" came out at the top left
+/// corner, so the tour showed no ring on them.
+final class TourProbeView: UIView {
+    var target: TourTarget?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        NotificationCenter.default.addObserver(self, selector: #selector(remeasure), name: TourGuide.remeasure, object: nil)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    @objc private func remeasure() { report() }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        report()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        report()
+    }
+
+    func report() {
+        guard let target else { return }
+        TourGuide.shared.report(target, frame: window == nil ? nil : convert(bounds, to: nil))
+    }
+}
+
+@MainActor
+private final class TourProbeBox {
+    weak var view: TourProbeView?
+}
+
+private struct TourProbe: UIViewRepresentable {
+    let target: TourTarget
+    let box: TourProbeBox
+
+    func makeUIView(context: Context) -> TourProbeView {
+        let view = TourProbeView()
+        view.target = target
+        box.view = view
+        return view
+    }
+
+    func updateUIView(_ view: TourProbeView, context: Context) {
+        view.target = target
+        box.view = view
+    }
+}
+
 private struct TourTargetModifier: ViewModifier {
     let target: TourTarget?
+    @State private var box = TourProbeBox()
 
     func body(content: Content) -> some View {
         if let target {
             content
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-                    TourGuide.shared.report(target, frame: frame)
+                .background(TourProbe(target: target, box: box).allowsHitTesting(false).accessibilityHidden(true))
+                // Scrolling moves the view without a new layout of the probe: measure on every move.
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { _ in
+                    box.view?.report()
                 }
                 .onDisappear { TourGuide.shared.report(target, frame: nil) }
         } else {

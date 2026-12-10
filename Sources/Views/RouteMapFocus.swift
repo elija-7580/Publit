@@ -126,7 +126,7 @@ struct RouteStepCard: View {
             stepButton(by: 1, symbol: "chevron.right", label: "Next step")
         }
         .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 10, y: 2)
         .accessibilityIdentifier("routeStepCard")
     }
@@ -168,7 +168,7 @@ struct RouteStepCard: View {
                 .frame(width: 36, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .foregroundStyle(target == nil ? Color.secondary.opacity(0.4) : Color.inkAction)
         .disabled(target == nil)
         .accessibilityLabel(Text(label))

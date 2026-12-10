@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Warning
@@ -131,6 +132,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "chevron.up" to { Icons.Filled.KeyboardArrowUp },
     "clock" to { Icons.Filled.Schedule },
     "hourglass" to { Icons.Filled.HourglassEmpty },
+    "chart.bar.xaxis" to { Icons.Filled.BarChart },
     "dot.radiowaves.left.and.right" to { Icons.Filled.Sensors },
     "link" to { Icons.Filled.Link },
     "clock.arrow.circlepath" to { Icons.Filled.History },

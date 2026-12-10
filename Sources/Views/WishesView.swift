@@ -372,16 +372,7 @@ private struct CommunityTile: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(TilePress())
-    }
-}
-
-private struct TilePress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+        .buttonStyle(.pressable)
     }
 }
 

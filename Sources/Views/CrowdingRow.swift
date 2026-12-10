@@ -20,7 +20,7 @@ struct CrowdingRow: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Self.color(info.level))
                     Text(verbatim: Self.caption(info))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)

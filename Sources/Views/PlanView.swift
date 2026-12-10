@@ -103,8 +103,10 @@ struct PlanView: View {
                         Spacer(minLength: 0)
                         // Back to the current time in one tap, without scrolling the wheels.
                         Button {
+                            // Always back to "leave now", whatever was chosen: Arrive and Last too
+                            // (Elijá 10 Dec 2026: the reset must reset everything).
                             plan.date = .now
-                            if plan.timeMode == .arriveBy { plan.timeMode = .departAt }
+                            if plan.timeMode != .departAt { plan.timeMode = .departAt }
                         } label: {
                             // Never wrapped ("N / o / w" next to the long English date and time): the word on
                             // one line when it fits, otherwise just the clock (narrow phones, large text).
@@ -117,7 +119,9 @@ struct PlanView: View {
                             .font(.subheadline.weight(.semibold))
                         }
                         .accessibilityLabel(Text("Now"))
-                        .buttonStyle(.soft)
+                        // A capsule like the date and time next to it (design polish Dec 2026: a square key
+                        // beside two pills looked out of place).
+                        .buttonStyle(.chip)
                         .disabled(plan.timeMode == .departAt && abs(plan.date.timeIntervalSinceNow) < 90)
                         .accessibilityIdentifier("planTimeNow")
                     }
@@ -206,7 +210,7 @@ struct PlanView: View {
                         .foregroundStyle(Color.ink)
                         .floatingCapsule()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .padding(.bottom, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .accessibilityIdentifier("jumpToRecommended")
@@ -446,7 +450,8 @@ struct PlanView: View {
                             if resolvingVia { ProgressView().controlSize(.small) } else {
                                 Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
                             }
-                            Text("Add stop")
+                            // One line: in German ("Halt hinzufügen") the capsule broke in two (UI audit Dec 2026).
+                            Text("Add stop").lineLimit(1).fixedSize()
                         }
                         .font(.subheadline.weight(.semibold))
                         // The chip look by hand: a custom button style in a list row with two keys lets a tap
@@ -459,14 +464,21 @@ struct PlanView: View {
                         .contentShape(Rectangle())
                     }
                     .disabled(resolvingVia)
+                    .layoutPriority(1)
                     .accessibilityIdentifier("viaAdd")
                 }
                 Button { planningSections = true } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                             .font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                        Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                        // Never cut off ("In Abschnitten pl…" next to the one-line "Halt hinzufügen", UI pass
+                        // Dec 2026): on one line where it fits, otherwise on two.
+                        let title = plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately")
+                        ViewThatFits(in: .horizontal) {
+                            Text(verbatim: title).lineLimit(1).fixedSize()
+                            Text(verbatim: title).lineLimit(2).multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.ink)
@@ -666,7 +678,7 @@ struct PlanView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityAddTraits(.isLink)
                 .accessibilityIdentifier("routeRow")
                 .expandSource(id: it.routeKey, in: routeRows)

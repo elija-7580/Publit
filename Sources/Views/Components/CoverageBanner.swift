@@ -25,7 +25,7 @@ struct CoverageBanner: View {
                 }
                 if !compact {
                     Text("Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(.secondary)
                     Link(destination: first.area.mapURL()) {
                         Label("Coverage map", systemImage: "map").font(.caption.weight(.semibold))
                     }
@@ -67,7 +67,7 @@ struct CoverageMapNote: View {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.delay)
                         VStack(alignment: .leading, spacing: 0) {
                             Text("Not reliable here").font(.footnote.weight(.bold)).foregroundStyle(Color.ink)
-                            Text(verbatim: notice.area.summary).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: notice.area.summary).font(.footnote).foregroundStyle(.secondary)
                                 .lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
@@ -76,7 +76,7 @@ struct CoverageMapNote: View {
                     .matteSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.delay.opacity(0.6), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(Text(verbatim: notice.area.name))
                 .accessibilityIdentifier("coverageMapNote")

@@ -32,6 +32,8 @@ sealed interface Endpoint {
 val Endpoint.title: String get() = when (this) { Endpoint.Here -> L10n.t("Current location"); is Endpoint.At -> name }
 
 data class PlanState(
+    /** "Earlier/Later connections" is loading (one page at a time; also stops the scroll-to-end load repeating). */
+    val loadingMore: Boolean = false,
     val from: Endpoint = Endpoint.Here,
     val to: Endpoint? = null,
     /** null = leave now. */
@@ -605,7 +607,9 @@ class PlanViewModel(
         val s = _state.value
         val cursor = (if (next) s.nextCursor else s.previousCursor) ?: return
         val to = s.to ?: return
+        if (s.loadingMore) return
         val no = searchNo
+        _state.update { it.copy(loadingMore = true) }
         viewModelScope.launch {
             try {
                 val a = point(s.from) ?: return@launch
@@ -637,7 +641,8 @@ class PlanViewModel(
                     if (next) st.copy(routes = (st.routes + more).distinctBy { it.routeKey }, nextCursor = res.nextPageCursor)
                     else st.copy(routes = (more + st.routes).distinctBy { it.routeKey }, previousCursor = res.previousPageCursor)
                 }
-            } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+            } catch (e: CancellationException) { throw e } catch (_: Exception) {
+            } finally { _state.update { it.copy(loadingMore = false) } }
         }
     }
 }

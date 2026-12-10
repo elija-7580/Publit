@@ -525,7 +525,7 @@ struct StationMapView: View {
                                 .matteSurface(in: Capsule())
                                 .mapShadow()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .padding(.bottom, 28)
                         .accessibilityIdentifier("mapBackToNearby")
                     }
@@ -692,7 +692,7 @@ struct StationMapView: View {
                 .transition(.opacity)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .animation(.easeInOut(duration: 0.2), value: movedSinceCategorySearch)
     }
 
@@ -952,8 +952,6 @@ struct MapLayersSheet: View {
                     Text("On the map")
                 } footer: {
                     Text("Satellite maps load more data. In 3D, tilt the map with two fingers.")
-                    + Text(verbatim: " ")
-                    + Text("Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it.")
                 }
             }
             .inkList()
@@ -983,7 +981,7 @@ struct MapLayersSheet: View {
             .foregroundStyle(selected ? Color.onInk : Color.primary)
             .background(selected ? Color.ink : Color.inkFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(selected ? AccessibilityTraits.isSelected : [])
         .accessibilityIdentifier("mapBase-\(b.rawValue)")
     }
@@ -1118,10 +1116,10 @@ struct VehicleTripView: View {
                         // The whole run, first to last stop: on long trains "towards" alone says little.
                         if let from = leg?.tripFrom?.name, let to = leg?.tripTo?.name,
                            TransitLabels.identity(from) != TransitLabels.identity(to) {
-                            Text(verbatim: "\(from) → \(to)").font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: "\(from) → \(to)").font(.footnote).foregroundStyle(.secondary)
                         }
                         Text(vehicle.realTime ? L10n.t("Live position") : L10n.t("Position from the timetable"))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 if vehicle.delayMinutes >= 1 {

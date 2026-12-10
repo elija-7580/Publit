@@ -11,8 +11,8 @@ struct FareSection: View {
                 ForEach(Array(itinerary.fareProducts.prefix(6).enumerated()), id: \.offset) { _, product in
                     VStack(alignment: .leading, spacing: 4) {
                         LabeledContent { Text(product.formattedAmount).monospacedDigit() } label: { Text(verbatim: product.name) }
-                        if let category = product.riderCategory { Text(verbatim: category.riderCategoryName).font(.caption).foregroundStyle(.secondary) }
-                        if let media = product.media?.fareMediaName { Text(verbatim: media).font(.caption).foregroundStyle(.secondary) }
+                        if let category = product.riderCategory { Text(verbatim: category.riderCategoryName).font(.footnote).foregroundStyle(.secondary) }
+                        if let media = product.media?.fareMediaName { Text(verbatim: media).font(.footnote).foregroundStyle(.secondary) }
                     }
                 }
             } header: { Text("Fare information") }

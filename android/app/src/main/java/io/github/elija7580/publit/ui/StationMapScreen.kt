@@ -380,7 +380,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                     }
                 }
             } else {
-                ModeChips(ModeGroup.entries.filter { it != ModeGroup.OTHER }, filter.included, filter.isActive) { filter = filter.toggleOnly(it) }
+                ModeChips(ModeGroup.entries.filter { it != ModeGroup.OTHER }, filter.included, filter.isActive, onMap = true) { filter = filter.toggleOnly(it) }
                 io.github.elija7580.publit.data.CoverageGuide.notice(region?.center)?.takeIf { n -> !io.github.elija7580.publit.data.CoverageGuide.isContradicted(n, localLines) }?.let { n -> Box(Modifier.align(Alignment.CenterHorizontally)) { CoverageMapNote(n) } }
                 category?.let { c ->
                     val moved = categoryRegion?.let { a -> region?.let { b -> a.center.distanceTo(b.center) > 300 || kotlin.math.abs(a.latSpan - b.latSpan) > a.latSpan * 0.3 } } == true

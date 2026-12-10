@@ -1,6 +1,203 @@
 {
  "entries": [
   {
+   "build": 160,
+   "version": "1.3",
+   "date": "2026-12-10",
+   "items": [
+    {
+     "symbol": "list.bullet.rectangle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Stops shown once",
+      "de": "Halte nur einmal",
+      "fr": "Arrêts affichés une seule fois",
+      "it": "Fermate mostrate una volta",
+      "es": "Paradas una sola vez",
+      "pt-PT": "Paragens mostradas uma vez",
+      "nl": "Haltes maar één keer",
+      "pl": "Przystanki tylko raz",
+      "uk": "Зупинки лише один раз",
+      "ro": "Stații afișate o singură dată",
+      "cs": "Zastávky jen jednou",
+      "sv": "Hållplatser bara en gång",
+      "el": "Στάσεις μόνο μία φορά",
+      "hu": "Megállók csak egyszer",
+      "tr": "Duraklar tek seferde"
+     },
+     "text": {
+      "en": "During a live trip the stops and your change are only in the trip overview, no longer listed twice.",
+      "de": "Während einer Live-Fahrt stehen Halte und Umstieg nur noch in der Fahrtübersicht, nicht mehr doppelt.",
+      "fr": "Pendant un trajet en direct, les arrêts et votre correspondance ne figurent plus que dans l’aperçu du trajet, plus en double.",
+      "it": "Durante un viaggio dal vivo fermate e cambio sono solo nella panoramica del viaggio, non più due volte.",
+      "es": "Durante un viaje en vivo, las paradas y tu transbordo solo aparecen en el resumen del viaje, ya no dos veces.",
+      "pt-PT": "Durante uma viagem ao vivo, as paragens e o transbordo aparecem só no resumo da viagem, já não em duplicado.",
+      "nl": "Tijdens een livereis staan haltes en je overstap alleen nog in het reisoverzicht, niet meer dubbel.",
+      "pl": "Podczas przejazdu na żywo przystanki i przesiadka są już tylko w przeglądzie podróży, nie dwa razy.",
+      "uk": "Під час поїздки наживо зупинки й пересадка є лише в огляді поїздки, а не двічі.",
+      "ro": "În timpul unei călătorii live, stațiile și schimbarea apar doar în rezumatul călătoriei, nu de două ori.",
+      "cs": "Během živé jízdy jsou zastávky a přestup už jen v přehledu cesty, ne dvakrát.",
+      "sv": "Under en resa live finns hållplatser och byte bara i reseöversikten, inte två gånger.",
+      "el": "Κατά τη ζωντανή διαδρομή οι στάσεις και η μετεπιβίβαση εμφανίζονται μόνο στην επισκόπηση, όχι δύο φορές.",
+      "hu": "Élő út közben a megállók és az átszállás csak az út áttekintésében látszik, nem kétszer.",
+      "tr": "Canlı yolculukta duraklar ve aktarma artık yalnızca yolculuk özetinde, iki kez değil."
+     }
+    },
+    {
+     "symbol": "paintpalette",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Tidier screens",
+      "de": "Aufgeräumtere Screens",
+      "fr": "Écrans plus nets",
+      "it": "Schermate più ordinate",
+      "es": "Pantallas más ordenadas",
+      "pt-PT": "Ecrãs mais arrumados",
+      "nl": "Opgeruimdere schermen",
+      "pl": "Uporządkowane ekrany",
+      "uk": "Охайніші екрани",
+      "ro": "Ecrane mai ordonate",
+      "cs": "Uklizenější obrazovky",
+      "sv": "Snyggare skärmar",
+      "el": "Πιο τακτοποιημένες οθόνες",
+      "hu": "Rendezettebb képernyők",
+      "tr": "Daha düzenli ekranlar"
+     },
+     "text": {
+      "en": "Second lines are easier to read, 12-hour times no longer wrap and settings line up with their symbols.",
+      "de": "Zweite Zeilen sind besser lesbar, 12-Stunden-Zeiten brechen nicht mehr um und Einstellungen stehen bündig mit Symbolen.",
+      "fr": "Les lignes secondaires sont plus lisibles, les heures sur 12 heures ne passent plus à la ligne et les réglages s’alignent avec leurs symboles.",
+      "it": "Le seconde righe sono più leggibili, gli orari a 12 ore non vanno più a capo e le impostazioni sono allineate ai simboli.",
+      "es": "Las segundas líneas se leen mejor, las horas de 12 horas ya no se cortan y los ajustes se alinean con sus símbolos.",
+      "pt-PT": "As segundas linhas leem-se melhor, as horas de 12 horas já não quebram e as definições alinham com os símbolos.",
+      "nl": "Tweede regels zijn beter leesbaar, 12-uurstijden breken niet meer af en instellingen staan netjes met symbolen.",
+      "pl": "Drugie wiersze są czytelniejsze, godziny 12-godzinne się nie łamią, a ustawienia są wyrównane z symbolami.",
+      "uk": "Другі рядки легше читати, 12-годинний час більше не переноситься, а налаштування вирівняні з символами.",
+      "ro": "Rândurile secundare se citesc mai ușor, orele în format 12 h nu se mai rup, iar setările sunt aliniate cu simbolurile.",
+      "cs": "Druhé řádky se lépe čtou, 12hodinové časy se už nezalamují a nastavení jsou zarovnaná se symboly.",
+      "sv": "Andra rader är lättare att läsa, 12-timmarstider bryts inte längre och inställningar linjerar med sina symboler.",
+      "el": "Οι δεύτερες γραμμές διαβάζονται πιο εύκολα, οι ώρες 12ώρου δεν σπάνε πια και οι ρυθμίσεις ευθυγραμμίζονται με τα σύμβολα.",
+      "hu": "A második sorok jobban olvashatók, a 12 órás idők nem törnek meg, a beállítások pedig egy vonalban vannak a szimbólumokkal.",
+      "tr": "İkinci satırlar daha okunaklı, 12 saatlik saatler artık bölünmüyor ve ayarlar simgeleriyle hizalı."
+     }
+    },
+    {
+     "symbol": "square.grid.2x2",
+     "platforms": [
+      "android"
+     ],
+     "title": {
+      "en": "Same look as on iPhone",
+      "de": "Gleicher Look wie auf dem iPhone",
+      "fr": "Même style que sur iPhone",
+      "it": "Stesso aspetto che su iPhone",
+      "es": "El mismo aspecto que en iPhone",
+      "pt-PT": "O mesmo aspeto que no iPhone",
+      "nl": "Zelfde uiterlijk als op iPhone",
+      "pl": "Ten sam wygląd co na iPhonie",
+      "uk": "Такий самий вигляд, як на iPhone",
+      "ro": "Același aspect ca pe iPhone",
+      "cs": "Stejný vzhled jako na iPhonu",
+      "sv": "Samma utseende som på iPhone",
+      "el": "Ίδια εμφάνιση με το iPhone",
+      "hu": "Ugyanaz a kinézet, mint iPhone-on",
+      "tr": "iPhone ile aynı görünüm"
+     },
+     "text": {
+      "en": "Departures, chips, switches and segments now look and read like on iPhone.",
+      "de": "Abfahrten, Chips, Schalter und Segmente sehen jetzt aus wie auf dem iPhone.",
+      "fr": "Départs, puces, interrupteurs et segments ressemblent désormais à ceux de l’iPhone.",
+      "it": "Partenze, chip, interruttori e segmenti ora sono come su iPhone.",
+      "es": "Salidas, chips, interruptores y segmentos ahora se ven como en iPhone.",
+      "pt-PT": "Partidas, chips, interruptores e segmentos agora parecem iguais aos do iPhone.",
+      "nl": "Vertrekken, chips, schakelaars en segmenten zien er nu uit als op iPhone.",
+      "pl": "Odjazdy, chipy, przełączniki i segmenty wyglądają teraz jak na iPhonie.",
+      "uk": "Відправлення, чипи, перемикачі й сегменти тепер виглядають як на iPhone.",
+      "ro": "Plecările, butoanele, comutatoarele și segmentele arată acum ca pe iPhone.",
+      "cs": "Odjezdy, čipy, přepínače a segmenty teď vypadají jako na iPhonu.",
+      "sv": "Avgångar, chips, reglage och segment ser nu ut som på iPhone.",
+      "el": "Αναχωρήσεις, κουμπιά, διακόπτες και τμήματα μοιάζουν πλέον με το iPhone.",
+      "hu": "Az indulások, chipek, kapcsolók és szegmensek most úgy néznek ki, mint iPhone-on.",
+      "tr": "Kalkışlar, çipler, anahtarlar ve bölümler artık iPhone’daki gibi görünüyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Live trip: the stops are only in the trip overview.",
+     "Tidier screens: readable second lines, 12-hour times on one line, settings with symbols.",
+     "Android: departures, chips, switches and segments like on iPhone."
+    ],
+    "de": [
+     "Live-Fahrt: Halte nur noch in der Fahrtübersicht.",
+     "Aufgeräumtere Screens: lesbare zweite Zeilen, 12-Stunden-Zeiten einzeilig, Einstellungen mit Symbolen.",
+     "Android: Abfahrten, Chips, Schalter und Segmente wie auf dem iPhone."
+    ]
+   }
+  },
+  {
+   "build": 159,
+   "version": "1.3",
+   "date": "2026-12-10",
+   "items": [
+    {
+     "symbol": "chart.bar.xaxis",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your statistics",
+      "de": "Deine Statistik",
+      "fr": "Vos statistiques",
+      "it": "Le tue statistiche",
+      "es": "Tus estadísticas",
+      "pt-PT": "As suas estatísticas",
+      "nl": "Jouw statistieken",
+      "pl": "Twoje statystyki",
+      "uk": "Ваша статистика",
+      "ro": "Statisticile tale",
+      "cs": "Vaše statistiky",
+      "sv": "Din statistik",
+      "el": "Τα στατιστικά σου",
+      "hu": "Statisztikáid",
+      "tr": "İstatistiklerin"
+     },
+     "text": {
+      "en": "Under Saved: your trips, kilometres, punctuality, lines and CO₂ saved, as charts and only on your phone.",
+      "de": "Unter Gespeichert: deine Fahrten, Kilometer, Pünktlichkeit, Linien und gespartes CO₂ als Diagramme, nur auf deinem Handy.",
+      "fr": "Dans Enregistrés : vos trajets, kilomètres, ponctualité, lignes et CO₂ économisé en graphiques, uniquement sur votre téléphone.",
+      "it": "In Salvati: i tuoi viaggi, chilometri, puntualità, linee e CO₂ risparmiata in grafici, solo sul tuo telefono.",
+      "es": "En Guardados: tus viajes, kilómetros, puntualidad, líneas y CO₂ ahorrado en gráficos, solo en tu móvil.",
+      "pt-PT": "Em Guardados: as suas viagens, quilómetros, pontualidade, linhas e CO₂ poupado em gráficos, só no seu telemóvel.",
+      "nl": "Onder Bewaard: je ritten, kilometers, stiptheid, lijnen en bespaarde CO₂ in grafieken, alleen op je telefoon.",
+      "pl": "W Zapisanych: twoje podróże, kilometry, punktualność, linie i zaoszczędzone CO₂ na wykresach, tylko na twoim telefonie.",
+      "uk": "У Збережених: ваші поїздки, кілометри, пунктуальність, лінії та зекономлений CO₂ на графіках, лише на вашому телефоні.",
+      "ro": "La Salvate: călătoriile, kilometrii, punctualitatea, liniile și CO₂ economisit în grafice, doar pe telefonul tău.",
+      "cs": "V Uložených: vaše cesty, kilometry, dochvilnost, linky a ušetřené CO₂ v grafech, jen ve vašem telefonu.",
+      "sv": "Under Sparat: dina resor, kilometer, punktlighet, linjer och sparad CO₂ som diagram, bara på din telefon.",
+      "el": "Στα Αποθηκευμένα: οι διαδρομές, τα χιλιόμετρα, η συνέπεια, οι γραμμές και το CO₂ που γλίτωσες σε γραφήματα, μόνο στο κινητό σου.",
+      "hu": "A Mentettek alatt: utaid, kilométereid, pontosság, vonalak és megtakarított CO₂ grafikonokon, csak a telefonodon.",
+      "tr": "Kaydedilenler altında: yolculukların, kilometrelerin, dakiklik, hatlar ve tasarruf edilen CO₂ grafiklerle, yalnızca telefonunda."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Your statistics under Saved: trips, kilometres, time on board, CO₂ saved, punctuality, your lines, when you travel and countries. Computed on your device only."
+    ],
+    "de": [
+     "Deine Statistik unter Gespeichert: Fahrten, Kilometer, Zeit an Bord, gespartes CO₂, Pünktlichkeit, deine Linien, wann du fährst und Länder. Nur auf deinem Gerät berechnet."
+    ]
+   }
+  },
+  {
    "build": 158,
    "version": "1.3",
    "date": "2026-12-10",

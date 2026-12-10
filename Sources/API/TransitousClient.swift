@@ -163,7 +163,8 @@ final class TransitousClient: @unchecked Sendable {
     static func usable(_ res: PlanResponse, from: LatLon, to: LatLon, options: RouteOptions = RouteOptions()) -> PlanResponse {
         var list = res.itineraries.facing(from: from, to: to)
         if options.filtersRides { list = list.filter(options.allows) }
-        return res.replacingItineraries(list.map { $0.tidyingShapes() })
+        let speed = SmartRouting.Request.current.pedestrianSpeed
+        return res.replacingItineraries(list.map { TransferTime.natural($0.tidyingShapes(), speed: speed) })
     }
 
     static func planQuery(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool,
@@ -177,6 +178,8 @@ final class TransitousClient: @unchecked Sendable {
             URLQueryItem(name: "arriveBy", value: arriveBy ? "true" : "false"),
             // Footpaths between platforms and stations routed on OpenStreetMap, not just feed transfers.
             URLQueryItem(name: "useRoutedTransfers", value: "true"),
+            // At least two minutes for every change (`TransferTime`): no bus one timetable minute after the U-Bahn.
+            URLQueryItem(name: "minTransferTime", value: String(TransferTime.minimumMinutes)),
             URLQueryItem(name: "maxPreTransitTime", value: String(maxWalk)),
             URLQueryItem(name: "withFares", value: "true"),
             URLQueryItem(name: "maxPostTransitTime", value: String(maxWalk)),
@@ -251,7 +254,7 @@ final class TransitousClient: @unchecked Sendable {
     func refresh(itineraryId: String) async throws -> Itinerary {
         let fresh: Itinerary = try await get("/api/v6/refresh-itinerary", Self.refreshQuery(itineraryId: itineraryId), cache: .noStore)
         // Where the feed has no live times (Austria, Venice, Stockholm …), other operators' data.
-        return await LiveOverlay.apply(fresh.tidyingShapes(), budget: 3)
+        return await LiveOverlay.apply(TransferTime.natural(fresh.tidyingShapes(), speed: SmartRouting.Request.current.pedestrianSpeed), budget: 3)
     }
 
     /// With smart routing the next vehicles per ride come with the refresh (searches far ahead and Plan in

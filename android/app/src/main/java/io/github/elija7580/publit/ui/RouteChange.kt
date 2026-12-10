@@ -134,7 +134,7 @@ private fun StopChoice(stop: Place, planned: Place, tz: String?, onClick: () -> 
     val isPlanned = RouteBuilder.samePlace(stop, planned)
     Row(Modifier.fillMaxWidth().clickable(enabled = !isPlanned, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text((stop.arrival ?: stop.departure)?.let { Fmt.time(it, stop.tz ?: tz) } ?: "", color = ink.muted, fontSize = 13.sp, modifier = Modifier.width(52.dp))
+        Text((stop.arrival ?: stop.departure)?.let { Fmt.time(it, stop.tz ?: tz) } ?: "", color = ink.muted, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(TimelineTime.width))
         Text(stop.name, fontSize = 15.sp, fontWeight = if (isPlanned) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, modifier = Modifier.weight(1f))
         if (isPlanned) Text(L10n.t("Planned"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }

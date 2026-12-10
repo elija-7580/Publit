@@ -36,7 +36,7 @@ struct GoNowView: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("goNowFrom")
                 RouteOptionsButton()
