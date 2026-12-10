@@ -333,6 +333,19 @@ final class TransitousClient: @unchecked Sendable {
     /// Vehicles running in a map rectangle between `start` and `end`, stop to stop with their shapes.
     /// Answers are a few hundred KB: asked only for what is on screen, a few minutes ahead.
     func mapTrips(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
+        do {
+            return try await mapTripsOnce(min: min, max: max, zoom: zoom, start: start, end: end)
+        } catch let e as APIError where Self.isTooManyTrips(e) {
+            // A busy area (Vienna in the city view): the server refuses more vehicles than it counts in one answer
+            // ("too many trips", HTTP 422; diagnostics 07. and 10.12.2026, "Live layer unavailable"). Half the time
+            // ahead has about half of them; it is still longer than the map's next refresh.
+            return try await mapTripsOnce(min: min, max: max, zoom: zoom, start: start, end: start.addingTimeInterval(end.timeIntervalSince(start) / 2))
+        }
+    }
+
+    static func isTooManyTrips(_ error: APIError) -> Bool { error.message.lowercased().contains("too many trips") }
+
+    private func mapTripsOnce(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
         try await get("/api/v6/map/trips", [
             URLQueryItem(name: "min", value: min.apiValue),
             URLQueryItem(name: "max", value: max.apiValue),

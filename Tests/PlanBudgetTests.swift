@@ -50,4 +50,9 @@ final class PlanBudgetTests: XCTestCase {
         let left = await budget.available()
         XCTAssertLessThanOrEqual(left, 0.1)
     }
+
+    func testTooManyVehiclesIsRecognised() {
+        XCTAssertTrue(TransitousClient.isTooManyTrips(APIError(message: "too many trips")))
+        XCTAssertFalse(TransitousClient.isTooManyTrips(APIError(message: "Server error (HTTP 500).")))
+    }
 }

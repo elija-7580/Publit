@@ -137,7 +137,15 @@ class TransitousClient(
     }
 
     /** Vehicle segments in a box and time window, for the live map. */
-    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
+    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> =
+        try { mapTripsOnce(min, max, zoom, start, end) } catch (e: ApiException) {
+            // A busy area: the server refuses more vehicles than it counts in one answer ("too many trips", HTTP 422,
+            // iOS diagnostics Dec 2026). Half the time ahead has about half of them, still longer than the next refresh.
+            if (e.message?.lowercase()?.contains("too many trips") != true) throw e
+            mapTripsOnce(min, max, zoom, start, start.plusMillis(java.time.Duration.between(start, end).toMillis() / 2))
+        }
+
+    private suspend fun mapTripsOnce(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
         val body = get("/api/v6/map/trips", listOf(
             "min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString(), "startTime" to start.toString(), "endTime" to end.toString(),
             "precision" to if (zoom >= 14) "5" else "4"), 15)
