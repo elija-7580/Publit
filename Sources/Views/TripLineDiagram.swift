@@ -219,7 +219,7 @@ struct DiagramRow<Content: View>: View {
         .listRowSeparator(.hidden)
     }
 
-    private var row: some View {
+    @ViewBuilder private var row: some View {
         let delay = time.flatMap { t in scheduled.map { Int((t.timeIntervalSince($0) / 60).rounded()) } } ?? 0
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .trailing, spacing: 0) {
