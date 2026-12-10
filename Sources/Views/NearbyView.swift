@@ -11,6 +11,7 @@ struct NearbyView: View {
     @State private var isVisible = false
     @State private var searching = false
     @State private var openedStop: StopTarget?
+    // The one map is the Map tab (UI rework step 3, 2026-12-10); Home no longer opens its own copy.
     @State private var showMap = false
     /// "I'm already on board": pick the vehicle you sit in and plan on from it.
     @State private var showsAboard = false
@@ -30,6 +31,11 @@ struct NearbyView: View {
     @AppStorage(NearbyPrefs.hiddenKey) private var storedHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var storedLess = ""
     @State private var lessOpen = false
+    /// Saved stops' departures and notices, the usual routes' checks and the saved places' searches (Home, 10.12.2026).
+    @State private var savedBoard = SavedStopsBoard()
+    @State private var usualChecks = UsualRouteChecks()
+    @State private var usualStore = UsualRouteStore.shared
+    @State private var placeEditor = SavedPlaceEditor()
     private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
     private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
     /// Modes seen around here, so the chips offer only what runs nearby.
@@ -71,7 +77,7 @@ struct NearbyView: View {
         .withSettingsButton()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showMap = true } label: { Label("Station map", systemImage: "map") }
+                Button { app.tab = .map } label: { Label("Station map", systemImage: "map") }
                     .tourTarget(.stationMap)
             }
         }
@@ -96,7 +102,7 @@ struct NearbyView: View {
             TripView(stopTime: t.stopTime, stationId: t.stationId, stationName: t.stationName, stationCoordinate: t.coordinate)
         }
         .sheet(isPresented: $showsAboard) { AboardView() }
-        .fullScreenCover(isPresented: $showMap) { StationMapView().modifier(MapZoomDestination(zoom: mapLayout ? mapZoom : nil)) }
+        .modifier(SavedPlaceSheets(editor: placeEditor))
         // "Route here/from here" on a map stop switches to Plan: the map closes so Plan is visible.
         .onChange(of: app.tab) { if app.tab != .home { showMap = false } }
         .refreshable {
@@ -115,6 +121,19 @@ struct NearbyView: View {
             if phase == .active, isVisible { CalendarSuggestions.shared.refresh(here: location.coordinate) }
         }
         .onChange(of: wantsHeading, initial: true) { _, on in location.setHeading(on, for: "nearby") }
+        // The saved stops' boards and notices, asked again every half minute while Home is on screen.
+        .task(id: "\(refreshEnabled)|\(favorites.stops.map(\.id))") {
+            guard refreshEnabled, !favorites.stops.isEmpty else { return }
+            while !Task.isCancelled {
+                await savedBoard.refresh(favorites.stops)
+                try? await Task.sleep(for: Energy.duration(30))
+            }
+        }
+        // Usual routes are checked here, not by their cards: a route nothing touches shows no card at all.
+        .task(id: "\(refreshEnabled)|\(usualStore.routes.map(\.id))") {
+            guard refreshEnabled else { return }
+            for route in usualStore.routes { await usualChecks.check(route, force: false) }
+        }
         .task(id: "\(refreshEnabled)|\(storedModes)") {
             guard refreshEnabled else { return }
             if location.isDenied { app.firstBoardReady = true }
@@ -139,6 +158,10 @@ struct NearbyView: View {
             activeTripSection
             // Saved bike and scooter docks (10.12.2026): live count, usual day, one fact.
             SavedDockSections()
+            // Home, top to bottom: notices of the saved stops, the saved stops, the stops around you, usual routes a
+            // change touches, saved places (owner, 10.12.2026).
+            SavedStopAlerts(board: savedBoard)
+            SavedStopSections(board: savedBoard)
             if let offlinePack {
                 OfflinePackNote(source: offlinePack) { Task { await load(force: true) } }
             }
@@ -168,7 +191,7 @@ struct NearbyView: View {
                 } else {
                     EmptyState(title: L10n.t("No departures nearby"), systemImage: "tram",
                                message: L10n.t("No departures within 5 km. The station map shows stops further away.")) {
-                        Button("Station map") { showMap = true }.buttonStyle(.soft)
+                        Button("Station map") { app.tab = .map }.buttonStyle(.soft)
                     }
                 }
             }
@@ -212,15 +235,28 @@ struct NearbyView: View {
                     ForEach(shown.folded) { group in stopCard(group, nearest: false) }
                 }
             }
+            // Hidden stops (wish #38) come back from here, or from Settings.
+            if !hiddenStops.isEmpty {
+                Section {
+                    NavigationLink { HiddenStopsView() } label: {
+                        Label(L10n.f("Hidden stops (%lld)", hiddenStops.count), systemImage: "eye.slash")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .accessibilityIdentifier("nearbyHiddenStops")
+                }
+                .inkCard()
+            }
             // Another stop's departures, without the detour via the station map (#337). Under the board:
             // "Where to now?" already heads it, and the stops around you come first.
             if !location.isDenied {
                 NearbyStopSearch { openedStop = $0 }
             }
+            UsualRoutesChangesSection(checks: usualChecks)
+            SavedPlacesSection(editor: placeEditor)
         }
         .readableWidth()
         // Pulled far down, the board gives way to the station map (#17).
-        .inkList(hero: hero, pullToExpand: true, zoom: mapZoom, onExpand: { showMap = true }) { insets in
+        .inkList(hero: hero, pullToExpand: true, zoom: mapZoom, onExpand: { app.tab = .map }) { insets in
             NearbyMap(here: location.coordinate, groups: groups, onOpenStation: { openedStop = StopTarget($0) }, preview: true,
                       heading: location.heading)
                 .safeAreaPadding(insets)
@@ -233,9 +269,10 @@ struct NearbyView: View {
     private func stopCard(_ group: StopGroup, nearest: Bool) -> some View {
         Section {
             // Ink & Dot: the station heads its own card instead of a grey header above it.
-            // Tap the station for its page; the arrow plans a route there from here, now.
+            // Tap the station to see it on the Map tab with its board open (one map, UI rework 2026-12-10);
+            // "All departures" opens its page here. The arrow plans a route there from here, now.
             HStack(spacing: 12) {
-                Button { openedStop = StopTarget(group) } label: {
+                Button { app.showOnMap(stopId: group.id, name: group.name, coordinate: group.coordinate) } label: {
                     StopGroupHeader(group: group, nearest: nearest)
                         .contentShape(Rectangle())
                 }
@@ -253,6 +290,13 @@ struct NearbyView: View {
             .buttonStyle(.borderless)
             .tint(.primary)
             .tourTarget(nearest ? .departures : nil)
+            // Hide this stop: a swipe on its card too, not only the touch-and-hold menu.
+            .swipeActions {
+                Button { withAnimation { storedHidden = NearbyPrefs.adding(group, to: storedHidden) } } label: {
+                    Label("Hide this stop", systemImage: "eye.slash")
+                }
+                .tint(Color.inkAction)
+            }
             .contextMenu {
                 Button { go(.place(StopTarget(group).place)) } label: {
                     Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond")
@@ -308,19 +352,7 @@ struct NearbyView: View {
 
     @ViewBuilder
     private var activeTripSection: some View {
-        if let trip = trips.activeTrip, liveBarInset == 0 {
-            Section("Active trip") {
-                NavigationLink { SavedTripView(tripId: trip.id) } label: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(trip.toName, systemImage: "location.north.circle.fill").font(.headline)
-                        Text(TripStatus.at(.now, trip.itinerary).headline).font(.subheadline).foregroundStyle(.secondary)
-                        if let leg = trip.itinerary.firstTransitLeg { LineBadge(leg) }
-                    }
-                }
-                .accessibilityIdentifier("activeTrip")
-            }
-            .inkCard()
-        }
+        if liveBarInset == 0 { ActiveTripSection() }
     }
 
     /// "I have to get there now": route from the current location, leaving now.
@@ -370,12 +402,7 @@ struct NearbyView: View {
     private func goSection(search: Bool) -> some View {
         Section {
             if search { whereToButton }
-            ForEach(favorites.pinned) { p in
-                Button { go(.place(p)) } label: {
-                    PlaceKeyRow(symbol: p.shownSymbol, title: p.keyTitle, detail: p.role == nil ? p.subtitle : p.name, routes: true)
-                }
-                .buttonStyle(.plain)
-            }
+            // Home, Work and the shortcuts are the "Saved places" section at the end of Home.
             if let next = nextTrip {
                 NavigationLink { SavedTripView(tripId: next.id) } label: {
                     // Same weight as the other rows of this card ("Where to now?", Home, Work).

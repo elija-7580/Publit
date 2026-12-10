@@ -107,6 +107,8 @@ interface RouteStyled {
     val routeId: String? get() = null
     /** Operator, for its own colours when the feed has none ([TrainBrand]). */
     val brandAgency: String? get() = null
+    /** The operator's permanent id, when the ride knows it: with [brandAgency] it makes the operator's name beside the line open its notice list. */
+    val brandOperatorId: String? get() = null
     /** MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours. */
     val brandTripId: String? get() = null
     /** The train's own number (GTFS `trip_short_name`), for a train whose route has no short name (HŽPP). */

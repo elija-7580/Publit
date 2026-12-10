@@ -120,6 +120,12 @@ struct TripView: View {
                                     Label("Departures", systemImage: "clock")
                                 }
                             }
+                            // One map (UI rework step 3): the stop on the Map tab, its card open.
+                            if let id = stop.parentId ?? stop.stopId {
+                                Button { app.showOnMap(stopId: id, name: stop.name, coordinate: stop.coordinate) } label: {
+                                    Label("Show on map", systemImage: "map")
+                                }
+                            }
                         } label: {
                             StopTimeRow(stop: stop, index: i, count: stops.count, isFocus: focusStops.contains(i),
                                         progress: progress, realTime: leg.realTime, color: leg.lineStroke)

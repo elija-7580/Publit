@@ -20,6 +20,8 @@ enum MapSelection: Identifiable {
     case rentalVehicle(RentalsResponse.Vehicle, provider: String)
     /// A hit of the map search (town, address, stop, place).
     case place(GeocodeMatch)
+    /// A stop a notice changes (the "Notices" layer, `notices/effects`; UI rework step 9).
+    case notice(NoticeEffect)
 
     var id: String {
         switch self {
@@ -28,6 +30,7 @@ enum MapSelection: Identifiable {
         case .rentalStation(let s, _): return "rs|\(s.id)"
         case .rentalVehicle(let v, _): return "rv|\(v.id)"
         case .place(let m): return "p|\(m.id)"
+        case .notice(let e): return "n|\(e.id)"
         }
     }
 }
@@ -55,6 +58,9 @@ struct TransitMapContent {
     var vehiclesVersion = 0
     var rentals: RentalsResponse = RentalsResponse()
     var rentalsVersion = 0
+    /// The stops notices change (the "Notices" layer, `notices/effects`).
+    var notices: [NoticeEffect] = []
+    var noticesVersion = 0
 }
 
 /// MKMapView instead of SwiftUI's Map: hundreds of line pieces are drawn as one overlay per colour,
@@ -117,6 +123,7 @@ struct TransitMapView: UIViewRepresentable {
         map.register(HubPinView.self, forAnnotationViewWithReuseIdentifier: HubPinView.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: SearchPin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: PlacePin.reuseId)
+        map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: NoticePin.reuseId)
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
         map.register(UserHeadingView.self, forAnnotationViewWithReuseIdentifier: UserHeadingView.reuseId)
         // Long press drops a pin anywhere ("I want to go there"), like in Apple Maps.
@@ -180,7 +187,7 @@ struct TransitMapView: UIViewRepresentable {
 
     final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var parent: TransitMapView
-        private var versions = (stations: -1, shapes: -1, vehicles: -1, rentals: -1, hubs: -1)
+        private var versions = (stations: -1, shapes: -1, vehicles: -1, rentals: -1, hubs: -1, notices: -1)
         /// When vehicle positions last reached the map; a long gap means jump, not glide (#368).
         private var lastVehicleUpdate: Date?
         private var stationPins: [String: StationPin] = [:]
@@ -196,6 +203,7 @@ struct TransitMapView: UIViewRepresentable {
         private var focusVersion = 0
         private var searchPin: SearchPin?
         private var placePins: [String: PlacePin] = [:]
+        private var noticePins: [String: NoticePin] = [:]
         private var placesVersion = 0
         /// When something on the map was last selected: a tap that selects is not a tap on empty map.
         private var lastSelect = Date.distantPast
@@ -318,6 +326,11 @@ struct TransitMapView: UIViewRepresentable {
                         view.show(v, restyle: changedLook)
                     }
                 }
+            }
+            if versions.notices != c.noticesVersion {
+                versions.notices = c.noticesVersion
+                diff(c.notices.filter { $0.coordinate.isValidCoordinate }.map { ($0.id, $0) }, into: &noticePins, map: map,
+                     make: NoticePin.init, update: { _, _ in })
             }
             if versions.rentals != c.rentalsVersion {
                 versions.rentals = c.rentalsVersion
@@ -491,6 +504,19 @@ struct TransitMapView: UIViewRepresentable {
                 v.collisionMode = .circle
                 v.accessibilityLabel = pin.match.name
                 return v
+            case let pin as NoticePin:
+                // A stop a notice changes: a warning marker in the delay colour, above the station pins, as the map page's pin.
+                let v = mapView.dequeueReusableAnnotationView(withIdentifier: NoticePin.reuseId, for: pin) as! MKMarkerAnnotationView
+                v.markerTintColor = UIColor(Color.delay)
+                v.glyphTintColor = .white
+                v.glyphImage = UIImage(systemName: "exclamationmark.triangle.fill")
+                v.titleVisibility = .hidden
+                v.subtitleVisibility = .hidden
+                v.displayPriority = .defaultHigh
+                v.zPriority = .init(rawValue: 500)
+                v.collisionMode = .circle
+                v.accessibilityLabel = pin.effect.stopName.isEmpty ? pin.effect.note.title : "\(pin.effect.stopName), \(pin.effect.note.title)"
+                return v
             case let pin as SearchPin:
                 let v = mapView.dequeueReusableAnnotationView(withIdentifier: SearchPin.reuseId, for: pin) as! MKMarkerAnnotationView
                 // Its category's colour like in Apple Maps; ink otherwise, not the yellow dot (that one only means "you" and "live").
@@ -525,6 +551,7 @@ struct TransitMapView: UIViewRepresentable {
             case let pin as VehiclePin: parent.onSelect(.vehicle(pin.vehicle))
             case let pin as SearchPin: parent.onSelect(.place(pin.match))
             case let pin as PlacePin: parent.onSelect(.place(pin.match))
+            case let pin as NoticePin: parent.onSelect(.notice(pin.effect))
             case let pin as HubPin:
                 // A station on the city view: zoom in to it, where its pin and departures are.
                 mapView.setRegion(MKCoordinateRegion(center: pin.coordinate, latitudinalMeters: 2500, longitudinalMeters: 2500), animated: true)
@@ -677,6 +704,15 @@ final class PlacePin: NSObject, MKAnnotation {
     let coordinate: CLLocationCoordinate2D
     var title: String? { match.name }
     init(_ m: GeocodeMatch) { match = m; coordinate = CLLocationCoordinate2D(latitude: m.lat, longitude: m.lon) }
+}
+
+/// A stop a notice changes, on the "Notices" layer.
+final class NoticePin: NSObject, MKAnnotation {
+    static let reuseId = "notice"
+    let effect: NoticeEffect
+    let coordinate: CLLocationCoordinate2D
+    var title: String? { effect.stopName.isEmpty ? nil : effect.stopName }
+    init(_ e: NoticeEffect) { effect = e; coordinate = e.coordinate.clCoordinate }
 }
 
 final class RentalPin: NSObject, MKAnnotation {

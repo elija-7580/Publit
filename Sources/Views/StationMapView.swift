@@ -24,7 +24,7 @@ final class TransitMapModel {
     @ObservationIgnored private var liveRetryAt: Date?
 
     var filter = ModeFilter() { didSet { if filter != oldValue { rebuildLive(); bumpStations() } } }
-    var showStations = true { didSet { if showStations != oldValue { bumpStations(); rebuildLive() } } }
+    var showStations = true { didSet { if showStations != oldValue { bumpStations(); rebuildLive(); noticeBox = nil; queueNotices(force: true) } } }
     var showLines = true { didSet { if showLines != oldValue { publishShapes() } } }
     var showVehicles = true { didSet { if showVehicles != oldValue { tick() } } }
     /// Settings → Map: lines and vehicles also when zoomed out past the detail view (trains only).
@@ -35,6 +35,13 @@ final class TransitMapModel {
     /// too); only over a region and wider the "Vehicles when zoomed out" switch decides.
     private var vehiclesShown: Bool { showVehicles && (liveTier != .overview || overviewVehicles) }
     var showSharing = false { didSet { if showSharing != oldValue { Task { await loadRentals(force: true) } } } }
+    /// The "Notices" layer (UI rework step 9): the stops notices change, from the map's `notices/effects`, as the map page
+    /// draws them. Loaded for the same view as the stations, and only while the stations are shown.
+    var showNotices = false { didSet { if showNotices != oldValue { noticeBox = nil; queueNotices(force: true) } } }
+    /// The notice layer could not be loaded for this view: said over the map, and the layer shows nothing (never the last view's pins).
+    var noticesError: String?
+    /// The map cut the notice layer at its cap: said over the map, never shown as "no notices".
+    var noticesTruncated = false
 
     @ObservationIgnored private var region: MKCoordinateRegion?
     @ObservationIgnored private var allStations: [MapStation] = []
@@ -52,6 +59,11 @@ final class TransitMapModel {
     @ObservationIgnored private var stationsQueued = false
     @ObservationIgnored private var liveQueued = false
     @ObservationIgnored private var rentalsQueued = false
+    @ObservationIgnored private var noticeBox: (min: LatLon, max: LatLon, at: Date)?
+    @ObservationIgnored private var noticesTask: Task<Void, Never>?
+    @ObservationIgnored private var noticesBusy = false
+    @ObservationIgnored private var noticesQueued = false
+    @ObservationIgnored private var noticesRetryAt: Date?
     @ObservationIgnored private var active = true
     @ObservationIgnored private var stationCoverage: MapStopCache.Coverage?
     @ObservationIgnored private var rawStops: [MapStop] = []
@@ -121,15 +133,25 @@ final class TransitMapModel {
         else { liveTask = Task { await loadLive(force: false) } }
         if rentalsBusy { rentalsQueued = true }
         else { rentalsTask = Task { await loadRentals(force: false) } }
+        queueNotices(force: false)
+    }
+
+    /// One notice download at a time; a newer view waits for it and is read next.
+    private func queueNotices(force: Bool) {
+        // Off and nothing left on the map: nothing to load or clear.
+        guard active, showNotices || !content.notices.isEmpty || noticesError != nil || noticesTruncated else { return }
+        if noticesBusy { noticesQueued = true; return }
+        noticesTask = Task { await loadNotices(force: force) }
     }
 
     func pause() {
         active = false
-        regionTask?.cancel(); stationsTask?.cancel(); liveTask?.cancel(); rentalsTask?.cancel()
+        regionTask?.cancel(); stationsTask?.cancel(); liveTask?.cancel(); rentalsTask?.cancel(); noticesTask?.cancel()
         buildGeneration = UUID()
         // A cancelled download or build leaves nothing new: load the live layer again on resume
         // instead of waiting out the 30 s refresh.
         liveBox = nil
+        noticeBox = nil
     }
 
     func resume() {
@@ -177,7 +199,18 @@ final class TransitMapModel {
             liveTask = Task { await loadLive(force: true) }
         }
         if showSharing, let box = rentalBox, Date().timeIntervalSince(box.at) >= 60 { await loadRentals(force: true) }
+        // The notice layer: a failed load is tried again after a while, and a loaded one is read again every few minutes
+        // (a notice read or undone in the meantime).
+        if let noticesRetryAt, Date() >= noticesRetryAt, !noticesBusy {
+            self.noticesRetryAt = nil
+            queueNotices(force: true)
+        } else if showNotices, let box = noticeBox, !noticesBusy, Date().timeIntervalSince(box.at) >= Self.noticesRefreshEvery {
+            queueNotices(force: true)
+        }
     }
+
+    /// How often the notice layer is read again while the map stays on one view.
+    static var noticesRefreshEvery: TimeInterval { Energy.interval(300) }
 
     // MARK: Loading
 
@@ -339,6 +372,49 @@ final class TransitMapModel {
         content.rentalsVersion += 1
     }
 
+    /// The "Notices" layer for the view (`notices/effects`, round the middle of the screen and a margin, 1 to 50 km). Only while
+    /// the stations are shown and close enough to see them, as the map page does. A failed load clears the layer and says so.
+    private func loadNotices(force: Bool) async {
+        guard active, !Task.isCancelled, !noticesBusy else { return }
+        noticesBusy = true
+        defer {
+            noticesBusy = false
+            if noticesQueued, active { noticesQueued = false; noticesTask = Task { await loadNotices(force: false) } }
+        }
+        guard showNotices, showStations, let r = region, r.span.latitudeDelta <= Self.maxStationSpan else {
+            if !content.notices.isEmpty { content.notices = []; content.noticesVersion += 1 }
+            noticeBox = nil
+            noticesError = nil
+            noticesTruncated = false
+            noticesRetryAt = nil
+            return
+        }
+        let (vlo, vhi) = Self.box(r, grow: 0)
+        if !force, let b = noticeBox, vlo.lat >= b.min.lat, vlo.lon >= b.min.lon, vhi.lat <= b.max.lat, vhi.lon <= b.max.lon { return }
+        let (lo, hi) = Self.box(r, grow: 0.25)
+        let center = LatLon(lat: r.center.latitude, lon: r.center.longitude)
+        // Half the box's diagonal: the circle the server reads covers the whole box.
+        let radiusKm = center.distance(to: hi) / 1000
+        noticeBox = (lo, hi, Date())
+        do {
+            let found = try await TransitousClient.shared.noticeEffects(near: center, radiusKm: radiusKm)
+            guard !Task.isCancelled, showNotices else { return }
+            noticesError = nil
+            noticesRetryAt = nil
+            noticesTruncated = found.truncated
+            content.notices = found.pins
+            content.noticesVersion += 1
+        } catch {
+            noticeBox = nil
+            guard !Task.isCancelled, !(error is CancellationError), (error as? URLError)?.code != .cancelled else { return }
+            // No answer for this view: the layer shows nothing (never the last view's pins), and the map says so.
+            noticesError = L10n.t("Notices could not be loaded.")
+            noticesTruncated = false
+            noticesRetryAt = Date().addingTimeInterval(15)
+            if !content.notices.isEmpty { content.notices = []; content.noticesVersion += 1 }
+        }
+    }
+
     // MARK: Geometry
 
     static func box(_ r: MKCoordinateRegion, grow: Double) -> (LatLon, LatLon) {
@@ -361,8 +437,12 @@ struct StationMapView: View {
     let embedded: Bool
     /// Width the panel covers on the left (iPad layout).
     let leadingInset: CGFloat
-    /// The Map tab's root: nothing to close or go back to; the planner is pushed on its stack (`AppState.mapPlanner`).
+    /// The Map tab's root: nothing to close or go back to. Planning happens on this map (`AppState.mapPlanner`, UI rework
+    /// step 4): the From/To panel over it, the routes drawn on it, their list in a panel at the bottom.
     let root: Bool
+    /// The big map of the Map tab in the iPad layout: like the iPhone root, it takes the stops sent to the map
+    /// (`AppState.showOnMap`, UI rework step 3). The big map behind Home's panel does not.
+    let takesFocus: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(LocationManager.self) private var location
@@ -404,12 +484,24 @@ struct StationMapView: View {
     /// shops and beaches show and can be tapped for "Route here".
     @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
+    /// The "Notices" layer (UI rework step 9): on by default, as the map page shows the stops notices change with its stops.
+    @AppStorage("mapNotices") private var showNotices = true
+    /// The routes the planner on this map found (UI rework step 4): drawn over the transit map while it is open.
+    @State private var plannedRoutes: MapPlannedRoutes?
+    /// How far down the planner's From/To panel reaches, so the routes are framed below it.
+    @State private var plannerTop: CGFloat = 0
+    /// How much of the screen the planner's routes panel covers from the bottom.
+    @State private var plannerBottom: CGFloat = TripPanelMetrics.peek
 
-    init(embedded: Bool = false, leadingInset: CGFloat = 0, root: Bool = false) {
+    init(embedded: Bool = false, leadingInset: CGFloat = 0, root: Bool = false, takesFocus: Bool = false) {
         self.embedded = embedded
         self.leadingInset = leadingInset
         self.root = root
+        self.takesFocus = takesFocus
     }
+
+    /// The planner is open on this map (the Map tab's root on iPhone).
+    private var planning: Bool { root && app.mapPlanner }
 
     private var look: MapLook {
         MapLook(base: MapBase(storageValue: storedBase), realistic3D: realistic3D, pointsOfInterest: pointsOfInterest, traffic: traffic)
@@ -438,11 +530,26 @@ struct StationMapView: View {
                 // background colour stayed above the map (#120). What lies over the map below keeps
                 // to the safe area either way.
                 .ignoresSafeArea(edges: Self.mapEdges(embedded: embedded))
+                // The planner on the map (UI rework step 4): the routes it found drawn over the transit map, the recommended
+                // one strong (the iPad's big map, `WideRoutesMap`), framed between the From/To panel and the routes panel.
+                .overlay {
+                    if planning, let routes = plannedRoutes, !routes.list.isEmpty {
+                        WideRoutesMap(itineraries: routes.list, selectedId: routes.selected, leadingInset: 0)
+                            .id(routes.key)
+                            .safeAreaPadding(.top, plannerTop)
+                            .safeAreaPadding(.bottom, plannerBottom)
+                            .ignoresSafeArea(edges: Self.mapEdges(embedded: embedded))
+                            .transition(.opacity)
+                    }
+                }
                 // Floating over the map, no bar behind it. On iPhone the map does not reach under the
                 // navigation bar at the top, so the chips always stay visible below it.
-                .overlay(alignment: .top) { header.padding(.top, 8).padding(.leading, leadingInset) }
+                .overlay(alignment: .top) {
+                    if !planning { header.padding(.top, 8).padding(.leading, leadingInset) }
+                }
                 // Map controls in one white column at the edge: layers, then my location.
                 .overlay(alignment: .bottomTrailing) {
+                    if !planning {
                     VStack(spacing: 10) {
                         // Only while the map is turned; inside the safe area, above the other controls (#335).
                         MapCompassView(link: compassLink)
@@ -456,23 +563,25 @@ struct StationMapView: View {
                         .accessibilityIdentifier("mapMyLocation")
                     }
                     .padding(.trailing, 12).padding(.bottom, 28)
+                    }
                 }
                 // Back to the departures around you (#17): the board comes back up from the bottom.
                 .overlay(alignment: .bottom) {
-                    if root, selection == nil {
-                        // The Map tab has no board to go back to: its planner opens on its stack instead (as on Android; until step 4 of the UI rework puts the planner on the map).
-                        Button { app.mapPlanner = true } label: {
-                            Label("Plan", systemImage: "arrow.triangle.turn.up.right.diamond")
+                    if root, !planning, selection == nil {
+                        // The Map tab has no board to go back to: "Where to?" opens the planner on this map (UI rework step 4,
+                        // as on Android), with the From/To panel over it and the routes drawn on it.
+                        Button { withAnimation(.snappy(duration: 0.25)) { app.mapPlanner = true } } label: {
+                            Label("Where to?", systemImage: "magnifyingglass")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.ink)
-                                .padding(.horizontal, 16).frame(height: 44)
+                                .padding(.horizontal, 18).frame(height: 44)
                                 .matteSurface(in: Capsule())
                                 .mapShadow()
                         }
                         .buttonStyle(.plain)
                         .padding(.bottom, 28)
                         .accessibilityIdentifier("mapOpenPlanner")
-                    } else if !embedded, selection == nil {
+                    } else if !root, !embedded, selection == nil {
                         Button { dismiss() } label: {
                             Label("Departures nearby", systemImage: "list.bullet")
                                 .font(.subheadline.weight(.semibold))
@@ -488,7 +597,7 @@ struct StationMapView: View {
                 }
                 // Loading: the Publit mark in the middle of the map, small and out of the way of taps.
                 .overlay {
-                    if model.isLoadingLive && !model.hasLive {
+                    if !planning, model.isLoadingLive && !model.hasLive {
                         LogoLoader(label: nil, size: 34)
                             .frame(width: 76, height: 76)
                             .matteSurface(in: Circle())
@@ -498,6 +607,16 @@ struct StationMapView: View {
                     }
                 }
                 .animation(.easeInOut(duration: 0.25), value: model.isLoadingLive && !model.hasLive)
+                // The planner on the map (UI rework step 4): From/To, time and options in a panel at the top, the routes in a
+                // panel at the bottom; opening one pushes its page on this stack, as the planner did.
+                .overlay {
+                    if planning {
+                        MapPlannerLayer(onRoutes: { plannedRoutes = $0 },
+                                        onFrame: { top, bottom in plannerTop = top; plannerBottom = bottom })
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.snappy(duration: 0.25), value: planning)
                 .navigationTitle("Stations")
                 .screenTrail("Station map")
                 .navigationBarTitleDisplayMode(.inline)
@@ -520,8 +639,6 @@ struct StationMapView: View {
                     }
                 }
                 .toolbar(embedded || root ? .hidden : .automatic, for: .navigationBar)
-                // The Map tab: the planner pushed on the map (everything that used to select the Plan tab).
-                .navigationDestination(isPresented: Binding(get: { root && app.mapPlanner }, set: { app.mapPlanner = $0 })) { PlanView() }
                 .sheet(item: $selection, onDismiss: {
                     // Closed by a swipe, ✕ or a tap on the map: the marker of a picked place goes too.
                     if selection == nil { focus = nil }
@@ -543,8 +660,8 @@ struct StationMapView: View {
                 }
                 .sheet(isPresented: $showLayers) {
                     MapLayersSheet(base: $storedBase, realistic3D: $realistic3D, pointsOfInterest: $pointsOfInterest, traffic: $traffic,
-                                   stations: $showStations, lines: $showLines, vehicles: $showVehicles, vehicleIcons: $vehicleIcons,
-                                   sharing: $showSharing)
+                                   stations: $showStations, vehicles: $showVehicles, vehicleIcons: $vehicleIcons,
+                                   sharing: $showSharing, notices: $showNotices)
                         .presentationDetents([.medium, .large])
                 }
         }
@@ -560,6 +677,21 @@ struct StationMapView: View {
             model.overviewLines = overviewLines
             model.overviewVehicles = overviewVehicles
             model.showSharing = showSharing
+            model.showNotices = showNotices
+            // Back from a route's page with the routes still drawn over it: the transit map stays paused under them.
+            if planning, plannedRoutes?.list.isEmpty == false { model.pause() }
+        }
+        .onChange(of: showNotices) { model.showNotices = showNotices }
+        // A stop sent to the map from anywhere (`AppState.showOnMap`, UI rework step 3): the camera on it and its card open.
+        .onChange(of: app.mapFocusRequest, initial: true) { _, request in takeFocus(request) }
+        // The planner closed: its routes leave the map.
+        // Opened: a card or the layers left open close (the planner is opened from anywhere). Closed: its routes leave the map.
+        .onChange(of: planning) { _, on in
+            if on { selection = nil; showLayers = false; searching = false } else { plannedRoutes = nil }
+        }
+        // Routes drawn over the transit map: it rests under them (no downloads, no ticks), and comes back when they go.
+        .onChange(of: planning && plannedRoutes?.list.isEmpty == false) { _, covered in
+            if covered { model.pause() } else if scenePhase == .active { model.resume() }
         }
         .onChange(of: storedModes) { model.filter = ModeFilter(storageValue: storedModes) }
         .onChange(of: showStations) { model.showStations = showStations }
@@ -571,15 +703,19 @@ struct StationMapView: View {
         .onDisappear { model.pause() }
         .task(id: scenePhase) {
             guard scenePhase == .active else { model.pause(); return }
-            model.resume()
+            // Not while the planner's routes cover the transit map (it rests under them).
+            if !(planning && plannedRoutes?.list.isEmpty == false) { model.resume() }
             // Vehicles glide every 2 s and are fetched again every 30 s, only while the map is on screen.
             // Ticks keep to a fixed beat (deadlines, not "sleep 2 s after the work"), so they do not drift.
             guard scenePhase == .active else { return }
             let clock = ContinuousClock()
             var next = clock.now
             while !Task.isCancelled {
-                model.tick()
-                await model.refreshIfDue()
+                // Under the planner's routes the transit map rests: no ticks, no downloads.
+                if !(planning && plannedRoutes?.list.isEmpty == false) {
+                    model.tick()
+                    await model.refreshIfDue()
+                }
                 next = max(next.advanced(by: .seconds(TransitMapModel.tickSeconds)), clock.now)
                 try? await Task.sleep(until: next, clock: clock)
             }
@@ -594,7 +730,7 @@ struct StationMapView: View {
         VStack(spacing: 6) {
             ModeFilterBar(available: ModeGroup.allCases.filter { $0 != .other }, filter: filterBinding, iconsOnly: true)
                 .frame(maxWidth: .infinity)
-            if let message = model.stationsError ?? model.liveError {
+            if let message = model.stationsError ?? model.liveError ?? (showNotices ? model.noticesError : nil) {
                 Text(verbatim: message).font(.footnote).padding(10).matteSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous)).mapShadow()
             }
             if let category { categoryBar(category) }
@@ -657,6 +793,8 @@ struct StationMapView: View {
         if model.liveHidden && (showLines || showVehicles) {
             return L10n.t("Zoom in to see lines and vehicles")
         }
+        // The map cut the notice layer at its cap: said, never shown as if those were all.
+        if showNotices && showStations && model.noticesTruncated { return L10n.t("Not all notices are shown. Zoom in to see more.") }
         return nil
     }
 
@@ -819,6 +957,18 @@ struct StationMapView: View {
         selection = MapSearch.meters(m) < 2500 ? MapSelection.place(m) : nil
     }
 
+    /// A stop (or place) sent to the Map tab from anywhere (`AppState.showOnMap`, UI rework step 3): taken once, by the Map
+    /// tab's own map only. The camera goes to it and its card opens, as when it is tapped on the map.
+    private func takeFocus(_ request: MapFocusRequest?) {
+        guard root || takesFocus, let request else { return }
+        app.mapFocusRequest = nil
+        showLayers = false
+        if category != nil { clearCategory() }
+        searching = false
+        focus = MapFocus(version: (focus?.version ?? 0) + 1, match: request.match)
+        selection = request.match.isStop || MapSearch.meters(request.match) < 2500 ? MapSelection.place(request.match) : nil
+    }
+
     /// "Route here" from a sheet: plan from the current position, on the Nearby tab under this map.
     private func route(_ place: SavedPlace) {
         selection = nil
@@ -843,10 +993,11 @@ struct MapLayersSheet: View {
     @Binding var pointsOfInterest: Bool
     @Binding var traffic: Bool
     @Binding var stations: Bool
-    @Binding var lines: Bool
     @Binding var vehicles: Bool
     @Binding var vehicleIcons: Bool
     @Binding var sharing: Bool
+    /// The "Notices" layer (UI rework step 9).
+    @Binding var notices: Bool
 
     private var current: MapBase { MapBase(storageValue: base) }
 
@@ -866,15 +1017,23 @@ struct MapLayersSheet: View {
                 } header: {
                     Text("Map")
                 }
+                // The map page's layer switches (UI rework step 3: stops, live vehicles, bike docks) in this map's look, and
+                // the notice layer it draws with its stops (step 9). Only layers whose data the map sends: its answer has no
+                // line shapes, so there is no "Lines" switch any more.
                 Section {
                     Toggle(isOn: $stations) { Label("Stations", systemImage: "tram.circle") }
-                    Toggle(isOn: $lines) { Label("Lines", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+                        .accessibilityIdentifier("mapLayerStations")
                     Toggle(isOn: $vehicles) { Label("Vehicles", systemImage: "bus.doubledecker") }
+                        .accessibilityIdentifier("mapLayerVehicles")
                     Toggle(isOn: $vehicleIcons) { Label("Vehicles as icons", systemImage: "tram") }
                         .disabled(!vehicles)
                         .accessibilityIdentifier("mapVehicleIconsToggle")
                     if vehicleIcons && vehicles { VehicleIconStrip() }
                     Toggle(isOn: $sharing) { Label("Bikes and scooters", systemImage: "bicycle") }
+                        .accessibilityIdentifier("mapLayerSharing")
+                    Toggle(isOn: $notices) { Label("Notices", systemImage: "exclamationmark.triangle") }
+                        .disabled(!stations)
+                        .accessibilityIdentifier("mapLayerNotices")
                 } header: {
                     Text("On the map")
                 } footer: {
@@ -960,6 +1119,35 @@ struct MapPlaceView: View {
     }
 }
 
+/// A stop of the "Notices" layer tapped on the map (UI rework step 9): what the notice says there, in its own words, with the
+/// AI badge and "may be wrong" when an AI read it and "From this notice" to the notice itself (`RideNoteRow`), and the stop's
+/// departures when the map names its station.
+struct NoticeEffectView: View {
+    let effect: NoticeEffect
+
+    var body: some View {
+        List {
+            Section {
+                RideNoteRow(note: effect.note)
+            }
+            if let id = effect.stationId {
+                Section {
+                    NavigationLink {
+                        StopDeparturesView(stopId: String(id), name: effect.stopName, coordinate: effect.coordinate)
+                    } label: {
+                        Label("Departures", systemImage: "clock")
+                    }
+                    .accessibilityIdentifier("noticeEffectDepartures")
+                }
+            }
+        }
+        .inkList()
+        .navigationTitle(effect.stopName.isEmpty ? effect.note.title : effect.stopName)
+        .navigationBarTitleDisplayMode(.inline)
+        .screenTrail("Map notice")
+    }
+}
+
 /// Sheet for whatever was tapped on the map.
 struct MapSelectionView: View {
     let selection: MapSelection
@@ -984,6 +1172,8 @@ struct MapSelectionView: View {
             } else {
                 MapPlaceView(match: m, onRoute: onRoute, onRouteFrom: onRouteFrom)
             }
+        case .notice(let e):
+            NoticeEffectView(effect: e)
         }
     }
 }

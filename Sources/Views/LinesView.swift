@@ -174,7 +174,7 @@ struct LineDetailView: View {
             Section {
                 HStack(spacing: 10) {
                     LineBadge(line)
-                    if let agency = line.agencyName { Text(agency).font(.subheadline).foregroundStyle(.secondary) }
+                    if let agency = line.agencyName { OperatorNameLabel(name: agency, operatorGlobalId: leg?.operatorGlobalId) }
                 }
                 if directions.count > 1 {
                     Picker("Direction", selection: Binding(get: { direction?.id ?? "" }, set: { directionId = $0 })) {

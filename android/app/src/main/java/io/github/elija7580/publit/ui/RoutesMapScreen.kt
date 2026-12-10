@@ -60,25 +60,7 @@ fun RoutesMapScreen(routes: List<Itinerary>, recommended: String?, title: String
     var picked by rememberSaveable { mutableStateOf(RoutesOnMap.current(routes, recommended)?.routeKey) }
     val current = RoutesOnMap.current(routes, picked)
     val keys = routes.map { it.routeKey }
-    val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
-    val content = remember(keys, current?.routeKey, ink.dark) {
-        val lines = RoutesOnMap.ordered(routes, current?.routeKey).flatMap { r ->
-            val strong = r.routeKey == current?.routeKey
-            r.legs.map { l ->
-                MapContent.Line(l.mapPath,
-                    if (!strong) Color.Gray.copy(alpha = 0.45f) else if (l.isTransit) lineStroke(l, ink.dark) else ahead,
-                    if (!strong) 3f else if (l.isTransit) 5f else 4f)
-            }
-        }
-        // Change points, start and destination of the picked route, as on the map of a single route.
-        val dots = ArrayList<MapContent.Dot>()
-        if (current != null) {
-            current.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
-            current.legs.firstOrNull()?.let { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 16f, 4f) }
-            current.legs.lastOrNull()?.let { l -> dots += MapContent.Dot(l.to.coordinate, ink.ink, Color.White, 18f, 3f) }
-        }
-        MapContent(lines, dots)
-    }
+    val content = remember(keys, current?.routeKey, ink.dark) { routesMapContent(routes, current, ink) }
     val frame = remember(keys) { MapCamera.Fit(RoutesOnMap.frame(routes)) }
     val row = rememberLazyListState()
     // The route picked at first can sit further right in the row: bring it into view once.
@@ -96,6 +78,30 @@ fun RoutesMapScreen(routes: List<Itinerary>, recommended: String?, title: String
             if (current != null) InkButton(L10n.t("Show route"), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { onOpen(current) }
         }
     }
+}
+
+/**
+ * The routes of a search as map lines (shared by this screen and the planner on the Map tab, UI rework step 4): [current] in its
+ * line colours on top, the others grey below it, and the change points, start and destination of [current].
+ */
+internal fun routesMapContent(routes: List<Itinerary>, current: Itinerary?, ink: Ink): MapContent {
+    val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
+    val lines = RoutesOnMap.ordered(routes, current?.routeKey).flatMap { r ->
+        val strong = r.routeKey == current?.routeKey
+        r.legs.map { l ->
+            MapContent.Line(l.mapPath,
+                if (!strong) Color.Gray.copy(alpha = 0.45f) else if (l.isTransit) lineStroke(l, ink.dark) else ahead,
+                if (!strong) 3f else if (l.isTransit) 5f else 4f)
+        }
+    }
+    // Change points, start and destination of the picked route, as on the map of a single route.
+    val dots = ArrayList<MapContent.Dot>()
+    if (current != null) {
+        current.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
+        current.legs.firstOrNull()?.let { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 16f, 4f) }
+        current.legs.lastOrNull()?.let { l -> dots += MapContent.Dot(l.to.coordinate, ink.ink, Color.White, 18f, 3f) }
+    }
+    return MapContent(lines, dots)
 }
 
 /** One route in the row under the map: its times, then how long it takes and how often you change. */

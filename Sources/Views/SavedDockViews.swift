@@ -139,12 +139,15 @@ struct DockStarButton: View {
     @Environment(FavoritesStore.self) private var favorites
     @State private var busy = false
     @State private var failed = false
+    @State private var full = false
 
     private var saved: SavedDock? { DockKeys.saved(favorites.docks, stationId: station.id, at: station.coordinate) }
 
     var body: some View {
         Button {
             if let saved { favorites.removeDock(saved.key); return }
+            // Owner, 2026-12-10: at most 10 docks; the 11th says so and is not added.
+            if favorites.docksFull { full = true; return }
             Task { await save() }
         } label: {
             Image(systemName: saved != nil ? "star.fill" : "star")
@@ -152,6 +155,9 @@ struct DockStarButton: View {
         .disabled(busy)
         .accessibilityLabel(Text(verbatim: L10n.t(saved != nil ? "Remove saved dock" : "Save dock")))
         .alert(L10n.t("Couldn't save this dock. Try again."), isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        }
+        .alert(L10n.f("You can save up to %lld docks. Remove one first.", FavoritesStore.dockLimit), isPresented: $full) {
             Button("OK", role: .cancel) {}
         }
     }

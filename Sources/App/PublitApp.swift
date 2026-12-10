@@ -351,7 +351,7 @@ struct RootView: View {
             if let place = favorites.place(for: role) {
                 app.goNow(to: place, source: .favorite)
             } else {
-                app.tab = .trips // Home/Work not set yet: that is where it is set.
+                app.tab = .home // Home/Work not set yet: they are set in Saved places on Home.
             }
         }
         .onChange(of: app.tab) { _, tab in HangLog.shared.note("tab \(tab)") }
@@ -556,8 +556,9 @@ enum RootTab {
         case .home:
             if wide { WideMapScreen { NearbyView() } } else { NavigationStack { NearbyView() }.liveTripBar() }
         case .map:
-            // iPhone: the full map as a root, the planner pushed on it (`app.mapPlanner`). Wide: the planner's panel.
-            if wide { WideMapScreen { PlanView() } } else { StationMapView(root: true).liveTripBar() }
+            // iPhone: the full map as a root, the planner on the map itself (`app.mapPlanner`, UI rework step 4). Wide: the
+            // planner's panel over the big map, which also takes the stops sent to the map (`app.showOnMap`, step 3).
+            if wide { WideMapScreen(mapTab: true) { PlanView() } } else { StationMapView(root: true).liveTripBar() }
         case .tickets:
             if wide {
                 WideSplitScreen(list: { PassWalletView() }, placeholder: L10n.t("Choose a ticket"), symbol: "ticket")
@@ -566,7 +567,7 @@ enum RootTab {
             }
         case .trips:
             if wide {
-                WideSplitScreen(list: { FavoritesView() }, placeholder: L10n.t("Choose a trip or place"), symbol: "star")
+                WideSplitScreen(list: { FavoritesView() }, placeholder: L10n.t("Choose a trip"), symbol: "star")
             } else {
                 NavigationStack { FavoritesView() }.liveTripBar()
             }

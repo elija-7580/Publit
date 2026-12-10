@@ -309,6 +309,13 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var travelSections: some View {
+        // Usual routes are managed here (owner, 2026-12-10); Home shows their cards.
+        Section {
+            NavigationLink { UsualRoutesView() } label: {
+                Label(L10n.t("Usual routes"), systemImage: "arrow.triangle.2.circlepath")
+            }
+            .accessibilityIdentifier("settingsUsualRoutes")
+        }
         Section {
             Picker(L10n.t("Get-off alert"), selection: $getOffAlert) {
                 ForEach(GetOffAlert.allCases) { a in Text(verbatim: a.title).tag(a.rawValue) }

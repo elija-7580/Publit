@@ -501,6 +501,19 @@ final class TransitousClient: @unchecked Sendable {
         return TransitGraphMapping.generalEventNotes(wire)
     }
 
+    /// The stops notices change within `radiusKm` of a point (`notices/effects`, 1 to 50 km; the map's notice layer, UI
+    /// rework step 9). Kept half a minute in memory, never on disk: a failure is thrown for the map to say, never an old copy,
+    /// so an undone notice leaves at the next load.
+    func noticeEffects(near center: LatLon, radiusKm: Double) async throws -> NoticeEffects {
+        let radius = Swift.min(50, Swift.max(1, radiusKm))
+        let query = [URLQueryItem(name: "lat", value: LatLon.format(center.lat, 5)),
+                     URLQueryItem(name: "lon", value: LatLon.format(center.lon, 5)),
+                     URLQueryItem(name: "radiusKm", value: LatLon.format(radius, 1))]
+        let answer = try await get("notices/effects", query, cache: CachePolicy(maxAge: 30, persist: false))
+        let wire = try TransitGraphMapping.decodeWire(TransitGraphMapping.NoticeEffectsWire.self, answer.data, decoder: decoder)
+        return TransitGraphMapping.noticeEffects(wire)
+    }
+
     /// One GET to the map without the response cache; nil for a 404, any other refusal as the rider's words.
     private func direct(_ path: String, _ query: [URLQueryItem]) async throws -> Data? {
         do {

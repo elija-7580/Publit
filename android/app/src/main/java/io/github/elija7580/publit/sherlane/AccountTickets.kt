@@ -193,12 +193,12 @@ private fun <T> rememberLoad(key: Int, generic: String, read: suspend () -> T): 
 }
 
 /**
- * The account part of the Tickets tab (signed in only): the wallet's balance, the bought and imported tickets, and the choice to read
+ * The account part of the Tickets tab (signed in only): the wallet's balance, the bought tickets, and the choice to read
  * tickets with AI. Tickets themselves are added on this phone and copied to the account by the sync (owner, 2026-12-10).
  * Each row opens its page. A wallet the account does not have yet is said as such.
  */
 @Composable
-fun AccountTicketsCard(onWallet: () -> Unit, onBought: () -> Unit, onImported: () -> Unit, onImport: () -> Unit) {
+fun AccountTicketsCard(onWallet: () -> Unit, onBought: () -> Unit, onImport: () -> Unit) {
     val ink = LocalInk.current
     var attempt by remember { mutableIntStateOf(0) }
     val wallet = rememberLoad(attempt, L10n.t("Couldn't load your wallet. Check your connection and try again.")) { AccountTickets.wallet() }
@@ -220,8 +220,6 @@ fun AccountTicketsCard(onWallet: () -> Unit, onBought: () -> Unit, onImported: (
         }
         HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
         AccountRow(Icons.Filled.ConfirmationNumber, L10n.t("Bought tickets"), onBought)
-        HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-        AccountRow(Icons.Filled.ReceiptLong, L10n.t("Imported tickets"), onImported)
         HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
         AccountRow(Icons.Filled.Upload, L10n.t("Read tickets with AI"), onImport)
     }
@@ -362,50 +360,5 @@ private fun TicketCode(t: BoughtTicketDto) {
         2 -> Text(L10n.t("This ticket is a PDF from the seller."), color = ink.muted, fontSize = 13.sp)
         3 -> Text(L10n.t("This ticket is on a card (NFC)."), color = ink.muted, fontSize = 13.sp)
         else -> SelectionContainer { Text(t.data, fontFamily = FontFamily.Monospace, fontSize = 15.sp) }
-    }
-}
-
-/** The tickets imported into the account (photo, PDF, email …), as the account lists them. */
-@Composable
-fun ImportedTicketsScreen(onBack: () -> Unit, onImport: () -> Unit) {
-    val ink = LocalInk.current
-    var attempt by remember { mutableIntStateOf(0) }
-    val state = rememberLoad(attempt, L10n.t("Couldn't load your tickets. Check your connection and try again.")) { AccountTickets.imported() }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { PageTop(L10n.t("Imported tickets"), onBack) }
-        when (state) {
-            Load.Loading -> item { LogoLoader() }
-            is Load.Failed -> item { Failed(state.text) { attempt += 1 } }
-            is Load.Ready -> {
-                val page = state.value
-                if (page.data.isEmpty()) item {
-                    EmptyState(L10n.t("No imported tickets"), Icons.Filled.ReceiptLong,
-                        L10n.t("Tickets you add on the Tickets tab are copied to your account while you are signed in."))
-                }
-                items(page.data, key = { it.id }) { t ->
-                    InkCard {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(t.ticketName?.takeIf { it.isNotBlank() } ?: t.operatorNameSnapshot?.takeIf { it.isNotBlank() } ?: L10n.t("Ticket"),
-                                    fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                Text(AccountTickets.importedStatus(t.status), color = if (t.status == 0) ink.live else ink.muted, fontSize = 13.sp)
-                            }
-                            val route = t.routeDescription?.takeIf { it.isNotBlank() }
-                                ?: listOfNotNull(t.originName, t.destinationName).filter { it.isNotBlank() }.joinToString(" → ").takeIf { it.isNotBlank() }
-                            route?.let { Text(it, color = ink.muted, fontSize = 14.sp) }
-                            t.operatorNameSnapshot?.takeIf { it.isNotBlank() && it != t.ticketName }?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
-                            val until = AccountTickets.dateTime(t.validTo)
-                            val price = if (t.price != null && !t.currency.isNullOrBlank()) Fares.format(t.price, t.currency) else null
-                            listOfNotNull(until?.let { L10n.f("Valid until %@", it) }, price).joinToString(" · ").takeIf { it.isNotBlank() }
-                                ?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
-                        }
-                    }
-                }
-                if (page.hasNextPage) item {
-                    Text(L10n.f("Showing %lld of %lld tickets.", page.data.size, page.total), color = ink.muted, fontSize = 13.sp,
-                        modifier = Modifier.padding(horizontal = 28.dp))
-                }
-            }
-        }
     }
 }

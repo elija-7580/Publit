@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Key
@@ -113,10 +115,13 @@ fun AccountCard(onOpen: (String) -> Unit) {
 
 /**
  * The signed-in account (a3ccb62's Profile, without the settings it shared with this app's Settings page): the account rows, the
- * usual routes, AI ticket reading, the sync state with Try again, Sign out and Delete account. Signed out, it goes back.
+ * wallet and bought tickets, AI ticket reading, the sync state with Try again, Sign out and Delete account. Signed out, it goes back.
+ * Usual routes are managed in Settings (owner, 2026-12-10), not here. As the Profile tab's page ([showsBack] false) it also carries
+ * [phone], what the guest profile shows (this phone's saved things, help), above the account side, and the gear [onSettings].
  */
 @Composable
-fun AccountPage(onBack: () -> Unit, showsBack: Boolean = true, onOpen: (String) -> Unit) {
+fun AccountPage(onBack: () -> Unit, showsBack: Boolean = true, onSettings: (() -> Unit)? = null, phone: (@Composable () -> Unit)? = null,
+                onOpen: (String) -> Unit) {
     val ink = LocalInk.current
     val scope = rememberCoroutineScope()
     val auth by SherlaneAuth.state.collectAsStateWithLifecycle()
@@ -157,7 +162,7 @@ fun AccountPage(onBack: () -> Unit, showsBack: Boolean = true, onOpen: (String) 
 
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)) {
-        item("top") { ProfileTopBar(L10n.t("Account"), onBack, showsBack) }
+        item("top") { ProfileTopBar(L10n.t(if (showsBack) "Account" else "Profile"), onBack, showsBack, onSettings) }
         item("account") {
             ProfileGroup {
                 ProfileRow(L10n.t("Personal information"), icon = Icons.Filled.Person) { onOpen("personal") }
@@ -171,10 +176,17 @@ fun AccountPage(onBack: () -> Unit, showsBack: Boolean = true, onOpen: (String) 
                 }
                 ProfileDivider()
                 ProfileRow(L10n.t("Saved travellers"), icon = Icons.Filled.Group) { onOpen("travellers") }
-                ProfileDivider()
-                ProfileRow(L10n.t("Usual routes"), icon = Icons.Filled.Repeat) { onOpen("usualroutes") }
             }
         }
+        // Money and purchases of the account: the wallet and the bought tickets (the same pages as on the Tickets tab).
+        item("wallet") {
+            ProfileGroup {
+                ProfileRow(L10n.t("Wallet"), icon = Icons.Filled.AccountBalanceWallet) { onOpen("wallet") }
+                ProfileDivider()
+                ProfileRow(L10n.t("Bought tickets"), icon = Icons.Filled.ConfirmationNumber) { onOpen("boughttickets") }
+            }
+        }
+        if (phone != null) item("phone") { phone() }
         item("sync") {
             ProfileGroup {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

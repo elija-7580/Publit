@@ -97,6 +97,8 @@ fun AlertsCard(alerts: List<io.github.elija7580.publit.data.Alert>) {
  */
 @Composable
 fun MapHero(description: String, title: String, height: androidx.compose.ui.unit.Dp = MapHeroDefaults.height,
+            /** Set, the round key opens this instead of [FullMap] (a stop: the Map tab on it, UI rework step 3, 2026-12-10). */
+            onExpand: (() -> Unit)? = null,
             map: @Composable (Modifier, full: Boolean) -> Unit) {
     val ink = LocalInk.current
     var full by remember { mutableStateOf(false) }
@@ -105,7 +107,7 @@ fun MapHero(description: String, title: String, height: androidx.compose.ui.unit
         // The lower part fades into the ground, so the map flows into the cards instead of ending in a frame.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(MapHeroDefaults.fade)
             .background(Brush.verticalGradient(listOf(Color.Transparent, ink.ground))))
-        MapRoundKey(L10n.t("Map"), Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 10.dp)) { full = true }
+        MapRoundKey(L10n.t("Map"), Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 10.dp)) { if (onExpand != null) onExpand() else full = true }
     }
     if (full) FullMap(title, onDone = { full = false }) { map(Modifier.fillMaxSize(), true) }
 }

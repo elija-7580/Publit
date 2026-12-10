@@ -63,7 +63,9 @@ import java.time.Instant
 /** A station's departures, as StopDeparturesView on iOS: refreshed every 30 s while visible. */
 @Composable
 fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.data.FavoritesStore, stopId: String, name: String, exact: Boolean, onBack: () -> Unit,
-               onOpenTrip: (StopTime) -> Unit = {}, onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null) {
+               onOpenTrip: (StopTime) -> Unit = {}, onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null,
+               /** UI rework step 3 (one map): the map key opens the Map tab on this stop instead of a map of its own. */
+               onShowOnMap: ((io.github.elija7580.publit.core.LatLon) -> Unit)? = null) {
     val ink = LocalInk.current
     var departures by remember { mutableStateOf<List<StopTime>>(emptyList()) }
     var alerts by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.Alert>()) }
@@ -166,7 +168,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                             label = g.pinText, labelSize = if (on) 13f else 11f, labelBold = true)
                     } else listOf(MapContent.Dot(c, ink.ink, Color.White, 9f, 2f, label = name)))
                 }
-                MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
+                MapHero(L10n.t("Map"), name, onExpand = onShowOnMap?.let { show -> { show(c) } }) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
             } }
             // The board's times from the downloaded timetable (the old copies of earlier answers are gone, 10.12.2026).
             offlineSource?.let { source -> item("offline") { OfflinePackNote(source) { retry++ } } }

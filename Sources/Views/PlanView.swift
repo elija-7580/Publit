@@ -24,6 +24,19 @@ struct PlanView: View {
     @State private var showingDay = false
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
+    /// What of the planner this shows: all of it (its own screen, the iPad panel), or only what comes under the form
+    /// (the routes, or the saved places before a search) in the routes panel of the planner on the map (UI rework step 4),
+    /// whose From/To, time and options sit in a panel over the map (`MapPlannerLayer`).
+    enum Part { case all, results }
+    let part: Part
+    /// Told the routes found and the one picked out, for the map they are drawn on (the planner on the map).
+    let onRoutes: ((MapPlannedRoutes) -> Void)?
+
+    init(part: Part = .all, onRoutes: ((MapPlannedRoutes) -> Void)? = nil) {
+        self.part = part
+        self.onRoutes = onRoutes
+    }
+
     /// Live refresh interval while planning for "now".
     static var refreshInterval: Duration { Energy.duration(60) }
 
@@ -50,6 +63,8 @@ struct PlanView: View {
         let pick = smartPick(plan)
         ScrollViewReader { proxy in
         List {
+            // The planner on the map has its form in the panel over the map (`MapPlannerLayer`).
+            if part == .all {
             Section {
                 // From, the stops in between and To in one card on one stroke (the logo's line: ring, small
                 // rings, dot), like "Add stop" in Apple Maps or Citymapper; the round swap key on the right.
@@ -148,10 +163,13 @@ struct PlanView: View {
                 .accessibilityIdentifier("searchRoutes")
                 .listRowSeparator(.hidden)
             }
+            }
 
             // Recent searches live in the place search (tap From or To), not under the form
             // (feedback 2026-11-17): the plan shows only results once a search has started.
             if plan.to != nil && plan.searchStarted {
+                // The planner on the map has no bar for its keys: "Save connection" and "Whole day" head its routes.
+                if part == .results { resultsActions(plan, pick: pick) }
                 // Routes to a calendar event: what it is and when to leave, above the routes.
                 if let appointment = plan.appointment {
                     Section {
@@ -242,7 +260,7 @@ struct PlanView: View {
         }
         .toolbar {
             // Save this connection (#28): both ends are places, not "here".
-            if case .place(let from) = plan.from, case .place(let to)? = plan.to, from.id != to.id {
+            if part == .all, case .place(let from) = plan.from, case .place(let to)? = plan.to, from.id != to.id {
                 let saved = favorites.containsConnection(from: from, to: to)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { favorites.toggleConnection(from: from, to: to) } label: {
@@ -254,14 +272,15 @@ struct PlanView: View {
                 }
             }
             // The whole day's connections (not for "Last" or an area search: they ask other questions).
-            if plan.searchStarted, plan.to != nil, !pick.list.isEmpty, plan.timeMode != .lastConnection, !plan.isAreaSearch {
+            if part == .all, plan.searchStarted, plan.to != nil, !pick.list.isEmpty, plan.timeMode != .lastConnection, !plan.isAreaSearch {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingDay = true } label: { Image(systemName: "calendar.day.timeline.left") }
                         .accessibilityLabel(Text("Whole day"))
                         .accessibilityIdentifier("dayOverview")
                 }
             }
-            if wideMap == nil, plan.searchStarted, plan.to != nil, !pick.list.isEmpty {
+            // The planner on the map draws its routes on the map itself.
+            if part == .all, wideMap == nil, plan.searchStarted, plan.to != nil, !pick.list.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { comparing = true } label: { Image(systemName: "map") }
                         .accessibilityLabel(Text("Map"))
@@ -290,8 +309,11 @@ struct PlanView: View {
         .navigationTitle("Plan")
         // iPad: every route found on the big map, the recommended one strong.
         .wideMapScene(plan.searchStarted && plan.to != nil && !pick.list.isEmpty ? .routes(pick.list, selected: pick.key) : .explore)
-        .screenTrail("Plan")
-        .withSettingsButton()
+        // The planner on the map (iPhone): the same routes for the Map tab's map, which draws them.
+        .onChange(of: MapPlannedRoutes(list: plan.searchStarted && plan.to != nil ? pick.list : [], selected: pick.key),
+                  initial: true) { _, routes in onRoutes?(routes) }
+        .screenTrail(part == .all ? "Plan" : "Map planner")
+        .modifier(PlanSettingsButton(shown: part == .all))
         .onAppear {
             isVisible = true
             if plan.timeMode == .now { plan.timeMode = .departAt }
@@ -495,6 +517,53 @@ struct PlanView: View {
     private func startSearch() {
         if !app.plan.searchStarted { app.plan.searchStarted = true; return }
         Task { await app.plan.search(current: location.coordinate, locationDenied: location.isDenied, silent: true) }
+    }
+
+    /// The planner on the map (no bar): the bar's "Save connection" and "Whole day" as two chips above its routes.
+    @ViewBuilder
+    private func resultsActions(_ plan: PlanModel, pick: Pick) -> some View {
+        let canSave: (from: SavedPlace, to: SavedPlace)? = {
+            if case .place(let from) = plan.from, case .place(let to)? = plan.to, from.id != to.id { return (from, to) }
+            return nil
+        }()
+        let canDay = !pick.list.isEmpty && plan.timeMode != .lastConnection && !plan.isAreaSearch
+        if canSave != nil || canDay {
+            Section {
+                HStack(spacing: 8) {
+                    if let ends = canSave {
+                        let saved = favorites.containsConnection(from: ends.from, to: ends.to)
+                        Button { favorites.toggleConnection(from: ends.from, to: ends.to) } label: {
+                            resultsChip(Label(saved ? "Saved connection" : "Save connection", systemImage: saved ? "star.fill" : "star")
+                                .confirmPulse(saved))
+                        }
+                        .accessibilityIdentifier("saveConnection")
+                    }
+                    if canDay {
+                        Button { showingDay = true } label: {
+                            resultsChip(Label("Whole day", systemImage: "calendar.day.timeline.left"))
+                        }
+                        .accessibilityIdentifier("dayOverview")
+                    }
+                    Spacer(minLength: 0)
+                }
+                // The chip look by hand, as "Add stop": a custom button style in a list row with two keys lets a tap
+                // anywhere in the row fire both.
+                .buttonStyle(.borderless)
+                .listRowSeparator(.hidden)
+            }
+        }
+    }
+
+    private func resultsChip(_ label: some View) -> some View {
+        label
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 34)
+            .background(Color.inkFill, in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 
     struct Pick {
@@ -1052,5 +1121,25 @@ struct TimelineBar: View {
             .frame(width: width, height: geo.size.height, alignment: .topLeading).clipped()
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The routes the planner on the map found, and the one picked out (recommended or last), for the map that draws them.
+struct MapPlannedRoutes: Equatable {
+    let list: [Itinerary]
+    let selected: String?
+    /// The routes and the pick as one key: a new key draws the map again and frames the routes.
+    var key: String { list.map(\.routeKey).joined(separator: "|") + "#" + (selected ?? "") }
+
+    static func == (a: MapPlannedRoutes, b: MapPlannedRoutes) -> Bool { a.key == b.key }
+}
+
+/// The settings key in the bar, only where the planner is a screen of its own (not in the routes panel on the map).
+private struct PlanSettingsButton: ViewModifier {
+    let shown: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if shown { content.withSettingsButton() } else { content }
     }
 }

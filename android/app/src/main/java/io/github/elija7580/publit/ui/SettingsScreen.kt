@@ -80,7 +80,9 @@ const val START_TAB_KEY = "startTab"
 /** Wish #44: whether the tab bar shows Tickets (on by default). */
 const val TAB_TICKETS_KEY = "tabBarTickets"
 const val ONBOARDING_DONE_KEY = "onboardingDone"
-private const val REPOSITORY = "https://github.com/elija-7580/Publit"
+internal const val REPOSITORY = "https://github.com/elija-7580/Publit"
+/** The privacy policy page, opened from Settings → About and from Profile. */
+internal const val PRIVACY_URL = "https://elija-7580.github.io/publit-site/privacy/"
 
 @Composable
 fun PublitAppIcon(size: Dp) {
@@ -93,7 +95,9 @@ fun PublitAppIcon(size: Dp) {
 @Composable
 fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onTickets: () -> Unit = {},
                    /** Opens the optional account: "account" (sign in) or "profile" (the signed-in account). */
-                   onAccount: (String) -> Unit = {}, onOfflineMaps: () -> Unit = {}, onBack: () -> Unit) {
+                   onAccount: (String) -> Unit = {}, onOfflineMaps: () -> Unit = {},
+                   /** Usual routes are managed here (owner, 2026-12-10): opens their list. */
+                   onUsualRoutes: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -194,6 +198,8 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                 }
             }
             if (page == SettingsCategory.TRAVEL) {
+                // The one place to manage usual routes (Home's cards open the same list).
+                item { Group(null) { LinkRow(L10n.t("Usual routes")) { onUsualRoutes() } } }
                 item { Box(Modifier.padding(horizontal = 12.dp)) { SmartRoutingSettings() } }
                 // Calendar events with a clear place as destinations (CalendarSettingsSection on iOS).
                 item { Box(Modifier.padding(horizontal = 12.dp)) { CalendarSettingsSection() } }
@@ -398,7 +404,7 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                         "Publit ${BuildConfigInfo.version}")) {
                         LinkRow(L10n.t("Source code and feedback")) { open(REPOSITORY) }
                         Line()
-                        LinkRow(L10n.t("Privacy policy")) { open("https://elija-7580.github.io/publit-site/privacy/") }
+                        LinkRow(L10n.t("Privacy policy")) { open(PRIVACY_URL) }
                     }
                 }
             }
@@ -437,7 +443,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
-    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Usual routes", "Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Data sources", "Offline maps", "Export my data")),

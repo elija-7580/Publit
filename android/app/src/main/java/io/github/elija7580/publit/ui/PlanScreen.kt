@@ -119,7 +119,14 @@ import java.time.LocalDate
 private enum class Field { FROM, TO, VIA }
 
 @Composable
-fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onSetRole: ((io.github.elija7580.publit.data.PlaceRole, io.github.elija7580.publit.data.SavedPlace) -> Unit)? = null, favorites: io.github.elija7580.publit.data.FavoritesStore? = null, actions: @Composable (Itinerary, String, String) -> Unit = { _, _, _ -> }) {
+fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onSetRole: ((io.github.elija7580.publit.data.PlaceRole, io.github.elija7580.publit.data.SavedPlace) -> Unit)? = null, favorites: io.github.elija7580.publit.data.FavoritesStore? = null,
+               /**
+                * UI rework step 4 (2026-12-10): the planner over the Map tab's map. Set, the form is a panel at the top and the routes a
+                * sheet at the bottom ([MapPlanPanel]), with the map (and the routes drawn on it) behind; the search, options, route
+                * detail, day and sections pages cover the map as before. It is called to leave the planner.
+                */
+               overMap: (() -> Unit)? = null,
+               actions: @Composable (Itinerary, String, String) -> Unit = { _, _, _ -> }) {
     val state by vm.state.collectAsStateWithLifecycle()
     var searching by remember { mutableStateOf<Field?>(null) }
     var options by remember { mutableStateOf(false) }
@@ -144,6 +151,10 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         searching = null
         calendarScope.launch { if (!vm.routeTo(a)) vm.showError(L10n.f("No place found for “%@”.", a.placeName)) }
     }
+    // Over the map only the form lets the map show through; every other page covers it with the ground colour.
+    val covers = overMap != null && (options || searching != null || opened != null || (dayView && state.to != null) || sections ||
+        (comparing && state.routes.isNotEmpty()))
+    Box(Modifier.fillMaxSize().then(if (covers) Modifier.background(LocalInk.current.ground) else Modifier)) {
     when {
         options -> { BackHandler { options = false }; RouteOptionsScreen(state.options, onDone = { vm.setOptions(it); options = false }) }
         // "Via": search results only; a stop is used as it is, any other place via the nearest stop (wish #35).
@@ -167,8 +178,13 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         // "Arrive by" carries over as "Be there by" at the destination.
         sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, time = if (state.lastConnection) null else state.time,
             arriveBy = state.arriveBy && !state.lastConnection && state.time != null, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
+        // On the Map tab: the form over the map, the routes drawn on it and listed in a sheet (no separate routes map).
+        overMap != null -> MapPlanPanel(state, vm, onPickFrom = { searching = Field.FROM }, onPickTo = { searching = Field.TO },
+            onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onDay = { dayView = true },
+            onSections = { sections = true }, onClose = overMap)
         else -> PlanForm(state, vm, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
             onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
+    }
     }
 }
 
@@ -329,7 +345,7 @@ internal fun JourneyRailRow(mark: RailMark, content: @Composable () -> Unit) {
 /** A stop in between as a row on the stroke (iOS PlanView.viaStopRow): "Via", the station (tap: another one), a
  *  compact stay chip with a menu (also to move it up or down) and the key to remove it. */
 @Composable
-private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.github.elija7580.publit.data.PlanVia, onPick: () -> Unit) {
+internal fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.github.elija7580.publit.data.PlanVia, onPick: () -> Unit) {
     val ink = LocalInk.current
     var stayMenu by remember { mutableStateOf(false) }
     // Two lines (Dec 2026, as iOS): the name in full, the stay under it. On one line the stay chip and the remove key
@@ -371,7 +387,7 @@ private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.
 /** Under the card's places (iOS PlanView.addStopRow): "Add stop" while the server takes more, and "Plan in sections"
  *  ("Plan each part separately" once there are stops), which takes the places as they are. */
 @Composable
-private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, onSections: () -> Unit) {
+internal fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, onSections: () -> Unit) {
     val ink = LocalInk.current
     val resolving by vm.resolvingVia.collectAsStateWithLifecycle()
     val missing by vm.viaMissing.collectAsStateWithLifecycle()
@@ -398,7 +414,7 @@ private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, o
 }
 
 @Composable
-private fun EndpointRow(label: String, value: String, placeholder: Boolean = false, onClick: () -> Unit) {
+internal fun EndpointRow(label: String, value: String, placeholder: Boolean = false, onClick: () -> Unit) {
     val ink = LocalInk.current
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(56.dp))
@@ -1367,7 +1383,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.animateRoute(): Modif
         fadeOutSpec = androidx.compose.animation.core.tween(150))
 
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
-private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
+internal fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
                                                                         onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
                                                                         modeTiles: Boolean = false) {
         item("options") {
@@ -1623,7 +1639,7 @@ private fun ModeTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
+internal fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
     val ink = LocalInk.current
     var choosing by remember { mutableStateOf(false) }
     var filterMenu by remember { mutableStateOf(false) }

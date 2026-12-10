@@ -56,7 +56,6 @@ private const val TAG_READINGS = "TicketReadings"
 class TicketsTabActions(
     val onWallet: () -> Unit,
     val onBought: () -> Unit,
-    val onImported: () -> Unit,
     val onImport: () -> Unit,
     val onOpenReading: (ReadingForm) -> Unit,
 )
@@ -97,7 +96,7 @@ fun TicketsTab(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Unit, on
             if (shopOn) switch()
             if (signedIn) {
                 ReadingNotices(actions.onOpenReading)
-                AccountTicketsCard(actions.onWallet, actions.onBought, actions.onImported, actions.onImport)
+                AccountTicketsCard(actions.onWallet, actions.onBought, actions.onImport)
                 Text(L10n.t("On this phone"), color = LocalInk.current.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 28.dp, top = 4.dp))
             }

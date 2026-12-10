@@ -59,6 +59,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.material.icons.filled.Layers
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.min
@@ -93,14 +94,36 @@ private const val MAX_OVERVIEW_SPAN = 10.0
 private const val OVERVIEW_HUB_SPAN = 1.0
 
 /**
+ * A stop to show on the Map tab (UI rework step 3, 2026-12-10: one map; `showOnMap` in PublitApp). The map moves to [at]
+ * and, while [openBoard], opens the stop's departures as a tap on it would; the app then clears [openBoard], so the board
+ * opens once. [seq] tells two requests for the same stop apart.
+ */
+data class MapFocus(val stopId: String, val name: String, val at: LatLon?, val exact: Boolean = false, val openBoard: Boolean = true,
+                    val seq: Long = System.nanoTime())
+
+/** Spans (degrees latitude) up to which the notices' effects are asked for (`notices/effects`): the stations' zoom, as on the web map. */
+private const val MAX_NOTICE_SPAN = MAX_STATION_SPAN
+/** The notice layer's colour, as the web map's (`NOTICE_EFFECT_COLOR`); a stop a notice skips or closes has a red rim. */
+private val NOTICE_COLOR = Color(0xFF4F46E5)
+private val NOTICE_CLOSED_RIM = Color(0xFFDC2626)
+
+/**
  * The station map (StationMapView on iOS): stations around you, mode filter, place search.
  * Tap a station for its departures. Live vehicles, line shapes and sharing follow later.
+ * Since the UI rework (2026-12-10) the Map tab's one map: [stopFocus] shows a stop from anywhere in the app, the planner lies
+ * over it ([planning], [planner]) with the found routes drawn on it, and the notices' effects are a layer.
  */
 @Composable
 fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Unit, showsBack: Boolean = true, onRoute: ((String, LatLon, Boolean) -> Unit)? = null,
                      onPlanFromVehicle: ((ride: Leg, lineName: String) -> Unit)? = null,
                      /** The Map tab's planner (UI rework step 1): its key replaces "Departures nearby" when the map is the tab's first screen. */
                      onPlan: (() -> Unit)? = null,
+                     /** UI rework step 3: a stop to show ([MapFocus]); [onFocusChange] hands back the request as handled, or null once the
+                      *  rider moves on (my location, the planner). */
+                     stopFocus: MapFocus? = null, onFocusChange: ((MapFocus?) -> Unit)? = null,
+                     /** UI rework step 4: the planner over this map. [plan] gives the found routes to draw; [planner] draws the planner's
+                      *  panel and sheet (and its pages) while [planning]. */
+                     plan: PlanViewModel? = null, planning: Boolean = false, planner: (@Composable () -> Unit)? = null,
                      onOpenStation: (id: String, name: String, exact: Boolean) -> Unit) {
     val ink = LocalInk.current
     var region by remember { mutableStateOf<MapRegion?>(null) }
@@ -110,7 +133,16 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     var error by remember { mutableStateOf<String?>(null) }
     var filter by remember { mutableStateOf(ModeFilter()) }
     val initial = start ?: LatLon(48.2082, 16.3738)
-    var camera by remember { mutableStateOf<MapCamera>(MapCamera.Around(initial, 1200.0)) }
+    var camera by remember { mutableStateOf<MapCamera>(stopFocus?.at?.let { MapCamera.Around(it, 600.0) } ?: MapCamera.Around(initial, 1200.0)) }
+    // A stop shown from elsewhere (UI rework step 3): the map on it, then its departures once, as a tap on it.
+    LaunchedEffect(stopFocus?.seq, stopFocus?.openBoard) {
+        val f = stopFocus ?: return@LaunchedEffect
+        f.at?.let { camera = MapCamera.Around(it, 600.0 + (System.nanoTime() % 7)) }
+        if (f.openBoard) {
+            onFocusChange?.invoke(f.copy(openBoard = false))
+            onOpenStation(f.stopId, f.name, f.exact)
+        }
+    }
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf(emptyList<GeocodeMatch>()) }
@@ -124,9 +156,13 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     var overviewLines by remember { mutableStateOf(prefs.getBoolean("mapOverviewLines", true)) }
     var overviewVehicles by remember { mutableStateOf(prefs.getBoolean("mapOverviewVehiclesOn", false)) }
     var showSharing by remember { mutableStateOf(prefs.getBoolean("mapSharing", true)) }
+    // The notices' effects (UI rework step 9): on by default, as the web map shows them with its stops.
+    var showNotices by remember { mutableStateOf(prefs.getBoolean("mapNotices", true)) }
     // A "satellite" choice from before (EOX imagery, no longer loaded) shows the Transit look.
     var base by remember { mutableStateOf((prefs.getString("mapBase", "muted") ?: "muted").takeIf { it != "satellite" } ?: "muted") }
     var layers by remember { mutableStateOf(false) }
+    // Back closes the layers sheet first, before it leaves the map (UI rework, 2026-12-10).
+    androidx.activity.compose.BackHandler(enabled = layers) { layers = false }
     var tracks by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.VehicleTrack>()) }
     var shapes by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.LineShape>()) }
     var hubs by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.MapHub>()) }
@@ -198,6 +234,38 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         val dl = r.latSpan * 0.75; val dn = r.lonSpan * 0.75
         runCatching { client.rentals(LatLon(r.center.lat - dl, r.center.lon - dn), LatLon(r.center.lat + dl, r.center.lon + dn)) }.onSuccess { rentals = it }
     }
+    // What the notices change in view (`notices/effects`, as the web map's notice layer): asked again for each view, never kept
+    // from an old one. A failed answer shows nothing and says so, with Try again.
+    var effects by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.NoticeEffect>()) }
+    var effectsFailed by remember { mutableStateOf(false) }
+    var effectsTruncated by remember { mutableStateOf(false) }
+    var effectsRetry by remember { mutableStateOf(0) }
+    /** The notice mark picked on the map: kept as it was tapped, since the next view's answer numbers its marks anew. */
+    var pickedEffect by remember { mutableStateOf<io.github.elija7580.publit.data.NoticeEffect?>(null) }
+    LaunchedEffect(region, showNotices, effectsRetry) {
+        val r = region ?: return@LaunchedEffect
+        if (!showNotices || r.latSpan > MAX_NOTICE_SPAN) { effects = emptyList(); effectsFailed = false; effectsTruncated = false; return@LaunchedEffect }
+        delay(400)
+        // The circle around the view: half its diagonal in km.
+        val latKm = r.latSpan * 111.0
+        val lonKm = r.lonSpan * 111.0 * kotlin.math.cos(Math.toRadians(r.center.lat))
+        val radiusKm = kotlin.math.sqrt(latKm * latKm + lonKm * lonKm) / 2
+        try {
+            val found = client.noticeEffects(r.center, radiusKm)
+            effects = found.items; effectsTruncated = found.truncated; effectsFailed = false
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            effects = emptyList(); effectsTruncated = false; effectsFailed = true
+        }
+    }
+    // The planner's routes on this map (UI rework step 4): all of them, the recommended one strong; framed once per search.
+    val noPlan = remember { kotlinx.coroutines.flow.MutableStateFlow(PlanState()) }
+    val planState by (plan?.state ?: noPlan).collectAsStateWithLifecycle()
+    val planRoutes = if (planning && !planState.loading) planState.sorted else emptyList()
+    val planKeys = planRoutes.map { it.routeKey }
+    val strongRoute = if (planRoutes.isEmpty()) null else mapPlanStrongRoute(planState)
+    LaunchedEffect(planKeys) {
+        if (planRoutes.isNotEmpty()) camera = MapCamera.Fit(io.github.elija7580.publit.data.RoutesOnMap.frame(planRoutes))
+    }
 
     LaunchedEffect(region) {
         val r = region ?: return@LaunchedEffect
@@ -241,7 +309,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     val vehicleDots = remember(vehicles) { vehicles.map(MapSymbols::vehicle) }
     // The city view's stations (MapHub): above the stations' own pins only, closer in those show the stations.
     val hubsShown = showStations && showLines && overviewLines && (region?.latSpan ?: 0.0) in MAX_STATION_SPAN..OVERVIEW_HUB_SPAN
-    val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, region?.center, filter, mapTier, overviewLines, hubs, hubsShown) {
+    val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, region?.center, filter, mapTier, overviewLines, hubs, hubsShown, effects) {
         // Like Apple Maps' transit view (LiveMap.lineWidth): thin lines zoomed out, the grey web a little transparent,
         // rail blue and grey in their night shades on a dark map.
         val lines = if (showLines && (!overview || overviewLines)) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map {
@@ -265,20 +333,38 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         val dots = (if (showStations) stations else emptyList()).map { s ->
             MapSymbols.stop(s, label = if (s.isMajor || separate) MapStation.shortName(s.name) else null)
         } + hubDots + rentalDots + listOfNotNull(focus?.let { MapContent.Dot(LatLon(it.lat, it.lon), ink.ink, Color.White, 18f, 3f, label = it.name) })
-        MapContent(lines = lines, dots = dots)
+        // The notices' effects, as on the web map: a dashed line for each trip a notice adds (its mark in the middle) and a pin
+        // for each stop it changes, red-rimmed where it skips or closes the stop.
+        val effectLines = effects.filter { it.isTrip }.map { MapContent.Line(it.path, NOTICE_COLOR, 3f, dash = true) }
+        val effectDots = effects.mapIndexed { i, e ->
+            MapContent.Dot(e.at, NOTICE_COLOR, if (e.closes) NOTICE_CLOSED_RIM else Color.White, if (e.isTrip) 10f else 14f, 2f, id = "n|$i")
+        }
+        MapContent(lines = lines + effectLines, dots = dots + effectDots)
     }
+    // Planning: the routes over the stations (lines, vehicles and docks step back so the routes read).
+    val routeContent = remember(planKeys, strongRoute?.routeKey, ink.dark) {
+        if (planRoutes.isEmpty()) null else routesMapContent(planRoutes, strongRoute, ink)
+    }
+    val shownContent = routeContent?.let { rc -> MapContent(lines = rc.lines, dots = content.dots.filter { it.id?.startsWith("s|") == true } + rc.dots) } ?: content
 
     Box(Modifier.fillMaxSize()) {
         // The compass above the layers and location buttons, never under the search bar or a rounded corner (Publit#335).
-        PublitMap(content, camera, Modifier.fillMaxSize(), moving = vehicleDots, compassBottom = 148.dp, onRegion = { region = it }, base = base, onLongPress = { p -> focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
+        PublitMap(shownContent, camera, Modifier.fillMaxSize(), moving = if (planning) emptyList() else vehicleDots, compassBottom = 148.dp, onRegion = { region = it }, base = base,
+            bottomInset = if (planning && planRoutes.isNotEmpty()) MAP_PLAN_SHEET_PEEK else 0.dp,
+            onLongPress = { p -> if (!planning) focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
             when {
                 id == null -> selected = null
+                // While planning only the stations open (their departures); the rest belongs to the plain map.
+                planning && !id.startsWith("s|") -> Unit
+                id.startsWith("n|") -> { pickedEffect = id.removePrefix("n|").toIntOrNull()?.let { effects.getOrNull(it) }; selected = id }
                 id.startsWith("s|") -> stations.firstOrNull { it.id == id.removePrefix("s|") }?.let { s -> onOpenStation(s.id, s.name, s.isPole) }
                 // A station on the city view: zoom in to it, where its pin and departures are.
                 id.startsWith("h|") -> hubs.firstOrNull { it.id == id.removePrefix("h|") }?.let { h -> camera = MapCamera.Around(h.coordinate, 1250.0 + (System.nanoTime() % 7)) }
                 else -> selected = id
             }
         })
+        // The planner over the map (UI rework step 4): its panel, sheet and pages replace the map's own keys.
+        if (planning && planner != null) planner() else {
         Column(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Surface(shape = RoundedCornerShape(14.dp), color = ink.surface, shadowElevation = 3.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -291,6 +377,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                         leadingIcon = { Icon(Icons.Filled.Search, null) },
                         colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+                    // The planner over this map (UI rework step 4), from the search bar as on the web map; it replaced the "Plan" key.
+                    if (!showsBack && onPlan != null && !searching) IconButton(onClick = onPlan) { Icon(Icons.Filled.Directions, L10n.t("Plan")) }
                 }
             }
             if (searching && results.isNotEmpty()) {
@@ -300,7 +388,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                             Row(Modifier.fillMaxWidth().clickable {
                                 io.github.elija7580.publit.data.SearchPick.send(client, m, query)
                                 searching = false; query = ""
-                                if (m.isStop) { onOpenStation(m.id, m.name, false) } else {
+                                // A stop: the map on it, then its departures, as a tap on it (UI rework step 3).
+                                if (m.isStop) { camera = MapCamera.Around(LatLon(m.lat, m.lon), 600.0 + (System.nanoTime() % 7)); onOpenStation(m.id, m.name, false) } else {
                                     focus = m
                                     camera = MapCamera.Around(LatLon(m.lat, m.lon), if (m.type == "ADDRESS") 450.0 else 900.0)
                                 }
@@ -323,6 +412,13 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                     Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 2.dp, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         Text(it, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
+                }
+                // The notice layer says when it could not load (a tap asks again) or when not all are shown.
+                if (effectsFailed || effectsTruncated) Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 2.dp,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(if (effectsFailed) L10n.t("Notices could not be loaded. Tap to try again.") else L10n.t("Not all notices are shown. Zoom in to see more."),
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = (if (effectsFailed) Modifier.clickable { effectsRetry++ } else Modifier).padding(horizontal = 12.dp, vertical = 6.dp))
                 }
             }
         }
@@ -373,6 +469,10 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                             Text(L10n.t("Rent in the provider's app"), color = ink.muted, fontSize = 13.sp)
                             (st.rentalUriAndroid ?: st.rentalUriWeb)?.let { u -> androidx.compose.material3.TextButton({ runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }) { Text(L10n.t("Open in the provider's app"), color = ink.ink) } }
                         }
+                        // A mark of the notice layer: the stop or trip and the reading, as on the web map (NoticeEffectCard).
+                        sel.startsWith("n|") -> pickedEffect?.let { e ->
+                            NoticeEffectCard(e) { id, name -> selected = null; onOpenStation(id, name, false) }
+                        }
                         sel.startsWith("rv|") -> rentals.vehicles.firstOrNull { it.id == sel.removePrefix("rv|") }?.let { v ->
                             Text(rentals.groupName(v.providerGroupId), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             (v.rentalUriAndroid ?: v.rentalUriWeb)?.let { u -> androidx.compose.material3.TextButton({ runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }) { Text(L10n.t("Open in the provider's app"), color = ink.ink) } }
@@ -397,12 +497,14 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 SwitchRow(L10n.t("Lines when zoomed out"), overviewLines) { overviewLines = it; set("mapOverviewLines", it) }
                 SwitchRow(L10n.t("Vehicles when zoomed out"), overviewVehicles) { overviewVehicles = it; set("mapOverviewVehiclesOn", it) }
                 SwitchRow(L10n.t("Bikes and scooters"), showSharing) { showSharing = it; set("mapSharing", it) }
+                // As the web map's notice layer (UI rework step 9): what the notices change, read by AI.
+                SwitchRow(L10n.t("Notices"), showNotices) { showNotices = it; set("mapNotices", it) }
             }
         }
         // Back to the departures around you (iOS #17): one key at the bottom while nothing is open on the map. As the Map tab's
-        // first screen the key opens the planner instead (the departures are the Home tab).
+        // first screen there is none: the departures are the Home tab, and the planner opens from the search bar (UI rework step 4).
         val planKey = !showsBack && onPlan != null
-        if (selected == null && focus == null && !layers) Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 3.dp,
+        if (selected == null && focus == null && !layers && !planKey) Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp)) {
             Row(Modifier.clickable(onClick = { if (planKey) onPlan?.invoke() else onBack() }).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (planKey) Icons.Filled.Directions else Icons.AutoMirrored.Filled.List, null, Modifier.size(18.dp))
@@ -412,9 +514,10 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         }
         if (start != null) Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 28.dp)) {
-            IconButton(onClick = { focus = null; camera = MapCamera.Around(start, 1200.0 + (System.nanoTime() % 7)) }) {
+            IconButton(onClick = { focus = null; onFocusChange?.invoke(null); camera = MapCamera.Around(start, 1200.0 + (System.nanoTime() % 7)) }) {
                 Icon(Icons.Filled.MyLocation, L10n.t("My location"))
             }
         }
+    }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,10 +72,12 @@ fun ProfileDivider() {
 
 /** The top line of a page under Profile: a back key and a small title (no large screen title). */
 @Composable
-fun ProfileTopBar(title: String, onBack: () -> Unit, showsBack: Boolean = true) {
+fun ProfileTopBar(title: String, onBack: () -> Unit, showsBack: Boolean = true, onSettings: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (showsBack) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
         else Spacer(Modifier.width(24.dp))
-        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        // Settings stays the gear in the top corner, not a page inside Profile (owner, 2026-12-10).
+        if (onSettings != null) IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
     }
 }

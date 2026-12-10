@@ -268,7 +268,7 @@ enum CloudSettings {
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",
         // Map
         "nearbyMap", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
-        "mapOverviewLines", "mapOverviewVehiclesOn", "mapSharing", "directionsApp",
+        "mapOverviewLines", "mapOverviewVehiclesOn", "mapSharing", "mapNotices", "directionsApp",
         // Stations
         "stationPlatformMap", "stationBoardByPlatform", "stationChangeGuide", "nearbyLessModes", "nearbyHiddenStops",
     ]

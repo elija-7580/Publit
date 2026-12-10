@@ -142,6 +142,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | One agency's notices from one source (name and host, stale "Couldn't check", hidden count, credit, the notes as `RideNoteRow`) | `NoticeGroupCard` | `NoticeGroupCard` |
 | A failed load inside a card or section, with Try again (the rest of the screen stays) | `NoticeLoadFailedRow` | `NoticeLoadFailedRow` |
 | "All notices from <agency>" and the agency's whole notice list (a sheet / full-screen dialog, usable inside any row) | `AgencyNoticesLink` → `AgencyNoticesView` | `AgencyNoticesLink` → `AgencyNoticesScreen` |
+| The operator's name beside a line ("Tram 6 · ZET"; a tap opens that operator's notice list, plain text when its id is not known; Dec 2026) | `OperatorNameLabel` | `OperatorTag` (inside `LineBadge`) → `AgencyNoticesDialog` |
 | Save / favourite key that confirms (symbol swap, one swell, a tap) | `.confirmPulse(isOn)` | `ConfirmIcon` |
 | A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
 

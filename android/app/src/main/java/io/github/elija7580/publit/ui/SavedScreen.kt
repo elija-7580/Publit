@@ -22,8 +22,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -62,94 +60,52 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.time.Instant
 
-/** The Saved tab (FavoritesView on iOS): Home and Work, lines, stops, places. */
+/**
+ * The Trips tab (UI rework, owner 10.12.2026): the trip being followed now, the upcoming saved trips, a row to the past trips,
+ * then saved connections and lines. Saved places, Home and Work moved to Home ([SavedPlacesSection]); saved stops show there too.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.TripStore, onOpenTrip: (String) -> Unit, onPastTrips: () -> Unit,
-                onRoute: (SavedPlace) -> Unit, onOpenStop: (SavedPlace) -> Unit,
-                onOpenLine: (SavedLine) -> Unit, onSearch: (title: String, (SavedPlace) -> Unit) -> Unit, onSettings: () -> Unit,
+                onOpenLine: (SavedLine) -> Unit,
                 onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {},
                 onUsualRoutes: (() -> Unit)? = null) {
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item("title") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(L10n.t("Saved"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
-                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
-                IconButton(onClick = { onSearch(L10n.t("Save a place")) { p -> if (!store.state.value.contains(p)) store.toggle(p) } },
-                    modifier = Modifier.padding(end = 8.dp)) { Icon(Icons.Filled.Add, L10n.t("Add")) }
-            }
-        }
-        item("roles") {
-            Section(L10n.t("Home and Work")) {
-                PlaceRole.entries.forEachIndexed { i, role ->
-                    if (i > 0) Divider()
-                    val p = s.place(role)
-                    val icon = if (role == PlaceRole.HOME) Icons.Filled.Home else Icons.Filled.Work
-                    val change = { onSearch(L10n.f("Set %@", role.title)) { picked -> store.set(picked, role) } }
-                    if (p == null) Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else null)) {
-                        KeyRow(Icons.Filled.Add, L10n.f("Set %@", role.title), null, onClick = change)
-                    } else {
-                        var menu by remember { mutableStateOf(false) }
-                        Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else null)) {
-                            KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
-                            DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })
-                                DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.clear(role) })
-                            }
-                        }
-                    }
-                }
-                // Own shortcuts next to Home and Work (iOS Publit#22).
-                s.shortcuts.forEachIndexed { i, p ->
-                    Divider()
-                    var menu by remember { mutableStateOf(false) }
-                    var symbols by remember { mutableStateOf(false) }
-                    Box {
-                        KeyRow(ShortcutSymbol.icon(p.symbol), p.name, p.subtitle, onClick = { onRoute(p) }, onLong = { menu = true })
-                        DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text(L10n.t("Symbol")) }, { menu = false; symbols = true })
-                            moveActions(i, s.shortcuts.size) { up -> store.moveShortcut(i, up) }.forEach { (t, a) -> DropdownMenuItem({ Text(t) }, { menu = false; a() }) }
-                            DropdownMenuItem({ Text(L10n.t("Remove shortcut")) }, { menu = false; store.removeShortcut(p.id) })
-                            DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.remove(p.id) })
-                        }
-                        DropdownMenu(symbols, { symbols = false }) {
-                            ShortcutSymbol.all.forEach { (name, icon) ->
-                                DropdownMenuItem({ Icon(icon, name, tint = if (name == (p.symbol ?: ShortcutSymbol.DEFAULT)) LocalInk.current.ink else LocalInk.current.muted) },
-                                    { symbols = false; store.setSymbol(p.id, name) })
-                            }
-                        }
-                    }
-                }
-                Divider()
-                KeyRow(Icons.Filled.Add, L10n.t("Add shortcut"), null,
-                    onClick = { onSearch(L10n.t("Add shortcut")) { picked -> store.addShortcut(picked, ShortcutSymbol.DEFAULT) } })
-            }
-            Text(L10n.t("Shortcuts are also on the Nearby screen, in Plan and in the widget."), color = ink.muted, fontSize = 12.sp,
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
+            Text(L10n.t("Trips"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp))
         }
         item("trips") {
             val ts by trips.state.collectAsStateWithLifecycle()
-            val upcoming = remember(ts) { trips.upcoming() }
+            val followed = remember(ts) { trips.activeTrip }
+            val upcoming = remember(ts) { trips.upcoming().filter { it.id != followed?.id } }
             val past = remember(ts) { trips.past() }
-            Section(L10n.t("Upcoming trips")) {
-                upcoming.forEachIndexed { i, t ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The trip being followed now (the one the live bar shows), on top.
+                followed?.let { t ->
+                    Section(L10n.t("Following now")) {
+                        RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
+                    }
                 }
-                if (past.isNotEmpty() || ts.lostTime.isNotEmpty()) {
-                    if (upcoming.isNotEmpty()) Divider()
-                    Text(L10n.t("Past trips"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
+                Section(L10n.t("Upcoming trips")) {
+                    upcoming.forEachIndexed { i, t ->
+                        if (i > 0) Divider()
+                        RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
+                    }
+                    if (past.isNotEmpty() || ts.lostTime.isNotEmpty()) {
+                        if (upcoming.isNotEmpty()) Divider()
+                        Text(L10n.t("Past trips"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
+                    }
+                    // Usual routes (owner, 2026-12-09): kept on this phone, checked before you leave.
+                    if (onUsualRoutes != null) {
+                        if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Divider()
+                        Text(L10n.t("Usual routes"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onUsualRoutes).padding(16.dp))
+                    }
                 }
-                // Usual routes (owner, 2026-12-09): kept on this phone, checked before you leave.
-                if (onUsualRoutes != null) {
-                    if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Divider()
-                    Text(L10n.t("Usual routes"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onUsualRoutes).padding(16.dp))
-                }
+                if (upcoming.isEmpty() && followed == null) Text(L10n.t("Save a route to see it here, add it to your calendar and get a reminder when to leave."),
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp))
             }
-            if (upcoming.isEmpty()) Text(L10n.t("Save a route to see it here, add it to your calendar and get a reminder when to leave."),
-                color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
         }
         if (s.connections.isNotEmpty()) item("connections") {
             Section(L10n.t("Connections")) {
@@ -184,35 +140,73 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 }
             }
         }
-        if (s.stops.isEmpty() && s.places.isEmpty() && s.lines.isEmpty() && s.connections.isEmpty()) item("empty") {
-            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Star, null, tint = ink.muted, modifier = Modifier.size(32.dp))
-                Text(L10n.t("Nothing else saved yet"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                Text(L10n.t("Save stops from their departure board, lines from a trip, or add places with +."), color = ink.muted, fontSize = 14.sp)
-            }
-        }
-        if (s.stops.isNotEmpty()) item("stops") {
-            Section(L10n.t("Stops")) {
-                s.stops.forEachIndexed { i, p ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onOpenStop(p) }, onRemove = { store.remove(p.id) },
-                        extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { PlaceText(modeIcon("BUS"), p) }
-                }
-            }
-        }
-        if (s.places.isNotEmpty()) item("places") {
-            Section(L10n.t("Places")) {
-                s.places.forEachIndexed { i, p ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onRoute(p) }, onRemove = { store.remove(p.id) },
-                        extra = listOf(L10n.t("Home") to { store.set(p, PlaceRole.HOME) }, L10n.t("Work") to { store.set(p, PlaceRole.WORK) },
-                            L10n.t("Make a shortcut") to { store.addShortcut(p, ShortcutSymbol.DEFAULT) }) +
-                            moveActions(i, s.places.size) { up -> store.movePlace(i, up) }) {
-                        PlaceText(Icons.Filled.Place, p)
+    }
+}
+
+/**
+ * Saved places on Home (UI rework, owner 10.12.2026; was the top of the Saved tab): Home and Work, own shortcuts and the other
+ * saved places, each opening a route there from here. Long press: change, symbol, move, remove. [onSearch] opens the place picker.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SavedPlacesSection(store: FavoritesStore, onRoute: (SavedPlace) -> Unit, onSearch: (title: String, (SavedPlace) -> Unit) -> Unit) {
+    val s by store.state.collectAsStateWithLifecycle()
+    Section(L10n.t("Saved places")) {
+        PlaceRole.entries.forEachIndexed { i, role ->
+            if (i > 0) Divider()
+            val p = s.place(role)
+            val icon = if (role == PlaceRole.HOME) Icons.Filled.Home else Icons.Filled.Work
+            val change = { onSearch(L10n.f("Set %@", role.title)) { picked -> store.set(picked, role) } }
+            if (p == null) Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else null)) {
+                KeyRow(Icons.Filled.Add, L10n.f("Set %@", role.title), null, onClick = change)
+            } else {
+                var menu by remember { mutableStateOf(false) }
+                Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else null)) {
+                    KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
+                    DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })
+                        DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.clear(role) })
                     }
                 }
             }
         }
+        // Own shortcuts next to Home and Work (iOS Publit#22).
+        s.shortcuts.forEachIndexed { i, p ->
+            Divider()
+            var menu by remember { mutableStateOf(false) }
+            var symbols by remember { mutableStateOf(false) }
+            Box {
+                KeyRow(ShortcutSymbol.icon(p.symbol), p.name, p.subtitle, onClick = { onRoute(p) }, onLong = { menu = true })
+                DropdownMenu(menu, { menu = false }) {
+                    DropdownMenuItem({ Text(L10n.t("Symbol")) }, { menu = false; symbols = true })
+                    moveActions(i, s.shortcuts.size) { up -> store.moveShortcut(i, up) }.forEach { (t, a) -> DropdownMenuItem({ Text(t) }, { menu = false; a() }) }
+                    DropdownMenuItem({ Text(L10n.t("Remove shortcut")) }, { menu = false; store.removeShortcut(p.id) })
+                    DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.remove(p.id) })
+                }
+                DropdownMenu(symbols, { symbols = false }) {
+                    ShortcutSymbol.all.forEach { (name, icon) ->
+                        DropdownMenuItem({ Icon(icon, name, tint = if (name == (p.symbol ?: ShortcutSymbol.DEFAULT)) LocalInk.current.ink else LocalInk.current.muted) },
+                            { symbols = false; store.setSymbol(p.id, name) })
+                    }
+                }
+            }
+        }
+        // The other saved places (were "Places" on the Saved tab).
+        s.places.forEachIndexed { i, p ->
+            Divider()
+            RemovableRow(onClick = { onRoute(p) }, onRemove = { store.remove(p.id) },
+                extra = listOf(L10n.t("Home") to { store.set(p, PlaceRole.HOME) }, L10n.t("Work") to { store.set(p, PlaceRole.WORK) },
+                    L10n.t("Make a shortcut") to { store.addShortcut(p, ShortcutSymbol.DEFAULT) }) +
+                    moveActions(i, s.places.size) { up -> store.movePlace(i, up) }) {
+                PlaceText(Icons.Filled.Place, p)
+            }
+        }
+        Divider()
+        KeyRow(Icons.Filled.Add, L10n.t("Add shortcut"), null,
+            onClick = { onSearch(L10n.t("Add shortcut")) { picked -> store.addShortcut(picked, ShortcutSymbol.DEFAULT) } })
+        Divider()
+        KeyRow(Icons.Filled.Add, L10n.t("Save a place"), null,
+            onClick = { onSearch(L10n.t("Save a place")) { p -> if (!store.state.value.contains(p)) store.toggle(p) } })
     }
 }
 

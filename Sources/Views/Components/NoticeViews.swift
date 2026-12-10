@@ -147,11 +147,41 @@ struct AgencyNoticesLink: View {
         }
         .buttonStyle(.borderless)
         .accessibilityIdentifier("agencyNotices")
-        .sheet(isPresented: $open) {
+        .agencyNoticesSheet(isPresented: $open, operatorGlobalId: operatorGlobalId, name: name)
+    }
+}
+
+/// The operator's name beside a line ("Tram 6 · ZET"): one building block for every row that shows it (owner, 2026-12-10).
+/// With the operator's id (`Leg.operatorGlobalId`) a tap on the name opens that operator's notice list as a sheet; without
+/// one it is plain text, never a link that goes nowhere.
+struct OperatorNameLabel: View {
+    let name: String
+    let operatorGlobalId: String?
+    @State private var open = false
+
+    var body: some View {
+        if let id = operatorGlobalId, !id.isEmpty {
+            Button { open = true } label: {
+                Text(verbatim: name).font(.subheadline).foregroundStyle(.secondary).underline()
+            }
+            .buttonStyle(.borderless)
+            .accessibilityHint(L10n.t("Opens this operator's notices"))
+            .accessibilityIdentifier("operatorNotices")
+            .agencyNoticesSheet(isPresented: $open, operatorGlobalId: id, name: name)
+        } else {
+            Text(verbatim: name).font(.subheadline).foregroundStyle(.secondary)
+        }
+    }
+}
+
+extension View {
+    /// The agency's whole notice list as a sheet with Done, shared by `AgencyNoticesLink` and `OperatorNameLabel`.
+    func agencyNoticesSheet(isPresented: Binding<Bool>, operatorGlobalId: String, name: String) -> some View {
+        sheet(isPresented: isPresented) {
             NavigationStack {
                 AgencyNoticesView(operatorGlobalId: operatorGlobalId, name: name)
                     .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button(L10n.t("Done")) { open = false } }
+                        ToolbarItem(placement: .confirmationAction) { Button(L10n.t("Done")) { isPresented.wrappedValue = false } }
                     }
             }
         }

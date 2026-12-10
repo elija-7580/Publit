@@ -179,6 +179,14 @@ class NearbyViewModel(
         _state.update { it.copy(hidden = P.hidden(raw)) }
     }
 
+    /** A hidden stop comes back to Nearby (the "Hidden stops" row on Home; Settings does the same). */
+    fun unhide(id: String) {
+        val P = io.github.elija7580.publit.data.NearbyPrefs
+        val raw = P.removing(id, prefs?.getString(P.HIDDEN_KEY, null))
+        prefs?.edit()?.putString(P.HIDDEN_KEY, raw)?.apply()
+        _state.update { it.copy(hidden = P.hidden(raw)) }
+    }
+
     /** Wish #39: kinds of transport shown less (folded below the others). */
     fun setLess(less: Set<ModeGroup>) {
         val P = io.github.elija7580.publit.data.NearbyPrefs

@@ -271,8 +271,12 @@ class FavoritesStore(private val prefs: SharedPreferences) {
 
     // Saved docks (10.12.2026): on this phone only, by their durable key.
     fun containsDock(key: String) = _state.value.docks.any { it.key == key }
-    /** Saves [dock], or removes it when a dock with its key is saved already. */
-    fun toggle(dock: SavedDock) = saveDocks(_state.value.docks.let { d -> if (d.any { it.key == dock.key }) d.filter { it.key != dock.key } else d + dock })
+    /** Whether one more dock fits: at most [MAX_DOCKS] are saved (10.12.2026). */
+    fun canAddDock() = _state.value.docks.size < MAX_DOCKS
+    /** Saves [dock], or removes it when a dock with its key is saved already. An 11th dock is not added (see [canAddDock]); the caller says so. */
+    fun toggle(dock: SavedDock) = saveDocks(_state.value.docks.let { d ->
+        if (d.any { it.key == dock.key }) d.filter { it.key != dock.key } else if (d.size >= MAX_DOCKS) d else d + dock
+    })
     fun removeDock(key: String) = saveDocks(_state.value.docks.filter { it.key != key })
 
     private fun saveDocks(list: List<SavedDock>) {
@@ -299,5 +303,7 @@ class FavoritesStore(private val prefs: SharedPreferences) {
         const val LINES_KEY = "publit.lines.v1"
         const val CONNECTIONS_KEY = "publit.connections.v1"
         const val DOCKS_KEY = "publit.docks.v1"
+        /** Most saved bike and scooter docks (owner, 10.12.2026). */
+        const val MAX_DOCKS = 10
     }
 }

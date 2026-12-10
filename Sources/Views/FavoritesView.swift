@@ -4,77 +4,17 @@ struct FavoritesView: View {
     @Environment(FavoritesStore.self) private var favorites
     @Environment(AppState.self) private var app
     @Environment(TripStore.self) private var trips
-    @State private var adding = false
-    @State private var settingRole: PlaceRole?
-    @State private var addingShortcut = false
 
+    /// Trips (UI rework, 10.12.2026): the trip being followed, saved trips to come, a row to past trips, then saved lines and
+    /// connections. Saved stops and places are on Home now.
     var body: some View {
         List {
-            Section {
-                ForEach(PlaceRole.allCases, id: \.self) { role in
-                    if let p = favorites.place(for: role) {
-                        Button { app.route(to: p, source: .favorite) } label: {
-                            PlaceKeyRow(symbol: role.symbol, title: role.title, detail: p.name, routes: true)
-                        }
-                        .buttonStyle(.plain)
-                        .swipeActions {
-                            Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }.tint(Color.danger)
-                            Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
-                        }
-                        .swipeActions(edge: .leading) { lastConnectionButton(p) }
-                        // Change and Remove on a long press too, not only behind a swipe (wish #53).
-                        .contextMenu {
-                            lastConnectionButton(p)
-                            Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
-                            Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }
-                        }
-                        .accessibilityHint("Plans a route to \(role.title)")
-                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
-                    } else {
-                        Button { settingRole = role } label: {
-                            PlaceKeyRow(symbol: "plus", title: L10n.f("Set %@", role.title))
-                        }
-                        .buttonStyle(.plain)
-                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
-                    }
-                }
-                // Own shortcuts next to Home and Work (#22): a gym, a school, someone's flat.
-                ForEach(favorites.shortcuts) { p in
-                    Button { app.route(to: p, source: .favorite) } label: {
-                        PlaceKeyRow(symbol: p.shownSymbol, title: p.name, detail: p.subtitle, routes: true)
-                    }
-                    .buttonStyle(.plain)
-                    .swipeActions {
-                        Button(role: .destructive) { favorites.removeShortcut(p.id) } label: {
-                            Label("Remove", systemImage: "trash")
-                        }.tint(Color.danger)
-                    }
-                    .swipeActions(edge: .leading) { lastConnectionButton(p) }
-                    .contextMenu {
-                        lastConnectionButton(p)
-                        ShortcutSymbolMenu(place: p)
-                        Button(role: .destructive) { favorites.removeShortcut(p.id) } label: {
-                            Label("Remove shortcut", systemImage: "minus.circle")
-                        }
-                    }
-                    .accessibilityHint(L10n.f("Plans a route to %@", p.name))
-                }
-                .onMove { favorites.moveShortcuts(fromOffsets: $0, toOffset: $1) }
-                Button { addingShortcut = true } label: {
-                    PlaceKeyRow(symbol: "plus", title: L10n.t("Add shortcut"))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("addShortcut")
-            } header: {
-                Text("Home and Work")
-            } footer: {
-                Text("Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.")
-            }
+            ActiveTripSection()
 
             upcomingTrips
 
             // Usual routes (owner, 2026-12-09): checked while on screen; kept on this iPhone, synced when signed in.
-            UsualRoutesSection()
+            // Usual routes are managed in Settings → Travel (owner, 2026-12-10); Home shows them when they change.
 
             if !favorites.connections.isEmpty {
                 Section("Connections") {
@@ -115,83 +55,18 @@ struct FavoritesView: View {
                     .onMove { favorites.moveLines(fromOffsets: $0, toOffset: $1) }
                 }
             }
-            if favorites.stops.isEmpty && favorites.places.isEmpty && favorites.lines.isEmpty && favorites.connections.isEmpty {
-                Section {
-                    EmptyState(title: L10n.t("Nothing else saved yet"), systemImage: "star",
-                               message: L10n.t("Save stops from their departure board, lines from a trip, connections from Plan, or add places with +."))
-                }
-            }
-            if !favorites.stops.isEmpty {
-                Section("Stops") {
-                    ForEach(favorites.stops) { s in
-                        NavigationLink {
-                            StopDeparturesView(stopId: s.stopId ?? s.id, name: s.name, coordinate: s.coordinate, exact: s.exact == true)
-                        } label: {
-                            HStack(spacing: 8) {
-                                PlaceLabel(name: s.name, subtitle: s.subtitle, isStop: true)
-                                Spacer(minLength: 0)
-                            }
-                        }
-                    }
-                    .onDelete { idx in favorites.remove(idx.map { favorites.stops[$0].id }) }
-                    .onMove { favorites.moveStops(fromOffsets: $0, toOffset: $1) }
-                }
-            }
-            if !favorites.places.isEmpty {
-                Section("Places") {
-                    ForEach(favorites.places) { p in
-                        Button { app.route(to: p, source: .favorite) } label: {
-                            HStack(spacing: 8) {
-                                PlaceLabel(name: p.name, subtitle: p.subtitle, isStop: false)
-                                Spacer(minLength: 0)
-                            }
-                        }
-                        .swipeActions(edge: .leading) {
-                            Button { favorites.set(p, as: .home) } label: { Label("Home", systemImage: "house") }.tint(Color.inkAction)
-                            Button { favorites.set(p, as: .work) } label: { Label("Work", systemImage: "briefcase") }.tint(Color.inkAction)
-                            lastConnectionButton(p)
-                        }
-                        .contextMenu {
-                            lastConnectionButton(p)
-                            Button { favorites.addShortcut(p) } label: { Label("Make a shortcut", systemImage: "star.circle") }
-                        }
-                    }
-                    .onDelete { idx in favorites.remove(idx.map { favorites.places[$0].id }) }
-                    .onMove { favorites.movePlaces(fromOffsets: $0, toOffset: $1) }
-                }
-            }
         }
         .readableWidth()
         .inkList()
-        .navigationTitle("Saved")
+        .navigationTitle("Trips")
         .screenTrail("Saved")
         .withSettingsButton()
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { adding = true } label: { Label("Add", systemImage: "plus") }
-            }
-        }
-        .sheet(isPresented: $adding) {
-            PlaceSearchView(title: "Save a place", allowCurrentLocation: false) { endpoint in
-                if case .place(let p) = endpoint, !favorites.contains(p) { favorites.toggle(p) }
-            }
-        }
-        .sheet(isPresented: $addingShortcut) {
-            PlaceSearchView(title: "Add shortcut", allowCurrentLocation: false) { endpoint in
-                if case .place(let p) = endpoint { favorites.addShortcut(p) }
-            }
-        }
-        .sheet(item: $settingRole) { role in
-            PlaceSearchView(title: "Set \(role.title)", allowCurrentLocation: false) { endpoint in
-                if case .place(let p) = endpoint { favorites.set(p, as: role) }
-            }
-        }
     }
 
-    /// Saved trips still to come, right below Home and Work; past ones on their own screen.
+    /// Saved trips still to come (not the one being followed, which has its own card above); past ones on their own screen.
     @ViewBuilder
     private var upcomingTrips: some View {
-        let upcoming = trips.upcoming()
+        let upcoming = trips.upcoming().filter { $0.id != trips.activeTrip?.id }
         Section {
             ForEach(upcoming) { t in
                 NavigationLink { SavedTripView(tripId: t.id, detailsFirst: true) } label: { SavedTripRow(trip: t) }
@@ -213,15 +88,6 @@ struct FavoritesView: View {
                 Text("Save a route to see it here, add it to your calendar and get a reminder when to leave.")
             }
         }
-    }
-
-    /// Tonight's last connection from here to a saved place.
-    private func lastConnectionButton(_ p: SavedPlace) -> some View {
-        Button { app.lastConnection(to: p) } label: {
-            Label("Last connection", systemImage: SmartRouting.Badge.lastConnection.symbol)
-        }
-        .tint(Color.inkAction)
-        .accessibilityIdentifier("lastConnection")
     }
 }
 

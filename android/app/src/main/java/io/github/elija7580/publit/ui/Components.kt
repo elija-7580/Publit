@@ -2,6 +2,7 @@ package io.github.elija7580.publit.ui
 
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.RideWords
 import io.github.elija7580.publit.data.LineColors
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.ModeStyle
@@ -89,6 +92,31 @@ fun symbolIcon(symbol: ModeSymbol): ImageVector = when (symbol) {
  */
 @Composable
 fun LineBadge(stopTime: io.github.elija7580.publit.data.RouteStyled, compact: Boolean = false, symbolOnly: Boolean = false) {
+    // The operator's name beside the full badge ("Tram 6 · ZET") opens that operator's notice list (10.12.2026); the small badges have no room.
+    if (compact || symbolOnly) { LineBadgePlate(stopTime, compact, symbolOnly); return }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        LineBadgePlate(stopTime, compact, symbolOnly)
+        OperatorTag(stopTime)
+    }
+}
+
+/**
+ * "· ZET" beside a line: the operator's name, which opens the operator's notice list ([AgencyNoticesDialog]). Shown only when the
+ * ride knows both the operator's name and its permanent id ([io.github.elija7580.publit.data.RouteStyled.brandOperatorId]); nothing
+ * is guessed from a name, and a board row the map sent with no operator shows none.
+ */
+@Composable
+fun OperatorTag(styled: io.github.elija7580.publit.data.RouteStyled) {
+    val id = styled.brandOperatorId?.trim()?.takeIf { it.isNotEmpty() } ?: return
+    val name = styled.brandAgency?.trim()?.takeIf { it.isNotEmpty() } ?: return
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Text("· $name", color = LocalInk.current.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.widthIn(max = 110.dp).clickable { open = true }.semantics { contentDescription = RideWords.allNotices(name) })
+    if (open) AgencyNoticesDialog(id, name) { open = false }
+}
+
+@Composable
+private fun LineBadgePlate(stopTime: io.github.elija7580.publit.data.RouteStyled, compact: Boolean, symbolOnly: Boolean) {
     val ink = LocalInk.current
     val colors = stopTime.lineColors
     val bg = hexColor(colors.background)

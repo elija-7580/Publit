@@ -925,12 +925,21 @@ enum TabBar {
     static var showsTickets: Bool { UserDefaults.standard.object(forKey: ticketsKey) as? Bool ?? true }
 }
 
+/// A stop or place handed to the Map tab's map (`AppState.showOnMap`): a new `id` moves the map again, also to the same place.
+struct MapFocusRequest: Equatable {
+    let id: Int
+    let match: GeocodeMatch
+}
+
 @MainActor
 @Observable
 final class AppState {
     var tab: AppTab = .home
-    /// The planner (`PlanView`) is open on the Map tab's stack.
+    /// The planner is open on the Map tab's map (UI rework step 4): From/To over the map, the routes drawn on it.
     var mapPlanner = false
+    /// A stop or place the Map tab's map is to show once (UI rework step 3): taken by the map, which then clears it.
+    var mapFocusRequest: MapFocusRequest?
+    @ObservationIgnored private var mapFocusCount = 0
     /// Plan tab: trips for later (tonight, next week).
     let plan: PlanModel = {
         let m = PlanModel()
@@ -955,10 +964,27 @@ final class AppState {
     /// "mega mall" means the one nearby. Set by the app once the location manager is there.
     @ObservationIgnored var nearHere: @MainActor () async -> LatLon? = { nil }
 
-    /// Everything that used to select the Plan tab: the Map tab with the planner pushed on it.
+    /// Everything that used to select the Plan tab: the Map tab with the planner open on the map, its endpoints as set.
     func openPlanner() {
         tab = .map
         mapPlanner = true
+    }
+
+    /// One map (UI rework step 3): a stop tapped anywhere (a stop card, a trip's stop, a search result) opens the Map tab
+    /// with the camera on it and its card open, as when it is tapped on the map. The planner on the map closes, and sheets
+    /// left open close themselves (`dismissToken`).
+    func showOnMap(_ place: GeocodeMatch) {
+        dismissToken &+= 1
+        mapPlanner = false
+        mapFocusCount &+= 1
+        mapFocusRequest = MapFocusRequest(id: mapFocusCount, match: place)
+        tab = .map
+    }
+
+    /// A stop by the map's id (what its board is read by), its name and where it is.
+    func showOnMap(stopId: String, name: String, coordinate: LatLon) {
+        showOnMap(GeocodeMatch(type: "STOP", name: name, id: stopId, lat: coordinate.lat, lon: coordinate.lon,
+                               street: nil, houseNumber: nil, country: nil, areas: [], category: nil))
     }
 
     func open(_ url: URL) {

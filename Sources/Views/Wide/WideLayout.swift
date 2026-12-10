@@ -85,6 +85,8 @@ extension View {
 
 /// A tab in the iPad layout: the map over the whole screen, the tab's screens in a floating panel.
 struct WideMapScreen<Panel: View>: View {
+    /// The Map tab: its big map takes the stops sent to the map (`AppState.showOnMap`, UI rework step 3).
+    var mapTab = false
     @ViewBuilder var panel: Panel
     @State private var state = WideMapState()
 
@@ -92,7 +94,7 @@ struct WideMapScreen<Panel: View>: View {
         GeometryReader { geo in
             let width = WideLayout.panelWidth(for: geo.size.width)
             ZStack(alignment: .topLeading) {
-                WideMapCanvas(leadingInset: width + WideLayout.margin * 2)
+                WideMapCanvas(leadingInset: width + WideLayout.margin * 2, mapTab: mapTab)
                     .ignoresSafeArea()
                 NavigationStack { panel.panelMargins() }
                     .liveTripBar()
@@ -115,6 +117,8 @@ struct WideMapScreen<Panel: View>: View {
 /// The big map behind the panel.
 struct WideMapCanvas: View {
     let leadingInset: CGFloat
+    /// The Map tab's big map (see `WideMapScreen.mapTab`).
+    var mapTab = false
     @Environment(WideMapState.self) private var state
 
     var body: some View {
@@ -122,7 +126,7 @@ struct WideMapCanvas: View {
         ZStack {
             switch scene {
             case .explore:
-                StationMapView(embedded: true, leadingInset: leadingInset)
+                StationMapView(embedded: true, leadingInset: leadingInset, takesFocus: mapTab)
                     .transition(.opacity)
             case .routes(let its, let selected):
                 WideRoutesMap(itineraries: its, selectedId: selected ?? its.first?.routeKey, leadingInset: leadingInset)

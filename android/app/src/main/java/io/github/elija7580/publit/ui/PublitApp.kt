@@ -101,11 +101,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val ink = LocalInk.current
         // One back stack per tab, as the tabs on iOS: a tab keeps its own screens, tapping it again goes to its top.
         // Tabs: home, map, trips, tickets, profile. The stored start screen of older builds is read as before:
-        // "nearby" is Home, "plan" is the Map tab with the planner open (the planner now lives on the Map tab's stack).
+        // "nearby" is Home, "plan" is the Map tab with the planner open (the planner lies over the Map tab's map since UI rework step 4).
         val storedStart = prefs.getString(START_TAB_KEY, "home")
         var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (storedStart == "plan" || storedStart == "map") "map" else "home") }
-        /** The planner waits for the Map tab's screens before it opens on top of the map. */
-        var planPending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(storedStart == "plan") }
+        /** The planner lies over the Map tab's map (UI rework step 4, 2026-12-10); kept while the tab shows other screens. */
+        var mapPlanning by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(storedStart == "plan") }
+        /** A stop to show on the Map tab (UI rework step 3: one map), until the rider moves on. */
+        var mapFocus by remember { mutableStateOf<MapFocus?>(null) }
         val homeNav = androidx.navigation.compose.rememberNavController()
         val mapNav = androidx.navigation.compose.rememberNavController()
         val tripsNav = androidx.navigation.compose.rememberNavController()
@@ -121,11 +123,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             tab = t
             runCatching { (when (t) { "map" -> mapNav; "trips" -> tripsNav; "tickets" -> ticketsNav; "profile" -> profileNav; else -> homeNav }).popBackStack(rootOf(t), false) }
         }
-        /** Plan with the search set up: the Map tab, the planner on top of the map. */
-        fun openPlan() { tab = "map"; planPending = true }
-        LaunchedEffect(tab, planPending) {
-            if (planPending && tab == "map") { planPending = false; runCatching { mapNav.navigate("plan") { launchSingleTop = true } } }
-        }
+        /** Plan with the search set up: the Map tab at its map, the planner over it (UI rework step 4). */
+        fun openPlan() { goRoot("map"); mapPlanning = true }
+        /**
+         * The one way to show a stop on the map (UI rework step 3, 2026-12-10): the Map tab at its map, on the stop, and (unless
+         * [MapFocus.openBoard] is false, as from the stop's own board) its departures over it, as a tap on the map opens them.
+         */
+        fun showOnMap(focus: MapFocus) { mapPlanning = false; goRoot("map"); mapFocus = focus }
         var savedLine by remember { mutableStateOf<io.github.elija7580.publit.data.SavedLine?>(null) }
         var pickFor by remember { mutableStateOf<Pair<String, (io.github.elija7580.publit.data.SavedPlace) -> Unit>?>(null) }
         var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false)) }
@@ -212,7 +216,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             } else if (link.startsWith("go:")) {
                 val role = if (link == "go:work") io.github.elija7580.publit.data.PlaceRole.WORK else io.github.elija7580.publit.data.PlaceRole.HOME
                 val p = favorites.state.value.place(role)
-                if (p == null) tab = "trips" else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
+                if (p == null) goRoot("home") else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
             } else if (link == "whatsnew:") {
                 // publit://whatsnew: the story of this version, as from Settings (e.g. for the CI view check).
                 storyOpen = true
@@ -279,7 +283,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             // navigationBarsPadding() (trip action bar, settings …) must not add that gap a second time.
             androidx.navigation.compose.NavHost(nav, startDestination = rootOf(tab), modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable("nearby") {
-                    NearbyScreen(vm, onOpenMap = { tab = "map" }, onSettings = { nav.navigate("settings") },
+                    // Home holds the saved places now (UI rework 10.12.2026): the place picker opens over it, as it did on Saved.
+                    val pick = pickFor
+                    val flagged = rememberFlaggedStops(client, favorites.state.collectAsStateWithLifecycle().value.stops)
+                    if (pick != null) PlaceSearch(plan, allowHere = false, onBack = { pickFor = null },
+                        onMatch = { m -> pick.second(io.github.elija7580.publit.data.SavedPlace.of(m)); pickFor = null }) { }
+                    else NearbyScreen(vm, onOpenMap = { tab = "map" }, onSettings = { nav.navigate("settings") },
                         pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,
                         saved = favorites.state.collectAsStateWithLifecycle().value.items,
                         // The next calendar event: Plan opens with the route that arrives a little early (CalendarRouting.open on iOS).
@@ -292,22 +301,41 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         nextTrip = trips.state.collectAsStateWithLifecycle().value.let { st -> st.trips.filter { t -> t.id != st.activeId && t.startTime > java.time.Instant.now() }.minByOrNull { it.startTime } },
                         onOpenSaved = { id -> nav.navigate("savedtrip?id=$id") },
                         onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } }, onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) },
-                        usual = { io.github.elija7580.publit.sherlane.UsualRouteCards(onOpenList = { nav.navigate("usualroutes") }) },
+                        // Usual routes show on Home only when a notice or a change touches them (owner, 10.12.2026).
+                        usual = { io.github.elija7580.publit.sherlane.UsualRouteCards(onOpenList = { nav.navigate("usualroutes") }, onlyChanges = true) },
+                        flaggedAlerts = { FlaggedAlerts(flagged) },
+                        flaggedBoards = {
+                            val clock by produceState(java.time.Instant.now()) { while (true) { value = java.time.Instant.now(); kotlinx.coroutines.delay(15_000) } }
+                            FlaggedBoards(flagged, clock,
+                                onOpenStop = { p -> showOnMap(MapFocus(p.stopId ?: p.id, p.name, p.coordinate, p.exact == true)) },
+                                onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) },
+                                onRemove = { p -> favorites.remove(p.id) })
+                        },
+                        places = { SavedPlacesSection(favorites, onRoute = { p -> plan.route(Endpoint.Here, Endpoint.At(p.name, p.coordinate)); openPlan() },
+                            onSearch = { title, done -> pickFor = title to done }) },
                         // Saved bike and scooter docks (10.12.2026): live count, usual day, one fact.
-                        docks = { SavedDockCards(client, favorites) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
+                        docks = { SavedDockCards(client, favorites) }) { g -> showOnMap(MapFocus(g.id, g.name, g.coordinate, g.isPole)) }
                 }
                 composable("stop?id={id}&name={name}&exact={exact}") { e ->
                     val a = e.arguments
                     StopScreen(client, favorites, a?.getString("id").orEmpty(), a?.getString("name").orEmpty(), a?.getString("exact") == "true", onBack = { nav.popBackStack() },
                         onOpenTrip = { st -> openTrip(TripTarget(st, a?.getString("name").orEmpty(), a?.getString("id").orEmpty(), st.place.coordinate)) },
-                        onOpenLine = { l -> savedLine = l; nav.navigate("line") })
+                        onOpenLine = { l -> savedLine = l; nav.navigate("line") },
+                        // The map key: the Map tab on this stop (one map), its board is already open here.
+                        onShowOnMap = { c -> showOnMap(MapFocus(a?.getString("id").orEmpty(), a?.getString("name").orEmpty(), c, a?.getString("exact") == "true", openBoard = false)) })
                 }
                 composable("stationmap") {
                     StationMapScreen(client, vm.state.value.fix?.coordinate, showsBack = false, onBack = { tab = "home" }, onRoute = { name, at, to ->
                         val e = Endpoint.At(name, at)
                         if (to) plan.route(Endpoint.Here, e) else plan.route(e, null)
                         openPlan()
-                    }, onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }, onPlan = { openPlan() }) { id, name, exact ->
+                    }, onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }, onPlan = { mapFocus = null; mapPlanning = true },
+                        stopFocus = mapFocus, onFocusChange = { mapFocus = it },
+                        // The planner over the map (UI rework step 4): the Plan form's pieces, the routes drawn on the map.
+                        plan = plan, planning = mapPlanning, planner = {
+                            PlanScreen(plan, onSettings = { nav.navigate("settings") }, saved = favorites.state.collectAsStateWithLifecycle().value.items, favorites = favorites,
+                                onSetRole = { role, p -> favorites.set(p, role) }, overMap = { mapPlanning = false }) { it, from, to -> TripActionBar(trips, it, from, to) { t -> nav.navigate("savedtrip?id=${t.id}") } }
+                        }) { id, name, exact ->
                         nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=$exact")
                     }
                 }
@@ -316,14 +344,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     if (t == null) LaunchedEffect(Unit) { nav.popBackStack() } else
                     TripScreen(client, favorites, t, onBack = { nav.popBackStack() }, onTrack = { tripTarget = t; nav.navigate("trackvehicle") },
                         onPlanFromVehicle = { leg -> onBoard = leg to t.stopTime.lineName; nav.navigate("onboard") },
-                        onDepartures = { p -> p.boardId?.let { id -> nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(p.name)}&exact=false") } }) { from, to ->
+                        // A stop of the trip: the Map tab on it with its departures (UI rework step 3, one map).
+                        onDepartures = { p -> p.boardId?.let { id -> showOnMap(MapFocus(id, p.name, p.coordinate)) } }) { from, to ->
                         fun ep(p: io.github.elija7580.publit.data.Place) = Endpoint.At(p.name, p.coordinate)
                         plan.route(from?.let(::ep) ?: Endpoint.Here, to?.let(::ep))
                         openPlan()
                     }
-                }
-                composable("plan") {
-                    PlanScreen(plan, onSettings = { nav.navigate("settings") }, saved = favorites.state.collectAsStateWithLifecycle().value.items, favorites = favorites, onSetRole = { role, p -> favorites.set(p, role) }) { it, from, to -> TripActionBar(trips, it, from, to) { t -> nav.navigate("savedtrip?id=${t.id}") } }
                 }
                 composable("savedtrip?id={id}&details={details}", arguments = listOf(
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
@@ -339,7 +365,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         actions = TicketsTabActions(
                             onWallet = { nav.navigate("wallet") },
                             onBought = { nav.navigate("boughttickets") },
-                            onImported = { nav.navigate("importedtickets") },
                             onImport = { nav.navigate("importtickets") },
                             // A ready AI reading: the ticket it was asked for opens in the editor with what the reading found, to be checked.
                             // A reading with no ticket here (asked before tickets lived on the phone) becomes a new ticket, linked to its upload.
@@ -362,9 +387,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 // The optional account's tickets (signed in): wallet and payments, bought and imported tickets, importing one.
                 composable("wallet") { io.github.elija7580.publit.sherlane.WalletScreen { nav.popBackStack() } }
                 composable("boughttickets") { io.github.elija7580.publit.sherlane.BoughtTicketsScreen { nav.popBackStack() } }
-                composable("importedtickets") {
-                    io.github.elija7580.publit.sherlane.ImportedTicketsScreen(onBack = { nav.popBackStack() }, onImport = { nav.navigate("importtickets") })
-                }
                 composable("importtickets") { io.github.elija7580.publit.sherlane.TicketImportScreen { nav.popBackStack() } }
                 composable("pass?id={id}") { e ->
                     PassDetailScreen(passes, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
@@ -412,17 +434,10 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     PastTripsScreen(trips, onBack = { nav.popBackStack() }) { id -> nav.navigate("savedtrip?id=$id") }
                 }
                 composable("saved") {
-                    val pick = pickFor
-                    if (pick != null) PlaceSearch(plan, allowHere = false, onBack = { pickFor = null },
-                        onMatch = { m -> pick.second(io.github.elija7580.publit.data.SavedPlace.of(m)); pickFor = null }) { }
-                    else SavedScreen(favorites, trips, onOpenTrip = { id -> nav.navigate("savedtrip?id=$id&details=true") }, onPastTrips = { nav.navigate("pasttrips") },
-                        onRoute = { p -> plan.route(Endpoint.Here, Endpoint.At(p.name, p.coordinate)); openPlan() },
-                        onOpenStop = { p -> nav.navigate("stop?id=${Uri.encode(p.stopId ?: p.id)}&name=${Uri.encode(p.name)}&exact=${p.exact == true}") },
+                    SavedScreen(favorites, trips, onOpenTrip = { id -> nav.navigate("savedtrip?id=$id&details=true") }, onPastTrips = { nav.navigate("pasttrips") },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") },
-                        onSearch = { title, done -> pickFor = title to done },
-                        onSettings = { nav.navigate("settings") },
-                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() },
-                        onUsualRoutes = { nav.navigate("usualroutes") })
+                        // Usual routes are managed in Settings (owner, 2026-12-10); Trips has no entry to them.
+                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() })
                 }
                 composable("line") {
                     val l = savedLine
@@ -441,17 +456,30 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
                 composable("settings") { SettingsScreen(prefs, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onTickets = { tab = "tickets" },
-                    onAccount = { r -> nav.navigate(r) }, onOfflineMaps = { nav.navigate("offlinemaps") }) { nav.popBackStack() } }
+                    onAccount = { r -> nav.navigate(r) }, onOfflineMaps = { nav.navigate("offlinemaps") },
+                    onUsualRoutes = { nav.navigate("usualroutes") }) { nav.popBackStack() } }
                 composable("offlinemaps") { OfflineMapsScreen(onBack = { nav.popBackStack() }) }
                 // The optional Sherlane account (owner, 2026-12-09): sign in or create one, and the signed-in account's pages.
                 composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onRegister = { nav.navigate("register") }) }
                 composable("register") { RegisterScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
-                // The Profile tab's first screen: the sign-in page, or the account page once signed in; neither has a back arrow here.
+                // The Profile tab's first screen (no back arrow): a guest profile without an account (what works on this phone, help, and a
+                // way in to the optional account), the account page once signed in, which adds the account side to the same phone section.
                 composable("accounttab") {
                     val auth by io.github.elija7580.publit.data.SherlaneAuth.state.collectAsStateWithLifecycle()
+                    val favState = favorites.state.collectAsStateWithLifecycle().value
+                    val savedTrips = trips.state.collectAsStateWithLifecycle().value.trips.size
+                    val ticketCount = passes.passes.collectAsStateWithLifecycle().value.size
+                    val phoneSection: @Composable () -> Unit = {
+                        io.github.elija7580.publit.ui.profile.ProfilePhoneSection(favState.stops.size, savedTrips, ticketCount,
+                            onOpen = { r -> nav.navigate(r) }, onTab = { t -> goRoot(t) })
+                        Spacer(Modifier.height(12.dp))
+                        io.github.elija7580.publit.ui.profile.ProfileHelpSection()
+                    }
                     if (auth is io.github.elija7580.publit.data.AuthState.SignedIn)
-                        io.github.elija7580.publit.ui.profile.AccountPage(onBack = {}, showsBack = false) { r -> nav.navigate(r) }
-                    else AccountScreen(onBack = {}, onRegister = { nav.navigate("register") }, showsBack = false)
+                        io.github.elija7580.publit.ui.profile.AccountPage(onBack = {}, showsBack = false, onSettings = { nav.navigate("settings") },
+                            phone = phoneSection) { r -> nav.navigate(r) }
+                    else io.github.elija7580.publit.ui.profile.GuestProfile(favState.stops.size, savedTrips, ticketCount,
+                        onOpen = { r -> nav.navigate(r) }, onTab = { t -> goRoot(t) }, onSettings = { nav.navigate("settings") })
                 }
                 composable("profile") { io.github.elija7580.publit.ui.profile.AccountPage(onBack = { nav.popBackStack() }) { r -> nav.navigate(r) } }
                 composable("journeyprice") {
@@ -538,6 +566,10 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
                  usual: (@Composable () -> Unit)? = null,
                  /** The saved docks' cards (10.12.2026), under the usual routes. Null shows none. */
                  docks: (@Composable () -> Unit)? = null,
+                 /** Home blocks (UI rework 10.12.2026): the saved stops' alerts and boards (top), the saved places (end). Null shows none. */
+                 flaggedAlerts: (@Composable () -> Unit)? = null,
+                 flaggedBoards: (@Composable () -> Unit)? = null,
+                 places: (@Composable () -> Unit)? = null,
                  onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
     val ink = LocalInk.current
     val state by vm.state.collectAsStateWithLifecycle()
@@ -568,7 +600,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
     if (mapOn && located) {
         NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
-            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, docks, onSettingsApp = {
+            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, docks, flaggedAlerts, flaggedBoards, places, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
@@ -585,26 +617,32 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Settings, L10n.t("Settings"))
             }
         }
+        // Without a position the saved things still show: the saved stops, docks, usual routes with a change, the saved places.
+        val withoutLocation: @Composable () -> Unit = {
+            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                flaggedAlerts?.invoke(); flaggedBoards?.invoke(); docks?.invoke(); usual?.invoke(); places?.invoke()
+            }
+        }
         when {
             state.access == LocationAccess.NOT_ASKED -> Message(
                 title = L10n.t("Allow location"),
                 text = L10n.t("Allow location access in Settings to see departures near you. Trip planning works without it."),
                 button = L10n.t("Allow location"),
                 // Wish #52 (Publit#337): or any stop's departures right here, without the detour via the map.
-                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop) },
+                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop); withoutLocation() },
             ) { permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
 
             !state.servicesOn -> Message(
                 title = L10n.t("Location is off"),
                 text = "Schalte den Standort in den Schnelleinstellungen ein.",
                 button = L10n.t("Settings"),
-                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop) },
+                below = { NearbyStopSearch(vm, onOpenStop = onOpenStop); withoutLocation() },
             ) { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
-                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, docks, onSettingsApp = {
+                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, docks, flaggedAlerts, flaggedBoards, places, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     })
@@ -623,8 +661,10 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
                         onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit,
-                        usual: (@Composable () -> Unit)?, docks: (@Composable () -> Unit)?, onSettingsApp: () -> Unit) = with(scope) {
-    if (onWhereTo != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
+                        usual: (@Composable () -> Unit)?, docks: (@Composable () -> Unit)?,
+                        flaggedAlerts: (@Composable () -> Unit)?, flaggedBoards: (@Composable () -> Unit)?, places: (@Composable () -> Unit)?,
+                        onSettingsApp: () -> Unit) = with(scope) {
+    if (onWhereTo != null || nextTrip != null || appointment != null) item("go") {
         val ink = LocalInk.current
         // "Where to now?", Home and Work: a route from here in one tap (goSection on iOS).
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
@@ -656,21 +696,13 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         }
                     }
                 }
-                pinned.forEach { p ->
-                    if (!first) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    first = false
-                    Row(Modifier.fillMaxWidth().clickable { onRoute(p.name, p.coordinate) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(ShortcutSymbol.of(p), null, Modifier.width(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Text(p.keyTitle, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Spacer(Modifier.weight(1f))
-                        if (p.role != null) Text(p.name, color = ink.muted, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(start = 12.dp))
-                    }
-                }
             }
         }
     }
-    usual?.let { cards -> item("usual") { cards() } }
+    // Home, top to bottom (owner, 10.12.2026): alerts of the saved stops, the saved stops with their departures, the saved docks,
+    // the stops nearby (each can be hidden; a "Hidden stops" row at the end), usual routes with a change, saved places.
+    flaggedAlerts?.let { cards -> item("flaggedAlerts") { cards() } }
+    flaggedBoards?.let { cards -> item("flaggedBoards") { cards() } }
     docks?.let { cards -> item("docks") { cards() } }
     if (state.available.size > 1 || state.filter.isActive) item("chips") {
         ModeChips(state.available, state.filter.included, state.filter.isActive) { vm.setFilter(state.filter.toggleOnly(it)) }
@@ -746,9 +778,36 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         }
         if (state.lessOpen) items(folded, key = { "less-" + it.id }) { group -> stopCard(group, false) }
     }
+    // Hidden stops stay on the device; this row brings one back (wish #38).
+    if (state.hidden.isNotEmpty()) item("hiddenStops") { HiddenStopsRow(state.hidden, vm::unhide) }
     // Another stop's departures, without the detour via the station map (Publit#337). Under the board:
     // "Where to now?" already heads it, and the stops around you come first. Also with location denied.
     item("stopSearch") { NearbyStopSearch(vm, onOpenStop = onOpenStop) }
+    usual?.let { cards -> item("usual") { cards() } }
+    places?.let { cards -> item("places") { cards() } }
+}
+
+/** "Hidden stops (n)" at the end of the nearby list: opens the list, each stop with Show again. */
+@Composable
+private fun HiddenStopsRow(hidden: List<io.github.elija7580.publit.data.NearbyPrefs.HiddenStop>, onShow: (String) -> Unit) {
+    val ink = LocalInk.current
+    var open by remember { mutableStateOf(false) }
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+        Column {
+            Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(if (open) androidx.compose.material.icons.Icons.Filled.ExpandMore else androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                Spacer(Modifier.width(8.dp))
+                Text(L10n.f("Hidden stops (%lld)", hidden.size), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            }
+            if (open) hidden.forEach { stop ->
+                HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stop.name, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    androidx.compose.material3.TextButton(onClick = { onShow(stop.id) }) { Text(L10n.t("Show again")) }
+                }
+            }
+        }
+    }
 }
 
 @Composable

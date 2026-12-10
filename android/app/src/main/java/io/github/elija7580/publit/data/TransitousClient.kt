@@ -365,6 +365,19 @@ class TransitousClient(
     }
 
     /**
+     * What the notices change within [radiusKm] of a point (`notices/effects`, 1 to 50 km; the map's notice layer, UI rework
+     * step 9): a pin for each stop a notice changes and the line of each trip it adds, as AI readings give them. Kept 30 s in
+     * memory, never on disk: a failure is thrown for the map to say, never an old copy (an undone notice goes at the next move).
+     */
+    suspend fun noticeEffects(at: LatLon, radiusKm: Double): NoticeEffects {
+        val radius = radiusKm.coerceIn(1.0, 50.0)
+        val query = listOf("lat" to LatLon.format(at.lat, 5), "lon" to LatLon.format(at.lon, 5), "radiusKm" to LatLon.format(radius, 1))
+        val answer = get("notices/effects", query, maxAgeSeconds = 30, persist = false)
+        val dto = apiJson.decodeFromString(NoticeEffectsDto.serializer(), answer.body.decodeToString())
+        return off { NoticeEffects.of(dto) }
+    }
+
+    /**
      * A ride's whole trip: a live vehicle by its key `veh:{feedId}:{vehicleId}` (`realtime/vehicles/{feedId}/{vehicleId}/trip`),
      * or a planned leg by its MOTIS trip id (`realtime/rides?tripId=`). Any other id is refused; a timetable that no longer
      * holds the trip says so. The planned route itself is refreshed by [refresh].

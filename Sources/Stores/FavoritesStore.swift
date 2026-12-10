@@ -137,10 +137,22 @@ final class FavoritesStore {
 
     func containsDock(_ key: String) -> Bool { docks.contains { $0.key == key } }
 
-    /// Saves `dock`, or removes it when a dock with its key is saved already.
-    func toggle(_ dock: SavedDock) {
-        if containsDock(dock.key) { docks.removeAll { $0.key == dock.key } } else { docks.append(dock) }
+    /// At most this many docks are saved (owner, 2026-12-10); an 11th is refused, never replacing one.
+    static let dockLimit = 10
+    var docksFull: Bool { docks.count >= Self.dockLimit }
+
+    /// Saves `dock`, or removes it when a dock with its key is saved already. A new dock is not added once `dockLimit` are
+    /// saved: returns false then (the caller says so), true otherwise.
+    @discardableResult
+    func toggle(_ dock: SavedDock) -> Bool {
+        if containsDock(dock.key) {
+            docks.removeAll { $0.key == dock.key }
+        } else {
+            guard !docksFull else { return false }
+            docks.append(dock)
+        }
         persistDocks()
+        return true
     }
 
     func removeDock(_ key: String) {

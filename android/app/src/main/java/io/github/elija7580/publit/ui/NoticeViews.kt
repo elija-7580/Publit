@@ -109,6 +109,28 @@ fun NoticeLoadFailedRow(message: String, onRetry: () -> Unit) {
 }
 
 /**
+ * One mark of the map's notice layer (`notices/effects`, UI rework step 9, as the web map's popup): the stop or the added trip,
+ * then the reading as every AI reading shows ([RideNoteRow]: the "AI" badge, "Read by AI … may be wrong", the notice's words,
+ * "From this notice"), its credit, and for a stop the way to its departures. The card itself is the map's selection sheet.
+ */
+@Composable
+fun NoticeEffectCard(effect: io.github.elija7580.publit.data.NoticeEffect, onDepartures: ((stationId: String, name: String) -> Unit)? = null) {
+    val ink = LocalInk.current
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (effect.name.isNotEmpty()) Text(effect.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        effect.lineText?.let { Text(it, color = ink.muted, fontSize = 14.sp) }
+        if (effect.timeGiven == false) Text(L10n.t("Some stop times are not given in the notice."), color = ink.muted, fontSize = 13.sp)
+        if (effect.textHidden) Text(L10n.t("The notice text is in the agency's notice list."), color = ink.muted, fontSize = 12.sp)
+        RideNoteRow(effect.note, textLimit = 6)
+        effect.credit?.let { Text(it, color = ink.muted, fontSize = 11.sp) }
+        val id = effect.stationId
+        if (id != null && onDepartures != null) TextButton({ onDepartures(id, effect.name) }) {
+            Text(L10n.t("Departures"), color = ink.ink, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/**
  * One agency's notices from one source (iOS `NoticeGroupCard`): its name, its own notices (the agency's words, with their day
  * and page), the AI readings that name the stop (badge, "may be wrong", quotes, "From this notice"), a stale source said as
  * such (never "no notices"), how many notices are only in its own list, the source's credit, and "All notices from <agency>".
@@ -158,12 +180,17 @@ fun AgencyNoticesLink(operatorGlobalId: String, name: String) {
         Spacer(Modifier.width(6.dp))
         Text(RideWords.allNotices(name), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     }
-    if (open) {
-        val client = (LocalContext.current.applicationContext as PublitApplication).client
-        Dialog(onDismissRequest = { open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize(), color = ink.ground) {
-                AgencyNoticesScreen(client, operatorGlobalId, name) { open = false }
-            }
+    if (open) AgencyNoticesDialog(operatorGlobalId, name) { open = false }
+}
+
+/** The agency's notice list as a full-screen dialog over the screen: shared by "All notices from <agency>" and the operator's name beside a line ([OperatorTag]). */
+@Composable
+fun AgencyNoticesDialog(operatorGlobalId: String, name: String, onDismiss: () -> Unit) {
+    val ink = LocalInk.current
+    val client = (LocalContext.current.applicationContext as PublitApplication).client
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = ink.ground) {
+            AgencyNoticesScreen(client, operatorGlobalId, name, onDismiss)
         }
     }
 }

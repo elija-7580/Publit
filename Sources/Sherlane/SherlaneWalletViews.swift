@@ -61,8 +61,8 @@ struct SherlaneTicketsCard: View {
     }
 }
 
-/// The wallet (balance, held and free money, the latest payments), the tickets bought through Sherlane and the tickets kept
-/// on the account. Each part is read on its own: one that fails says so with Try again, and the others still show.
+/// The wallet (balance, held and free money, the latest payments) and the tickets bought through Sherlane. No list of
+/// imported tickets: tickets live on the phone (owner, 2026-12-10). Each part is read on its own: one that fails says so with Try again, and the others still show.
 struct SherlaneWalletScreen: View {
     private enum Load<Value> {
         case loading
@@ -72,14 +72,12 @@ struct SherlaneWalletScreen: View {
 
     @State private var wallet: Load<SherlaneWallet?> = .loading
     @State private var tickets: Load<[SherlaneTicket]> = .loading
-    @State private var imported: Load<[SherlaneImportedTicket]> = .loading
 
     var body: some View {
         List {
             walletSection
             historySection
             ticketsSection
-            importedSection
         }
         .inkList()
         .navigationTitle("Wallet")
@@ -173,30 +171,6 @@ struct SherlaneWalletScreen: View {
         .inkCard()
     }
 
-    @ViewBuilder
-    private var importedSection: some View {
-        Section {
-            switch imported {
-            case .loading: loadingRow
-            case .failed(let message): failedRow(message) { await loadImported() }
-            case .loaded(let rows):
-                if rows.isEmpty { Text("No tickets kept on your account.").foregroundStyle(.secondary) }
-                ForEach(rows) { ticket in
-                    ticketRow(name: ticket.name, status: ticket.statusText, active: ticket.status == 0,
-                              detail: [ticket.operatorNameSnapshot, ticket.route,
-                                       validity(from: ticket.validFrom, to: ticket.validTo, zone: ticket.timeZoneId,
-                                                withTime: ticket.validityHasTime ?? true)]
-                                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                }
-            }
-        } header: {
-            Text("Imported tickets")
-        } footer: {
-            Text("Tickets bought elsewhere and kept on your Sherlane account.")
-        }
-        .inkCard()
-    }
-
     // MARK: Rows
 
     private var loadingRow: some View {
@@ -244,8 +218,7 @@ struct SherlaneWalletScreen: View {
     private func loadAll() async {
         async let a: Void = loadWallet()
         async let b: Void = loadTickets()
-        async let c: Void = loadImported()
-        _ = await (a, b, c)
+        _ = await (a, b)
     }
 
     private func loadWallet() async {
@@ -254,10 +227,6 @@ struct SherlaneWalletScreen: View {
 
     private func loadTickets() async {
         do { tickets = .loaded(try await SherlaneWalletService.tickets()) } catch { tickets = .failed(ApiMessages.text(for: error)) }
-    }
-
-    private func loadImported() async {
-        do { imported = .loaded(try await SherlaneWalletService.importedTickets()) } catch { imported = .failed(ApiMessages.text(for: error)) }
     }
 }
 

@@ -140,7 +140,7 @@ fun UsualRoutesScreen(savedTrips: List<SavedTrip>, onBack: () -> Unit) {
             }
         }
         item("about") {
-            Text(L10n.t("Publit checks a usual route on Nearby, and with notifications on before you leave and at 8 pm the evening before."),
+            Text(L10n.t("Publit checks a usual route on Home, and with notifications on before you leave and at 8 pm the evening before."),
                 color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 24.dp))
         }
         if (routes.any { it.schedule?.notify == true } && !UsualRouteAlarms.notificationsAllowed(context)) item("notifyOff") {
@@ -373,7 +373,7 @@ private data class CardState(val status: UsualStatusCheck?, val price: UsualPric
  * front. A failed check says so on the card, with Try again; it is never shown as "no changes". Nothing shows without routes.
  */
 @Composable
-fun UsualRouteCards(onOpenList: () -> Unit) {
+fun UsualRouteCards(onOpenList: () -> Unit, onlyChanges: Boolean = false) {
     val ink = LocalInk.current
     val context = LocalContext.current
     val store = remember { usualStore(context) }
@@ -412,12 +412,18 @@ fun UsualRouteCards(onOpenList: () -> Unit) {
         }
     }
 
+    // On Home (onlyChanges): only a route a notice or a change touches (a warning line or a changed price); the checks still run for all.
+    val shown = if (!onlyChanges) routes else routes.filter { r ->
+        val st = states[r.id]
+        st?.status?.lines?.any { it.warning } == true || st?.price?.changes?.isNotEmpty() == true
+    }
+    if (shown.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenList).padding(horizontal = 28.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(L10n.t("Usual routes"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(L10n.t("Edit"), color = ink.muted, fontSize = 13.sp)
         }
-        routes.forEach { route ->
+        shown.forEach { route ->
             val st = states[route.id]
             InkCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -636,3 +636,48 @@ data class StationIdAnswerDto(
     val globalId: String? = null,
     val onestopId: String? = null,
 )
+
+/**
+ * `GET notices/effects` (the map's notice layer, UI rework step 9): a GeoJSON-like collection of what the notices change near a
+ * point. [truncated] is true when the server cut the list at 500; an empty list with [truncated] false means none.
+ */
+@Serializable
+internal data class NoticeEffectsDto(
+    val features: List<NoticeEffectFeatureDto> = emptyList(),
+    val truncated: Boolean = false,
+)
+
+@Serializable
+internal data class NoticeEffectFeatureDto(
+    val geometry: NoticeEffectGeometryDto? = null,
+    val properties: NoticeEffectPropertiesDto = NoticeEffectPropertiesDto(),
+)
+
+/** A `Point` (`[lon, lat]`) or a `LineString` (`[[lon, lat], …]`); read in [NoticeEffects]. */
+@Serializable
+internal data class NoticeEffectGeometryDto(
+    val type: String = "",
+    val coordinates: kotlinx.serialization.json.JsonElement? = null,
+)
+
+/** A feature's facts. A value the notice does not give is null, never guessed (`timeGiven` is null on a pin). */
+@Serializable
+internal data class NoticeEffectPropertiesDto(
+    val kind: String = "",
+    val effect: String? = null,
+    val stationId: kotlinx.serialization.json.JsonPrimitive? = null,
+    val name: String? = null,
+    val lineName: String? = null,
+    val headsign: String? = null,
+    val mode: String? = null,
+    val timeGiven: Boolean? = null,
+    val operatorName: String? = null,
+    val header: String? = null,
+    val quote: String? = null,
+    val noticeDate: String? = null,
+    val url: String? = null,
+    val credit: String? = null,
+    val timeZone: String? = null,
+    val textHidden: Boolean = false,
+    val readByAi: Boolean = true,
+)

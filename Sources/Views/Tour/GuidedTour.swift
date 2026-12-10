@@ -66,7 +66,7 @@ struct TourStep: Identifiable, Hashable, Sendable {
                  title: "All your tickets",
                  text: "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
                  hint: "Tap + to add one."),
-        TourStep(id: "saved", tab: .trips, kind: .spotlight(.homeWork), chip: "Trips",
+        TourStep(id: "saved", tab: .home, kind: .spotlight(.homeWork), chip: "Home tab",
                  title: "Home and Work",
                  text: "One tap to get home or to work, from anywhere. Set them now or any time later.",
                  hint: "Tap a row to set it."),

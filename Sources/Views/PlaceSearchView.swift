@@ -17,6 +17,8 @@ struct PlaceSearchView: View {
     @Environment(FavoritesStore.self) private var favorites
     @Environment(LocationManager.self) private var location
     @Environment(SearchHistoryStore.self) private var history
+    /// Optional: the search is also shown where the app state is not handed on (onboarding).
+    @Environment(AppState.self) private var app: AppState?
     @State private var confirmClear = false
     @State private var query = ""
     @State private var scope: PlaceSearchScope = .all
@@ -106,9 +108,30 @@ struct PlaceSearchView: View {
                 }
                 recentSection
             } else {
+                // Saved places (Home, Work, shortcuts, others) that match what is typed come first (UI rework step 4).
+                let saved = savedMatches
+                if !saved.isEmpty {
+                    Section("Saved") {
+                        ForEach(saved) { p in
+                            Button { select(.place(p)) } label: {
+                                if let role = p.role {
+                                    Label {
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(role.title).foregroundStyle(.primary)
+                                            Text(verbatim: p.name).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                                        }
+                                    } icon: { Image(systemName: role.symbol) }
+                                } else {
+                                    PlaceLabel(name: p.name, subtitle: p.subtitle, isStop: p.isStop)
+                                }
+                            }
+                            .accessibilityIdentifier("savedPlaceMatch")
+                        }
+                    }
+                }
                 if let message = search.errorMessage {
                     Text(verbatim: message).foregroundStyle(.secondary)
-                } else if search.hits.isEmpty && !search.isSearching && search.searched == PlaceSearchModel.key(query, scope) {
+                } else if saved.isEmpty && search.hits.isEmpty && !search.isSearching && search.searched == PlaceSearchModel.key(query, scope) {
                     Text("No matches.").foregroundStyle(.secondary)
                 }
                 ForEach(search.hits) { hit in
@@ -133,12 +156,28 @@ struct PlaceSearchView: View {
             try? await Task.sleep(for: .milliseconds(embedded ? 450 : 350))
             fieldActive = true
         }
+        // Sent to the map (`AppState.showOnMap`) or a shared place arrived: a search of its own closes.
+        .onChange(of: app?.dismissToken) { if !embedded { dismiss() } }
         .task(id: "\(scope.rawValue)|\(query)") {
             // Without location access (setting Home in onboarding) Home, Work or a saved place
             // anchors the search, so your own town comes first (#112).
             let saved = PlaceRole.allCases.compactMap { favorites.place(for: $0)?.coordinate } + favorites.places.map(\.coordinate)
             await search.search(query, scope: scope, near: SearchBias.anchor(location: location.coordinate, saved: saved))
         }
+    }
+
+    /// Saved places whose name, role or subtitle contains what is typed (at most 5): Home and Work first, as when the field is empty.
+    private var savedMatches: [SavedPlace] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return [] }
+        let hit: (SavedPlace) -> Bool = { p in
+            p.name.localizedStandardContains(q)
+                || (p.subtitle?.localizedStandardContains(q) ?? false)
+                || (p.role.map { $0.title.localizedStandardContains(q) } ?? false)
+        }
+        let roles = PlaceRole.allCases.compactMap { favorites.place(for: $0) }
+        var seen = Set<String>()
+        return Array((roles + favorites.items).filter { hit($0) && seen.insert($0.id).inserted }.prefix(5))
     }
 
     /// Places searched before, newest first: the history lives where you search.
@@ -209,6 +248,8 @@ struct PlaceHitRow: View {
     let resolving: String?
     let onPick: (_ save: Bool) -> Void
     @Environment(FavoritesStore.self) private var favorites
+    /// Optional: rows are also shown where the app state is not handed on (onboarding); there "Show on map" is left out.
+    @Environment(AppState.self) private var app: AppState?
 
     var body: some View {
         Button { onPick(false) } label: {
@@ -231,6 +272,12 @@ struct PlaceHitRow: View {
                 Label("Save", systemImage: isSaved ? "star.slash" : "star")
             }
             .tint(Color.inkAction)
+        }
+        // One map (UI rework step 3): a stop or place found here opens on the Map tab, its card open.
+        .contextMenu {
+            if let app, let m = hit.match {
+                Button { app.showOnMap(m) } label: { Label("Show on map", systemImage: "map") }
+            }
         }
         .accessibilityIdentifier("placeSearchResult")
     }

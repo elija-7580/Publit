@@ -825,7 +825,8 @@ final class PublitUITests: XCTestCase {
     func testF02PlanCompareAndDetail() {
         let app = launch(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan"])
         nudge(app)   // the location prompt can cover the routes
-        XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout: 10))
+        // iPhone: the planner on the map has no bar (UI rework step 4); its From/To are there on iPhone and iPad.
+        XCTAssertTrue(app.buttons["endpoint-to"].waitForExistence(timeout: 10), "the planner did not open")
         let routes = app.buttons.matching(identifier: "routeRow")
         XCTAssertTrue(routes.firstMatch.waitForExistence(timeout: timeout), "no routes found")
         sleep(1)
@@ -879,8 +880,12 @@ final class PublitUITests: XCTestCase {
 
     /// F04 Edge: empty and nonsense search input must not crash and must say so.
     func testF04SearchEdgeCases() {
-        let app = launch(["PUBLIT_TAB": "saved"])
-        app.navigationBars["Saved"].buttons["Add"].tap()
+        // The place search now lives in the planner on the map (UI rework, 2026-12-10); Trips has no Add key.
+        let app = launch()
+        app.openPlanner()
+        let to = app.buttons["endpoint-to"]
+        XCTAssertTrue(to.waitForExistence(timeout: 10), "no To field in Plan")
+        to.tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         focus(field, in: app)
@@ -891,7 +896,7 @@ final class PublitUITests: XCTestCase {
         // iOS 26 and later show a close (x) button instead of "Cancel" next to the search field.
         let close = app.buttons["Close"].exists ? app.buttons["Close"] : app.buttons["Cancel"]
         close.firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["endpoint-to"].waitForExistence(timeout: 5))
     }
 
     /// F31 The map at the top goes up with the list: after scrolling, the expand key (on the map) has
