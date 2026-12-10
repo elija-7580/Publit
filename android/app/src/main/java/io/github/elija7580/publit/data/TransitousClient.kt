@@ -251,7 +251,11 @@ class TransitousClient(
             }
         }
         job.start()
-        return job.await()
+        return try { job.await() } catch (e: kotlinx.coroutines.CancellationException) {
+            // The person's search joined an identical extra that was dropped for lack of allowance: ask again as theirs.
+            if (extra || !PlanBudget.isLimited(url) || kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]?.isActive == false) throw e
+            download(url, maxAgeSeconds, readTimeoutMs, false)
+        }
     }
 
     private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false): String {

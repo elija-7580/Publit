@@ -484,9 +484,10 @@ final class TransitousClient: @unchecked Sendable {
         let session = req.timeoutInterval > 20 && req.timeoutInterval < 60 ? slowSession : session
         // Route searches and map vehicles: Transitous' allowance per IP (`PlanBudget`).
         let limited = PlanBudget.isLimited(req.url)
-        return try await running.run(req.url?.absoluteString ?? "") {
+        let extra = PlanBudget.extra
+        @Sendable func download(extra: Bool) async throws -> (Data, Int) {
             try await Self.withRetry {
-                if limited { try await PlanBudget.shared.enter(extra: PlanBudget.extra) }
+                if limited { try await PlanBudget.shared.enter(extra: extra) }
                 do {
                     let (d, response) = try await session.data(for: req)
                     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -497,6 +498,12 @@ final class TransitousClient: @unchecked Sendable {
                     throw error
                 }
             }
+        }
+        do {
+            return try await running.run(req.url?.absoluteString ?? "") { try await download(extra: extra) }
+        } catch is CancellationError where limited && !extra && !Task.isCancelled {
+            // The person's search joined an identical extra that was dropped for lack of allowance: ask again as theirs.
+            return try await download(extra: false)
         }
     }
 
