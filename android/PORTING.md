@@ -44,7 +44,7 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 
 Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle Hauptscreens, hell/dunkel, en mit 12-h-Uhr und de). Angeglichen an docs/design und iOS:
 - `DepartureRow` wie iOS: Zeile 1 Linie + Ziel (ohne „Richtung“, eine Zeile), Zeile 2 „Steig · Uhrzeit · +2 min“ grau, rechts die Minuten mit Live-/Fahrplan-Symbol statt dem Wort „Fahrplan“ in jeder Zeile.
-- Neue Bausteine in `SharedComponents.kt`: `InkChip` (statt Material `FilterChip`, auf der Karte weiß), `InkSwitch` (aus: weiße Kugel in grauer Mulde statt Material-Lila), `TimelineTime.width` (52/70 dp, „9:57 AM“ bricht nicht mehr um; Routenschritte, Haltliste der Live-Fahrt, Umsteigeauswahl). `LineBadge(compact)` ersetzt das eigene `LegBadge`.
+- Neue Bausteine in `SharedComponents.kt`: `InkChip` (statt Material `FilterChip`, auf der Karte weiß), `InkSwitch` (an: Live-Grün wie iOS, aus: graue Kugel in heller Mulde statt Material-Lila), `TimelineTime.width` (52/70 dp, „9:57 AM“ bricht nicht mehr um; Routenschritte, Haltliste der Live-Fahrt, Umsteigeauswahl). `LineBadge(compact)` ersetzt das eigene `LegBadge`.
 - Material-Segmente (Abfahrt/Ankunft/Letzte, „Mehr Zeit zum Umsteigen“) → `BevelSegmented`.
 - Aktionen unter einer Fahrt („Anders weiterfahren“ …) als Chips in einer Reihe statt loser Textlinks.
 - Abschnittsüberschriften nicht mehr in Großbuchstaben; Fußweg zum Ziel „→ Ziel“ statt „→ END“; Mitteilungen-Text ohne „(wann, entscheidet iOS)“ auch auf Deutsch; Richtung in der Live-Fahrt mit „…“ statt abgeschnitten.

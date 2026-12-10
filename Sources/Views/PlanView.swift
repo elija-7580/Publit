@@ -436,7 +436,8 @@ struct PlanView: View {
                             if resolvingVia { ProgressView().controlSize(.small) } else {
                                 Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
                             }
-                            Text("Add stop")
+                            // One line: in German ("Halt hinzufügen") the capsule broke in two (UI audit Dec 2026).
+                            Text("Add stop").lineLimit(1).fixedSize()
                         }
                         .font(.subheadline.weight(.semibold))
                         // The chip look by hand: a custom button style in a list row with two keys lets a tap
@@ -449,6 +450,7 @@ struct PlanView: View {
                         .contentShape(Rectangle())
                     }
                     .disabled(resolvingVia)
+                    .layoutPriority(1)
                     .accessibilityIdentifier("viaAdd")
                 }
                 Button { planningSections = true } label: {

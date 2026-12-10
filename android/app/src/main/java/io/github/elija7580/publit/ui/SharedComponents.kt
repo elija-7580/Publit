@@ -296,16 +296,16 @@ object TimelineTime {
     val width: androidx.compose.ui.unit.Dp get() = if (io.github.elija7580.publit.core.Fmt.timePattern.startsWith("H")) 52.dp else 70.dp
 }
 
-/** A setting's switch (iOS `InkSwitchStyle`): ink track when on, a soft well with a grey knob when off (a white knob vanished on white cards). */
+/** A setting's switch (iOS `InkSwitchStyle`): the live green when on (an ink track vanished in dark mode), a soft well with a grey knob when off (a white knob vanished on white cards). */
 @Composable
 fun InkSwitch(on: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
     androidx.compose.material3.Switch(on, onChange, modifier, enabled = enabled,
         colors = androidx.compose.material3.SwitchDefaults.colors(
-            checkedTrackColor = ink.ink, checkedThumbColor = ink.onInk, checkedBorderColor = Color.Transparent,
+            checkedTrackColor = ink.live, checkedThumbColor = Color.White, checkedBorderColor = Color.Transparent,
             uncheckedTrackColor = ink.fill, uncheckedThumbColor = ink.muted,
             uncheckedBorderColor = Color.Transparent,
-            disabledCheckedTrackColor = ink.ink.copy(alpha = 0.3f), disabledUncheckedTrackColor = ink.fill.copy(alpha = 0.5f),
+            disabledCheckedTrackColor = ink.live.copy(alpha = 0.3f), disabledUncheckedTrackColor = ink.fill.copy(alpha = 0.5f),
             disabledUncheckedBorderColor = Color.Transparent, disabledCheckedBorderColor = Color.Transparent))
 }
 

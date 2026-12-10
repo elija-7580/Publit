@@ -123,7 +123,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
 | Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
 | Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |
-| Switch in a setting | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
+| Switch in a setting (live green when on, grey knob in a soft well when off) | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
 | Time column of a timeline (route steps, trip line, a ride's stops) | `TimelineTime.width` | `TimelineTime.width` |
 | Section header above a card | system list header | sentence case, 13 sp semibold, grey (never uppercased) |
 | Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |

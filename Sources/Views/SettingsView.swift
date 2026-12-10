@@ -430,11 +430,11 @@ struct SettingsView: View {
     @ViewBuilder
     private var stationSections: some View {
         Section {
-            Toggle(L10n.t("Platform map"), isOn: $platformMap)
+            Toggle(isOn: $platformMap) { Label(L10n.t("Platform map"), systemImage: "square.grid.3x2") }
                 .accessibilityIdentifier("settingPlatformMap")
-            Toggle(L10n.t("Departures by platform"), isOn: $byPlatform)
+            Toggle(isOn: $byPlatform) { Label(L10n.t("Departures by platform"), systemImage: "list.bullet.indent") }
                 .accessibilityIdentifier("settingByPlatform")
-            Toggle(L10n.t("Change guide"), isOn: $changeGuide)
+            Toggle(isOn: $changeGuide) { Label(L10n.t("Change guide"), systemImage: "figure.walk.motion") }
                 .accessibilityIdentifier("settingChangeGuide")
         } header: {
             Text(L10n.t("Stations"))
@@ -593,8 +593,9 @@ struct SettingsView: View {
             }
         }
         Section {
-            Link("Routing and timetables: Transitous and its data sources", destination: AppInfo.sourcesURL)
-            Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
+            // Every row of a group with its symbol, so the texts line up (UI audit Dec 2026).
+            Link(destination: AppInfo.sourcesURL) { Label("Routing and timetables: Transitous and its data sources", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+            Link(destination: AppInfo.osmCopyrightURL) { Label("Map data © OpenStreetMap contributors", systemImage: "map") }
             Toggle(isOn: $extraLive) {
                 Label("Live data from more operators", systemImage: "dot.radiowaves.left.and.right")
             }
