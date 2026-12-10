@@ -348,10 +348,11 @@ final class TransitousClient: @unchecked Sendable {
 
     static func isTooManyTrips(_ error: APIError) -> Bool { error.message.lowercased().contains("too many trips") }
 
-    /// The server's error text for diagnostics: quoted values with digits (stop IDs, times, cursors) and other
-    /// numbers removed, so nothing points to a place or a person's search.
+    /// The server's error text for diagnostics: every quoted value (stop IDs and names, times, cursors) and every
+    /// number removed, so nothing points to a place or a person's search. Only a parameter's name stays.
     static func diagnosticReason(_ message: String) -> String {
-        var text = message.replacingOccurrences(of: #""[^"]*[0-9][^"]*""#, with: "\"…\"", options: .regularExpression)
+        var text = message.replacingOccurrences(of: #"parameter "([A-Za-z]+)""#, with: "parameter <$1>", options: .regularExpression)
+        text = text.replacingOccurrences(of: #""[^"]*""#, with: "\"…\"", options: .regularExpression)
         text = text.replacingOccurrences(of: #"[0-9]+([.:\-][0-9]+)*"#, with: "#", options: .regularExpression)
         return String(text.prefix(100))
     }

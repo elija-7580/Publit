@@ -12,7 +12,9 @@ final class ServerErrorTests: XCTestCase {
         let stop = TransitousClient.diagnosticReason("Could not find timetable location \"at-PTA_at:49:1320:0:5\"")
         XCTAssertEqual(stop, "Could not find timetable location \"…\"")
         let param = TransitousClient.diagnosticReason("parameter \"time\": failed to parse timestamp \"2026-12-11T11:00:00 01:00\"")
-        XCTAssertEqual(param, "parameter \"time\": failed to parse timestamp \"…\"")
+        XCTAssertEqual(param, "parameter <time>: failed to parse timestamp \"…\"")
+        let name = TransitousClient.diagnosticReason("Could not find timetable location \"Wien Hbf\"")
+        XCTAssertEqual(name, "Could not find timetable location \"…\"")
     }
 
     func testKnownRefusals() {
