@@ -31,4 +31,14 @@ final class SupportNudgeTests: XCTestCase {
         SupportNudge.recordArrival(tripId: "b", defaults: defaults)
         XCTAssertEqual(defaults.integer(forKey: SupportNudge.arrivalsKey), 2)
     }
+
+    func testAfterAPurchaseNoCardForAYear() {
+        let defaults = UserDefaults(suiteName: "supportNudge.tests.support")!
+        defaults.removePersistentDomain(forName: "supportNudge.tests.support")
+        defaults.set(SupportNudge.arrivalsBeforeShowing, forKey: SupportNudge.arrivalsKey)
+        XCTAssertTrue(SupportNudge.shouldShow(now: now, supporter: false, defaults: defaults))
+        SupportNudge.recordSupport(now: now, defaults: defaults)
+        XCTAssertFalse(SupportNudge.shouldShow(now: now.addingTimeInterval(364 * 86_400), supporter: false, defaults: defaults))
+        XCTAssertTrue(SupportNudge.shouldShow(now: now.addingTimeInterval(366 * 86_400), supporter: false, defaults: defaults))
+    }
 }

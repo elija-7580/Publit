@@ -175,7 +175,7 @@ struct FavoritesView: View {
             let store = SupportStore.shared
             if !store.loaded { await store.load() }
             withAnimation(.snappy(duration: 0.25)) {
-                showSupport = SupportNudge.shouldShow(supporter: store.thanked || store.activeMonthly != nil)
+                showSupport = SupportNudge.shouldShow(supporter: store.thanked || store.hasMonthly)
             }
         }
         .navigationTitle("Saved")
