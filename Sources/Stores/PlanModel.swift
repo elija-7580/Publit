@@ -813,6 +813,8 @@ final class PlanModel {
             nextCursor = page
             loadedMore = true
         } catch {
+            // The page link no longer fits (HTTP 400): no further page instead of an error.
+            if TransitousClient.isBadPageCursor(error) { nextCursor = nil; return }
             if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
         }
     }
@@ -856,6 +858,7 @@ final class PlanModel {
             offerForLearning()
             earlierCursor = res.previousPageCursor
         } catch {
+            if TransitousClient.isBadPageCursor(error) { earlierCursor = nil; return }
             if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
         }
     }

@@ -279,6 +279,10 @@ class TransitousClient(
             }
             if (status == 429) throw ApiException(L10n.t("Transitous is busy right now. Try again in a moment."))
             val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
+            // A date the server has no timetable for (it keeps about a year): in words, not the server's English (as iOS).
+            if (message != null && message.lowercase().contains("outside of loaded timetable")) {
+                throw ApiException(L10n.t("There is no timetable for this date. Choose a date closer to today."))
+            }
             throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
         }
         if (memory.size > 40) memory.clear()
