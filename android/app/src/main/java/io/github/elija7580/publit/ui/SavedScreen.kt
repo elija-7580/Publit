@@ -1,6 +1,7 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
@@ -71,6 +73,9 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}) {
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
+    var showSupport by remember { mutableStateOf(io.github.elija7580.publit.core.SupportNudge.shouldShow(context)) }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item("title") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,6 +208,45 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                     }
                 }
             }
+        }
+        // Last, after everything that is the user's own: never between their places and trips.
+        if (showSupport) item("support") {
+            SupportNudgeCard(
+                open = {
+                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(io.github.elija7580.publit.core.SupportNudge.PAGE)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                },
+                dismiss = { io.github.elija7580.publit.core.SupportNudge.dismiss(context); showSupport = false })
+        }
+    }
+}
+
+/**
+ * "Support Publit" at the end of Saved, once Publit has helped for a while (iOS `SupportNudgeCard`): a row
+ * that opens publit.eu (heart, why support matters in one sentence) and under it "Not now", which puts
+ * it away for half a year.
+ */
+@Composable
+private fun SupportNudgeCard(open: () -> Unit, dismiss: () -> Unit) {
+    val ink = LocalInk.current
+    val openSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val hideSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    InkCard(Modifier.padding(top = 8.dp)) {
+        Row(Modifier.fillMaxWidth().pressFeel(openSource, 0.985f).pressClick(openSource, onClick = open).padding(14.dp),
+            verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(36.dp).background(Signature, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Favorite, null, Modifier.size(18.dp), tint = LightInk.ink)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(L10n.t("Support Publit"), color = ink.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(L10n.t("Publit has no ads and no tracking. Your support pays for servers and keeps development going."),
+                    color = ink.muted, fontSize = 13.sp)
+            }
+        }
+        Divider()
+        Box(Modifier.fillMaxWidth().pressFeel(hideSource, 0.985f).pressClick(hideSource, onClick = dismiss).padding(vertical = 12.dp),
+            contentAlignment = Alignment.Center) {
+            Text(L10n.t("Not now"), color = ink.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

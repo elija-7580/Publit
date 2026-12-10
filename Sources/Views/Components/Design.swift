@@ -231,9 +231,9 @@ struct SoonBanner: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
-                .font(.body.weight(.semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.ink)
-                .frame(width: 36, height: 36)
+                .frame(width: 34, height: 34)
                 .background(Color.inkFill, in: Circle())
                 .accessibilityHidden(true)
             Text(verbatim: title)

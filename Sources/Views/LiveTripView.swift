@@ -239,6 +239,8 @@ struct LiveTripView: View {
             // A trip that arrived on time is the moment to ask for a rating (`ReviewPrompt`).
             // Asked before the trip stops, while this screen (and its environment action) is still there.
             if ReviewPrompt.recordArrival(trip.itinerary, tripId: trip.id) { requestReview() }
+            // Every arrived trip counts towards the quiet "Support Publit" card in Saved (`SupportNudge`).
+            SupportNudge.recordArrival(tripId: trip.id)
             Task { await TripSession.stop(trip, in: trips) }
         }
         .sensoryFeedback(trigger: feedback) { _, _ in

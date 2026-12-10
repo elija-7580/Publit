@@ -586,6 +586,10 @@ So läuft es:
 - `data/TripLive.kt`: eine Fahrt ist live, sobald ein Halt live ist (`arrival/departureTimestampReason` OBSERVED/PREDICTED/PROPAGATED, neu in `Place`); MOTIS' `realTime` schaut nur auf Start und Ziel der Fahrt. Die Abfahrt, aus der die Fahrt geöffnet wurde (auch mit VRR-/EFA-Korrektur aus `LiveOverlay`), gibt Live-Gleis und Verspätung an die folgenden Halte ohne eigene Live-Zeit (nur später). In `TripScreen`, `VehicleTracking`, Fahrzeug der Karte (Plan from this vehicle).
 - `LiveTripMemory`: Korrekturen aus `LiveOverlay` (Tafel, Routen) 20 min je Fahrt; `LiveMap.build(known = …)` verschiebt Fahrzeuge ohne Transitous-Live-Zeit um diese Verspätung (`knownShift`). Keine zusätzlichen Abfragen. Test `TripLiveTest`.
 
+## Unterstützen-Hinweis in Gespeichert (2026-12-10, Port von iOS `SupportNudge`)
+
+- [x] `core/SupportNudge.kt` + `SupportNudgeCard` in `SavedScreen.kt`: ab der zehnten Live-Fahrt, die von selbst am Ziel geendet hat (`LiveTrip.kt` zählt neben `ReviewPrompt`), steht am Ende von „Saved“ eine Karte „Support Publit“ mit dem Satz aus dem Unterstützen-Screen; Tipp öffnet publit.eu/unterstuetzen (keine Käufe in der App), „Not now“ blendet sie 180 Tage aus. Kein Dialog, nie während einer Fahrt. Anders als iOS weiß Android nicht, wer schon unterstützt. Test `SupportNudgeTest`. Nicht am Gerät getestet.
+
 ## Bewertung erbitten (2026-12-09, Port von iOS `ReviewPrompt`, Marketingstrategie)
 
 - [x] `core/ReviewPrompt.kt`: Endet eine Live-Fahrt von selbst am Ziel mit höchstens 5 min Verspätung, zählt sie als gelungen. Ab der dritten fragt ein eigener Dialog (`ReviewAskDialog` in `PublitApp`, Texte in `tools/strings-android.json`) „Enjoying Publit?“ mit „Rate Publit“ (öffnet `market://`, sonst die Play-Webseite) und „Not now“; höchstens einmal je `versionName` und alle 120 Tage; jede Fahrt zählt nur einmal (zuletzt gezählte Fahrt-ID). Keine Google-Bibliothek (In-App-Review-API aus Play Core ist verboten, siehe `check-foss-apk.sh`): gefragt wird nur, wenn Google Play die App installiert hat (`getInstallSourceInfo`), Installationen aus GitHub/F-Droid nie. Test `ReviewPromptTest`. Nicht am Gerät getestet.
