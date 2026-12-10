@@ -224,19 +224,40 @@ private struct LiveBarInsetKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
 
+/// The live bar's top edge on screen (global), nil while there is no bar.
+private struct LiveBarTopKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private struct LiveBarTopPreference: PreferenceKey {
+    static var defaultValue: CGFloat? { nil }
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
+}
+
+private struct PinnedBottomPreference: PreferenceKey {
+    static var defaultValue: CGFloat { 0 }
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 extension EnvironmentValues {
     var liveBarInset: CGFloat {
         get { self[LiveBarInsetKey.self] }
         set { self[LiveBarInsetKey.self] = newValue }
     }
+    var liveBarTop: CGFloat? {
+        get { self[LiveBarTopKey.self] }
+        set { self[LiveBarTopKey.self] = newValue }
+    }
 }
 
 private struct LiveTripBarHost: ViewModifier {
     @State private var height: CGFloat = 0
+    @State private var top: CGFloat?
 
     func body(content: Content) -> some View {
         content
             .environment(\.liveBarInset, height)
+            .environment(\.liveBarTop, height > 0 ? top : nil)
             // Everything in the tab keeps clear of the bar, not only lists: buttons and notes
             // pinned to the bottom (Plan's search key, "Updated", map controls) were hidden behind it.
             // Scrolling content still runs under it.
@@ -247,8 +268,15 @@ private struct LiveTripBarHost: ViewModifier {
                     .background {
                         GeometryReader { proxy in
                             Color.clear.preference(key: LiveBarHeightKey.self, value: proxy.size.height)
+                                .preference(key: LiveBarTopPreference.self, value: proxy.frame(in: .global).minY)
                         }
                     }
+            }
+            .onPreferenceChange(LiveBarTopPreference.self) { value in
+                guard let value, abs(value - (top ?? -1)) > 0.5 else { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { top = value }
             }
             .onPreferenceChange(LiveBarHeightKey.self) { value in
                 // Geometry must not inherit row/appearance animations and bounce the list.
@@ -257,6 +285,38 @@ private struct LiveTripBarHost: ViewModifier {
                 transaction.disablesAnimations = true
                 withTransaction(transaction) { height = value }
             }
+    }
+}
+
+/// A bar pinned to the bottom of a pushed screen (Route's Start, Save, Calendar … bar) stays above the
+/// live bar. Pushed screens do not always get the tab's bottom padding (see `LiveTripBarHost`), and then
+/// the live bar lay over the whole action bar (feedback on build 156: "while a trip runs I can't start,
+/// save or add to the calendar"). The bar's lower edge is measured on screen; where it reaches below the
+/// live bar's top, it is lifted by that much (a filled strip under it, hidden by the live bar). Where the
+/// padding did arrive the two edges meet and nothing changes.
+private struct ClearOfLiveBar: ViewModifier {
+    @Environment(\.liveBarTop) private var liveTop
+    /// Zero in sheets and screens without the bar (they reset it), where the bar's top does not apply.
+    @Environment(\.liveBarInset) private var liveInset
+    @State private var bottom: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let lift = liveInset > 0 ? liveTop.map { max(0, bottom - $0) } ?? 0 : 0
+        VStack(spacing: 0) {
+            content
+            if lift > 0.5 { Color.surface.frame(height: lift).accessibilityHidden(true) }
+        }
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: PinnedBottomPreference.self, value: proxy.frame(in: .global).maxY)
+            }
+        }
+        .onPreferenceChange(PinnedBottomPreference.self) { value in
+            guard abs(value - bottom) > 0.5 else { return }
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { bottom = value }
+        }
     }
 }
 
@@ -270,4 +330,6 @@ extension View {
     /// Install once, on the tab's NavigationStack. Sheets with no bar reset liveBarInset to zero.
     func liveTripBar() -> some View { modifier(LiveTripBarHost()) }
     func liveBarPadding() -> some View { modifier(LiveBarPadding()) }
+    /// For a bar pinned to the bottom of a screen: kept above the live bar (`ClearOfLiveBar`).
+    func clearOfLiveBar() -> some View { modifier(ClearOfLiveBar()) }
 }

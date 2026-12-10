@@ -115,7 +115,8 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Map of a stop (stop or platforms, you) | `StopMap` | `PublitMap` in `MapHero` |
 | Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
 | Disruptions on a route, ride or line map (red dashed closed stretch, warning sign at a stop) | `DisruptionMarks` (`DisruptionMap`) | `DisruptionMarks` (`DisruptionMap`) |
-| Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
+| Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` (`action:` makes the whole row the button) | `DiagramRow` |
+| A line with a symbol in a card ("Not right?", "Reminder set", ride summary, ride actions) | `.labelStyle(.cardRow)` / `.cardRowInfo` (`CardRowLabelStyle`) | — |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
 | Line badge | `LineBadge` | `LineBadge` (`compact` in route steps) |
@@ -130,6 +131,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
+| A bar pinned to the bottom of a screen (kept above the live trip bar) | `.clearOfLiveBar()` | — (Scaffold `bottomBar` pads the content) |
 | Data gaps | `CoverageBanner` | `CoverageBanner` |
 | Offline / old times | `OfflineNote` | `OfflineNote` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |

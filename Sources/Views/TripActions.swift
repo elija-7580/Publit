@@ -370,7 +370,7 @@ struct RideTicketButton: View {
     }
 
     private func label(_ text: String) -> some View {
-        Label(text, systemImage: "ticket").font(.subheadline.weight(.semibold))
+        Label(text, systemImage: "ticket").labelStyle(.cardRow)
     }
 }
 

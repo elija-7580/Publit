@@ -22,7 +22,6 @@ struct LiveTripView: View {
     @State private var announced: Set<String> = []
     @State private var feedback = 0
     @State private var feedbackKind: GuideCue.Kind = .stage
-    @State private var showTickets = false
     /// A stage picked by hand; nil follows the trip.
     @State private var picked: String?
     /// The whole trip on the map instead of one stage (first card of the pager).
@@ -241,13 +240,6 @@ struct LiveTripView: View {
             // Asked before the trip stops, while this screen (and its environment action) is still there.
             if ReviewPrompt.recordArrival(trip.itinerary, tripId: trip.id) { requestReview() }
             Task { await TripSession.stop(trip, in: trips) }
-        }
-        .sheet(isPresented: $showTickets) {
-            NavigationStack {
-                TripPassesView(tripId: trip.id, at: now)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showTickets = false } } }
-            }
-            .environment(\.liveBarInset, 0)
         }
         .sensoryFeedback(trigger: feedback) { _, _ in
             feedbackKind == .platform || feedbackKind == .delay ? SensoryFeedback.warning : SensoryFeedback.impact(weight: .heavy, intensity: 1)
@@ -538,9 +530,9 @@ struct LiveTripView: View {
             TrainDivisionNotice(leg: leg)
             CrowdingRow(leg: leg)
             ServiceAlertsView(alerts: leg.serviceAlerts)
-            Label(rideSummary, systemImage: "arrow.right.circle")
-                .font(.subheadline).foregroundStyle(.secondary)
-            ticketRow
+            // One shared line style with "Not right?" and the reminder; the ticket is the key at the top.
+            Label(rideSummary, systemImage: "arrow.right")
+                .labelStyle(.cardRowInfo)
             GetOffButton(leg: leg)
         }
     }
@@ -608,7 +600,6 @@ struct LiveTripView: View {
                 guide
             }
             ServiceAlertsView(alerts: leg.serviceAlerts)
-            ticketRow
             GetOffButton(leg: leg)
         }
         // The change after this ride sits where it happens: under the stop you get off at, followed by the
@@ -691,17 +682,6 @@ struct LiveTripView: View {
     }
 
     // MARK: Helpers
-
-    /// Opens the tickets valid for this trip (from the wallet), right where you board.
-    @ViewBuilder
-    private var ticketRow: some View {
-        if Features.passes, !passes.passes(forTrip: trip.id, at: now).isEmpty {
-            Button { showTickets = true } label: {
-                Label("Show ticket", systemImage: "ticket")
-            }
-            .accessibilityIdentifier("guideShowTicket")
-        }
-    }
 
     /// Spoken directions, the map look (the same setting as the Map tab) and ending the trip.
     private var tripMenu: some View {
