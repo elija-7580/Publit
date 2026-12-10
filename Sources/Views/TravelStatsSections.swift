@@ -92,15 +92,15 @@ struct TravelStatsSections: View {
     private func barChart(_ s: TravelStats.Summary) -> some View {
         let lo = s.bars.first?.index ?? 0, hi = s.bars.last?.index ?? 0
         return Chart(s.bars) { bar in
-            BarMark(x: .value("Period", bar.index), y: .value("Trips", bar.trips), width: .ratio(0.7))
+            BarMark(x: .value("Period", Double(bar.index)), y: .value("Trips", bar.trips), width: .ratio(0.7))
                 .foregroundStyle(bar.isCurrent ? Color.ink : Color.ink.opacity(0.35))
                 .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
         }
-        .chartXScale(domain: (lo - 0.5)...(hi + 0.5))
+        .chartXScale(domain: (Double(lo) - 0.5)...(Double(hi) + 0.5))
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks(values: axisValues(s.bars)) { value in
-                AxisValueLabel { if let i = value.as(Int.self) { Text(verbatim: label(i)) } }.font(.caption2)
+            AxisMarks(values: axisValues(s.bars).map(Double.init)) { value in
+                AxisValueLabel { if let i = value.as(Double.self) { Text(verbatim: label(Int(i))) } }.font(.caption2)
             }
         }
         .frame(height: 110)
