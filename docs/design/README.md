@@ -128,7 +128,10 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
 | Data gaps | `CoverageBanner` | `CoverageBanner` |
-| Offline / old times | `OfflineNote` | `OfflineNote` |
+| Offline / old times (trips and routes; boards use the next row) | `OfflineNote` | `OfflineNote` |
+| A board read from a downloaded offline timetable ("Offline timetable from <date>, no live data." with Try again) | `OfflinePackNote` | `OfflinePackNote` |
+| The map drawn from a downloaded offline map ("Offline map, <country>, built <date>", or "No offline map for this area") | — (maps are Apple's) | `OfflineMapNote` (in `PublitMap`) |
+| A download under way (bar, "12 MB of 80 MB", Cancel) | `DownloadProgress` | `DownloadProgress` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
 

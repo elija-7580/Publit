@@ -2,7 +2,10 @@ package io.github.elija7580.publit.ui
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -100,11 +103,41 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); holder.destroy() }
     }
-    AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
-        holder.inset((bottomInset.value * holder.density).toInt())
-        holder.compass(compassBottom?.let { (it.value * holder.density).toInt() })
-        holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
-        holder.update(content, camera, dark, moving)
+    // Offline maps (10.12.2026): with the phone really offline, the map is drawn from a downloaded country pack that covers it.
+    val offline by io.github.elija7580.publit.data.NetworkState.offline.collectAsState()
+    val packs by io.github.elija7580.publit.data.OfflineMaps.installed.collectAsState()
+    val isOffline = offline && io.github.elija7580.publit.data.NetworkState.isOffline()
+    val pack = if (isOffline) io.github.elija7580.publit.data.OfflineDecision.covering(packs, cameraCenter(camera)) else null
+    androidx.compose.foundation.layout.Box(modifier) {
+        AndroidView({ holder.view }, Modifier.matchParentSize().then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
+            holder.inset((bottomInset.value * holder.density).toInt())
+            holder.compass(compassBottom?.let { (it.value * holder.density).toInt() })
+            holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
+            holder.offlinePack = pack
+            holder.update(content, camera, dark, moving)
+        }
+        if (isOffline) OfflineMapNote(pack, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
+    }
+}
+
+/** Where a camera looks: its centre, or the middle of the points it fits. */
+private fun cameraCenter(camera: MapCamera): LatLon? = when (camera) {
+    is MapCamera.Around -> camera.center
+    is MapCamera.Follow -> camera.center
+    is MapCamera.Fit -> camera.points.takeIf { it.isNotEmpty() }?.let { p -> LatLon(p.sumOf { it.lat } / p.size, p.sumOf { it.lon } / p.size) }
+}
+
+/** "Offline map, Croatia, built 1 Dec 2026", or "No offline map for this area": a small capsule over an offline map. */
+@Composable
+private fun OfflineMapNote(pack: io.github.elija7580.publit.data.InstalledPack?, modifier: Modifier) {
+    val ink = LocalInk.current
+    val text = if (pack != null) {
+        io.github.elija7580.publit.core.L10n.f("Offline map, %@, built %@", pack.displayName, pack.mapBuilt?.let { OfflinePackText.date(it) } ?: "")
+    } else io.github.elija7580.publit.core.L10n.t("No offline map for this area")
+    androidx.compose.material3.Surface(modifier.padding(top = androidx.compose.ui.unit.Dp(8f)), shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        color = ink.surface, shadowElevation = androidx.compose.ui.unit.Dp(2f)) {
+        androidx.compose.material3.Text(text, color = ink.ink, fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
+            modifier = Modifier.padding(horizontal = androidx.compose.ui.unit.Dp(12f), vertical = androidx.compose.ui.unit.Dp(5f)))
     }
 }
 
@@ -263,8 +296,12 @@ private class MapHolder(ctx: Context) {
         map = null; style = null
     }
 
+    /** The downloaded pack the map is drawn from while the phone is offline; null draws OpenFreeMap's online style. */
+    var offlinePack: io.github.elija7580.publit.data.InstalledPack? = null
+    private var shownPack: io.github.elija7580.publit.data.InstalledPack? = null
+
     fun update(content: MapContent, camera: MapCamera, dark: Boolean, moving: List<MapContent.Dot> = emptyList()) {
-        val changed = content != this.content || dark != this.dark
+        val changed = content != this.content || dark != this.dark || offlinePack != shownPack
         val moved = moving !== this.moving
         this.content = content; this.camera = camera; this.dark = dark; this.moving = moving
         if (changed || camera != shownCamera) refresh()
@@ -273,16 +310,31 @@ private class MapHolder(ctx: Context) {
 
     private fun refresh() {
         val m = map ?: return
-        val url = when {
-            dark -> "https://tiles.openfreemap.org/styles/dark"
-            base == "standard" -> "https://tiles.openfreemap.org/styles/liberty"
-            else -> "https://tiles.openfreemap.org/styles/positron"
+        val look = when {
+            dark -> "dark"
+            base == "standard" -> "liberty"
+            else -> "positron"
         }
+        val pack = offlinePack
+        shownPack = pack
+        val packFile = pack?.let { io.github.elija7580.publit.data.OfflineMaps.mapFile(it.id) }?.takeIf { it.exists() }
+        val url = if (packFile != null) "offline:${pack!!.id}:${pack.mapBuiltUtc}:$look" else "https://tiles.openfreemap.org/styles/$look"
         if (url != styleUrl) {
             styleUrl = url
             style = null
-            m.setStyle(Style.Builder().fromUri(url)) { s ->
+            val builder = if (packFile != null) {
+                // The online look on the pack's own tiles, else a plain style (OfflineMapStyle).
+                val tiles = io.github.elija7580.publit.data.OfflineMapStyle.pmtilesUrl(packFile)
+                val saved = io.github.elija7580.publit.data.OfflineMapStyle.saved(io.github.elija7580.publit.data.OfflineMaps.stylesDir(), look)
+                Style.Builder().fromJson(saved?.let { io.github.elija7580.publit.data.OfflineMapStyle.offline(it, tiles) }
+                    ?: io.github.elija7580.publit.data.OfflineMapStyle.plain(tiles, dark))
+            } else Style.Builder().fromUri(url)
+            m.setStyle(builder) { s ->
                 if (destroyed || styleUrl != url) return@setStyle
+                // The online style as loaded, kept for the offline map (before our own layers are added).
+                if (packFile == null) runCatching { s.json }.getOrNull()?.let { json ->
+                    Thread { io.github.elija7580.publit.data.OfflineMapStyle.save(io.github.elija7580.publit.data.OfflineMaps.stylesDir(), look, json) }.start()
+                }
                 runCatching { setup(s) }
                 style = s
                 refresh()

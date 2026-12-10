@@ -93,7 +93,7 @@ fun PublitAppIcon(size: Dp) {
 @Composable
 fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory: () -> Unit = {}, onTickets: () -> Unit = {},
                    /** Opens the optional account: "account" (sign in) or "profile" (the signed-in account). */
-                   onAccount: (String) -> Unit = {}, onBack: () -> Unit) {
+                   onAccount: (String) -> Unit = {}, onOfflineMaps: () -> Unit = {}, onBack: () -> Unit) {
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -343,6 +343,9 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                 }
                 item {
                     Group(L10n.t("Data")) {
+                        // One download per country: its map and timetable, used only when the phone has no connection.
+                        LinkRow(L10n.t("Offline maps")) { onOfflineMaps() }
+                        Line()
                         LinkRow(L10n.t("Export my data")) { io.github.elija7580.publit.DataExport.share(context) }
                     }
                 }
@@ -437,7 +440,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
-    DATA("Data", Icons.Filled.Storage, listOf("Data sources", "Export my data")),
+    DATA("Data", Icons.Filled.Storage, listOf("Data sources", "Offline maps", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Send crash reports", "Share diagnostics", "Report a problem", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));
 

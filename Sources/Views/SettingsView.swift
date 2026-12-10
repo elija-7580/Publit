@@ -522,6 +522,11 @@ struct SettingsView: View {
                 Label("Own timetables", systemImage: "calendar.badge.plus")
             }
             .accessibilityIdentifier("ownTimetables")
+            // One download per country, used only when the iPhone has no connection (10.12.2026).
+            NavigationLink { OfflineMapsView() } label: {
+                Label("Offline maps", systemImage: "arrow.down.circle")
+            }
+            .accessibilityIdentifier("offlineMaps")
             if let exportURL {
                 ShareLink(item: exportURL) {
                     Label("Export my data", systemImage: "square.and.arrow.up.on.square")

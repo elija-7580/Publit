@@ -24,7 +24,12 @@ struct PublitApp: App {
         // Opt-in ride detection (#239): iOS relaunches Publit in the background for a visit without
         // showing a window, so the location delegate must be there before any view appears.
         Task { @MainActor in AutoRideDetector.shared.resume() }
-        // Offline copies older than a week are no use for departures or routes.
+        // Offline maps (10.12.2026): whether the phone is really offline, the downloaded country timetables, and the boards
+        // falling back to them only then (no old copy of a board is ever offered any more).
+        NetworkState.shared.start()
+        TransitousClient.shared.useOfflineBoards(OfflineTimetable())
+        Task { @MainActor in OfflineMapStore.shared.start() }
+        // Offline copies older than a week are no use for routes (departure boards are no longer kept on disk).
         DispatchQueue.global(qos: .utility).async { TransitousClient.shared.cache.prune(olderThan: 7 * 24 * 3600) }
     }
 

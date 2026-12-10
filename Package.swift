@@ -13,6 +13,11 @@ let core = [
     "API/ResponseCache.swift",
     "API/MapStopCache.swift",
     "API/TripRefreshCoordinator.swift",
+    // Offline maps (10.12.2026): the catalogue, update and download checks, and the offline timetable (its SQLite reader
+    // only where SQLite3 can be imported). The store, downloader and screen are app-only.
+    "API/MapPacks.swift",
+    "API/ScheduleBoard.swift",
+    "API/SchedulePackReader.swift",
     "App/AppInfo.swift",
     "Models/TransitModels.swift",
     "Models/RouteBuilder.swift",

@@ -22,6 +22,8 @@ struct NearbyView: View {
     @State private var groups: [StopGroup] = []
     @State private var isLoading = false
     @State private var errorMessage: String?
+    /// Set while the board comes from a downloaded offline timetable (the phone is offline).
+    @State private var offlinePack: OfflinePackSource?
     /// Mode filter, kept between launches ("I never take the bus").
     @AppStorage("nearbyModes") private var storedModes = ""
     /// Stops hidden for good (wish #38) and kinds shown less (wish #39), see `NearbyPrefs`.
@@ -135,7 +137,9 @@ struct NearbyView: View {
             if hero { MapHeroSpace() }
             goSection(search: true)
             activeTripSection
-            OfflineNote()
+            if let offlinePack {
+                OfflinePackNote(source: offlinePack) { Task { await load(force: true) } }
+            }
             if !location.isDenied, availableGroups.count > 1 || filter.isActive {
                 ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
             }
@@ -273,7 +277,7 @@ struct NearbyView: View {
             // The station sits right on its first departure, without an empty band between.
             .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 16))
             ForEach(group.departures.prefix(5)) { st in
-                if st.ownTimetable != nil {
+                if st.ownTimetable != nil || st.isOfflineTimetable {
                     // An own timetable has no trip page (the server does not know the trip).
                     DepartureRow(stopTime: st)
                 } else {
@@ -462,6 +466,7 @@ struct NearbyView: View {
             HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
             groups = regrouped
             farDistance = Self.far(regrouped)
+            offlinePack = res.offlinePack
             loadedCenter = here
             loadedModes = modes
             loadedAt = Date()
@@ -583,6 +588,8 @@ struct StopDeparturesView: View {
     @State private var departures: [StopTime] = []
     @State private var alerts: [Alert] = []
     @State private var errorMessage: String?
+    /// Set while the board comes from a downloaded offline timetable (the phone is offline); Try again asks the map again.
+    @State private var offlinePack: OfflinePackSource?
     @State private var loaded = false
     @State private var lastUpdated: Date?
     @State private var mode: Mode = .departures
@@ -684,7 +691,9 @@ struct StopDeparturesView: View {
                 }
             }
             Section {
-                OfflineNote()
+                if let offlinePack {
+                    OfflinePackNote(source: offlinePack) { Task { await load() } }
+                }
                 if let errorMessage, departures.isEmpty {
                     Text(errorMessage).foregroundStyle(.secondary)
                 } else if errorMessage != nil, let lastUpdated {
@@ -703,7 +712,7 @@ struct StopDeparturesView: View {
                 switch mode {
                 case .departures:
                     ForEach(onPlatform) { st in
-                        if st.ownTimetable != nil {
+                        if st.ownTimetable != nil || st.isOfflineTimetable {
                             // Own timetable (#171): no trip page, the server does not know the trip.
                             DepartureRow(stopTime: st)
                         } else {
@@ -718,7 +727,7 @@ struct StopDeparturesView: View {
                     ForEach(chosen.map { [$0] } ?? groups) { g in
                         PlatformHeaderRow(group: g)
                         ForEach(g.departures) { st in
-                            if st.ownTimetable != nil {
+                            if st.ownTimetable != nil || st.isOfflineTimetable {
                                 DepartureRow(stopTime: st)
                             } else {
                                 NavigationLink {
@@ -728,7 +737,7 @@ struct StopDeparturesView: View {
                         }
                     }
                 case .lines:
-                    ForEach(LineGrouping.lines(shown.filter { $0.ownTimetable == nil })) { line in
+                    ForEach(LineGrouping.lines(shown.filter { $0.ownTimetable == nil && !$0.isOfflineTimetable })) { line in
                         let savedLine = SavedLine(stopTime: line.first, stopId: stopId, stopName: name, at: coordinate, direction: false)
                         NavigationLink {
                             LineDetailView(line: LineRef(saved: savedLine), initialDepartures: shown)
@@ -742,7 +751,7 @@ struct StopDeparturesView: View {
                         }
                     }
                     // Own timetables (#171): shown, but no line page (the server does not know the line).
-                    ForEach(LineGrouping.lines(shown.filter { $0.ownTimetable != nil })) { line in
+                    ForEach(LineGrouping.lines(shown.filter { $0.ownTimetable != nil || $0.isOfflineTimetable })) { line in
                         LineAtStopRow(line: line)
                     }
                 }
@@ -835,6 +844,7 @@ struct StopDeparturesView: View {
             departures = StopTime.upcoming(all)
             if !filter.isActive { available = ModeGroup.present(in: all.map(\.mode)) }
             alerts = Alert.relevant((res.place?.alertsList ?? []) + res.stopTimes.flatMap { $0.place.alertsList })
+            offlinePack = res.offlinePack
             errorMessage = nil
             lastUpdated = Date()
         } catch {

@@ -53,7 +53,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
             + (Features.passes ? ["Tickets on Apple Watch"] : [])
         case .notifications: return ["Disruptions on saved lines"]
-        case .data: return (ICloudSync.isAvailable ? ["Sync with iCloud"] : []) + ["Data sources", "Own timetables", "Export my data"]
+        case .data: return (ICloudSync.isAvailable ? ["Sync with iCloud"] : []) + ["Data sources", "Own timetables", "Offline maps", "Export my data"]
         case .diagnostics: return ["Send crash reports", "Share diagnostics", "Report a problem", "Delete diagnostics"]
         case .about: return ["Source code and feedback", "Privacy policy", "Version"]
         }

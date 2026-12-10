@@ -214,6 +214,8 @@ data class StopTimesResponse(
     val nextPageCursor: String? = null,
     /** Nearby: every station the map found around the point, also those with no departures. */
     val stations: List<Place> = emptyList(),
+    /** Set when the board was read from a downloaded offline timetable, not the map (never sent or stored). */
+    @kotlinx.serialization.Transient val offlinePack: OfflinePackSource? = null,
 )
 
 @Serializable

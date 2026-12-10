@@ -8,10 +8,20 @@ import io.github.elija7580.publit.data.HttpDeadline
 import io.github.elija7580.publit.data.ApiAnswer
 import io.github.elija7580.publit.data.GraphTransport
 import io.github.elija7580.publit.data.TransitousClient
+import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiException
+import io.github.elija7580.publit.data.ApiProblem
+import io.github.elija7580.publit.data.OfflineBoards
+import io.github.elija7580.publit.data.OfflinePackSource
+import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.StopTime
+import io.github.elija7580.publit.data.StopTimesResponse
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -21,6 +31,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URL
 import java.nio.file.Files
+import java.time.Instant
 import kotlin.concurrent.thread
 
 /** Overall limit for whole requests (Publit#218): an answer that trickles in byte by byte still ends. */
@@ -122,14 +133,79 @@ class RequestDeadlineTest {
         assertTrue((System.nanoTime() - started) / 1_000_000 < 4_000)
     }
 
-    @Test fun routerFallsBackToTheOfflineCopy() = runBlocking {
+    /** The downloaded timetables, as a test sets them: whether the phone is offline and what the pack holds. */
+    private class FakeOffline(val offline: Boolean, val holds: Boolean) : OfflineBoards {
+        var asked = 0
+        override fun deviceOffline() = offline
+        private fun answer(): StopTimesResponse? {
+            asked++
+            if (!holds) return null
+            val place = Place(name = "Test", stopId = "7", lat = 48.2, lon = 16.37, tz = "Europe/Zagreb")
+            val at = Instant.parse("2026-12-07T10:00:00Z")
+            return StopTimesResponse(
+                stopTimes = listOf(StopTime(place = place.copy(departure = at, scheduledDeparture = at), mode = "BUS", tripId = "offline:1")),
+                offlinePack = OfflinePackSource("Croatia", Instant.parse("2026-12-01T00:00:00Z")),
+            )
+        }
+        override suspend fun board(stopId: String, from: Instant, count: Int, windowSeconds: Int?) = answer()
+        override suspend fun nearby(near: LatLon, radius: Int, count: Int) = answer()
+    }
+
+    @Test fun boardsKeepNoCopyOnDisk() = runBlocking {
         val cache = Files.createTempDirectory("deadline").toFile()
-        // A first, good answer leaves the offline copy on disk.
+        // A first, good answer used to leave an offline copy of the board on disk (until 10.12.2026).
         TransitousClient(cacheDir = cache, transport = FakeTransport()).departures(near, radius = 300, count = 10)
-        // A new client (empty memory, as after a restart) finds the connection lost: the copy comes back, with its note.
+        // A new client (empty memory, as after a restart) finds the connection lost: no old board comes back.
         val client = TransitousClient(cacheDir = cache, transport = FakeTransport(failing = true))
-        val res = client.departures(near, radius = 300, count = 10)
+        try {
+            client.departures(near, radius = 300, count = 10)
+            fail("an old board must not come back as the answer")
+        } catch (e: IOException) {
+            assertNull(client.offlineFrom.value)
+        }
+    }
+
+    @Test fun offlinePhoneReadsTheDownloadedTimetable() = runBlocking {
+        val client = TransitousClient(transport = FakeTransport(failing = true), offline = FakeOffline(offline = true, holds = true))
+        val res = client.departures("7", count = 10)
         assertEquals(1, res.stopTimes.size)
-        assertNotNull(client.offlineFrom.value)
+        assertFalse(res.stopTimes.single().realTime)
+        assertNotNull(res.offlinePack)
+    }
+
+    @Test fun onlinePhoneShowsTheFailureNotThePack() = runBlocking {
+        val packs = FakeOffline(offline = false, holds = true)
+        val client = TransitousClient(transport = FakeTransport(failing = true), offline = packs)
+        try {
+            client.departures(near, radius = 300, count = 10)
+            fail("a failed request with the phone online is not proof of being offline")
+        } catch (e: IOException) {
+            assertTrue(e !is ApiException)
+            assertEquals(0, packs.asked)
+        }
+    }
+
+    @Test fun offlineWithoutPackSaysSo() = runBlocking {
+        val client = TransitousClient(transport = FakeTransport(failing = true), offline = FakeOffline(offline = true, holds = false))
+        try {
+            client.departures("7", count = 10)
+            fail("no pack must not be an empty board")
+        } catch (e: ApiException) {
+            assertEquals(L10n.t("No offline map for this area. Download one in Settings → Data → Offline maps."), e.message)
+        }
+    }
+
+    @Test fun refusedAnswerIsNeverReplacedByThePack() = runBlocking {
+        val packs = FakeOffline(offline = true, holds = true)
+        val refusing = object : GraphTransport {
+            override suspend fun get(path: String, query: List<Pair<String, String>>): ApiAnswer = throw ApiProblem(404, "NOT_FOUND", "Not found")
+            override suspend fun post(path: String, json: String): ApiAnswer = throw IOException("not used")
+        }
+        try {
+            TransitousClient(transport = refusing, offline = packs).departures("7", count = 10)
+            fail("the server answered: its answer stands")
+        } catch (e: ApiException) {
+            assertEquals(0, packs.asked)
+        }
     }
 }

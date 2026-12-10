@@ -68,6 +68,9 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     var departures by remember { mutableStateOf<List<StopTime>>(emptyList()) }
     var alerts by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.Alert>()) }
     var error by remember { mutableStateOf<String?>(null) }
+    /** Set while the board comes from a downloaded offline timetable (the phone is offline); Try again asks the map again. */
+    var offlineSource by remember { mutableStateOf<io.github.elija7580.publit.data.OfflinePackSource?>(null) }
+    var retry by remember { mutableStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
     var at by remember { mutableStateOf<io.github.elija7580.publit.core.LatLon?>(null) }
     var showLines by rememberSaveable { mutableStateOf(false) }
@@ -76,12 +79,13 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(15_000) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-    LaunchedEffect(stopId, filter) {
+    LaunchedEffect(stopId, filter, retry) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 try {
                     val res = client.departures(stopId, 60, if (exact) null else 150, filter.apiValue)
                     departures = StopTime.upcoming(res.stopTimes)
+                    offlineSource = res.offlinePack
                     if (at == null) at = (res.place ?: res.stopTimes.firstOrNull()?.place)?.coordinate
                     if (!filter.isActive) available = ModeGroup.present(res.stopTimes.map { it.mode })
                     alerts = Alerts.relevant(res.place?.alertsList.orEmpty() + res.stopTimes.flatMap { it.place.alertsList })
@@ -137,7 +141,8 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 }
                 MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
             } }
-            item("offline") { OfflineNote(client) }
+            // The board's times from the downloaded timetable (the old copies of earlier answers are gone, 10.12.2026).
+            offlineSource?.let { source -> item("offline") { OfflinePackNote(source) { retry++ } } }
             if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
             item("mode") {
                 BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),
@@ -172,12 +177,13 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                         if (showLines) {
                             LineGrouping.lines(shown).forEachIndexed { i, line ->
                                 if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                                Box(Modifier.clickable { at?.let { c -> onOpenLine?.invoke(io.github.elija7580.publit.data.SavedLine.of(line.first, stopId, name, c)) } }) { LineRow(line, now) }
+                                Box(Modifier.clickable(enabled = offlineSource == null) { at?.let { c -> onOpenLine?.invoke(io.github.elija7580.publit.data.SavedLine.of(line.first, stopId, name, c)) } }) { LineRow(line, now) }
                             }
                         } else {
                             listed.forEachIndexed { i, st ->
                                 if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                                DepartureRow(st, now) { onOpenTrip(st) }
+                                // An offline row is a timetable time only: it has no ride to open.
+                                DepartureRow(st, now) { if (offlineSource == null) onOpenTrip(st) }
                             }
                         }
                     }
