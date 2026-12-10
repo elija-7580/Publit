@@ -115,7 +115,8 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Map of a stop (stop or platforms, you) | `StopMap` | `PublitMap` in `MapHero` |
 | Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
 | Disruptions on a route, ride or line map (red dashed closed stretch, warning sign at a stop) | `DisruptionMarks` (`DisruptionMap`) | `DisruptionMarks` (`DisruptionMap`) |
-| Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
+| Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` (`action:` makes the whole row the button) | `DiagramRow` |
+| A line with a symbol in a card ("Not right?", "Reminder set", ride summary, ride actions) | `.labelStyle(.cardRow)` / `.cardRowInfo` (`CardRowLabelStyle`) | — |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
 | Line badge | `LineBadge` | `LineBadge` |

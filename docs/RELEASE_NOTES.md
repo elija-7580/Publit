@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 158) – 2026-12-10
+
+### Deutsch
+
+- Live-Fahrt-Karte: ein Zeilenstil, Trennlinien ab der Textkante, Ticket nur noch oben als Taste, Live-Status mittig.
+
+### English
+
+- Live trip card: one line style, separators from the text edge, ticket only in the key at the top, live status centred.
+
 ## Publit 1.3 (build 157) – 2026-12-10
 
 ### Deutsch

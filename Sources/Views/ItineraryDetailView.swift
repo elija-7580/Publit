@@ -894,13 +894,15 @@ struct GetOffButton: View {
             } label: {
                 Label(scheduled ? L10n.t("Reminder set") : L10n.t("Remind me to get off"),
                       systemImage: scheduled ? "bell.fill" : "bell")
-                    .font(.footnote.weight(.semibold))
+                    .labelStyle(.cardRow)
             }
             .buttonStyle(.borderless)
             if let note {
                 Text(note).font(.footnote).foregroundStyle(.secondary)
+                    .padding(.leading, CardRowLabelStyle.textLeading)
             }
         }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in CardRowLabelStyle.textLeading }
         .task { scheduled = await GetOffReminder.isScheduled(leg) }
     }
 
@@ -1112,7 +1114,7 @@ struct TimelineLegRow: View {
                 if let onOpenTrip {
                     Button(action: onOpenTrip) {
                         Label(L10n.f("Line %@: all stops and map", leg.lineName), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.subheadline.weight(.semibold))
+                            .labelStyle(.cardRow)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("openLegTripRow")
@@ -1120,7 +1122,7 @@ struct TimelineLegRow: View {
                 if let onChange {
                     Button(action: onChange) {
                         Label(L10n.t("Go on another way"), systemImage: "arrow.triangle.branch")
-                            .font(.subheadline.weight(.semibold))
+                            .labelStyle(.cardRow)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLeg")
@@ -1129,7 +1131,7 @@ struct TimelineLegRow: View {
                     Button(action: onSkip) {
                         HStack(spacing: 8) {
                             Label(L10n.t("Take the next one"), systemImage: "forward.end")
-                                .font(.subheadline.weight(.semibold))
+                                .labelStyle(.cardRow)
                             if isSkipping { ProgressView() }
                         }
                     }
@@ -1140,7 +1142,7 @@ struct TimelineLegRow: View {
                 if let onChangeAt {
                     Button(action: onChangeAt) {
                         Label(L10n.t("Change somewhere else"), systemImage: "mappin.and.ellipse")
-                            .font(.subheadline.weight(.semibold))
+                            .labelStyle(.cardRow)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLegAt")
