@@ -466,10 +466,20 @@ final class TransitousClient: @unchecked Sendable {
     /// the same board), and one retry for a dropped connection or a busy server.
     private func fetch(_ req: URLRequest) async throws -> (Data, Int) {
         let session = req.timeoutInterval > 20 && req.timeoutInterval < 60 ? slowSession : session
+        // Route searches and map vehicles: Transitous' allowance per IP (`PlanBudget`).
+        let limited = PlanBudget.isLimited(req.url)
         return try await running.run(req.url?.absoluteString ?? "") {
             try await Self.withRetry {
-                let (d, response) = try await session.data(for: req)
-                return (d, (response as? HTTPURLResponse)?.statusCode ?? 0)
+                if limited { try await PlanBudget.shared.enter(extra: PlanBudget.extra) }
+                do {
+                    let (d, response) = try await session.data(for: req)
+                    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    if limited { await PlanBudget.shared.leave(status: status) }
+                    return (d, status)
+                } catch {
+                    if limited { await PlanBudget.shared.leave(status: nil) }
+                    throw error
+                }
             }
         }
     }

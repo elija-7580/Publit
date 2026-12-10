@@ -120,7 +120,9 @@ struct GoNowView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: PlanView.refreshInterval)
                 guard !Task.isCancelled else { break }
-                await plan.search(current: location.coordinate, locationDenied: location.isDenied, silent: true)
+                // An extra (`PlanBudget`), like the Plan tab's minute refresh.
+                let here = location.coordinate, denied = location.isDenied
+                await PlanBudget.$extra.withValue(true) { await plan.search(current: here, locationDenied: denied, silent: true) }
             }
         }
         .onChange(of: location.hasFix) { _, hasFix in

@@ -232,20 +232,28 @@ class TransitousClient(
         val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
         val url = "$base$path?$qs"
         memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
+        val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
         val job = running.computeIfAbsent(url) {
             scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, maxAgeSeconds, readTimeoutMs) } finally { running.remove(url) }
+                try { download(url, maxAgeSeconds, readTimeoutMs, extra) } finally { running.remove(url) }
             }
         }
         job.start()
         return job.await()
     }
 
-    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int): String {
+    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false): String {
         val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
+        // Route searches and map vehicles: Transitous' allowance per IP (PlanBudget).
+        val limited = PlanBudget.isLimited(url)
         val (status, body) = try {
-            withRetry { gate.withPermit { fetch(url, readTimeoutMs) } }
+            withRetry {
+                if (limited) PlanBudget.shared.enter(extra)
+                var answer: Int? = null
+                try { gate.withPermit { fetch(url, readTimeoutMs) }.also { answer = it.first } }
+                finally { if (limited) PlanBudget.shared.leave(answer) }
+            }
         } catch (e: IOException) {
             // No connection: the last copy on disk, however old, with a note on screen.
             return offlineCopy(disk) ?: throw e

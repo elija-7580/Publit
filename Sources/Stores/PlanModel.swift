@@ -680,13 +680,15 @@ final class PlanModel {
         let earliest = max(req.time ?? Date(), Date().addingTimeInterval(-60))
         let options = lastOptions
         let start = (point: req.from, stopId: req.stops.from, maxWalk: req.maxWalk)
-        let found = await LongerWait.search(itineraries, earliest: earliest) { outgoing, readyAt in
+        // Extras (`PlanBudget`): the person's next search goes first.
+        let list = itineraries
+        let found = await PlanBudget.$extra.withValue(true) { await LongerWait.search(list, earliest: earliest) { outgoing, readyAt in
             let res = try? await TransitousClient.shared.plan(
                 from: start.point, to: outgoing.from.coordinate, time: readyAt, arriveBy: true, maxWalk: start.maxWalk,
                 options: options, stops: PlanStops(from: start.stopId, to: outgoing.from.stopId))
             let ways = res?.itineraries.withoutDetours ?? []
             return here.map { Reach.boardingHere(ways, here: $0) } ?? ways
-        }
+        } }
         guard token == myToken else { return }
         waitingRoutes = found.map(\.0)
         waitMarks = Dictionary(found.map { ($0.0.routeKey, $0.1) }, uniquingKeysWith: { a, _ in a })
@@ -699,8 +701,12 @@ final class PlanModel {
         guard let req = lastRequest, !req.arriveBy, timeMode != .lastConnection else { return }
         let now = Date()
         let base = req.time ?? now
-        guard let res = try? await TransitousClient.shared.plan(from: req.from, to: req.to, time: base.addingTimeInterval(-LateTrains.lookback),
-                                                                arriveBy: false, maxWalk: req.maxWalk, options: lastOptions, stops: req.stops),
+        // An extra (`PlanBudget`): only while enough of Transitous' allowance is left for the person's next search.
+        let options = lastOptions
+        guard let res = try? await PlanBudget.$extra.withValue(true, operation: {
+                  try await TransitousClient.shared.plan(from: req.from, to: req.to, time: base.addingTimeInterval(-LateTrains.lookback),
+                                                         arriveBy: false, maxWalk: req.maxWalk, options: options, stops: req.stops)
+              }),
               token == myToken else { return }
         let candidates = LateTrains.candidates(res.itineraries.withoutDetours.uniqueRides, base: base,
                                                known: Set(itineraries.map(\.rideKey)))
@@ -728,13 +734,16 @@ final class PlanModel {
         guard !broken.isEmpty else { return }
         // A couple of searches at most, side by side; the plan cache answers the same ones on the next refresh.
         let options = lastOptions
-        let found: [Itinerary] = await withTaskGroup(of: Itinerary?.self) { group in
-            for it in broken.prefix(2) {
-                group.addTask { await CatchEarlier.search(it, at: now, options: options)?.route }
+        // Extras (`PlanBudget`): the person's next search goes first.
+        let found: [Itinerary] = await PlanBudget.$extra.withValue(true) {
+            await withTaskGroup(of: Itinerary?.self) { group in
+                for it in broken.prefix(2) {
+                    group.addTask { await CatchEarlier.search(it, at: now, options: options)?.route }
+                }
+                var out: [Itinerary] = []
+                for await r in group { if let r { out.append(r) } }
+                return out
             }
-            var out: [Itinerary] = []
-            for await r in group { if let r { out.append(r) } }
-            return out
         }
         guard token == myToken else { return }
         var known = Set(itineraries.map(\.rideKey))
@@ -752,7 +761,10 @@ final class PlanModel {
         await withTaskGroup(of: [Itinerary]?.self) { group in
             for mode in modes {
                 group.addTask {
-                    try? await TransitousClient.shared.streetRoutes(from: f, to: t, time: time, arriveBy: arriveBy, mode: mode)
+                    // An extra (`PlanBudget`): cached for 15 min, asked again on the next refresh if dropped.
+                    try? await PlanBudget.$extra.withValue(true) {
+                        try await TransitousClient.shared.streetRoutes(from: f, to: t, time: time, arriveBy: arriveBy, mode: mode)
+                    }
                 }
             }
             for await found in group {

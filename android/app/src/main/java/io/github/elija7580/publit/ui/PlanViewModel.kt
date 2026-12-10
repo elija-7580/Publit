@@ -394,13 +394,14 @@ class PlanViewModel(
                 var found = emptyList<Itinerary>()
                 var res: io.github.elija7580.publit.data.PlanResponse? = null
                 val o = s.options
-                val street = (if (s.lastConnection) emptyList() else o.comparisonModes).map { m -> async { runCatching { client.streetRoutes(a, b, qt, qa, m) }.getOrDefault(emptyList()) } }
+                val street = (if (s.lastConnection) emptyList() else o.comparisonModes).map { m -> async(io.github.elija7580.publit.data.PlanBudget.Extra) { runCatching { client.streetRoutes(a, b, qt, qa, m) }.getOrDefault(emptyList()) } }
                 val firstWalk = o.maxWalkMinutes * 60
                 pageWalk = firstWalk; pageOptions = o; pageNearest = null
                 // Late trains whose timetable time has passed (the router leaves them out): searched from 30 min
                 // earlier alongside, with live times, and listed while they have not left (LateTrains, iOS build 110).
                 val lateBase = qt ?: java.time.Instant.now()
-                val lateSearch = if (qa) null else async {
+                // Extras (PlanBudget): only while enough of Transitous' allowance is left for the person's next search.
+                val lateSearch = if (qa) null else async(io.github.elija7580.publit.data.PlanBudget.Extra) {
                     val lw = if (o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR) o.copy(firstMile = io.github.elija7580.publit.data.FirstMile.WALK) else o
                     runCatching { client.plan(a, b, lateBase.minusSeconds(io.github.elija7580.publit.data.LateTrains.LOOKBACK_SECONDS), false, firstWalk, options = lw, vias = s.vias) }.getOrNull()
                 }
@@ -580,7 +581,7 @@ class PlanViewModel(
         val earliest = maxOf(time ?: Instant.now(), Instant.now().minusSeconds(60))
         viewModelScope.launch {
             val extra = runCatching {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default + io.github.elija7580.publit.data.PlanBudget.Extra) {
                     io.github.elija7580.publit.data.LongerWait.search(listed, earliest) { out, ready ->
                         client.plan(from, out.from.coordinate, ready, true, walk, options = opts).itineraries.filter { !it.isDetour }
                     }
