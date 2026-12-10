@@ -2,6 +2,28 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 157) – 2026-12-10
+
+### Deutsch
+
+- Haltestellen zeigen die Meldungen der Betreiber, die Meldungsliste eines Betreibers und Baustellen, Wetter und andere Ereignisse in der Nähe; von KI gelesene Meldungen tragen ein KI-Zeichen und einen Link zum Original.
+- Fahrten zeigen die Auslastung sowie die aufgezeichnete Pünktlichkeit und Ausfälle der Linie; die Routendetails zeigen zusätzlich Zuverlässigkeit und Fahrtangaben (ausgefallen, eingeschränkt, ausgelassene Halte).
+- Offline-Karten: ein Download je Land in den Einstellungen, nur ohne Verbindung genutzt; die alten gespeicherten Abfahrtstafeln entfallen.
+- Importierte Tickets bleiben auf dem Handy und werden nur angemeldet mit dem Sherlane-Konto abgeglichen; Kalender- und E-Mail-Dateien lassen sich importieren.
+- Gespeicherte Leihrad- und Scooter-Stationen auf der Startseite mit Live-Anzahl und üblichem Tagesverlauf; Leihstationen sind auf der Karte standardmäßig sichtbar.
+- Nach einem Absturz fragt Publit einmal, ob Absturzberichte gesendet werden; „Report a problem“ geht jetzt direkt an uns statt per Mail.
+- Standseilbahnen haben ein eigenes Symbol, die Suche lernt aus den gewählten Treffern, und ein Update-Hinweis erscheint, wenn eine neue Version nötig ist.
+
+### English
+
+- Stops show the operators' notices, an agency's notice list and roadworks, weather and other events nearby; notices read by AI carry an AI badge and a link to the original.
+- Rides show crowding and the line's recorded punctuality and cancellations; route details add reliability and a ride's facts (cancelled, reduced, skipped stops).
+- Offline maps: one download per country in Settings, used only when the phone is offline; old saved copies of departure boards are gone.
+- Imported tickets stay on the phone and sync with your Sherlane account only when you are signed in; calendar and email files can be imported.
+- Saved bike and scooter docks on Home with their live count and usual day; bike and scooter docks are shown on the map by default.
+- After a crash Publit asks once whether to send crash reports; "Report a problem" now goes straight to us instead of by email.
+- Funiculars have their own icon, search learns from the results you pick, and an update prompt appears when a new version is needed.
+
 ## Publit 1.3 (build 155) – 2026-12-07
 
 ### Deutsch

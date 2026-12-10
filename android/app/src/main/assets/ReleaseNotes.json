@@ -1,6 +1,156 @@
 {
  "entries": [
   {
+   "build": 157,
+   "version": "1.3",
+   "date": "2026-12-10",
+   "items": [
+    {
+     "symbol": "exclamationmark.bubble",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Notices, crowding and reliability",
+      "de": "Meldungen, Auslastung und Zuverlässigkeit",
+      "fr": "Avis, affluence et fiabilité",
+      "it": "Avvisi, affollamento e affidabilità",
+      "es": "Avisos, ocupación y fiabilidad",
+      "pt-PT": "Avisos, lotação e fiabilidade",
+      "nl": "Meldingen, drukte en betrouwbaarheid",
+      "pl": "Komunikaty, zatłoczenie i punktualność",
+      "uk": "Оголошення, заповненість і надійність",
+      "ro": "Anunțuri, aglomerație și fiabilitate",
+      "cs": "Oznámení, obsazenost a spolehlivost",
+      "sv": "Meddelanden, trängsel och pålitlighet",
+      "el": "Ανακοινώσεις, πληρότητα και αξιοπιστία",
+      "hu": "Közlemények, zsúfoltság és megbízhatóság",
+      "tr": "Duyurular, doluluk ve güvenilirlik"
+     },
+     "text": {
+      "en": "Stops show the operators' notices, and rides show how full they are and how punctual the line has been, each with its source.",
+      "de": "Haltestellen zeigen die Meldungen der Betreiber, Fahrten zeigen, wie voll sie sind und wie pünktlich die Linie war, jeweils mit Quelle.",
+      "fr": "Les arrêts affichent les avis des exploitants, et les trajets leur affluence et la ponctualité de la ligne, chacun avec sa source.",
+      "it": "Le fermate mostrano gli avvisi degli operatori e le corse quanto sono piene e quanto è puntuale la linea, ognuno con la sua fonte.",
+      "es": "Las paradas muestran los avisos de los operadores, y los viajes lo llenos que van y lo puntual que ha sido la línea, cada uno con su fuente.",
+      "pt-PT": "As paragens mostram os avisos dos operadores e as viagens mostram a lotação e a pontualidade da linha, cada uma com a sua fonte.",
+      "nl": "Haltes tonen de meldingen van vervoerders, en ritten hoe vol ze zijn en hoe stipt de lijn was, telkens met de bron.",
+      "pl": "Przystanki pokazują komunikaty przewoźników, a przejazdy, jak są zatłoczone i jak punktualna była linia, zawsze ze źródłem.",
+      "uk": "Зупинки показують оголошення перевізників, а поїздки — наскільки вони заповнені й наскільки пунктуальна лінія, завжди з джерелом.",
+      "ro": "Stațiile arată anunțurile operatorilor, iar cursele cât de pline sunt și cât de punctuală a fost linia, fiecare cu sursa ei.",
+      "cs": "Zastávky ukazují oznámení dopravců a spoje, jak jsou plné a jak dochvilná linka byla, vždy se zdrojem.",
+      "sv": "Hållplatser visar operatörernas meddelanden, och resor hur fulla de är och hur punktlig linjen har varit, alltid med källa.",
+      "el": "Οι στάσεις δείχνουν τις ανακοινώσεις των φορέων και τα δρομολόγια πόσο γεμάτα είναι και πόσο συνεπής ήταν η γραμμή, πάντα με την πηγή.",
+      "hu": "A megállók mutatják a szolgáltatók közleményeit, a járatok pedig, mennyire telítettek és mennyire pontos volt a vonal, mindig forrással.",
+      "tr": "Duraklar işletmecilerin duyurularını, seferler ise ne kadar dolu olduklarını ve hattın ne kadar dakik olduğunu kaynağıyla gösterir."
+     }
+    },
+    {
+     "symbol": "arrow.down.circle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Offline maps",
+      "de": "Offline-Karten",
+      "fr": "Cartes hors ligne",
+      "it": "Mappe offline",
+      "es": "Mapas sin conexión",
+      "pt-PT": "Mapas offline",
+      "nl": "Offline kaarten",
+      "pl": "Mapy offline",
+      "uk": "Офлайн-мапи",
+      "ro": "Hărți offline",
+      "cs": "Offline mapy",
+      "sv": "Offlinekartor",
+      "el": "Χάρτες εκτός σύνδεσης",
+      "hu": "Offline térképek",
+      "tr": "Çevrimdışı haritalar"
+     },
+     "text": {
+      "en": "Download a country in Settings to keep its timetable with you when you have no signal.",
+      "de": "Lade in den Einstellungen ein Land herunter, damit du seinen Fahrplan auch ohne Empfang dabeihast.",
+      "fr": "Téléchargez un pays dans les Réglages pour garder ses horaires sans réseau.",
+      "it": "Scarica un paese nelle Impostazioni per avere i suoi orari anche senza segnale.",
+      "es": "Descarga un país en Ajustes para tener sus horarios aunque no tengas señal.",
+      "pt-PT": "Descarregue um país nas Definições para ter os horários mesmo sem rede.",
+      "nl": "Download een land in Instellingen om de dienstregeling ook zonder bereik bij je te hebben.",
+      "pl": "Pobierz kraj w Ustawieniach, aby mieć jego rozkład także bez zasięgu.",
+      "uk": "Завантажте країну в Налаштуваннях, щоб мати її розклад навіть без зв’язку.",
+      "ro": "Descarcă o țară din Setări ca să ai orarul ei și fără semnal.",
+      "cs": "Stáhněte si v Nastavení zemi a mějte její jízdní řád i bez signálu.",
+      "sv": "Ladda ner ett land i Inställningar för att ha tidtabellen med dig även utan täckning.",
+      "el": "Κατέβασε μια χώρα στις Ρυθμίσεις για να έχεις τα δρομολόγιά της και χωρίς σήμα.",
+      "hu": "Tölts le egy országot a Beállításokban, hogy térerő nélkül is nálad legyen a menetrendje.",
+      "tr": "Ayarlar'dan bir ülkeyi indir, çekmediğinde de tarifesi yanında olsun."
+     }
+    },
+    {
+     "symbol": "ticket",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Tickets stay on your phone",
+      "de": "Tickets bleiben auf dem Handy",
+      "fr": "Les billets restent sur votre téléphone",
+      "it": "I biglietti restano sul telefono",
+      "es": "Los billetes se quedan en tu móvil",
+      "pt-PT": "Os bilhetes ficam no telemóvel",
+      "nl": "Tickets blijven op je telefoon",
+      "pl": "Bilety zostają w telefonie",
+      "uk": "Квитки залишаються на телефоні",
+      "ro": "Biletele rămân pe telefon",
+      "cs": "Jízdenky zůstávají v telefonu",
+      "sv": "Biljetterna stannar i telefonen",
+      "el": "Τα εισιτήρια μένουν στο κινητό",
+      "hu": "A jegyek a telefonon maradnak",
+      "tr": "Biletler telefonunda kalır"
+     },
+     "text": {
+      "en": "Imported tickets live on this device and go to your Sherlane account only when you sign in.",
+      "de": "Importierte Tickets liegen auf diesem Gerät und gehen nur an dein Sherlane-Konto, wenn du dich anmeldest.",
+      "fr": "Les billets importés restent sur cet appareil et ne vont sur votre compte Sherlane que si vous vous connectez.",
+      "it": "I biglietti importati restano su questo dispositivo e vanno sul tuo account Sherlane solo se accedi.",
+      "es": "Los billetes importados se guardan en este dispositivo y solo van a tu cuenta de Sherlane si inicias sesión.",
+      "pt-PT": "Os bilhetes importados ficam neste dispositivo e só vão para a sua conta Sherlane se iniciar sessão.",
+      "nl": "Geïmporteerde tickets staan op dit apparaat en gaan alleen naar je Sherlane-account als je inlogt.",
+      "pl": "Zaimportowane bilety są na tym urządzeniu i trafiają na konto Sherlane tylko po zalogowaniu.",
+      "uk": "Імпортовані квитки зберігаються на цьому пристрої й потрапляють в акаунт Sherlane, лише коли ви входите.",
+      "ro": "Biletele importate stau pe acest dispozitiv și ajung în contul Sherlane doar când te conectezi.",
+      "cs": "Importované jízdenky jsou v tomto zařízení a do účtu Sherlane jdou, jen když se přihlásíte.",
+      "sv": "Importerade biljetter finns på den här enheten och går till ditt Sherlane-konto bara när du loggar in.",
+      "el": "Τα εισαγόμενα εισιτήρια μένουν σε αυτή τη συσκευή και πάνε στον λογαριασμό Sherlane μόνο αν συνδεθείς.",
+      "hu": "Az importált jegyek ezen az eszközön vannak, és csak bejelentkezéskor kerülnek a Sherlane-fiókodba.",
+      "tr": "İçe aktarılan biletler bu cihazda durur ve yalnızca oturum açtığında Sherlane hesabına gider."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Stops show the operators' notices, an agency's notice list and roadworks, weather and other events nearby; notices read by AI carry an AI badge and a link to the original.",
+     "Rides show crowding and the line's recorded punctuality and cancellations; route details add reliability and a ride's facts (cancelled, reduced, skipped stops).",
+     "Offline maps: one download per country in Settings, used only when the phone is offline; old saved copies of departure boards are gone.",
+     "Imported tickets stay on the phone and sync with your Sherlane account only when you are signed in; calendar and email files can be imported.",
+     "Saved bike and scooter docks on Home with their live count and usual day; bike and scooter docks are shown on the map by default.",
+     "After a crash Publit asks once whether to send crash reports; \"Report a problem\" now goes straight to us instead of by email.",
+     "Funiculars have their own icon, search learns from the results you pick, and an update prompt appears when a new version is needed."
+    ],
+    "de": [
+     "Haltestellen zeigen die Meldungen der Betreiber, die Meldungsliste eines Betreibers und Baustellen, Wetter und andere Ereignisse in der Nähe; von KI gelesene Meldungen tragen ein KI-Zeichen und einen Link zum Original.",
+     "Fahrten zeigen die Auslastung sowie die aufgezeichnete Pünktlichkeit und Ausfälle der Linie; die Routendetails zeigen zusätzlich Zuverlässigkeit und Fahrtangaben (ausgefallen, eingeschränkt, ausgelassene Halte).",
+     "Offline-Karten: ein Download je Land in den Einstellungen, nur ohne Verbindung genutzt; die alten gespeicherten Abfahrtstafeln entfallen.",
+     "Importierte Tickets bleiben auf dem Handy und werden nur angemeldet mit dem Sherlane-Konto abgeglichen; Kalender- und E-Mail-Dateien lassen sich importieren.",
+     "Gespeicherte Leihrad- und Scooter-Stationen auf der Startseite mit Live-Anzahl und üblichem Tagesverlauf; Leihstationen sind auf der Karte standardmäßig sichtbar.",
+     "Nach einem Absturz fragt Publit einmal, ob Absturzberichte gesendet werden; „Report a problem“ geht jetzt direkt an uns statt per Mail.",
+     "Standseilbahnen haben ein eigenes Symbol, die Suche lernt aus den gewählten Treffern, und ein Update-Hinweis erscheint, wenn eine neue Version nötig ist."
+    ]
+   }
+  },
+  {
    "build": 155,
    "version": "1.3",
    "date": "2026-12-07",
