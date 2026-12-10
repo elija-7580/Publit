@@ -70,7 +70,7 @@ import java.time.Instant
 fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.TripStore, onOpenTrip: (String) -> Unit, onPastTrips: () -> Unit,
                 onRoute: (SavedPlace) -> Unit, onOpenStop: (SavedPlace) -> Unit,
                 onOpenLine: (SavedLine) -> Unit, onSearch: (title: String, (SavedPlace) -> Unit) -> Unit, onSettings: () -> Unit,
-                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}) {
+                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}, client: TransitousClient? = null) {
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -192,7 +192,7 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 s.stops.forEachIndexed { i, p ->
                     if (i > 0) Divider()
                     RemovableRow(onClick = { onOpenStop(p) }, onRemove = { store.remove(p.id) },
-                        extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { PlaceText(modeIcon("BUS"), p) }
+                        extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { SavedStopRow(p, client) }
                 }
             }
         }
@@ -305,6 +305,39 @@ private fun PlaceText(icon: ImageVector, p: SavedPlace) {
     Column {
         Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         p.subtitle?.takeIf { it.isNotEmpty() }?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1) }
+    }
+}
+
+/**
+ * A saved stop (iOS `SavedStopRow`): its name and, at the right, the next two departures from there (line
+ * and time, green when live). Loaded once when the row appears.
+ */
+@Composable
+private fun SavedStopRow(p: SavedPlace, client: TransitousClient?) {
+    val ink = LocalInk.current
+    val next by produceState(emptyList<StopTime>(), p.id, client) {
+        if (client == null) return@produceState
+        try {
+            value = StopTime.upcoming(client.departures(p.stopId ?: p.id, 12, if (p.exact == true) null else 150).stopTimes)
+                .filter { !it.isCancelled }.take(2)
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { }
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(modeIcon("BUS"), null, Modifier.size(20.dp), tint = ink.muted)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            p.subtitle?.takeIf { it.isNotEmpty() }?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        if (next.isNotEmpty()) Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            next.forEach { st ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LineBadge(st, compact = true)
+                    Text(io.github.elija7580.publit.core.Fmt.time(st.departureTime, st.place.tz), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (st.realTime) ink.live else ink.muted)
+                }
+            }
+        }
     }
 }
 

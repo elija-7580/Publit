@@ -125,11 +125,7 @@ struct FavoritesView: View {
                         NavigationLink {
                             StopDeparturesView(stopId: s.stopId ?? s.id, name: s.name, coordinate: s.coordinate, exact: s.exact == true)
                         } label: {
-                            HStack(spacing: 8) {
-                                PlaceLabel(name: s.name, subtitle: s.subtitle, isStop: true)
-                                Spacer(minLength: 0)
-                                CoverageMark(point: s.coordinate)
-                            }
+                            SavedStopRow(stop: s)
                         }
                     }
                     .onDelete { idx in favorites.remove(idx.map { favorites.stops[$0].id }) }
@@ -338,6 +334,40 @@ struct SavedLineRow: View {
     static func subtitle(_ line: SavedLine) -> String {
         let at = L10n.f("At %@", line.stopName)
         return line.headsign.map { "→ \($0) · \(at)" } ?? at
+    }
+}
+
+/// A saved stop: its name and, at the right, the next two departures from there (line and time, green
+/// when live), so Saved says something before a tap. Loaded once when the row appears.
+struct SavedStopRow: View {
+    let stop: SavedPlace
+    @State private var next: [StopTime] = []
+
+    var body: some View {
+        HStack(spacing: 8) {
+            PlaceLabel(name: stop.name, subtitle: stop.subtitle, isStop: true)
+            Spacer(minLength: 4)
+            CoverageMark(point: stop.coordinate)
+            if !next.isEmpty {
+                VStack(alignment: .trailing, spacing: 3) {
+                    ForEach(next) { st in
+                        HStack(spacing: 6) {
+                            LineBadge(st, compact: true)
+                            Text(verbatim: Fmt.time(st.departureTime, tz: st.place.tz))
+                                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(st.realTime ? Color.live : .secondary)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .task(id: stop.id) {
+            guard let res = try? await TransitousClient.shared.departures(
+                stopId: stop.stopId ?? stop.id, count: 12,
+                radius: stop.exact == true ? nil : StopDeparturesView.stationRadius) else { return }
+            next = Array(StopTime.upcoming(res.stopTimes).filter { !$0.isCancelled }.prefix(2))
+        }
     }
 }
 
