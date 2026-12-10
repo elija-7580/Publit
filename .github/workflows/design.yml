@@ -4,6 +4,10 @@ name: Design screenshots
 # change without running every test. Runs by hand or on branches named design/…
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        description: "Language of the website screenshots (en or de)"
+        default: en
   push:
     branches: ["design/**"]
 
@@ -37,6 +41,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" ci/build.log
           tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.15000,11.58030
+          export TEST_RUNNER_WEB_SHOT_LANG="${{ inputs.lang || 'en' }}"
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \

@@ -6,6 +6,10 @@ name: Watch
 # The results (logs, errors, screenshots) go to the branch watch-results.
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        description: "Language of the watch screenshots (en or de)"
+        default: en
   push:
     branches: ["watch/**", "feature/watch**"]
 
@@ -111,19 +115,21 @@ jobs:
           echo "app: $APP" | tee -a ci/watch-simulator.txt
           if [ -z "$APP" ]; then echo 1 > ci/screenshots.status; exit 0; fi
           BUNDLE=io.github.elija7580.publit.watchkitapp
+          WATCH_LANG="${{ inputs.lang || 'en' }}"
+          if [ "$WATCH_LANG" = de ]; then WATCH_LOCALE=de_AT; else WATCH_LOCALE=en_US; fi
           xcrun simctl install "$UDID" "$APP" 2>&1 | tee ci/install.log
           xcrun simctl location "$UDID" set 48.13715,11.57540 || true
           xcrun simctl privacy "$UDID" grant location "$BUNDLE" || true
           for screen in home trip leg leg-s8 tripmap legmap tickets ticket saved plan plan-gap nearby gap; do
             xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null
-            SIMCTL_CHILD_PUBLIT_WATCH_DEMO=$screen xcrun simctl launch "$UDID" "$BUNDLE" 2>&1 | tee -a ci/launch.log
+            SIMCTL_CHILD_PUBLIT_WATCH_DEMO=$screen xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages "($WATCH_LANG)" -AppleLocale "$WATCH_LOCALE" 2>&1 | tee -a ci/launch.log
             case "$screen" in *map) sleep 12 ;; *) sleep 7 ;; esac
             xcrun simctl io "$UDID" screenshot "ci/screenshots/watch-$screen.png" 2>&1 | tee -a ci/launch.log
           done
           # In Carinthia (Klagenfurt) the Nearby screen says that data is missing.
           xcrun simctl location "$UDID" set 46.6228,14.3053 || true
           xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null
-          SIMCTL_CHILD_PUBLIT_WATCH_DEMO=nearby xcrun simctl launch "$UDID" "$BUNDLE" 2>&1 | tee -a ci/launch.log
+          SIMCTL_CHILD_PUBLIT_WATCH_DEMO=nearby xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages "($WATCH_LANG)" -AppleLocale "$WATCH_LOCALE" 2>&1 | tee -a ci/launch.log
           sleep 14
           xcrun simctl io "$UDID" screenshot "ci/screenshots/watch-nearby-gap.png" 2>&1 | tee -a ci/launch.log
           ls -l ci/screenshots | tee -a ci/watch-simulator.txt
