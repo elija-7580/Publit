@@ -1,29 +1,35 @@
 # CI
 
-The iOS job is the slow part: a GitHub macOS runner installs XcodeGen, builds the app and the tests from
-scratch, boots a simulator and runs the UI tests against the live Transitous API (several minutes each).
+`ci.yml` runs on every pull request and every push to `main` (Android-only changes excepted):
 
-## Faster workflow
+| Job | Runner | What | Time |
+| --- | --- | --- | --- |
+| Core tests (Linux) | ubuntu | `swift test` of the shared core | ~2 min |
+| Feed converters | ubuntu | Python and Node tests in `feeds/` | <1 min |
+| iOS build | macOS (`xcode-27`) | `build-for-testing` once, products as artifact `ios-products` | ~12–16 min, less with a warm cache |
+| iOS tests (UI part 1) | macOS | about half of the UI tests | ~17 min |
+| iOS tests (unit + UI part 2) | macOS | unit tests and the other half of the UI tests | ~20 min |
+| iOS results | ubuntu | merges screenshots and logs (artifact `screenshots`), on `main` the `ci-results` branch | <1 min |
 
-[`ci-workflow.yml`](ci-workflow.yml) does the same checks with less waiting:
+Until 10.12.2026 the iOS part was one job of 55–62 minutes against a 60-minute limit (simulator boot 5,
+build 12–16, unit 2–6, UI 30–35, runner cleanup 1–2); a run that was green in every step could still
+be stopped "while cleaning up". What changed:
 
-| Change | Saves |
-| --- | --- |
-| A newer push cancels the running one (`concurrency`) | the whole old run |
-| Commits that only touch `*.md` and `docs/` do not run | the whole run |
-| UI tests only with `[ui]` in the commit message (or `[ui F14 F15]` for single tests), on manual runs and nightly | most of the run |
-| Homebrew without auto-update | 1–2 min |
-| Simulator boots while the app builds | 1–2 min |
-| No index store, one architecture, no dSYM | build time |
-| SwiftPM cache for the Linux core tests | about 1 min |
+- **A newer push cancels the older run** of the same pull request (`concurrency`); on `main` runs queue instead.
+- **Build once, test in two parallel jobs.** The test jobs boot their simulator while the build products
+  download (`tools/ci/sim.sh`). Which UI test runs where: `tools/ci/ui_args.sh` (part 1 is a fixed list,
+  part 2 everything else, so new tests always run). Balance it with the `TIMING:` lines in the job logs.
+- **Compilation cache**: `COMPILATION_CACHE_ENABLE_CACHING=YES`, the cache and the Swift packages are
+  saved from `main` (`actions/cache`) and restored by every run. No index store while building.
+- **Timeouts per step**, and the simulators are shut down before the runner cleans up.
+- `-showBuildTimingSummary`: the build step prints where the time went.
 
-Core tests (Linux), the build and the unit tests still run on every push.
+Logs on `ci-results`: `build.log`, `unit.log`, `ui-1.log`, `ui-2.log`, `ui-failures.txt`, `screenshots/`.
 
-GitHub does not let Publit's tooling change workflow files, so copy it once by hand:
-GitHub → `.github/workflows/ci.yml` → ✏️ Edit → replace everything with the contents of `docs/ci-workflow.yml` → Commit.
-Manual runs: Actions → CI → Run workflow (field "UI tests": `all`, `none` or `F14,F15`).
+Manual run: Actions → CI → Run workflow, field `ui_only` = one UI test name (it runs in part 1, unit tests are skipped).
 
-## Even faster
+Costs: the repository is public, so GitHub-hosted runners (macOS included) cost nothing. Free accounts can
+run 5 macOS jobs at once; one CI run uses at most 2 at a time.
 
-- Run the tests on a Mac: `xcodegen generate`, then ⌘U in Xcode (seconds for unit tests once built).
-- Larger GitHub runners (`macos-15-xlarge`, paid) build about twice as fast.
+Screenshot workflows (`design.yml`, `appstore-*.yml`) build on their own; `design.yml` retries a failed
+screenshot test once (`testF27` sometimes failed with "no process ID" on launch).

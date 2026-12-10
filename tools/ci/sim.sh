@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+#
+# The iPhone simulator for the CI jobs (ci.yml, design.yml).
+#
+#   tools/ci/sim.sh pick              only picks it (for the build destination; nothing boots).
+#   tools/ci/sim.sh boot              picks an iPhone (18/17/16 Pro, no Max), starts booting it in the
+#                                     background and writes udid=… to $GITHUB_OUTPUT. The first boot on a
+#                                     fresh runner takes 4 to 5 minutes, so it runs while the app builds
+#                                     or the build products download.
+#   tools/ci/sim.sh ready UDID LAT,LON waits until it has booted, then sets the status bar, the location
+#                                     and the location permission.
+#   tools/ci/sim.sh stop              shuts every simulator down, so the runner's cleanup does not have to
+#                                     kill them (that took up to 2 minutes and pushed a run over its timeout).
+set -euo pipefail
+
+case "${1:-}" in
+  pick|boot)
+    UDID=$(xcrun simctl list devices available -j | python3 -c "
+import json, sys
+d = json.load(sys.stdin)['devices']
+p = [x for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Max' not in x['name']]
+c = [x for w in ('iPhone 18 Pro', 'iPhone 17 Pro', 'iPhone 16 Pro') for x in p if x['name'].startswith(w)] + p
+print(c[0]['udid'])")
+    echo "udid=$UDID" >> "${GITHUB_OUTPUT:-/dev/stdout}"
+    [ "$1" = pick ] && exit 0
+    xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+    echo "Booting simulator $UDID in the background"
+    ;;
+  ready)
+    UDID="$2"; LOC="${3:-48.13715,11.57540}"
+    start=$(date +%s)
+    xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+    xcrun simctl bootstatus "$UDID" -b
+    echo "Simulator ready after waiting $(( $(date +%s) - start )) s"
+    xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+    xcrun simctl location "$UDID" set "$LOC"
+    xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
+    ;;
+  stop)
+    xcrun simctl shutdown all >/dev/null 2>&1 || true
+    ;;
+  *)
+    echo "usage: $0 pick | boot | ready UDID [LAT,LON] | stop" >&2; exit 2
+    ;;
+esac
