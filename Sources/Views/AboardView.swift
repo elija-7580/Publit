@@ -40,7 +40,7 @@ struct AboardView: View {
                         }
                         ForEach(candidates) { c in
                             Button { Task { await open(c) } } label: { row(c) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                                 .disabled(opening != nil)
                                 .accessibilityIdentifier("aboardVehicle")
                         }

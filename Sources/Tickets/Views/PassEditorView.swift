@@ -287,7 +287,7 @@ struct PassEditorView: View {
                         }
                         .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel(preset.name)
                 .accessibilityAddTraits(pass.style == preset.style ? .isSelected : [])
             }

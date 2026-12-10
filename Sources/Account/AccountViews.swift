@@ -437,7 +437,7 @@ struct AccountTicketsCard: View {
                         .padding(14)
                         .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                 }
             }
         }

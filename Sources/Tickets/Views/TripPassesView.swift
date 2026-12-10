@@ -23,7 +23,7 @@ struct TripPassesView: View {
                             NavigationLink { PassDetailView(passId: pass.id) } label: {
                                 PassCardView(pass: pass, compact: true, now: at, logo: PassLogoCache.image(pass, store: store))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(pass.accessibilitySummary)
                             .accessibilityAddTraits(.isButton)

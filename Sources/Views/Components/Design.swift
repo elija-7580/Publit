@@ -59,7 +59,7 @@ struct SoftButtonStyle: ButtonStyle {
             .frame(minHeight: 40)
             .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35)
             .pressFeel(configuration.isPressed, scale: 0.97)
     }
 }
@@ -285,7 +285,7 @@ private struct ChipDimming: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        content.opacity(isEnabled ? (pressed ? 0.7 : 1) : 0.4)
+        content.opacity(isEnabled ? (pressed ? 0.75 : 1) : 0.4)
     }
 }
 

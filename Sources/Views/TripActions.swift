@@ -284,7 +284,8 @@ struct BarIconButtonStyle: ButtonStyle {
             .frame(width: 46, height: 46)
             .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35)
+            .pressFeel(configuration.isPressed, scale: 0.94)
     }
 }
 
@@ -299,6 +300,7 @@ struct EndTripButtonStyle: ButtonStyle {
             .background(Color.danger, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.75 : 1)
+            .pressFeel(configuration.isPressed, scale: 0.97)
     }
 }
 
@@ -413,7 +415,7 @@ struct TicketCardButton: View {
 
     var body: some View {
         Button { showing = true } label: { TicketSummaryCard(ticket: ticket) }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .fullScreenCover(isPresented: $showing) {
                 TicketDisplayView(tickets: [ticket])
                     .dynamicTypeSize(dynamicTypeSize)

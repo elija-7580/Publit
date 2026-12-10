@@ -113,7 +113,7 @@ struct SupportView: View {
             .background(suggested || active ? Color.ink : Color.inkFill,
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .disabled(store.purchasing != nil || active)
         .accessibilityLabel(monthly ? L10n.f("%@ per month", product.displayPrice) : product.displayPrice)
         .accessibilityIdentifier(product.id)

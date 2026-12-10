@@ -116,7 +116,7 @@ struct VehicleTrackingView: View {
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 .matteSurface(in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.5)
         .padding(10)

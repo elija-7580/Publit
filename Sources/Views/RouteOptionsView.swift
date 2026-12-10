@@ -316,7 +316,7 @@ struct FirstMilePicker: View {
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel(Text(verbatim: mode.summary))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("firstMile-\(mode.rawValue)")
@@ -358,7 +358,7 @@ struct OwnTicketsView: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityAddTraits(selection.contains(ticket) ? .isSelected : [])
                         .accessibilityIdentifier("ownTicket-\(ticket.rawValue)")
                     }

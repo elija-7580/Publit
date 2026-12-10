@@ -168,7 +168,7 @@ struct RouteStepCard: View {
                 .frame(width: 36, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .foregroundStyle(target == nil ? Color.secondary.opacity(0.4) : Color.inkAction)
         .disabled(target == nil)
         .accessibilityLabel(Text(label))

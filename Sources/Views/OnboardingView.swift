@@ -186,6 +186,7 @@ private struct OnboardingPrimaryStyle: ButtonStyle {
             .frame(minHeight: 44)
             .background(Color.signature, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .pressFeel(configuration.isPressed, scale: 0.97)
     }
 }

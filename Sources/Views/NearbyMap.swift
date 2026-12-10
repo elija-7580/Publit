@@ -38,7 +38,7 @@ struct NearbyMap: View {
                         .frame(width: 36, height: 36)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel(Text(verbatim: g.name))
                     .accessibilityIdentifier("nearbyMapStation")
                 }

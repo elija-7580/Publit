@@ -34,7 +34,7 @@ struct OnBoardPlanView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityIdentifier("onBoardDestination")
                 } footer: {
                     Text("Routes start with this ride: stay on, or change at a stop still ahead. Idea: BudapestGO (BKK Budapest).")
@@ -52,7 +52,7 @@ struct OnBoardPlanView: View {
                                              windowEnd: it.startTime.addingTimeInterval(span), showLeave: false)
                                     .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .accessibilityAddTraits(.isLink)
                             .accessibilityIdentifier("onBoardRoute")
                         }

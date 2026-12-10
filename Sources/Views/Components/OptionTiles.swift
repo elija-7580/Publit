@@ -37,7 +37,7 @@ struct OptionTile: View {
             .contentShape(shape)
             .scaleEffect(isOn ? 1 : 0.97)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .disabled(locked)
         .opacity(locked ? 0.6 : 1)
         .accessibilityLabel(Text(verbatim: title))
@@ -84,7 +84,7 @@ struct OptionChoiceRow<Value: Hashable>: View {
                             .background(on ? Color.ink : Color.inkFill, in: Capsule())
                             .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                     .accessibilityIdentifier(identifier(value))
                 }

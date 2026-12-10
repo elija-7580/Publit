@@ -199,7 +199,7 @@ struct NearbyView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityIdentifier("nearbyLessRow")
                     Button(L10n.t("Show normally")) { storedLess = "" }
                         .font(.footnote)
@@ -343,7 +343,7 @@ struct NearbyView: View {
                 // Plan's look: same label column, same semibold text, same round ink search key.
                 WhereToField(label: "To", prompt: "Where to now?")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Where to now? Route from your location")
             .accessibilityIdentifier("whereToNow")
             .tourTarget(.whereTo)
@@ -372,7 +372,7 @@ struct NearbyView: View {
                 Button { go(.place(p)) } label: {
                     PlaceKeyRow(symbol: p.shownSymbol, title: p.keyTitle, detail: p.role == nil ? p.subtitle : p.name, routes: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
             }
             if let next = nextTrip {
                 NavigationLink { SavedTripView(tripId: next.id) } label: {
@@ -388,7 +388,7 @@ struct NearbyView: View {
                     PlaceKeyRow(symbol: "calendar", title: L10n.f("Next appointment: %@", a.displayTitle),
                                 detail: "\(Fmt.time(a.start)) · \(a.placeName)", routes: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityIdentifier("nearbyAppointment")
             }
         }

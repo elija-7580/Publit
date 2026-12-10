@@ -90,7 +90,7 @@ struct PlaceSearchView: View {
                             Button { onAppointment(a) } label: {
                                 CalendarAppointmentRow(appointment: a, resolving: CalendarSuggestions.shared.resolving == a.id)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .accessibilityIdentifier("calendarAppointmentSearch")
                         }
                     } header: {

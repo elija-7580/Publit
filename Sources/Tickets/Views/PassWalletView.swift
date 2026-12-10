@@ -69,7 +69,7 @@ struct PassWalletView: View {
                         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .padding(.top, 8)
                     .accessibilityIdentifier("passArchive")
                 }
@@ -100,7 +100,7 @@ struct PassCards: View {
             NavigationLink(value: PassRoute(id: pass.id)) {
                 PassCardView(pass: pass, compact: true, now: now, logo: PassLogoCache.image(pass, store: store))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressableRow)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(pass.accessibilitySummary)
             .accessibilityAddTraits(.isButton)

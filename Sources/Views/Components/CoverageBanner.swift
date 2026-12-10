@@ -76,7 +76,7 @@ struct CoverageMapNote: View {
                     .matteSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.delay.opacity(0.6), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(Text(verbatim: notice.area.name))
                 .accessibilityIdentifier("coverageMapNote")

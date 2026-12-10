@@ -25,7 +25,7 @@ struct PlanStartSections: View {
                         Button { routes(to: p) } label: {
                             PlaceKeyRow(symbol: role.symbol, title: role.title, detail: p.name, routes: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         // Change the address right here; before, only a swipe under Saved did (wish #53).
                         .contextMenu {
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
@@ -38,7 +38,7 @@ struct PlanStartSections: View {
                     Button { routes(to: p) } label: {
                         PlaceKeyRow(symbol: p.shownSymbol, title: p.name, detail: p.subtitle, routes: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                 }
             } header: {
                 Text("Home and Work")
@@ -57,7 +57,7 @@ struct PlanStartSections: View {
                     Button { app.route(c) } label: {
                         PlaceKeyRow(symbol: "arrow.triangle.swap", title: c.from.name, detail: "→ " + c.to.name, routes: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .contextMenu {
                         Button { app.route(c.reversed) } label: { Label("Way back", systemImage: "arrow.uturn.backward") }
                     }
@@ -113,7 +113,7 @@ struct PlanModeTiles: View {
             .background(selected ? Color.ink : Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .allowsHitTesting(action != nil)
         .accessibilityLabel(Text(verbatim: "\(title), \(time.map { Fmt.duration(seconds: $0) } ?? "")"))
         .accessibilityAddTraits(selected ? .isSelected : [])

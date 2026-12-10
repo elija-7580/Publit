@@ -46,18 +46,20 @@ struct PressFeel: ViewModifier {
 /// A tappable thing with its own look (the "Earlier/Later connections" capsule, a card): no frame of its
 /// own, only the press (shrink + slight dim).
 struct PressableButtonStyle: ButtonStyle {
-    var scale: CGFloat = 0.96
+    var scale: CGFloat = 0.97
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
             .pressFeel(configuration.isPressed, scale: scale)
     }
 }
 
 extension ButtonStyle where Self == PressableButtonStyle {
     static var pressable: PressableButtonStyle { PressableButtonStyle() }
+    /// A whole list row or wide card: it gives way only a little.
+    static var pressableRow: PressableButtonStyle { PressableButtonStyle(scale: 0.985) }
     static func pressable(scale: CGFloat) -> PressableButtonStyle { PressableButtonStyle(scale: scale) }
 }
 

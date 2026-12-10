@@ -386,7 +386,7 @@ struct LiveTripView: View {
                         .frame(minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityHint(Text("Show on map"))
                     .accessibilityIdentifier("liveWalkOnMap")
                 }
@@ -916,7 +916,7 @@ private struct GuideMap: View {
                 .accessibilityAddTraits(voice ? .isSelected : [])
                 .accessibilityIdentifier("guideMapVoice")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .padding(8)
         }
         .overlay(alignment: .top) {
@@ -938,7 +938,7 @@ private struct GuideMap: View {
                         .frame(width: 44, height: 44)
                         .matteSurface(in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel(Text("Follow my location"))
                 .accessibilityIdentifier("guideFollowMe")
                 .padding(8)

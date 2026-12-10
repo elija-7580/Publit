@@ -210,7 +210,7 @@ struct PlanView: View {
                         .foregroundStyle(Color.ink)
                         .floatingCapsule()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .padding(.bottom, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .accessibilityIdentifier("jumpToRecommended")
@@ -667,7 +667,7 @@ struct PlanView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityAddTraits(.isLink)
                 .accessibilityIdentifier("routeRow")
                 .expandSource(id: it.routeKey, in: routeRows)

@@ -88,7 +88,7 @@ struct CompareRoutesMapView: View {
                     .strokeBorder(isSelected ? Color.ink : Color.ink.opacity(0.09), lineWidth: isSelected ? 1.5 : 1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("compareRoute")
     }

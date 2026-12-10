@@ -1006,7 +1006,7 @@ struct TimelineLegRow: View {
                 } else if let onShowOnMap, leg.rental == nil {
                     // A walk has nothing to open: the whole step shows it on the map, both its ends.
                     Button(action: onShowOnMap) { LegRow(leg: leg, bar: false).contentShape(Rectangle()) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityHint(Text("Show on map"))
                         .accessibilityIdentifier("walkLegOnMap")
                 } else {
@@ -1034,7 +1034,7 @@ struct TimelineLegRow: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityLabel(Text(L10n.f("Line %@: all stops and map", leg.lineName)))
                         .accessibilityIdentifier("openLegTrip")
                     } else {
@@ -1054,7 +1054,7 @@ struct TimelineLegRow: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityHint(Text(expanded ? "Hide stops" : "Show stops"))
                 }
                 Button(action: toggle) {
@@ -1072,7 +1072,7 @@ struct TimelineLegRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityHint(Text(expanded ? "Hide stops" : "Show stops"))
                 .accessibilityIdentifier("transitLeg")
             }
@@ -1166,7 +1166,7 @@ struct TimelineLegRow: View {
                 .background(Color.inkAction.opacity(isOnMap ? 0.16 : 0.08), in: Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .foregroundStyle(Color.inkAction)
         .accessibilityLabel(Text("Show on map"))
         .accessibilityAddTraits(isOnMap ? .isSelected : [])

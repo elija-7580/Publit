@@ -47,7 +47,7 @@ struct TicketsView: View {
 
     private func row(_ t: Ticket) -> some View {
         Button { showing = t } label: { TicketSummaryCard(ticket: t) }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .padding(.vertical, 4)
     }
 

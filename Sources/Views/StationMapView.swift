@@ -525,7 +525,7 @@ struct StationMapView: View {
                                 .matteSurface(in: Capsule())
                                 .mapShadow()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .padding(.bottom, 28)
                         .accessibilityIdentifier("mapBackToNearby")
                     }
@@ -692,7 +692,7 @@ struct StationMapView: View {
                 .transition(.opacity)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .animation(.easeInOut(duration: 0.2), value: movedSinceCategorySearch)
     }
 
@@ -981,7 +981,7 @@ struct MapLayersSheet: View {
             .foregroundStyle(selected ? Color.onInk : Color.primary)
             .background(selected ? Color.ink : Color.inkFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(selected ? AccessibilityTraits.isSelected : [])
         .accessibilityIdentifier("mapBase-\(b.rawValue)")
     }

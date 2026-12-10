@@ -40,7 +40,7 @@ struct SectionStopRow: View {
                 .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressableRow)
             .accessibilityIdentifier("sectionStop")
             if between {
                 stayControl
