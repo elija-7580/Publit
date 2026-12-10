@@ -11,6 +11,7 @@
 #                                     or the build products download.
 #   tools/ci/sim.sh ready UDID LAT,LON waits until it has booted, then sets the status bar, the location
 #                                     and the location permission.
+#   tools/ci/sim.sh settle UDID [MIN MAX]  waits until the Mac is no longer busy with the fresh simulator.
 #   tools/ci/sim.sh stop              shuts every simulator down, so the runner's cleanup does not have to
 #                                     kill them (that took up to 2 minutes and pushed a run over its timeout).
 set -euo pipefail
@@ -25,6 +26,7 @@ c = [x for w in ('iPhone 18 Pro', 'iPhone 17 Pro', 'iPhone 16 Pro') for x in p i
 print(c[0]['udid'])")
     echo "udid=$UDID" >> "${GITHUB_OUTPUT:-/dev/stdout}"
     [ "$1" = pick ] && exit 0
+    date +%s > "${RUNNER_TEMP:-/tmp}/sim-booted-at"
     xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
     echo "Booting simulator $UDID in the background"
     ;;
@@ -49,10 +51,31 @@ print(c[0]['udid'])")
     xcrun simctl location "$UDID" set "$LOC"
     xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
     ;;
+  settle)
+    # A freshly booted simulator keeps the Mac busy for many minutes (10.12.2026: the first UI tests on a
+    # simulator booted 7–9 minutes earlier failed with "does not have a process ID" / "Failed to get
+    # background assertion", from about 18–25 minutes after the boot everything passed; before the split
+    # the UI tests started ~20 minutes after the boot). Waits until the load is down: one-minute load
+    # average below the number of cores for a minute, at least MIN seconds after BOOTED_AT, at most MAX.
+    UDID="$2"; MIN="${3:-180}"; MAX="${4:-900}"
+    since=$(cat "${RUNNER_TEMP:-/tmp}/sim-booted-at" 2>/dev/null || date +%s)
+    cores=$(sysctl -n hw.ncpu); calm=0; start=$(date +%s)
+    while :; do
+      now=$(date +%s); age=$(( now - since ))
+      load=$(sysctl -n vm.loadavg | awk '{print $2}')
+      low=$(awk -v l="$load" -v c="$cores" 'BEGIN{print (l < c) ? 1 : 0}')
+      if [ "$low" = 1 ]; then calm=$((calm + 1)); else calm=0; fi
+      top=$(ps -Ao pcpu=,comm= -r | head -4 | awk '{n=split($2,a,"/"); printf "%s %s%%  ", a[n], $1}')
+      echo "boot +${age}s  load $load ($cores cores)  $top"
+      if [ "$age" -ge "$MIN" ] && [ "$calm" -ge 4 ]; then echo "Settled after $(( now - start )) s of waiting"; break; fi
+      if [ $(( now - start )) -ge "$MAX" ]; then echo "::warning::Simulator still busy after $MAX s of waiting; going on"; break; fi
+      sleep 15
+    done
+    ;;
   stop)
     xcrun simctl shutdown all >/dev/null 2>&1 || true
     ;;
   *)
-    echo "usage: $0 pick | boot | ready UDID [LAT,LON] | stop" >&2; exit 2
+    echo "usage: $0 pick | boot | ready UDID [LAT,LON] | settle UDID [MIN MAX] | stop" >&2; exit 2
     ;;
 esac

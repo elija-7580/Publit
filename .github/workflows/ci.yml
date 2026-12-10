@@ -172,6 +172,10 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -only-testing:PublitTests 2>&1 | tee ci/unit.log | grep --line-buffered -E "Test Case|error:|Executed" || true
           grep -q "TEST EXECUTE SUCCEEDED" ci/unit.log
+      - name: Wait until the fresh simulator has settled
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        timeout-minutes: 17
+        run: tools/ci/sim.sh settle "${{ steps.sim.outputs.udid }}" 300 900
       - name: UI tests and screenshots
         # Also after failed unit tests, so one run shows every failure.
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
