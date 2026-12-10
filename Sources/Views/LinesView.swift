@@ -79,7 +79,7 @@ struct LinesView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(m.name)
-                                if !m.subtitle.isEmpty { Text(m.subtitle).font(.caption).foregroundStyle(.secondary) }
+                                if !m.subtitle.isEmpty { Text(m.subtitle).font(.footnote).foregroundStyle(.secondary) }
                             }
                         }
                     }
@@ -135,7 +135,7 @@ struct LineRefRow: View {
                     Text(line.headsigns.prefix(2).map { "→ \($0)" }.joined(separator: "\n"))
                         .font(.subheadline).lineLimit(2)
                 }
-                if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
         .accessibilityElement(children: .combine)

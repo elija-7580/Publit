@@ -16,7 +16,7 @@ struct FavoritesView: View {
                         Button { app.route(to: p, source: .favorite) } label: {
                             PlaceKeyRow(symbol: role.symbol, title: role.title, detail: p.name, routes: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .swipeActions {
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }.tint(Color.danger)
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
@@ -34,7 +34,7 @@ struct FavoritesView: View {
                         Button { settingRole = role } label: {
                             PlaceKeyRow(symbol: "plus", title: L10n.f("Set %@", role.title))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
                     }
                 }
@@ -43,7 +43,7 @@ struct FavoritesView: View {
                     Button { app.route(to: p, source: .favorite) } label: {
                         PlaceKeyRow(symbol: p.shownSymbol, title: p.name, detail: p.subtitle, routes: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .swipeActions {
                         Button(role: .destructive) { favorites.removeShortcut(p.id) } label: {
                             Label("Remove", systemImage: "trash")
@@ -63,12 +63,10 @@ struct FavoritesView: View {
                 Button { addingShortcut = true } label: {
                     PlaceKeyRow(symbol: "plus", title: L10n.t("Add shortcut"))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityIdentifier("addShortcut")
             } header: {
                 Text("Home and Work")
-            } footer: {
-                Text("Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.")
             }
 
             upcomingTrips
@@ -77,7 +75,7 @@ struct FavoritesView: View {
                 Section("Connections") {
                     ForEach(favorites.connections) { c in
                         Button { app.route(c) } label: { SavedConnectionRow(connection: c) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .swipeActions(edge: .leading) {
                                 Button { app.route(c.reversed) } label: {
                                     Label("Way back", systemImage: "arrow.uturn.backward")
@@ -191,6 +189,8 @@ struct FavoritesView: View {
     @ViewBuilder
     private var upcomingTrips: some View {
         let upcoming = trips.upcoming()
+        // No section at all while nothing is saved (UI polish 10.12.2026: no explaining footer).
+        if !upcoming.isEmpty || !trips.past().isEmpty || !trips.lostTime.isEmpty {
         Section {
             ForEach(upcoming) { t in
                 NavigationLink { SavedTripView(tripId: t.id, detailsFirst: true) } label: { SavedTripRow(trip: t) }
@@ -199,18 +199,15 @@ struct FavoritesView: View {
             .onDelete { idx in idx.map { upcoming[$0].id }.forEach { id in
                 LeaveReminder.cancel(id); Task { await LiveTripActivity.end(id) }; trips.remove(id)
             } }
-            if !trips.past().isEmpty || !trips.lostTime.isEmpty {
+            if !trips.past().isEmpty || !trips.lostTime.isEmpty || !trips.travelLog.isEmpty {
                 NavigationLink { PastTripsView() } label: {
-                    Label("Past trips", systemImage: "clock.arrow.circlepath")
+                    Label("Your statistics", systemImage: "chart.bar.xaxis")
                 }
                 .accessibilityIdentifier("pastTrips")
             }
         } header: {
             Text("Upcoming trips")
-        } footer: {
-            if upcoming.isEmpty {
-                Text("Save a route to see it here, add it to your calendar and get a reminder when to leave.")
-            }
+        }
         }
     }
 
@@ -224,7 +221,8 @@ struct FavoritesView: View {
     }
 }
 
-/// Trips that are over, newest first, under the "Lost time" card (#321). Swipe right to plan the same route again next week.
+/// "Your statistics" (Dec 2026): the charts of the user's own trips, the "Lost time" card (#321) and the
+/// trips that are over, newest first. Swipe right on a trip to plan the same route again next week.
 struct PastTripsView: View {
     @Environment(AppState.self) private var app
     @Environment(TripStore.self) private var trips
@@ -232,9 +230,10 @@ struct PastTripsView: View {
     var body: some View {
         let past = Array(trips.past().prefix(50))
         List {
-            // Lost time (#321) on top: what delays cost these trips.
+            TravelStatsSections()
+            // Lost time (#321): what delays cost these trips.
             if !past.isEmpty || !trips.lostTime.isEmpty { LostTimeSection() }
-            Section {
+            if !past.isEmpty { Section {
                 ForEach(past) { t in
                     NavigationLink { SavedTripView(tripId: t.id) } label: { SavedTripRow(trip: t).opacity(0.7) }
                         .swipeActions(edge: .leading) {
@@ -243,18 +242,15 @@ struct PastTripsView: View {
                         }
                 }
                 .onDelete { idx in idx.map { past[$0].id }.forEach(trips.remove) }
-            }
+            } header: {
+                Text("Past trips")
+            } }
         }
         .readableWidth()
         .inkList()
-        .overlay {
-            if past.isEmpty && trips.lostTime.isEmpty {
-                EmptyState(title: L10n.t("Past trips"), systemImage: "clock.arrow.circlepath")
-            }
-        }
         .onAppear { trips.recordLostTime() }
-        .navigationTitle("Past trips")
-        .screenTrail("Past trips")
+        .navigationTitle("Your statistics")
+        .screenTrail("Your statistics")
         .navigationBarTitleDisplayMode(.inline)
     }
 

@@ -65,7 +65,7 @@ struct PlaceSearchView: View {
                             Label {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(verbatim: p.name).foregroundStyle(.primary).lineLimit(1)
-                                    if let sub = p.subtitle { Text(verbatim: sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                                    if let sub = p.subtitle { Text(verbatim: sub).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
                                 }
                             } icon: { Image(systemName: p.shownSymbol) }
                         }
@@ -90,7 +90,7 @@ struct PlaceSearchView: View {
                             Button { onAppointment(a) } label: {
                                 CalendarAppointmentRow(appointment: a, resolving: CalendarSuggestions.shared.resolving == a.id)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .accessibilityIdentifier("calendarAppointmentSearch")
                         }
                     } header: {

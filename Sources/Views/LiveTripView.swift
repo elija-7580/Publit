@@ -22,7 +22,6 @@ struct LiveTripView: View {
     @State private var announced: Set<String> = []
     @State private var feedback = 0
     @State private var feedbackKind: GuideCue.Kind = .stage
-    @State private var showTickets = false
     /// A stage picked by hand; nil follows the trip.
     @State private var picked: String?
     /// The whole trip on the map instead of one stage (first card of the pager).
@@ -242,13 +241,6 @@ struct LiveTripView: View {
             if ReviewPrompt.recordArrival(trip.itinerary, tripId: trip.id) { requestReview() }
             Task { await TripSession.stop(trip, in: trips) }
         }
-        .sheet(isPresented: $showTickets) {
-            NavigationStack {
-                TripPassesView(tripId: trip.id, at: now)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showTickets = false } } }
-            }
-            .environment(\.liveBarInset, 0)
-        }
         .sensoryFeedback(trigger: feedback) { _, _ in
             feedbackKind == .platform || feedbackKind == .delay ? SensoryFeedback.warning : SensoryFeedback.impact(weight: .heavy, intensity: 1)
         }
@@ -394,7 +386,7 @@ struct LiveTripView: View {
                         .frame(minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityHint(Text("Show on map"))
                     .accessibilityIdentifier("liveWalkOnMap")
                 }
@@ -538,9 +530,9 @@ struct LiveTripView: View {
             TrainDivisionNotice(leg: leg)
             CrowdingRow(leg: leg)
             ServiceAlertsView(alerts: leg.serviceAlerts)
-            Label(rideSummary, systemImage: "arrow.right.circle")
-                .font(.subheadline).foregroundStyle(.secondary)
-            ticketRow
+            // One shared line style with "Not right?" and the reminder; the ticket is the key at the top.
+            Label(rideSummary, systemImage: "arrow.right")
+                .labelStyle(.cardRowInfo)
             GetOffButton(leg: leg)
         }
     }
@@ -608,54 +600,10 @@ struct LiveTripView: View {
                 guide
             }
             ServiceAlertsView(alerts: leg.serviceAlerts)
-            ticketRow
             GetOffButton(leg: leg)
         }
-        // The change after this ride sits where it happens: under the stop you get off at, followed by the
-        // next ride's stops, so you see which stop is where (Dec 2026, instead of a card pinned on top).
-        let nextRide = index + 1 < it.legs.count ? it.legs[(index + 1)...].firstIndex(where: \.isTransit) : nil
-        let change = nextRide.flatMap { TransferInfo(before: $0, in: it) }
-        Section(LocalizedStringKey(change != nil ? "Stops and change" : "Stops")) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { i, stop in
-                GuideStopRow(stop: stop, state: Self.stopState(i, progress: progress, count: stops.count),
-                             isFirst: i == 0, isLast: i == stops.count - 1, color: leg.lineStroke)
-                    // No gaps between the rows: the line runs through like the line on a stop sign.
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-            }
-            if let nextRide, let change {
-                let next = it.legs[nextRide]
-                let nextStops = next.allStops
-                Button {
-                    if let i = TripGuide.steps(it).firstIndex(where: { $0.kind == .wait && $0.legIndex == nextRide }) {
-                        withAnimation(.snappy) { overview = false; picked = TripGuide.steps(it)[i].id }
-                    }
-                } label: {
-                    HStack(spacing: 12) {
-                        ChangeDots().frame(width: 16)
-                        LiveChangeRow(info: change, chance: LiveChanges.chance(into: nextRide, in: it),
-                                      exit: LiveChanges.exit(before: nextRide, in: it), done: false)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                .listRowSeparator(.hidden)
-                .accessibilityIdentifier("liveStopsChange")
-                HStack(spacing: 8) {
-                    Color.clear.frame(width: 16, height: 1)
-                    LineBadge(next)
-                    DirectionLabel(direction: next.shownDirection, circular: next.isCircular)
-                }
-                .padding(.vertical, 6)
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                .listRowSeparator(.hidden)
-                ForEach(Array(nextStops.enumerated()), id: \.offset) { i, stop in
-                    GuideStopRow(stop: stop, state: .ahead, isFirst: i == 0, isLast: i == nextStops.count - 1,
-                                 color: next.lineStroke)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                }
-            }
-        }
+        // The ride's stops and the change after it are in "Trip overview" below (Dec 2026: the list
+        // "Stops and change" showed the same stops a second time).
     }
 
     // MARK: Arrive
@@ -691,17 +639,6 @@ struct LiveTripView: View {
     }
 
     // MARK: Helpers
-
-    /// Opens the tickets valid for this trip (from the wallet), right where you board.
-    @ViewBuilder
-    private var ticketRow: some View {
-        if Features.passes, !passes.passes(forTrip: trip.id, at: now).isEmpty {
-            Button { showTickets = true } label: {
-                Label("Show ticket", systemImage: "ticket")
-            }
-            .accessibilityIdentifier("guideShowTicket")
-        }
-    }
 
     /// Spoken directions, the map look (the same setting as the Map tab) and ending the trip.
     private var tripMenu: some View {
@@ -882,17 +819,6 @@ struct GuideStopRow: View {
     }
 }
 
-/// The dotted line between two rides in the list of stops: the change on foot.
-private struct ChangeDots: View {
-    var body: some View {
-        VStack(spacing: 5) {
-            ForEach(0..<5, id: \.self) { _ in Circle().fill(Color.secondary.opacity(0.6)).frame(width: 4, height: 4) }
-        }
-        .frame(maxHeight: .infinity)
-        .accessibilityHidden(true)
-    }
-}
-
 /// The station door a walk goes out by, on the live map.
 private struct ExitMark: View {
     var body: some View {
@@ -990,7 +916,7 @@ private struct GuideMap: View {
                 .accessibilityAddTraits(voice ? .isSelected : [])
                 .accessibilityIdentifier("guideMapVoice")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .padding(8)
         }
         .overlay(alignment: .top) {
@@ -1012,7 +938,7 @@ private struct GuideMap: View {
                         .frame(width: 44, height: 44)
                         .matteSurface(in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel(Text("Follow my location"))
                 .accessibilityIdentifier("guideFollowMe")
                 .padding(8)

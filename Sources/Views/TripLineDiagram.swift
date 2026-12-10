@@ -210,7 +210,7 @@ struct DiagramRow<Content: View>: View {
     var body: some View {
         Group {
             if let action {
-                Button(action: action) { row }.buttonStyle(.plain)
+                Button(action: action) { row }.buttonStyle(.pressable)
             } else {
                 row
             }

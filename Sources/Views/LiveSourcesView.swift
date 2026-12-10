@@ -36,7 +36,7 @@ struct LiveSourcesView: View {
                             Spacer()
                             Text(verbatim: s.area).font(.subheadline).foregroundStyle(.secondary)
                         }
-                        Text(verbatim: s.what).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: s.what).font(.footnote).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
                     .accessibilityElement(children: .combine)

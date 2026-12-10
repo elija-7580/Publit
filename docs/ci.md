@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | Core tests (Linux) | ubuntu | `swift test` of the shared core | ~2 min |
 | Feed converters | ubuntu | Python and Node tests in `feeds/` | <1 min |
-| iOS build, unit and UI tests | macOS (`xcode-27`) | build, unit tests, UI tests, screenshots (artifact `screenshots`), on `main` the `ci-results` branch | ~40–50 min |
+| iOS build, unit and UI tests | macOS (`xcode-27`) | build, unit tests, UI tests, screenshots (artifact `screenshots`), on `main` the `ci-results` branch | ~45 min (build 2–5, unit 2, wait for the simulator to settle, UI ~27) |
 
 Until 10.12.2026 the iOS job took 55–62 minutes against a 60-minute limit (simulator boot 5, build 12–16,
 unit 2–6, UI 30–35, runner cleanup 1–2); a run that was green in every step could still be stopped
@@ -17,9 +17,12 @@ unit 2–6, UI 30–35, runner cleanup 1–2); a run that was green in every ste
 - **Faster build (3–5 min)**: Xcode's compilation cache (`COMPILATION_CACHE_ENABLE_CACHING=YES`; the cache and
   the Swift packages are saved from `main` with `actions/cache` and restored by every run), no index store.
   `-showBuildTimingSummary` prints where the time went.
-- **The UI tests wait until the Mac has calmed down** after the fresh boot (`sim.sh settle`, load average,
-  at most 10 min; the job log shows the busiest processes). UI tests started a few minutes after the
-  boot sometimes failed with "does not have a process ID".
+- **The UI tests wait until the Mac has calmed down** after the fresh boot (`sim.sh settle`). A fresh
+  simulator keeps the 3-core runner busy for about 20 minutes (load average ~300 at boot +13 min, 27 at
+  +21); UI tests started earlier failed with "does not have a process ID". The old job hid this behind
+  its slow build. The wait ends once the load is below 20 per core (at most 10 min); the job log shows
+  the busiest processes.
+- **XcodeGen from its release zip** instead of Homebrew (brew took 5 min once).
 - **Timeouts per step** (job 75 min), the simulators are shut down before the runner cleans up, and the
   test lines appear in the job log as they run.
 

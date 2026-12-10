@@ -41,7 +41,7 @@ struct CatchEarlierRow: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressableRow)
         .padding(.vertical, 2)
         .listRowBackground(NoticeBackground(tint: .live))
         .accessibilityIdentifier("catchEarlier")

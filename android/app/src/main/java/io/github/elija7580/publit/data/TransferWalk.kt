@@ -97,3 +97,38 @@ data class WalkModel(
         }
     }
 }
+
+/**
+ * The minimum time the router keeps for every change (MOTIS `minTransferTime`, minutes; port of iOS `TransferTime`).
+ * Without it Transitous plans a change in a minute whenever the stops are close: in Vienna about a third of the
+ * U-Bahn → bus changes on a morning test (10 routes, Dec 2026), U1 → 26A at Kagran with the bus leaving one timetable
+ * minute after the train. Timetable minutes are rounded down (Wiener Linien plans in 15/30 s steps), so that minute is
+ * often 20 s in real life, and the way down from the platform takes longer: the app offered buses one cannot catch.
+ */
+object TransferTime {
+    const val MINIMUM_MINUTES = 2
+
+    /**
+     * The router puts its minimum into the walk itself (a 56 m walk lasting exactly 2 min). The app judges changes
+     * live with the real walk instead, else a U-Bahn half a minute late would already break the change. Only walks
+     * between two rides that last exactly the minimum and have a distance are shortened, to the router's own walking
+     * time: distance at [speed], rounded up to whole minutes, at least one. The wait moves to the stop.
+     */
+    fun natural(it: Itinerary, speed: Double? = null): Itinerary {
+        val pace = if ((speed ?: 0.0) > 0.3) speed!! else 1.2
+        val padded = MINIMUM_MINUTES * 60
+        var changed = false
+        val legs = it.legs.mapIndexed { i, l ->
+            val d = l.distance
+            if (l.mode != "WALK" || l.duration != padded || d == null || d <= 0.0 ||
+                it.legs.take(i).none { x -> x.isTransit } || it.legs.drop(i + 1).none { x -> x.isTransit }) return@mapIndexed l
+            val walk = max(60, Math.ceil(d / pace / 60).toInt() * 60)
+            if (walk >= padded) return@mapIndexed l
+            changed = true
+            val end = l.startTime.plusSeconds(walk.toLong())
+            l.copy(duration = walk, endTime = end, scheduledEndTime = (l.scheduledStartTime ?: l.startTime).plusSeconds(walk.toLong()),
+                   to = l.to.copy(arrival = end))
+        }
+        return if (changed) it.copy(legs = legs) else it
+    }
+}

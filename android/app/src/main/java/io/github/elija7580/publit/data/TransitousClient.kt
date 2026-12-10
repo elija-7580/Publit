@@ -85,6 +85,8 @@ class TransitousClient(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
             "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
             "useRoutedTransfers" to "true", "maxPreTransitTime" to maxWalk.toString(), "withFares" to "true",
+            // At least two minutes for every change (TransferTime): no bus one timetable minute after the U-Bahn.
+            "minTransferTime" to TransferTime.MINIMUM_MINUTES.toString(),
             "maxPostTransitTime" to maxWalk.toString(), "maxDirectTime" to "3600", "directModes" to "WALK",
         )
         if (options.preTransitModes != listOf("WALK")) q += "preTransitModes" to options.preTransitModes.joinToString(",")
@@ -112,7 +114,8 @@ class TransitousClient(
         // The line of each ride without the server's detours over other tracks (LegShape, Publit#114).
         // Not asked for the next vehicles per ride: the server still sends an empty list each, which would read as
         // "no backup". Null says "not asked"; the live refresh fills them in.
-        val tidy = off { covered.map { LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })) } }
+        val speed = SmartRouting.ownWalkSpeed()
+        val tidy = off { covered.map { TransferTime.natural(LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })), speed) } }
         return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(tidy))
     }
 
@@ -162,7 +165,7 @@ class TransitousClient(
 
     private suspend fun refreshPlanned(itineraryId: String): Itinerary {
         val body = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
-        val tidy = off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
+        val tidy = off { TransferTime.natural(LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)), SmartRouting.ownWalkSpeed()) }
         return io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
     }
 

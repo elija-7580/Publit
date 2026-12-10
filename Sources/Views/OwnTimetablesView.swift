@@ -143,7 +143,7 @@ private struct OwnFeedRow: View {
                 Text("This timetable has run out.").font(.footnote.weight(.semibold)).foregroundStyle(Color.danger)
             }
             Text(verbatim: URL(string: feed.source)?.host ?? feed.source)
-                .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                .font(.footnote).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

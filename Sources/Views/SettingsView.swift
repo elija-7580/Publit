@@ -324,8 +324,6 @@ struct SettingsView: View {
             if startTab == StartTab.stop.rawValue {
                 if savedStops.isEmpty {
                     Text("Save a stop with the star on its departures first.")
-                } else {
-                    Text("Publit opens with this stop's departures; Done goes on to Nearby.")
                 }
             }
         }
@@ -371,9 +369,6 @@ struct SettingsView: View {
                 // #300: what the get-off alert does, in one line, first (easy to find with VoiceOver).
                 Text(L10n.t("Get-off alert: a notification with sound before your stop, so you know when to get off."))
                 Text(L10n.t("Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone."))
-                Text(L10n.t("From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable."))
-                Text(L10n.t("Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”."))
-                Text(L10n.t("Stops instead of time: on board, the Live Activity shows how many stops are left until you get off, as soon as Publit knows where you are."))
             }
         }
         RideDetectionSettingsSection()
@@ -393,8 +388,6 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settingNearbyMap")
         } header: {
             Text(L10n.t("Nearby"))
-        } footer: {
-            Text(L10n.t("The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list."))
         }
         Section {
             Picker(L10n.t("Map provider"), selection: $mapProvider) {
@@ -435,16 +428,14 @@ struct SettingsView: View {
     @ViewBuilder
     private var stationSections: some View {
         Section {
-            Toggle(L10n.t("Platform map"), isOn: $platformMap)
+            Toggle(isOn: $platformMap) { Label(L10n.t("Platform map"), systemImage: "square.grid.3x2") }
                 .accessibilityIdentifier("settingPlatformMap")
-            Toggle(L10n.t("Departures by platform"), isOn: $byPlatform)
+            Toggle(isOn: $byPlatform) { Label(L10n.t("Departures by platform"), systemImage: "list.bullet.indent") }
                 .accessibilityIdentifier("settingByPlatform")
-            Toggle(L10n.t("Change guide"), isOn: $changeGuide)
+            Toggle(isOn: $changeGuide) { Label(L10n.t("Change guide"), systemImage: "figure.walk.motion") }
                 .accessibilityIdentifier("settingChangeGuide")
         } header: {
             Text(L10n.t("Stations"))
-        } footer: {
-            Text(L10n.t("Platform map: where each platform of a station is, with its lines and next stops. Departures by platform: the stop board grouped by platform, with where the vehicles go next. Change guide: during a trip, a map from platform to platform with stairs, lifts and exits."))
         }
         Section {
             Toggle(isOn: $stationPhotos) {
@@ -558,8 +549,6 @@ struct SettingsView: View {
                     .onChange(of: watchTickets) { WatchSyncHub.shared.settingsChanged() }
             } header: {
                 Text(L10n.t("Apple Watch"))
-            } footer: {
-                Text(L10n.t("Your tickets go to your paired Apple Watch only, so you can show the code on your wrist. Turn this off to keep them on the iPhone."))
             }
         }
     }
@@ -576,8 +565,6 @@ struct SettingsView: View {
             .accessibilityIdentifier("lineAlertsToggle")
         } header: {
             Text("Notifications")
-        } footer: {
-            Text("Publit checks your saved lines when you open it and from time to time in the background (iOS decides when), and tells you about alerts and cancelled departures.")
         }
     }
 
@@ -598,8 +585,9 @@ struct SettingsView: View {
             }
         }
         Section {
-            Link("Routing and timetables: Transitous and its data sources", destination: AppInfo.sourcesURL)
-            Link("Map data © OpenStreetMap contributors", destination: AppInfo.osmCopyrightURL)
+            // Every row of a group with its symbol, so the texts line up (UI audit Dec 2026).
+            Link(destination: AppInfo.sourcesURL) { Label("Routing and timetables: Transitous and its data sources", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+            Link(destination: AppInfo.osmCopyrightURL) { Label("Map data © OpenStreetMap contributors", systemImage: "map") }
             Toggle(isOn: $extraLive) {
                 Label("Live data from more operators", systemImage: "dot.radiowaves.left.and.right")
             }
@@ -626,7 +614,6 @@ struct SettingsView: View {
             Text("Data")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Times marked live come from the operator's real-time feed; all others are timetable times.")
                 Text("Where Transitous has no live times, Publit also asks ÖBB, Wiener Linien, search.ch (Switzerland), regional networks in Germany (VRR, VBB, RMV, VBN, NAH.SH, VRN), ACTV (Venice), SL (Stockholm) and TfL (London, Powered by TfL Open Data) about delays, cancellations and disruptions. They only get the stop, line and time of a ride.")
                 Text("For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.")
                 Text("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice.")

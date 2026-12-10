@@ -306,8 +306,6 @@ struct ItineraryDetailView: View {
                     }
                     .buttonStyle(.soft)
                     .accessibilityIdentifier("returnTrip")
-                } footer: {
-                    Text("Routes back from the destination, leaving from the time you arrive.")
                 }
             }
 
@@ -338,6 +336,7 @@ struct ItineraryDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isBikeOrCar && showsAll {
                 TripActionBar(itinerary: itinerary, fromName: resolvedFrom, toName: resolvedTo)
+                    .clearOfLiveBar()
             }
         }
         // A broken or unlikely change before the trip has started: look for an earlier way to the same connection.
@@ -894,13 +893,15 @@ struct GetOffButton: View {
             } label: {
                 Label(scheduled ? L10n.t("Reminder set") : L10n.t("Remind me to get off"),
                       systemImage: scheduled ? "bell.fill" : "bell")
-                    .font(.footnote.weight(.semibold))
+                    .labelStyle(.cardRow)
             }
             .buttonStyle(.borderless)
             if let note {
                 Text(note).font(.footnote).foregroundStyle(.secondary)
+                    .padding(.leading, CardRowLabelStyle.textLeading)
             }
         }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in CardRowLabelStyle.textLeading }
         .task { scheduled = await GetOffReminder.isScheduled(leg) }
     }
 
@@ -1005,7 +1006,7 @@ struct TimelineLegRow: View {
                 } else if let onShowOnMap, leg.rental == nil {
                     // A walk has nothing to open: the whole step shows it on the map, both its ends.
                     Button(action: onShowOnMap) { LegRow(leg: leg, bar: false).contentShape(Rectangle()) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityHint(Text("Show on map"))
                         .accessibilityIdentifier("walkLegOnMap")
                 } else {
@@ -1033,7 +1034,7 @@ struct TimelineLegRow: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityLabel(Text(L10n.f("Line %@: all stops and map", leg.lineName)))
                         .accessibilityIdentifier("openLegTrip")
                     } else {
@@ -1053,7 +1054,7 @@ struct TimelineLegRow: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityHint(Text(expanded ? "Hide stops" : "Show stops"))
                 }
                 Button(action: toggle) {
@@ -1071,7 +1072,7 @@ struct TimelineLegRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityHint(Text(expanded ? "Hide stops" : "Show stops"))
                 .accessibilityIdentifier("transitLeg")
             }
@@ -1112,7 +1113,7 @@ struct TimelineLegRow: View {
                 if let onOpenTrip {
                     Button(action: onOpenTrip) {
                         Label(L10n.f("Line %@: all stops and map", leg.lineName), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.subheadline.weight(.semibold))
+                            .labelStyle(.cardRow)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("openLegTripRow")
@@ -1120,7 +1121,7 @@ struct TimelineLegRow: View {
                 if let onChange {
                     Button(action: onChange) {
                         Label(L10n.t("Go on another way"), systemImage: "arrow.triangle.branch")
-                            .font(.subheadline.weight(.semibold))
+                            .labelStyle(.cardRow)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLeg")
@@ -1129,7 +1130,7 @@ struct TimelineLegRow: View {
                     Button(action: onSkip) {
                         HStack(spacing: 8) {
                             Label(L10n.t("Take the next one"), systemImage: "forward.end")
-                                .font(.subheadline.weight(.semibold))
+                                .labelStyle(.cardRow)
                             if isSkipping { ProgressView() }
                         }
                     }
@@ -1140,7 +1141,7 @@ struct TimelineLegRow: View {
                 if let onChangeAt {
                     Button(action: onChangeAt) {
                         Label(L10n.t("Change somewhere else"), systemImage: "mappin.and.ellipse")
-                            .font(.subheadline.weight(.semibold))
+                            .labelStyle(.cardRow)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("changeLegAt")
@@ -1165,24 +1166,30 @@ struct TimelineLegRow: View {
                 .background(Color.inkAction.opacity(isOnMap ? 0.16 : 0.08), in: Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .foregroundStyle(Color.inkAction)
         .accessibilityLabel(Text("Show on map"))
         .accessibilityAddTraits(isOnMap ? .isSelected : [])
         .accessibilityIdentifier("showLegOnMap")
     }
 
+    /// "Board at …" / "Get off at …" over the full width, platform, time and delay in one line under it
+    /// (UI audit on build 157: beside the name as columns they broke "Get off at Flughafen München" into three lines).
     private func stop(_ title: String, track: String?, time: Date?, delay: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        let platform = TransitLabels.clean(track)
+        return VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: title).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-            if let t = TransitLabels.clean(track) {
-                Text(L10n.f("Platform %@", t)).font(.footnote).foregroundStyle(.secondary)
+            if platform != nil || time != nil || delay > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if let time {
+                        Text(Fmt.time(time, tz: leg.to.tz)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    if delay > 0 { Text(L10n.f("+%lld min", delay)).font(.footnote).foregroundStyle(Color.delay) }
+                    if let platform {
+                        Text(L10n.f("Platform %@", platform)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
             }
-            Spacer(minLength: 4)
-            if let time {
-                Text(Fmt.time(time, tz: leg.to.tz)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
-            }
-            if delay > 0 { Text(L10n.f("+%lld min", delay)).font(.footnote).foregroundStyle(Color.delay) }
         }
     }
 }

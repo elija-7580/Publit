@@ -40,7 +40,7 @@ struct AboardView: View {
                         }
                         ForEach(candidates) { c in
                             Button { Task { await open(c) } } label: { row(c) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                                 .disabled(opening != nil)
                                 .accessibilityIdentifier("aboardVehicle")
                         }
@@ -68,7 +68,7 @@ struct AboardView: View {
                 Text(verbatim: L10n.f("Next stop: %@", c.vehicle.nextStop))
                     .font(.subheadline.weight(.semibold))
                 Text(verbatim: L10n.f("%@ away", Fmt.distance(meters: c.meters)))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
             if opening == c.id { ProgressView() }

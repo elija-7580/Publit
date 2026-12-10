@@ -62,7 +62,7 @@ private struct StopPhotoCard: View {
                 .frame(width: Self.size.width, height: Self.size.height)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel(Text(verbatim: StopPhotos.displayTitle(photo.id)))
             .accessibilityHint(Text("Opens the photo on Wikimedia Commons"))
             // The licences ask for author, licence and a link: always under the photo, never hidden.

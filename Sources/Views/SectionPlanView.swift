@@ -228,7 +228,7 @@ struct SectionPlanView: View {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityIdentifier("sectionDraft")
             }
             .onDelete { offsets in

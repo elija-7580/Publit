@@ -35,7 +35,7 @@ struct LegChangeView: View {
                         Button { onChoose(choice); dismiss() } label: {
                             LegChoiceRow(choice: choice, from: index, current: choice.routeKey == route.routeKey)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .disabled(choice.routeKey == route.routeKey)
                         .accessibilityIdentifier("legChoice")
                     }

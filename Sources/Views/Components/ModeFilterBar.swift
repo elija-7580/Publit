@@ -41,7 +41,7 @@ struct ModeFilterBar: View {
                 .mapShadow()
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -81,7 +81,7 @@ struct ModeFilterBar: View {
             .background(selected ? Color.ink : Color.inkFill, in: Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

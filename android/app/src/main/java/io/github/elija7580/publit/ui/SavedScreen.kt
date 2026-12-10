@@ -125,25 +125,22 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 KeyRow(Icons.Filled.Add, L10n.t("Add shortcut"), null,
                     onClick = { onSearch(L10n.t("Add shortcut")) { picked -> store.addShortcut(picked, ShortcutSymbol.DEFAULT) } })
             }
-            Text(L10n.t("Shortcuts are also on the Nearby screen, in Plan and in the widget."), color = ink.muted, fontSize = 12.sp,
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
         }
         item("trips") {
             val ts by trips.state.collectAsStateWithLifecycle()
             val upcoming = remember(ts) { trips.upcoming() }
             val past = remember(ts) { trips.past() }
-            Section(L10n.t("Upcoming trips")) {
+            // No section while nothing is saved, and no explaining line (UI polish 10.12.2026, as iOS).
+            if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Section(L10n.t("Upcoming trips")) {
                 upcoming.forEachIndexed { i, t ->
                     if (i > 0) Divider()
                     RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
                 }
-                if (past.isNotEmpty() || ts.lostTime.isNotEmpty()) {
+                if (past.isNotEmpty() || ts.lostTime.isNotEmpty() || ts.travelLog.isNotEmpty()) {
                     if (upcoming.isNotEmpty()) Divider()
-                    Text(L10n.t("Past trips"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
+                    Text(L10n.t("Your statistics"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
                 }
             }
-            if (upcoming.isEmpty()) Text(L10n.t("Save a route to see it here, add it to your calendar and get a reminder when to leave."),
-                color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
         }
         if (s.connections.isNotEmpty()) item("connections") {
             Section(L10n.t("Connections")) {
@@ -317,7 +314,10 @@ fun LineDeparturesScreen(client: TransitousClient, line: SavedLine, onBack: () -
     }
 }
 
-/** Trips that are over, newest first, under the "Lost time" card (PastTripsView on iOS, Publit#321). */
+/**
+ * "Your statistics" (PastTripsView on iOS): the charts of the user's own trips, the "Lost time" card (Publit#321)
+ * and the trips that are over, newest first.
+ */
 @Composable
 fun PastTripsScreen(trips: io.github.elija7580.publit.data.TripStore, onBack: () -> Unit, onOpenTrip: (String) -> Unit) {
     val ink = LocalInk.current
@@ -327,13 +327,16 @@ fun PastTripsScreen(trips: io.github.elija7580.publit.data.TripStore, onBack: ()
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
-            Text(L10n.t("Past trips"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(L10n.t("Your statistics"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-            // Lost time (Publit#321) on top: what delays cost these trips.
+            item("stats") { TravelStatsCard(ts.travelLog, ts.lostTime, onReset = trips::resetStatistics) }
+            // Lost time (Publit#321): what delays cost these trips.
             item("lostTime") { LostTimeCard(ts.lostTime, onReset = trips::resetLostTime) }
             if (past.isNotEmpty()) item("past") {
-                InkCard(Modifier.padding(top = 8.dp)) {
+                Text(L10n.t("Past trips"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 28.dp, top = 16.dp, bottom = 6.dp))
+                InkCard {
                     past.forEachIndexed { i, t ->
                         if (i > 0) Divider()
                         RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t, faded = true) }

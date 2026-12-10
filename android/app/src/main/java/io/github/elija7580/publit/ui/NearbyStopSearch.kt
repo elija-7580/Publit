@@ -70,7 +70,7 @@ fun NearbyStopSearch(vm: NearbyViewModel, modifier: Modifier = Modifier, onOpenS
         }
     }
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-        Text(L10n.t("Departures at a stop").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        Text(L10n.t("Departures at a stop"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
         Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
