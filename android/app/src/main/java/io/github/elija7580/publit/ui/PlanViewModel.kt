@@ -410,7 +410,7 @@ class PlanViewModel(
                 // Park & Ride: drive to a station near home (one or two searches, see ParkAndRide); when every
                 // route drives most of the way, the usual routes are shown instead.
                 val car = if (o.firstMile == io.github.elija7580.publit.data.FirstMile.CAR)
-                    ParkAndRide.search(minOf(firstWalk, ParkAndRide.MAX_DRIVE_SECONDS)) { d -> client.plan(a, b, qt, qa, d, options = o, vias = s.vias) }
+                    ParkAndRide.search(minOf(firstWalk, ParkAndRide.MAX_DRIVE_SECONDS)) { d -> client.plan(a, b, qt, qa, d, options = o, vias = s.vias, overlay = false) }
                 else null
                 if (car != null) {
                     res = car.response
@@ -424,8 +424,8 @@ class PlanViewModel(
                         .filter { !it.isDetour }.distinctBy { it.routeKey }
                     val carOptions = w.copy(firstMile = io.github.elija7580.publit.data.FirstMile.CAR)
                     when (val f = ParkAndRide.walkingFirst(firstWalk, w.maxWalkMinutes != io.github.elija7580.publit.data.RouteOptions.DEFAULT_WALK,
-                        walk = { walk -> val r = client.plan(a, b, qt, qa, walk, options = w, vias = s.vias); r to keep(r.itineraries) },
-                        car = { ParkAndRide.search(ParkAndRide.MAX_DRIVE_SECONDS) { d -> client.plan(a, b, qt, qa, d, options = carOptions, vias = s.vias) } })) {
+                        walk = { walk -> val r = client.plan(a, b, qt, qa, walk, options = w, vias = s.vias, overlay = false); r to keep(r.itineraries) },
+                        car = { ParkAndRide.search(ParkAndRide.MAX_DRIVE_SECONDS) { d -> client.plan(a, b, qt, qa, d, options = carOptions, vias = s.vias, overlay = false) } })) {
                         is ParkAndRide.Found.Walk -> {
                             res = f.response; found = f.routes; pageWalk = f.walk
                             longWalk = f.walk > io.github.elija7580.publit.data.RouteOptions.DEFAULT_WALK * 60
@@ -449,7 +449,7 @@ class PlanViewModel(
                     while (lineFilter.needsMore(found.size, asked, nextCursor != null)) {
                         asked++
                         val po = pageOptions ?: o
-                        val page = client.plan(a, b, qt, qa, pageWalk ?: firstWalk, nextCursor, po, vias = s.vias)
+                        val page = client.plan(a, b, qt, qa, pageWalk ?: firstWalk, nextCursor, po, vias = s.vias, overlay = false)
                         var more = page.itineraries.filter { !it.isDetour }
                         if (po.firstMile == io.github.elija7580.publit.data.FirstMile.CAR) more = ParkAndRide.nearStations(ParkAndRide.sensible(more), pageNearest)
                         found = (found + lineFilter.filter(more, line)).distinctBy { it.routeKey }
@@ -492,12 +492,22 @@ class PlanViewModel(
                         else if (found.isEmpty() && (s.lastConnection || res?.direct.isNullOrEmpty())) (if (o.ownTickets.isNotEmpty()) L10n.t("No connection is fully covered by your tickets. Change them in Route options to see all.") else L10n.t("No connections found.")) else null)
                 }
                 addWaitingRoutes(found, a, qt, qa, s.vias.isNotEmpty())
+                // Live times from the extra sources (ÖBB, Wiener Linien …) once the routes are on screen, as PlanModel
+                // on iOS: before, every search waited up to 4 s for them. Swapped in route by route.
+                val overlaid = HashMap<String, Itinerary>()
+                val shown = found
+                launch {
+                    val transit = shown.filter { !it.isDirect }
+                    val enriched = io.github.elija7580.publit.live.LiveOverlay.apply(transit, budget = 5000)
+                    transit.zip(enriched).forEach { (old, new) -> if (new != old) overlaid[old.routeKey] = new }
+                    if (overlaid.isNotEmpty()) _state.update { st -> st.copy(routes = st.routes.map { overlaid[it.routeKey] ?: it }) }
+                }
                 // Now the extras. This job is cancelled by a new search, so nothing lands on a newer list.
                 val late = lateSearch?.await()?.itineraries?.filter { !it.isDetour }?.let {
                     io.github.elija7580.publit.data.LateTrains.stillReachable(lineFilter.filter(it, line), lateBase, java.time.Instant.now(), found.map { r -> r.routeKey }.toSet())
                 }.orEmpty()
                 if (late.isNotEmpty() && found.isNotEmpty()) {
-                    val withLate = (found + late).sortedBy { it.startTime }
+                    val withLate = (found.map { overlaid[it.routeKey] ?: it } + late).sortedBy { it.startTime }
                     io.github.elija7580.publit.data.SmartRouting.offered = withLate
                     _state.update {
                         it.copy(routes = withLate, badges = withLast(if (io.github.elija7580.publit.data.SmartRouting.isEnabled) io.github.elija7580.publit.data.SmartRouting.badges(withLate, qa) else emptyMap(), withLate, s.lastConnection))

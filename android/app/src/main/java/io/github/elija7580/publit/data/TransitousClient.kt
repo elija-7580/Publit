@@ -34,20 +34,21 @@ class TransitousClient(
     private val memory = ConcurrentHashMap<String, Entry>()
 
     /** Departures around a point; `modes` from ModeFilter.apiValue, null for all. */
-    suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null): StopTimesResponse {
+    /** `overlay` false: without the extra live sources; the caller adds them with LiveOverlay.applyStopTimesInStages. */
+    suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
         modes?.let { q += "mode" to it }
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
         return off {
             val res = json.decodeFromString(StopTimesResponse.serializer(), body)
             if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
-            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+            if (!overlay) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
 
     /** Departures at a stop; `radius` also includes the other platforms of the station. */
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
-                           time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
+                           time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("stopId" to stopId, "n" to count.toString(), "withAlerts" to "true")
         time?.let { q += "time" to it.toString() }
         window?.let { q += "window" to it.toString() }
@@ -56,7 +57,7 @@ class TransitousClient(
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
         return off {
             val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+            if (!overlay) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
 
@@ -80,7 +81,7 @@ class TransitousClient(
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
                      pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
                      vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null,
-                     legAlternatives: Boolean = wantsLegAlternatives(time)): PlanResponse {
+                     legAlternatives: Boolean = wantsLegAlternatives(time), overlay: Boolean = true): PlanResponse {
         var q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
             "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
@@ -113,7 +114,9 @@ class TransitousClient(
         // Not asked for the next vehicles per ride: the server still sends an empty list each, which would read as
         // "no backup". Null says "not asked"; the live refresh fills them in.
         val tidy = off { covered.map { LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })) } }
-        return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(tidy))
+        // overlay = false: the caller adds the extra live sources once the routes are on screen (PlanViewModel), so
+        // a slow source (ÖBB, Wiener Linien …) no longer holds the whole list back for up to 4 s.
+        return res.copy(itineraries = if (overlay) io.github.elija7580.publit.live.LiveOverlay.apply(tidy) else tidy)
     }
 
     /** Cycling or driving the whole way, for the comparison under the routes (reused for 15 min). */

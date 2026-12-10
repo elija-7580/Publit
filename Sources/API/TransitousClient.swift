@@ -277,7 +277,9 @@ final class TransitousClient: @unchecked Sendable {
     }
 
     /// - Parameter modes: only these modes (`ModeFilter.apiValue`); nil for all.
-    func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil) async throws -> StopTimesResponse {
+    /// - Parameter overlay: false = without the extra live sources; the caller adds them with
+    ///   `LiveOverlay.applyInStages`, so the board shows before slow sources answer.
+    func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil, overlay: Bool = true) async throws -> StopTimesResponse {
         var q = [
             URLQueryItem(name: "center", value: center.apiValue),
             URLQueryItem(name: "withAlerts", value: "true"),
@@ -290,11 +292,12 @@ final class TransitousClient: @unchecked Sendable {
         // A filtered board has its own slot: "only trams" must not come back as the full board offline.
         let res: StopTimesResponse = try await get("/api/v6/stoptimes", q,
                                                    cache: CachePolicy(maxAge: 20, persist: true, slot: modes.map { "nearby|\($0)" } ?? "nearby"))
-        return await LiveOverlay.apply(res)
+        return overlay ? await LiveOverlay.apply(res) : res
     }
 
     /// Departures at a stop. `radius` (metres) also includes nearby platforms of the same station.
-    func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil) async throws -> StopTimesResponse {
+    /// - Parameter overlay: see `departures(near:)`.
+    func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil, overlay: Bool = true) async throws -> StopTimesResponse {
         var q = [
             URLQueryItem(name: "stopId", value: stopId),
             URLQueryItem(name: "n", value: String(count)),
@@ -304,7 +307,7 @@ final class TransitousClient: @unchecked Sendable {
         if let radius { q.append(URLQueryItem(name: "radius", value: String(radius))) }
         if let modes { q.append(URLQueryItem(name: "mode", value: modes)) }
         let res: StopTimesResponse = try await get("/api/v6/stoptimes", q, cache: .live)
-        return await LiveOverlay.apply(res)
+        return overlay ? await LiveOverlay.apply(res) : res
     }
 
     /// Departures over a time span, e.g. a whole day for a line timetable or the lines around a place.
