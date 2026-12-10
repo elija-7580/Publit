@@ -209,6 +209,8 @@ struct DiagramRow<Content: View>: View {
     let color: Color
     let done: Bool
     var small = false
+    /// The timetable marks the time as approximate: shown with "~".
+    var approximate = false
     @ViewBuilder let content: () -> Content
 
     static var timeWidth: CGFloat { 44 }
@@ -218,7 +220,7 @@ struct DiagramRow<Content: View>: View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .trailing, spacing: 0) {
                 if let time {
-                    Text(verbatim: Fmt.time(time, tz: tz))
+                    Text(verbatim: (approximate ? "~" : "") + Fmt.time(time, tz: tz))
                         .font((small ? Font.footnote : .subheadline).monospacedDigit().weight(small ? .regular : .semibold))
                     if delay > 0 {
                         Text(verbatim: "+\(delay)").font(.caption2.weight(.semibold).monospacedDigit()).foregroundStyle(Color.delay)

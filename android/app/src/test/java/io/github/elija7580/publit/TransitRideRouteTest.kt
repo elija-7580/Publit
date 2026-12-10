@@ -57,7 +57,7 @@ class TransitRideRouteTest {
     @Test fun plannedLegIsReadFromTheRideRouteWithItsStopsPlaced() = runBlocking {
         val transport = RecordingTransport(stations + ("realtime/rides" to ride))
         val trip = TransitousClient(transport = transport).trip(rideId)
-        assertEquals(listOf("realtime/rides" to listOf("tripId" to rideId)), transport.gets.filter { it.first == "realtime/rides" })
+        assertEquals(listOf("realtime/rides" to listOf("tripId" to rideId, "aiacts" to "1")), transport.gets.filter { it.first == "realtime/rides" })
         val leg = trip.legs.single()
         assertEquals(rideId, leg.tripId)
         assertEquals("7", leg.from.stopId)

@@ -528,6 +528,10 @@ struct LiveTripView: View {
             }
             if changeGuide, let guide = ChangeGuideCard(before: legIndex, in: it) { guide }
             TrainDivisionNotice(leg: leg)
+            // The map's facts about the ride you wait for: how full it is or usually is, an AI reading's change (with its
+            // badge and notice), skips, and the line's usual habit.
+            if let crowding = leg.crowding { CrowdingRow(crowding: crowding) }
+            RideFactsBlock(facts: leg.facts, habit: it.reliability?.habit(of: legIndex))
             ServiceAlertsView(alerts: leg.serviceAlerts)
             Label(rideSummary, systemImage: "arrow.right.circle")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -598,6 +602,9 @@ struct LiveTripView: View {
                let guide = ChangeGuideCard(before: next, in: it) {
                 guide
             }
+            // The map's facts about the ride you are on (crowding, AI readings with their badge, skips, the line's habit).
+            if let crowding = leg.crowding { CrowdingRow(crowding: crowding) }
+            RideFactsBlock(facts: leg.facts, habit: it.reliability?.habit(of: index))
             ServiceAlertsView(alerts: leg.serviceAlerts)
             ticketRow
             GetOffButton(leg: leg)

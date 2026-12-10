@@ -193,7 +193,22 @@ class PlanViewModel(
         // Only the order changed: the same routes, sorted again.
         if (old.copy(sort = o.sort) != o) plan()
     }
-    fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
+    fun open(it: Itinerary?) {
+        _state.update { s -> s.copy(opened = it) }
+        if (it == null || it.reliability != null || it.transitLegs.none { l -> !l.operatorGlobalId.isNullOrBlank() }) return
+        // The map's facts for the opened route (`journeys/status`): crowding, each ride's state and notices, the reliability
+        // read and the changes' recorded figures. Copied onto the route as opened; its times stay as listed. A failed read
+        // shows nothing extra (the rule-of-thumb figures stand, marked "≈"), and is logged.
+        viewModelScope.launch {
+            val fresh = try { client.refresh(it.id) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { android.util.Log.w("PlanViewModel", "route facts not read: ${e.message}"); return@launch }
+            _state.update { s ->
+                val shown = s.opened
+                if (shown != null && shown.id == it.id) s.copy(opened = shown.withFacts(fresh)) else s
+            }
+        }
+    }
     /** Only routes that ride this line (RouteLineFilter); null shows every route again. Searches again when searched. */
     fun setLine(line: String?) {
         val clean = line?.let { io.github.elija7580.publit.data.RouteLineFilter.cleaned(it) }

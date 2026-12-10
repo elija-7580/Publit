@@ -59,6 +59,21 @@ internal data class PlanLegDto(
     val fromTimeZone: String? = null,
     val toTimeZone: String? = null,
     val intermediateStops: List<PlanIntermediateStopDto>? = null,
+    /** Why the ride is cancelled; with [cancelSource] `AiNotice` it is an AI reading's header (the app sends `aiacts=1`). */
+    val cancelReason: String? = null,
+    val cancelSource: String? = null,
+    val reduced: Boolean = false,
+    val reducedSource: String? = null,
+)
+
+/**
+ * The plan answer with `aiacts=1` (PlanResponse): the routes, and the AI readings that act now on their agencies or near the
+ * ends ([aiActedNotices], each shown with the AI badge). Without the marker the server answers the bare route array.
+ */
+@Serializable
+internal data class PlanWithNoticesDto(
+    val itineraries: List<kotlinx.serialization.json.JsonElement> = emptyList(),
+    val aiActedNotices: List<ReadNoticeDto> = emptyList(),
 )
 
 @Serializable
@@ -138,6 +153,10 @@ internal data class StationPropertiesDto(
     val routeTypes: List<String> = emptyList(),
 )
 
+/**
+ * One alert (DepartureAlertDto). [ai] is set when an AI reading of a notice made it: it is then shown with the AI badge, the
+ * "Read by AI and may be wrong" warning and a link to [noticeUrl]. [sourceName] is whose alert it is.
+ */
 @Serializable
 internal data class DepartureAlertDto(
     val header: String? = null,
@@ -145,6 +164,28 @@ internal data class DepartureAlertDto(
     val severity: String? = null,
     val effect: String? = null,
     val url: String? = null,
+    val ai: Boolean = false,
+    val noticeUrl: String? = null,
+    val sourceName: String? = null,
+)
+
+/**
+ * How full a vehicle is, or usually is (CrowdingResponse, the crowding plan). [kind] is Live or Usual; [level] is ManySeats,
+ * FewSeats, StandingRoom, Full or NotTakingPassengers. Live carries [asOfUtc]; Usual carries the hour, day kind, zone and the
+ * day counts. No percentage is ever sent. A null crowding on an answer means nothing is known, never a level.
+ */
+@Serializable
+internal data class CrowdingDto(
+    val kind: String = "",
+    val level: String = "",
+    val sourceName: String = "",
+    val asOfUtc: String? = null,
+    val dayKind: String? = null,
+    val localHour: Int? = null,
+    val timeZone: String? = null,
+    val daysRecorded: Int? = null,
+    val daysWithLevel: Int? = null,
+    val lookbackDays: Int? = null,
 )
 
 /** One board row (DepartureResponse). Its times are the `…Utc` fields; the station's zone comes in the board's header or answer. */
@@ -159,6 +200,66 @@ internal data class DepartureDto(
     val isCancelled: Boolean = false,
     val delayMeasured: Boolean = true,
     val alerts: List<DepartureAlertDto> = emptyList(),
+    /** How full the vehicle is when it is close, or usually is at this stop and hour; null when nothing is known. */
+    val crowding: CrowdingDto? = null,
+    /** Why the row is cancelled; [cancelSource] `AiNotice` when an AI reading made it (the app sends `aiacts=1`). */
+    val cancelReason: String? = null,
+    val cancelSource: String? = null,
+    /** The run goes ahead but does not stop here. */
+    val skippedHere: Boolean = false,
+    /** The AI readings that name this run's line or stop. */
+    val readNotices: List<ReadNoticeDto> = emptyList(),
+)
+
+/**
+ * An AI reading of an agency's notice (ReadNoticeResponse): it is always read by AI ([ai], [readByAi]) and is shown with the
+ * AI badge, the warning and "From this notice" ([noticeUrl], else [url]). [quotes] are the notice's own words; with
+ * [textHidden] the header and quotes are empty and only the [effect] is shown.
+ */
+@Serializable
+internal data class ReadNoticeDto(
+    val ai: Boolean = true,
+    val readByAi: Boolean = true,
+    val operatorGlobalId: String = "",
+    val operatorName: String = "",
+    /** The notice's printed day (`yyyy-MM-dd`), when it gives one: "Read by AI from ZET's notice of 30 Oct 2026". */
+    val noticeDate: String? = null,
+    val officialName: String = "",
+    val kind: String = "",
+    val effect: String = "",
+    val header: String? = null,
+    val quotes: List<String> = emptyList(),
+    val lines: List<String> = emptyList(),
+    val stops: List<String> = emptyList(),
+    val url: String? = null,
+    val noticeUrl: String? = null,
+    val textHidden: Boolean = false,
+    val credit: String? = null,
+)
+
+/** A general event near a leg's boarding or alighting station (PlanGeneralWarningDto): a warning only, never a change. */
+@Serializable
+internal data class GeneralWarningDto(
+    val level: String = "",
+    val origin: String = "",
+    val ai: Boolean = false,
+    val noticeUrl: String? = null,
+    val category: String = "",
+    val sentence: String = "",
+    val header: String? = null,
+)
+
+/** Our own live-data observation at a leg's station (PlanLiveObservationDto: vehicles standing still). Never a cause. */
+@Serializable
+internal data class LiveObservationDto(
+    val kind: String = "",
+    val placeName: String = "",
+    val minutesStanding: Int = 0,
+    val vehicleCount: Int = 0,
+    val lines: List<String> = emptyList(),
+    val sentenceEn: String = "",
+    val sentenceHr: String = "",
+    val source: String = "",
 )
 
 /** One entry of `stations/departures/batch` (StationDeparturesResponse). */
@@ -248,14 +349,67 @@ internal data class JourneyStatusResponseDto(
 )
 
 /**
- * The reliability read of a journey (ReliabilityDto). Only its facts are read: the badge, and each transit leg's habit.
- * The server's chance is not read at all; a rider is never shown a chance or a percentage.
+ * The reliability read of a journey (ReliabilityDto). Only its facts are read: the badge, [actionable] (the one server-side
+ * decision: false means no badge and no reasons are shown), the leave-earlier minutes, each transit leg's habit, the reasons
+ * and each change's transfer read. The server's journey chance (`chance`, `onTimeChance`, `spareSeconds`, `recoveryUnknown`)
+ * is for ranking and is not read at all.
  */
 @Serializable
 internal data class ReliabilityDto(
     /** Reliable, UsuallyOk, Risky or NoData. */
     val badge: String = "",
+    val actionable: Boolean = false,
+    val leaveEarlierSeconds: Int? = null,
+    val firstLegHeadwayMinutes: Int? = null,
     val legs: List<LegHabitDto> = emptyList(),
+    val reasons: List<ReliabilityReasonDto> = emptyList(),
+    val transfers: List<TransferReadDto> = emptyList(),
+)
+
+/** One reason behind the badge (ReliabilityReasonDto): a kind and the numbers it needs; the app words it. */
+@Serializable
+internal data class ReliabilityReasonDto(
+    val kind: String = "",
+    val legIndex: Int? = null,
+    val routeShortName: String? = null,
+    val operatorName: String? = null,
+    val operatorUnnamed: Boolean = false,
+    val stopName: String? = null,
+    val fromHour: Int? = null,
+    val toHour: Int? = null,
+    val percent: Int? = null,
+    val minutes: Int? = null,
+    val basis: String = "",
+)
+
+/**
+ * One change between two transit legs (TransferReadDto). On `journeys/status` [fromLegIndex] and [toLegIndex] count the
+ * requested legs. Only [state] Read carries [atLeastPercent], a floored lower bound read from recorded delays; Frequent carries
+ * [headwayMinutes]; NoHistory and DelayNotMeasured carry no chance. The counts are recorded runs, never predictions.
+ */
+@Serializable
+internal data class TransferReadDto(
+    val fromLegIndex: Int = 0,
+    val toLegIndex: Int = 0,
+    val stopName: String? = null,
+    val inboundRoute: String? = null,
+    val outboundRoute: String? = null,
+    val inboundOperator: String? = null,
+    val outboundOperator: String? = null,
+    val marginSeconds: Int = 0,
+    val walkSeconds: Int = 0,
+    val state: String = "",
+    val atLeastPercent: Int? = null,
+    val risky: Boolean = false,
+    val basis: String = "",
+    val headwayMinutes: Int? = null,
+    val inboundLive: Boolean = false,
+    val outboundLive: Boolean = false,
+    val inboundLateMinutes: Int? = null,
+    val inboundLateCount: Long? = null,
+    val inboundTotal: Long? = null,
+    val outboundEarlyCount: Long? = null,
+    val outboundTotal: Long? = null,
 )
 
 /**
@@ -277,8 +431,15 @@ internal data class LegHabitDto(
     val observations: Long? = null,
     val delayBasis: String? = null,
     val notable: Boolean = false,
+    val basis: String = "",
+    /** The agency is a placeholder with no real name: riders see "company not named" beside it. */
+    val operatorUnnamed: Boolean = false,
 )
 
+/**
+ * One leg's state (JourneyStatusLegResponse). With [tripStatusKnown] false every other field is empty and means nothing.
+ * `…Source` fields are `AiNotice` only for a request with `aiacts=1`, which the app sends (owner, 10.12.2026).
+ */
 @Serializable
 internal data class JourneyStatusLegDto(
     val tripStatusKnown: Boolean = false,
@@ -286,6 +447,22 @@ internal data class JourneyStatusLegDto(
     val estimatedDepartureUtc: String? = null,
     val estimatedArrivalUtc: String? = null,
     val delayMeasured: Boolean = true,
+    val skippedAtBoard: Boolean = false,
+    val skippedAtAlight: Boolean = false,
+    val cancelReason: String? = null,
+    val cancelSource: String? = null,
+    val reduced: Boolean = false,
+    val reducedSource: String? = null,
+    val skipSource: String? = null,
+    /** TimetableOnly, Live, NotSeenRunning or LiveOnly. */
+    val liveState: String? = null,
+    /** When the prediction behind the estimates was made (an event time, shown in the viewer's zone). */
+    val liveAsOfUtc: String? = null,
+    val alerts: List<DepartureAlertDto> = emptyList(),
+    val readNotices: List<ReadNoticeDto> = emptyList(),
+    val generalWarnings: List<GeneralWarningDto> = emptyList(),
+    val liveObservations: List<LiveObservationDto> = emptyList(),
+    val crowding: CrowdingDto? = null,
 )
 
 /** A live vehicle's whole trip (VehicleTripResponse, `realtime/vehicles/{feedId}/{vehicleId}/trip`). */
@@ -302,6 +479,22 @@ internal data class VehicleTripDto(
     val cancelled: Boolean = false,
     val timeZone: String? = null,
     val stops: List<VehicleTripStopDto> = emptyList(),
+    /** How full the vehicle is now (its own feed's live level); null when unknown. */
+    val crowding: CrowdingDto? = null,
+    /** False when the service day was assumed (the producer sent no date): the screen says "date assumed". */
+    val serviceDateCertain: Boolean = true,
+    /** The source published no calendar: the run may be listed on a day it does not run. */
+    val serviceDaysUnconfirmed: Boolean = false,
+    /** The live data is too old: every stop reads from the timetable, and the screen says so. */
+    val realtimeExpired: Boolean = false,
+    val cancelReason: String? = null,
+    val cancelSource: String? = null,
+    val reduced: Boolean = false,
+    val reducedSource: String? = null,
+    /** False until the server's first alert snapshot is built: an empty [alerts] then means "not loaded yet", not "none". */
+    val alertsLoaded: Boolean = true,
+    val alerts: List<DepartureAlertDto> = emptyList(),
+    val readNotices: List<ReadNoticeDto> = emptyList(),
 )
 
 @Serializable
@@ -313,6 +506,12 @@ internal data class VehicleTripStopDto(
     val estimatedArrivalUtc: String? = null,
     val delaySeconds: Int? = null,
     val skipped: Boolean = false,
+    /** The stop's own zone; the trip's zone is used where it names none. */
+    val timeZone: String? = null,
+    /** The timetable marks this time as approximate (GTFS timepoint 0): shown with "~". */
+    val scheduleIsApproximate: Boolean = false,
+    /** `AiNotice` when an AI reading made the skip (only with `aiacts=1`); null for the operator's own. */
+    val skipSource: String? = null,
 )
 
 /** One live vehicle (VehicleResponse, an item of `realtime/vehicles`). Its position is the server's latest estimate. */
@@ -330,6 +529,8 @@ internal data class VehicleResponseDto(
     val isRealtime: Boolean = false,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    /** How full the vehicle is now (Live, no closeness test); null when unknown. */
+    val crowding: CrowdingDto? = null,
 )
 
 /** One agency's notices at a station (AgencyNoticesResponse, an item of `stations/{id}/notices`). Only the fields the app reads. */

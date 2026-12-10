@@ -226,15 +226,21 @@ enum SmartRouting {
         var walk: TransferWalk? = nil
         /// Minutes the bus before the change may lose in road traffic (`RoadTraffic`), counted in `chance`; an estimate.
         var trafficMinutes: Int? = nil
+        /// What the map read about this change from recorded runs (`journeys/status`); nil when it read nothing.
+        var fact: TransferFact? = nil
 
         enum Level: Sendable { case safe, likely, risky }
-        /// Where the number comes from: measured delays (with how many observations), the old rule of
-        /// thumb, or a through-run (the vehicle continues: nothing to miss).
+        /// Where the number comes from: measured delays (with how many observations), the map's read of the change from its
+        /// recorded runs (`measured`: a floored lower bound, shown "≥"), the old rule of thumb, or a through-run (the vehicle
+        /// continues: nothing to miss).
         enum Source: Equatable, Sendable {
             case history(observations: Int)
+            case measured(TransferFact)
             case estimate
             case throughRun
         }
+        /// The map's figure: a floored lower bound read from recorded runs.
+        var isMeasured: Bool { if case .measured = source { return true } else { return false } }
         var level: Level { chance >= 0.9 ? .safe : chance >= 0.7 ? .likely : .risky }
         /// Whole percent, never 100 (nothing is certain) and at least 1.
         var percent: Int { min(99, max(1, Int((chance * 100).rounded()))) }
@@ -262,18 +268,35 @@ enum SmartRouting {
             let est = chanceWithTraffic(incoming: legs[i], outgoing: legs[j], walk: tw, at: now,
                                         walkModel: walkModel, extraSeconds: extraSeconds, trafficSeconds: jam ?? 0)
             let trafficMinutes = est.traffic >= 60 ? Int((est.traffic / 60).rounded()) : nil
+            let fact = it.reliability?.transfer(into: j)
+            // The map's recorded figure for this change replaces the rule of thumb when it read one; "≈" stays otherwise.
+            if let fact, let read = measured(incoming: legs[i], outgoing: legs[j], source: est.source, fact: fact) {
+                out.append(Change(stopName: legs[i].to.name, incoming: legs[i], outgoing: legs[j], outgoingIndex: j, walkSeconds: walk,
+                                  spareMinutes: spare, chance: read, source: .measured(fact), walk: tw, trafficMinutes: nil, fact: fact))
+                i = j
+                continue
+            }
             var c = Change(stopName: legs[i].to.name, incoming: legs[i], outgoing: legs[j], outgoingIndex: j, walkSeconds: walk,
-                           spareMinutes: spare, chance: est.chance, source: est.source, walk: tw, trafficMinutes: trafficMinutes)
-            // Made this change several times before: the own success rate counts too.
+                           spareMinutes: spare, chance: est.chance, source: est.source, walk: tw, trafficMinutes: trafficMinutes, fact: fact)
+            // Made this change several times before: the own success rate counts too (never the map's figure, which stands as read).
             if let learned, est.source != .throughRun {
                 c = Change(stopName: c.stopName, incoming: c.incoming, outgoing: c.outgoing, outgoingIndex: j, walkSeconds: walk, spareMinutes: spare,
                            chance: TripLearning.adjusted(est.chance, key: TripLearning.key(c), observations: learned), source: est.source, walk: tw,
-                           trafficMinutes: trafficMinutes)
+                           trafficMinutes: trafficMinutes, fact: fact)
             }
             out.append(c)
             i = j
         }
         return out
+    }
+
+    /// The map's chance for a change when it read one from recorded runs (`TransferFact` state Read): its floored lower bound.
+    /// Nil, so the "≈" rule of thumb stands, for a through-run, a cancelled ride or stop, and a change the map has no figure
+    /// for (Frequent, NoHistory, DelayNotMeasured, or not asked yet).
+    static func measured(incoming: Leg, outgoing: Leg, source: Change.Source, fact: TransferFact?) -> Double? {
+        guard source == .estimate else { return nil }
+        if incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true { return nil }
+        return RideWords.measuredChance(fact)
     }
 
     /// The vehicle goes on as the next leg: same trip, or the planner marks a stay-seated through-run.

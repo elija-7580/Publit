@@ -107,6 +107,9 @@ struct ItineraryDetailView: View {
     /// The ride being skipped (#324) and what to say when no next one was found.
     @State private var skipping: Int?
     @State private var skipNote: String?
+    /// The route as `journeys/status` read it on opening: its crowding, ride facts and reliability are shown (the times stay
+    /// the plan's). Nil until read, or when the read failed (then nothing more is said).
+    @State private var mapFacts: Itinerary?
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     private var isBikeOrCar: Bool {
@@ -138,6 +141,8 @@ struct ItineraryDetailView: View {
 
     var body: some View {
         let warnings = trafficReadings >= 0 ? TransferRisk.warnings(for: itinerary) : []
+        // The route with the map's facts copied on by leg (crowding, ride facts, reliability), its times unchanged.
+        let shown = mapFacts.map { itinerary.withFacts(from: $0) } ?? itinerary
         List {
             // 1. What matters first: the way at a glance, when, how long, which lines, live state and warnings.
             // The route as the picture at the top (iPad: it is on the big map next to this panel already).
@@ -208,8 +213,14 @@ struct ItineraryDetailView: View {
                 }
             }
 
-            // How sure each change is and what takes over if it breaks (smart routing).
-            SmartChangesSection(itinerary: itinerary)
+            // The map's reliability read from recorded live data (only when it is actionable; NoData says so).
+            if let reliability = shown.reliability {
+                ReliabilitySection(reliability: reliability)
+            }
+
+            // How sure each change is and what takes over if it breaks (smart routing); the map's recorded figure where it
+            // read one.
+            SmartChangesSection(itinerary: shown)
 
             // 2. What you can do with it (start, save, calendar, share, reminder) is the bar pinned to the
             // bottom, so it never sits between the overview and the steps, however long the trip.
@@ -238,7 +249,7 @@ struct ItineraryDetailView: View {
             Section("Steps") {
                 // Where to ride at each station (`exitsChanged` redraws it).
                 let advice: [Int: ExitAdvice] = exitsChanged >= 0 && !isBikeOrCar ? ExitAdvice.all(itinerary.legs) : [:]
-                ForEach(Array(itinerary.legs.enumerated()), id: \.offset) { index, leg in
+                ForEach(Array(shown.legs.enumerated()), id: \.offset) { index, leg in
                     if let transfer = TransferInfo(before: index, in: itinerary) {
                         TransferCard(info: transfer)
                     }
@@ -252,7 +263,8 @@ struct ItineraryDetailView: View {
                                    isOnMap: wideMap != nil && mapFocus == index,
                                    onShowOnMap: { showOnMap(index) },
                                    onSkip: canChange(leg) ? { skipRide(index) } : nil,
-                                   isSkipping: skipping == index)
+                                   isSkipping: skipping == index,
+                                   habit: shown.reliability?.habit(of: index))
                     // Wish #47 (#324): a ride you won't catch, swiped aside; the next one replaces it.
                     .swipeActions(edge: .trailing) {
                         if canChange(leg) {
@@ -323,6 +335,16 @@ struct ItineraryDetailView: View {
         .task(id: itinerary.id) {
             guard !isBikeOrCar else { return }
             await RoadTrafficProvider.load(itinerary)
+        }
+        // The map's facts about a planned route (crowding, AI readings, skips, the reliability read and each change's recorded
+        // figure), read once on opening. A route that already has them (a refreshed saved trip) is not asked again.
+        .task(id: itinerary.routeKey) {
+            guard !isBikeOrCar, itinerary.reliability == nil, !TransitousClient.askedLegs(itinerary).isEmpty else { return }
+            do {
+                mapFacts = try await TransitousClient.shared.refresh(itinerary: itinerary)
+            } catch {
+                HangLog.shared.error("route facts", error)
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: RoadTrafficStore.changed)) { _ in trafficReadings += 1 }
         .task {
@@ -910,6 +932,8 @@ struct TimelineLegRow: View {
     var onSkip: (() -> Void)? = nil
     /// The next one is being looked up.
     var isSkipping = false
+    /// The line's usual habit from the map's recorded history (`journeys/status` → `reliability.legs`); nil when not read.
+    var habit: LegDelayFact? = nil
     /// Rides open to their stops, notes and the get-off alarm; closed they say where to get on and off.
     @State private var expanded = false
 
@@ -1007,6 +1031,10 @@ struct TimelineLegRow: View {
             if leg.cancelled == true {
                 Text("This trip is cancelled.").font(.footnote.weight(.semibold)).foregroundStyle(Color.danger)
             }
+            // The map's facts about the ride: how full it is or usually is, an AI reading's change (with its badge and
+            // notice), skips, and the line's usual habit from recorded runs.
+            if let crowding = leg.crowding { CrowdingRow(crowding: crowding) }
+            RideFactsBlock(facts: leg.facts, habit: habit)
             if let exitAdvice {
                 ExitAdviceRow(advice: exitAdvice, onCorrect: onCorrectPart)
             }
@@ -1019,7 +1047,8 @@ struct TimelineLegRow: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(Array(stops.enumerated()), id: \.offset) { _, p in
                             HStack(spacing: 8) {
-                                Text(verbatim: (p.departure ?? p.arrival).map { Fmt.time($0, tz: p.tz ?? leg.from.tz) } ?? "")
+                                // "~": the timetable marks this time as approximate.
+                                Text(verbatim: (p.departure ?? p.arrival).map { (p.approximate == true ? "~" : "") + Fmt.time($0, tz: p.tz ?? leg.from.tz) } ?? "")
                                     .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                                     .frame(minWidth: 40, alignment: .leading)
                                 Text(verbatim: p.name).font(.footnote).lineLimit(1)

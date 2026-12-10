@@ -54,6 +54,10 @@ data class Leg(
     val operatorGlobalId: String? = null,
     /** TransitGraph's route type for the ride, when its answer gave one ([RouteStyled.mapRouteType]). */
     override val mapRouteType: String? = null,
+    /** How full the vehicle is or usually is (the map's `crowding`); null when nothing is known. */
+    val crowding: MapCrowding? = null,
+    /** What the map says about the ride beyond its times ([LegFacts]); null when it said nothing. */
+    val facts: LegFacts? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId
@@ -86,8 +90,19 @@ data class Itinerary(
     val transfers: Int = 0,
     val legs: List<Leg>,
     val fareTransfers: List<FareTransfer>? = null,
+    /** The map's reliability read of the route (`journeys/status`); null until it was asked or when it gave none. */
+    val reliability: DelayFacts? = null,
 ) {
     val transitLegs: List<Leg> get() = legs.filter { it.isTransit }
+
+    /** The map's facts copied onto [this] route by leg index (crowding, ride facts, reliability), its own times unchanged. */
+    fun withFacts(from: Itinerary): Itinerary {
+        if (from.legs.size != legs.size) return this
+        return copy(
+            legs = legs.mapIndexed { i, leg -> leg.copy(crowding = from.legs[i].crowding, facts = from.legs[i].facts ?: leg.facts) },
+            reliability = from.reliability ?: reliability,
+        )
+    }
     val isDirect: Boolean get() = transitLegs.isEmpty()
     val isCancelled: Boolean get() = legs.any { it.isTransit && it.cancelled == true }
     val firstDeparture: Instant? get() = transitLegs.firstOrNull()?.startTime

@@ -98,7 +98,7 @@ final class TransitousClient: @unchecked Sendable {
         let body = try JSONSerialization.data(withJSONObject: Self.planBody(from: from, to: to, time: time, arriveBy: arriveBy, options: options),
                                               options: [.sortedKeys])
         // "Now" searches change by the minute; planned ones can be reused a little longer.
-        let answer = try await post("plan", json: body, cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true))
+        let answer = try await post("plan", json: body, query: [Self.aiActs], cache: CachePolicy(maxAge: time == nil ? 20 : 60, persist: true))
         var itineraries = try TransitGraphMapping.itineraries(answer.data, decoder: decoder)
         if let most = options.maxTransfers { itineraries = itineraries.filter { $0.transfers <= most } }
         // The map says when a list is not the whole answer (a leg it could not plan, a cap it reached).
@@ -220,11 +220,14 @@ final class TransitousClient: @unchecked Sendable {
         return q
     }
 
-    /// Fresh live state of a route planned in this run, by the id the plan gave it (`refresh(itinerary:)`). A route from
-    /// before a restart, or a ride started from a vehicle, says so; it is never answered with the old times.
+    /// Fresh live state of a route planned in this run, by the id the plan gave it (`refresh(itinerary:)`). A ride started
+    /// from a vehicle (`OnBoardPlan`) is cut again out of that vehicle's trip as read now. A route from before a restart says
+    /// so; it is never answered with the old times.
     func refresh(itineraryId: String) async throws -> Itinerary {
-        if OnBoardPlan.parseRide(itineraryId) != nil {
-            throw APIError(message: L10n.t("Live times for a ride from a vehicle are not available yet."))
+        if let ride = OnBoardPlan.parseRide(itineraryId) {
+            let trip = try await trip(id: ride.tripId)
+            guard let cut = OnBoardPlan.refreshed(itineraryId, trip: trip) else { throw RouteBuilder.NoLongerTheSame() }
+            return cut
         }
         guard let planned = withLock({ knownRoutes[itineraryId] }) else {
             throw APIError(message: L10n.t("This route is no longer known. Plan it again."))
@@ -252,7 +255,7 @@ final class TransitousClient: @unchecked Sendable {
             let chunk = Array(asked[start..<Swift.min(start + Self.statusLegLimit, asked.count)])
             let legs = chunk.map { Self.statusRequest(current.legs[$0]) }
             let body = try JSONSerialization.data(withJSONObject: ["legs": legs], options: [.sortedKeys])
-            let answer = try await post("journeys/status", json: body, cache: .noStore)
+            let answer = try await post("journeys/status", json: body, query: [Self.aiActs], cache: .noStore)
             current = try TransitGraphMapping.applyStatus(answer.data, to: current, asked: chunk, decoder: decoder)
         }
         return current
@@ -391,13 +394,13 @@ final class TransitousClient: @unchecked Sendable {
                 throw APIError(message: L10n.t("This ride can't be followed by its old id. Start it again."))
             }
             let path = "realtime/vehicles/\(Self.pathSegment(vehicle.feedId))/\(Self.pathSegment(vehicle.vehicleId))/trip"
-            let answer = try await get(path, [], cache: CachePolicy(maxAge: 15, persist: true))
+            let answer = try await get(path, [Self.aiActs], cache: CachePolicy(maxAge: 15, persist: true))
             return try await tripFrom(answer.data, id: id, ride: false)
         }
         guard Self.isMotisTripId(id) else {
             throw APIError(message: L10n.t("This ride can't be followed by its old id. Start it again."))
         }
-        let answer = try await get("realtime/rides", [URLQueryItem(name: "tripId", value: id)],
+        let answer = try await get("realtime/rides", [URLQueryItem(name: "tripId", value: id), Self.aiActs],
                                    cache: CachePolicy(maxAge: 15, persist: true))
         return try await tripFrom(answer.data, id: id, ride: true)
     }
@@ -473,11 +476,18 @@ final class TransitousClient: @unchecked Sendable {
         return try await ask(key, kind: Self.requestKind(path), policy: policy) { try await api.getAnswer(path, query: query) }
     }
 
-    private func post(_ path: String, json: Data, cache policy: CachePolicy) async throws -> (data: Data, headers: [String: String]) {
-        let key = "POST " + path + " " + (String(data: json, encoding: .utf8) ?? "")
+    private func post(_ path: String, json: Data, query: [URLQueryItem] = [], cache policy: CachePolicy) async throws
+        -> (data: Data, headers: [String: String]) {
+        let address = query.isEmpty ? path : path + "?" + query.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        let key = "POST " + address + " " + (String(data: json, encoding: .utf8) ?? "")
         let api = mapApi
-        return try await ask(key, kind: Self.requestKind(path), policy: policy) { try await api.postAnswer(path, json: json) }
+        return try await ask(key, kind: Self.requestKind(path), policy: policy) { try await api.postAnswer(path, json: json, query: query) }
     }
+
+    /// `aiacts=1` (owner, 10.12.2026): the map then also applies the cancellations, skips and reductions an AI reading of an
+    /// agency's notice caused, marked `AiNotice`. The app shows each with the AI badge, "Read by AI and may be wrong" and a link
+    /// to the original notice. Sent on the plan, `journeys/status`, the boards, the vehicle trip and `realtime/rides`.
+    static let aiActs = URLQueryItem(name: "aiacts", value: "1")
 
     /// One call to the map, through the cache. A fresh copy (younger than `policy.maxAge`) is reused; identical calls that
     /// overlap share one download. When no answer came at all (no connection), a saved copy of the same call is offered
@@ -618,6 +628,7 @@ final class TransitousClient: @unchecked Sendable {
         var query = [URLQueryItem(name: "count", value: String(Swift.min(Swift.max(count, 1), 100)))]
         if let from { query.append(URLQueryItem(name: "from", value: DateParsing.format(from))) }
         if let to { query.append(URLQueryItem(name: "to", value: DateParsing.format(to))) }
+        query.append(Self.aiActs)
         let answer = try await get("stations/\(station.id)/departures", query, cache: policy)
         let rows = try TransitGraphMapping.decodeWire([TransitGraphMapping.DepartureWire].self, answer.data, decoder: decoder)
         return try TransitGraphMapping.board(rows, station: station, zone: answer.headers["x-board-timezone"], decoder: decoder)

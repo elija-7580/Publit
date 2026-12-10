@@ -70,7 +70,9 @@ data class LiveVehicle(val id: String, val name: String, val mode: String, val c
                        /** The server's route type (`Tram`, `Bus` …), the key of its dot's colour ([MapPalette]); null when not given. */
                        val routeType: String? = null,
                        /** The line number drawn inside the dot (the answer's short name only); null when there is none. */
-                       val routeShortName: String? = null)
+                       val routeShortName: String? = null,
+                       /** How full it is now (the map's live `crowding`); null when unknown. */
+                       val crowding: MapCrowding? = null)
 
 /**
  * A vehicle on the map as a line ([RouteStyled]), for its badge (the one line badge, e.g. "Which one are you on?"): the
@@ -103,7 +105,9 @@ class VehicleTrack(val id: String, val name: String, val mode: String, val color
                    /** The server's route type, when the answer gave one (`realtime/vehicles`); see [LiveVehicle.routeType]. */
                    val routeType: String? = null,
                    /** The answer's short line name, drawn inside the dot; see [LiveVehicle.routeShortName]. */
-                   val routeShortName: String? = null) {
+                   val routeShortName: String? = null,
+                   /** How full it is now (`realtime/vehicles`); see [LiveVehicle.crowding]. */
+                   val crowding: MapCrowding? = null) {
     class Piece(val departure: Instant, val arrival: Instant, val ruler: PolylineRuler, val toName: String, val delayMinutes: Int)
 
     /** Where the vehicle is at `t`; null before it comes or after it has left the area. */
@@ -125,7 +129,7 @@ class VehicleTrack(val id: String, val name: String, val mode: String, val color
     }
 
     private fun make(pos: LatLon, heading: Double?, next: String, delay: Int) = LiveVehicle(id, name, mode, colorHex, pos, heading, next, delay, realTime,
-        routeType = routeType, routeShortName = routeShortName)
+        routeType = routeType, routeShortName = routeShortName, crowding = crowding)
 }
 
 /** Turns /map/trips segments into line shapes and vehicle tracks (LiveMap on iOS). */

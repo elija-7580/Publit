@@ -176,6 +176,9 @@ fun DepartureRow(st: StopTime, now: Instant, onClick: (() -> Unit)? = null) {
                     Text(" " + it.headerText, color = ink.delay, fontSize = 12.sp)
                 }
             }
+            // The map's crowding for this run (live when close, else usual) and an AI reading's cancellation or skip here.
+            st.crowding?.let { CrowdingLine(it) }
+            RideFactsCompact(st.facts)
         }
         Spacer(Modifier.width(12.dp))
         DepartureTime(st, now)

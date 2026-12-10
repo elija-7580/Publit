@@ -75,7 +75,7 @@ class TransitousClient(
             found.map { station ->
                 async {
                     runCatching {
-                        val answer = get("stations/${station.id}/departures", listOf("count" to per), maxAgeSeconds = 20)
+                        val answer = get("stations/${station.id}/departures", listOf("count" to per, AI_ACTS), maxAgeSeconds = 20)
                         val rows = apiJson.decodeFromString(ListSerializer(DepartureDto.serializer()), answer.body.decodeToString())
                         val zone = answer.headers["x-board-timezone"]?.takeIf { it.isNotBlank() }
                         station to rows.mapNotNull { TransitGraphMapping.stopTime(it, station, zone) }
@@ -100,7 +100,7 @@ class TransitousClient(
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
                            time: Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
         val station = resolveStation(stopId)
-        val query = mutableListOf("count" to count.coerceIn(1, 100).toString())
+        val query = mutableListOf("count" to count.coerceIn(1, 100).toString(), AI_ACTS)
         time?.let { query += "from" to it.toString() }
         window?.let { query += "to" to (time ?: Instant.now()).plusSeconds(it.toLong()).toString() }
         val answer = get("stations/${station.id}/departures", query, maxAge)
@@ -143,7 +143,7 @@ class TransitousClient(
         if (options.bikeAlong) throw ApiException(L10n.t("Bike on board is not available yet."))
         if (options.firstMile != FirstMile.WALK) throw ApiException(L10n.t("Park and ride is not available yet."))
         val body = encodeJson(TransitGraphMapping.planRequest(from, to, time, arriveBy, options))
-        val answer = cached("POST plan $body", if (time == null) 20 else 60) { call { transport.post("plan", body) } }
+        val answer = cached("POST plan $body", if (time == null) 20 else 60) { call { transport.post(PLAN_PATH, body) } }
         val res = off { TransitGraphMapping.planAnswer(answer.body.decodeToString(), answer.headers) }.facing(from, to)
         // Long-distance trains by name come out here with "Without long-distance trains" (an IC filed as plain RAIL),
         // and coaches with "No coaches".
@@ -212,13 +212,18 @@ class TransitousClient(
      * route from before a restart says so. Legs with no operator, or whose status is unknown, keep the times the plan gave.
      */
     suspend fun refresh(itineraryId: String): Itinerary {
-        if (OnBoardPlan.decodeId(itineraryId) != null) {
-            throw ApiException(L10n.t("Live times for a ride from a vehicle are not available yet."))
+        // A route from a vehicle: the vehicle's trip read again (its live times, crowding and facts), the ride cut from it as
+        // before, and the planned rest refreshed by its own id. A rest that cannot be refreshed is an error, never dropped.
+        OnBoardPlan.decodeId(itineraryId)?.let { ref ->
+            val trip = trip(ref.tripId)
+            val rest = ref.rest?.let { refresh(it) }
+            return OnBoardPlan.refreshed(ref, trip, rest)?.also { remember(it) }
+                ?: throw ApiException(L10n.t("This route is no longer known. Plan it again."))
         }
         val planned = knownRoutes[itineraryId] ?: throw ApiException(L10n.t("This route is no longer known. Plan it again."))
         val (request, indices) = TransitGraphMapping.journeyStatusRequest(planned)
         if (indices.isEmpty()) return planned
-        val answer = call { transport.post("journeys/status", encodeJson(request)) }
+        val answer = call { transport.post(STATUS_PATH, encodeJson(request)) }
         val status = apiJson.decodeFromString(JourneyStatusResponseDto.serializer(), answer.body.decodeToString())
         return off { LegShape.tidy(TransitGraphMapping.applyJourneyStatus(planned, indices, status)) }.also { remember(it) }
     }
@@ -231,7 +236,7 @@ class TransitousClient(
     suspend fun delayFacts(itinerary: Itinerary): DelayFacts {
         val (request, indices) = TransitGraphMapping.journeyStatusRequest(itinerary)
         if (indices.isEmpty()) return DelayFacts(badge = null, legs = emptyList())
-        val answer = call { transport.post("journeys/status", encodeJson(request)) }
+        val answer = call { transport.post(STATUS_PATH, encodeJson(request)) }
         val status = apiJson.decodeFromString(JourneyStatusResponseDto.serializer(), answer.body.decodeToString())
         return off { TransitGraphMapping.delayFacts(status, indices) }
     }
@@ -257,7 +262,7 @@ class TransitousClient(
         if (!TransitGraphMapping.isMotisTripId(id)) {
             throw ApiException(L10n.t("This ride can't be followed by its old id. Start it again."))
         }
-        val answer = get("realtime/rides", listOf("tripId" to id), maxAgeSeconds = 15)
+        val answer = get("realtime/rides", listOf("tripId" to id, AI_ACTS), maxAgeSeconds = 15)
         return tripFrom(answer, id, L10n.t("This ride's stops are not available right now."))
     }
 
@@ -270,7 +275,7 @@ class TransitousClient(
         val feedId = body.substring(0, colon)
         val vehicleId = body.substring(colon + 1)
         val path = "realtime/vehicles/${pathSegment(feedId)}/${pathSegment(vehicleId)}/trip"
-        val answer = get(path, emptyList(), maxAgeSeconds = 15)
+        val answer = get(path, listOf(AI_ACTS), maxAgeSeconds = 15)
         return tripFrom(answer, id, L10n.t("This vehicle's trip is not available right now."))
     }
 
@@ -470,6 +475,13 @@ class TransitousClient(
         private const val MAX_BOARDS = 20
         private const val MAX_ROUTES = 200
         private const val VEHICLE_KEY = "veh:"
+        /**
+         * The AI-status marker (owner, 10.12.2026): with it the map may say that an AI reading of an agency's notice cancelled,
+         * skipped or reduced a ride (`AiNotice`), which the app shows with the AI badge, the warning and the notice itself.
+         */
+        private val AI_ACTS = "aiacts" to "1"
+        private const val PLAN_PATH = "plan?aiacts=1"
+        private const val STATUS_PATH = "journeys/status?aiacts=1"
         /** How far the GeoJSON list's rounded centre can lie from the one asked for (two decimals of a degree), in km. */
         private const val GEOJSON_CENTRE_SLACK_KM = 0.75
 

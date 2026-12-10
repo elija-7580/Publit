@@ -1033,6 +1033,10 @@ struct VehicleTripView: View {
                 if vehicle.delayMinutes >= 1 {
                     Text(L10n.f("%lld min late", vehicle.delayMinutes)).font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
                 }
+                // How full it is now (its trip's reading, else the vehicle list's), and the trip's facts from the map:
+                // cancelled or reduced (AI-made ones with their badge and notice), skipped stops, an assumed date, old live data.
+                if let crowding = leg?.crowding ?? vehicle.crowding { CrowdingRow(crowding: crowding) }
+                RideFactsBlock(facts: leg?.facts)
             }
             if let leg {
                 let stops = leg.allStops
@@ -1053,7 +1057,9 @@ struct VehicleTripView: View {
                             Text(stop.name)
                             Spacer()
                             if let t = stop.arrival ?? stop.departure {
-                                Text(Fmt.time(t, tz: stop.tz)).monospacedDigit().foregroundStyle(.secondary)
+                                // "~": the timetable marks this time as approximate.
+                                Text(verbatim: (stop.approximate == true ? "~" : "") + Fmt.time(t, tz: stop.tz))
+                                    .monospacedDigit().foregroundStyle(.secondary)
                             }
                         }
                     }

@@ -40,9 +40,10 @@ final class TransitGraphClient: @unchecked Sendable {
         return try APITransport.decode(T.self, from: try await send("POST", path, query: [], body: data).data)
     }
 
-    /// A POST with a JSON body already built, answering the body and its headers (see `getAnswer`).
-    func postAnswer(_ path: String, json: Data) async throws -> (data: Data, headers: [String: String]) {
-        let answer = try await send("POST", path, query: [], body: json)
+    /// A POST with a JSON body already built, answering the body and its headers (see `getAnswer`). `query` is sent in the
+    /// address (`aiacts=1` on `plan` and `journeys/status`).
+    func postAnswer(_ path: String, json: Data, query: [URLQueryItem] = []) async throws -> (data: Data, headers: [String: String]) {
+        let answer = try await send("POST", path, query: query, body: json)
         return (answer.data, answer.headers)
     }
 

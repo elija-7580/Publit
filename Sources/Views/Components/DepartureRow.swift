@@ -108,6 +108,9 @@ struct DepartureRow: View {
                 .font(.footnote).foregroundStyle(alert.priority == 0 ? Color.danger : Color.delay)
                 .lineLimit(2)
         }
+        // How full the vehicle is close by, or usually is here at this hour, and an AI reading's change (with its badge).
+        if let crowding = stopTime.crowding { CrowdingRow(crowding: crowding) }
+        RideFactsCompact(facts: stopTime.facts)
     }
 
     /// The figure: minutes (orange when late), "now", or the clock time from an hour on.
@@ -155,6 +158,11 @@ struct DepartureRow: View {
         if stopTime.isReplacementBus { parts.append(L10n.t("Rail replacement bus")) }
         if stopTime.ownTimetable != nil { parts.append(L10n.t("Own timetable")) }
         parts.append(contentsOf: stopTime.serviceAlerts.map(\.headerText))
+        if let crowding = stopTime.crowding.flatMap(RideWords.crowding) { parts.append(crowding) }
+        if let facts = stopTime.facts {
+            parts.append(contentsOf: RideWords.legFacts(facts).map { $0.ai ? RideWords.aiBadge + ": " + $0.text : $0.text })
+            parts.append(contentsOf: facts.notes.filter(\.ai).map { RideWords.aiBadge + ": " + $0.title })
+        }
         parts.append(L10n.f("at %@", Fmt.time(stopTime.departureTime, tz: stopTime.place.tz)))
         if stopTime.isCancelled { parts.append(L10n.t("cancelled")) }
         else if stopTime.realTime {

@@ -130,7 +130,10 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Data gaps | `CoverageBanner` | `CoverageBanner` |
 | Offline / old times | `OfflineNote` | `OfflineNote` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
-| Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| Crowding under a ride or departure, from the map's `crowding` ("Few seats free (ZET's live data)", "Usually … at this hour (n of m days, ZET)"; never a percentage) | `CrowdingRow` | `CrowdingLine` |
+| Anything an AI reading of a notice made (the "AI" mark, "Read by AI and may be wrong", the notice's own words, "From this notice" with an https link only) | `AiBadge`, `RideNoteRow` | `AiBadge`, `RideNoteRow` |
+| A ride's facts from the map beyond its times (cancelled or reduced, skipped stops, assumed date, old live data, the line's habit, notes); the short form on a board row | `RideFactsBlock` / `RideFactsCompact` | `RideFactsBlock` / `RideFactsCompact` |
+| A route's reliability read from recorded live data (badge only when actionable, reasons, leave earlier; NoData "Not enough history yet") | `ReliabilitySection` | `ReliabilityCard` |
 
 ## 4. Screens
 

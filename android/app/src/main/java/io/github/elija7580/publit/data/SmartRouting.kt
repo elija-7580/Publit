@@ -345,10 +345,20 @@ object SmartRouting {
     }
 
     data class Change(val stopName: String, val incoming: Leg, val outgoing: Leg, val outgoingIndex: Int, val walkSeconds: Int,
-                      val spareMinutes: Double, val chance: Double, val source: Source = Source.Estimate, val walk: TransferWalk? = null) {
+                      val spareMinutes: Double, val chance: Double, val source: Source = Source.Estimate, val walk: TransferWalk? = null,
+                      /** What the map read about this change from recorded runs (`journeys/status`); null when it read nothing. */
+                      val fact: TransferFact? = null) {
         enum class Level { SAFE, LIKELY, RISKY }
-        /** Measured delays (with how many observations), the old rule of thumb, or the same vehicle going on. */
-        sealed class Source { data class History(val observations: Int) : Source(); data object Estimate : Source(); data object ThroughRun : Source() }
+        /**
+         * Measured delays (with how many observations), the map's read of the change from its recorded runs ([Measured]: a
+         * floored lower bound, shown "≥"), the old rule of thumb, or the same vehicle going on.
+         */
+        sealed class Source {
+            data class History(val observations: Int) : Source()
+            data class Measured(val fact: TransferFact) : Source()
+            data object Estimate : Source()
+            data object ThroughRun : Source()
+        }
         val level get() = if (chance >= 0.9) Level.SAFE else if (chance >= 0.7) Level.LIKELY else Level.RISKY
         /** Whole percent, never 100 (nothing is certain) and at least 1. */
         val percent get() = minOf(99, maxOf(1, (chance * 100).roundToInt()))
@@ -358,7 +368,12 @@ object SmartRouting {
          * The chance as the route details show it (SmartChangesSection on iOS, build 99): estimates too, marked "≈"
          * (their source line below says "Estimate"); none when the same vehicle goes on ("Stay on board" says it).
          */
-        val percentLabel: String? get() = if (source == Source.ThroughRun) null else (if (isEstimate) "≈ " else "") + "$percent %"
+        val percentLabel: String? get() = when (source) {
+            Source.ThroughRun -> null
+            // The map's figure is a floored lower bound: "at least".
+            is Source.Measured -> "≥ $percent %"
+            else -> (if (isEstimate) "≈ " else "") + "$percent %"
+        }
     }
 
     private val extraSeconds: Double get() = (prefs?.getInt(EXTRA_TRANSFER, 0) ?: 0) * 60.0
@@ -376,12 +391,27 @@ object SmartRouting {
             val spare = (legs[j].startTime.epochSecond - legs[i].endTime.epochSecond - walk) / 60.0
             val tw = TransferWalk.of(legs[i], legs.subList(i + 1, j), legs[j])
             val (p, src) = chance(legs[i], legs[j], tw, walkModel, extra)
-            var c = Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, p, src, tw)
-            if (learned != null && src != Change.Source.ThroughRun) c = c.copy(chance = TripLearning.adjusted(p, TripLearning.key(c), learned))
+            val fact = it.reliability?.transferInto(j)
+            val measured = measured(legs[i], legs[j], src, fact)
+            var c = if (measured != null) Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, measured, Change.Source.Measured(fact!!), tw, fact)
+                else Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, p, src, tw, fact)
+            // Only the rule of thumb is adjusted by what this phone learned; the map's recorded figure stands as read.
+            if (learned != null && c.source == Change.Source.Estimate) c = c.copy(chance = TripLearning.adjusted(p, TripLearning.key(c), learned))
             out += c
             i = j
         }
         return out
+    }
+
+    /**
+     * The map's chance for a change when it read one from recorded runs ([TransferFact] state Read): its floored lower bound.
+     * Null, so the "≈" rule of thumb stands, for a through-run, a cancelled ride or stop, and a change the map has no figure for
+     * (Frequent, NoHistory, DelayNotMeasured, or not asked yet).
+     */
+    fun measured(incoming: Leg, outgoing: Leg, source: Change.Source, fact: TransferFact?): Double? {
+        if (source != Change.Source.Estimate) return null
+        if (incoming.cancelled == true || outgoing.cancelled == true || outgoing.from.cancelled == true) return null
+        return RideWords.measuredChance(fact)
     }
 
     /** The vehicle goes on as the next leg (same trip). */

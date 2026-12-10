@@ -13,9 +13,11 @@ data class StationRef(val id: Int, val globalId: String, val name: String, val l
 
 /**
  * A planned leg's delay fact from the map's recorded history: the usual departure delay at its boarding stop ([delay] is
- * "Late" or "Early", as the server gives it), with the minutes and the number of recorded runs it was read from. [legIndex] is
- * the leg's index in the planned route. No chance and no percentage: the app never shows one.
+ * "OnTime", "Late" or "Early", as the server gives it), with the minutes and the number of recorded runs it was read from.
+ * [legIndex] is the leg's index in the planned route. [state] says when there is no habit to read (NotEnoughHistory,
+ * DelayNotReported, NotSeenRunningNow). No chance and no percentage.
  */
+@kotlinx.serialization.Serializable
 data class LegDelayFact(
     val legIndex: Int,
     val delay: String?,
@@ -25,13 +27,34 @@ data class LegDelayFact(
     val notRunOneIn: Int?,
     val cancelledOneIn: Int?,
     val notable: Boolean,
+    val state: String = "Habit",
+    val basis: String = "",
+    val delayBasis: String? = null,
+    val routeShortName: String? = null,
+    val operatorName: String? = null,
+    val operatorUnnamed: Boolean = false,
 )
 
 /**
- * The delay facts of a planned route. [badge] is the server's reliability word ("Reliable", "UsuallyOk", "Risky" or "NoData"),
- * or null when the answer carried no reliability read. "NoData" is shown as "Not enough history yet", never as a guess.
+ * The reliability read of a planned route (`journeys/status` → `reliability`). [badge] is the server's word ("Reliable",
+ * "UsuallyOk", "Risky" or "NoData"), or null when the answer carried no read. "NoData" is shown as "Not enough history yet",
+ * never as a guess. [actionable] false means no badge and no reasons are shown (the server's one decision). [transfers] are the
+ * changes' recorded facts, by itinerary leg index. The server's journey chance is never read.
  */
-data class DelayFacts(val badge: String?, val legs: List<LegDelayFact>)
+@kotlinx.serialization.Serializable
+data class DelayFacts(
+    val badge: String?,
+    val legs: List<LegDelayFact>,
+    val actionable: Boolean = false,
+    val leaveEarlierSeconds: Int? = null,
+    val firstLegHeadwayMinutes: Int? = null,
+    val reasons: List<ReliabilityReason> = emptyList(),
+    val transfers: List<TransferFact> = emptyList(),
+) {
+    /** The recorded facts of the change into leg [toLeg], if the map read one. */
+    fun transferInto(toLeg: Int): TransferFact? = transfers.firstOrNull { it.toLeg == toLeg }
+    fun habitOf(legIndex: Int): LegDelayFact? = legs.firstOrNull { it.legIndex == legIndex }
+}
 
 /** One notice of a station's agency: its header and description as the server gives them; [ai] when an AI reading made it. */
 data class StopNotice(val header: String, val description: String, val url: String?, val ai: Boolean)
@@ -138,12 +161,22 @@ internal object TransitGraphMapping {
      * be read is left out, and then the answer counts as partial, so the screen can say so.
      */
     fun planAnswer(body: String, headers: Map<String, String>): PlanResponse {
-        val entries = apiJson.parseToJsonElement(body) as? JsonArray ?: throw ApiException(L10n.t("Something went wrong. Please try again."))
+        // With `aiacts=1` the answer is `{ itineraries, aiActedNotices }`; an older server (or none of it) answers the bare array.
+        val root = runCatching { apiJson.parseToJsonElement(body) }.getOrNull()
+        val (entries, acted) = when (root) {
+            is JsonArray -> root.toList() to emptyList<ReadNoticeDto>()
+            is kotlinx.serialization.json.JsonObject -> {
+                val dto = runCatching { apiJson.decodeFromJsonElement(PlanWithNoticesDto.serializer(), root) }.getOrNull()
+                    ?: throw ApiException(L10n.t("Something went wrong. Please try again."))
+                dto.itineraries to dto.aiActedNotices
+            }
+            else -> throw ApiException(L10n.t("Something went wrong. Please try again."))
+        }
         val itineraries = ArrayList<Itinerary>()
         var dropped = 0
         for (entry in entries) {
             val dto = runCatching { apiJson.decodeFromJsonElement(PlanItineraryDto.serializer(), entry) }.getOrNull()
-            val itinerary = dto?.let { itinerary(it) }
+            val itinerary = dto?.let { itinerary(it) }?.let { withActedNotices(it, acted) }
             if (itinerary == null) dropped++ else itineraries += itinerary
         }
         return PlanResponse(
@@ -208,6 +241,12 @@ internal object TransitGraphMapping {
             alerts = dto.alerts.map { planAlert(it) },
             legGeometry = dto.geometry?.takeIf { it.isNotBlank() }?.let { EncodedPolyline(points = it, precision = 5) },
             tripShortName = dto.tripShortName,
+            facts = LegFacts(
+                cancelReason = dto.cancelReason?.trim()?.takeIf { dto.isTransit && dto.isCancelled && it.isNotEmpty() },
+                cancelByAi = dto.isTransit && dto.isCancelled && dto.cancelSource == AI_SOURCE,
+                reduced = dto.isTransit && dto.reduced,
+                reducedByAi = dto.isTransit && dto.reduced && dto.reducedSource == AI_SOURCE,
+            ).takeIf { !it.isEmpty },
         )
     }
 
@@ -250,6 +289,109 @@ internal object TransitGraphMapping {
         severityLevel = dto.severity,
     )
 
+    // --- Ride facts: crowding, notes, the state of a ride ---------------------------------------------------------
+
+    /** The map's crowding, or null when it gave none or gave it without a kind or level (nothing is then known). */
+    fun crowding(dto: CrowdingDto?): MapCrowding? {
+        val c = dto ?: return null
+        if (c.kind.isBlank() || c.level.isBlank()) return null
+        return MapCrowding(
+            kind = c.kind, level = c.level, sourceName = c.sourceName, asOf = instant(c.asOfUtc), dayKind = c.dayKind,
+            localHour = c.localHour, timeZone = c.timeZone, daysRecorded = c.daysRecorded, daysWithLevel = c.daysWithLevel,
+            lookbackDays = c.lookbackDays,
+        )
+    }
+
+    /**
+     * The plan's acting AI readings put on the rides of their own agency (by `operatorGlobalId`), so each shows on the ride it
+     * changes, with the AI badge and its notice. A reading of an agency no ride of this route uses is not put on it.
+     */
+    fun withActedNotices(itinerary: Itinerary, acted: List<ReadNoticeDto>): Itinerary {
+        if (acted.isEmpty()) return itinerary
+        val legs = itinerary.legs.map { leg ->
+            val op = leg.operatorGlobalId?.takeIf { leg.isTransit && it.isNotBlank() } ?: return@map leg
+            val mine = acted.filter { it.operatorGlobalId == op }
+            if (mine.isEmpty()) return@map leg
+            val facts = leg.facts ?: LegFacts()
+            leg.copy(facts = facts.copy(notes = (facts.notes + notes(emptyList(), mine)).distinct()))
+        }
+        return itinerary.copy(legs = legs)
+    }
+
+    /** The words of a read notice's effect, for a notice whose text is hidden or has no header. */
+    private fun noticeEffect(effect: String): String = when (effect) {
+        "detour" -> L10n.t("Detour")
+        "stop-closed" -> L10n.t("Stop closed")
+        "line-not-running" -> L10n.t("Line not running")
+        "reduced" -> L10n.t("Reduced service")
+        "timetable-change" -> L10n.t("Timetable change")
+        "delays" -> L10n.t("Delays")
+        "extra-service" -> L10n.t("Extra service")
+        else -> L10n.t("Information")
+    }
+
+    /**
+     * What is said about a ride besides its times, as notes: the alerts an AI reading made (the others go to the leg's
+     * alerts), the AI readings of agency notices (quoted, never reworded), general warnings and our own live observations.
+     * Notes with no words are left out.
+     */
+    fun notes(
+        aiAlerts: List<DepartureAlertDto>,
+        readings: List<ReadNoticeDto>,
+        warnings: List<GeneralWarningDto> = emptyList(),
+        observations: List<LiveObservationDto> = emptyList(),
+    ): List<RideNote> {
+        val notes = ArrayList<RideNote>()
+        aiAlerts.forEach { a ->
+            val title = a.header?.trim().orEmpty()
+            val text = a.description?.trim().orEmpty()
+            if (title.isNotEmpty() || text.isNotEmpty()) notes += RideNote(RideNote.ALERT, title.ifEmpty { text },
+                if (title.isEmpty()) "" else text, ai = true, url = RideWords.safeLink(a.noticeUrl ?: a.url), source = a.sourceName)
+        }
+        readings.forEach { r ->
+            val header = r.header?.trim()?.takeIf { !r.textHidden && it.isNotEmpty() }
+            val quotes = if (r.textHidden) emptyList() else r.quotes.map { it.trim() }.filter { it.isNotEmpty() }
+            notes += RideNote(RideNote.READING, header ?: noticeEffect(r.effect), quotes.joinToString("\n") { "“$it”" },
+                ai = true, url = RideWords.safeLink(r.noticeUrl ?: r.url), source = r.operatorName.ifBlank { r.officialName }.ifBlank { null },
+                date = r.noticeDate?.takeIf { it.isNotBlank() })
+        }
+        warnings.forEach { w ->
+            val header = w.header?.trim()?.takeIf { it.isNotEmpty() }
+            val sentence = w.sentence.trim()
+            if (header != null || sentence.isNotEmpty()) notes += RideNote(RideNote.WARNING, header ?: sentence,
+                if (header != null) sentence else "", ai = w.ai, url = RideWords.safeLink(w.noticeUrl))
+        }
+        observations.forEach { o ->
+            val sentence = o.sentenceEn.trim()
+            if (sentence.isNotEmpty()) notes += RideNote(RideNote.OBSERVATION, sentence, source = o.source.ifBlank { null })
+        }
+        return notes.distinctBy { listOf(it.kind, it.title, it.text) }
+    }
+
+    /** The state of one leg from `journeys/status`: cancelled, reduced, skipped, live state and notes. */
+    fun legFacts(answer: JourneyStatusLegDto): LegFacts = LegFacts(
+        cancelReason = answer.cancelReason?.trim()?.takeIf { answer.cancelled && it.isNotEmpty() },
+        cancelByAi = answer.cancelled && answer.cancelSource == AI_SOURCE,
+        reduced = answer.reduced,
+        reducedByAi = answer.reduced && answer.reducedSource == AI_SOURCE,
+        skippedAtBoard = answer.skippedAtBoard,
+        skippedAtAlight = answer.skippedAtAlight,
+        skipByAi = (answer.skippedAtBoard || answer.skippedAtAlight) && answer.skipSource == AI_SOURCE,
+        liveState = answer.liveState?.takeIf { it.isNotBlank() },
+        liveAsOf = instant(answer.liveAsOfUtc),
+        notes = notes(answer.alerts.filter { it.ai }, answer.readNotices, answer.generalWarnings, answer.liveObservations),
+    )
+
+    /** The `…Source` value of a state an AI reading of a notice caused. */
+    const val AI_SOURCE = "AiNotice"
+
+    /** [existing] alerts with the answer's own (not AI-made) alerts added, each once. */
+    private fun withAlerts(existing: List<Alert>?, answer: List<DepartureAlertDto>): List<Alert>? {
+        val added = answer.filter { !it.ai }.map { departureAlert(it) }
+        if (added.isEmpty()) return existing
+        return (existing.orEmpty() + added).distinctBy { it.headerText to it.descriptionText }
+    }
+
     /** The legs of [itinerary] that `journeys/status` can check, with their index in the itinerary (a leg with no operator cannot be asked). */
     fun journeyStatusRequest(itinerary: Itinerary): Pair<JourneyStatusRequestDto, List<Int>> {
         val indices = ArrayList<Int>()
@@ -285,6 +427,9 @@ internal object TransitGraphMapping {
         val legs = itinerary.legs.toMutableList()
         indices.forEachIndexed { k, index ->
             val answer = status.legs[k]
+            // The facts are read for every asked leg: a leg the server knows nothing about has none, which clears old ones.
+            legs[index] = legs[index].copy(facts = legFacts(answer).takeIf { !it.isEmpty }, crowding = crowding(answer.crowding),
+                alerts = withAlerts(legs[index].alerts, answer.alerts))
             if (!answer.tripStatusKnown) return@forEachIndexed
             val leg = legs[index]
             val estimatedStart = instant(answer.estimatedDepartureUtc)
@@ -300,7 +445,8 @@ internal object TransitGraphMapping {
                 to = leg.to.copy(arrival = end),
             )
         }
-        return itinerary.copy(legs = legs, startTime = legs.first().startTime, endTime = legs.last().endTime)
+        return itinerary.copy(legs = legs, startTime = legs.first().startTime, endTime = legs.last().endTime,
+            reliability = status.reliability?.let { delayFacts(status, indices) })
     }
 
     // --- Boards --------------------------------------------------------------------------------------------------
@@ -332,6 +478,14 @@ internal object TransitGraphMapping {
             tripId = dto.tripId,
             cancelled = dto.isCancelled,
             tripCancelled = dto.isCancelled,
+            crowding = crowding(dto.crowding),
+            facts = LegFacts(
+                cancelReason = dto.cancelReason?.trim()?.takeIf { dto.isCancelled && it.isNotEmpty() },
+                cancelByAi = (dto.isCancelled || dto.skippedHere) && dto.cancelSource == AI_SOURCE,
+                skippedAtBoard = dto.skippedHere,
+                skipByAi = dto.skippedHere && dto.cancelSource == AI_SOURCE,
+                notes = notes(dto.alerts.filter { it.ai }, dto.readNotices),
+            ).takeIf { !it.isEmpty },
         )
     }
 
@@ -342,25 +496,30 @@ internal object TransitGraphMapping {
      */
     fun vehicleTrip(dto: VehicleTripDto, key: String, known: Map<String, StationRef>): Itinerary? {
         if (!dto.found) return null
+        // A skipped stop is left out of the ride (the vehicle does not stop there) and said in the ride's facts.
         val stops = dto.stops.filter { !it.skipped }
         if (stops.size < 2) return null
         val placed = ArrayList<Place>(stops.size)
         for (stop in stops) {
             val station = stop.stationId?.let { known[it.toString()] } ?: return null
-            val delay = (stop.delaySeconds ?: 0).toLong()
+            // Too-old live data: the times are the timetable's, never the last estimates.
+            val delay = if (dto.realtimeExpired) 0L else (stop.delaySeconds ?: 0).toLong()
             val scheduledArrival = instant(stop.scheduledArrivalUtc)
             val scheduledDeparture = instant(stop.scheduledDepartureUtc)
+            val estimatedArrival = if (dto.realtimeExpired) null else instant(stop.estimatedArrivalUtc)
             placed += Place(
                 name = station.name,
                 stopId = station.id.toString(),
                 globalId = station.globalId,
                 lat = station.lat,
                 lon = station.lon,
-                tz = dto.timeZone,
-                arrival = instant(stop.estimatedArrivalUtc) ?: scheduledArrival?.plusSeconds(delay),
+                // Each stop in its own zone; the trip's where the stop names none.
+                tz = stop.timeZone?.takeIf { it.isNotBlank() } ?: dto.timeZone,
+                arrival = estimatedArrival ?: scheduledArrival?.plusSeconds(delay),
                 departure = scheduledDeparture?.plusSeconds(delay),
                 scheduledArrival = scheduledArrival,
                 scheduledDeparture = scheduledDeparture,
+                approximate = stop.scheduleIsApproximate.takeIf { it },
             )
         }
         val first = placed.first()
@@ -384,8 +543,30 @@ internal object TransitGraphMapping {
             tripId = key,
             cancelled = dto.cancelled,
             intermediateStops = placed.subList(1, placed.size - 1).takeIf { it.isNotEmpty() },
+            alerts = withAlerts(null, dto.alerts),
+            crowding = crowding(dto.crowding),
+            facts = vehicleTripFacts(dto, known).takeIf { !it.isEmpty },
         )
         return Itinerary(id = stableKey(key), duration = leg.duration, startTime = start, endTime = end, transfers = 0, legs = listOf(leg))
+    }
+
+    /** The state of a vehicle's trip: cancelled, reduced, its skipped stops, an assumed date, old live data, its notes. */
+    fun vehicleTripFacts(dto: VehicleTripDto, known: Map<String, StationRef>): LegFacts {
+        fun name(stop: VehicleTripStopDto) = stop.stationId?.let { known[it.toString()]?.name } ?: stop.name.trim()
+        val skipped = dto.stops.filter { it.skipped }
+        return LegFacts(
+            cancelReason = dto.cancelReason?.trim()?.takeIf { dto.cancelled && it.isNotEmpty() },
+            cancelByAi = dto.cancelled && dto.cancelSource == AI_SOURCE,
+            reduced = dto.reduced,
+            reducedByAi = dto.reduced && dto.reducedSource == AI_SOURCE,
+            dateAssumed = !dto.serviceDateCertain,
+            daysUnconfirmed = dto.serviceDaysUnconfirmed,
+            realtimeExpired = dto.realtimeExpired,
+            skippedStops = skipped.filter { it.skipSource != AI_SOURCE }.map(::name).filter { it.isNotEmpty() },
+            skippedStopsByAi = skipped.filter { it.skipSource == AI_SOURCE }.map(::name).filter { it.isNotEmpty() },
+            alertsNotLoaded = !dto.alertsLoaded,
+            notes = notes(dto.alerts.filter { it.ai }, dto.readNotices),
+        )
     }
 
     /** A trip id of ours: a MOTIS trip id (`YYYYMMDD_HH:MM_{tag}_{version}:{trip}`), the form a planned leg carries. */
@@ -410,7 +591,7 @@ internal object TransitGraphMapping {
         // The colour of its dot on the map ([MapPalette.vehicle]), never the feed's route colour (09.12.2026).
         val color = MapPalette.vehicle(routeType ?: MapPalette.routeTypeOfMode(mode)).fill
         return VehicleTrack("veh:$feedId:${dto.vehicleId}", name, mode, color, dto.isRealtime, listOf(piece),
-            routeType = routeType, routeShortName = TransitLabels.clean(dto.routeShortName))
+            routeType = routeType, routeShortName = TransitLabels.clean(dto.routeShortName), crowding = crowding(dto.crowding))
     }
 
     /**
@@ -431,9 +612,38 @@ internal object TransitGraphMapping {
                 notRunOneIn = habit.notRunOneIn,
                 cancelledOneIn = habit.cancelledOneIn,
                 notable = habit.notable,
+                state = habit.state.ifBlank { "Habit" },
+                basis = habit.basis,
+                delayBasis = habit.delayBasis,
+                routeShortName = habit.routeShortName,
+                operatorName = habit.operatorName,
+                operatorUnnamed = habit.operatorUnnamed,
             )
         }
-        return DelayFacts(badge = reliability.badge.takeIf { it.isNotBlank() }, legs = legs)
+        // A change is kept only when both its rides map back to the route; a reason naming no asked leg names none.
+        val transfers = reliability.transfers.mapNotNull { t ->
+            val from = indices.getOrNull(t.fromLegIndex) ?: return@mapNotNull null
+            val to = indices.getOrNull(t.toLegIndex) ?: return@mapNotNull null
+            TransferFact(
+                fromLeg = from, toLeg = to, state = t.state, stopName = t.stopName, atLeastPercent = t.atLeastPercent,
+                risky = t.risky, basis = t.basis, headwayMinutes = t.headwayMinutes, inboundRoute = t.inboundRoute,
+                outboundRoute = t.outboundRoute, inboundOperator = t.inboundOperator, outboundOperator = t.outboundOperator,
+                inboundLateMinutes = t.inboundLateMinutes, inboundLateCount = t.inboundLateCount, inboundTotal = t.inboundTotal,
+                outboundEarlyCount = t.outboundEarlyCount, outboundTotal = t.outboundTotal,
+            )
+        }
+        val reasons = reliability.reasons.filter { it.kind.isNotBlank() }.map { r ->
+            ReliabilityReason(
+                kind = r.kind, legIndex = r.legIndex?.let { indices.getOrNull(it) }, routeShortName = r.routeShortName,
+                operatorName = r.operatorName, operatorUnnamed = r.operatorUnnamed, stopName = r.stopName, percent = r.percent,
+                minutes = r.minutes, basis = r.basis,
+            )
+        }
+        return DelayFacts(
+            badge = reliability.badge.takeIf { it.isNotBlank() }, legs = legs, actionable = reliability.actionable,
+            leaveEarlierSeconds = reliability.leaveEarlierSeconds, firstLegHeadwayMinutes = reliability.firstLegHeadwayMinutes,
+            reasons = reasons, transfers = transfers,
+        )
     }
 
     /**
