@@ -84,16 +84,58 @@
       "hu": "Út közben is elindíthatsz, elmenthetsz vagy naptárba tehetsz más útvonalakat.",
       "tr": "Bir yolculuk sürerken diğer rotaları başlatabilir, kaydedebilir veya takvime ekleyebilirsin."
      }
+    },
+    {
+     "symbol": "iphone.gen3",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Slimmer Dynamic Island",
+      "de": "Schmalere Dynamic Island",
+      "fr": "Dynamic Island plus fine",
+      "it": "Dynamic Island più sottile",
+      "es": "Dynamic Island más estrecha",
+      "pt-PT": "Dynamic Island mais estreita",
+      "nl": "Smallere Dynamic Island",
+      "pl": "Węższa Dynamic Island",
+      "uk": "Вужчий Dynamic Island",
+      "ro": "Dynamic Island mai îngust",
+      "cs": "Užší Dynamic Island",
+      "sv": "Smalare Dynamic Island",
+      "el": "Πιο στενό Dynamic Island",
+      "hu": "Keskenyebb Dynamic Island",
+      "tr": "Daha ince Dynamic Island"
+     },
+     "text": {
+      "en": "During a trip it only shows the vehicle in its line colour and the minutes left.",
+      "de": "Unterwegs zeigt sie nur noch das Fahrzeug in Linienfarbe und die verbleibenden Minuten.",
+      "fr": "Pendant un trajet, elle n’affiche que le véhicule dans la couleur de sa ligne et les minutes restantes.",
+      "it": "Durante il viaggio mostra solo il mezzo nel colore della linea e i minuti rimanenti.",
+      "es": "Durante el viaje solo muestra el vehículo en el color de su línea y los minutos restantes.",
+      "pt-PT": "Durante a viagem mostra só o veículo na cor da linha e os minutos que faltam.",
+      "nl": "Onderweg toont ze alleen het voertuig in de lijnkleur en de resterende minuten.",
+      "pl": "W trakcie podróży pokazuje tylko pojazd w kolorze linii i pozostałe minuty.",
+      "uk": "Під час поїздки показує лише транспорт у кольорі лінії та хвилини, що лишилися.",
+      "ro": "În timpul călătoriei arată doar vehiculul în culoarea liniei și minutele rămase.",
+      "cs": "Během jízdy ukazuje jen vozidlo v barvě linky a zbývající minuty.",
+      "sv": "Under resan visar den bara fordonet i linjens färg och minuterna som återstår.",
+      "el": "Κατά τη διαδρομή δείχνει μόνο το όχημα στο χρώμα της γραμμής και τα λεπτά που απομένουν.",
+      "hu": "Út közben csak a járművet mutatja a vonal színében és a hátralévő perceket.",
+      "tr": "Yolculuk sırasında yalnızca hat renginde aracı ve kalan dakikaları gösterir."
+     }
     }
    ],
    "notes": {
     "en": [
      "Live trip card: one line style, separators from the text edge, ticket only in the key at the top, live status centred.",
-     "Route details: the action bar stays above the live trip bar and can be used while a trip runs."
+     "Route details: the action bar stays above the live trip bar and can be used while a trip runs.",
+     "Dynamic Island: compact view only shows the vehicle symbol in line colour and minutes:seconds."
     ],
     "de": [
      "Live-Fahrt-Karte: ein Zeilenstil, Trennlinien ab der Textkante, Ticket nur noch oben als Taste, Live-Status mittig.",
-     "Routendetails: die Aktionsleiste bleibt über der Live-Leiste und ist während einer Fahrt bedienbar."
+     "Routendetails: die Aktionsleiste bleibt über der Live-Leiste und ist während einer Fahrt bedienbar.",
+     "Dynamic Island: kompakt nur noch Fahrzeugsymbol in Linienfarbe und Minuten:Sekunden."
     ]
    }
   },

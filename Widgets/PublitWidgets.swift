@@ -98,11 +98,13 @@ private struct PlatformChip: View {
 /// The countdown still ahead when the activity is drawn (see `ActivityCue`); the clock time once all are over.
 private struct Countdown: View {
     let state: TripActivityAttributes.ContentState
+    /// False in the compact island: "60:56" instead of "1:00:56".
+    var showsHours = true
     var body: some View {
         // One reading of the clock: with two, the event could fall between them and the range trap.
         let now = Date.now
         if let target = state.cue(at: now) {
-            Text(timerInterval: now...target.at, countsDown: true)
+            Text(timerInterval: now...target.at, countsDown: true, showsHours: showsHours)
                 .monospacedDigit()
         } else {
             Text(state.arrival, style: .time)
@@ -342,16 +344,20 @@ struct TripLiveActivity: Widget {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } compactLeading: {
-                HStack(spacing: 4) {
-                    Image(systemName: ModeStyle.symbol(context.state.stepMode ?? "WALK"))
-                    if context.state.stepMode.map(ModeStyle.isTransit) ?? false { LineChip(state: context.state, compact: true) }
-                }
+                // Only the vehicle's symbol in the line's colour: the line name and the hours made the
+                // island span almost the whole width (feedback on build 156: "such a huge Dynamic Island
+                // is not needed"). The name is in the expanded island and on the lock screen.
+                let transit = context.state.stepMode.map(ModeStyle.isTransit) ?? false
+                Image(systemName: ModeStyle.symbol(context.state.stepMode ?? "WALK"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(transit ? Color(hexString: context.state.lineColor, fallback: .white) : .white)
+                    .frame(width: 22)
             } compactTrailing: {
                 // A fixed width, not maxWidth: a timer text's ideal width is huge, iOS sizes the island by
                 // ideal widths, and maxWidth passes that through, so the island spanned the screen.
-                // A timer text does not shrink to fit (it is cut to "5:…"), so the font is set small enough.
-                Countdown(state: context.state).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    .multilineTextAlignment(.trailing).frame(width: 56, alignment: .trailing)
+                // Minutes and seconds only ("60:56", not "1:00:56"), so it stays narrow.
+                Countdown(state: context.state, showsHours: false).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    .multilineTextAlignment(.trailing).frame(width: 46, alignment: .trailing)
             } minimal: {
                 // Shown when another app's activity shares the island: a small bubble, about 36 pt.
                 Countdown(state: context.state).font(.system(size: 11, weight: .semibold)).lineLimit(1)
