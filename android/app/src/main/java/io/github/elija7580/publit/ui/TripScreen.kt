@@ -314,9 +314,12 @@ private fun StopTimeRow(stop: Place, index: Int, count: Int, isFocus: Boolean, p
         node = if (dot) RailNode.YOU else if (isFocus) RailNode.STATION else RailNode.STOP,
         color = color, done = mark == VehicleMark.PAST, small = !isFocus, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stop.name, fontSize = if (isFocus) 15.sp else 13.sp, fontWeight = if (isFocus || dot) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (stop.cancelled == true) TextDecoration.LineThrough else null,
-                modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(stop.name, fontSize = if (isFocus) 15.sp else 13.sp, fontWeight = if (isFocus || dot) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (stop.cancelled == true) TextDecoration.LineThrough else null)
+                // Wish #69: where the vehicle waits, arrival and departure apart.
+                io.github.elija7580.publit.data.StopDwell.line(stop)?.let { Text(it, fontSize = 12.sp, color = ink.muted, maxLines = 1) }
+            }
             stop.track?.takeIf { it.isNotEmpty() }?.let { Text(L10n.f("Pl. %@", it), fontSize = 12.sp, color = ink.muted, maxLines = 1) }
         }
     }
