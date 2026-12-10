@@ -499,12 +499,9 @@ final class TransitousClient: @unchecked Sendable {
                 }
             }
         }
-        do {
-            return try await running.run(req.url?.absoluteString ?? "") { try await download(extra: extra) }
-        } catch is CancellationError where limited && !extra && !Task.isCancelled {
-            // The person's search joined an identical extra that was dropped for lack of allowance: ask again as theirs.
-            return try await download(extra: false)
-        }
+        // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
+        let key = (req.url?.absoluteString ?? "") + (limited && extra ? "#extra" : "")
+        return try await running.run(key) { try await download(extra: extra) }
     }
 
     /// Transitous first; while it is down the backup first (for `ServerFailover.holdOff`), so not

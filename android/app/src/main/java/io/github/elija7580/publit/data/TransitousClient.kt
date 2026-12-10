@@ -245,17 +245,15 @@ class TransitousClient(
         memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
         val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
-        val job = running.computeIfAbsent(url) {
+        // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
+        val key = if (extra && PlanBudget.isLimited(url)) "$url#extra" else url
+        val job = running.computeIfAbsent(key) {
             scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, maxAgeSeconds, readTimeoutMs, extra) } finally { running.remove(url) }
+                try { download(url, maxAgeSeconds, readTimeoutMs, extra) } finally { running.remove(key) }
             }
         }
         job.start()
-        return try { job.await() } catch (e: kotlinx.coroutines.CancellationException) {
-            // The person's search joined an identical extra that was dropped for lack of allowance: ask again as theirs.
-            if (extra || !PlanBudget.isLimited(url) || kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]?.isActive == false) throw e
-            download(url, maxAgeSeconds, readTimeoutMs, false)
-        }
+        return job.await()
     }
 
     private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false): String {
