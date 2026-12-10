@@ -169,6 +169,12 @@ struct FavoritesView: View {
         .readableWidth()
         .inkList()
         .navigationDestination(isPresented: $openSupport) { SupportView() }
+        // Back from the support page: after a purchase the card has nothing left to ask.
+        .onChange(of: openSupport) { _, open in
+            if !open, showSupport, !SupportNudge.shouldShow(supporter: SupportStore.shared.thanked || SupportStore.shared.hasMonthly) {
+                withAnimation(.snappy(duration: 0.25)) { showSupport = false }
+            }
+        }
         .task {
             // Asked of the store only once the card is due at all, so Saved opens without a StoreKit call.
             guard SupportNudge.shouldShow(supporter: false) else { return }
