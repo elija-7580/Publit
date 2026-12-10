@@ -204,17 +204,21 @@ struct MoreRoutesButton: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     if let detail {
-                        Text(verbatim: detail).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
             .padding(.leading, 8).padding(.trailing, 18).padding(.vertical, 7)
             .background(Color.secondary.opacity(0.12), in: Capsule())
+            // A thumb-sized target (44 pt, Fitts, docs/design §5) even where the capsule is smaller.
+            .frame(minHeight: 44)
             .frame(maxWidth: fill ? .infinity : nil)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(loading)
+        // A light tick when the new routes are in (loading ends), felt where the eye may be elsewhere.
+        .sensoryFeedback(.impact(weight: .light), trigger: loading) { was, now in was && !now }
         .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
     }
 }

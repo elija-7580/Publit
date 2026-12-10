@@ -50,6 +50,7 @@ Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle
 - Abschnittsüberschriften nicht mehr in Großbuchstaben; Fußweg zum Ziel „→ Ziel“ statt „→ END“; Mitteilungen-Text ohne „(wann, entscheidet iOS)“ auch auf Deutsch; Richtung in der Live-Fahrt mit „…“ statt abgeschnitten.
 - Live-Fahrt: Liste „Stops and change“ entfernt (wie iOS, Entscheidung Elijá 10.12.2026), die Halte stehen nur noch in „Trip overview“; `GuideStopRow` gelöscht.
 - Feinschliff 10.12.2026 (wie iOS): Erklär-Fußzeilen für Offensichtliches entfernt (Einstellungen Nearby/Notifications, „Started trips“ ohne Fahrzeug-Prüfungs-Satz, Data ohne Live-Zeiten-Satz, Saved ohne Kurzbefehl-Hinweis und ohne leeren Upcoming-trips-Abschnitt, Rückfahrt ohne Erklärzeile); Datenschutz- und Haftungshinweise bleiben.
+- Frühere/spätere Verbindungen (10.12.2026, wie iOS): „Later connections“ lädt am Listenende von selbst, sobald die Liste gescrollt ist (`routeResults(scrolled)`, `LazyListState.canScrollBackward`); `PlanState.loadingMore` (Kreisel, kein Doppelladen), 48 dp Mindesthöhe, Haptik-Tick nach dem Laden.
 
 ## Letzte zwei PRs aus dem archivierten Publit-Android (2026-12-09, PUBL-21)
 Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind hier gegen den heutigen Stand nachgezogen.

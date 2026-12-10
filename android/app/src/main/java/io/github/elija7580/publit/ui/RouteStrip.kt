@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -148,7 +149,15 @@ private fun TimeStrip(it: Itinerary) {
 @Composable
 fun MoreRoutesButton(earlier: Boolean, title: String, detail: String?, onClick: () -> Unit, loading: Boolean = false) {
     val ink = LocalInk.current
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+    // A light tick when the new routes are in (loading ends), as on iOS.
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val wasLoading = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(loading) }
+    androidx.compose.runtime.LaunchedEffect(loading) {
+        if (wasLoading.value && !loading) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+        wasLoading.value = loading
+    }
+    // At least 48 dp high: a thumb-sized target even where the capsule is smaller (Fitts, docs/design §5).
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Row(Modifier.clip(CircleShape).background(ink.fill).clickable(enabled = !loading, onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = listOfNotNull(title, detail).joinToString(", ") }
             .padding(start = 8.dp, end = 18.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -159,7 +168,7 @@ fun MoreRoutesButton(earlier: Boolean, title: String, detail: String?, onClick: 
             Box(Modifier.size(10.dp))
             Column {
                 Text(title, color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                detail?.let { d -> Text(d, color = ink.muted, fontSize = 12.sp) }
+                detail?.let { d -> Text(d, color = ink.muted, fontSize = 13.sp) }
             }
         }
     }

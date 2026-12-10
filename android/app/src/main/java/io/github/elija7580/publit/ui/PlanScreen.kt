@@ -182,7 +182,10 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                      onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}) {
     val ink = LocalInk.current
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+    // Scrolled away from the top: "Later connections" at the end then loads by itself (routeResults).
+    val routeList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val listScrolled by remember { androidx.compose.runtime.derivedStateOf { routeList.canScrollBackward } }
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), state = routeList, verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(L10n.t("Plan"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
@@ -277,7 +280,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             val notices = io.github.elija7580.publit.data.CoverageGuide.notices(pt(state.from), pt(state.to))
             CoverageBanner(notices)
         }
-        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
+        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true, scrolled = listScrolled)
     }
 }
 
@@ -1367,7 +1370,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.animateRoute(): Modif
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
 private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
                                                                         onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
-                                                                        modeTiles: Boolean = false) {
+                                                                        modeTiles: Boolean = false, scrolled: Boolean = false) {
         item("options") {
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(onClick = onOptions, shape = RoundedCornerShape(50), color = ink.fill, modifier = Modifier.weight(1f)) {
@@ -1429,7 +1432,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
         val lastOut = state.routes.maxByOrNull { r -> r.startTime }
         if (firstOut != null && state.previousCursor != null) item("earlier") {
             MoreRoutesButton(earlier = true, title = L10n.t("Earlier connections"),
-                detail = L10n.f("Before %@", Fmt.time(firstOut.startTime, firstOut.legs.firstOrNull()?.from?.tz)), onClick = vm::earlier)
+                detail = L10n.f("Before %@", Fmt.time(firstOut.startTime, firstOut.legs.firstOrNull()?.from?.tz)), onClick = vm::earlier,
+                loading = state.loadingMore)
         }
         val rec = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
         // Time order: a heading where the day changes, so connections tomorrow are not mistaken for today's.
@@ -1525,7 +1529,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
         } }
         if (lastOut != null && state.nextCursor != null && !state.lastConnection) item("later") {
             MoreRoutesButton(earlier = false, title = L10n.t("Later connections"),
-                detail = L10n.f("After %@", Fmt.time(lastOut.startTime, lastOut.legs.firstOrNull()?.from?.tz)), onClick = vm::later)
+                detail = L10n.f("After %@", Fmt.time(lastOut.startTime, lastOut.legs.firstOrNull()?.from?.tz)), onClick = vm::later,
+                loading = state.loadingMore)
+            // Scrolled to the end of the list: later connections come by themselves (as iOS, feedback 10 Dec 2026).
+            // Only after scrolling (the list is longer than the screen), so a short list loads nothing unasked.
+            LaunchedEffect(lastOut.routeKey, scrolled) { if (scrolled) vm.later() }
         }
     }
 
@@ -1555,7 +1563,10 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {
             BackHandler(onBack = onBack)
-            LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            // Scrolled away from the top: "Later connections" at the end then loads by itself (routeResults).
+            val routeList = androidx.compose.foundation.lazy.rememberLazyListState()
+            val listScrolled by remember { androidx.compose.runtime.derivedStateOf { routeList.canScrollBackward } }
+            LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), state = routeList, verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 item("head") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
@@ -1574,7 +1585,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
                 item("from") {
                     Text(L10n.t("From your location"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp))
                 }
-                routeResults(state, vm, ink, timelines, onOptions = { options = true })
+                routeResults(state, vm, ink, timelines, onOptions = { options = true }, scrolled = listScrolled)
             }
         }
     }
