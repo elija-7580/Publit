@@ -602,51 +602,8 @@ struct LiveTripView: View {
             ServiceAlertsView(alerts: leg.serviceAlerts)
             GetOffButton(leg: leg)
         }
-        // The change after this ride sits where it happens: under the stop you get off at, followed by the
-        // next ride's stops, so you see which stop is where (Dec 2026, instead of a card pinned on top).
-        let nextRide = index + 1 < it.legs.count ? it.legs[(index + 1)...].firstIndex(where: \.isTransit) : nil
-        let change = nextRide.flatMap { TransferInfo(before: $0, in: it) }
-        Section(LocalizedStringKey(change != nil ? "Stops and change" : "Stops")) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { i, stop in
-                GuideStopRow(stop: stop, state: Self.stopState(i, progress: progress, count: stops.count),
-                             isFirst: i == 0, isLast: i == stops.count - 1, color: leg.lineStroke)
-                    // No gaps between the rows: the line runs through like the line on a stop sign.
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-            }
-            if let nextRide, let change {
-                let next = it.legs[nextRide]
-                let nextStops = next.allStops
-                Button {
-                    if let i = TripGuide.steps(it).firstIndex(where: { $0.kind == .wait && $0.legIndex == nextRide }) {
-                        withAnimation(.snappy) { overview = false; picked = TripGuide.steps(it)[i].id }
-                    }
-                } label: {
-                    HStack(spacing: 12) {
-                        ChangeDots().frame(width: 16)
-                        LiveChangeRow(info: change, chance: LiveChanges.chance(into: nextRide, in: it),
-                                      exit: LiveChanges.exit(before: nextRide, in: it), done: false)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                .listRowSeparator(.hidden)
-                .accessibilityIdentifier("liveStopsChange")
-                HStack(spacing: 8) {
-                    Color.clear.frame(width: 16, height: 1)
-                    LineBadge(next)
-                    DirectionLabel(direction: next.shownDirection, circular: next.isCircular)
-                }
-                .padding(.vertical, 6)
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                .listRowSeparator(.hidden)
-                ForEach(Array(nextStops.enumerated()), id: \.offset) { i, stop in
-                    GuideStopRow(stop: stop, state: .ahead, isFirst: i == 0, isLast: i == nextStops.count - 1,
-                                 color: next.lineStroke)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                }
-            }
-        }
+        // The ride's stops and the change after it are in "Trip overview" below (Dec 2026: the list
+        // "Stops and change" showed the same stops a second time).
     }
 
     // MARK: Arrive
@@ -859,17 +816,6 @@ struct GuideStopRow: View {
                     .overlay(Circle().strokeBorder(state == .past ? faded : color, lineWidth: 2.5))
             }
         }
-    }
-}
-
-/// The dotted line between two rides in the list of stops: the change on foot.
-private struct ChangeDots: View {
-    var body: some View {
-        VStack(spacing: 5) {
-            ForEach(0..<5, id: \.self) { _ in Circle().fill(Color.secondary.opacity(0.6)).frame(width: 4, height: 4) }
-        }
-        .frame(maxHeight: .infinity)
-        .accessibilityHidden(true)
     }
 }
 

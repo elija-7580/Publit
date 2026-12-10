@@ -232,32 +232,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             if (step.kind == GuideStep.Kind.WAIT || step.kind == GuideStep.Kind.RIDE) tickets?.invoke()
                         }
                     }
-                    if (!overview && step.kind == GuideStep.Kind.RIDE) item("stops") {
-                        // The change after this ride where it happens: under the stop you get off at, then the next
-                        // line and its stops (iOS "Stops and change", Publit#340).
-                        val nextRide = (step.legIndex + 1 until it.legs.size).firstOrNull { j -> it.legs[j].isTransit }
-                        val change = key(changeExits) { nextRide?.let { j -> LiveChange.of(it, j) } }
-                        Section(L10n.t(if (change != null) "Stops and change" else "Stops")) {
-                            val stops = leg.allStops
-                            val p = ride ?: TripProgress.NotStarted
-                            stops.forEachIndexed { i, s -> GuideStopRow(s, stopState(i, p, stops.size), i == 0, i == stops.lastIndex, lineStroke(leg, ink.dark)) }
-                            if (nextRide != null && change != null) {
-                                val next = it.legs[nextRide]
-                                val color = lineStroke(next, ink.dark)
-                                DiagramRow(null, top = Rail.DOTS, bottom = Rail.DOTS, node = RailNode.NONE, color = color, done = false) {
-                                    LiveChangeRow(change, false) {
-                                        steps.indexOfFirst { s -> s.kind == GuideStep.Kind.WAIT && s.legIndex == nextRide }.takeIf { i -> i >= 0 }?.let { i -> show(i) }
-                                    }
-                                }
-                                Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    LineBadge(next)
-                                    next.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                                }
-                                val nextStops = next.allStops
-                                nextStops.forEachIndexed { i, s -> GuideStopRow(s, StopMark.AHEAD, i == 0, i == nextStops.lastIndex, color) }
-                            }
-                        }
-                    }
+                    // The ride's stops and the change after it are in "Trip overview" below (Dec 2026: the list
+                    // "Stops and change" showed the same stops a second time; iOS the same).
                     // The whole trip as one line like ÖBB Scotty (iOS TripLineDiagram, Dec 2026); a tap shows that stage.
                     item("timeline") {
                         Section(L10n.t("Trip overview")) {
@@ -733,30 +709,6 @@ private fun stopState(i: Int, p: TripProgress, count: Int): StopMark = when (p) 
     is TripProgress.AtStop -> if (i < p.index) StopMark.PAST else if (i == p.index) StopMark.HERE else StopMark.AHEAD
     is TripProgress.Between -> if (i <= p.index) StopMark.PAST else if (i == p.index + 1) StopMark.NEXT else StopMark.AHEAD
     else -> if (i == count - 1) StopMark.HERE else StopMark.PAST
-}
-
-/** One stop of the ride on a line in the line's colour; the yellow dot is where you are. */
-@Composable
-private fun GuideStopRow(stop: Place, mark: StopMark, isFirst: Boolean, isLast: Boolean, color: Color) {
-    val ink = LocalInk.current
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(24.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            Column(Modifier.fillMaxHeight()) {
-                Box(Modifier.width(4.dp).weight(1f).background(if (isFirst) Color.Transparent else color.copy(alpha = if (mark == StopMark.PAST || mark == StopMark.HERE) 0.35f else 1f)))
-                Box(Modifier.width(4.dp).weight(1f).background(if (isLast) Color.Transparent else color.copy(alpha = if (mark == StopMark.PAST) 0.35f else 1f)))
-            }
-            when (mark) {
-                StopMark.HERE -> SignatureDot(14)
-                else -> Box(Modifier.size(if (isFirst || isLast) 12.dp else 9.dp).background(Color.White, CircleShape).border(2.5.dp, color, CircleShape))
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        Text((stop.arrival ?: stop.departure)?.let { t -> Fmt.time(t, stop.tz) } ?: "", fontSize = 14.sp, color = ink.muted, maxLines = 1, softWrap = false,
-            modifier = Modifier.width(TimelineTime.width))
-        Text(stop.name, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            fontWeight = if (isLast || mark == StopMark.HERE || mark == StopMark.NEXT) FontWeight.Bold else FontWeight.Normal,
-            color = if (mark == StopMark.PAST) ink.muted else ink.ink, modifier = Modifier.padding(vertical = 10.dp))
-    }
 }
 
 @Composable

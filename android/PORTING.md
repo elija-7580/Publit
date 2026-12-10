@@ -48,6 +48,7 @@ Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle
 - Material-Segmente (Abfahrt/Ankunft/Letzte, „Mehr Zeit zum Umsteigen“) → `BevelSegmented`.
 - Aktionen unter einer Fahrt („Anders weiterfahren“ …) als Chips in einer Reihe statt loser Textlinks.
 - Abschnittsüberschriften nicht mehr in Großbuchstaben; Fußweg zum Ziel „→ Ziel“ statt „→ END“; Mitteilungen-Text ohne „(wann, entscheidet iOS)“ auch auf Deutsch; Richtung in der Live-Fahrt mit „…“ statt abgeschnitten.
+- Live-Fahrt: Liste „Stops and change“ entfernt (wie iOS, Entscheidung Elijá 10.12.2026), die Halte stehen nur noch in „Trip overview“; `GuideStopRow` gelöscht.
 
 ## Letzte zwei PRs aus dem archivierten Publit-Android (2026-12-09, PUBL-21)
 Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind hier gegen den heutigen Stand nachgezogen.
