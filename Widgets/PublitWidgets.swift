@@ -103,7 +103,11 @@ private struct Countdown: View {
     var body: some View {
         // One reading of the clock: with two, the event could fall between them and the range trap.
         let now = Date.now
-        if let target = state.cue(at: now) {
+        if let target = state.cue(at: now), !showsHours, target.at.timeIntervalSince(now) >= 3600 {
+            // An hour or more away: the clock time, as narrow as "42:10" ("480:12" would be cut).
+            Text(target.at, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
+                .monospacedDigit()
+        } else if let target = state.cue(at: now) {
             Text(timerInterval: now...target.at, countsDown: true, showsHours: showsHours)
                 .monospacedDigit()
         } else {
@@ -355,7 +359,7 @@ struct TripLiveActivity: Widget {
             } compactTrailing: {
                 // A fixed width, not maxWidth: a timer text's ideal width is huge, iOS sizes the island by
                 // ideal widths, and maxWidth passes that through, so the island spanned the screen.
-                // Minutes and seconds only ("60:56", not "1:00:56"), so it stays narrow.
+                // Minutes and seconds under an hour ("42:10"), the clock time beyond ("11:06"), so it stays narrow.
                 Countdown(state: context.state, showsHours: false).font(.subheadline.weight(.semibold)).lineLimit(1)
                     .multilineTextAlignment(.trailing).frame(width: 46, alignment: .trailing)
             } minimal: {
