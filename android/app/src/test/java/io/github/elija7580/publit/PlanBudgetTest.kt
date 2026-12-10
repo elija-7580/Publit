@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.data.PlanBudget
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,5 +47,18 @@ class PlanBudgetTest {
         val b = PlanBudget()
         b.enter(false); b.leave(429)
         assertTrue(b.available() <= 0.1)
+    }
+
+    @Test fun aCancelledSearchStillGivesItsPlaceBack() = runBlocking {
+        val b = PlanBudget()
+        repeat(3) { b.enter(false) }
+        // The 4th search is waiting; the person starts a new one, so it is cancelled inside its finally.
+        val job = launch {
+            try { delay(10_000) } finally { b.leave(null) }
+        }
+        delay(100)
+        job.cancel()
+        job.join()
+        assertEquals(2, b.inFlight())
     }
 }

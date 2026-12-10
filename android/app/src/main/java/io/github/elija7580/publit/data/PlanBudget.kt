@@ -3,6 +3,7 @@
 package io.github.elija7580.publit.data
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,10 +57,14 @@ class PlanBudget(private val clock: () -> Long = System::currentTimeMillis) {
         }
     }
 
-    suspend fun leave(status: Int?) = lock.withLock {
-        running = maxOf(0, running - 1)
-        // Refused by the server: our count was too kind, start from empty.
-        if (status == 429) { refill(clock()); tokens = minOf(tokens, 0.0) }
+    // NonCancellable: leave runs from a finally, often because the search was cancelled; withLock would then throw
+    // without running the body and the slot would leak (three leaks and every search waits forever).
+    suspend fun leave(status: Int?) = withContext(NonCancellable) {
+        lock.withLock {
+            running = maxOf(0, running - 1)
+            // Refused by the server: our count was too kind, start from empty.
+            if (status == 429) { refill(clock()); tokens = minOf(tokens, 0.0) }
+        }
     }
 
     companion object {
