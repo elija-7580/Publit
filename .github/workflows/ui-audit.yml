@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: UI audit screenshots
+
+# Every main screen (Tests/UI/UIAuditTests.swift) on iPhone or iPad, light and dark, in English with
+# the 12-hour clock and in German, as an artifact: for a check of the whole app against
+# docs/design/README.md without a device. Runs by hand, or on a push to a branch whose commit
+# message contains [ui-audit] (then iPhone and iPad).
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+    inputs:
+      device:
+        description: 'iphone or ipad'
+        default: 'iphone'
+        required: false
+
+jobs:
+  shots:
+    name: UI audit (${{ matrix.device }}, ${{ matrix.scheme }})
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ui-audit]')
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [light, dark]
+        device: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.device) || '["iphone","ipad"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: brew install xcodegen && xcodegen generate
+      - name: Simulator
+        id: sim
+        run: |
+          KIND="${{ matrix.device }}"
+          UDID=$(KIND="$KIND" xcrun simctl list devices available -j | python3 -c "
+          import json, os, sys
+          d = json.load(sys.stdin)['devices']
+          ipad = os.environ['KIND'] == 'ipad'
+          p = [x for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k]
+               if (x['name'].startswith('iPad Pro') if ipad else (x['name'].startswith('iPhone') and 'Max' not in x['name']))]
+          pref = ('iPad Pro 13', 'iPad Pro 11', 'iPad Pro') if ipad else ('iPhone 18 Pro', 'iPhone 17 Pro', 'iPhone 16 Pro')
+          c = [x for w in pref for x in p if x['name'].startswith(w)] + p
+          print(c[0]['udid'])")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl location "$UDID" set 48.15000,11.58030
+          xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
+      - name: Build
+        run: |
+          mkdir -p ci
+          set -o pipefail
+          xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
+          grep -q "TEST BUILD SUCCEEDED" ci/build.log
+      - name: Screenshots
+        run: |
+          rm -rf ~/publit-shots
+          DARK=$([ "${{ matrix.scheme }}" = dark ] && echo 1 || echo 0)
+          for LANG_ in en de; do
+            for T in testU1Nearby testU2Plan testU3Settings testU4TicketsSaved testU5RouteAndLive testU6Samples; do
+              TEST_RUNNER_AUDIT_LANG=$LANG_ TEST_RUNNER_AUDIT_DARK=$DARK \
+              xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+                -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+                -only-testing:PublitUITests/UIAuditTests/$T 2>&1 | tee -a ci/ui.log | grep -E "Test Case|error:|WATCHDOG" || true
+            done
+          done
+          mkdir -p ci/screenshots
+          cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
+          ls ci/screenshots | wc -l
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-audit-${{ matrix.device }}-${{ matrix.scheme }}
+          path: |
+            ci/screenshots
+            ci/ui.log
+          if-no-files-found: ignore
