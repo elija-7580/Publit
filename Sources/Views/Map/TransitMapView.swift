@@ -808,7 +808,7 @@ final class StationPinView: MKAnnotationView {
                 shape.lineWidth = dark ? 1.75 : 1.5
                 shape.stroke()
                 let cfg = UIImage.SymbolConfiguration(pointSize: size * 0.48, weight: .bold)
-                if let sym = UIImage(systemName: family.symbol, withConfiguration: cfg)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+                if let sym = (family == .funicular ? UIImage(named: "funicular", in: nil, with: cfg) : UIImage(systemName: family.symbol, withConfiguration: cfg))?.withTintColor(.white, renderingMode: .alwaysOriginal) {
                     sym.draw(in: CGRect(x: rect.minX + (size - sym.size.width) / 2, y: (size - sym.size.height) / 2,
                                         width: sym.size.width, height: sym.size.height))
                 }

@@ -472,7 +472,7 @@ struct RouteSummary: View {
                     LineBadge(leg)
                 } else {
                     HStack(spacing: 2) {
-                        Image(systemName: ModeStyle.symbol(leg.mode))
+                        ModeStyle.image(leg.mode)
                         Text(verbatim: "\(max(1, leg.duration / 60))")
                     }
                     .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
@@ -763,7 +763,7 @@ struct LegRow: View {
             .accessibilityIdentifier("transitLeg")
         } else {
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: leg.rental.map { $0.kind.symbol } ?? ModeStyle.symbol(leg.mode))
+                (leg.rental.map { Image(systemName: $0.kind.symbol) } ?? ModeStyle.image(leg.mode))
                     .foregroundStyle(leg.rental == nil ? Color.secondary : Color.ink).frame(width: 24)
                 VStack(alignment: .leading, spacing: 4) {
                     if let r = leg.rental {

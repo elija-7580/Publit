@@ -1018,7 +1018,7 @@ struct TimelineBar: View {
                                         .padding(.horizontal, 2)
                                 } else if w >= 16 {
                                     // Too short for the name (or none given): the mode, so no block stays blank.
-                                    Image(systemName: ModeStyle.symbol(leg.mode))
+                                    ModeStyle.image(leg.mode)
                                         .font(.system(size: 10, weight: .bold))
                                         .foregroundStyle(leg.lineTextColor)
                                 }
@@ -1034,7 +1034,7 @@ struct TimelineBar: View {
                     let minutes = max(1, Int((Double(leg.duration) / 60).rounded()))
                     if leg.isTransit ? w >= 28 : (w >= 40 && minutes >= 3) {
                         HStack(spacing: 2) {
-                            if !leg.isTransit { Image(systemName: ModeStyle.symbol(leg.mode)).font(.system(size: 9, weight: .semibold)) }
+                            if !leg.isTransit { ModeStyle.image(leg.mode).font(.system(size: 9, weight: .semibold)) }
                             Text(verbatim: "\(minutes)′")
                         }
                         .font(.caption2.weight(.semibold).monospacedDigit())

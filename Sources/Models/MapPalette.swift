@@ -128,12 +128,13 @@ enum MapPalette {
     /// shows the train first. Each family is drawn in the colour of its `routeType`, with Publit's own SF Symbol (never
     /// the map page's pictures).
     enum StopFamily: String, CaseIterable, Sendable {
-        case plane, train, ferry, tram, bus
+        case plane, train, funicular, ferry, tram, bus
 
         var routeType: String {
             switch self {
             case .plane: return "Airplane"
             case .train: return "Train"
+            case .funicular: return "Funicular"
             case .ferry: return "Ferry"
             case .tram: return "Tram"
             case .bus: return "Bus"
@@ -147,6 +148,8 @@ enum MapPalette {
             switch self {
             case .plane: return "airplane"
             case .train: return "train.side.front.car"
+            // Publit's own symbol (asset `funicular`, 10.12.2026); the map draws it with `UIImage(named:)`.
+            case .funicular: return "funicular"
             case .ferry: return "ferry.fill"
             case .tram: return "tram.fill"
             case .bus: return "bus.fill"
@@ -154,12 +157,14 @@ enum MapPalette {
         }
     }
 
-    /// The family of a route type. Train covers subway, monorail, funicular and the cable kinds; bus covers trolleybus.
+    /// The family of a route type. Train covers subway, monorail and the cable kinds; a funicular is its own (10.12.2026, the
+    /// map page draws it as a train); bus covers trolleybus.
     /// Anything else (bicycle, scooter, an unknown type) is drawn as a bus stop, as on the map page.
     static func family(_ routeType: String) -> StopFamily {
         switch key(routeType) {
         case "airplane", "air": return .plane
-        case "train", "subway", "cabletram", "cablecar", "funicular", "monorail": return .train
+        case "train", "subway", "cabletram", "cablecar", "monorail": return .train
+        case "funicular": return .funicular
         case "ferry": return .ferry
         case "tram": return .tram
         default: return .bus

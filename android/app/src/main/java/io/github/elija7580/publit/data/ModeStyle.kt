@@ -21,7 +21,9 @@ object ModeStyle {
         "SUBURBAN", "METRO" -> ModeSymbol.SUBURBAN
         "FERRY" -> ModeSymbol.FERRY
         "AIRPLANE" -> ModeSymbol.AIRPLANE
-        "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR" -> ModeSymbol.CABLE_CAR
+        // A funicular has its own symbol since 10.12.2026 (before: the cable car's).
+        "FUNICULAR" -> ModeSymbol.FUNICULAR
+        "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR" -> ModeSymbol.CABLE_CAR
         "OTHER" -> ModeSymbol.OTHER
         else -> ModeSymbol.TRAIN
     }
@@ -111,7 +113,7 @@ object ModeStyle {
 }
 
 /** What a mode looks like as an icon; the UI turns it into a Material icon (`modeIcon`). */
-enum class ModeSymbol { WALK, BIKE, CAR, BUS, TRAM, SUBWAY, SUBURBAN, FERRY, AIRPLANE, CABLE_CAR, TRAIN, OTHER }
+enum class ModeSymbol { WALK, BIKE, CAR, BUS, TRAM, SUBWAY, SUBURBAN, FERRY, AIRPLANE, CABLE_CAR, FUNICULAR, TRAIN, OTHER }
 
 /** A headsign is the vehicle's advertised direction, not the passenger's stop. */
 object TransitLabels {

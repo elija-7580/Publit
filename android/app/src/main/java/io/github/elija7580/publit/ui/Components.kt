@@ -75,6 +75,7 @@ fun symbolIcon(symbol: ModeSymbol): ImageVector = when (symbol) {
     ModeSymbol.FERRY -> Icons.Filled.DirectionsBoat
     ModeSymbol.AIRPLANE -> Icons.Filled.Flight
     ModeSymbol.CABLE_CAR -> Icons.Filled.Terrain
+    ModeSymbol.FUNICULAR -> Funicular
     ModeSymbol.TRAIN -> Icons.Filled.Train
     ModeSymbol.OTHER -> Icons.Filled.DirectionsTransit
 }

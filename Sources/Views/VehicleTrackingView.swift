@@ -79,7 +79,7 @@ struct VehicleTrackingView: View {
             }
             if let vehicle, let leg {
                 Annotation("", coordinate: vehicle.clCoordinate, anchor: .center) {
-                    Image(systemName: ModeStyle.symbol(leg.mode))
+                    ModeStyle.image(leg.mode)
                         .font(.callout.weight(.bold))
                         .foregroundStyle(leg.lineTextColor)
                         .padding(8)

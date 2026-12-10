@@ -367,7 +367,7 @@ struct LiveTripView: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    Image(systemName: leg.rental.map { $0.kind.symbol } ?? ModeStyle.symbol(leg.mode))
+                    (leg.rental.map { Image(systemName: $0.kind.symbol) } ?? ModeStyle.image(leg.mode))
                         .font(.title3.weight(.semibold)).frame(width: 30)
                     Text(leg.goTo(target)).font(.title3.weight(.bold))
                         .fixedSize(horizontal: false, vertical: true)

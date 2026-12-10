@@ -192,6 +192,8 @@ targets:
       - Sources/Models/MapPalette.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
+      # ModeStyle.image (the funicular symbol, 10.12.2026), used by LineBadge.
+      - Sources/Views/Components/ModeImage.swift
       - Sources/Util/Geo.swift
       - Sources/Util/Polyline.swift
       - Sources/Util/LineColors.swift
@@ -286,6 +288,8 @@ targets:
       # Made-up trip for the demo screens (debug builds only).
       - Sources/App/DesignSampleTrip.swift
       - Sources/Views/Components/LineBadge.swift
+      # ModeStyle.image (the funicular symbol, 10.12.2026), used by LineBadge.
+      - Sources/Views/Components/ModeImage.swift
       - Sources/Util/Geo.swift
       - Sources/Util/Polyline.swift
       - Sources/Util/LineColors.swift
@@ -382,6 +386,8 @@ targets:
       - Sources/Models/MapPalette.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
+      # ModeStyle.image (the funicular symbol, 10.12.2026), used by LineBadge.
+      - Sources/Views/Components/ModeImage.swift
       - Sources/Util/Geo.swift
       - Sources/Util/Polyline.swift
       - Sources/Util/LineColors.swift

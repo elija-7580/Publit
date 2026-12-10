@@ -3,6 +3,7 @@ package io.github.elija7580.publit.data
 import io.github.elija7580.publit.core.moveOver
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -199,8 +200,16 @@ class TransitousClient(
         val around = listOf("lat" to fmt(center.lat), "lon" to fmt(center.lon), "radiusKm" to fmt(radiusKm))
         val stationsAnswer = get("mobility/stations", around, maxAgeSeconds = 60)
         val stations = apiJson.decodeFromString(PagedMobilityDto.serializer(), stationsAnswer.body.decodeToString()).data
-        val vehiclesAnswer = get("mobility/vehicles", around, maxAgeSeconds = 60)
-        val vehicles = apiJson.decodeFromString(ListSerializer(MobilityVehicleDto.serializer()), vehiclesAnswer.body.decodeToString())
+        // Free vehicles are a second call: its failure leaves the docks standing (10.12.2026; one failing call dropped both).
+        val vehicles = try {
+            val vehiclesAnswer = get("mobility/vehicles", around, maxAgeSeconds = 60)
+            apiJson.decodeFromString(ListSerializer(MobilityVehicleDto.serializer()), vehiclesAnswer.body.decodeToString())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("TransitousClient", "free vehicles not loaded: ${e.message}")
+            emptyList()
+        }
         return TransitGraphMapping.rentals(
             stations = stations.filter { inBox(it.latitude, it.longitude, min, max) },
             vehicles = vehicles.filter { inBox(it.latitude, it.longitude, min, max) },

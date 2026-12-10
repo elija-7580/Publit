@@ -394,7 +394,8 @@ struct StationMapView: View {
     @AppStorage("mapOverviewVehiclesOn") private var overviewVehicles = false
     /// Publit's own vehicle pictures instead of the line badges (#32); off by default.
     @AppStorage(VehicleIconKind.defaultsKey) private var vehicleIcons = false
-    @AppStorage("mapSharing") private var showSharing = false
+    // On by default since 10.12.2026, as the map page shows its docks: off, the app showed no bikes at all.
+    @AppStorage("mapSharing") private var showSharing = true
     @AppStorage("mapBase") private var storedBase = MapBase.defaultValue
     @AppStorage("map3D") private var realistic3D = false
     /// Off by default (Dec 2026): the transit map stays calm, like Apple Maps' transit view. On, museums,

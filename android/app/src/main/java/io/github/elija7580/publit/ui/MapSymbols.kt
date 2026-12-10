@@ -67,6 +67,7 @@ object MapSymbols {
     private fun glyph(family: MapPalette.StopFamily): ImageVector = symbolIcon(when (family) {
         MapPalette.StopFamily.PLANE -> ModeSymbol.AIRPLANE
         MapPalette.StopFamily.TRAIN -> ModeSymbol.TRAIN
+        MapPalette.StopFamily.FUNICULAR -> ModeSymbol.FUNICULAR
         MapPalette.StopFamily.FERRY -> ModeSymbol.FERRY
         MapPalette.StopFamily.TRAM -> ModeSymbol.TRAM
         MapPalette.StopFamily.BUS -> ModeSymbol.BUS

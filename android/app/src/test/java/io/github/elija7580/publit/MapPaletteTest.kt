@@ -61,7 +61,8 @@ class MapPaletteTest {
 
     @Test fun stopFamiliesFollowTheMapPage() {
         assertEquals(StopFamily.BUS, MapPalette.family("Trolleybus"))
-        for (t in listOf("Train", "Subway", "CableTram", "CableCar", "Funicular", "Monorail")) assertEquals(t, StopFamily.TRAIN, MapPalette.family(t))
+        for (t in listOf("Train", "Subway", "CableTram", "CableCar", "Monorail")) assertEquals(t, StopFamily.TRAIN, MapPalette.family(t))
+        assertEquals("its own symbol (10.12.2026)", StopFamily.FUNICULAR, MapPalette.family("Funicular"))
         assertEquals(StopFamily.TRAM, MapPalette.family("Tram"))
         assertEquals(StopFamily.FERRY, MapPalette.family("Ferry"))
         assertEquals(StopFamily.PLANE, MapPalette.family("Airplane"))

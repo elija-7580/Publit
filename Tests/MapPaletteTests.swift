@@ -97,7 +97,8 @@ final class MapPaletteTests: XCTestCase {
         XCTAssertEqual(MapPalette.stopFamilies(["Bus", "Train"]), [.train, .bus])
         XCTAssertEqual(MapPalette.stopFamilies(["Trolleybus", "Tram", "Subway", "Ferry"]), [.train, .ferry, .tram, .bus])
         XCTAssertEqual(MapPalette.stopFamilies(["Bus", "Trolleybus"]), [.bus], "trolleybus is in the bus family")
-        XCTAssertEqual(MapPalette.stopFamilies(["Funicular", "Monorail", "CableCar"]), [.train])
+        XCTAssertEqual(MapPalette.stopFamilies(["Monorail", "CableCar"]), [.train])
+        XCTAssertEqual(MapPalette.stopFamilies(["Funicular", "Bus"]), [.funicular, .bus], "a funicular has its own symbol (10.12.2026)")
     }
 
     func testAnAirportIsAlwaysAPlaneAndNoTypeIsABusStop() {

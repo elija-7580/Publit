@@ -34,12 +34,12 @@ struct LineBadge: View {
     var body: some View {
         Group {
             if symbolOnly {
-                Image(systemName: ModeStyle.symbol(mode))
+                ModeStyle.image(mode)
                     .font(.caption.weight(.bold))
                     .frame(width: 26, height: 20)
             } else {
                 HStack(spacing: 4) {
-                    Image(systemName: ModeStyle.symbol(mode))
+                    ModeStyle.image(mode)
                         .font(.caption.weight(.semibold))
                         .accessibilityHidden(true)
                     Text(verbatim: name)

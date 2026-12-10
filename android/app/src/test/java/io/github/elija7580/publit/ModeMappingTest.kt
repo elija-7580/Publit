@@ -50,7 +50,7 @@ class ModeMappingTest {
         "REGIONAL_FAST_RAIL" to Expect(ModeSymbol.TRAIN, ModeGroup.TRAIN),
         "REGIONAL_RAIL" to Expect(ModeSymbol.TRAIN, ModeGroup.TRAIN),
         "SUBURBAN" to Expect(ModeSymbol.SUBURBAN, ModeGroup.SUBURBAN),
-        "FUNICULAR" to Expect(ModeSymbol.CABLE_CAR, ModeGroup.OTHER),
+        "FUNICULAR" to Expect(ModeSymbol.FUNICULAR, ModeGroup.OTHER),
         "AERIAL_LIFT" to Expect(ModeSymbol.CABLE_CAR, ModeGroup.OTHER),
         "OTHER" to Expect(ModeSymbol.OTHER, ModeGroup.OTHER),
         // Deprecated names: METRO is S-Bahn (kSuburban) from API < 5, AREAL_LIFT the old AERIAL_LIFT.

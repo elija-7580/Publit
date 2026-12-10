@@ -343,7 +343,7 @@ private struct TripMap: View, Equatable {
             }
             if let vehicle {
                 Annotation("", coordinate: vehicle.clCoordinate, anchor: .center) {
-                    Image(systemName: ModeStyle.symbol(mode))
+                    ModeStyle.image(mode)
                         .font(.caption.weight(.bold))
                         .foregroundStyle(textColor)
                         .padding(6)

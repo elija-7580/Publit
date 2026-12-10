@@ -48,3 +48,27 @@ val SubwayTunnel: ImageVector by lazy {
         }
     }.build()
 }
+
+/**
+ * Funicular: a stepped car (level roof, floor along the slope) on an inclined track, so a funicular no longer shows
+ * as a train or a cable car (10.12.2026). Material has no funicular icon; iOS draws the same shape (`FunicularShape`).
+ */
+val Funicular: ImageVector by lazy {
+    ImageVector.Builder("Funicular", 24.dp, 24.dp, 24f, 24f).apply {
+        // The track, rising from bottom left to top right.
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(2f, 20.7f); lineTo(22f, 9.7f); lineTo(22f, 11.3f); lineTo(2f, 22.3f); close()
+        }
+        // The car: level roof, sloped floor, two windows cut out.
+        path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
+            moveTo(5f, 5.5f); lineTo(17f, 5.5f); lineTo(17f, 11.25f); lineTo(5f, 17.85f); close()
+            moveTo(7f, 7.5f); lineTo(10.6f, 7.5f); lineTo(10.6f, 10.5f); lineTo(7f, 10.5f); close()
+            moveTo(11.4f, 7.5f); lineTo(15f, 7.5f); lineTo(15f, 10.5f); lineTo(11.4f, 10.5f); close()
+        }
+        // Two legs down to the track.
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(7f, 16.75f); lineTo(8.4f, 15.98f); lineTo(8.4f, 17.2f); lineTo(7f, 17.97f); close()
+            moveTo(13f, 13.45f); lineTo(14.4f, 12.68f); lineTo(14.4f, 13.9f); lineTo(13f, 14.67f); close()
+        }
+    }.build()
+}

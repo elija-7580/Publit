@@ -13,7 +13,8 @@ struct SettingsView: View {
     @AppStorage("mapOverviewLines") private var mapOverviewLines = true
     @AppStorage("mapOverviewVehiclesOn") private var mapOverviewVehicles = false
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
-    @AppStorage("mapSharing") private var mapSharing = false
+    // On by default since 10.12.2026, as the map page shows its docks (the layer list's "docks").
+    @AppStorage("mapSharing") private var mapSharing = true
     @AppStorage("routeTimelines") private var routeTimelines = true
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue

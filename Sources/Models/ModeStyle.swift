@@ -105,6 +105,8 @@ enum ModeStyle {
         case "SUBURBAN", "METRO": return "lightrail.fill"
         case "FERRY": return "ferry.fill"
         case "AIRPLANE": return "airplane"
+        // A funicular is Publit's own symbol in the app (`ModeStyle.image`, 10.12.2026); this SF Symbol stays for widgets,
+        // the watch and CarPlay, which take a system name.
         case "FUNICULAR", "AERIAL_LIFT", "AREAL_LIFT", "CABLE_CAR": return "cablecar.fill"
         default: return "train.side.front.car"
         }

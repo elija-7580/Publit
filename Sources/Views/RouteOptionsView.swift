@@ -254,7 +254,7 @@ struct StreetComparisonSection: View {
 
     private func row(_ c: StreetComparison) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: ModeStyle.symbol(c.mode))
+            ModeStyle.image(c.mode)
                 .font(.body.weight(.semibold)).foregroundStyle(.secondary)
                 .frame(width: 28)
                 .accessibilityHidden(true)

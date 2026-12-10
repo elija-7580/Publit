@@ -149,7 +149,7 @@ struct RouteStepCard: View {
                 Label {
                     Text(verbatim: "\(ModeStyle.label(leg.mode)) · \(Fmt.duration(seconds: leg.duration))")
                 } icon: {
-                    Image(systemName: leg.rental.map { $0.kind.symbol } ?? ModeStyle.symbol(leg.mode))
+                    (leg.rental.map { Image(systemName: $0.kind.symbol) } ?? ModeStyle.image(leg.mode))
                 }
                 .font(.subheadline.weight(.semibold))
                 Text(L10n.f("From %@", leg.from.name == "START" ? L10n.t("Start") : ItineraryDetailView.placeName(leg.from)))

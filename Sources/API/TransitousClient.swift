@@ -364,14 +364,17 @@ final class TransitousClient: @unchecked Sendable {
         async let stationsAnswer = get("mobility/stations", query, cache: policy)
         async let vehiclesAnswer = get("mobility/vehicles", query, cache: policy)
         let stationsData = try await stationsAnswer.data
-        let vehiclesData = try await vehiclesAnswer.data
+        // Free vehicles are a second call: its failure leaves the docks standing (10.12.2026; one failing call used to drop both).
+        let vehiclesData = try? await vehiclesAnswer.data
         let stations: [TransitGraphMapping.MobilityStationWire]
         if let bare = try? decoder.decode([TransitGraphMapping.MobilityStationWire].self, from: stationsData) {
             stations = bare
         } else {
             stations = try TransitGraphMapping.decodeWire(TransitGraphMapping.PagedMobilityWire.self, stationsData, decoder: decoder).data
         }
-        let vehicles = try TransitGraphMapping.decodeWire([TransitGraphMapping.MobilityVehicleWire].self, vehiclesData, decoder: decoder)
+        let vehicles = vehiclesData.flatMap {
+            try? TransitGraphMapping.decodeWire([TransitGraphMapping.MobilityVehicleWire].self, $0, decoder: decoder)
+        } ?? []
         return try TransitGraphMapping.rentals(
             stations.filter { Self.inBox(LatLon(lat: $0.latitude, lon: $0.longitude), min: min, max: max) },
             vehicles: vehicles.filter { vehicle in

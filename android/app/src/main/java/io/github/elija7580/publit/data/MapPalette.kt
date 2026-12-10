@@ -87,6 +87,8 @@ object MapPalette {
     enum class StopFamily(val id: String, val routeType: String) {
         PLANE("plane", "Airplane"),
         TRAIN("train", "Train"),
+        /** Its own symbol since 10.12.2026 (the map page draws a funicular as a train). */
+        FUNICULAR("funicular", "Funicular"),
         FERRY("ferry", "Ferry"),
         TRAM("tram", "Tram"),
         BUS("bus", "Bus");
@@ -95,12 +97,13 @@ object MapPalette {
     }
 
     /**
-     * The family of a route type. Train covers subway, monorail, funicular and the cable kinds; bus covers trolleybus.
+     * The family of a route type. Train covers subway, monorail and the cable kinds; a funicular is its own (10.12.2026); bus covers trolleybus.
      * Anything else (bicycle, scooter, an unknown type) is drawn as a bus stop, as on the map page.
      */
     fun family(routeType: String): StopFamily = when (key(routeType)) {
         "airplane", "air" -> StopFamily.PLANE
-        "train", "subway", "cabletram", "cablecar", "funicular", "monorail" -> StopFamily.TRAIN
+        "train", "subway", "cabletram", "cablecar", "monorail" -> StopFamily.TRAIN
+        "funicular" -> StopFamily.FUNICULAR
         "ferry" -> StopFamily.FERRY
         "tram" -> StopFamily.TRAM
         else -> StopFamily.BUS

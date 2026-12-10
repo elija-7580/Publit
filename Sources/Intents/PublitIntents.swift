@@ -129,7 +129,7 @@ private struct StopsNearbySnippet: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(stops.prefix(6), id: \.stopId) { s in
                 HStack(spacing: 8) {
-                    Image(systemName: ModeStyle.symbol(s.mainMode))
+                    ModeStyle.image(s.mainMode)
                         .foregroundStyle(.secondary)
                         .frame(width: 20)
                     Text(verbatim: s.name).lineLimit(1)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich -->
+<!-- Funicular (10.12.2026): a stepped car on an inclined track; the same drawing as Android's ModeIcons.Funicular. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <g id="Notes">
+  <text x="263" y="292">Funicular, Publit custom symbol (Regular-M only)</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1250.00" x2="1250.00" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1334.00" x2="1334.00" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(1 0 0 1 1250.00 1126)">
+   <path d="M7.00 -4.55 L77.00 -43.05 L77.00 -37.45 L7.00 1.05 Z"/>
+   <path d="M17.50 -57.75 L59.50 -57.75 L59.50 -37.62 L17.50 -14.52 Z M24.50 -50.75 L37.10 -50.75 L37.10 -40.25 L24.50 -40.25 Z M39.90 -50.75 L52.50 -50.75 L52.50 -40.25 L39.90 -40.25 Z" fill-rule="evenodd"/>
+   <path d="M24.50 -18.38 L29.40 -21.07 L29.40 -16.80 L24.50 -14.11 Z M45.50 -29.93 L50.40 -32.62 L50.40 -28.35 L45.50 -25.66 Z"/>
+  </g>
+ </g>
+</svg>

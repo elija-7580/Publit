@@ -120,7 +120,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     /** Lines and vehicles also when zoomed out past the detail view (Settings → Map on iOS). */
     var overviewLines by remember { mutableStateOf(prefs.getBoolean("mapOverviewLines", true)) }
     var overviewVehicles by remember { mutableStateOf(prefs.getBoolean("mapOverviewVehiclesOn", false)) }
-    var showSharing by remember { mutableStateOf(prefs.getBoolean("mapSharing", false)) }
+    var showSharing by remember { mutableStateOf(prefs.getBoolean("mapSharing", true)) }
     // A "satellite" choice from before (EOX imagery, no longer loaded) shows the Transit look.
     var base by remember { mutableStateOf((prefs.getString("mapBase", "muted") ?: "muted").takeIf { it != "satellite" } ?: "muted") }
     var layers by remember { mutableStateOf(false) }
