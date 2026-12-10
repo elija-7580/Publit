@@ -263,7 +263,9 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         nextTrip = trips.state.collectAsStateWithLifecycle().value.let { st -> st.trips.filter { t -> t.id != st.activeId && t.startTime > java.time.Instant.now() }.minByOrNull { it.startTime } },
                         onOpenSaved = { id -> nav.navigate("savedtrip?id=$id") },
                         onRoute = { name, at -> goNow.route(Endpoint.Here, Endpoint.At(name, at)); nav.navigate("gonow") { launchSingleTop = true } }, onOpenTrip = { st, g -> openTrip(TripTarget(st, g.name, g.id, g.coordinate)) },
-                        usual = { io.github.elija7580.publit.sherlane.UsualRouteCards(onOpenList = { nav.navigate("usualroutes") }) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
+                        usual = { io.github.elija7580.publit.sherlane.UsualRouteCards(onOpenList = { nav.navigate("usualroutes") }) },
+                        // Saved bike and scooter docks (10.12.2026): live count, usual day, one fact.
+                        docks = { SavedDockCards(client, favorites) }) { g -> nav.navigate("stop?id=${Uri.encode(g.id)}&name=${Uri.encode(g.name)}&exact=${g.isPole}") }
                 }
                 composable("stop?id={id}&name={name}&exact={exact}") { e ->
                     val a = e.arguments
@@ -466,6 +468,8 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
                  pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> },
                  /** The usual routes' cards (checked while on screen), under "Where to". Null shows none. */
                  usual: (@Composable () -> Unit)? = null,
+                 /** The saved docks' cards (10.12.2026), under the usual routes. Null shows none. */
+                 docks: (@Composable () -> Unit)? = null,
                  onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
     val ink = LocalInk.current
     val state by vm.state.collectAsStateWithLifecycle()
@@ -496,7 +500,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
     if (mapOn && located) {
         NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
-            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, onSettingsApp = {
+            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, docks, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             })
@@ -532,7 +536,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
-                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, onSettingsApp = {
+                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, usual, docks, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     })
@@ -551,7 +555,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
                         onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit,
-                        usual: (@Composable () -> Unit)?, onSettingsApp: () -> Unit) = with(scope) {
+                        usual: (@Composable () -> Unit)?, docks: (@Composable () -> Unit)?, onSettingsApp: () -> Unit) = with(scope) {
     if (onWhereTo != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
         val ink = LocalInk.current
         // "Where to now?", Home and Work: a route from here in one tap (goSection on iOS).
@@ -599,6 +603,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         }
     }
     usual?.let { cards -> item("usual") { cards() } }
+    docks?.let { cards -> item("docks") { cards() } }
     if (state.available.size > 1 || state.filter.isActive) item("chips") {
         ModeChips(state.available, state.filter.included, state.filter.isActive) { vm.setFilter(state.filter.toggleOnly(it)) }
     }

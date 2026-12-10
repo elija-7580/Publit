@@ -134,6 +134,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A download under way (bar, "12 MB of 80 MB", Cancel) | `DownloadProgress` | `DownloadProgress` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| A day by the hour as bars (24 bars, an hour with no data a flat hairline, "now" in ink with the yellow dot, marks 0/6/12/18; Dec 2026, saved docks) | `HourBars` | `HourBars` |
 
 ## 4. Screens
 

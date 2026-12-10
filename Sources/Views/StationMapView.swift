@@ -956,7 +956,7 @@ struct MapSelectionView: View {
             VehicleTripView(vehicle: v)
         case .rentalStation(let s, let provider):
             RentalDetailView(title: s.name, provider: provider, kinds: (s.formFactors ?? []).map(RentalKind.init),
-                             available: s.numVehiclesAvailable, link: [s.rentalUriIOS, s.rentalUriWeb])
+                             available: s.numVehiclesAvailable, link: [s.rentalUriIOS, s.rentalUriWeb], dock: s)
         case .rentalVehicle(let v, let provider):
             RentalDetailView(title: RentalKind(v.formFactor).title, provider: provider, kinds: [RentalKind(v.formFactor)],
                              available: nil, link: [v.rentalUriIOS, v.rentalUriWeb])
@@ -977,6 +977,8 @@ struct RentalDetailView: View {
     let kinds: [RentalKind]
     let available: Int?
     let link: [String?]
+    /// A dock (not a free vehicle): its star saves it for a card on Nearby (10.12.2026).
+    var dock: RentalsResponse.Station? = nil
 
     private var url: URL? { link.compactMap { $0 }.first { !$0.isEmpty }.flatMap(URL.init(string:)) }
 
@@ -1004,6 +1006,11 @@ struct RentalDetailView: View {
         .navigationTitle(title)
         .screenTrail("Map stop")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let dock {
+                ToolbarItem(placement: .topBarTrailing) { DockStarButton(station: dock) }
+            }
+        }
     }
 }
 

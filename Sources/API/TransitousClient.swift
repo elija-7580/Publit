@@ -429,6 +429,46 @@ final class TransitousClient: @unchecked Sendable {
             decoder: decoder)
     }
 
+    /// The live counts of saved docks by their durable keys (`mobility/stations/live`, 1 to 50 keys), one answer per key. Asked
+    /// straight from the map every time: no cached or offline copy stands in for a live count (10.12.2026, saved docks). A 404
+    /// here is a missing route, not a missing dock, so it is a failure, never "gone".
+    func dockLive(keys: [String]) async throws -> [DockLiveWire] {
+        guard let data = try await direct("mobility/stations/live", [URLQueryItem(name: "keys", value: keys.joined(separator: ","))]) else {
+            throw APIError(message: L10n.t("Couldn't load this dock."))
+        }
+        return try TransitGraphMapping.decodeWire([DockLiveWire].self, data, decoder: decoder)
+    }
+
+    /// A dock's recorded history (`mobility/stations/{id}/history`), or nil when the map has no such dock (404).
+    func dockHistory(id: Int) async throws -> DockHistoryWire? {
+        guard let data = try await direct("mobility/stations/\(id)/history", []) else { return nil }
+        return try TransitGraphMapping.decodeWire(DockHistoryWire.self, data, decoder: decoder)
+    }
+
+    /// The durable key of a dock tapped on the station map, which the box list does not carry: the area's docks as the map
+    /// page reads them (`mobility/stations?format=geojson`, 2 km round the dock, which covers the server's rounded centre),
+    /// matched by the dock's GBFS id and, when two operators share it, its name. Nil when no single dock fits.
+    func dockKey(stationId: String, name: String, at: LatLon) async throws -> String? {
+        let query = [URLQueryItem(name: "format", value: "geojson"),
+                     URLQueryItem(name: "lat", value: LatLon.format(at.lat, 6)),
+                     URLQueryItem(name: "lon", value: LatLon.format(at.lon, 6)),
+                     URLQueryItem(name: "radiusKm", value: "2")]
+        guard let data = try await direct("mobility/stations", query) else { return nil }
+        let collection = try TransitGraphMapping.decodeWire(DocksGeoJsonWire.self, data, decoder: decoder)
+        return DockKeys.match(collection.features, stationId: stationId, name: name)?.dockKey
+    }
+
+    /// One GET to the map without the response cache; nil for a 404, any other refusal as the rider's words.
+    private func direct(_ path: String, _ query: [URLQueryItem]) async throws -> Data? {
+        do {
+            return try await mapApi.getAnswer(path, query: query).data
+        } catch let problem as ApiProblem {
+            if problem.status == 404 { return nil }
+            HangLog.shared.error("request docks", problem)
+            throw TransitGraphMapping.error(for: problem)
+        }
+    }
+
     /// A ride's whole trip as one transit leg, by its id. A `veh:` id (`vehicleTripId`) is a live vehicle, read from
     /// `realtime/vehicles/{feedId}/{vehicleId}/trip`. A planned leg's MOTIS trip id is read from `realtime/rides?tripId=`
     /// with its live estimates. Any other id (the old routing service's) is refused; a timetable that no longer holds the

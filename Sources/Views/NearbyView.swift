@@ -137,6 +137,8 @@ struct NearbyView: View {
             if hero { MapHeroSpace() }
             goSection(search: true)
             activeTripSection
+            // Saved bike and scooter docks (10.12.2026): live count, usual day, one fact.
+            SavedDockSections()
             if let offlinePack {
                 OfflinePackNote(source: offlinePack) { Task { await load(force: true) } }
             }

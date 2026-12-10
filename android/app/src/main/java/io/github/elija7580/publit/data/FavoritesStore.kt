@@ -194,7 +194,9 @@ data class SavedConnection(
 /** Saved places, stops and lines, as FavoritesStore on iOS (same storage keys). */
 class FavoritesStore(private val prefs: SharedPreferences) {
     data class State(val items: List<SavedPlace> = emptyList(), val lines: List<SavedLine> = emptyList(),
-                     val connections: List<SavedConnection> = emptyList()) {
+                     val connections: List<SavedConnection> = emptyList(),
+                     /** Saved bike and scooter docks (10.12.2026), shown as cards on Nearby. Kept apart from [items]. */
+                     val docks: List<SavedDock> = emptyList()) {
         fun containsConnection(c: SavedConnection) = connections.any { it.id == c.id }
         val stops get() = items.filter { it.isStop && it.role == null && !it.isShortcut }
         val places get() = items.filter { !it.isStop && it.role == null && !it.isShortcut }
@@ -213,6 +215,7 @@ class FavoritesStore(private val prefs: SharedPreferences) {
     private val placesSer = ListSerializer(SavedPlace.serializer())
     private val linesSer = ListSerializer(SavedLine.serializer())
     private val connectionsSer = ListSerializer(SavedConnection.serializer())
+    private val docksSer = ListSerializer(SavedDock.serializer())
     /**
      * A saved list, entry by entry: one entry the app cannot read no longer empties the list (Publit#207). The
      * text as it was is kept under "<key>.unreadable", because the next change writes the list anew.
@@ -226,6 +229,7 @@ class FavoritesStore(private val prefs: SharedPreferences) {
 
     private val _state = MutableStateFlow(State(
         read(KEY, SavedPlace.serializer()), read(LINES_KEY, SavedLine.serializer()), read(CONNECTIONS_KEY, SavedConnection.serializer()),
+        read(DOCKS_KEY, SavedDock.serializer()),
     ))
     val state = _state.asStateFlow()
 
@@ -265,6 +269,17 @@ class FavoritesStore(private val prefs: SharedPreferences) {
     fun removeConnection(id: String) = saveConnections(_state.value.connections.filter { it.id != id })
     fun moveConnection(index: Int, up: Boolean) = saveConnections(SavedOrder.stepped(_state.value.connections, index, up) { true })
 
+    // Saved docks (10.12.2026): on this phone only, by their durable key.
+    fun containsDock(key: String) = _state.value.docks.any { it.key == key }
+    /** Saves [dock], or removes it when a dock with its key is saved already. */
+    fun toggle(dock: SavedDock) = saveDocks(_state.value.docks.let { d -> if (d.any { it.key == dock.key }) d.filter { it.key != dock.key } else d + dock })
+    fun removeDock(key: String) = saveDocks(_state.value.docks.filter { it.key != key })
+
+    private fun saveDocks(list: List<SavedDock>) {
+        _state.value = _state.value.copy(docks = list)
+        prefs.edit().putString(DOCKS_KEY, json.encodeToString(docksSer, list)).apply()
+    }
+
     private fun saveConnections(list: List<SavedConnection>) {
         _state.value = _state.value.copy(connections = list)
         prefs.edit().putString(CONNECTIONS_KEY, json.encodeToString(connectionsSer, list)).apply()
@@ -283,5 +298,6 @@ class FavoritesStore(private val prefs: SharedPreferences) {
         const val KEY = "publit.favorites.v1"
         const val LINES_KEY = "publit.lines.v1"
         const val CONNECTIONS_KEY = "publit.connections.v1"
+        const val DOCKS_KEY = "publit.docks.v1"
     }
 }

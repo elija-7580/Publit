@@ -258,3 +258,42 @@ fun LogoLoader(label: String? = null, size: androidx.compose.ui.unit.Dp = 56.dp,
         if (label != null) Text(label, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
+
+/**
+ * A day by the hour as 24 bars (iOS `HourBars`): [fractions] from 0 to 1, null for an hour with no data, drawn as a flat
+ * hairline so missing is not mistaken for a count. The bar of [nowHour] is ink with the yellow dot under it; the others are
+ * faded. Hour marks 0, 6, 12, 18 under the bars. [description] is what TalkBack reads for the whole chart.
+ */
+@Composable
+fun HourBars(fractions: List<Float?>, nowHour: Int?, description: String, modifier: Modifier = Modifier,
+             height: androidx.compose.ui.unit.Dp = 48.dp) {
+    val ink = LocalInk.current
+    Column(modifier.fillMaxWidth().semantics { contentDescription = description }) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(height + 10.dp)) {
+            val count = fractions.size.coerceAtLeast(1)
+            val slot = size.width / count
+            val gap = minOf(slot * 0.22f, 3.dp.toPx())
+            val barHeight = size.height - 10.dp.toPx()
+            fractions.forEachIndexed { hour, f ->
+                val left = hour * slot + gap / 2
+                val width = slot - gap
+                val now = hour == nowHour
+                if (f == null) {
+                    drawRect(ink.hairline, androidx.compose.ui.geometry.Offset(left, barHeight - 2.dp.toPx()),
+                        androidx.compose.ui.geometry.Size(width, 2.dp.toPx()))
+                } else {
+                    val h = maxOf(f * barHeight, 2.dp.toPx())
+                    drawRoundRect(if (now) ink.ink else ink.ink.copy(alpha = 0.28f), androidx.compose.ui.geometry.Offset(left, barHeight - h),
+                        androidx.compose.ui.geometry.Size(width, h), androidx.compose.ui.geometry.CornerRadius(minOf(width / 2, 2.dp.toPx())))
+                }
+                if (now) drawCircle(Signature, radius = 3.dp.toPx(),
+                    center = androidx.compose.ui.geometry.Offset(left + width / 2, barHeight + 6.dp.toPx()))
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            listOf(0, 6, 12, 18).forEach { h ->
+                Text("$h", color = ink.muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}

@@ -104,9 +104,13 @@ final class FavoritesStore {
     private(set) var items: [SavedPlace] = []
     private(set) var lines: [SavedLine] = []
     private(set) var connections: [SavedConnection] = []
+    /// Saved bike and scooter docks (10.12.2026), shown as cards on Nearby. Kept apart from `items`, so a dock is never a stop
+    /// with departures or a place to route to; on this phone only.
+    private(set) var docks: [SavedDock] = []
     private let key = "publit.favorites.v1"
     private let linesKey = "publit.lines.v1"
     private let connectionsKey = "publit.connections.v1"
+    private let docksKey = "publit.docks.v1"
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -123,6 +127,29 @@ final class FavoritesStore {
            let decoded = try? JSONDecoder().decode([SavedConnection].self, from: data) {
             connections = decoded
         }
+        if let data = defaults.data(forKey: docksKey),
+           let decoded = try? JSONDecoder().decode([SavedDock].self, from: data) {
+            docks = decoded
+        }
+    }
+
+    // MARK: Docks (10.12.2026)
+
+    func containsDock(_ key: String) -> Bool { docks.contains { $0.key == key } }
+
+    /// Saves `dock`, or removes it when a dock with its key is saved already.
+    func toggle(_ dock: SavedDock) {
+        if containsDock(dock.key) { docks.removeAll { $0.key == dock.key } } else { docks.append(dock) }
+        persistDocks()
+    }
+
+    func removeDock(_ key: String) {
+        docks.removeAll { $0.key == key }
+        persistDocks()
+    }
+
+    private func persistDocks() {
+        if let data = try? JSONEncoder().encode(docks) { defaults.set(data, forKey: docksKey) }
     }
 
     // MARK: Connections (#28)
