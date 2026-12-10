@@ -23,9 +23,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,12 +68,8 @@ internal fun PlanWhen(state: PlanState, vm: PlanViewModel) {
     var pickTime by remember { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val modes = listOf(TimeMode.DEPART to "Depart", TimeMode.ARRIVE to "Arrive", TimeMode.LAST to "Last")
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = L10n.t("When") }) {
-            modes.forEachIndexed { i, (m, key) ->
-                SegmentedButton(selected = mode == m, onClick = { vm.setMode(m) }, shape = SegmentedButtonDefaults.itemShape(i, modes.size),
-                    icon = {}, label = { Text(L10n.t(key), maxLines = 1) })
-            }
-        }
+        BevelSegmented(mode, modes.map { (m, key) -> m to L10n.t(key) }, Modifier.semantics { contentDescription = L10n.t("When") },
+            large = true) { vm.setMode(it) }
         // Wraps instead of squeezing with large text.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             WhenKey(Icons.Filled.CalendarToday, dayLabel(shown.toLocalDate(), LocalDate.now(zone)),
@@ -84,8 +77,9 @@ internal fun PlanWhen(state: PlanState, vm: PlanViewModel) {
             // Last connection: only the day counts, the time is the end of its service.
             if (mode != TimeMode.LAST) WhenKey(Icons.Filled.Schedule, Fmt.time(shown.toInstant()),
                 L10n.t(if (mode == TimeMode.ARRIVE) "Arrive by" else "Depart at")) { pickTime = true }
-            val isNow = state.time == null && mode != TimeMode.ARRIVE
-            TextButton(onClick = { if (mode == TimeMode.LAST) vm.setLastConnection(null) else vm.setTime(null, false) }, enabled = !isNow) {
+            // Always back to "leave now", whatever was chosen: Arrive and Last too (as iOS, 10 Dec 2026).
+            val isNow = state.time == null && mode == TimeMode.DEPART
+            TextButton(onClick = { vm.setTime(null, false) }, enabled = !isNow) {
                 Icon(Icons.Filled.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
                 Text(L10n.t("Now"), fontWeight = FontWeight.SemiBold, maxLines = 1)
             }

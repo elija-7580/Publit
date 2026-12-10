@@ -82,7 +82,7 @@ struct ConnectionLegendRow: View {
                     Text(verbatim: Fmt.time(start, tz: tz)).monospacedDigit()
                     Spacer()
                     Button { showing = true } label: { Label(L10n.t("Time axis"), systemImage: "questionmark.circle") }
-                        .buttonStyle(.plain).accessibilityIdentifier("connectionGuide")
+                        .buttonStyle(.pressable).accessibilityIdentifier("connectionGuide")
                     Spacer()
                     Text(verbatim: Fmt.time(end, tz: tz)).monospacedDigit()
                 }

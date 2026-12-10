@@ -261,14 +261,14 @@ struct StreetComparisonSection: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: ModeStyle.label(c.mode)).font(.subheadline.weight(.semibold))
                 if let d = c.distance {
-                    Text(verbatim: Fmt.distance(meters: d)).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: Fmt.distance(meters: d)).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(verbatim: Fmt.duration(seconds: c.duration)).font(.subheadline.weight(.semibold).monospacedDigit())
                 if let note = Self.difference(c.duration, best: bestTransit) {
-                    Text(verbatim: note).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: note).font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
@@ -316,7 +316,7 @@ struct FirstMilePicker: View {
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel(Text(verbatim: mode.summary))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("firstMile-\(mode.rawValue)")
@@ -324,7 +324,7 @@ struct FirstMilePicker: View {
             }
             if current == .car {
                 Text("Park & Ride searches take longer.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
@@ -349,7 +349,7 @@ struct OwnTicketsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: ticket.title).foregroundStyle(.primary)
                                     Text(verbatim: saved.contains(ticket) ? L10n.f("%@ · %@", ticket.detail, L10n.t("Saved in Tickets")) : ticket.detail)
-                                        .font(.caption).foregroundStyle(.secondary)
+                                        .font(.footnote).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 if selection.contains(ticket) {
@@ -358,7 +358,7 @@ struct OwnTicketsView: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityAddTraits(selection.contains(ticket) ? .isSelected : [])
                         .accessibilityIdentifier("ownTicket-\(ticket.rawValue)")
                     }

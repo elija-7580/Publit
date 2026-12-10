@@ -88,7 +88,7 @@ struct PlanQuickFilterChips: View {
             .background(Color.ink, in: Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(.isSelected)
         .accessibilityHint(Text("Remove"))
         .accessibilityIdentifier(identifier)

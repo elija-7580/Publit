@@ -45,7 +45,7 @@ struct ChangePointView: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .disabled(planned)
                         .accessibilityIdentifier("changePointStop")
                     }
@@ -127,7 +127,7 @@ private struct ChangePointChoicesView: View {
                     Button { onChoose(choice) } label: {
                         LegChoiceRow(choice: choice, from: index + (way?.legs.count ?? 0), current: false)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityIdentifier("changePointChoice")
                 }
                 if loading {

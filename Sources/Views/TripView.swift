@@ -244,10 +244,10 @@ struct TripView: View {
             .foregroundStyle(leg.realTime ? Color.live : Color.secondary)
         if !leg.realTime {
             Text("No live data for this trip. Position estimated from the timetable.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.secondary)
         } else {
             Text("Position estimated from live stop times.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.secondary)
         }
     }
 

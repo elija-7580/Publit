@@ -140,7 +140,7 @@ private struct MapHeroLayer<M: View>: View {
                                 .matteSurface(in: Circle())
                                 .mapShadow()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .accessibilityLabel(Text("Map"))
                         .accessibilityIdentifier("mapHeroExpand")
                         .tourTarget(tourTarget)

@@ -106,7 +106,7 @@ struct SectionRow: View {
                         .bevelField(radius: 14)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityHint(Text("Choose another departure"))
                 .accessibilityIdentifier("sectionRoute")
                 if model.isMissed(index) {
@@ -299,7 +299,7 @@ struct SectionChoiceView: View {
                             .padding(.vertical, 4)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .accessibilityIdentifier("sectionChoice")
                     }
                     moreButton(.later, section: section)
@@ -339,7 +339,7 @@ struct SectionChoiceView: View {
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressableRow)
         .disabled(section.loadingMore != nil)
         .accessibilityIdentifier(direction == .earlier ? "sectionEarlier" : "sectionLater")
     }

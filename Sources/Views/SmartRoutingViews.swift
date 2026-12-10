@@ -189,7 +189,7 @@ struct SmartRoutingSettingsSection: View {
                     }
                     .accessibilityIdentifier("smartTransferSlider")
                     Text(L10n.f("A change counts like %lld extra minutes.", Int(transferMinutes)))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
                 Picker(L10n.t("Extra time for changes"), selection: $extraTransfer) {
                     ForEach(SmartRouting.extraTransferChoices, id: \.self) { m in
@@ -203,7 +203,7 @@ struct SmartRoutingSettingsSection: View {
                                 Text(L10n.t("Use my walking speed"))
                                 if WalkingPace.healthAvailable {
                                     Text(L10n.t("From Apple Health"))
-                                        .font(.caption).foregroundStyle(.secondary)
+                                        .font(.footnote).foregroundStyle(.secondary)
                                 }
                             }
                         } icon: {
@@ -221,10 +221,10 @@ struct SmartRoutingSettingsSection: View {
                             if let source = WalkingPace.source {
                                 Label(source == .health ? L10n.t("From Apple Health") : L10n.t("From the step counter"),
                                       systemImage: source == .health ? "heart.fill" : "figure.walk")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(.secondary)
                             }
                         } else {
-                            Text(L10n.t("Not enough walking measured yet.")).font(.caption).foregroundStyle(.secondary)
+                            Text(L10n.t("Not enough walking measured yet.")).font(.footnote).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -234,7 +234,7 @@ struct SmartRoutingSettingsSection: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L10n.t("Use my cycling speed"))
                                 Text(L10n.t("From your bike rides in Apple Health"))
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(.secondary)
                             }
                         } icon: {
                             Image(systemName: "bicycle").foregroundStyle(Color.ink)
@@ -248,7 +248,7 @@ struct SmartRoutingSettingsSection: View {
                         } else if SmartRouting.cyclingSpeedRange.contains(measuredCyclingSpeed) {
                             LabeledContent(L10n.t("Your cycling speed"), value: Self.speedText(measuredCyclingSpeed))
                         } else {
-                            Text(L10n.t("No bike rides found in Apple Health yet.")).font(.caption).foregroundStyle(.secondary)
+                            Text(L10n.t("No bike rides found in Apple Health yet.")).font(.footnote).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -257,7 +257,7 @@ struct SmartRoutingSettingsSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.t("Road traffic for buses"))
                         Text(L10n.t("For buses without live times, Apple Maps' car traffic on the same road counts as an extra risk for the next change. Only an estimate; asks Apple Maps twice per bus."))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityIdentifier("roadTraffic")
@@ -267,7 +267,7 @@ struct SmartRoutingSettingsSection: View {
                         Text(L10n.t("Learn from my trips"))
                         Text(learnedChanges > 0 ? L10n.f("Learned from %lld changes. Stays on this iPhone.", learnedChanges)
                              : L10n.t("How long your changes take, from your started trips. Stays on this iPhone."))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityIdentifier("learnFromTrips")

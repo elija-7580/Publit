@@ -274,7 +274,7 @@ fun AccountSyncSection() {
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Sync, null, Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
                 Text(L10n.t("Keep saved places and routes in my account"), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                Switch(s.syncOn, { on -> scope.launch { AccountStore.setSync(on) } })
+                InkSwitch(s.syncOn, { on -> scope.launch { AccountStore.setSync(on) } })
             }
             if (s.syncOn) {
                 Hairline()

@@ -74,7 +74,7 @@ struct LiveFreshnessLine: View {
             .padding(.horizontal, 4)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressableRow)
         // Centred over the tile pager, whose cards sit in the middle with their neighbours peeking in at
         // both sides; on the leading edge it sat beside the card (feedback on build 156).
         .frame(maxWidth: .infinity, alignment: .center)

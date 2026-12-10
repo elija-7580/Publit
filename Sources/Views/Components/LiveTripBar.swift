@@ -68,7 +68,7 @@ struct LiveTripBar: View {
                     .contentShape(Rectangle())
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressableRow)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("liveTripBar")
             if started {
@@ -77,7 +77,7 @@ struct LiveTripBar: View {
                     Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Color.onInk.opacity(0.7))
                         .frame(width: 28, height: 32).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel(Text("End trip"))
                 .accessibilityIdentifier("liveTripBarEnd")
             } else {
@@ -88,7 +88,7 @@ struct LiveTripBar: View {
                             .frame(width: 36, height: 36)
                             .background(Color.signature, in: Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel(Text("Start trip"))
                     .accessibilityIdentifier("liveTripBarStart")
                 }
@@ -96,7 +96,7 @@ struct LiveTripBar: View {
                     Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
                         .frame(width: 28, height: 32).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel(Text("Hide"))
             }
         }

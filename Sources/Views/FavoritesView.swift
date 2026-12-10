@@ -16,7 +16,7 @@ struct FavoritesView: View {
                         Button { app.route(to: p, source: .favorite) } label: {
                             PlaceKeyRow(symbol: role.symbol, title: role.title, detail: p.name, routes: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .swipeActions {
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }.tint(Color.danger)
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
@@ -34,7 +34,7 @@ struct FavoritesView: View {
                         Button { settingRole = role } label: {
                             PlaceKeyRow(symbol: "plus", title: L10n.f("Set %@", role.title))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressableRow)
                         .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
                     }
                 }
@@ -43,7 +43,7 @@ struct FavoritesView: View {
                     Button { app.route(to: p, source: .favorite) } label: {
                         PlaceKeyRow(symbol: p.shownSymbol, title: p.name, detail: p.subtitle, routes: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .swipeActions {
                         Button(role: .destructive) { favorites.removeShortcut(p.id) } label: {
                             Label("Remove", systemImage: "trash")
@@ -63,12 +63,10 @@ struct FavoritesView: View {
                 Button { addingShortcut = true } label: {
                     PlaceKeyRow(symbol: "plus", title: L10n.t("Add shortcut"))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityIdentifier("addShortcut")
             } header: {
                 Text("Home and Work")
-            } footer: {
-                Text("Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.")
             }
 
             upcomingTrips
@@ -77,7 +75,7 @@ struct FavoritesView: View {
                 Section("Connections") {
                     ForEach(favorites.connections) { c in
                         Button { app.route(c) } label: { SavedConnectionRow(connection: c) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressableRow)
                             .swipeActions(edge: .leading) {
                                 Button { app.route(c.reversed) } label: {
                                     Label("Way back", systemImage: "arrow.uturn.backward")
@@ -191,6 +189,8 @@ struct FavoritesView: View {
     @ViewBuilder
     private var upcomingTrips: some View {
         let upcoming = trips.upcoming()
+        // No section at all while nothing is saved (UI polish 10.12.2026: no explaining footer).
+        if !upcoming.isEmpty || !trips.past().isEmpty || !trips.lostTime.isEmpty {
         Section {
             ForEach(upcoming) { t in
                 NavigationLink { SavedTripView(tripId: t.id, detailsFirst: true) } label: { SavedTripRow(trip: t) }
@@ -207,10 +207,7 @@ struct FavoritesView: View {
             }
         } header: {
             Text("Upcoming trips")
-        } footer: {
-            if upcoming.isEmpty {
-                Text("Save a route to see it here, add it to your calendar and get a reminder when to leave.")
-            }
+        }
         }
     }
 

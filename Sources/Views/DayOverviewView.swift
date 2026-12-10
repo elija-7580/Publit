@@ -30,7 +30,7 @@ struct DayOverviewView: View {
                             Section {
                                 ForEach(group.routes, id: \.routeKey) { it in
                                     Button { dismiss(); onOpen(it) } label: { DayRouteRow(itinerary: it) }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressableRow)
                                         .accessibilityIdentifier("dayRoute")
                                 }
                             } header: {

@@ -219,7 +219,7 @@ struct NearbyView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     .accessibilityIdentifier("nearbyLessRow")
                     Button(L10n.t("Show normally")) { storedLess = "" }
                         .font(.footnote)
@@ -364,7 +364,7 @@ struct NearbyView: View {
                 // Plan's look: same label column, same semibold text, same round ink search key.
                 WhereToField(label: "To", prompt: "Where to now?")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Where to now? Route from your location")
             .accessibilityIdentifier("whereToNow")
             .tourTarget(.whereTo)
@@ -393,7 +393,7 @@ struct NearbyView: View {
                 Button { go(.place(p)) } label: {
                     PlaceKeyRow(symbol: p.shownSymbol, title: p.keyTitle, detail: p.role == nil ? p.subtitle : p.name, routes: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
             }
             if let next = nextTrip {
                 NavigationLink { SavedTripView(tripId: next.id) } label: {
@@ -409,7 +409,7 @@ struct NearbyView: View {
                     PlaceKeyRow(symbol: "calendar", title: L10n.f("Next appointment: %@", a.displayTitle),
                                 detail: "\(Fmt.time(a.start)) · \(a.placeName)", routes: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 .accessibilityIdentifier("nearbyAppointment")
             }
         }
@@ -697,9 +697,13 @@ struct StopDeparturesView: View {
                 }
                 // The design's segment (a raised key in a soft well), as Plan's Depart / Arrive.
                 BevelSegmented(selection: $mode, options: modeOptions)
+                    // The segment and the mode chips are one control group: no hairline between them
+                    // (design polish Dec 2026, it cut the card in two above the chips).
+                    .listRowSeparator(.hidden, edges: .bottom)
                     .accessibilityIdentifier("stopViewMode")
                 if available.count > 1 || filter.isActive {
                     ModeFilterBar(available: available, filter: $filter)
+                        .listRowSeparator(.hidden, edges: .top)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                 }
             }

@@ -134,7 +134,7 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                 leg != null -> {
                     val stops = leg.allStops
                     item("stops") {
-                        Text(L10n.f("%lld stops", stops.size).uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
+                        Text(L10n.f("%lld stops", stops.size), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
                         InkCard {
                             Column {
                                 val t0 = stops.first().let { it.departure ?: it.arrival }
@@ -163,7 +163,7 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                 else -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
             }
             if (departures.isNotEmpty()) item("deps") {
-                Text(L10n.t("Departures").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
+                Text(L10n.t("Departures"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
                 InkCard {
                     Column {
                         departures.filter { direction == null || directionId(it) == direction.id }.take(12).forEachIndexed { i, st ->
@@ -241,7 +241,7 @@ fun LineTimetableScreen(client: TransitousClient, line: SavedLine, stop: Place, 
                 r == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
                 r.isEmpty() -> item { Text(error ?: L10n.t("No departures on this day."), color = ink.muted, modifier = Modifier.padding(28.dp)) }
                 else -> item {
-                    Text(L10n.f("%lld departures", r.sumOf { it.second.size }).uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
+                    Text(L10n.f("%lld departures", r.sumOf { it.second.size }), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
                     InkCard {
                         Column(Modifier.padding(vertical = 6.dp)) {
                             r.forEach { (h, mins) ->

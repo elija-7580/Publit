@@ -73,7 +73,7 @@ struct LogoPickerView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
                     ForEach(shown) { candidate in
                         Button { pick(candidate) } label: { tile(candidate) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                             .accessibilityLabel(candidate.title)
                             .accessibilityHint(candidate.credit)
                     }
