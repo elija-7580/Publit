@@ -103,12 +103,11 @@ private struct Countdown: View {
     var body: some View {
         // One reading of the clock: with two, the event could fall between them and the range trap.
         let now = Date.now
-        if let target = state.cue(at: now), !showsHours, target.at.timeIntervalSince(now) >= 3600 {
-            // An hour or more away: the clock time, as narrow as "42:10" ("480:12" would be cut).
-            Text(target.at, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
-                .monospacedDigit()
-        } else if let target = state.cue(at: now) {
-            Text(timerInterval: now...target.at, countsDown: true, showsHours: showsHours)
+        if let target = state.cue(at: now) {
+            // Always a live timer (an activity is not redrawn as time passes). Without hours it reads "99:59"
+            // at most; 100 min or more away it keeps the hours ("1:40:00"), never "480:12".
+            Text(timerInterval: now...target.at, countsDown: true,
+                 showsHours: showsHours || target.at.timeIntervalSince(now) >= 100 * 60)
                 .monospacedDigit()
         } else {
             Text(state.arrival, style: .time)
@@ -359,9 +358,10 @@ struct TripLiveActivity: Widget {
             } compactTrailing: {
                 // A fixed width, not maxWidth: a timer text's ideal width is huge, iOS sizes the island by
                 // ideal widths, and maxWidth passes that through, so the island spanned the screen.
-                // Minutes and seconds under an hour ("42:10"), the clock time beyond ("11:06"), so it stays narrow.
+                // Minutes and seconds ("42:10", up to "99:59"), so it stays narrow; hours only 100 min or more away.
+                let far = context.state.cue(at: .now).map { $0.at.timeIntervalSinceNow >= 100 * 60 } ?? false
                 Countdown(state: context.state, showsHours: false).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    .multilineTextAlignment(.trailing).frame(width: 46, alignment: .trailing)
+                    .multilineTextAlignment(.trailing).frame(width: far ? 56 : 46, alignment: .trailing)
             } minimal: {
                 // Shown when another app's activity shares the island: a small bubble, about 36 pt.
                 Countdown(state: context.state).font(.system(size: 11, weight: .semibold)).lineLimit(1)
