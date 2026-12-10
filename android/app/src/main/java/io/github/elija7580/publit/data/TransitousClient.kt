@@ -502,9 +502,12 @@ class TransitousClient(
         for (f in files) { total += f.length(); if (total > 60L * 1024 * 1024 || f.lastModified() < weekAgo) f.delete() }
     }
 
-    /** The stations within [radius] metres of [near], in the map's order (its `stations` list). */
+    /**
+     * The stations within [radius] metres of [near], in the map's order (its `stations` list). Not kept on disk: offline, the
+     * nearby board comes from the downloaded timetables, never an old answer.
+     */
     private suspend fun nearStations(near: LatLon, radius: Int): List<StationRef> {
-        val answer = get("stations", listOf("lat" to fmt(near.lat), "lon" to fmt(near.lon), "radiusKm" to fmt(radius / 1000.0)), maxAgeSeconds = 300)
+        val answer = get("stations", listOf("lat" to fmt(near.lat), "lon" to fmt(near.lon), "radiusKm" to fmt(radius / 1000.0)), maxAgeSeconds = 300, persist = false)
         val page = apiJson.decodeFromString(PagedStationsDto.serializer(), answer.body.decodeToString())
         return page.data.mapNotNull { dto -> TransitGraphMapping.station(dto)?.also { remember(it) } }
     }

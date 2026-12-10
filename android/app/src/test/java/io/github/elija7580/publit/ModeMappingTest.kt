@@ -127,7 +127,9 @@ class ModeMappingTest {
             ModeSymbol.TRAM to listOf(0) + (900..906),
             ModeSymbol.FERRY to listOf(4, 1000, 1200),
             ModeSymbol.AIRPLANE to listOf(1100),
-            ModeSymbol.CABLE_CAR to listOf(5, 6, 7, 116, 1300, 1301, 1302, 1304, 1306, 1307, 1400),
+            ModeSymbol.CABLE_CAR to listOf(6, 1300, 1301, 1302, 1304, 1306, 1307),
+            // Funiculars have their own icon since 10.12.2026 (nigiri's kFunicular: 5, 7, 116, 1400).
+            ModeSymbol.FUNICULAR to listOf(5, 7, 116, 1400),
             ModeSymbol.CAR to listOf(715, 1551) + (1500..1507),
             ModeSymbol.OTHER to listOf(12, 405, 1303, 1305, 1700, 1702),
         )
