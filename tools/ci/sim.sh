@@ -52,18 +52,20 @@ print(c[0]['udid'])")
     xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
     ;;
   settle)
-    # On 10.12.2026 UI tests that started a few minutes after a fresh boot often failed with "does not have
-    # a process ID" / "Failed to get background assertion" (not every time); the old single job started
-    # them ~20 minutes after the boot and never did. Waits until the Mac is calm: one-minute load average
-    # below the number of cores for a minute, at least MIN seconds after the boot, at most MAX seconds,
-    # and logs the busiest processes so the cause can be seen in the job log.
+    # A fresh simulator keeps the runner Mac extremely busy for about 20 minutes (10.12.2026, 3 cores:
+    # load average ~300 at boot +13 min, 200 at +17, 53 at +20, 27 at +21; busiest: the simulator's own
+    # processes, diagnosticd, Spotlight). UI tests started a few minutes after the boot failed with "does
+    # not have a process ID" / "Failed to get background assertion"; the old single job started them
+    # ~20 minutes after the boot (behind a 12–16 min build) and never did. Waits until the one-minute load
+    # average is below 20 per core for a minute, at least MIN and at most MAX seconds, and logs the
+    # busiest processes.
     UDID="$2"; MIN="${3:-180}"; MAX="${4:-900}"
     since=$(cat "${RUNNER_TEMP:-/tmp}/sim-booted-at" 2>/dev/null || date +%s)
     cores=$(sysctl -n hw.ncpu); calm=0; start=$(date +%s)
     while :; do
       now=$(date +%s); age=$(( now - since ))
       load=$(sysctl -n vm.loadavg | awk '{print $2}')
-      low=$(awk -v l="$load" -v c="$cores" 'BEGIN{print (l < c) ? 1 : 0}')
+      low=$(awk -v l="$load" -v c="$cores" 'BEGIN{print (l < 20 * c) ? 1 : 0}')
       if [ "$low" = 1 ]; then calm=$((calm + 1)); else calm=0; fi
       top=$( (ps -Ao pcpu=,comm= -r || true) | awk 'NR<=4 {n=split($2,a,"/"); printf "%s %s%%  ", a[n], $1}')
       echo "boot +${age}s  load $load ($cores cores)  $top"

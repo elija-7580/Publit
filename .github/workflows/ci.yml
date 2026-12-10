@@ -66,7 +66,12 @@ jobs:
         id: sim
         run: tools/ci/sim.sh boot
       - name: Generate project
-        run: brew install xcodegen && xcodegen generate
+        # The release zip instead of Homebrew: brew took 5 min once on a busy runner (10.12.2026).
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip \
+            && unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP" && XG="$RUNNER_TEMP/xcodegen/bin/xcodegen" \
+            || { brew install xcodegen && XG=xcodegen; }
+          "$XG" generate
       # Xcode's compilation cache (content-addressed, so the fresh checkout's file dates do not matter)
       # and the Swift packages. Saved from main only, so pull requests do not push it out of the 10 GB.
       - name: Restore the build cache
