@@ -12,7 +12,7 @@ reference for every screen; the code names below are the iOS implementation
 2. **Matte floating layer.** What floats (live bar, map chips, map controls, capsules) is an opaque white surface with a hairline. Over a map it gets the one soft shadow of the design (`mapShadow`); nowhere else.
 3. **Ink, not colour.** The interface is black / white / grey. The primary action is ink (black; white in dark mode). Selected chips and segments are ink or a raised white key.
 4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. Green / orange / red only for on time / late / cancelled. Blue only for the way still ahead on a map (`routeAhead`).
-5. **The dot is the signature.** The yellow dot of the logo (#FFC531) appears only where it means "you" or "live": your position, the trip in progress, the current tab, the edge mark of the recommended route. Never as a fill or a background. One dot detail per screen.
+5. **The dot is the signature.** The yellow dot of the logo (#FFC531) appears only where it means "you" or "live": your position, the trip in progress, the current tab. Never as a fill or a background. One dot detail per screen.
 6. **The stroke comes from the logo.** Route lines and progress bars use the thick round-capped stroke; stops are rings; walks are rows of dots.
 7. **Numbers first.** Minutes and times are large, bold and tabular; units small and grey (`DurationFigure`).
 8. **Soft, not bevelled.** Inputs and secondary controls are flat soft wells (`inkFill`) with generous continuous corners (14–16) or capsules; no inner shadows, gradients or 3D keys.
@@ -79,7 +79,7 @@ No system `.bordered`, `.borderedProminent`, `.blue` or materials. Destructive a
 - Segments (`BevelSegmented`): a fill well with a raised white key for the selection. `large: true` for main controls (Plan: Depart / Arrive, 40 pt).
 
 ### Cards, rows and notices
-- Route row (`ItineraryRow`): times + duration on one line; timeline bar (rides in line colour with the line name, walks as dots, waiting dashed; minutes under rides and under walks of 3 min or more); boarding line; changes; notices. The recommended route gets the yellow edge mark, not a different position.
+- Route row (`ItineraryRow`): times + duration on one line; timeline bar (rides in line colour with the line name, walks as dots, waiting dashed; minutes under rides and under walks of 3 min or more); boarding line; changes; notices. The recommended route is marked by its "Recommended" line (sparkles), not by a different position and not by a coloured bar at its edge (removed 11 Dec 2026, feedback).
 - Notices: `Notice` (coloured edge + symbol, ink text; only critical is tinted) and `InlineNotice` for one line in a row (footnote, like every secondary line).
 - Leave card (`LeaveHero`): the one number that decides, each time once.
 - Region line (`RegionTicketRow`): "Venice · ACTV", a ticket symbol, one sentence on where to buy, a link to fares.

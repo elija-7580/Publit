@@ -972,13 +972,6 @@ struct ItineraryRow: View {
         }
         .padding(.vertical, 8)
         .opacity(departed ? 0.55 : waitMark != nil ? 0.8 : 1)
-        // The suggested route stands out by a mark at its edge, not by moving it to the top.
-        .overlay(alignment: .leading) {
-            if badges.contains(.recommended) {
-                Capsule().fill(Color.signature).frame(width: 3).padding(.vertical, 6).offset(x: -10)
-                    .accessibilityHidden(true)
-            }
-        }
     }
 }
 
