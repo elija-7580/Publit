@@ -252,8 +252,6 @@ struct TripTicketSections: View {
             } footer: {
                 if links.contains(where: \.isPartner) {
                     Text("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you.")
-                } else {
-                    Text("Ticket links open the official shop of each operator or network.")
                 }
             }
         }

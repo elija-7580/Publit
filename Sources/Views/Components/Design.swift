@@ -271,7 +271,17 @@ struct ChipButtonStyle: ButtonStyle {
             .frame(minHeight: 34)
             .background(selected ? Color.ink : Color.inkFill, in: Capsule())
             .contentShape(Capsule())
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .modifier(ChipDimming(pressed: configuration.isPressed))
+    }
+}
+
+/// Pressed and disabled chips fade, like the ink and soft keys (a disabled "Now" looked tappable).
+private struct ChipDimming: ViewModifier {
+    let pressed: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content.opacity(isEnabled ? (pressed ? 0.7 : 1) : 0.4)
     }
 }
 

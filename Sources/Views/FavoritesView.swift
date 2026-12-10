@@ -67,8 +67,6 @@ struct FavoritesView: View {
                 .accessibilityIdentifier("addShortcut")
             } header: {
                 Text("Home and Work")
-            } footer: {
-                Text("Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.")
             }
 
             upcomingTrips
@@ -191,6 +189,8 @@ struct FavoritesView: View {
     @ViewBuilder
     private var upcomingTrips: some View {
         let upcoming = trips.upcoming()
+        // No section at all while nothing is saved (UI polish 10.12.2026: no explaining footer).
+        if !upcoming.isEmpty || !trips.past().isEmpty || !trips.lostTime.isEmpty {
         Section {
             ForEach(upcoming) { t in
                 NavigationLink { SavedTripView(tripId: t.id, detailsFirst: true) } label: { SavedTripRow(trip: t) }
@@ -207,10 +207,7 @@ struct FavoritesView: View {
             }
         } header: {
             Text("Upcoming trips")
-        } footer: {
-            if upcoming.isEmpty {
-                Text("Save a route to see it here, add it to your calendar and get a reminder when to leave.")
-            }
+        }
         }
     }
 

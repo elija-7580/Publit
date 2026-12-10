@@ -125,14 +125,13 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 KeyRow(Icons.Filled.Add, L10n.t("Add shortcut"), null,
                     onClick = { onSearch(L10n.t("Add shortcut")) { picked -> store.addShortcut(picked, ShortcutSymbol.DEFAULT) } })
             }
-            Text(L10n.t("Shortcuts are also on the Nearby screen, in Plan and in the widget."), color = ink.muted, fontSize = 12.sp,
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
         }
         item("trips") {
             val ts by trips.state.collectAsStateWithLifecycle()
             val upcoming = remember(ts) { trips.upcoming() }
             val past = remember(ts) { trips.past() }
-            Section(L10n.t("Upcoming trips")) {
+            // No section while nothing is saved, and no explaining line (UI polish 10.12.2026, as iOS).
+            if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Section(L10n.t("Upcoming trips")) {
                 upcoming.forEachIndexed { i, t ->
                     if (i > 0) Divider()
                     RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
@@ -142,8 +141,6 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                     Text(L10n.t("Past trips"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
                 }
             }
-            if (upcoming.isEmpty()) Text(L10n.t("Save a route to see it here, add it to your calendar and get a reminder when to leave."),
-                color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
         }
         if (s.connections.isNotEmpty()) item("connections") {
             Section(L10n.t("Connections")) {

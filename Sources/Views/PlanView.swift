@@ -117,7 +117,9 @@ struct PlanView: View {
                             .font(.subheadline.weight(.semibold))
                         }
                         .accessibilityLabel(Text("Now"))
-                        .buttonStyle(.soft)
+                        // A capsule like the date and time next to it (design polish Dec 2026: a square key
+                        // beside two pills looked out of place).
+                        .buttonStyle(.chip)
                         .disabled(plan.timeMode == .departAt && abs(plan.date.timeIntervalSinceNow) < 90)
                         .accessibilityIdentifier("planTimeNow")
                     }

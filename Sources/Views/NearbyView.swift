@@ -676,9 +676,13 @@ struct StopDeparturesView: View {
                 }
                 // The design's segment (a raised key in a soft well), as Plan's Depart / Arrive.
                 BevelSegmented(selection: $mode, options: modeOptions)
+                    // The segment and the mode chips are one control group: no hairline between them
+                    // (design polish Dec 2026, it cut the card in two above the chips).
+                    .listRowSeparator(.hidden, edges: .bottom)
                     .accessibilityIdentifier("stopViewMode")
                 if available.count > 1 || filter.isActive {
                     ModeFilterBar(available: available, filter: $filter)
+                        .listRowSeparator(.hidden, edges: .top)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                 }
             }

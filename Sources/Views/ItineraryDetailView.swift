@@ -306,8 +306,6 @@ struct ItineraryDetailView: View {
                     }
                     .buttonStyle(.soft)
                     .accessibilityIdentifier("returnTrip")
-                } footer: {
-                    Text("Routes back from the destination, leaving from the time you arrive.")
                 }
             }
 

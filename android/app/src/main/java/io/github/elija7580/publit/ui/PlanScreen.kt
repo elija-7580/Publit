@@ -635,8 +635,6 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                         Text(L10n.t("Return trip"), fontWeight = FontWeight.SemiBold)
                     }
                 }
-                Text(L10n.t("Routes back from the destination, leaving from the time you arrive."), color = ink.muted, fontSize = 12.sp,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
             }
         }
         item("tickets") { tickets() }

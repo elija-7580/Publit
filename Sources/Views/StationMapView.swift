@@ -952,8 +952,6 @@ struct MapLayersSheet: View {
                     Text("On the map")
                 } footer: {
                     Text("Satellite maps load more data. In 3D, tilt the map with two fingers.")
-                    + Text(verbatim: " ")
-                    + Text("Zoomed out, the rail network shows every railway line in Europe, and long-distance trains move live on it.")
                 }
             }
             .inkList()
