@@ -210,7 +210,7 @@ struct TripPassSection: View {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: pass.displayTitle).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
-                            if let op = pass.operatorName { Text(verbatim: op).font(.caption).foregroundStyle(.secondary) }
+                            if let op = pass.operatorName { Text(verbatim: op).font(.footnote).foregroundStyle(.secondary) }
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)

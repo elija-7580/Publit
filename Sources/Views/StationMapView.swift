@@ -1118,10 +1118,10 @@ struct VehicleTripView: View {
                         // The whole run, first to last stop: on long trains "towards" alone says little.
                         if let from = leg?.tripFrom?.name, let to = leg?.tripTo?.name,
                            TransitLabels.identity(from) != TransitLabels.identity(to) {
-                            Text(verbatim: "\(from) → \(to)").font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: "\(from) → \(to)").font(.footnote).foregroundStyle(.secondary)
                         }
                         Text(vehicle.realTime ? L10n.t("Live position") : L10n.t("Position from the timetable"))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 if vehicle.delayMinutes >= 1 {

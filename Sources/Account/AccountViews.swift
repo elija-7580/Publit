@@ -386,7 +386,7 @@ struct AccountTicketView: View {
                             .accessibilityLabel(L10n.t("Ticket code"))
                         if ticket.live == true {
                             Label(L10n.t("Live code, renewed every 10 seconds"), systemImage: "dot.radiowaves.left.and.right")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(.secondary)
                         }
                     }
                 }

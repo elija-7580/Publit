@@ -49,7 +49,7 @@
 
 ## `Sources/Tickets/Views/PassArchiveView.swift`
 - Views: `PassArchiveView`
-- Sichtbare Texte: No archived tickets · Expired tickets move here a day after they end. They stay on this iPhone until you delete them. · Archive · Delete all archived tickets? · Delete archived tickets · Their copies and originals are removed from this iPhone. · More
+- Sichtbare Texte: No archived tickets · No matches. · Expired tickets move here a day after they end. They stay on this iPhone until you delete them. · Archive · Delete all archived tickets? · Delete archived tickets · Their copies and originals are removed from this iPhone. · More
 
 ## `Sources/Tickets/Views/PassCardView.swift`
 - Views: `PassCardView`, `ValidityBadge`, `BarcodeView`
