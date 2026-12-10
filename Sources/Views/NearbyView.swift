@@ -605,6 +605,11 @@ struct StopDeparturesView: View {
     /// The platform tapped on the map or in the row of platform keys.
     @State private var selectedPlatform: String?
     @State private var showsMap = false
+    /// The stop's notices (its agencies' own and the AI readings naming it) and the general events nearby (10.12.2026).
+    @State private var noticeGroups: [NoticeGroup] = []
+    @State private var nearbyEvents: [RideNote] = []
+    /// The words of a failed notices load, shown as one line with Try again; the departures stay.
+    @State private var noticesFailed: String?
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// The map at the top of the page, as on Nearby, a trip and a route (not on iPad: the big map is beside the panel).
@@ -641,6 +646,9 @@ struct StopDeparturesView: View {
                 Section("Alerts") {
                     ServiceAlertsView(alerts: alerts)
                 }
+            }
+            StopNoticesSection(groups: noticeGroups, events: nearbyEvents, failed: noticesFailed) {
+                Task { await loadNotices() }
             }
             Section {
                 if exact, !departures.isEmpty {
@@ -796,7 +804,12 @@ struct StopDeparturesView: View {
                 }
             }
         }
-        .refreshable { await load() }
+        .refreshable {
+            await load()
+            await loadNotices()
+        }
+        // Notices change slowly: read once per visit (and on pull to refresh or Try again), not with every board refresh.
+        .task(id: stopId) { await loadNotices() }
         .onAppear {
             isVisible = true
             if byPlatform, !exact, !modeChosen { mode = .platforms }
@@ -814,6 +827,33 @@ struct StopDeparturesView: View {
                 try? await Task.sleep(for: Energy.duration(30))
             }
         }
+    }
+
+    /// The stop's notices and the general events within 1 km, each on its own: a failure of either is one line with Try
+    /// again and clears what it would have shown (never an older copy as if current); the departures are never touched.
+    /// A stop only the rider's own timetable knows has no notices on the map.
+    private func loadNotices() async {
+        guard !OwnTimetables.isOwn(stopId: stopId) else { return }
+        var failure: String?
+        do {
+            noticeGroups = try await TransitousClient.shared.stationNotices(stopId: stopId)
+        } catch is CancellationError {
+            return
+        } catch {
+            noticeGroups = []
+            failure = ApiMessages.textOr(for: error, screenGeneric: L10n.t("Couldn't load the notices for this stop."))
+        }
+        if coordinate.isValidCoordinate {
+            do {
+                nearbyEvents = try await TransitousClient.shared.generalEvents(near: coordinate, radiusKm: 1)
+            } catch is CancellationError {
+                return
+            } catch {
+                nearbyEvents = []
+                failure = failure ?? ApiMessages.textOr(for: error, screenGeneric: L10n.t("Couldn't load the notices for this stop."))
+            }
+        }
+        noticesFailed = failure
     }
 
     /// Own timetables (#171): only this street stop, or the station's platforms close by.

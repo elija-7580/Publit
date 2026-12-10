@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.data.AgencyNoticeItemDto
 import io.github.elija7580.publit.data.AgencyNoticesDto
+import io.github.elija7580.publit.data.RideNote
 import io.github.elija7580.publit.data.TransitGraphMapping
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -21,7 +22,8 @@ class StopNoticesMappingTest {
         ))
         assertEquals(1, groups.size)
         val notice = groups.single().notices.single()
-        assertEquals("Stop closed", notice.header)
+        assertEquals(RideNote.NOTICE, notice.kind)
+        assertEquals("Stop closed", notice.title)
         assertEquals(null, notice.url)
         assertEquals(true, notice.ai)
     }

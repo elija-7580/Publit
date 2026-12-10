@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
@@ -77,7 +79,7 @@ fun AiBadge() {
  * with the AI badge and the warning, as the MAUI app showed it, then the notice's own words, then "From this notice".
  */
 @Composable
-fun RideNoteRow(note: RideNote) {
+fun RideNoteRow(note: RideNote, textLimit: Int? = null, showsAgencyLink: Boolean = true) {
     val ink = LocalInk.current
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -85,15 +87,48 @@ fun RideNoteRow(note: RideNote) {
             if (note.ai) { AiBadge(); Spacer(Modifier.width(8.dp)) }
             Text(note.title, color = if (note.kind == RideNote.OBSERVATION) ink.muted else ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         }
+        // Where the notice applies (a general warning says so by its kind, below).
+        if (note.kind != RideNote.WARNING) RideWords.noticeLevel(note.level)?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
         if (note.ai) Text(RideWords.aiWarning(note, noticeDay(note.date)), color = ink.muted, fontSize = 12.sp)
-        if (note.text.isNotBlank()) Text(note.text, fontSize = 13.sp)
-        if (!note.ai) note.source?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
+        else if (note.kind == RideNote.NOTICE) noticeDay(note.date)?.let { Text(RideWords.published(it), color = ink.muted, fontSize = 12.sp) }
+        if (note.text.isNotBlank()) Text(note.text, fontSize = 13.sp, maxLines = textLimit ?: Int.MAX_VALUE,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        note.periods.forEach { p -> NoteDetail(Icons.Filled.Event, RideWords.periodText(p, note.timeZone)) }
+        note.trips.forEach { t -> NoteDetail(Icons.Filled.AddCircleOutline, RideWords.noticeTrip(t, RideWords.tripTime(t))) }
+        // What an AI read from the agency's own notice: marked as the AI's, never as the agency's words.
+        RideWords.readEffects(note.effects)?.let { effects ->
+            Row(verticalAlignment = Alignment.Top) {
+                AiBadge(); Spacer(Modifier.width(8.dp))
+                Column {
+                    Text(effects, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text(RideWords.aiWarning, color = ink.muted, fontSize = 12.sp)
+                }
+            }
+        }
+        // The source: an agency for its own alerts, the kind of event for a general warning (AI-made or not).
+        if (!note.ai || note.kind == RideNote.WARNING) note.source?.takeIf { it.isNotBlank() }?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
         RideWords.safeLink(note.url)?.let { url ->
             Text(RideWords.fromNotice, color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
                 modifier = Modifier.clickable {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 })
         }
+        if (showsAgencyLink && note.kind == RideNote.READING) {
+            val id = note.operatorGlobalId
+            val agency = note.source
+            if (id != null && agency != null) AgencyNoticesLink(id, agency)
+        }
+    }
+}
+
+/** One small detail line of a note (when it is in force, a trip it adds): a muted symbol and text. */
+@Composable
+private fun NoteDetail(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    val ink = LocalInk.current
+    Row(verticalAlignment = Alignment.Top) {
+        Icon(icon, null, Modifier.size(14.dp).padding(top = 1.dp), tint = ink.muted)
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = ink.muted, fontSize = 12.sp)
     }
 }
 

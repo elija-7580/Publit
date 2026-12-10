@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**340 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
+**345 Views, 11 App Intents, 5 Widgets in 129 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -175,6 +175,10 @@
 - Views: `ModeFilterBar`
 - Sichtbare Texte: All · Filter by mode
 
+## `Sources/Views/Components/NoticeViews.swift`
+- Views: `StopNoticesSection`, `NoticeLoadFailedRow`, `NoticeGroupCard`, `AgencyNoticesLink`, `AgencyNoticesView`
+- Sichtbare Texte: Notices · Nearby · Try again · Done · No notices read · Publit doesn't read this agency's notices yet. · No notices · This agency's page was checked and has no notices from the last 60 days. · Only the newest notices are shown. · Couldn't load the notices
+
 ## `Sources/Views/Components/OfflineNote.swift`
 - Views: `OfflineNote`
 
@@ -277,7 +281,7 @@
 
 ## `Sources/Views/NearbyView.swift`
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
-- Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Edit in OpenStreetMap · Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too. · Done · Save · Direction unavailable · Next: %@ · Platform %@ · now
+- Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Edit in OpenStreetMap · Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too. · Done · Save · Couldn't load the notices for this stop. · Direction unavailable · Next: %@ · Platform %@ · now
 
 ## `Sources/Views/OfflineMapsView.swift`
 - Views: `OfflineMapsView`, `OfflinePackRow`

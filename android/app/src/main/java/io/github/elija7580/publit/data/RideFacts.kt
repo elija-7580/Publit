@@ -47,16 +47,87 @@ data class RideNote(
     val ai: Boolean = false,
     val url: String? = null,
     val source: String? = null,
-    /** The notice's printed day (`yyyy-MM-dd`) of a reading, when it gives one. */
+    /** The notice's printed day (`yyyy-MM-dd`) of a reading, or the day an agency's notice was published. */
     val date: String? = null,
+    /** Where the notice applies (`level`: trip, stop, line, mode, agency, network or general); null when not said. */
+    val level: String? = null,
+    /** Whose notice it is (`operatorGlobalId`), so the agency's notice list can be opened; null when not known. */
+    val operatorGlobalId: String? = null,
+    /** When an AI reading says it is in force; a period without an end is open ("from …"). */
+    val periods: List<NoticePeriod> = emptyList(),
+    /** The zone the periods are read in (the agency's); null when not known, then the phone's is used and named. */
+    val timeZone: String? = null,
+    /** The trips a notice adds, as its AI reading gives them (`trips`). */
+    val trips: List<NoticeTrip> = emptyList(),
+    /** What the AI read from an agency's notice (`readEffects`). Empty means not read, never "no effect". */
+    val effects: List<String> = emptyList(),
 ) {
     companion object {
         const val ALERT = "alert"
         const val READING = "reading"
         const val WARNING = "warning"
         const val OBSERVATION = "observation"
+        /** An agency's own notice from its website, as the agency wrote it (`stations/{id}/notices`, `operator-notices`). */
+        const val NOTICE = "notice"
     }
 }
+
+/** One period an AI reading of a notice gives (`periods`, or `openFrom` with no end). [allDay] periods show dates only. */
+@Serializable
+data class NoticePeriod(val start: ApiInstant, val end: ApiInstant? = null, val allDay: Boolean = false)
+
+/**
+ * A trip a notice adds, as its AI reading gives it (`trips[]`), seen from the stop asked about. [departure] is null when the
+ * notice gives no time there (`hereTimeGiven` false): it is then said as "time not given", never filled in.
+ */
+@Serializable
+data class NoticeTrip(
+    val line: String,
+    val headsign: String? = null,
+    val stopName: String? = null,
+    val departure: ApiInstant? = null,
+    val timeGiven: Boolean = false,
+    val timeZone: String? = null,
+    /** How many more days the notice adds this trip on. */
+    val moreDays: Int = 0,
+)
+
+/**
+ * One agency's notices at a station or in its own list (`AgencyNoticesResponse`, iOS `NoticeGroup`): its own website notices
+ * ([notices], as the agency wrote them) and the AI readings that name this station ([readings]). A stale source says so; a
+ * source whose text is off says how many notices are only in the agency's own list.
+ */
+data class NoticeGroup(
+    val operatorGlobalId: String,
+    val operatorName: String,
+    val operatorUnnamed: Boolean = false,
+    /** The host the notices were read from, e.g. `zet.hr`. */
+    val sourceName: String = "",
+    val isStale: Boolean = false,
+    val credit: String? = null,
+    val textHidden: Boolean = false,
+    val hiddenNoticeCount: Int = 0,
+    val notices: List<RideNote> = emptyList(),
+    val readings: List<RideNote> = emptyList(),
+) {
+    val id: String get() = "$operatorGlobalId|$sourceName"
+
+    /** Nothing to say: no notice, no reading, not stale and nothing hidden. Such a group is not shown. */
+    val isEmpty: Boolean get() = notices.isEmpty() && readings.isEmpty() && !isStale && hiddenNoticeCount == 0
+}
+
+/**
+ * An agency's whole notice list (`operator-notices/{operatorGlobalId}`). [hasSource] false means its notices are not read,
+ * which is not "no notices"; [truncated] means only the newest are listed.
+ */
+data class AgencyNoticeList(
+    val operatorGlobalId: String,
+    val operatorName: String,
+    val officialName: String = "",
+    val hasSource: Boolean = false,
+    val truncated: Boolean = false,
+    val groups: List<NoticeGroup> = emptyList(),
+)
 
 /**
  * What the map says about one ride beyond its times (from `journeys/status` for a planned or saved leg, from the vehicle's trip
@@ -339,4 +410,121 @@ object RideWords {
     val aiBadge: String get() = L10n.t("AI")
     val aiWarning: String get() = L10n.t("Read by AI and may be wrong")
     val fromNotice: String get() = L10n.t("From this notice")
+
+    // --- Notices (10.12.2026) -----------------------------------------------------------------------------------
+
+    /** The words of a read notice's effect, for a notice whose text is hidden or has no header. */
+    fun noticeEffect(effect: String?): String = when (effect) {
+        "detour" -> L10n.t("Detour")
+        "stop-closed" -> L10n.t("Stop closed")
+        "line-not-running" -> L10n.t("Line not running")
+        "reduced" -> L10n.t("Reduced service")
+        "timetable-change" -> L10n.t("Timetable change")
+        "delays" -> L10n.t("Delays")
+        "extra-service" -> L10n.t("Extra service")
+        else -> L10n.t("Information")
+    }
+
+    /** Where a notice applies, from its `level`; null for a level this build does not know (then nothing is said). */
+    fun noticeLevel(level: String?): String? = when (level) {
+        "trip" -> L10n.t("For one trip")
+        "stop" -> L10n.t("For this stop")
+        "line" -> L10n.t("For one line")
+        "mode" -> L10n.t("For one kind of transport")
+        "agency" -> L10n.t("For the whole agency")
+        "network" -> L10n.t("For the whole network")
+        "general" -> L10n.t("General warning")
+        else -> null
+    }
+
+    /** "Read by AI as: Detour · Stop closed" for the effects an AI read from an agency's notice; null when it read none. */
+    fun readEffects(effects: List<String>): String? {
+        val words = effects.map(::noticeEffect).distinct()
+        return if (words.isEmpty()) null else L10n.f("Read by AI as: %@", words.joinToString(" · "))
+    }
+
+    /**
+     * One added trip: "Added trip: 5 → Dubrava, 10:05 at Trg" or, without a time there, "…, time not given at Trg". [time] is the
+     * departure already written in the place's zone; it is used only where the notice gives a time.
+     */
+    fun noticeTrip(t: NoticeTrip, time: String?): String {
+        val line = if (t.headsign.isNullOrBlank()) t.line else t.line + " → " + t.headsign
+        val whenText = (if (t.timeGiven) time else null) ?: L10n.t("time not given")
+        var text = if (!t.stopName.isNullOrBlank()) L10n.f("Added trip: %1\$@, %2\$@ at %3\$@", line, whenText, t.stopName)
+        else L10n.f("Added trip: %1\$@, %2\$@", line, whenText)
+        if (t.moreDays > 0) text += " " + L10n.f("(and on %lld more days)", t.moreDays)
+        return text
+    }
+
+    /** "Sat, 12 Dec 08:00 – Sat, 12 Dec 20:00", or "From …" for a period the notice gives no end for. */
+    fun noticePeriod(start: String, end: String?): String = if (end == null) L10n.f("In force from %@", start) else "$start – $end"
+
+    /**
+     * One period of a reading in the agency's zone: whole days as dates (the end is exclusive, so its last day is the day
+     * before), else day and time. A zone other than the phone's is named ("GMT+1"); with no zone the phone's is used and its
+     * offset is named, never a silent guess.
+     */
+    fun periodText(p: NoticePeriod, zone: String?, device: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+        val known = zone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() }
+        val z = known ?: device
+        fun moment(i: java.time.Instant): String =
+            if (p.allDay) io.github.elija7580.publit.core.Fmt.dayLabel(i, z.id)
+            else io.github.elija7580.publit.core.Fmt.dayLabel(i, z.id) + " " + io.github.elija7580.publit.core.Fmt.time(i, z.id)
+        val start = moment(p.start)
+        val end = p.end?.let { moment(if (p.allDay) it.minusSeconds(1) else it) }
+        // A single whole day is that day alone, not "from" it.
+        var text = if (end == start) start else noticePeriod(start, end)
+        if (!p.allDay) {
+            val label = if (known == null) gmtOffset(device, p.start) else zoneLabel(z, p.start, device)
+            if (label != null) text += " ($label)"
+        }
+        return text
+    }
+
+    /** The time of an added trip at this stop in its own zone, labelled when that zone is not the phone's; null when none given. */
+    fun tripTime(t: NoticeTrip, device: java.time.ZoneId = java.time.ZoneId.systemDefault()): String? {
+        val at = t.departure?.takeIf { t.timeGiven } ?: return null
+        val known = t.timeZone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() }
+        val z = known ?: device
+        val label = if (known == null) gmtOffset(device, at) else zoneLabel(z, at, device)
+        val time = io.github.elija7580.publit.core.Fmt.time(at, z.id)
+        return if (label == null) time else "$time $label"
+    }
+
+    /** "GMT+1" when [zone] differs from the phone's at [at], so a place time in another zone is labelled; null when the same. */
+    fun zoneLabel(zone: java.time.ZoneId, at: java.time.Instant, device: java.time.ZoneId = java.time.ZoneId.systemDefault()): String? =
+        if (zone.rules.getOffset(at) == device.rules.getOffset(at)) null else gmtOffset(zone, at)
+
+    /** "GMT+1", "GMT−3:30" or "GMT+0": a zone's offset at [at]. */
+    fun gmtOffset(zone: java.time.ZoneId, at: java.time.Instant): String {
+        val seconds = zone.rules.getOffset(at).totalSeconds
+        val minutes = kotlin.math.abs(seconds) / 60
+        val sign = if (seconds >= 0) "+" else "−"
+        val h = minutes / 60
+        val m = minutes % 60
+        return if (m == 0) "GMT$sign$h" else "GMT$sign$h:" + m.toString().padStart(2, '0')
+    }
+
+    /** "Published 30 Oct 2026" for an agency's own notice. */
+    fun published(day: String): String = L10n.f("Published %@", day)
+
+    /** A source that was not checked lately: its notices may be out of date, or, with none, it could not be checked. */
+    fun staleGroup(hasNotices: Boolean): String =
+        if (hasNotices) L10n.t("These notices may be out of date: the agency's page was not read lately.")
+        else L10n.t("Couldn't check this agency's notices lately.")
+
+    /** The notices whose text is only in the agency's own list (text switched off where an AI reading covers them). */
+    fun hiddenNotices(count: Int): String = L10n.f("All notices (%lld)", count)
+
+    fun allNotices(from: String): String = L10n.f("All notices from %@", from)
+
+    /** The kind of a general event (`category`): Road, Rail, Weather, Airport, Port or Other. */
+    fun generalCategory(category: String?): String = when (category) {
+        "Road" -> L10n.t("Roads")
+        "Rail" -> L10n.t("Railway")
+        "Weather" -> L10n.t("Weather")
+        "Airport" -> L10n.t("Airport")
+        "Port" -> L10n.t("Port")
+        else -> L10n.t("General warning")
+    }
 }

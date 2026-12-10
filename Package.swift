@@ -7,6 +7,9 @@ let core = [
     "API/TransitousClient.swift",
     "API/TransitGraphClient.swift",
     "API/TransitGraphMapping.swift",
+    // The map's ride facts and notices (10.12.2026), read by TransitGraphMapping.
+    "API/RideFacts.swift",
+    "API/TransitNotices.swift",
     "API/ApiProblem.swift",
     "API/AppConfig.swift",
     "Shared/ApiMessages.swift",

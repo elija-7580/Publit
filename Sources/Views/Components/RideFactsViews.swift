@@ -60,6 +60,10 @@ struct AiBadge: View {
 /// observation.
 struct RideNoteRow: View {
     let note: RideNote
+    /// Lines of the note's text shown at most (a long agency notice on a board); nil shows all.
+    var textLimit: Int? = nil
+    /// "All notices from <agency>" under an AI reading that names its agency; off where the agency's link is already shown.
+    var showsAgencyLink = true
 
     /// The notice's printed day in the phone's format; it is a calendar day, so it is read and written in UTC (no shift).
     static func noticeDay(_ raw: String?) -> String? {
@@ -84,15 +88,41 @@ struct RideNoteRow: View {
                     .foregroundStyle(note.kind == RideNote.observation ? Color.secondary : Color.delay)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let level = RideWords.noticeLevel(note.level), note.kind != RideNote.warning {
+                Text(level).font(.caption).foregroundStyle(.secondary)
+            }
             if note.ai {
                 Text(RideWords.aiWarning(note, formattedDate: Self.noticeDay(note.date)))
                     .font(.caption).foregroundStyle(.secondary)
+            } else if note.kind == RideNote.notice, let day = Self.noticeDay(note.date) {
+                Text(RideWords.published(day)).font(.caption).foregroundStyle(.secondary)
             }
             if !note.text.isEmpty {
                 Text(note.text).font(.footnote).foregroundStyle(.secondary)
+                    .lineLimit(textLimit)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !note.ai, let source = note.source, !source.isEmpty {
+            ForEach(Array((note.periods ?? []).enumerated()), id: \.offset) { _, p in
+                Label(RideWords.periodText(p, zone: note.timeZone), systemImage: "calendar")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            ForEach(Array((note.trips ?? []).enumerated()), id: \.offset) { _, t in
+                Label(RideWords.noticeTrip(t, time: RideWords.tripTime(t)), systemImage: "plus.circle")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let effects = RideWords.readEffects(note.effects) {
+                // What an AI read from the agency's own notice: marked as the AI's, never as the agency's words.
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    AiBadge()
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(effects).font(.caption.weight(.semibold)).foregroundStyle(Color.delay)
+                        Text(RideWords.aiWarning).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            // The source: an agency for its own alerts, the kind of event for a general warning (AI-made or not).
+            if !note.ai || note.kind == RideNote.warning, let source = note.source, !source.isEmpty {
                 Text(source).font(.caption).foregroundStyle(.secondary)
             }
             if let link = RideWords.safeLink(note.url) {
@@ -100,6 +130,9 @@ struct RideNoteRow: View {
                     Label(RideWords.fromNotice, systemImage: "arrow.up.right.square")
                         .font(.footnote.weight(.semibold))
                 }
+            }
+            if showsAgencyLink, note.kind == RideNote.reading, let id = note.operatorGlobalId, let agency = note.source {
+                AgencyNoticesLink(operatorGlobalId: id, name: agency)
             }
         }
         .accessibilityElement(children: .combine)
