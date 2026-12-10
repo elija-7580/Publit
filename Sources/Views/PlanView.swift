@@ -309,7 +309,12 @@ struct PlanView: View {
         .sheet(item: $picking) { target in
             PlaceSearchView(title: target == .from ? "From" : target == .to ? "To" : "Via",
                             allowCurrentLocation: !target.isVia, chooseOnMap: true,
-                            onAppointment: target == .to ? openAppointment : nil) { endpoint in
+                            onAppointment: target == .to ? openAppointment : nil,
+                            // Wish #67: a recent search brings back start and destination and runs again.
+                            onRecent: target.isVia ? nil : { search in
+                                search.apply(to: app.plan)
+                                app.plan.searchStarted = true
+                            }) { endpoint in
                 switch target {
                 case .from: app.plan.from = endpoint
                 case .to: app.plan.to = endpoint; app.plan.source = .search

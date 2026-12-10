@@ -152,3 +152,18 @@ enum class VehiclePositionSource(val label: String) {
         }
     }
 }
+
+/** Arrival and departure of a stop shown apart where the vehicle waits there (wish #69, StopDwell on iOS):
+ *  "Arr. 10:02 · dep. 10:05" under the stop in the trip's stop list, live times where there are any. */
+object StopDwell {
+    /** Shorter waits are part of a normal stop and say nothing. */
+    const val MINIMUM_SECONDS = 60L
+
+    fun line(stop: Place): String? {
+        val a = stop.arrival ?: return null
+        val d = stop.departure ?: return null
+        if (d.epochSecond - a.epochSecond < MINIMUM_SECONDS) return null
+        return io.github.elija7580.publit.core.L10n.f("Arr. %@ · dep. %@",
+            io.github.elija7580.publit.core.Fmt.time(a, stop.tz), io.github.elija7580.publit.core.Fmt.time(d, stop.tz))
+    }
+}
