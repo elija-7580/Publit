@@ -6,7 +6,7 @@
    "date": "2026-12-10",
    "items": [
     {
-     "symbol": "list.bullet",
+     "symbol": "list.bullet.rectangle",
      "platforms": [
       "ios",
       "android"
@@ -47,7 +47,7 @@
      }
     },
     {
-     "symbol": "textformat.size",
+     "symbol": "paintpalette",
      "platforms": [
       "ios",
       "android"
@@ -88,7 +88,7 @@
      }
     },
     {
-     "symbol": "switch.2",
+     "symbol": "square.grid.2x2",
      "platforms": [
       "android"
      ],
