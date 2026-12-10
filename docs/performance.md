@@ -104,3 +104,47 @@ Residuals: a started Vision operation may finish after dismissal (saving is canc
 small operator-logo cache misses still load synchronously; TripRefreshCoordinator deliberately
 finishes a short shared in-flight refresh. Device traces are needed to decide whether these matter.
 No new background privilege, third-party import service or UI/framework rewrite was introduced.
+
+## December 2026: measurements and fixes (PR #413)
+
+### Tools
+
+- iOS: `Tests/UI/PerformanceUITests.swift` (only with `PUBLIT_PERF`, so the normal CI run is unchanged), run by
+  `tools/perf/run.sh` on a simulator in Release; `tools/perf/summary.sh` collects the numbers. P06 (station map) and
+  P07 (started trip) measure CPU and memory without gestures: XCTest waits up to 60 s for the map's endless
+  animations (your location, gliding vehicles) after every gesture.
+- Android: `.github/workflows/android-perf.yml` builds a `perf` build type (release, R8, demo data server; added on CI
+  by `android/tools/perf_buildtype.py`) for the branch and for main and measures both in one emulator run
+  (`android/screenshots/perf.py`): cold start without and with the profile, janky frames, memory.
+
+### Baseline (10.12.2026, main before #413)
+
+MacBook Pro M3 Max, Xcode 27.2, iPhone 17 Pro simulator (iOS 26.5), Release, location Munich; another simulator ran
+at the same time. UI-test times include XCTest's own waiting: compare before/after, not as felt time.
+
+| Measurement | Value |
+|---|---|
+| P01 cold launch to first frame (5 runs) | 2.02 s |
+| P02 launch to departures, median / max | 5.0–5.1 s / 5.9–6.1 s |
+| P03 Nearby scroll: CPU per pass / memory | 3.93 s / 113 MB |
+| P04 tab switch, median | 2.8 s |
+| P05 launch to routes / open route detail, median | 5.3 s / 2.5 s |
+| P06 station map memory, peak | 245 MB |
+| Main thread while scrolling Nearby (Time Profiler) | 22 % busy, no hangs; own code: `MapHeroOverList.body` 1.8 % |
+| Start | one microhang 280–400 ms (first SwiftUI render, protocol conformance lookups) |
+| Android (Mac emulator, arm64 release) | cold start 730 ms median; Nearby scroll 33 % janky frames (emulated GPU); 70 MB PSS |
+
+### Found and fixed
+
+1. **"Sometimes it loads for ages"** (iPhone diagnostics 07.–10.12.2026: plan requests 3, 6, 9 … 18 s, then -1001):
+   Transitous allows 20 route searches a minute per IP (`/plan` and `/map/trips`, 10 more at once, then each queued
+   3 s longer, 3 at the same time; nginx in public-transport/transitous). One Publit search sent 5–9 (second walk
+   limit, late trains, cycling/driving, catch earlier, longer waits, the minute's refresh). `PlanBudget` (iOS +
+   Android) keeps the same count: at most three at once, extras only while more than three are left, dropped after 20 s.
+2. **Departure boards waited up to 2 s for extra live sources** (ÖBB, Wiener Linien: about 1 s each from a fresh
+   start): now shown at once with what is known, updated when the rest answered (`LiveOverlay.applyInStages`).
+   Android routes waited up to 4 s for them on every search; now added after the list is shown, as on iOS.
+3. **Live map "too many trips" (HTTP 422)** in busy areas: asked again with half the time window.
+4. **Scrolling far down Nearby redrew the map layer every frame**: the list offset is clamped once the map is gone.
+5. **Android baseline profile** for the app and MapLibre (`baseline-prof.txt`, `profileinstaller`), so GitHub and
+   F-Droid installs also start with compiled code.

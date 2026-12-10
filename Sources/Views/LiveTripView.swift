@@ -1614,9 +1614,11 @@ final class FasterWay {
         guard !key.isEmpty, key != self.key, let from, let dest = trip.itinerary.legs.last?.to else { return }
         self.key = key
         options = []
-        guard let res = try? await TransitousClient.shared.plan(from: from, to: dest.coordinate, time: nil, arriveBy: false,
-                                                                 options: routeOptions,
-                                                                 stops: PlanStops(from: nil, to: dest.stopId)),
+        // An extra (`PlanBudget`): looked for on the side, not asked for.
+        guard let res = try? await PlanBudget.$extra.withValue(true, operation: {
+                  try await TransitousClient.shared.plan(from: from, to: dest.coordinate, time: nil, arriveBy: false,
+                                                         options: routeOptions, stops: PlanStops(from: nil, to: dest.stopId))
+              }),
               !Task.isCancelled else {
             // Not answered (offline, or the walk ended meanwhile): the next walk, or this one again, may ask anew.
             if self.key == key { self.key = "" }

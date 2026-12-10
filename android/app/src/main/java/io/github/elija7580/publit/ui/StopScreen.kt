@@ -80,8 +80,12 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 try {
-                    val res = client.departures(stopId, 60, if (exact) null else 150, filter.apiValue)
-                    departures = StopTime.upcoming(res.stopTimes)
+                    val res = client.departures(stopId, 60, if (exact) null else 150, filter.apiValue, overlay = false)
+                    // Shown at once, then once more when slow extra live sources answered.
+                    io.github.elija7580.publit.live.LiveOverlay.applyStopTimesInStages(res.stopTimes) { list ->
+                        departures = StopTime.upcoming(list)
+                        loaded = true
+                    }
                     if (at == null) at = (res.place ?: res.stopTimes.firstOrNull()?.place)?.coordinate
                     if (!filter.isActive) available = ModeGroup.present(res.stopTimes.map { it.mode })
                     alerts = Alerts.relevant(res.place?.alertsList.orEmpty() + res.stopTimes.flatMap { it.place.alertsList })

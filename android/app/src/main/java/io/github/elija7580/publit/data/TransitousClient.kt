@@ -34,20 +34,21 @@ class TransitousClient(
     private val memory = ConcurrentHashMap<String, Entry>()
 
     /** Departures around a point; `modes` from ModeFilter.apiValue, null for all. */
-    suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null): StopTimesResponse {
+    /** `overlay` false: without the extra live sources; the caller adds them with LiveOverlay.applyStopTimesInStages. */
+    suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
         modes?.let { q += "mode" to it }
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
         return off {
             val res = json.decodeFromString(StopTimesResponse.serializer(), body)
             if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
-            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+            if (!overlay) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
 
     /** Departures at a stop; `radius` also includes the other platforms of the station. */
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
-                           time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
+                           time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("stopId" to stopId, "n" to count.toString(), "withAlerts" to "true")
         time?.let { q += "time" to it.toString() }
         window?.let { q += "window" to it.toString() }
@@ -56,7 +57,7 @@ class TransitousClient(
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
         return off {
             val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-            res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+            if (!overlay) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
 
@@ -80,7 +81,7 @@ class TransitousClient(
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
                      pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
                      vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null,
-                     legAlternatives: Boolean = wantsLegAlternatives(time)): PlanResponse {
+                     legAlternatives: Boolean = wantsLegAlternatives(time), overlay: Boolean = true): PlanResponse {
         var q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
             "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
@@ -116,7 +117,9 @@ class TransitousClient(
         // "no backup". Null says "not asked"; the live refresh fills them in.
         val speed = SmartRouting.ownWalkSpeed()
         val tidy = off { covered.map { TransferTime.natural(LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })), speed) } }
-        return res.copy(itineraries = io.github.elija7580.publit.live.LiveOverlay.apply(tidy))
+        // overlay = false: the caller adds the extra live sources once the routes are on screen (PlanViewModel), so
+        // a slow source (ÖBB, Wiener Linien …) no longer holds the whole list back for up to 4 s.
+        return res.copy(itineraries = if (overlay) io.github.elija7580.publit.live.LiveOverlay.apply(tidy) else tidy)
     }
 
     /** Cycling or driving the whole way, for the comparison under the routes (reused for 15 min). */
@@ -137,7 +140,15 @@ class TransitousClient(
     }
 
     /** Vehicle segments in a box and time window, for the live map. */
-    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
+    suspend fun mapTrips(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> =
+        try { mapTripsOnce(min, max, zoom, start, end) } catch (e: ApiException) {
+            // A busy area: the server refuses more vehicles than it counts in one answer ("too many trips", HTTP 422,
+            // iOS diagnostics Dec 2026). Half the time ahead has about half of them, still longer than the next refresh.
+            if (e.message?.lowercase()?.contains("too many trips") != true) throw e
+            mapTripsOnce(min, max, zoom, start, start.plusMillis(java.time.Duration.between(start, end).toMillis() / 2))
+        }
+
+    private suspend fun mapTripsOnce(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
         val body = get("/api/v6/map/trips", listOf(
             "min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString(), "startTime" to start.toString(), "endTime" to end.toString(),
             "precision" to if (zoom >= 14) "5" else "4"), 15)
@@ -232,20 +243,30 @@ class TransitousClient(
         val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
         val url = "$base$path?$qs"
         memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
+        val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
-        val job = running.computeIfAbsent(url) {
+        // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
+        val key = if (extra && PlanBudget.isLimited(url)) "$url#extra" else url
+        val job = running.computeIfAbsent(key) {
             scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, maxAgeSeconds, readTimeoutMs) } finally { running.remove(url) }
+                try { download(url, maxAgeSeconds, readTimeoutMs, extra) } finally { running.remove(key) }
             }
         }
         job.start()
         return job.await()
     }
 
-    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int): String {
+    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false): String {
         val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
+        // Route searches and map vehicles: Transitous' allowance per IP (PlanBudget).
+        val limited = PlanBudget.isLimited(url)
         val (status, body) = try {
-            withRetry { gate.withPermit { fetch(url, readTimeoutMs) } }
+            withRetry {
+                if (limited) PlanBudget.shared.enter(extra)
+                var answer: Int? = null
+                try { gate.withPermit { fetch(url, readTimeoutMs) }.also { answer = it.first } }
+                finally { if (limited) PlanBudget.shared.leave(answer) }
+            }
         } catch (e: IOException) {
             // No connection: the last copy on disk, however old, with a note on screen.
             return offlineCopy(disk) ?: throw e
