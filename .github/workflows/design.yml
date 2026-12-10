@@ -7,33 +7,36 @@ on:
   push:
     branches: ["design/**"]
 
+# A newer push to the same branch stops the older run.
+concurrency:
+  group: design-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
 jobs:
   shots:
     name: Design screenshots
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Generate project
         run: brew install xcodegen && xcodegen generate
-      - name: Simulator
+      - name: Boot the simulator (while the app builds)
         id: sim
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; p=[x for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Max' not in x['name']]; c=[x for w in ('iPhone 18 Pro','iPhone 17 Pro','iPhone 16 Pro') for x in p if x['name'].startswith(w)]+p; print(c[0]['udid'])")
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          xcrun simctl location "$UDID" set 48.15000,11.58030
-          xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
+        run: tools/ci/sim.sh boot
       - name: Build and screenshot
         run: |
           mkdir -p ci/screenshots
           set -o pipefail
           xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" ci/build.log
+          tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.15000,11.58030
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \
@@ -47,8 +50,10 @@ jobs:
             -only-testing:PublitUITests/PublitUITests/testF26WebsiteStartLight \
             -only-testing:PublitUITests/PublitUITests/testF27WebsiteStartDark \
             -only-testing:PublitUITests/PublitUITests/testF29WebsiteMissed \
-            -only-testing:PublitUITests/PublitUITests/testF28WebsiteExtras 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
+            -only-testing:PublitUITests/PublitUITests/testF28WebsiteExtras \
+            -retry-tests-on-failure -test-iterations 2 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
           cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
+          tools/ci/sim.sh stop
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

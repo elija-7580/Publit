@@ -121,6 +121,7 @@ struct TripActionBar: View {
             }
         } label: {
             Label(isSaved ? L10n.t("Saved") : L10n.t("Save trip"), systemImage: isSaved ? "bookmark.fill" : "bookmark")
+                .confirmPulse(isSaved)
         }
         .buttonStyle(BarIconButtonStyle())
         .accessibilityIdentifier("saveTrip")

@@ -158,7 +158,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             val existing = saved.lines.firstOrNull { it.id == line.id || it.id == line.anyDirection.id }
             val isSaved = existing != null
             IconButton(onClick = { if (existing != null) favorites.removeLine(existing.id) else favorites.toggle(line) }) {
-                Icon(if (isSaved) Icons.Filled.Star else Icons.Filled.StarBorder, L10n.t(if (isSaved) "Saved line" else "Save line"))
+                ConfirmIcon(isSaved, Icons.Filled.Star, Icons.Filled.StarBorder, L10n.t(if (isSaved) "Saved line" else "Save line"))
             }
         }
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {

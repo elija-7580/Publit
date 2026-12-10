@@ -1,7 +1,7 @@
 {
  "entries": [
   {
-   "build": 157,
+   "build": 158,
    "version": "1.3",
    "date": "2026-12-10",
    "items": [
@@ -147,6 +147,215 @@
      "Gespeicherte Leihrad- und Scooter-Stationen auf der Startseite mit Live-Anzahl und üblichem Tagesverlauf; Leihstationen sind auf der Karte standardmäßig sichtbar.",
      "Nach einem Absturz fragt Publit einmal, ob Absturzberichte gesendet werden; „Report a problem“ geht jetzt direkt an uns statt per Mail.",
      "Standseilbahnen haben ein eigenes Symbol, die Suche lernt aus den gewählten Treffern, und ein Update-Hinweis erscheint, wenn eine neue Version nötig ist."
+    ]
+   }
+  },
+  {
+   "build": 157,
+   "version": "1.3",
+   "date": "2026-12-10",
+   "items": [
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Tidier route timeline",
+      "de": "Aufgeräumte Routenansicht",
+      "fr": "Chronologie d’itinéraire plus nette",
+      "it": "Cronologia del percorso più ordinata",
+      "es": "Cronología de ruta más ordenada",
+      "pt-PT": "Cronologia do percurso mais arrumada",
+      "nl": "Nettere routetijdlijn",
+      "pl": "Uporządkowana oś trasy",
+      "uk": "Охайніша шкала маршруту",
+      "ro": "Cronologie a rutei mai ordonată",
+      "cs": "Úhlednější časová osa trasy",
+      "sv": "Snyggare tidslinje för resan",
+      "el": "Πιο τακτοποιημένη χρονογραμμή διαδρομής",
+      "hu": "Rendezettebb útvonal-idővonal",
+      "tr": "Daha düzenli rota zaman çizelgesi"
+     },
+     "text": {
+      "en": "Times are shown in full and the line runs straight through every stop without gaps.",
+      "de": "Zeiten stehen jetzt vollständig da und die Linie läuft ohne Lücken gerade durch alle Halte.",
+      "fr": "Les heures s’affichent en entier et la ligne passe sans interruption par tous les arrêts.",
+      "it": "Gli orari sono mostrati per intero e la linea attraversa tutte le fermate senza interruzioni.",
+      "es": "Las horas se muestran completas y la línea pasa sin cortes por todas las paradas.",
+      "pt-PT": "As horas aparecem completas e a linha passa sem falhas por todas as paragens.",
+      "nl": "Tijden staan er nu volledig en de lijn loopt zonder onderbrekingen door alle haltes.",
+      "pl": "Godziny są widoczne w całości, a linia biegnie bez przerw przez wszystkie przystanki.",
+      "uk": "Час тепер показано повністю, а лінія проходить через усі зупинки без розривів.",
+      "ro": "Orele apar complet, iar linia trece fără întreruperi prin toate stațiile.",
+      "cs": "Časy jsou teď vidět celé a linka vede všemi zastávkami bez mezer.",
+      "sv": "Tiderna visas i sin helhet och linjen går utan avbrott genom alla hållplatser.",
+      "el": "Οι ώρες εμφανίζονται ολόκληρες και η γραμμή περνά χωρίς κενά από όλες τις στάσεις.",
+      "hu": "Az időpontok most teljesen látszanak, és a vonal megszakítás nélkül fut végig minden megállón.",
+      "tr": "Saatler artık tam görünüyor ve çizgi tüm duraklardan kesintisiz geçiyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route details: full times, one straight line through all stops, even spacing."
+    ],
+    "de": [
+     "Routendetails: vollständige Zeiten, eine gerade Linie durch alle Halte, gleiche Abstände."
+    ]
+   }
+  },
+  {
+   "build": 156,
+   "version": "1.3",
+   "date": "2026-12-09",
+   "items": [
+    {
+     "symbol": "bookmark",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Saving you can feel",
+      "de": "Speichern, das man spürt",
+      "fr": "Un enregistrement qui se sent",
+      "it": "Salvataggio che si sente",
+      "es": "Guardar que se nota",
+      "pt-PT": "Guardar que se sente",
+      "nl": "Opslaan dat je voelt",
+      "pl": "Zapisywanie, które czujesz",
+      "uk": "Збереження, яке відчуваєш",
+      "ro": "Salvare pe care o simți",
+      "cs": "Ukládání, které ucítíš",
+      "sv": "Spara så att du känner det",
+      "el": "Αποθήκευση που τη νιώθεις",
+      "hu": "Mentés, amit érzel",
+      "tr": "Hissedilen kaydetme"
+     },
+     "text": {
+      "en": "Saving a trip, stop, line or connection now gives a short pulse and a gentle tap.",
+      "de": "Speicherst du eine Fahrt, Haltestelle, Linie oder Verbindung, gibt es jetzt ein kurzes Aufpulsen und einen sanften Tipp.",
+      "fr": "Enregistrer un trajet, un arrêt, une ligne ou une connexion donne maintenant une brève pulsation et une légère vibration.",
+      "it": "Salvare un viaggio, una fermata, una linea o un collegamento ora dà un breve impulso e una leggera vibrazione.",
+      "es": "Al guardar un viaje, una parada, una línea o una conexión ahora hay un breve pulso y una vibración suave.",
+      "pt-PT": "Guardar uma viagem, paragem, linha ou ligação dá agora um breve pulso e uma vibração suave.",
+      "nl": "Een rit, halte, lijn of verbinding opslaan geeft nu een korte puls en een zachte tik.",
+      "pl": "Zapisanie przejazdu, przystanku, linii lub połączenia daje teraz krótki puls i delikatną wibrację.",
+      "uk": "Збереження поїздки, зупинки, лінії чи сполучення тепер дає короткий імпульс і легку вібрацію.",
+      "ro": "Salvarea unei călătorii, stații, linii sau conexiuni dă acum un scurt puls și o vibrație ușoară.",
+      "cs": "Uložení cesty, zastávky, linky nebo spojení teď krátce pulzuje a jemně zavibruje.",
+      "sv": "När du sparar en resa, hållplats, linje eller förbindelse kommer nu en kort puls och en lätt vibration.",
+      "el": "Η αποθήκευση διαδρομής, στάσης, γραμμής ή σύνδεσης δίνει τώρα έναν σύντομο παλμό και μια απαλή δόνηση.",
+      "hu": "Út, megálló, vonal vagy kapcsolat mentésekor most rövid pulzálás és enyhe rezgés jelez.",
+      "tr": "Bir yolculuğu, durağı, hattı veya bağlantıyı kaydetmek artık kısa bir nabız ve hafif bir titreşim verir."
+     }
+    },
+    {
+     "symbol": "rectangle.stack",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Routes open in place",
+      "de": "Routen öffnen sich an Ort und Stelle",
+      "fr": "Les itinéraires s’ouvrent sur place",
+      "it": "I percorsi si aprono sul posto",
+      "es": "Las rutas se abren en su sitio",
+      "pt-PT": "As rotas abrem no próprio lugar",
+      "nl": "Routes openen op hun plek",
+      "pl": "Trasy otwierają się na miejscu",
+      "uk": "Маршрути відкриваються на місці",
+      "ro": "Rutele se deschid pe loc",
+      "cs": "Trasy se otevírají na místě",
+      "sv": "Rutter öppnas på plats",
+      "el": "Οι διαδρομές ανοίγουν επί τόπου",
+      "hu": "Az útvonalak helyben nyílnak meg",
+      "tr": "Rotalar yerinde açılır"
+     },
+     "text": {
+      "en": "A route grows out of its row when you open it and folds back into it when you go back.",
+      "de": "Eine Route wächst beim Öffnen aus ihrer Zeile heraus und faltet sich beim Zurückgehen wieder hinein.",
+      "fr": "Un itinéraire s’agrandit depuis sa ligne quand vous l’ouvrez et s’y replie quand vous revenez.",
+      "it": "Un percorso si espande dalla sua riga quando lo apri e vi ritorna quando torni indietro.",
+      "es": "Una ruta crece desde su fila al abrirla y vuelve a ella al regresar.",
+      "pt-PT": "Uma rota cresce a partir da sua linha quando a abre e volta a ela quando regressa.",
+      "nl": "Een route groeit uit zijn rij als je hem opent en vouwt terug als je teruggaat.",
+      "pl": "Trasa wyrasta ze swojego wiersza po otwarciu i wraca do niego, gdy cofasz.",
+      "uk": "Маршрут виростає зі свого рядка, коли ви його відкриваєте, і згортається назад, коли повертаєтеся.",
+      "ro": "O rută crește din rândul ei când o deschizi și se strânge înapoi când revii.",
+      "cs": "Trasa při otevření vyroste ze svého řádku a při návratu se do něj zase složí.",
+      "sv": "En rutt växer ut ur sin rad när du öppnar den och viks tillbaka när du går tillbaka.",
+      "el": "Μια διαδρομή μεγαλώνει από τη γραμμή της όταν την ανοίγεις και επιστρέφει σε αυτήν όταν πας πίσω.",
+      "hu": "Az útvonal megnyitáskor a sorából nő ki, visszalépéskor pedig oda húzódik vissza.",
+      "tr": "Bir rota açtığınızda satırından büyür, geri döndüğünüzde ona katlanır."
+     }
+    },
+    {
+     "symbol": "exclamationmark.triangle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Shorter alert lists",
+      "de": "Kürzere Meldungslisten",
+      "fr": "Listes d’alertes plus courtes",
+      "it": "Elenchi di avvisi più brevi",
+      "es": "Listas de avisos más cortas",
+      "pt-PT": "Listas de avisos mais curtas",
+      "nl": "Kortere meldingslijsten",
+      "pl": "Krótsze listy komunikatów",
+      "uk": "Коротші списки повідомлень",
+      "ro": "Liste de alerte mai scurte",
+      "cs": "Kratší seznamy hlášení",
+      "sv": "Kortare störningslistor",
+      "el": "Συντομότερες λίστες ειδοποιήσεων",
+      "hu": "Rövidebb értesítéslisták",
+      "tr": "Daha kısa uyarı listeleri"
+     },
+     "text": {
+      "en": "With many alerts you see the two most important first and the rest with one tap.",
+      "de": "Bei vielen Meldungen siehst du zuerst die zwei wichtigsten, den Rest mit einem Tipp.",
+      "fr": "Avec beaucoup d’alertes, vous voyez d’abord les deux plus importantes, le reste d’un geste.",
+      "it": "Con molti avvisi vedi prima i due più importanti, il resto con un tocco.",
+      "es": "Con muchos avisos ves primero los dos más importantes y el resto con un toque.",
+      "pt-PT": "Com muitos avisos vê primeiro os dois mais importantes e o resto com um toque.",
+      "nl": "Bij veel meldingen zie je eerst de twee belangrijkste, de rest met één tik.",
+      "pl": "Przy wielu komunikatach najpierw widzisz dwa najważniejsze, resztę jednym dotknięciem.",
+      "uk": "Коли повідомлень багато, спершу видно два найважливіші, решту — одним дотиком.",
+      "ro": "La multe alerte vezi mai întâi cele două mai importante, restul cu o atingere.",
+      "cs": "Při mnoha hlášeních vidíš nejdřív dvě nejdůležitější, zbytek jedním klepnutím.",
+      "sv": "Vid många störningar ser du först de två viktigaste, resten med ett tryck.",
+      "el": "Με πολλές ειδοποιήσεις βλέπεις πρώτα τις δύο πιο σημαντικές και τις υπόλοιπες με ένα πάτημα.",
+      "hu": "Sok értesítésnél először a két legfontosabbat látod, a többit egy koppintással.",
+      "tr": "Çok sayıda uyarıda önce en önemli ikisini, kalanını tek dokunuşla görürsün."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Saving a trip, stop, line or connection pulses once and gives a light tap.",
+     "iOS: a route opens out of its row in the results and folds back into it.",
+     "Long alert lists show the two most important alerts, the rest behind \"Show all alerts\".",
+     "Live map: trains between Wien Westbahnhof and Meidling keep their real route.",
+     "iPad dark mode: selected rows are readable again.",
+     "NS trains: front and back of the train are no longer swapped in the boarding hint.",
+     "\"I'm already on board\" also finds late vehicles without live times.",
+     "Route search answers faster with less data.",
+     "A rating prompt may appear after a trip that arrived on time."
+    ],
+    "de": [
+     "Speichern einer Fahrt, Haltestelle, Linie oder Verbindung pulst einmal und gibt einen leichten Tipp.",
+     "iOS: Eine Route öffnet sich aus ihrer Zeile in den Ergebnissen und faltet sich wieder hinein.",
+     "Lange Meldungslisten zeigen die zwei wichtigsten Meldungen, den Rest hinter „Alle Meldungen zeigen“.",
+     "Live-Karte: Züge zwischen Wien Westbahnhof und Meidling behalten ihre echte Strecke.",
+     "iPad im dunklen Modus: Ausgewählte Zeilen sind wieder lesbar.",
+     "NS-Züge: Vorne und hinten sind im Einstiegshinweis nicht mehr vertauscht.",
+     "„Ich sitze schon drin“ findet auch verspätete Fahrzeuge ohne Echtzeit.",
+     "Die Routensuche antwortet schneller und mit weniger Daten.",
+     "Nach einer pünktlichen Fahrt kann eine Bitte um Bewertung erscheinen."
     ]
    }
   },

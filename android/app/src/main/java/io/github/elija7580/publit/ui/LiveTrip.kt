@@ -149,7 +149,12 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     }
     // At the destination the trip ends by itself.
     val finished = steps[live].kind == GuideStep.Kind.ARRIVE && TripGuide.isFinished(it, now, here)
-    LaunchedEffect(finished) { if (finished) TripSession.stop(ctx, store, trip) }
+    LaunchedEffect(finished) {
+        if (!finished) return@LaunchedEffect
+        // A trip that arrived on time is the moment to ask for a rating (`ReviewPrompt`).
+        io.github.elija7580.publit.core.ReviewPrompt.recordArrival(ctx, trip.itinerary, trip.id)
+        TripSession.stop(ctx, store, trip)
+    }
     // The get-off alert by location runs while the app is in front to start it (Android may not start it later).
     LaunchedEffect(trip.id) { io.github.elija7580.publit.notify.GetOffService.sync(ctx) }
 
@@ -373,7 +378,7 @@ private fun Section(title: String?, content: @Composable ColumnScope.() -> Unit)
 private fun stageLabel(step: GuideStep, it: Itinerary, destination: String): String {
     val leg = it.legs[step.legIndex]
     return when (step.kind) {
-        GuideStep.Kind.WALK -> L10n.f("Walk to %@", walkTarget(it, step.legIndex, destination))
+        GuideStep.Kind.WALK -> ModeStyle.goTo(walkTarget(it, step.legIndex, destination), leg.mode)
         GuideStep.Kind.WAIT -> leg.shownDirection?.let { d -> L10n.f("Take %@ towards %@", leg.lineName, d) } ?: L10n.f("Take %@", leg.lineName)
         GuideStep.Kind.RIDE -> L10n.f("Get off at %@", leg.to.name)
         GuideStep.Kind.ARRIVE -> L10n.f("Arrive at %@", destination)
@@ -570,8 +575,9 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     val walkSeconds = (remaining * pace).toInt()
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(28.dp)); Spacer(Modifier.width(10.dp))
-            Text(L10n.f("Walk to %@", target), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            // A stretch by bike or car shows and names its own way of getting there (Publit#308).
+            Icon(modeIcon(leg.mode), null, Modifier.size(28.dp)); Spacer(Modifier.width(10.dp))
+            Text(ModeStyle.goTo(target, leg.mode), fontWeight = FontWeight.Bold, fontSize = 20.sp)
         }
         // A tap shows the way on the map (Publit#322, iOS `liveWalkOnMap`).
         Row(Modifier.clickable(onClickLabel = L10n.t("Show on map"), onClick = onShowOnMap).heightIn(min = 44.dp),
@@ -1054,11 +1060,13 @@ internal enum class RailNode { NONE, STATION, STOP, YOU, FLAG }
 internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, node: RailNode, color: Color, done: Boolean,
                        selected: Boolean = false, small: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val ink = LocalInk.current
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
+    // One axis for every row: the time column fits "12:59 PM" on one line, each row at least 44 dp (iOS
+    // DiagramRow, feedback on build 156: times cut off as "9:32…" at the stations).
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 12.dp, end = 16.dp)
         .then(if (done) Modifier.alpha(0.55f) else Modifier), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.width(46.dp), horizontalAlignment = Alignment.End) {
-            time?.let { Text(it, fontSize = if (small) 13.sp else 14.sp, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1) }
+        Column(Modifier.width(if (Fmt.timePattern.startsWith("H")) 52.dp else 70.dp), horizontalAlignment = Alignment.End) {
+            time?.let { Text(it, fontSize = if (small) 13.sp else 14.sp, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, softWrap = false) }
             if (delay > 0) Text("+$delay", fontSize = 11.sp, color = ink.delay, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.width(10.dp))
@@ -1158,7 +1166,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                         node = if (here) RailNode.YOU else if (i == 0) RailNode.STATION else RailNode.NONE, color = color, done = done,
                         selected = step != null && step == shown, onClick = { step?.let(onShow) }) {
                         Column {
-                            Text(L10n.f("Walk to %@", walkTarget(it, i, destination)), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
+                            Text(ModeStyle.goTo(walkTarget(it, i, destination), leg.mode), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
                             Text(listOfNotNull(leg.distance?.let { d -> Fmt.distance(d) }, Fmt.duration(leg.duration)).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
                         }
                     }

@@ -464,7 +464,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             fun done() { prefs.edit().putBoolean(ONBOARDING_DONE_KEY, true).apply(); onboarding = false }
             OnboardingScreen(
                 onSkip = { requestLocation(); done() },
-                onTour = { done(); TourGuide.start() })
+                onTour = { done(); TourGuide.start(prefs.getBoolean(TAB_TICKETS_KEY, true)) })
         }
         // A moment of the logo while location and the first departures load underneath.
         var splash by remember { mutableStateOf(!onboarding) }
@@ -478,6 +478,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         AppUpdatePrompt(prefs, ready = !onboarding && !splash, onSettled = { updateSettled = true })
         // After a crash: one question whether reports may go to Publit's server, then as chosen (Settings → Diagnostics).
         CrashReportPrompt(prefs, ready = !onboarding && !splash && updateSettled)
+        ReviewAskDialog()
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash && updateSettled,
             onSupport = { nav.navigate("support") },
@@ -486,6 +487,21 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
         }
     }
+}
+
+/** Asks for a rating on Google Play after the third on-time trip (`ReviewPrompt`). */
+@Composable
+private fun ReviewAskDialog() {
+    var pending by io.github.elija7580.publit.core.ReviewPrompt.pending
+    if (!pending) return
+    val ctx = LocalContext.current
+    AlertDialog(
+        onDismissRequest = { pending = false },
+        title = { Text(io.github.elija7580.publit.core.L10n.t("Enjoying Publit?")) },
+        text = { Text(io.github.elija7580.publit.core.L10n.t("A rating on Google Play helps other people find Publit.")) },
+        confirmButton = { TextButton(onClick = { pending = false; io.github.elija7580.publit.core.ReviewPrompt.openStore(ctx) }) { Text(io.github.elija7580.publit.core.L10n.t("Rate Publit")) } },
+        dismissButton = { TextButton(onClick = { pending = false }) { Text(io.github.elija7580.publit.core.L10n.t("Not now")) } },
+    )
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)

@@ -40,6 +40,9 @@ data class RideDeparture(
         /** Walking (or other non-transit) time before the first ride. */
         fun walkSeconds(it: Itinerary): Int = it.legs.takeWhile { l -> !l.isTransit }.sumOf { l -> l.duration }
 
+        /** The main way to the first ride (its longest stretch): a drive or a bike ride shows its own symbol (iOS accessLeg). */
+        fun accessLeg(it: Itinerary): Leg? = it.legs.takeWhile { l -> !l.isTransit }.maxByOrNull { l -> l.duration }
+
         /**
          * The first ride's departure, or null for a walk-only route or when the walk is too short to matter.
          * `live` is false while offline: the last live time is then not shown as live.

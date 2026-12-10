@@ -441,6 +441,8 @@ extension Itinerary {
 /// neither closes the detail nor swallows the tap that opens it.
 struct OpenedRoute: Hashable, Identifiable {
     let itinerary: Itinerary
+    /// Opened from its row in the list: the page grows out of that row (`expandSource`).
+    var fromRow = false
     var id: String { itinerary.routeKey }
     static func == (a: OpenedRoute, b: OpenedRoute) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }

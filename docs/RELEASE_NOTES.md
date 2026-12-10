@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.3 (build 157) – 2026-12-10
+## Publit 1.3 (build 158) – 2026-12-10
 
 ### Deutsch
 
@@ -23,6 +23,42 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Saved bike and scooter docks on Home with their live count and usual day; bike and scooter docks are shown on the map by default.
 - After a crash Publit asks once whether to send crash reports; "Report a problem" now goes straight to us instead of by email.
 - Funiculars have their own icon, search learns from the results you pick, and an update prompt appears when a new version is needed.
+
+## Publit 1.3 (build 157) – 2026-12-10
+
+### Deutsch
+
+- Routendetails: vollständige Zeiten, eine gerade Linie durch alle Halte, gleiche Abstände.
+
+### English
+
+- Route details: full times, one straight line through all stops, even spacing.
+
+## Publit 1.3 (build 156) – 2026-12-09
+
+### Deutsch
+
+- Speichern einer Fahrt, Haltestelle, Linie oder Verbindung pulst einmal und gibt einen leichten Tipp.
+- iOS: Eine Route öffnet sich aus ihrer Zeile in den Ergebnissen und faltet sich wieder hinein.
+- Lange Meldungslisten zeigen die zwei wichtigsten Meldungen, den Rest hinter „Alle Meldungen zeigen“.
+- Live-Karte: Züge zwischen Wien Westbahnhof und Meidling behalten ihre echte Strecke.
+- iPad im dunklen Modus: Ausgewählte Zeilen sind wieder lesbar.
+- NS-Züge: Vorne und hinten sind im Einstiegshinweis nicht mehr vertauscht.
+- „Ich sitze schon drin“ findet auch verspätete Fahrzeuge ohne Echtzeit.
+- Die Routensuche antwortet schneller und mit weniger Daten.
+- Nach einer pünktlichen Fahrt kann eine Bitte um Bewertung erscheinen.
+
+### English
+
+- Saving a trip, stop, line or connection pulses once and gives a light tap.
+- iOS: a route opens out of its row in the results and folds back into it.
+- Long alert lists show the two most important alerts, the rest behind "Show all alerts".
+- Live map: trains between Wien Westbahnhof and Meidling keep their real route.
+- iPad dark mode: selected rows are readable again.
+- NS trains: front and back of the train are no longer swapped in the boarding hint.
+- "I'm already on board" also finds late vehicles without live times.
+- Route search answers faster with less data.
+- A rating prompt may appear after a trip that arrived on time.
 
 ## Publit 1.3 (build 155) – 2026-12-07
 

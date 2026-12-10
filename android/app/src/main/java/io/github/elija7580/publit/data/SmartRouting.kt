@@ -274,7 +274,11 @@ object SmartRouting {
             if (a.isDirect) return@filterIndexed true
             list.withIndex().none { (j, b) ->
                 if (j == i || b.isDirect || b.isCancelled) return@none false
-                val noWorse = b.startTime >= a.startTime && b.endTime <= a.endTime && transitChanges(b) <= transitChanges(a) && walks[j] <= walks[i] + 60
+                // More walking doesn't save a route that arrives clearly later: when the other one gets there at
+                // least 10 min earlier and walks no more extra than it saves, it wins (iOS build 114).
+                val saved = (a.endTime.epochSecond - b.endTime.epochSecond).toDouble()
+                val walkOk = walks[j] <= walks[i] + 60 || (saved >= Reach.LONG_WALK_MUST_SAVE_SECONDS && walks[j] - walks[i] <= saved)
+                val noWorse = b.startTime >= a.startTime && b.endTime <= a.endTime && transitChanges(b) <= transitChanges(a) && walkOk
                 val better = b.startTime > a.startTime || b.endTime < a.endTime || transitChanges(b) < transitChanges(a)
                 noWorse && better
             }

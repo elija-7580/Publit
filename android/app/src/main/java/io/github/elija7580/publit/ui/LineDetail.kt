@@ -92,7 +92,7 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
             val existing = saved.lines.firstOrNull { it.id == toSave.id || it.id == line.anyDirection.id }
             val isSaved = existing != null
             IconButton(onClick = { if (existing != null) favorites.removeLine(existing.id) else favorites.toggle(toSave) }) {
-                Icon(if (isSaved) Icons.Filled.Star else Icons.Filled.StarBorder, L10n.t(if (isSaved) "Saved line" else "Save line"))
+                ConfirmIcon(isSaved, Icons.Filled.Star, Icons.Filled.StarBorder, L10n.t(if (isSaved) "Saved line" else "Save line"))
             }
         }
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

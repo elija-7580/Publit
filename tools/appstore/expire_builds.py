@@ -44,6 +44,11 @@ def call(m, p, b=None):
     return r
 
 
+def build_key(b):
+    """Build numbers can have dots ("155.90", a side test build), so sort them as number tuples."""
+    return tuple(int(x) if x.isdigit() else 0 for x in str(b).split("."))
+
+
 def main():
     current = re.search(r'MARKETING_VERSION:\s*"?([0-9.]+)', open("project.yml").read()).group(1)
     if not re.fullmatch(r"[0-9]+(\.[0-9]+){1,2}", VERSION):
@@ -59,7 +64,18 @@ def main():
         builds = call("GET", f"/v1/builds?filter[preReleaseVersion]={v['id']}&limit=200").json()["data"]
         live = [b for b in builds if not b["attributes"].get("expired")]
         log("TestFlight", v["attributes"]["version"], f"{len(live)} active of {len(builds)} builds:",
-            " ".join(sorted((b["attributes"]["version"] for b in live), key=int)) or "-")
+            " ".join(sorted((b["attributes"]["version"] for b in live), key=build_key)) or "-")
+        # The newest build: is it processed and out to testers? ("I see nothing in TestFlight", 10.12.2026)
+        if live:
+            newest = max(live, key=lambda b: build_key(b["attributes"]["version"]))
+            try:
+                r = call("GET", f"/v1/builds/{newest['id']}/buildBetaDetail")
+                beta = ((r.json().get("data") or {}).get("attributes") or {}) if r.ok else {}
+            except ValueError:
+                beta = {}
+            log("  newest", newest["attributes"]["version"], "processing:", newest["attributes"].get("processingState"),
+                "uploaded:", newest["attributes"].get("uploadedDate"),
+                "internal:", beta.get("internalBuildState"), "external:", beta.get("externalBuildState"))
         if v["attributes"]["version"] == VERSION:
             target = live
     if target is None:

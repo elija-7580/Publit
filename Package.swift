@@ -137,6 +137,7 @@ let core = [
     "Shared/ActivityCue.swift",
     "CarPlay/CarPlayBoard.swift",
     "Util/ZipReader.swift",
+    "Util/ReviewPrompt.swift",
     "Models/GTFSCSV.swift",
     "Models/GTFSImport.swift",
     "Models/OwnTimetable.swift",

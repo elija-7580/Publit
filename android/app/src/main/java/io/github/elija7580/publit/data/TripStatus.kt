@@ -52,12 +52,11 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
             }
             if (now < it.startTime) {
                 val mins = ceil((it.startTime.toEpochMilli() - now.toEpochMilli()) / 60_000.0).toInt()
-                val head = when {
-                    mins <= 0 -> L10n.t("Leave now")
-                    mins < 60 && countdown -> L10n.f("Leave in %lld min", mins)
-                    else -> L10n.f("Leave at %@", Fmt.time(it.startTime, tz))
-                }
-                val det = transit.firstOrNull()?.let(::describe) ?: L10n.f("Walk %@", Fmt.duration(it.duration))
+                // "Departs in 4 min" / "Board here" when the route starts with the ride (iOS Reach.leaveText).
+                val head = if (mins <= 0 || (mins < Reach.COUNTDOWN_MINUTES && countdown)) Reach.leaveText(it, mins)
+                    else L10n.f("Leave at %@", Fmt.time(it.startTime, tz))
+                // A route without a ride names its vehicle: "Bike 12 min", not "Walk 12 min" (Publit#308).
+                val det = transit.firstOrNull()?.let(::describe) ?: ModeStyle.streetText(ModeStyle.mainWay(it), Fmt.duration(it.duration))
                 return TripStatus(Phase.BEFORE_LEAVING, it.startTime, head, det, delay)
             }
             val i = it.legs.indexOfFirst { l -> now < l.endTime }
@@ -74,9 +73,9 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
             }
             it.legs.drop(i + 1).firstOrNull { l -> l.isTransit }?.let { next ->
                 return TripStatus(if (i == 0) Phase.WALKING else Phase.TRANSFER, next.startTime,
-                    L10n.f("Walk to %@", next.from.name), describe(next), next.delayMinutes)
+                    ModeStyle.goTo(next.from.name, leg.mode), describe(next), next.delayMinutes)
             }
-            return TripStatus(Phase.WALKING, it.endTime, L10n.f("Walk to %@", last?.to?.name ?: L10n.t("destination")),
+            return TripStatus(Phase.WALKING, it.endTime, ModeStyle.goTo(last?.to?.name ?: L10n.t("destination"), leg.mode),
                 L10n.f("Arrive %@", Fmt.time(it.endTime, last?.to?.tz)), 0)
         }
 

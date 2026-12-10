@@ -20,7 +20,8 @@ jobs:
   upload:
     name: Archive and upload to TestFlight
     runs-on: xcode-27
-    timeout-minutes: 60
+    # Archive 7–12 min, sign and upload 2 min.
+    timeout-minutes: 35
     env:
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

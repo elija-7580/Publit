@@ -138,7 +138,7 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                         CommunityRow(Icons.Filled.AutoAwesome, L10n.t("What's new in Publit"), openWhatsNew)
                         Line()
                         // The guided tour of the first start, again: Settings closes and the tour begins.
-                        CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
+                        CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
                         Line()
                         // Found at once, not only under Diagnostics: sent from the app (no account), or on GitHub.
                         CommunityRow(Icons.Filled.BugReport, L10n.t("Report a problem")) { reportProblem = true }

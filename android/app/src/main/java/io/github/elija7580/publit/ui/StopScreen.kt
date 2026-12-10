@@ -151,7 +151,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 val place = io.github.elija7580.publit.data.SavedPlace(stopId, name, null, c.lat, c.lon, stopId, exact = if (exact) true else null)
                 val isSaved = saved.contains(place)
                 IconButton(onClick = { favorites.toggle(place) }) {
-                    Icon(if (isSaved) Icons.Filled.Star else Icons.Filled.StarBorder, L10n.t("Save"))
+                    ConfirmIcon(isSaved, Icons.Filled.Star, Icons.Filled.StarBorder, L10n.t("Save"))
                 }
             }
         }
