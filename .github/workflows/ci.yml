@@ -66,7 +66,22 @@ jobs:
         id: sim
         run: tools/ci/sim.sh boot
       - name: Generate project
-        run: brew install xcodegen && xcodegen generate
+        # The pinned release zip instead of Homebrew (brew took 5 min once on a busy runner, 10.12.2026).
+        # A wrong checksum or a failed download falls back to Homebrew.
+        env:
+          XCODEGEN_VERSION: "2.49.0"
+          XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
+        run: |
+          XG=xcodegen
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
+             && echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c - \
+             && unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; then
+            XG="$RUNNER_TEMP/xcodegen/bin/xcodegen"
+          else
+            echo "::warning::XcodeGen zip unavailable or checksum mismatch; using Homebrew"
+            brew install xcodegen
+          fi
+          "$XG" generate
       # Xcode's compilation cache (content-addressed, so the fresh checkout's file dates do not matter)
       # and the Swift packages. Saved from main only, so pull requests do not push it out of the 10 GB.
       - name: Restore the build cache

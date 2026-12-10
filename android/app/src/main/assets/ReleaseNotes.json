@@ -1,7 +1,7 @@
 {
  "entries": [
   {
-   "build": 159,
+   "build": 160,
    "version": "1.3",
    "date": "2026-12-10",
    "items": [
@@ -138,6 +138,62 @@
      "Live-Fahrt: Halte nur noch in der Fahrtübersicht.",
      "Aufgeräumtere Screens: lesbare zweite Zeilen, 12-Stunden-Zeiten einzeilig, Einstellungen mit Symbolen.",
      "Android: Abfahrten, Chips, Schalter und Segmente wie auf dem iPhone."
+    ]
+   }
+  },
+  {
+   "build": 159,
+   "version": "1.3",
+   "date": "2026-12-10",
+   "items": [
+    {
+     "symbol": "chart.bar.xaxis",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your statistics",
+      "de": "Deine Statistik",
+      "fr": "Vos statistiques",
+      "it": "Le tue statistiche",
+      "es": "Tus estadísticas",
+      "pt-PT": "As suas estatísticas",
+      "nl": "Jouw statistieken",
+      "pl": "Twoje statystyki",
+      "uk": "Ваша статистика",
+      "ro": "Statisticile tale",
+      "cs": "Vaše statistiky",
+      "sv": "Din statistik",
+      "el": "Τα στατιστικά σου",
+      "hu": "Statisztikáid",
+      "tr": "İstatistiklerin"
+     },
+     "text": {
+      "en": "Under Saved: your trips, kilometres, punctuality, lines and CO₂ saved, as charts and only on your phone.",
+      "de": "Unter Gespeichert: deine Fahrten, Kilometer, Pünktlichkeit, Linien und gespartes CO₂ als Diagramme, nur auf deinem Handy.",
+      "fr": "Dans Enregistrés : vos trajets, kilomètres, ponctualité, lignes et CO₂ économisé en graphiques, uniquement sur votre téléphone.",
+      "it": "In Salvati: i tuoi viaggi, chilometri, puntualità, linee e CO₂ risparmiata in grafici, solo sul tuo telefono.",
+      "es": "En Guardados: tus viajes, kilómetros, puntualidad, líneas y CO₂ ahorrado en gráficos, solo en tu móvil.",
+      "pt-PT": "Em Guardados: as suas viagens, quilómetros, pontualidade, linhas e CO₂ poupado em gráficos, só no seu telemóvel.",
+      "nl": "Onder Bewaard: je ritten, kilometers, stiptheid, lijnen en bespaarde CO₂ in grafieken, alleen op je telefoon.",
+      "pl": "W Zapisanych: twoje podróże, kilometry, punktualność, linie i zaoszczędzone CO₂ na wykresach, tylko na twoim telefonie.",
+      "uk": "У Збережених: ваші поїздки, кілометри, пунктуальність, лінії та зекономлений CO₂ на графіках, лише на вашому телефоні.",
+      "ro": "La Salvate: călătoriile, kilometrii, punctualitatea, liniile și CO₂ economisit în grafice, doar pe telefonul tău.",
+      "cs": "V Uložených: vaše cesty, kilometry, dochvilnost, linky a ušetřené CO₂ v grafech, jen ve vašem telefonu.",
+      "sv": "Under Sparat: dina resor, kilometer, punktlighet, linjer och sparad CO₂ som diagram, bara på din telefon.",
+      "el": "Στα Αποθηκευμένα: οι διαδρομές, τα χιλιόμετρα, η συνέπεια, οι γραμμές και το CO₂ που γλίτωσες σε γραφήματα, μόνο στο κινητό σου.",
+      "hu": "A Mentettek alatt: utaid, kilométereid, pontosság, vonalak és megtakarított CO₂ grafikonokon, csak a telefonodon.",
+      "tr": "Kaydedilenler altında: yolculukların, kilometrelerin, dakiklik, hatlar ve tasarruf edilen CO₂ grafiklerle, yalnızca telefonunda."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Your statistics under Saved: trips, kilometres, time on board, CO₂ saved, punctuality, your lines, when you travel and countries. Computed on your device only."
+    ],
+    "de": [
+     "Deine Statistik unter Gespeichert: Fahrten, Kilometer, Zeit an Bord, gespartes CO₂, Pünktlichkeit, deine Linien, wann du fährst und Länder. Nur auf deinem Gerät berechnet."
     ]
    }
   },

@@ -199,9 +199,9 @@ struct FavoritesView: View {
             .onDelete { idx in idx.map { upcoming[$0].id }.forEach { id in
                 LeaveReminder.cancel(id); Task { await LiveTripActivity.end(id) }; trips.remove(id)
             } }
-            if !trips.past().isEmpty || !trips.lostTime.isEmpty {
+            if !trips.past().isEmpty || !trips.lostTime.isEmpty || !trips.travelLog.isEmpty {
                 NavigationLink { PastTripsView() } label: {
-                    Label("Past trips", systemImage: "clock.arrow.circlepath")
+                    Label("Your statistics", systemImage: "chart.bar.xaxis")
                 }
                 .accessibilityIdentifier("pastTrips")
             }
@@ -221,7 +221,8 @@ struct FavoritesView: View {
     }
 }
 
-/// Trips that are over, newest first, under the "Lost time" card (#321). Swipe right to plan the same route again next week.
+/// "Your statistics" (Dec 2026): the charts of the user's own trips, the "Lost time" card (#321) and the
+/// trips that are over, newest first. Swipe right on a trip to plan the same route again next week.
 struct PastTripsView: View {
     @Environment(AppState.self) private var app
     @Environment(TripStore.self) private var trips
@@ -229,9 +230,10 @@ struct PastTripsView: View {
     var body: some View {
         let past = Array(trips.past().prefix(50))
         List {
-            // Lost time (#321) on top: what delays cost these trips.
+            TravelStatsSections()
+            // Lost time (#321): what delays cost these trips.
             if !past.isEmpty || !trips.lostTime.isEmpty { LostTimeSection() }
-            Section {
+            if !past.isEmpty { Section {
                 ForEach(past) { t in
                     NavigationLink { SavedTripView(tripId: t.id) } label: { SavedTripRow(trip: t).opacity(0.7) }
                         .swipeActions(edge: .leading) {
@@ -240,18 +242,15 @@ struct PastTripsView: View {
                         }
                 }
                 .onDelete { idx in idx.map { past[$0].id }.forEach(trips.remove) }
-            }
+            } header: {
+                Text("Past trips")
+            } }
         }
         .readableWidth()
         .inkList()
-        .overlay {
-            if past.isEmpty && trips.lostTime.isEmpty {
-                EmptyState(title: L10n.t("Past trips"), systemImage: "clock.arrow.circlepath")
-            }
-        }
         .onAppear { trips.recordLostTime() }
-        .navigationTitle("Past trips")
-        .screenTrail("Past trips")
+        .navigationTitle("Your statistics")
+        .screenTrail("Your statistics")
         .navigationBarTitleDisplayMode(.inline)
     }
 

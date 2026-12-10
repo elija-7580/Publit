@@ -2,7 +2,7 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
-## Publit 1.3 (build 159) – 2026-12-10
+## Publit 1.3 (build 160) – 2026-12-10
 
 ### Deutsch
 
@@ -15,6 +15,16 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - Live trip: the stops are only in the trip overview.
 - Tidier screens: readable second lines, 12-hour times on one line, settings with symbols.
 - Android: departures, chips, switches and segments like on iPhone.
+
+## Publit 1.3 (build 159) – 2026-12-10
+
+### Deutsch
+
+- Deine Statistik unter Gespeichert: Fahrten, Kilometer, Zeit an Bord, gespartes CO₂, Pünktlichkeit, deine Linien, wann du fährst und Länder. Nur auf deinem Gerät berechnet.
+
+### English
+
+- Your statistics under Saved: trips, kilometres, time on board, CO₂ saved, punctuality, your lines, when you travel and countries. Computed on your device only.
 
 ## Publit 1.3 (build 158) – 2026-12-10
 
