@@ -141,6 +141,9 @@ object TripNotifications {
         val changed = departing?.from?.let { p -> val a = io.github.elija7580.publit.data.TransitLabels.clean(p.track); val b = io.github.elija7580.publit.data.TransitLabels.clean(p.scheduledTrack); a != null && b != null && a != b } == true
         val then = if (live && riding && departing != null) L10n.f("Then: %@", L10n.f("%@ at %@", departing.lineName, Fmt.time(departing.startTime, departing.from.tz))) else null
         val delay = if (s.delayMinutes > 0) L10n.f("+%lld min", s.delayMinutes) else null
+        // Wish #65: on board, the stops to go in place of the countdown, if chosen and known from the location.
+        val stopsLeft = if (live && riding && ctx.getSharedPreferences("publit", Context.MODE_PRIVATE).getBoolean(GetOffAlerts.STOPS_KEY, false))
+            GetOffAlerts.stopsLeft(trip.id) else null
 
         val title = listOfNotNull(leg?.takeIf { live }?.lineName, s.headline).joinToString(" · ")
         // On board with location: the next stop and stops to go, from where the phone really is (iOS #69).
@@ -165,11 +168,11 @@ object TripNotifications {
         val big = (listOfNotNull(line2.ifEmpty { null }, then) + listOf("") + stages).joinToString("\n")
         val n = builder(ctx, LIVE, title, line2.ifEmpty { trip.toName }, trip.id)
             .setStyle(Notification.BigTextStyle().bigText(big))
-            .setSubText(listOfNotNull(trip.toName, delay).joinToString(" · "))
+            .setSubText(listOfNotNull(stopsLeft?.let { k -> if (k == 1) L10n.t("1 stop") else L10n.f("%lld stops", k) }, trip.toName, delay).joinToString(" · "))
             .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_NAVIGATION)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .apply {
-                if (live && s.nextEvent > now) {
+                if (live && s.nextEvent > now && stopsLeft == null) {
                     setWhen(s.nextEvent.toEpochMilli()).setShowWhen(true).setUsesChronometer(true)
                     if (Build.VERSION.SDK_INT >= 24) setChronometerCountDown(true)
                 }

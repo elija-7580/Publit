@@ -218,6 +218,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     var getOff by remember { mutableStateOf(io.github.elija7580.publit.data.GetOffAlert.current(prefs)) }
                     var rideCheck by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, true)) }
+                    var stopsInLive by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, false)) }
                     val askLocation = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
                         io.github.elija7580.publit.notify.GetOffService.sync(context)
                     }
@@ -239,6 +240,11 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             Line()
                             SwitchRow(L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
                                 rideCheck = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, it).apply()
+                            }
+                            // Wish #65: stops to go instead of the countdown in the live notification.
+                            Line()
+                            SwitchRow(L10n.t("Live notification: stops instead of time"), stopsInLive, enabled = getOff.usesLocation) {
+                                stopsInLive = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, it).apply()
                             }
                         }
                     }
@@ -463,7 +469,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
-    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),

@@ -101,6 +101,8 @@ private struct Countdown: View {
     /// False in the compact island: "60:56" instead of "1:00:56".
     var showsHours = true
     var body: some View {
+        // Wish #65: on board, the stops to go in place of the time, when chosen and known from the location.
+        if let n = state.stopsLeft { StopsLeft(count: n) } else {
         // One reading of the clock: with two, the event could fall between them and the range trap.
         let now = Date.now
         if let target = state.cue(at: now) {
@@ -112,6 +114,24 @@ private struct Countdown: View {
         } else {
             Text(state.arrival, style: .time)
         }
+        }
+    }
+}
+
+/// "3 stops" where there is room, else a stop symbol and the number (the narrow Dynamic Island).
+private struct StopsLeft: View {
+    let count: Int
+    var body: some View {
+        ViewThatFits {
+            Text(verbatim: Fmt.stops(count))
+            HStack(spacing: 2) {
+                Image(systemName: "smallcircle.filled.circle")
+                Text(verbatim: "\(count)")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: Fmt.stops(count)))
+        }
+        .monospacedDigit()
     }
 }
 
