@@ -1175,17 +1175,23 @@ struct TimelineLegRow: View {
         .accessibilityIdentifier("showLegOnMap")
     }
 
+    /// "Board at …" / "Get off at …" over the full width, platform, time and delay in one line under it
+    /// (UI audit on build 157: beside the name as columns they broke "Get off at Flughafen München" into three lines).
     private func stop(_ title: String, track: String?, time: Date?, delay: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        let platform = TransitLabels.clean(track)
+        return VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: title).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-            if let t = TransitLabels.clean(track) {
-                Text(L10n.f("Platform %@", t)).font(.footnote).foregroundStyle(.secondary)
+            if platform != nil || time != nil || delay > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if let time {
+                        Text(Fmt.time(time, tz: leg.to.tz)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    if delay > 0 { Text(L10n.f("+%lld min", delay)).font(.footnote).foregroundStyle(Color.delay) }
+                    if let platform {
+                        Text(L10n.f("Platform %@", platform)).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
             }
-            Spacer(minLength: 4)
-            if let time {
-                Text(Fmt.time(time, tz: leg.to.tz)).font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary)
-            }
-            if delay > 0 { Text(L10n.f("+%lld min", delay)).font(.footnote).foregroundStyle(Color.delay) }
         }
     }
 }
