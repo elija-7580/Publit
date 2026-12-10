@@ -338,8 +338,11 @@ private struct ListOffset: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
+            // Clamped just past where the map is fully gone (`MapHeroOverList.gone`, `MapHeroLayer`'s own
+            // limit): further down the list the value no longer changes, so scrolling there no longer
+            // redraws the map layer and the bar on every frame (Time Profiler, Nearby, 10.12.2026).
             content.onScrollGeometryChange(for: CGFloat.self) { geo in
-                -(geo.contentOffset.y + geo.contentInsets.top)
+                max(-(geo.contentOffset.y + geo.contentInsets.top), -(MapHero.height + 401))
             } action: { _, now in
                 offset = now
             }

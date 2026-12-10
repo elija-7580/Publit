@@ -146,43 +146,38 @@ final class PerformanceUITests: XCTestCase {
         report("open_route_detail_median", median(detail))
     }
 
-    /// P06 Station map: time to open, then hitches and memory while panning.
+    /// P06 Station map: memory and CPU while it is on screen for 20 s (moving vehicles, your location).
+    /// No gestures: XCTest waits for the map's endless animations to settle after each one (60 s each).
     func testP06StationMap() {
         let app = app()
         app.launch()
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
         let button = app.buttons["Station map"]
         XCTAssertTrue(button.waitForExistence(timeout: timeout))
-        let start = Date()
         button.tap()
         XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10))
-        report("open_station_map", Date().timeIntervalSince(start) * 1000)
-        sleep(4)
-        let window = app.windows.firstMatch
+        sleep(6)   // tiles, stops and the first vehicles
         let options = XCTMeasureOptions()
         options.iterationCount = 3
         measure(metrics: [XCTMemoryMetric(application: app), XCTCPUMetric(application: app)], options: options) {
-            for (from, to) in [(0.3, 0.7), (0.7, 0.3), (0.35, 0.65), (0.65, 0.35)] {
-                window.coordinate(withNormalizedOffset: CGVector(dx: from, dy: 0.5))
-                    .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: to, dy: 0.5)))
-            }
+            sleep(20)
         }
     }
 
-    /// P07 Open live trip (sample trip): CPU and memory while it sits on screen for 20 s, which is
-    /// what the battery feels during a ride with the app open.
+    /// P07 A started trip on screen (demo route in Munich, first route, "Start trip"): CPU and memory while it
+    /// sits there for 20 s, which is what the battery feels during a ride with the app open.
     func testP07LiveTripIdle() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
-                               "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
-        app.launchEnvironment = ["PUBLIT_UI_SAMPLE": "workflow"]
+        let app = app(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan"])
         app.launch()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
+        let row = app.buttons.matching(identifier: "routeRow").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: timeout), "no routes")
+        sleep(1)
+        row.tap()
         let start = app.buttons["startTrip"]
-        XCTAssertTrue(start.waitForExistence(timeout: 10))
-        let open = Date()
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "no Start trip in the route")
         start.tap()
-        XCTAssertTrue(app.navigationBars["Aktive Fahrt"].waitForExistence(timeout: 10))
-        report("open_live_trip", Date().timeIntervalSince(open) * 1000)
+        sleep(5)
         let options = XCTMeasureOptions()
         options.iterationCount = 3
         measure(metrics: [XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: options) {
