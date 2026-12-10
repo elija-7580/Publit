@@ -80,7 +80,7 @@ No system `.bordered`, `.borderedProminent`, `.blue` or materials. Destructive a
 
 ### Cards, rows and notices
 - Route row (`ItineraryRow`): times + duration on one line; timeline bar (rides in line colour with the line name, walks as dots, waiting dashed; minutes under rides and under walks of 3 min or more); boarding line; changes; notices. The recommended route is marked by its "Recommended" line (sparkles), not by a different position and not by a coloured bar at its edge (removed 11 Dec 2026, feedback).
-- Notices: `Notice` (coloured edge + symbol, ink text; only critical is tinted) and `InlineNotice` for one line in a row (footnote, like every secondary line).
+- Notices: `Notice` (coloured symbol, ink text; only critical is tinted; no coloured edge or stripe at the side of any card, feedback 11 Dec 2026) and `InlineNotice` for one line in a row (footnote, like every secondary line).
 - Leave card (`LeaveHero`): the one number that decides, each time once.
 - Region line (`RegionTicketRow`): "Venice · ACTV", a ticket symbol, one sentence on where to buy, a link to fares.
 

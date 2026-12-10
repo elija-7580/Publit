@@ -191,7 +191,8 @@ struct Notice: View {
     }
 }
 
-/// The card behind a notice row: a 4 pt edge in its colour.
+/// The card behind a notice row: the surface, lightly tinted for a critical one. No coloured edge
+/// (removed 11 Dec 2026, feedback: no stripes at the side); the colour is in the symbol.
 struct NoticeBackground: View {
     let tint: Color
     var tinted = false
@@ -199,7 +200,6 @@ struct NoticeBackground: View {
     var body: some View {
         Color.surface
             .overlay(tinted ? tint.opacity(0.07) : Color.clear)
-            .overlay(alignment: .leading) { tint.frame(width: 4) }
     }
 }
 
