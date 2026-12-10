@@ -97,6 +97,26 @@
                 <data android:mimeType="application/vnd.apple.pkpass" />
                 <data android:mimeType="application/vnd-com.apple.pkpass" />
             </intent-filter>
+            <!-- A booking's calendar file or a saved email opened in Publit: read as a ticket on the phone (owner, 2026-12-10) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="message/rfc822" />
+            </intent-filter>
+            <!-- A ticket file shared to Publit from another app (Mail, Files, a browser): read on the phone -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="message/rfc822" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/vnd.apple.pkpass" />
+                <data android:mimeType="application/vnd-com.apple.pkpass" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
         <receiver android:name=".notify.ReminderReceiver" android:exported="false" />
         <!-- A usual route's check before you leave and at 20:00 the evening before (inexact alarms; re-armed by BootReceiver). -->

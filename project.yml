@@ -80,6 +80,15 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [com.apple.pkpass]
+          # A booking's calendar file and a saved email (owner, 2026-12-10): read on the device.
+          - CFBundleTypeName: Ticket calendar file
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.calendar-event, com.apple.ical.ics]
+          - CFBundleTypeName: Ticket email
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.apple.mail.email, public.email-message]
           # Own GTFS timetables (#171): a .zip shared from Files, Mail or Safari.
           - CFBundleTypeName: GTFS timetable
             CFBundleTypeRole: Viewer

@@ -5,6 +5,8 @@ package io.github.elija7580.publit.sherlane
 
 import android.content.Context
 import io.github.elija7580.publit.data.SherlaneClient
+import io.github.elija7580.publit.data.apiJson
+import kotlinx.serialization.json.jsonObject
 import io.github.elija7580.publit.tickets.TicketDraft
 import kotlinx.serialization.Serializable
 
@@ -35,12 +37,17 @@ data class ReadingExtraction(
     val destinationName: String? = null,
 )
 
-/** An upload's reading form (`importedtickets/uploads/{blobKey}/reading`), answered once the reading has ended. */
+/**
+ * An upload's reading form (`importedtickets/uploads/{blobKey}/reading`), answered once the reading has ended. [fields] is the same
+ * extraction with every field it has (operator, price, times), which the ticket sync applies over the ticket here.
+ */
 @Serializable
 data class ReadingForm(
     val blobKey: String = "",
     val extraction: ReadingExtraction? = null,
-)
+) {
+    @kotlinx.serialization.Transient var fields: TextReading? = null
+}
 
 enum class ReadingCardKind { READY, FAILED }
 
@@ -100,7 +107,14 @@ object TicketReadings {
     }
 
     /** The form of a reading that has ended. The server answers 409 while it still waits, which throws. */
-    suspend fun form(blobKey: String): ReadingForm = SherlaneClient.get<ReadingForm>("importedtickets/uploads/$blobKey/reading")
+    suspend fun form(blobKey: String): ReadingForm {
+        val bytes = SherlaneClient.bearerCall("GET", "importedtickets/uploads/$blobKey/reading", emptyMap(), null).decodeToString()
+        val form = apiJson.decodeFromString(ReadingForm.serializer(), bytes)
+        form.fields = runCatching {
+            apiJson.parseToJsonElement(bytes).jsonObject["extraction"]?.let { apiJson.decodeFromJsonElement(TextReading.serializer(), it) }
+        }.getOrNull()
+        return form
+    }
 
     @Serializable
     private object NoBody

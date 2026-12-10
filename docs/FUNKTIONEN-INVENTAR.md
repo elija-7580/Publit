@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**325 Views, 11 App Intents, 5 Widgets in 122 Dateien.**
+**328 Views, 11 App Intents, 5 Widgets in 123 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -48,6 +48,10 @@
 - Views: `SherlaneAccountView`
 - Sichtbare Texte: Sherlane account · Email · Password · Sign in · Create account · Continue with Google
 
+## `Sources/Sherlane/SherlaneTicketViews.swift`
+- Views: `SherlaneAiReadingSection`, `PassAccountSection`, `PassPasteTextView`
+- Sichtbare Texte: Read tickets with AI · Reading tickets with AI is not offered right now. · Couldn't load this setting just now. · Tickets · On your Sherlane account · Not on your account yet · Read this ticket with AI · The file goes to your Sherlane account and is read by an AI service. You check what it read before it is saved. · Read pasted text with your account · Check what the AI read · Keep it as it is · The AI could not read this ticket. · Read again · Checked. It goes to your account with the next sync. · The AI is reading this ticket… · Stop waiting · This ticket's file is too large for your account. · The AI does not read this file. It stays as Publit read it. · Ticket text · Your Sherlane account reads the text. Nothing is saved until you check it, and the changes stay on this iPhone. · Read pasted text · Cancel · Read
+
 ## `Sources/Sherlane/SherlaneWalletViews.swift`
 - Views: `SherlaneTicketsCard`, `SherlaneWalletScreen`, `SherlaneTicketView`
 - Sichtbare Texte: Wallet and Sherlane tickets · Balance %@ · Shop · Search and order tickets from the sellers · Wallet · No wallet yet. It is made with your first top-up or purchase. · Balance · Held for orders · Available · No payments yet. · Payment history · The latest payments of your Sherlane wallet. · No tickets bought through Sherlane yet. · Bought tickets · No tickets kept on your account. · Imported tickets · Tickets bought elsewhere and kept on your Sherlane account. · Loading… · Try again · %1$@ – %2$@ · Valid until %@ · Valid from %@ · Ticket code · Reference · Status · Valid from · Valid until · Price · Sold by · Times are shown in this iPhone's time zone.
@@ -73,7 +77,7 @@
 
 ## `Sources/Tickets/Views/PassDetailView.swift`
 - Views: `PassDetailView`, `FullScreenCodeView`
-- Sichtbare Texte: Ticket deleted · Expired on %@ · Show original · Plan around this ticket · Notes · Edit · Delete · More · Ticket image unavailable · Original ticket · Done · Delete this ticket? · Delete ticket · The copy and its original are removed from this iPhone. · %@ code
+- Sichtbare Texte: Ticket deleted · Expired on %@ · Used on %@ · Times are in the ticket's time zone (%@). · Mark as used · Show original · Open the imported file · Plan around this ticket · Notes · Edit · Delete · More · Ticket image unavailable · Original ticket · Done · Delete this ticket? · Delete ticket · The copy and its original are removed from this iPhone. · Mark this ticket as used? · This can't be undone. On your Sherlane account the ticket is marked as used too. · %@ code
 
 ## `Sources/Tickets/Views/PassEditorView.swift`
 - Views: `PassEditorView`
@@ -81,7 +85,7 @@
 
 ## `Sources/Tickets/Views/PassImportView.swift`
 - Views: `PassImportView`, `PagePicker`, `PDFPageChoice`
-- Sichtbare Texte: Reading ticket… · This file could not be read. · Try another file · Cancel · The photo could not be loaded. · Photo or screenshot · PDF, image or Wallet pass · Scan a paper ticket · Add ticket · Which page is the ticket? · Choose page · Page %lld
+- Sichtbare Texte: Reading ticket… · This file could not be read. · Try another file · Cancel · The photo could not be loaded. · Photo or screenshot · PDF, image, Wallet pass, calendar or email file · Scan a paper ticket · Add ticket · Which page is the ticket? · Choose page · Page %lld
 
 ## `Sources/Tickets/Views/PassWalletView.swift`
 - Views: `PassWalletView`, `PassCards`, `PassArchiveButton`

@@ -4,7 +4,7 @@
 import Foundation
 import Observation
 
-/// Keeps the saved trips, the favourite stops and the usual routes of this iPhone and of the Sherlane account the same,
+/// Keeps the saved trips, the favourite stops, the usual routes and the tickets of this iPhone and of the Sherlane account the same,
 /// while the rider is signed in (owner, 2026-12-09). Everything lives on the iPhone first and works signed out; signing in
 /// copies what the account lacks up and what this iPhone lacks down (`SherlaneSyncPlan`), and later syncs carry deletions
 /// both ways. Signing out keeps everything here and forgets only which item is which on the account.
@@ -20,9 +20,12 @@ final class SherlaneSync {
     private(set) var lastSynced: Date?
     /// Why the last sync failed, in the rider's words; nil after a sync that worked.
     private(set) var failure: String?
+    /// The tickets here that are also on the account (pass ids), for the ticket screens.
+    private(set) var passesOnAccount: Set<String> = []
 
     @ObservationIgnored private weak var trips: TripStore?
     @ObservationIgnored private weak var favorites: FavoritesStore?
+    @ObservationIgnored private weak var passes: PassStore?
     @ObservationIgnored private let usual: UsualRouteStore
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var soon: Task<Void, Never>?
@@ -40,17 +43,26 @@ final class SherlaneSync {
     }
 
     private static let stationsKey = "sherlane.sync.stations"
+    /// The tickets' own state (`SherlaneTicketSyncState`), apart from the other kinds.
+    private static let ticketsKey = "sherlane.sync.tickets"
     /// A sync started by the app (opening it) waits this long after the last one.
     private static let dueAfter: TimeInterval = 10 * 60
 
     init(usual: UsualRouteStore = .shared, defaults: UserDefaults = .standard) {
         self.usual = usual
         self.defaults = defaults
+        passesOnAccount = Set(ticketState().links.keys)
     }
 
-    func attach(trips: TripStore, favorites: FavoritesStore) {
+    func attach(trips: TripStore, favorites: FavoritesStore, passes: PassStore? = nil) {
         self.trips = trips
         self.favorites = favorites
+        self.passes = passes
+    }
+
+    /// Whether a ticket here is also on the account (signed in, and synced at least once).
+    func isOnAccount(_ passId: String) -> Bool {
+        SherlaneAuth.shared.isSignedIn && passesOnAccount.contains(passId)
     }
 
     /// After a local change: one sync a few seconds later, while signed in.
@@ -77,6 +89,13 @@ final class SherlaneSync {
         soon?.cancel()
         for kind in Kind.allCases { defaults.removeObject(forKey: kind.key) }
         defaults.removeObject(forKey: Self.stationsKey)
+        defaults.removeObject(forKey: Self.ticketsKey)
+        passesOnAccount = []
+        SherlaneTicketReadingConsent.shared.signedOut()
+        // A ticket waiting for an AI reading of the account it left stays as Publit read it.
+        if let passes {
+            for pass in passes.passes where pass.readingKey != nil { passes.forgetReading(pass.id) }
+        }
         lastSynced = nil
         failure = nil
     }
@@ -92,6 +111,8 @@ final class SherlaneSync {
                 try await syncUsualRoutes()
                 if let trips { try await syncTrips(trips) }
                 if let favorites { try await syncStops(favorites) }
+                // Tickets last: a ticket's trip is found through the trips just synced.
+                if let passes { try await syncTickets(passes) }
                 lastSynced = .now
                 failure = nil
             } catch {
@@ -294,6 +315,182 @@ final class SherlaneSync {
 
     private func saveStationRefs(_ refs: [String: StationRef]) {
         if let data = try? JSONEncoder().encode(refs) { defaults.set(data, forKey: Self.stationsKey) }
+    }
+
+    // MARK: Tickets
+
+    private func ticketState() -> SherlaneTicketSyncState {
+        guard let data = defaults.data(forKey: Self.ticketsKey),
+              let state = try? JSONDecoder().decode(SherlaneTicketSyncState.self, from: data) else { return SherlaneTicketSyncState() }
+        return state
+    }
+
+    private func saveTicketState(_ state: SherlaneTicketSyncState) {
+        if let data = try? JSONEncoder().encode(state) { defaults.set(data, forKey: Self.ticketsKey) }
+        passesOnAccount = Set(state.links.keys)
+    }
+
+    /// Tickets (owner, 2026-12-10): they live on this iPhone and work signed out; signed in, the account gets what it lacks
+    /// (with the file the ticket came from), this iPhone gets what it lacks (with the file and the code's image), and
+    /// deletions and "used" go both ways. A ticket deleted here that the account keeps as a record (used or expired) is
+    /// remembered as dropped and never comes back. Edits of a ticket on both sides stay on their side: the account has no
+    /// way to change a ticket's details.
+    private func syncTickets(_ passes: PassStore) async throws {
+        let server = try await SherlaneTicketService.list()
+        let local = passes.passes.map { SherlaneTicketSyncPlan.Local(id: $0.id, waitsForReading: $0.waitsForReading) }
+        let remote = server.map { SherlaneTicketSyncPlan.Remote(key: String($0.id), clientId: $0.clientId, status: $0.status) }
+        let planned = SherlaneTicketSyncPlan.plan(local: local, server: remote, state: ticketState())
+        let plan = planned.plan
+        var state = planned.state
+        let byKey = Dictionary(server.map { (String($0.id), $0) }, uniquingKeysWith: { a, _ in a })
+
+        for id in plan.deleteLocal {
+            passes.remove(id)
+            state.links[id] = nil
+        }
+        for key in plan.deleteRemote {
+            guard let ticketId = Int(key) else { continue }
+            do {
+                try await SherlaneTicketService.cancel(id: ticketId)
+            } catch let problem as ApiProblem where problem.status == 404 {
+                continue
+            } catch let problem as ApiProblem where problem.status == 400 {
+                // Used or expired: the account keeps it as a record. It stays gone here.
+                state.dropped.insert(key)
+            }
+        }
+        // A ticket deleted here is no longer linked: its account ticket is cancelled or dropped now.
+        state.links = state.links.filter { passes.pass($0.key) != nil }
+        for id in plan.kept {
+            guard let pass = passes.pass(id), let key = state.links[id], let ticket = byKey[key], let ticketId = Int(key) else { continue }
+            switch SherlaneTicketSyncPlan.statusMove(usedHere: pass.isUsed, remoteStatus: ticket.status) {
+            case .markUsedOnAccount:
+                do { try await SherlaneTicketService.markUsed(id: ticketId) } catch let problem as ApiProblem where problem.status == 400 {
+                    HangLog.shared.note("sherlane sync: ticket status not taken")
+                }
+            case .markUsedHere:
+                passes.markUsed(id, at: ticket.updatedAt.flatMap(SherlaneDates.parse) ?? .now)
+            case .none:
+                break
+            }
+        }
+        for id in plan.create {
+            guard let pass = passes.pass(id) else { continue }
+            do {
+                let created = try await createOnAccount(pass, passes)
+                state.links[id] = String(created.id)
+                if pass.isUsed { try? await SherlaneTicketService.markUsed(id: created.id) }
+                if pass.readingKey != nil { passes.forgetReading(id) }
+            } catch let problem as ApiProblem where problem.status == 400 || problem.status == 409 {
+                // The account refused this one ticket (a duplicate, its limit, an upload that is gone): it stays here, the
+                // others go on. An AI reading's upload that is gone is forgotten, so the next sync sends the file again.
+                if problem.status == 400, pass.readingKey != nil { passes.forgetReading(id) }
+                HangLog.shared.note("sherlane sync: ticket not taken (\(problem.code ?? String(problem.status)))")
+            }
+        }
+        let tripLinks = self.state(.trips).links
+        for key in plan.adopt {
+            guard let ticketId = Int(key) else { continue }
+            let ticket = try await SherlaneTicketService.get(id: ticketId)
+            let localId = SherlaneSyncPlan.uuidKey(ticket.clientId).flatMap { passes.pass($0) == nil ? $0 : nil } ?? UUID().uuidString
+            var pass = SherlaneTicketMapping.pass(from: ticket, id: localId)
+            if let journey = ticket.journeyId, let trip = tripLinks.first(where: { $0.value == String(journey) })?.key {
+                pass.tripId = trip
+            }
+            let files = await accountFiles(ticket, pass: &pass)
+            let saved = try await passes.add(pass, document: files?.data, kind: files?.kind, page: 0)
+            state.links[saved.id] = key
+            if let journey = ticket.journeyId { state.trips[key] = String(journey) }
+        }
+        try await syncTicketTrips(passes, state: &state, byKey: byKey, tripLinks: tripLinks)
+        saveTicketState(SherlaneTicketSyncPlan.rebased(state))
+    }
+
+    /// Puts one ticket of this iPhone on the account: its file first (the original as imported, else the shown PDF or
+    /// image), then the ticket naming that upload. A checked AI reading names its own upload. A file the account refuses
+    /// (too large, its upload quota) leaves the ticket without its file, said by the source Manual.
+    private func createOnAccount(_ pass: TicketPass, _ passes: PassStore) async throws -> SherlaneImportedTicket {
+        var pass = pass
+        if pass.timeZone == nil {
+            // The times were read or typed in the phone's zone; the ticket keeps that zone from now on.
+            pass.timeZone = TimeZone.current.identifier
+            passes.update(pass)
+        }
+        let zone = pass.displayZone
+        let source = pass.importSource
+        var blobKey: String?
+        if let key = pass.readingKey, pass.readingChecked == true {
+            blobKey = key
+        } else if let file = passes.accountFile(pass) {
+            do {
+                let upload = try await SherlaneTicketService.upload(file.data, fileName: file.name, mimeType: file.mime, asyncReading: false)
+                blobKey = upload.key(forPage: file.page)
+            } catch let problem as ApiProblem where [400, 409, 413, 415].contains(problem.status) {
+                HangLog.shared.note("sherlane sync: ticket file not taken (\(problem.code ?? String(problem.status)))")
+            }
+        }
+        return try await SherlaneTicketService.create(SherlaneTicketMapping.createRequest(pass, zone: zone, blobKey: blobKey, source: source))
+    }
+
+    /// The files of an account ticket for this iPhone: the checked image of its code when Publit cannot draw the code
+    /// again, else the original PDF or image. A file that cannot be fetched now leaves the ticket without it (the ticket
+    /// then says "Ticket image unavailable"); its details and code still come.
+    private func accountFiles(_ ticket: SherlaneImportedTicket, pass: inout TicketPass) async -> (data: Data, kind: TicketPass.Document.Kind)? {
+        guard ticket.filesRemovedAt == nil else { return nil }
+        if (ticket.gateKind ?? 0) > 0, pass.barcode?.format.canRedraw != true,
+           let png = try? await SherlaneTicketService.code(id: ticket.id), !png.isEmpty {
+            if var code = pass.barcode {
+                code.region = TicketPass.Barcode.Region(x: 0, y: 0, width: 1, height: 1)
+                pass.barcode = code
+            }
+            return (png, .image)
+        }
+        guard let type = ticket.sourceFileContentType?.lowercased(), type == "application/pdf" || type.hasPrefix("image/"),
+              let data = try? await SherlaneTicketService.file(id: ticket.id), !data.isEmpty,
+              data.count <= PassStore.maxDocumentBytes else { return nil }
+        return (data, type == "application/pdf" ? .pdf : .image)
+    }
+
+    /// Which saved trip each linked ticket is on, both ways (`journeys/{id}/tickets`). A ticket whose trip is not on the
+    /// account (not synced) is left as it is.
+    private func syncTicketTrips(_ passes: PassStore, state: inout SherlaneTicketSyncState, byKey: [String: SherlaneImportedTicket],
+                                 tripLinks: [String: String]) async throws {
+        for (passId, key) in state.links {
+            guard let pass = passes.pass(passId), let ticketId = Int(key) else { continue }
+            let account = byKey[key]?.journeyId.map(String.init)
+            var here: String?
+            if let tripId = pass.tripId {
+                guard let journey = tripLinks[tripId] else { continue }
+                here = journey
+            }
+            switch SherlaneTicketSyncPlan.tripMove(here: here, account: account, base: state.trips[key]) {
+            case .none:
+                state.trips[key] = account
+            case .push(let add, let remove):
+                do {
+                    if let add, let journeyId = Int(add) {
+                        try await SherlaneTicketService.addToTrip(journeyId: journeyId, ticketId: ticketId)
+                    } else if let remove, let journeyId = Int(remove) {
+                        try await SherlaneTicketService.removeFromTrip(journeyId: journeyId, ticketId: ticketId)
+                    }
+                    state.trips[key] = add
+                } catch let problem as ApiProblem where [400, 404, 409].contains(problem.status) {
+                    // A usual route or a cancelled trip takes no tickets; the link stays here only.
+                    HangLog.shared.note("sherlane sync: ticket trip not taken (\(problem.code ?? String(problem.status)))")
+                    state.trips[key] = account
+                }
+            case .pull(let journey):
+                var changed = pass
+                if let journey {
+                    guard let trip = tripLinks.first(where: { $0.value == journey })?.key else { continue }
+                    changed.tripId = trip
+                } else {
+                    changed.tripId = nil
+                }
+                passes.update(changed)
+                state.trips[key] = journey
+            }
+        }
     }
 
     /// A delete the account answers 404 for is done already (another phone was first).

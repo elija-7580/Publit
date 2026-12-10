@@ -79,11 +79,48 @@ final class SherlaneClient: @unchecked Sendable {
         _ = try await send("DELETE", path, query: [], body: nil, authorized: true)
     }
 
+    /// A DELETE that names what to remove in its body (`DELETE journeys/{id}/tickets`).
+    func delete<B: Encodable>(_ path: String, body: B) async throws {
+        _ = try await send("DELETE", path, query: [], body: try encode(body), authorized: true)
+    }
+
+    /// One file as `multipart/form-data` (field `file`), with plain form fields beside it (`reading=async`).
+    func upload<T: Decodable>(_ path: String, fileName: String, mimeType: String, data: Data, fields: [String: String] = [:]) async throws -> T {
+        let boundary = "publit-" + UUID().uuidString
+        let body = Self.multipart(boundary: boundary, fileName: fileName, mimeType: mimeType, data: data, fields: fields)
+        return try APITransport.decode(T.self, from: try await send("POST", path, query: [], body: body,
+                                                                    contentType: "multipart/form-data; boundary=\(boundary)",
+                                                                    authorized: true))
+    }
+
+    /// The multipart body of one file and its fields. Pure: the boundary is given. Quotes and line breaks in the file name
+    /// become `_`, so the name can never end the header.
+    static func multipart(boundary: String, fileName: String, mimeType: String, data: Data, fields: [String: String]) -> Data {
+        var out = Data()
+        func line(_ s: String) { out.append(Data((s + "\r\n").utf8)) }
+        for (name, value) in fields.sorted(by: { $0.key < $1.key }) {
+            line("--\(boundary)")
+            line("Content-Disposition: form-data; name=\"\(name)\"")
+            line("")
+            line(value)
+        }
+        let safe = fileName.replacingOccurrences(of: "[\"\\r\\n]", with: "_", options: .regularExpression)
+        line("--\(boundary)")
+        line("Content-Disposition: form-data; name=\"file\"; filename=\"\(safe.isEmpty ? "ticket" : safe)\"")
+        line("Content-Type: \(mimeType)")
+        line("")
+        out.append(data)
+        out.append(Data("\r\n".utf8))
+        line("--\(boundary)--")
+        return out
+    }
+
     private func encode<B: Encodable>(_ body: B) throws -> Data {
         try JSONEncoder().encode(body)
     }
 
-    private func send(_ method: String, _ path: String, query: [URLQueryItem], body: Data?, authorized: Bool) async throws -> Data {
+    private func send(_ method: String, _ path: String, query: [URLQueryItem], body: Data?,
+                      contentType: String = "application/json", authorized: Bool) async throws -> Data {
         var token: String?
         if authorized {
             token = await tokens.accessToken()
@@ -97,7 +134,7 @@ final class SherlaneClient: @unchecked Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Accept")
             if let body {
                 request.httpBody = body
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                request.setValue(contentType, forHTTPHeaderField: "Content-Type")
             }
             if let token {
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

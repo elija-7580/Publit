@@ -3,9 +3,6 @@
 
 package io.github.elija7580.publit.sherlane
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,12 +12,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,63 +26,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ApiMessages
+import io.github.elija7580.publit.ui.LocalInk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * Ticket import: a photo or PDF of a ticket is sent to the account, which reads it. The rider first says whether the AI may
- * read tickets (the consent is kept on the account and on the phone). The reading then runs in the background and a
- * notification says when it is ready; the ticket is checked in the app before it is used.
+ * Reading tickets with AI (owner, 2026-12-10): only the rider's choice, kept on the account. Tickets are imported and read on this
+ * phone (Tickets → Add); with this on, a ticket that has a file can also be read by the account's AI from the ticket's page, before
+ * it goes to the account. Nothing is uploaded from here.
  */
 @Composable
 fun TicketImportScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var consent by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
+    var available by remember { mutableStateOf(true) }
+    var loaded by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         try {
-            consent = TicketReadingConsent.status().allowed == true
+            val answer = TicketReadingConsent.status()
+            available = answer.available
+            consent = answer.allowed == true
+            loaded = true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            status = ApiMessages.of(e, L10n.t("Couldn't load your choice. Check your connection."))
-        }
-    }
-
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        busy = true
-        status = null
-        scope.launch {
-            try {
-                val type = context.contentResolver.getType(uri) ?: "application/octet-stream"
-                if (type != "application/pdf" && !type.startsWith("image/")) {
-                    status = L10n.t("Pick a photo or a PDF of the ticket.")
-                    return@launch
-                }
-                // A file that cannot be opened is not a lost connection: it says so in its own words.
-                val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-                    ?: throw TicketImport.FileRefused(L10n.t("This file could not be read."))
-                val name = uri.lastPathSegment?.substringAfterLast('/') ?: "ticket"
-                val answer = TicketImport.upload(name, type, bytes)
-                TicketReadingWatch.watch(context, answer.blobKey)
-                status = L10n.t("Sent. We'll notify you when the ticket is read.")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: TicketImport.FileRefused) {
-                status = e.message
-            } catch (e: Exception) {
-                status = ApiMessages.of(e, L10n.t("Couldn't send the ticket. Check your connection and try again."))
-            } finally {
-                busy = false
-            }
+            status = ApiMessages.of(e, L10n.t("Couldn't load this setting just now."))
         }
     }
 
@@ -97,16 +65,19 @@ fun TicketImportScreen(onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.t("Back")) }
-            Text(L10n.t("Add a ticket from a photo or PDF"), style = MaterialTheme.typography.titleLarge)
+            Text(L10n.t("Read tickets with AI"), style = MaterialTheme.typography.titleLarge)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(
+            Text(L10n.t("Read tickets with AI"), Modifier.weight(1f))
+            Switch(
                 checked = consent,
+                enabled = loaded && available,
                 onCheckedChange = { next ->
                     scope.launch {
                         try {
                             TicketReadingConsent.set(next)
                             consent = next
+                            status = null
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -115,12 +86,13 @@ fun TicketImportScreen(onBack: () -> Unit) {
                     }
                 },
             )
-            Text(L10n.t("Let the AI read my tickets to fill them in. Without this, the ticket is only stored."))
         }
-        Button(enabled = !busy, onClick = { picker.launch(arrayOf("image/*", "application/pdf")) }) {
-            Text(L10n.t("Choose a photo or PDF"))
-        }
-        if (busy) CircularProgressIndicator()
-        status?.let { Text(it) }
+        if (loaded && !available) Text(L10n.t("Reading tickets with AI is not offered right now."), color = LocalInk.current.muted)
+        Text(
+            L10n.t("Publit reads your tickets on this iPhone. With this on, you can also ask your Sherlane account to read a ticket that is on your account; the file is then read by an AI service. Off, no ticket is read by AI.")
+                .replace("iPhone", "Android"),
+            color = LocalInk.current.muted,
+        )
+        status?.let { Text(it, color = LocalInk.current.danger) }
     }
 }

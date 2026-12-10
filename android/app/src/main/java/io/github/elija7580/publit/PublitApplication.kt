@@ -44,7 +44,7 @@ class PublitApplication : Application() {
         // The optional Sherlane account: restores a signed-in account from its sealed tokens, then keeps the phone's usual
         // routes, saved stops and trips copied with it while signed in (signed out, nothing is sent).
         io.github.elija7580.publit.data.SherlaneAuth.init(this)
-        io.github.elija7580.publit.sherlane.AccountSync.start(this, usualRoutes, favorites, trips)
+        io.github.elija7580.publit.sherlane.AccountSync.start(this, usualRoutes, favorites, trips, passes)
         // The usual routes' checks (leave time less the lead, 20:00 the evening before), armed from this phone's copy.
         runCatching { io.github.elija7580.publit.sherlane.UsualRouteAlarms.syncAll(this, usualRoutes.routes.value) }
         Thread { runCatching { client.pruneDisk() } }.start()

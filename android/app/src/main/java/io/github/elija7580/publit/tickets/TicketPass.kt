@@ -46,6 +46,21 @@ data class TicketPass(
     val archivedAt: ApiInstant? = null,
     /** The user took an expired ticket back out of the archive: it stays in the list. */
     val keptOut: Boolean? = null,
+    /**
+     * The IANA zone the ticket's times are printed in: the zone they were read or typed in on this phone, or the one the
+     * file or the Sherlane account names. Null for tickets saved before 10.12.2026 (shown in the phone's zone).
+     */
+    val timeZone: String? = null,
+    /** When the rider marked the ticket as used. On the Sherlane account this is the status Used, which cannot be undone. */
+    val usedAt: ApiInstant? = null,
+    /** How the ticket came in (photo, PDF, Wallet pass, calendar, email …); null for older tickets. */
+    val source: Source? = null,
+    /** The file as imported when it is not the shown document (`.pkpass`, `.ics`, `.eml`), kept for the account. */
+    val originalFile: String? = null,
+    /** The Sherlane upload whose AI reading this ticket waits for (signed in, AI reading switched on). */
+    val readingKey: String? = null,
+    /** The rider checked what the AI read and saved it: the next sync makes the account's ticket from that upload. */
+    val readingChecked: Boolean? = null,
     val createdAt: ApiInstant = Instant.now(),
     val updatedAt: ApiInstant = Instant.now(),
 ) {
@@ -134,6 +149,27 @@ data class TicketPass(
 
     @Serializable data class Logo(val file: String, val source: String? = null)
 
+    /**
+     * Where the ticket came from, as the Sherlane account names it (`ImportSource`: Manual 0, Photo 1, Pdf 2, QrScan 3,
+     * PkPass 4, Calendar 5, Text 6, Email 7).
+     */
+    @Serializable
+    enum class Source(val serverValue: Int) {
+        @SerialName("manual") MANUAL(0), @SerialName("photo") PHOTO(1), @SerialName("pdf") PDF(2), @SerialName("scan") SCAN(3),
+        @SerialName("pkpass") PKPASS(4), @SerialName("calendar") CALENDAR(5), @SerialName("text") TEXT(6), @SerialName("email") EMAIL(7);
+
+        /** The file extension of a kept original of this kind, null for the others. */
+        val originalExtension: String? get() = when (this) { PKPASS -> "pkpass"; CALENDAR -> "ics"; EMAIL -> "eml"; else -> null }
+        /** The content type an original of this kind is uploaded with. */
+        val originalContentType: String? get() = when (this) {
+            PKPASS -> "application/vnd.apple.pkpass"; CALENDAR -> "text/calendar"; EMAIL -> "message/rfc822"; else -> null
+        }
+
+        companion object {
+            fun of(serverValue: Int?): Source? = entries.firstOrNull { it.serverValue == serverValue }
+        }
+    }
+
     @Serializable
     data class Document(val file: String, val kind: Kind, val page: Int = 0, val fingerprint: String? = null) {
         @Serializable enum class Kind { @SerialName("pdf") PDF, @SerialName("image") IMAGE }
@@ -165,6 +201,17 @@ data class TicketPass(
     val hasRoute: Boolean get() = !origin.isNullOrEmpty() && !destination.isNullOrEmpty()
     val displayTitle: String get() = title.trim().ifEmpty { operatorName?.takeIf { it.isNotEmpty() } ?: category.title }
     val travelClassText: String? get() = travelClass?.let { L10n.f("Class %@", it) }
+    val isUsed: Boolean get() = usedAt != null
+    /** Waiting for an AI reading the rider has not checked yet: the account gets it only once it is checked. */
+    val waitsForReading: Boolean get() = readingKey != null && readingChecked != true
+    /** The zone the ticket's times are shown in: its own when the phone knows it, else the phone's. */
+    val displayZone: ZoneId get() = timeZone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
+    /** How the ticket came in, for the account: its own source, else what its document says. */
+    val importSource: Source get() = source ?: when (document?.kind) {
+        Document.Kind.PDF -> Source.PDF; Document.Kind.IMAGE -> Source.PHOTO; null -> Source.MANUAL
+    }
+    /** What the Sherlane sync shares besides the id: used, its trip, a checked AI reading. A change asks for a sync. */
+    val syncFingerprint: String get() = "$id|${usedAt != null}|${tripId ?: ""}|${readingChecked == true}"
 
     companion object {
         /** Expired tickets stay in the list for a day (a delayed trip, a late check), then move to the archive. */
@@ -218,13 +265,27 @@ object PassArchive {
 }
 
 object PassFormat {
-    /** Dates without a time of day (midnight, or 23:59 at the end) are shown as dates only. */
-    fun date(instant: Instant, end: Boolean): String {
-        val z = instant.atZone(ZoneId.systemDefault())
+    /**
+     * Dates without a time of day (midnight, or 23:59 at the end) are shown as dates only. `zone` is the ticket's own
+     * (place time); when it is not the phone's, a time carries its offset ("12 Dec 2026, 10:05 GMT+1").
+     */
+    fun date(instant: Instant, end: Boolean, zone: ZoneId = ZoneId.systemDefault(), viewer: ZoneId = ZoneId.systemDefault()): String {
+        val z = instant.atZone(zone)
         val t = z.toLocalTime()
         val dateOnly = (end && t.hour == 23 && t.minute == 59) || (!end && t == LocalTime.MIDNIGHT)
         val f = if (dateOnly) DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-        return z.format(f.withLocale(L10n.locale))
+        val text = z.format(f.withLocale(L10n.locale))
+        val offset = zone.rules.getOffset(instant)
+        return if (dateOnly || offset == viewer.rules.getOffset(instant)) text else "$text ${offsetLabel(offset.totalSeconds)}"
+    }
+
+    /** "GMT+1", "GMT+5:30", "GMT". */
+    fun offsetLabel(seconds: Int): String {
+        if (seconds == 0) return "GMT"
+        val sign = if (seconds < 0) "-" else "+"
+        val h = Math.abs(seconds) / 3600
+        val m = (Math.abs(seconds) % 3600) / 60
+        return if (m == 0) "GMT$sign$h" else "GMT$sign$h:" + m.toString().padStart(2, '0')
     }
 }
 

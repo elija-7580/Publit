@@ -193,7 +193,8 @@ private fun <T> rememberLoad(key: Int, generic: String, read: suspend () -> T): 
 }
 
 /**
- * The account part of the Tickets tab (signed in only): the wallet's balance, the bought and imported tickets, and Import a ticket.
+ * The account part of the Tickets tab (signed in only): the wallet's balance, the bought and imported tickets, and the choice to read
+ * tickets with AI. Tickets themselves are added on this phone and copied to the account by the sync (owner, 2026-12-10).
  * Each row opens its page. A wallet the account does not have yet is said as such.
  */
 @Composable
@@ -222,7 +223,7 @@ fun AccountTicketsCard(onWallet: () -> Unit, onBought: () -> Unit, onImported: (
         HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
         AccountRow(Icons.Filled.ReceiptLong, L10n.t("Imported tickets"), onImported)
         HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-        AccountRow(Icons.Filled.Upload, L10n.t("Import a ticket"), onImport)
+        AccountRow(Icons.Filled.Upload, L10n.t("Read tickets with AI"), onImport)
     }
 }
 
@@ -378,9 +379,8 @@ fun ImportedTicketsScreen(onBack: () -> Unit, onImport: () -> Unit) {
             is Load.Ready -> {
                 val page = state.value
                 if (page.data.isEmpty()) item {
-                    EmptyState(L10n.t("No imported tickets"), Icons.Filled.ReceiptLong, L10n.t("Import a ticket from a photo, a PDF or an email, and it is kept on your account.")) {
-                        SoftButton(L10n.t("Import a ticket"), onClick = onImport)
-                    }
+                    EmptyState(L10n.t("No imported tickets"), Icons.Filled.ReceiptLong,
+                        L10n.t("Tickets you add on the Tickets tab are copied to your account while you are signed in."))
                 }
                 items(page.data, key = { it.id }) { t ->
                     InkCard {
