@@ -103,8 +103,10 @@ struct PlanView: View {
                         Spacer(minLength: 0)
                         // Back to the current time in one tap, without scrolling the wheels.
                         Button {
+                            // Always back to "leave now", whatever was chosen: Arrive and Last too
+                            // (Elijá 10 Dec 2026: the reset must reset everything).
                             plan.date = .now
-                            if plan.timeMode == .arriveBy { plan.timeMode = .departAt }
+                            if plan.timeMode != .departAt { plan.timeMode = .departAt }
                         } label: {
                             // Never wrapped ("N / o / w" next to the long English date and time): the word on
                             // one line when it fits, otherwise just the clock (narrow phones, large text).

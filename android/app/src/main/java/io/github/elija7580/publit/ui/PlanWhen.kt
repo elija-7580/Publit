@@ -77,8 +77,9 @@ internal fun PlanWhen(state: PlanState, vm: PlanViewModel) {
             // Last connection: only the day counts, the time is the end of its service.
             if (mode != TimeMode.LAST) WhenKey(Icons.Filled.Schedule, Fmt.time(shown.toInstant()),
                 L10n.t(if (mode == TimeMode.ARRIVE) "Arrive by" else "Depart at")) { pickTime = true }
-            val isNow = state.time == null && mode != TimeMode.ARRIVE
-            TextButton(onClick = { if (mode == TimeMode.LAST) vm.setLastConnection(null) else vm.setTime(null, false) }, enabled = !isNow) {
+            // Always back to "leave now", whatever was chosen: Arrive and Last too (as iOS, 10 Dec 2026).
+            val isNow = state.time == null && mode == TimeMode.DEPART
+            TextButton(onClick = { vm.setTime(null, false) }, enabled = !isNow) {
                 Icon(Icons.Filled.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
                 Text(L10n.t("Now"), fontWeight = FontWeight.SemiBold, maxLines = 1)
             }

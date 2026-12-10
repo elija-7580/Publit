@@ -51,6 +51,7 @@ Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle
 - Live-Fahrt: Liste „Stops and change“ entfernt (wie iOS, Entscheidung Elijá 10.12.2026), die Halte stehen nur noch in „Trip overview“; `GuideStopRow` gelöscht.
 - Feinschliff 10.12.2026 (wie iOS): Erklär-Fußzeilen für Offensichtliches entfernt (Einstellungen Nearby/Notifications, „Started trips“ ohne Fahrzeug-Prüfungs-Satz, Data ohne Live-Zeiten-Satz, Saved ohne Kurzbefehl-Hinweis und ohne leeren Upcoming-trips-Abschnitt, Rückfahrt ohne Erklärzeile); Datenschutz- und Haftungshinweise bleiben.
 - Drück-Gefühl (10.12.2026, wie iOS `PressFeel`): `Modifier.pressFeel(source)` + `pressClick(source)` in SharedComponents.kt, eingebaut in InkButton/SoftButton/InkChip/MapRoundKey und MoreRoutesButton; MoreRoutesButton mit Kreisel (`PlanState.loadingMore`, kein Doppelladen), 48 dp Mindesthöhe, Haptik-Tick nach dem Laden.
+- „Now“ in Plan setzt immer auf Abfahrt jetzt zurück, auch aus „Arrive“ und „Last“ (wie iOS, 10.12.2026).
 
 ## Letzte zwei PRs aus dem archivierten Publit-Android (2026-12-09, PUBL-21)
 Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind hier gegen den heutigen Stand nachgezogen.
