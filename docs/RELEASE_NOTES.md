@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 157) – 2026-12-10
+
+### Deutsch
+
+- Routendetails: vollständige Zeiten, eine gerade Linie durch alle Halte, gleiche Abstände.
+
+### English
+
+- Route details: full times, one straight line through all stops, even spacing.
+
 ## Publit 1.3 (build 156) – 2026-12-09
 
 ### Deutsch

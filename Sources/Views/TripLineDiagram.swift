@@ -57,53 +57,46 @@ struct TripLineDiagram: View {
         let color = leg.lineStroke
         // A change into this ride: one row before it, with the time to spare and how sure.
         if let info = TransferInfo(before: i, in: itinerary) {
-            Button { if let wait { onShow(wait) } } label: {
-                DiagramRow(time: nil, top: .dots, bottom: .dots, node: .none, color: color, done: doneBefore) {
-                    LiveChangeRow(info: info, chance: LiveChanges.chance(into: i, in: itinerary),
-                                  exit: LiveChanges.exit(before: i, in: itinerary), done: false)
-                }
+            DiagramRow(time: nil, top: .dots, bottom: .dots, node: .none, color: color, done: doneBefore,
+                       action: { if let wait { onShow(wait) } }) {
+                LiveChangeRow(info: info, chance: LiveChanges.chance(into: i, in: itinerary),
+                              exit: LiveChanges.exit(before: i, in: itinerary), done: false)
             }
-            .buttonStyle(.plain)
             .listRowBackground(rowBackground(wait))
             .accessibilityIdentifier("liveChangeRow")
         }
         // Get on: the station, its time and platform.
-        Button { if let wait { onShow(wait) } } label: {
-            DiagramRow(time: leg.startTime, scheduled: leg.scheduledStartTime, tz: leg.from.tz,
-                       top: i == 0 ? .none : .dots, bottom: .line(done: doneAfter || ridingThis),
-                       node: waitingHere ? .you : .station, color: color, done: doneBefore) {
-                stationText(leg.from.name, platform: leg.from.track, changed: leg.from.platformChange != nil)
-            }
+        DiagramRow(time: leg.startTime, scheduled: leg.scheduledStartTime, tz: leg.from.tz,
+                   top: i == 0 ? .none : .dots, bottom: .line(done: doneAfter || ridingThis),
+                   node: waitingHere ? .you : .station, color: color, done: doneBefore,
+                   action: { if let wait { onShow(wait) } }) {
+            stationText(leg.from.name, platform: leg.from.track, changed: leg.from.platformChange != nil)
         }
-        .buttonStyle(.plain)
         .listRowBackground(rowBackground(wait))
         // The ride: line, direction, stops folded or open.
-        Button {
+        DiagramRow(time: nil, top: .line(done: doneAfter || ridingThis), bottom: .line(done: doneAfter), node: .none,
+                   color: color, done: doneAfter, action: {
             withAnimation(.snappy(duration: 0.2)) {
                 if ridingThis { if folded.contains(i) { folded.remove(i) } else { folded.insert(i) } }
                 else if unfolded.contains(i) { unfolded.remove(i) } else { unfolded.insert(i) }
             }
-        } label: {
-            DiagramRow(time: nil, top: .line(done: doneAfter || ridingThis), bottom: .line(done: doneAfter), node: .none,
-                       color: color, done: doneAfter) {
-                HStack(spacing: 8) {
-                    LineBadge(leg, compact: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let d = leg.shownDirection { Text(verbatim: d).font(.subheadline.weight(.semibold)).lineLimit(1) }
-                        Text(verbatim: [stops.count > 2 ? Fmt.stops(stops.count - 1) : nil,
-                                        Fmt.duration(seconds: leg.duration)].compactMap { $0 }.joined(separator: " · "))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    if stops.count > 2 {
-                        Image(systemName: open ? "chevron.up" : "chevron.down")
-                            .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
+        }) {
+            HStack(spacing: 8) {
+                LineBadge(leg, compact: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let d = leg.shownDirection { Text(verbatim: d).font(.subheadline.weight(.semibold)).lineLimit(1) }
+                    Text(verbatim: [stops.count > 2 ? Fmt.stops(stops.count - 1) : nil,
+                                    Fmt.duration(seconds: leg.duration)].compactMap { $0 }.joined(separator: " · "))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                if stops.count > 2 {
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
             }
         }
-        .buttonStyle(.plain)
         .listRowBackground(rowBackground(ride))
         .accessibilityHint(Text(open ? L10n.t("Hide stops") : L10n.t("Show stops")))
         if open, stops.count > 2 {
@@ -120,19 +113,16 @@ struct TripLineDiagram: View {
             }
         }
         // Get off: the station, its time, platform and which way out.
-        Button { if let ride { onShow(ride) } } label: {
-            DiagramRow(time: leg.endTime, scheduled: leg.scheduledEndTime, tz: leg.to.tz,
-                       top: .line(done: doneAfter), bottom: i == itinerary.legs.count - 1 ? .none : .dots,
-                       node: .station, color: color, done: doneAfter) {
-                VStack(alignment: .leading, spacing: 4) {
-                    stationText(leg.to.name, platform: leg.to.track, changed: leg.to.platformChange != nil)
-                    if let advice = ExitAdvice.forRide(i, in: itinerary.legs), advice.short != nil {
-                        ExitAdviceLine(advice: advice).font(.footnote)
-                    }
+        DiagramRow(time: leg.endTime, scheduled: leg.scheduledEndTime, tz: leg.to.tz,
+                   top: .line(done: doneAfter), bottom: i == itinerary.legs.count - 1 ? .none : .dots,
+                   node: .station, color: color, done: doneAfter, action: { if let ride { onShow(ride) } }) {
+            VStack(alignment: .leading, spacing: 4) {
+                stationText(leg.to.name, platform: leg.to.track, changed: leg.to.platformChange != nil)
+                if let advice = ExitAdvice.forRide(i, in: itinerary.legs), advice.short != nil {
+                    ExitAdviceLine(advice: advice).font(.footnote)
                 }
             }
         }
-        .buttonStyle(.plain)
         .listRowBackground(rowBackground(ride))
     }
 
@@ -146,20 +136,18 @@ struct TripLineDiagram: View {
             ?? (i == itinerary.legs.count - 1 ? destination : ItineraryDetailView.placeName(leg.to))
         let detail = [leg.distance.map { Fmt.distance(meters: $0) }, Fmt.duration(seconds: leg.duration)]
             .compactMap { $0 }.joined(separator: " · ")
-        return Button { if let step { onShow(step) } } label: {
-            DiagramRow(time: i == 0 ? leg.startTime : nil, tz: leg.from.tz, top: i == 0 ? .none : .dots, bottom: .dots,
-                       node: here ? .you : (i == 0 ? .station : .none), color: .secondary, done: done) {
-                HStack(spacing: 8) {
-                    Image(systemName: leg.streetSymbol).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                        .frame(width: 20)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: leg.goTo(target)).font(.subheadline.weight(.semibold)).lineLimit(2)
-                        Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary).monospacedDigit()
-                    }
+        return DiagramRow(time: i == 0 ? leg.startTime : nil, tz: leg.from.tz, top: i == 0 ? .none : .dots, bottom: .dots,
+                          node: here ? .you : (i == 0 ? .station : .none), color: .secondary, done: done,
+                          action: { if let step { onShow(step) } }) {
+            HStack(spacing: 8) {
+                Image(systemName: leg.streetSymbol).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    .frame(width: 20)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: leg.goTo(target)).font(.subheadline.weight(.semibold)).lineLimit(2)
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
         }
-        .buttonStyle(.plain)
         .listRowBackground(rowBackground(step))
     }
 
@@ -167,13 +155,11 @@ struct TripLineDiagram: View {
         let last = itinerary.legs.last
         let step = steps.indices.last
         let arrived = steps[safe: live]?.kind == .arrive
-        return Button { if let step { onShow(step) } } label: {
-            DiagramRow(time: itinerary.endTime, tz: last?.to.tz, top: last?.isTransit == true ? .none : .dots, bottom: .none,
-                       node: arrived ? .you : .destination, color: .secondary, done: false) {
-                Text(verbatim: destination).font(.subheadline.weight(.bold)).lineLimit(2)
-            }
+        return DiagramRow(time: itinerary.endTime, tz: last?.to.tz, top: last?.isTransit == true ? .none : .dots, bottom: .none,
+                          node: arrived ? .you : .destination, color: .secondary, done: false,
+                          action: { if let step { onShow(step) } }) {
+            Text(verbatim: destination).font(.subheadline.weight(.bold)).lineLimit(2)
         }
-        .buttonStyle(.plain)
         .listRowBackground(rowBackground(step))
     }
 
@@ -196,6 +182,9 @@ struct TripLineDiagram: View {
 }
 
 /// One row of the diagram: the time on the left, the rail through the row (no gaps between rows), the node.
+/// With `action` the whole row is the button; the list-row settings (insets, no separator) sit on the row
+/// itself, so tappable and plain rows share one axis for rail, times and names (feedback on build 156:
+/// stations sat further right than the stops between them, with separators and gaps in the line).
 struct DiagramRow<Content: View>: View {
     enum Segment: Equatable { case none, dots, line(done: Bool) }
     enum Node { case none, station, stop, you, destination }
@@ -209,11 +198,28 @@ struct DiagramRow<Content: View>: View {
     let color: Color
     let done: Bool
     var small = false
+    /// Tapping the row; nil for a row that only shows.
+    var action: (() -> Void)? = nil
     @ViewBuilder let content: () -> Content
 
-    static var timeWidth: CGFloat { 44 }
+    /// Wide enough for "12:59 PM" on one line, the same column as the route timeline.
+    static var timeWidth: CGFloat { TimelineTime.width }
+    /// Every row at least a list row's height, so the rail runs through without gaps between rows.
+    static var minHeight: CGFloat { 44 }
 
     var body: some View {
+        Group {
+            if let action {
+                Button(action: action) { row }.buttonStyle(.plain)
+            } else {
+                row
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 16))
+        .listRowSeparator(.hidden)
+    }
+
+    private var row: some View {
         let delay = time.flatMap { t in scheduled.map { Int((t.timeIntervalSince($0) / 60).rounded()) } } ?? 0
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .trailing, spacing: 0) {
@@ -226,19 +232,17 @@ struct DiagramRow<Content: View>: View {
                 }
             }
             .frame(width: Self.timeWidth, alignment: .trailing)
-            .lineLimit(1).minimumScaleFactor(0.8)
+            .lineLimit(1).minimumScaleFactor(0.7)
             Color.clear.frame(width: 16, height: 1)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, small ? 6 : 10)
-        .frame(minHeight: small ? 32 : 44)
+        .frame(minHeight: Self.minHeight)
         .background(alignment: .leading) {
             rail.frame(width: 16).padding(.leading, Self.timeWidth + 10).accessibilityHidden(true)
         }
         .opacity(done ? 0.55 : 1)
-        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 16))
-        .listRowSeparator(.hidden)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

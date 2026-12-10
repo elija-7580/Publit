@@ -60,6 +60,13 @@ def main():
         live = [b for b in builds if not b["attributes"].get("expired")]
         log("TestFlight", v["attributes"]["version"], f"{len(live)} active of {len(builds)} builds:",
             " ".join(sorted((b["attributes"]["version"] for b in live), key=int)) or "-")
+        # The newest build: is it processed and out to testers? ("I see nothing in TestFlight", 10.12.2026)
+        if live:
+            newest = max(live, key=lambda b: int(b["attributes"]["version"]))
+            beta = call("GET", f"/v1/builds/{newest['id']}/buildBetaDetail").json().get("data", {}).get("attributes", {})
+            log("  newest", newest["attributes"]["version"], "processing:", newest["attributes"].get("processingState"),
+                "uploaded:", newest["attributes"].get("uploadedDate"),
+                "internal:", beta.get("internalBuildState"), "external:", beta.get("externalBuildState"))
         if v["attributes"]["version"] == VERSION:
             target = live
     if target is None:

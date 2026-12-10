@@ -1064,11 +1064,13 @@ internal enum class RailNode { NONE, STATION, STOP, YOU, FLAG }
 internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, node: RailNode, color: Color, done: Boolean,
                        selected: Boolean = false, small: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val ink = LocalInk.current
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
+    // One axis for every row: the time column fits "12:59 PM" on one line, each row at least 44 dp (iOS
+    // DiagramRow, feedback on build 156: times cut off as "9:32…" at the stations).
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 12.dp, end = 16.dp)
         .then(if (done) Modifier.alpha(0.55f) else Modifier), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.width(46.dp), horizontalAlignment = Alignment.End) {
-            time?.let { Text(it, fontSize = if (small) 13.sp else 14.sp, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1) }
+        Column(Modifier.width(if (Fmt.timePattern.startsWith("H")) 52.dp else 70.dp), horizontalAlignment = Alignment.End) {
+            time?.let { Text(it, fontSize = if (small) 13.sp else 14.sp, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, softWrap = false) }
             if (delay > 0) Text("+$delay", fontSize = 11.sp, color = ink.delay, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.width(10.dp))

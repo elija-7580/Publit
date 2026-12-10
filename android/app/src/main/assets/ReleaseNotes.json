@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 157,
+   "version": "1.3",
+   "date": "2026-12-10",
+   "items": [
+    {
+     "symbol": "point.topleft.down.to.point.bottomright.curvepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Tidier route timeline",
+      "de": "Aufgeräumte Routenansicht",
+      "fr": "Chronologie d’itinéraire plus nette",
+      "it": "Cronologia del percorso più ordinata",
+      "es": "Cronología de ruta más ordenada",
+      "pt-PT": "Cronologia do percurso mais arrumada",
+      "nl": "Nettere routetijdlijn",
+      "pl": "Uporządkowana oś trasy",
+      "uk": "Охайніша шкала маршруту",
+      "ro": "Cronologie a rutei mai ordonată",
+      "cs": "Úhlednější časová osa trasy",
+      "sv": "Snyggare tidslinje för resan",
+      "el": "Πιο τακτοποιημένη χρονογραμμή διαδρομής",
+      "hu": "Rendezettebb útvonal-idővonal",
+      "tr": "Daha düzenli rota zaman çizelgesi"
+     },
+     "text": {
+      "en": "Times are shown in full and the line runs straight through every stop without gaps.",
+      "de": "Zeiten stehen jetzt vollständig da und die Linie läuft ohne Lücken gerade durch alle Halte.",
+      "fr": "Les heures s’affichent en entier et la ligne passe sans interruption par tous les arrêts.",
+      "it": "Gli orari sono mostrati per intero e la linea attraversa tutte le fermate senza interruzioni.",
+      "es": "Las horas se muestran completas y la línea pasa sin cortes por todas las paradas.",
+      "pt-PT": "As horas aparecem completas e a linha passa sem falhas por todas as paragens.",
+      "nl": "Tijden staan er nu volledig en de lijn loopt zonder onderbrekingen door alle haltes.",
+      "pl": "Godziny są widoczne w całości, a linia biegnie bez przerw przez wszystkie przystanki.",
+      "uk": "Час тепер показано повністю, а лінія проходить через усі зупинки без розривів.",
+      "ro": "Orele apar complet, iar linia trece fără întreruperi prin toate stațiile.",
+      "cs": "Časy jsou teď vidět celé a linka vede všemi zastávkami bez mezer.",
+      "sv": "Tiderna visas i sin helhet och linjen går utan avbrott genom alla hållplatser.",
+      "el": "Οι ώρες εμφανίζονται ολόκληρες και η γραμμή περνά χωρίς κενά από όλες τις στάσεις.",
+      "hu": "Az időpontok most teljesen látszanak, és a vonal megszakítás nélkül fut végig minden megállón.",
+      "tr": "Saatler artık tam görünüyor ve çizgi tüm duraklardan kesintisiz geçiyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Route details: full times, one straight line through all stops, even spacing."
+    ],
+    "de": [
+     "Routendetails: vollständige Zeiten, eine gerade Linie durch alle Halte, gleiche Abstände."
+    ]
+   }
+  },
+  {
    "build": 156,
    "version": "1.3",
    "date": "2026-12-09",
