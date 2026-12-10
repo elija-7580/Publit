@@ -397,7 +397,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
                 composable("settings") { SettingsScreen(prefs, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onTickets = { tab = "tickets" },
-                    onAccount = { r -> nav.navigate(r) }) { nav.popBackStack() } }
+                    onAccount = { r -> nav.navigate(r) }, onOfflineMaps = { nav.navigate("offlinemaps") }) { nav.popBackStack() } }
+                composable("offlinemaps") { OfflineMapsScreen(onBack = { nav.popBackStack() }) }
                 // The optional Sherlane account (owner, 2026-12-09): sign in or create one, and the signed-in account's pages.
                 composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onRegister = { nav.navigate("register") }) }
                 composable("register") { RegisterScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
@@ -627,6 +628,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         val ink = LocalInk.current
         Text(Reach.farNote(d), color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
     } }
+    state.offlinePack?.let { source -> if (state.groups.isNotEmpty()) item("offlinepack") { OfflinePackNote(source) { vm.refresh() } } }
     if (state.groups.isNotEmpty() && state.error != null) item("stale") {
         val ink = LocalInk.current
         Text(L10n.t("Couldn't refresh. Times may be out of date."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
@@ -662,7 +664,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                 }
                 group.departures.take(5).forEachIndexed { i, st ->
                     HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    DepartureRow(st, now) { onOpenTrip(st, group) }
+                    DepartureRow(st, now) { if (state.offlinePack == null) onOpenTrip(st, group) }
                 }
                 HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                 Text(L10n.t("All departures"), fontWeight = FontWeight.Medium, fontSize = 15.sp,

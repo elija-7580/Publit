@@ -10,7 +10,9 @@ struct CachePolicy: Sendable {
     /// Fixed slot instead of the URL, e.g. "nearby" (the GPS position changes on every request).
     var slot: String? = nil
 
-    static let live = CachePolicy(maxAge: 20, persist: true)
+    /// Live departure boards: kept in memory for speed only. Offline, the downloaded timetables answer instead of an old
+    /// copy on disk (offline maps, 10.12.2026).
+    static let live = CachePolicy(maxAge: 20, persist: false)
     static let search = CachePolicy(maxAge: 24 * 3600, persist: true)
     static let noStore = CachePolicy(maxAge: 0, persist: false)
 }

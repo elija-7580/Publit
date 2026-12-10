@@ -37,6 +37,8 @@ data class NearbyState(
     val groups: List<StopGroup> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
+    /** Set while the board comes from a downloaded offline timetable (the phone is offline). */
+    val offlinePack: io.github.elija7580.publit.data.OfflinePackSource? = null,
     val farDistance: Double? = null,
     val filter: ModeFilter = ModeFilter(),
     val seen: Set<ModeGroup> = emptySet(),
@@ -241,7 +243,7 @@ class NearbyViewModel(
             }
             log.note("nearby loaded: ${grouped.size} stops, ${res.stopTimes.size} departures, radius $radius m")
             _state.update {
-                it.copy(groups = grouped, farDistance = far(grouped), error = null,
+                it.copy(groups = grouped, farDistance = far(grouped), error = null, offlinePack = res.offlinePack,
                     seen = if (filter.isActive) it.seen + present else present)
             }
             loadedCenter = here; loadedModes = modes; loadedAt = System.currentTimeMillis(); failures = 0

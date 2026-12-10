@@ -257,3 +257,43 @@ fun OfflineNote(client: io.github.elija7580.publit.data.TransitousClient) {
             color = LocalInk.current.muted, fontSize = 13.sp)
     }
 }
+
+/** Texts of the offline packs shared by their screens. */
+object OfflinePackText {
+    /** A pack's build day: an event time, shown in the viewer's zone. */
+    fun date(at: Instant): String =
+        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(L10n.locale)
+            .format(at.atZone(java.time.ZoneId.systemDefault()))
+}
+
+/**
+ * A board read from a downloaded offline timetable (OfflinePackNote on iOS): "Offline timetable from <date>, no live data."
+ * with Try again, which asks the map again. Its times are timetable times, never live.
+ */
+@Composable
+fun OfflinePackNote(source: io.github.elija7580.publit.data.OfflinePackSource, onRetry: () -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.WifiOff, null, Modifier.size(14.dp), tint = ink.muted)
+        val day = source.built?.let { OfflinePackText.date(it) } ?: source.packName
+        Text(" " + L10n.f("Offline timetable from %@, no live data.", day), color = ink.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        androidx.compose.material3.TextButton(onRetry) { Text(L10n.t("Try again"), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }
+    }
+}
+
+/** A download under way (DownloadProgress on iOS): a bar, "12 MB of 80 MB" and Cancel. */
+@Composable
+fun DownloadProgress(done: Long, total: Long, onCancel: () -> Unit) {
+    val ink = LocalInk.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (total > 0) androidx.compose.material3.LinearProgressIndicator(
+            progress = { (done.toFloat() / total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = ink.ink, trackColor = ink.fill)
+        else androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(), color = ink.ink, trackColor = ink.fill)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            fun size(b: Long) = android.text.format.Formatter.formatShortFileSize(context, b)
+            Text(if (total > 0) L10n.f("%@ of %@", size(done), size(total)) else size(done), color = ink.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            androidx.compose.material3.TextButton(onCancel) { Text(L10n.t("Cancel"), color = ink.ink) }
+        }
+    }
+}

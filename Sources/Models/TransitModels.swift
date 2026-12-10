@@ -590,6 +590,10 @@ struct StopTimesResponse: Decodable, Sendable {
     var stopTimes: [StopTime]
     let place: Place?
     let nextPageCursor: String?
+    /// Set when the board was read from a downloaded offline timetable, not the map (never sent by a server).
+    var offlinePack: OfflinePackSource? = nil
+
+    private enum CodingKeys: String, CodingKey { case stopTimes, place, nextPageCursor }
 }
 
 struct GeocodeArea: Decodable, Hashable, Sendable {

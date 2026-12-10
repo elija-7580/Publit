@@ -38,7 +38,10 @@ class PublitApplication : Application() {
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
         // The map's API (TransitGraph) for every build, the screenshot build included.
-        client = TransitousClient(cacheDir = cacheDir)
+        // Offline maps: whether the phone is really offline, and the country packs on it (their boards answer only then).
+        runCatching { io.github.elija7580.publit.data.NetworkState.start(this) }
+        runCatching { io.github.elija7580.publit.data.OfflineMaps.init(this) }
+        client = TransitousClient(cacheDir = cacheDir, offline = io.github.elija7580.publit.data.OfflineTimetable)
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         // The optional Sherlane account: restores a signed-in account from its sealed tokens, then keeps the phone's usual

@@ -42,6 +42,8 @@ object TransitGraphTransport : GraphTransport {
 class TransitousClient(
     private val cacheDir: File? = null,
     private val transport: GraphTransport = TransitGraphTransport,
+    /** The downloaded offline timetables, asked only when a board got no answer and the phone is really offline. */
+    private val offline: OfflineBoards? = null,
 ) {
     val json: Json = apiJson
 
@@ -63,7 +65,14 @@ class TransitousClient(
      * Departures from the stations around a point (`stations`, then `stations/departures/batch`). `radius` is metres.
      * `modes` is a comma list of the app's mode names, null for all.
      */
-    suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null): StopTimesResponse {
+    suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null): StopTimesResponse =
+        try {
+            liveNearby(near, radius, count, modes)
+        } catch (e: IOException) {
+            offlineBoard(e) { it.nearby(near, radius, count) }.let { it.copy(stopTimes = onlyModes(it.stopTimes, modes)) }
+        }
+
+    private suspend fun liveNearby(near: LatLon, radius: Int, count: Int, modes: String?): StopTimesResponse {
         val found = nearStations(near, radius).take(MAX_BOARDS)
         if (found.isEmpty()) return StopTimesResponse(stopTimes = emptyList())
         // Every station is listed, also one whose board is empty: that is the stop's own state, said on its card.
@@ -75,7 +84,7 @@ class TransitousClient(
             found.map { station ->
                 async {
                     runCatching {
-                        val answer = get("stations/${station.id}/departures", listOf("count" to per), maxAgeSeconds = 20)
+                        val answer = get("stations/${station.id}/departures", listOf("count" to per), maxAgeSeconds = 20, persist = false)
                         val rows = apiJson.decodeFromString(ListSerializer(DepartureDto.serializer()), answer.body.decodeToString())
                         val zone = answer.headers["x-board-timezone"]?.takeIf { it.isNotBlank() }
                         station to rows.mapNotNull { TransitGraphMapping.stopTime(it, station, zone) }
@@ -98,12 +107,39 @@ class TransitousClient(
      * (`stations/{id}` takes the number or the permanent id).
      */
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
-                           time: Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse {
+                           time: Instant? = null, window: Int? = null, maxAge: Long = 15): StopTimesResponse =
+        try {
+            liveDepartures(stopId, count, modes, time, window, maxAge)
+        } catch (e: IOException) {
+            // The station's number, where this run has seen the station: the pack knows stations by it.
+            val key = knownStations[stopId]?.id?.toString() ?: stopId
+            offlineBoard(e) { it.board(key, time ?: Instant.now(), count, window) }.let { it.copy(stopTimes = onlyModes(it.stopTimes, modes)) }
+        }
+
+    /**
+     * A board from the downloaded timetables after [failure], a request with no answer. Only when the phone is really offline
+     * ([OfflineDecision]): otherwise the failure itself is thrown, and the screen shows it with Retry. Offline, a stop no pack
+     * holds says so, never an empty list.
+     */
+    private suspend fun offlineBoard(failure: IOException, read: suspend (OfflineBoards) -> StopTimesResponse?): StopTimesResponse {
+        val boards = offline
+        if (failure is ApiException || boards == null) throw failure
+        val deviceOffline = boards.deviceOffline()
+        if (OfflineDecision.board(true, deviceOffline, true) == OfflineDecision.Board.SHOW_ERROR) throw failure
+        val answer = read(boards)
+        return when (OfflineDecision.board(true, deviceOffline, answer != null)) {
+            OfflineDecision.Board.USE_PACK -> answer!!
+            OfflineDecision.Board.NO_PACK -> throw ApiException(L10n.t("No offline map for this area. Download one in Settings → Data → Offline maps."))
+            OfflineDecision.Board.SHOW_ERROR -> throw failure
+        }
+    }
+
+    private suspend fun liveDepartures(stopId: String, count: Int, modes: String?, time: Instant?, window: Int?, maxAge: Long): StopTimesResponse {
         val station = resolveStation(stopId)
         val query = mutableListOf("count" to count.coerceIn(1, 100).toString())
         time?.let { query += "from" to it.toString() }
         window?.let { query += "to" to (time ?: Instant.now()).plusSeconds(it.toLong()).toString() }
-        val answer = get("stations/${station.id}/departures", query, maxAge)
+        val answer = get("stations/${station.id}/departures", query, maxAge, persist = false)
         val rows = apiJson.decodeFromString(ListSerializer(DepartureDto.serializer()), answer.body.decodeToString())
         // The board's zone travels in the header; without it the times are shown in the viewer's zone, labelled, not guessed.
         val zone = answer.headers["x-board-timezone"]?.takeIf { it.isNotBlank() }
@@ -354,31 +390,31 @@ class TransitousClient(
      */
     private suspend fun <T> off(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
 
-    @Serializable
-    private data class LastNearby(val lat: Double, val lon: Double, val modes: String? = null, val at: Long, val body: String)
+    private class LastNearby(val center: LatLon, val modes: String?, val at: Long, val result: StopTimesResponse)
+    @Volatile private var lastBoard: LastNearby? = null
 
-    /** The last Nearby board (shown at once while GPS and network start). */
-    suspend fun lastNearby(maxAgeSeconds: Long, modes: String?): Pair<StopTimesResponse, LatLon>? = withContext(Dispatchers.IO) {
-        val f = cacheDir?.let { File(it, "last-nearby.json") }?.takeIf { it.exists() } ?: return@withContext null
-        runCatching {
-            val last = json.decodeFromString(LastNearby.serializer(), f.readText())
-            if (last.modes != modes || System.currentTimeMillis() - last.at > maxAgeSeconds * 1000) return@runCatching null
-            json.decodeFromString(StopTimesResponse.serializer(), last.body) to LatLon(last.lat, last.lon)
-        }.getOrNull()
+    /**
+     * The last Nearby board of this run (shown at once when the screen comes back while GPS and network start). Kept in
+     * memory only: the offline timetables replaced the copy on disk (10.12.2026).
+     */
+    fun lastNearby(maxAgeSeconds: Long, modes: String?): Pair<StopTimesResponse, LatLon>? {
+        val last = lastBoard ?: return null
+        if (last.modes != modes || System.currentTimeMillis() - last.at > maxAgeSeconds * 1000) return null
+        return last.result to last.center
     }
 
     private fun saveLastNearby(result: StopTimesResponse, center: LatLon, modes: String?) {
-        val dir = cacheDir ?: return
-        runCatching {
-            val tmp = File(dir, "last-nearby.json.tmp")
-            val body = json.encodeToString(StopTimesResponse.serializer(), result)
-            tmp.writeText(json.encodeToString(LastNearby.serializer(), LastNearby(center.lat, center.lon, modes, System.currentTimeMillis(), body)))
-            tmp.moveOver(File(dir, "last-nearby.json"))
-        }
+        // A board read offline is not kept: it is shown with its own note, and never comes back as a live one.
+        if (result.offlinePack != null) return
+        lastBoard = LastNearby(center, modes, System.currentTimeMillis(), result)
     }
 
-    /** Disk copies older than a week go, and the oldest above 60 MB (called at launch). */
+    /**
+     * Disk copies older than a week go, and the oldest above 60 MB (called at launch). The old Nearby copy on disk, replaced
+     * by the offline timetables (10.12.2026), goes too.
+     */
     fun pruneDisk() {
+        cacheDir?.let { File(it, "last-nearby.json").delete() }
         val files = diskDir?.listFiles()?.sortedByDescending { it.lastModified() } ?: return
         var total = 0L
         val weekAgo = System.currentTimeMillis() - 7 * 24 * 3600_000L
@@ -392,15 +428,18 @@ class TransitousClient(
         return page.data.mapNotNull { dto -> TransitGraphMapping.station(dto)?.also { remember(it) } }
     }
 
-    /** A GET through the cache: memory first, the answer, then the disk copy when the network failed (with its note). */
-    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long): ApiAnswer {
+    /**
+     * A GET through the cache: memory first, the answer, then the disk copy when the network failed (with its note). A
+     * departure board is not [persist]ed: offline, its times come from the downloaded timetables, never an old answer.
+     */
+    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, persist: Boolean = true): ApiAnswer {
         val key = "GET " + path + "?" + query.joinToString("&") { (k, v) -> "$k=$v" }
-        return cached(key, maxAgeSeconds) { call { transport.get(path, query) } }
+        return cached(key, maxAgeSeconds, persist) { call { transport.get(path, query) } }
     }
 
-    private suspend fun cached(key: String, maxAgeSeconds: Long, load: suspend () -> ApiAnswer): ApiAnswer = withContext(Dispatchers.IO) {
+    private suspend fun cached(key: String, maxAgeSeconds: Long, persist: Boolean = true, load: suspend () -> ApiAnswer): ApiAnswer = withContext(Dispatchers.IO) {
         memory[key]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return@withContext it.answer }
-        val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, TransitGraphMapping.stableKey(key)) }
+        val disk = diskDir?.takeIf { maxAgeSeconds > 0 && persist }?.let { File(it, TransitGraphMapping.stableKey(key)) }
         try {
             val answer = load()
             if (memory.size > 40) memory.clear()

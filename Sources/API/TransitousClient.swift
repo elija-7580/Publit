@@ -34,6 +34,12 @@ final class TransitousClient: @unchecked Sendable {
     private var knownRouteOrder: [String] = []
     /// One download for identical requests that overlap (two screens or a quick reload asking for the same board).
     private let running = RequestCoalescer()
+    /// The downloaded offline timetables (the app sets them at launch; the watch and widgets have none). Asked only when a
+    /// board got no answer and the phone is really offline (`OfflineDecision`).
+    private var offlineBoards: (any OfflineBoards)?
+
+    /// Lets the boards fall back to the downloaded offline timetables (`OfflineTimetable`, set by the app at launch).
+    func useOfflineBoards(_ boards: (any OfflineBoards)?) { withLock { offlineBoards = boards } }
 
     /// A nearby board reads this many stations, the nearest first.
     static let nearbyStationLimit = 5
@@ -306,7 +312,13 @@ final class TransitousClient: @unchecked Sendable {
     /// sorted by departure time. A board that fails leaves its station out; all of them failing is an error.
     /// - Parameter modes: only these modes (`ModeFilter.apiValue`); nil for all.
     func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil) async throws -> StopTimesResponse {
-        let board = try await nearbyBoard(center: center, radius: radius, count: count, from: nil, to: nil, modes: modes)
+        let board: StopTimesResponse
+        do {
+            board = try await nearbyBoard(center: center, radius: radius, count: count, from: nil, to: nil, modes: modes)
+        } catch {
+            return Self.boardFiltered(try await offlineBoard(after: error) { try await $0.nearby(center: center, radius: radius, count: count) },
+                                      modes: modes)
+        }
         withLock { lastBoards[modes ?? ""] = (board, center, Date()) }
         return board
     }
@@ -315,9 +327,31 @@ final class TransitousClient: @unchecked Sendable {
     /// (`stationKey(fromSaved:)`). The board holds every platform of the station, so `radius` is not sent. A stop id from
     /// the old routing service is refused with a message, never read as another station.
     func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil) async throws -> StopTimesResponse {
-        let station = try await savedStation(stopId)
-        let board = try await boardOf(station: station, count: count, from: nil, to: nil, cache: .live)
-        return Self.boardFiltered(board, modes: modes)
+        do {
+            let station = try await savedStation(stopId)
+            let board = try await boardOf(station: station, count: count, from: nil, to: nil, cache: .live)
+            return Self.boardFiltered(board, modes: modes)
+        } catch {
+            return Self.boardFiltered(try await offlineBoard(after: error) { try await $0.board(stopId: stopId, from: Date(), count: count, window: nil) },
+                                      modes: modes)
+        }
+    }
+
+    /// A board from the downloaded timetables after `failure`. Only when no answer came at all and the phone is really
+    /// offline (`OfflineDecision`): otherwise the failure itself is thrown, and the screen shows it with Retry. Offline, a stop
+    /// no pack holds says so, never an empty list.
+    private func offlineBoard(after failure: Error,
+                              _ read: @Sendable (any OfflineBoards) async throws -> StopTimesResponse?) async throws -> StopTimesResponse {
+        let noAnswer = Self.isOffline(failure) || (failure as? APIError)?.code == ApiProblem.networkCode
+        guard noAnswer, let boards = withLock({ offlineBoards }) else { throw failure }
+        let deviceOffline = await boards.deviceOffline()
+        guard OfflineDecision.board(failedWithoutAnswer: true, deviceOffline: deviceOffline, packHolds: true) != .showError else { throw failure }
+        let answer = try await read(boards)
+        switch OfflineDecision.board(failedWithoutAnswer: true, deviceOffline: deviceOffline, packHolds: answer != nil) {
+        case .usePack: return answer!
+        case .noPack: throw APIError(message: L10n.t("No offline map for this area. Download one in Settings → Data → Offline maps."))
+        case .showError: throw failure
+        }
     }
 
     /// Departures over a time span, e.g. a whole day for a line timetable or the lines around a place.
@@ -329,8 +363,9 @@ final class TransitousClient: @unchecked Sendable {
         let to = time.addingTimeInterval(TimeInterval(window))
         if let stopId {
             let station = try await savedStation(stopId)
+            // Departures are never kept on disk: offline, the downloaded timetables answer instead (10.12.2026).
             let board = try await boardOf(station: station, count: count, from: time, to: to,
-                                          cache: CachePolicy(maxAge: maxAge, persist: maxAge >= 600))
+                                          cache: CachePolicy(maxAge: maxAge, persist: false))
             return Self.boardFiltered(board, modes: modes)
         }
         guard let center else { throw APIError(message: L10n.t("This stop's timetable is not available right now.")) }
@@ -652,7 +687,9 @@ final class TransitousClient: @unchecked Sendable {
 
     /// A board with the modes asked for kept (see `filtered`).
     private static func boardFiltered(_ board: StopTimesResponse, modes: String?) -> StopTimesResponse {
-        StopTimesResponse(stopTimes: filtered(board.stopTimes, modes: modes), place: board.place, nextPageCursor: nil)
+        var filteredBoard = StopTimesResponse(stopTimes: filtered(board.stopTimes, modes: modes), place: board.place, nextPageCursor: nil)
+        filteredBoard.offlinePack = board.offlinePack
+        return filteredBoard
     }
 
     /// The rows of the modes asked for (MOTIS names, as the app's filters send them); all rows when nil.
