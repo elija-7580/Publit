@@ -1155,12 +1155,17 @@ final class PublitUITests: XCTestCase {
         // An empty page keeps clear of the live trip bar (#134): with a trip in the bar (an earlier
         // test saves one) and no tickets, the whole empty state stays above it.
         let bar = app.descendants(matching: .any)["liveTripBar"].firstMatch
-        let emptyText = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Add a ticket from a PDF")).firstMatch
+        let emptyText = app.staticTexts.matching(NSPredicate(format: "label == %@", "PDF, image or Wallet pass")).firstMatch
         if bar.exists, emptyText.exists {
             let top = bar.frame.minY
             XCTAssertLessThanOrEqual(emptyText.frame.maxY, top, "the live trip bar covers the empty page's text")
             for button in app.buttons.matching(NSPredicate(format: "label == %@", "Add ticket")).allElementsBoundByIndex {
                 XCTAssertLessThanOrEqual(button.frame.maxY, top, "the live trip bar covers the empty page's button")
+            }
+            // The place held for buying tickets sits under the empty state, also clear of the bar.
+            let soon = app.descendants(matching: .any)["soonBanner"].firstMatch
+            if soon.exists {
+                XCTAssertLessThanOrEqual(soon.frame.maxY, top + 1, "the live trip bar covers the coming-soon banner")
             }
         }
         add.tap()

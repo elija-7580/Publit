@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**333 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
+**334 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -69,7 +69,7 @@
 
 ## `Sources/Tickets/Views/PassWalletView.swift`
 - Views: `PassWalletView`, `PassCards`, `PassArchiveButton`
-- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · No tickets yet · Move back to tickets · Move to archive
+- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · Buy tickets in Publit · No tickets yet · PDF, image or Wallet pass · Move back to tickets · Move to archive
 
 ## `Sources/Tickets/Views/TicketFieldMapper.swift`
 - Views: `TicketFieldMapper`, `TicketFieldAssignSheet`
@@ -128,7 +128,8 @@
 - Sichtbare Texte: Circle line · Direction unavailable · Cancelled · +%lld min · Pl. %@ · Next: %@ · Own timetable · Rail replacement bus · now · min · Towards %@ · at %@ · cancelled · live, %lld minutes late · live, on time · timetable time, no live data · platform %@
 
 ## `Sources/Views/Components/Design.swift`
-- Views: `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `PlaceKeyRow`, `WhereToField`
+- Views: `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `SoonBanner`, `PlaceKeyRow`, `WhereToField`
+- Sichtbare Texte: Coming soon
 
 ## `Sources/Views/Components/DurationFigure.swift`
 - Views: `DurationFigure`

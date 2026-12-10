@@ -214,9 +214,45 @@ struct InlineNotice: View {
             Image(systemName: systemImage).foregroundStyle(tint).frame(width: 16)
             Text(verbatim: text).foregroundStyle(Color.ink)
         }
-        .font(.caption.weight(.semibold))
+        // Footnote like every secondary line (docs/design: never smaller), not caption.
+        .font(.footnote.weight(.semibold))
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A place held for something that is not there yet ("Buy tickets in Publit" in the Tickets tab): symbol,
+/// what is coming and a quiet "Coming soon" tag. Not a button: nothing happens on a tap, so it has no
+/// chevron and no press. One block, so every such place looks the same and goes away the same way.
+struct SoonBanner: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 36, height: 36)
+                .background(Color.inkFill, in: Circle())
+                .accessibilityHidden(true)
+            Text(verbatim: title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(verbatim: L10n.t("Coming soon"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 26)
+                .background(Color.inkFill, in: Capsule())
+        }
+        .padding(14)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("soonBanner")
     }
 }
 

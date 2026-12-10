@@ -73,6 +73,8 @@ struct PassWalletView: View {
                     .padding(.top, 8)
                     .accessibilityIdentifier("passArchive")
                 }
+                // Buying tickets will live here; until then its place is held (Elijá, 10 Dec 2026).
+                SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart").padding(.top, 8)
             }
             .padding()
         }
@@ -80,12 +82,19 @@ struct PassWalletView: View {
     }
 
     private var empty: some View {
-        EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
-                   message: L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.")) {
-            Button { importing = true } label: { Text("Add ticket") }
-                .buttonStyle(.ink)
+        // The tab no longer stands empty: what can be added in one short line, the key, and below it the
+        // place held for buying tickets (UI pass Dec 2026; the long explanation went).
+        VStack(spacing: 0) {
+            EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
+                       message: L10n.t("PDF, image or Wallet pass")) {
+                Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
+                    .buttonStyle(.ink)
+                    .accessibilityIdentifier("addFirstTicket")
+            }
+            .frame(maxHeight: .infinity)
+            SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart")
+                .padding(.horizontal).padding(.bottom, 12)
         }
-        .frame(maxHeight: .infinity)
     }
 }
 

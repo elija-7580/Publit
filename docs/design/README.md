@@ -80,7 +80,7 @@ No system `.bordered`, `.borderedProminent`, `.blue` or materials. Destructive a
 
 ### Cards, rows and notices
 - Route row (`ItineraryRow`): times + duration on one line; timeline bar (rides in line colour with the line name, walks as dots, waiting dashed; minutes under rides and under walks of 3 min or more); boarding line; changes; notices. The recommended route gets the yellow edge mark, not a different position.
-- Notices: `Notice` (coloured edge + symbol, ink text; only critical is tinted) and `InlineNotice` for one line in a row.
+- Notices: `Notice` (coloured edge + symbol, ink text; only critical is tinted) and `InlineNotice` for one line in a row (footnote, like every secondary line).
 - Leave card (`LeaveHero`): the one number that decides, each time once.
 - Region line (`RegionTicketRow`): "Venice · ACTV", a ticket symbol, one sentence on where to buy, a link to fares.
 
@@ -129,6 +129,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Section header above a card | system list header | sentence case, 13 sp semibold, grey (never uppercased) |
 | Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |
 | Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
+| A place held for something that is not there yet ("Coming soon") | `SoonBanner` | `SoonBanner` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
 | A bar pinned to the bottom of a screen (kept above the live trip bar) | `.clearOfLiveBar()` | — (Scaffold `bottomBar` pads the content) |
