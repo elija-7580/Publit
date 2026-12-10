@@ -44,14 +44,56 @@
       "hu": "A kártya minden sora azonos méretű és szélű, a jegy pedig már csak a felső gombban van.",
       "tr": "Karttaki tüm satırlar aynı boyutta ve hizada, bilet ise yalnızca üstteki düğmede."
      }
+    },
+    {
+     "symbol": "play.circle",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Actions during a live trip",
+      "de": "Aktionen während einer Live-Fahrt",
+      "fr": "Actions pendant un trajet en direct",
+      "it": "Azioni durante un viaggio dal vivo",
+      "es": "Acciones durante un viaje en vivo",
+      "pt-PT": "Ações durante uma viagem ao vivo",
+      "nl": "Acties tijdens een livereis",
+      "pl": "Akcje podczas przejazdu na żywo",
+      "uk": "Дії під час поїздки наживо",
+      "ro": "Acțiuni în timpul unei călătorii live",
+      "cs": "Akce během živé jízdy",
+      "sv": "Åtgärder under en resa live",
+      "el": "Ενέργειες κατά τη ζωντανή διαδρομή",
+      "hu": "Műveletek élő út közben",
+      "tr": "Canlı yolculuk sırasında işlemler"
+     },
+     "text": {
+      "en": "While a trip runs, you can still start, save or add other routes to your calendar.",
+      "de": "Während eine Fahrt läuft, kannst du andere Routen weiter starten, speichern oder in den Kalender eintragen.",
+      "fr": "Pendant un trajet, tu peux toujours démarrer, enregistrer ou ajouter d’autres itinéraires au calendrier.",
+      "it": "Durante un viaggio puoi ancora avviare, salvare o aggiungere al calendario altri percorsi.",
+      "es": "Mientras un viaje está en curso, puedes seguir iniciando, guardando o añadiendo otras rutas al calendario.",
+      "pt-PT": "Durante uma viagem, continuas a poder iniciar, guardar ou adicionar outros percursos ao calendário.",
+      "nl": "Tijdens een rit kun je andere routes nog steeds starten, opslaan of in je agenda zetten.",
+      "pl": "W trakcie przejazdu nadal możesz uruchamiać, zapisywać i dodawać inne trasy do kalendarza.",
+      "uk": "Під час поїздки ти й далі можеш запускати, зберігати чи додавати інші маршрути до календаря.",
+      "ro": "În timpul unei călătorii poți în continuare porni, salva sau adăuga alte rute în calendar.",
+      "cs": "Během jízdy můžeš dál spouštět, ukládat nebo přidávat jiné trasy do kalendáře.",
+      "sv": "Medan en resa pågår kan du fortfarande starta, spara eller lägga till andra rutter i kalendern.",
+      "el": "Ενώ τρέχει μια διαδρομή, μπορείς ακόμη να ξεκινάς, να αποθηκεύεις ή να προσθέτεις άλλες διαδρομές στο ημερολόγιο.",
+      "hu": "Út közben is elindíthatsz, elmenthetsz vagy naptárba tehetsz más útvonalakat.",
+      "tr": "Bir yolculuk sürerken diğer rotaları başlatabilir, kaydedebilir veya takvime ekleyebilirsin."
+     }
     }
    ],
    "notes": {
     "en": [
-     "Live trip card: one line style, separators from the text edge, ticket only in the key at the top, live status centred."
+     "Live trip card: one line style, separators from the text edge, ticket only in the key at the top, live status centred.",
+     "Route details: the action bar stays above the live trip bar and can be used while a trip runs."
     ],
     "de": [
-     "Live-Fahrt-Karte: ein Zeilenstil, Trennlinien ab der Textkante, Ticket nur noch oben als Taste, Live-Status mittig."
+     "Live-Fahrt-Karte: ein Zeilenstil, Trennlinien ab der Textkante, Ticket nur noch oben als Taste, Live-Status mittig.",
+     "Routendetails: die Aktionsleiste bleibt über der Live-Leiste und ist während einer Fahrt bedienbar."
     ]
    }
   },

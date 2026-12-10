@@ -338,6 +338,7 @@ struct ItineraryDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isBikeOrCar && showsAll {
                 TripActionBar(itinerary: itinerary, fromName: resolvedFrom, toName: resolvedTo)
+                    .clearOfLiveBar()
             }
         }
         // A broken or unlikely change before the trip has started: look for an earlier way to the same connection.
