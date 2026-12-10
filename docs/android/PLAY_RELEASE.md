@@ -41,3 +41,16 @@ Die JSON-Datei danach vom Mac löschen.
   nur einmal hochladen: vorher `versionName` und `releaseVersionCode` erhöhen.
 - Uhr: 2000000 + 1300 + Laufnummer des Workflows, wächst also von selbst.
 - Release-Notizen: `fastlane/metadata/android/<Sprache>/changelogs/<versionCode>.txt` (höchstens 500 Zeichen).
+
+## Play-Produktanforderungen ab 15.02.2027 (Speicher, DEX)
+Quelle: support.google.com/googleplay/android-developer/answer/18852573 (Stand 10.12.2026).
+- **DEX-Optimierung** gilt erst ab mehr als 10 MB DEX-Code je Bundle (dann je 25 % Obfuscation, Optimierung,
+  Shrinking). Handy und Uhr bauen mit R8 (`isMinifyEnabled`, `isShrinkResources`, `proguard-android-optimize.txt`),
+  Klassennamen sind verschleiert. Gemessen am Testbuild vom 10.12.2026: Handy 6,5 MB, Uhr 2,8 MB DEX, also
+  nicht betroffen. Keep-Regeln nur für kotlinx.serialization und Tesseract (JNI), keine pauschalen `-keep`.
+  Prüfen in der Play Console: App-Bundle-Explorer.
+- **Speicher** (P90 anonymes RSS + Swap, Handy/Tablet): Grenzen ab 1 GB (Hintergrund, 4-GB-Geräte) bzw. 2 GB
+  (Vordergrund); Bitmaps 200 MB im Hintergrund, 400 MB im Cache-Zustand. Die App gibt beim Verstecken
+  (`TRIM_MEMORY_UI_HIDDEN`) den Kachel-Speicher von MapLibre und die Logo-Bitmaps frei; Karten werden beim
+  Verlassen eines Screens zerstört. Prüfen: Android Vitals → Übersicht → Speicher.
+- 64-Bit-Bibliotheken sind 16-KB-ausgerichtet (Pflicht für Wear OS seit 15.09.2026).

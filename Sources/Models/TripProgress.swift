@@ -134,3 +134,15 @@ enum VehiclePositionSource: Equatable, Sendable {
         }
     }
 }
+
+/// Arrival and departure of a stop shown apart where the vehicle waits there (wish #69): "Arr. 10:02 ·
+/// dep. 10:05" under the stop in the trip's stop list, live times where there are any.
+enum StopDwell {
+    /// Shorter waits are part of a normal stop and say nothing.
+    static let minimum: TimeInterval = 60
+
+    static func line(_ stop: Place) -> String? {
+        guard let a = stop.arrival, let d = stop.departure, d.timeIntervalSince(a) >= minimum else { return nil }
+        return L10n.f("Arr. %@ · dep. %@", Fmt.time(a, tz: stop.tz), Fmt.time(d, tz: stop.tz))
+    }
+}
