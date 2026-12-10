@@ -2,10 +2,14 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 import SwiftUI
 
-/// The notices of a stop (10.12.2026; Android `StopNoticesSection`): each agency's own notices and the AI readings that name the
-/// stop (`NoticeGroupCard`), then the general events nearby (roadworks, rail works, weather, airports, ports; warnings only).
-/// Nothing is drawn when there is nothing to say; a failed load is one short line with Try again, and the departures stay.
+/// A stop's alerts, one section (10.12.2026; Android `StopNoticesCard`): the live feed's alerts, then each agency's own notices
+/// and the AI readings that name the stop (`NoticeGroupCard`), then the general events nearby (roadworks, rail works, weather,
+/// airports, ports; warnings only). Alerts and notices are one list because for a rider they are the same thing (owner,
+/// 10.12.2026). Nothing is drawn when there is nothing to say; a failed notice load is one short line with Try again, and the
+/// departures stay.
 struct StopNoticesSection: View {
+    /// The live feed's alerts for the stop and its departures.
+    let alerts: [Alert]
     let groups: [NoticeGroup]
     let events: [RideNote]
     /// The words of a failed load; nil when the last load worked.
@@ -13,8 +17,11 @@ struct StopNoticesSection: View {
     let onRetry: () -> Void
 
     var body: some View {
-        if failed != nil || !groups.isEmpty || !events.isEmpty {
-            Section(L10n.t("Notices")) {
+        if !alerts.isEmpty || failed != nil || !groups.isEmpty || !events.isEmpty {
+            Section(L10n.t("Alerts")) {
+                if !alerts.isEmpty {
+                    ServiceAlertsView(alerts: alerts)
+                }
                 if let failed {
                     NoticeLoadFailedRow(message: failed, onRetry: onRetry)
                 }

@@ -170,10 +170,10 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             } }
             // The board's times from the downloaded timetable (the old copies of earlier answers are gone, 10.12.2026).
             offlineSource?.let { source -> item("offline") { OfflinePackNote(source) { retry++ } } }
-            if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
+            // Alerts and notices are one card (owner, 10.12.2026).
             val noticeFailure = noticesFailed ?: eventsFailed
-            if (noticeFailure != null || noticeGroups.isNotEmpty() || nearbyEvents.isNotEmpty()) item("notices") {
-                StopNoticesCard(noticeGroups, nearbyEvents, noticeFailure) { noticeRetry++ }
+            if (alerts.isNotEmpty() || noticeFailure != null || noticeGroups.isNotEmpty() || nearbyEvents.isNotEmpty()) item("notices") {
+                StopNoticesCard(alerts, noticeGroups, nearbyEvents, noticeFailure) { noticeRetry++ }
             }
             item("mode") {
                 BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),

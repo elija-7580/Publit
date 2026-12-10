@@ -642,12 +642,8 @@ struct StopDeparturesView: View {
     var body: some View {
         List {
             if hero { MapHeroSpace() }
-            if !alerts.isEmpty {
-                Section("Alerts") {
-                    ServiceAlertsView(alerts: alerts)
-                }
-            }
-            StopNoticesSection(groups: noticeGroups, events: nearbyEvents, failed: noticesFailed) {
+            // Alerts and notices are one section (owner, 10.12.2026).
+            StopNoticesSection(alerts: alerts, groups: noticeGroups, events: nearbyEvents, failed: noticesFailed) {
                 Task { await loadNotices() }
             }
             Section {

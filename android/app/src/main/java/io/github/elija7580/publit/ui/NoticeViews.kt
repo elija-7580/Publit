@@ -53,17 +53,33 @@ import io.github.elija7580.publit.data.TransitousClient
 import kotlinx.coroutines.CancellationException
 
 /**
- * The notices of a stop (10.12.2026; iOS `StopNoticesSection`): each agency's own notices and the AI readings that name the
- * stop ([NoticeGroupCard]), then the general events nearby (roadworks, rail works, weather, airports, ports; warnings only).
- * Nothing is drawn when there is nothing to say; a failed load is one short line with Try again, and the departures stay.
+ * A stop's alerts, one card (10.12.2026; iOS `StopNoticesSection`): the live feed's alerts, then each agency's own notices and
+ * the AI readings that name the stop ([NoticeGroupCard]), then the general events nearby (roadworks, rail works, weather,
+ * airports, ports; warnings only). Alerts and notices are one card because for a rider they are the same thing (owner,
+ * 10.12.2026). Nothing is drawn when there is nothing to say; a failed notice load is one short line with Try again, and the
+ * departures stay.
  */
 @Composable
-fun StopNoticesCard(groups: List<NoticeGroup>, events: List<RideNote>, failed: String?, onRetry: () -> Unit) {
-    if (failed == null && groups.isEmpty() && events.isEmpty()) return
+fun StopNoticesCard(alerts: List<io.github.elija7580.publit.data.Alert>, groups: List<NoticeGroup>, events: List<RideNote>,
+                    failed: String?, onRetry: () -> Unit) {
+    if (alerts.isEmpty() && failed == null && groups.isEmpty() && events.isEmpty()) return
     val ink = LocalInk.current
+    var showsAllAlerts by remember(alerts) { mutableStateOf(false) }
     InkCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(L10n.t("Notices"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(L10n.t("Alerts"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            if (alerts.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                io.github.elija7580.publit.data.Alerts.folded(alerts, showsAllAlerts).forEach {
+                    Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                }
+                if (io.github.elija7580.publit.data.Alerts.needsFolding(alerts)) {
+                    TextButton(onClick = { showsAllAlerts = !showsAllAlerts }) {
+                        Text(if (showsAllAlerts) L10n.t("Show fewer alerts") else L10n.f("Show all alerts (%lld)", alerts.size),
+                            fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    }
+                }
+                if (failed != null || groups.isNotEmpty() || events.isNotEmpty()) HorizontalDivider(color = ink.hairline)
+            }
             failed?.let { NoticeLoadFailedRow(it, onRetry) }
             groups.forEachIndexed { i, g ->
                 if (i > 0) HorizontalDivider(color = ink.hairline)
