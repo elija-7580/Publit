@@ -89,6 +89,7 @@ private struct MapHeroLayer<M: View>: View {
     /// the map lay over "Leave now", feedback 2026-11-17).
     var rowTop: CGFloat? = nil
     let map: (EdgeInsets) -> M
+    var tourTarget: TourTarget? = nil
     let onExpand: () -> Void
 
     var body: some View {
@@ -142,6 +143,7 @@ private struct MapHeroLayer<M: View>: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text("Map"))
                         .accessibilityIdentifier("mapHeroExpand")
+                        .tourTarget(tourTarget)
                         .padding(.trailing, 20)
                         .padding(.bottom, 10)
                     }
@@ -160,6 +162,7 @@ private struct MapHeroLayer<M: View>: View {
 /// still, and the cards slid under the map). On iOS 17 the hero row's movement is the fallback.
 private struct MapHeroOverList<M: View>: ViewModifier {
     let map: (EdgeInsets) -> M
+    var tourTarget: TourTarget? = nil
     let onExpand: () -> Void
     /// Pulling the list far down opens the full map (Nearby, #17), past the pull that refreshes.
     var pullToExpand = false
@@ -253,7 +256,7 @@ private struct MapHeroOverList<M: View>: ViewModifier {
                 if let moved, keepsMap {
                     MapHeroLayer(moved: max(moved, -(MapHero.height + 400)),
                                  rowTop: track.globalY.map { max($0, -(MapHero.height + 1000)) },
-                                 map: map, onExpand: onExpand)
+                                 map: map, tourTarget: tourTarget, onExpand: onExpand)
                         .modifier(MapZoomSource(zoom: zoom))
                         .opacity(gone ? 0 : 1)
                         .allowsHitTesting(!gone)
@@ -351,12 +354,13 @@ private struct ListOffset: ViewModifier {
 
 extension View {
     /// `inkList()` with a map at its top (see `MapHero`); its first section must be `MapHeroSpace()`.
-    /// With `hero` false it is the plain `inkList()`.
+    /// With `hero` false it is the plain `inkList()`. `tourTarget` marks the expand key for the guided tour (Nearby).
     @ViewBuilder
-    func inkList<M: View>(hero: Bool, pullToExpand: Bool = false, zoom: Namespace.ID? = nil, onExpand: @escaping () -> Void,
+    func inkList<M: View>(hero: Bool, pullToExpand: Bool = false, zoom: Namespace.ID? = nil, tourTarget: TourTarget? = nil,
+                          onExpand: @escaping () -> Void,
                           @ViewBuilder map: @escaping (EdgeInsets) -> M) -> some View {
         if hero {
-            modifier(MapHeroOverList(map: map, onExpand: onExpand, pullToExpand: pullToExpand, zoom: zoom))
+            modifier(MapHeroOverList(map: map, tourTarget: tourTarget, onExpand: onExpand, pullToExpand: pullToExpand, zoom: zoom))
                 .listSectionSpacing(MapHero.gap)
                 .liveBarPadding()
         } else {
