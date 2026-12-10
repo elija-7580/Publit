@@ -52,11 +52,11 @@ print(c[0]['udid'])")
     xcrun simctl privacy "$UDID" grant location io.github.elija7580.publit || true
     ;;
   settle)
-    # A freshly booted simulator keeps the Mac busy for many minutes (10.12.2026: the first UI tests on a
-    # simulator booted 7–9 minutes earlier failed with "does not have a process ID" / "Failed to get
-    # background assertion", from about 18–25 minutes after the boot everything passed; before the split
-    # the UI tests started ~20 minutes after the boot). Waits until the load is down: one-minute load
-    # average below the number of cores for a minute, at least MIN seconds after BOOTED_AT, at most MAX.
+    # On 10.12.2026 UI tests that started a few minutes after a fresh boot often failed with "does not have
+    # a process ID" / "Failed to get background assertion" (not every time); the old single job started
+    # them ~20 minutes after the boot and never did. Waits until the Mac is calm: one-minute load average
+    # below the number of cores for a minute, at least MIN seconds after the boot, at most MAX seconds,
+    # and logs the busiest processes so the cause can be seen in the job log.
     UDID="$2"; MIN="${3:-180}"; MAX="${4:-900}"
     since=$(cat "${RUNNER_TEMP:-/tmp}/sim-booted-at" 2>/dev/null || date +%s)
     cores=$(sysctl -n hw.ncpu); calm=0; start=$(date +%s)
@@ -65,7 +65,7 @@ print(c[0]['udid'])")
       load=$(sysctl -n vm.loadavg | awk '{print $2}')
       low=$(awk -v l="$load" -v c="$cores" 'BEGIN{print (l < c) ? 1 : 0}')
       if [ "$low" = 1 ]; then calm=$((calm + 1)); else calm=0; fi
-      top=$(ps -Ao pcpu=,comm= -r | head -4 | awk '{n=split($2,a,"/"); printf "%s %s%%  ", a[n], $1}')
+      top=$( (ps -Ao pcpu=,comm= -r || true) | awk 'NR<=4 {n=split($2,a,"/"); printf "%s %s%%  ", a[n], $1}')
       echo "boot +${age}s  load $load ($cores cores)  $top"
       if [ "$age" -ge "$MIN" ] && [ "$calm" -ge 4 ]; then echo "Settled after $(( now - start )) s of waiting"; break; fi
       if [ $(( now - start )) -ge "$MAX" ]; then echo "::warning::Simulator still busy after $MAX s of waiting; going on"; break; fi
