@@ -18,7 +18,12 @@ final class UIAuditTests: XCTestCase {
     private var prefix: String { "\(lang)-\(dark ? "dark" : "light")" }
     private var de: Bool { lang == "de" }
 
-    override func setUp() {
+    override func setUpWithError() throws {
+        // Only the UI audit workflow sets AUDIT_LANG: in the normal test runs these walks are skipped
+        // (no asserts, minutes each, and the watchdog would stop the runner).
+        guard ProcessInfo.processInfo.environment["AUDIT_LANG"] != nil else {
+            throw XCTSkip("UI audit only (set AUDIT_LANG)")
+        }
         continueAfterFailure = true
         let name = self.name
         let item = DispatchWorkItem {
