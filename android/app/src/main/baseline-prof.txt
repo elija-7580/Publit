@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+#
+# Baseline profile: code Android compiles ahead of time at install (Google Play) or, for GitHub Releases
+# and F-Droid, through androidx.profileinstaller on first start. Without it the app's own code runs
+# interpreted until the phone compiles it overnight, which makes the first days' starts and first scrolls slower.
+# Compose and the other AndroidX libraries bring their own profiles; this adds the app and the map.
+# Measured with .github/workflows/android-perf.yml (see docs/performance.md).
+HSPLio/github/elija7580/publit/**->**(**)**
+Lio/github/elija7580/publit/**;
+HSPLorg/maplibre/android/**->**(**)**
+Lorg/maplibre/android/**;
