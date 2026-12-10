@@ -244,7 +244,8 @@ enum TravelStats {
             range = 1...12
         case .all:
             current = calendar.component(.year, from: now)
-            range = (counts.keys.min() ?? current)...current
+            // Clamped both ways: a clock set back after trips were logged must not give lower > upper.
+            range = min(counts.keys.min() ?? current, current)...max(counts.keys.max() ?? current, current)
         }
         return range.map { Bar(index: $0, trips: counts[$0] ?? 0, isCurrent: $0 == current) }
     }

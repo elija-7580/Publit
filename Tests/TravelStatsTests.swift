@@ -106,6 +106,11 @@ final class TravelStatsTests: XCTestCase {
         XCTAssertEqual(all.bars.map(\.index), [2025, 2026])
     }
 
+    func testAllTimeWithAClockSetBack() {
+        let bars = TravelStats.bars([2027: 2, 2026: 1], period: .all, now: date(0), calendar: utc)
+        XCTAssertEqual(bars.map(\.index), [2026, 2027])
+    }
+
     func testFlag() {
         XCTAssertEqual(TravelStats.flag("at"), "🇦🇹")
     }

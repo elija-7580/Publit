@@ -168,7 +168,7 @@ object TravelStats {
         val (current, range) = when (period) {
             Period.MONTH -> now.dayOfMonth to (1..now.toLocalDate().lengthOfMonth())
             Period.YEAR -> now.monthValue to (1..12)
-            Period.ALL -> now.year to ((counts.keys.minOrNull() ?: now.year)..now.year)
+            Period.ALL -> now.year to (minOf(counts.keys.minOrNull() ?: now.year, now.year)..maxOf(counts.keys.maxOrNull() ?: now.year, now.year))
         }
         return range.map { Bar(it, counts[it] ?: 0, it == current) }
     }
