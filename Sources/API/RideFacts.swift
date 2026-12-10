@@ -34,6 +34,8 @@ struct RideNote: Codable, Hashable, Sendable {
     static let reading = "reading"
     static let warning = "warning"
     static let observation = "observation"
+    /// An agency's own notice from its website, as the agency wrote it (`stations/{id}/notices`, `operator-notices`).
+    static let notice = "notice"
 
     let kind: String
     let title: String
@@ -41,8 +43,72 @@ struct RideNote: Codable, Hashable, Sendable {
     var ai: Bool = false
     var url: String? = nil
     var source: String? = nil
-    /// The notice's printed day (`yyyy-MM-dd`) of a reading, when it gives one.
+    /// The notice's printed day (`yyyy-MM-dd`) of a reading, or the day an agency's notice was published.
     var date: String? = nil
+    /// Where the notice applies (`level`: trip, stop, line, mode, agency, network or general); nil when not said.
+    var level: String? = nil
+    /// Whose notice it is (`operatorGlobalId`), so the agency's notice list can be opened; nil when not known.
+    var operatorGlobalId: String? = nil
+    /// When an AI reading says it is in force; a period without an end is open ("from …"). Nil or empty when none is given.
+    var periods: [NoticePeriod]? = nil
+    /// The zone the periods are read in (the agency's); nil when not known, then they are shown in UTC and say so.
+    var timeZone: String? = nil
+    /// The trips a notice adds, as its AI reading gives them (`trips`).
+    var trips: [NoticeTrip]? = nil
+    /// What the AI read from an agency's notice (`readEffects`). Empty means not read, never "no effect".
+    var effects: [String]? = nil
+}
+
+/// One period an AI reading of a notice gives (`periods`, or `openFrom` with no end). Instants; `allDay` periods show dates only.
+struct NoticePeriod: Codable, Hashable, Sendable {
+    let start: Date
+    var end: Date? = nil
+    var allDay: Bool = false
+}
+
+/// A trip a notice adds, as its AI reading gives it (`trips[]`), seen from the stop asked about. `departure` is nil when the
+/// notice gives no time there (`hereTimeGiven` false): it is then said as "time not given", never filled in.
+struct NoticeTrip: Codable, Hashable, Sendable {
+    let line: String
+    var headsign: String? = nil
+    var stopName: String? = nil
+    var departure: Date? = nil
+    var timeGiven: Bool = false
+    var timeZone: String? = nil
+    /// How many more days the notice adds this trip on.
+    var moreDays: Int = 0
+}
+
+/// One agency's notices at a station or in its own list (`AgencyNoticesResponse`): its own website notices (`notices`, as the
+/// agency wrote them) and the AI readings that name this station (`readings`). A stale source says so; a source whose text is
+/// off says how many notices are only in the agency's own list.
+struct NoticeGroup: Hashable, Sendable, Identifiable {
+    var id: String { operatorGlobalId + "|" + sourceName }
+    let operatorGlobalId: String
+    let operatorName: String
+    var operatorUnnamed = false
+    /// The host the notices were read from, e.g. `zet.hr`.
+    var sourceName = ""
+    var isStale = false
+    var credit: String? = nil
+    var textHidden = false
+    var hiddenNoticeCount = 0
+    var notices: [RideNote] = []
+    var readings: [RideNote] = []
+
+    /// Nothing to say: no notice, no reading, not stale and nothing hidden. Such a group is not shown.
+    var isEmpty: Bool { notices.isEmpty && readings.isEmpty && !isStale && hiddenNoticeCount == 0 }
+}
+
+/// An agency's whole notice list (`operator-notices/{operatorGlobalId}`). `hasSource` false means its notices are not read,
+/// which is not "no notices"; `truncated` means only the newest are listed.
+struct AgencyNoticeList: Hashable, Sendable {
+    let operatorGlobalId: String
+    let operatorName: String
+    var officialName = ""
+    var hasSource = false
+    var truncated = false
+    var groups: [NoticeGroup] = []
 }
 
 /// What the map says about one ride beyond its times (from `journeys/status` for a planned or saved leg, from the vehicle's trip for
@@ -344,4 +410,135 @@ enum RideWords {
     static var aiBadge: String { L10n.t("AI") }
     static var aiWarning: String { L10n.t("Read by AI and may be wrong") }
     static var fromNotice: String { L10n.t("From this notice") }
+
+    // MARK: Notices
+
+    /// The words of a read notice's effect, for a notice whose text is hidden or has no header.
+    static func noticeEffect(_ effect: String?) -> String {
+        switch effect {
+        case "detour": return L10n.t("Detour")
+        case "stop-closed": return L10n.t("Stop closed")
+        case "line-not-running": return L10n.t("Line not running")
+        case "reduced": return L10n.t("Reduced service")
+        case "timetable-change": return L10n.t("Timetable change")
+        case "delays": return L10n.t("Delays")
+        case "extra-service": return L10n.t("Extra service")
+        default: return L10n.t("Information")
+        }
+    }
+
+    /// Where a notice applies, from its `level`; nil for a level this build does not know (then nothing is said).
+    static func noticeLevel(_ level: String?) -> String? {
+        switch level {
+        case "trip": return L10n.t("For one trip")
+        case "stop": return L10n.t("For this stop")
+        case "line": return L10n.t("For one line")
+        case "mode": return L10n.t("For one kind of transport")
+        case "agency": return L10n.t("For the whole agency")
+        case "network": return L10n.t("For the whole network")
+        case "general": return L10n.t("General warning")
+        default: return nil
+        }
+    }
+
+    /// "Read by AI as: Detour · Stop closed" for the effects an AI read from an agency's notice; nil when it read none.
+    static func readEffects(_ effects: [String]?) -> String? {
+        let words = (effects ?? []).map(noticeEffect)
+        var seen = Set<String>()
+        let unique = words.filter { seen.insert($0).inserted }
+        guard !unique.isEmpty else { return nil }
+        return L10n.f("Read by AI as: %@", unique.joined(separator: " · "))
+    }
+
+    /// One added trip: "Added trip: 5 → Dubrava, 10:05 at Trg" or, without a time there, "…, time not given at Trg".
+    /// `time` is the departure already written in the place's zone; nil when the notice gives none.
+    static func noticeTrip(_ t: NoticeTrip, time: String?) -> String {
+        var line = t.line
+        if let headsign = t.headsign, !headsign.isEmpty { line += " → " + headsign }
+        let when = (t.timeGiven ? time : nil) ?? L10n.t("time not given")
+        var text: String
+        if let stop = t.stopName, !stop.isEmpty { text = L10n.f("Added trip: %1$@, %2$@ at %3$@", line, when, stop) }
+        else { text = L10n.f("Added trip: %1$@, %2$@", line, when) }
+        if t.moreDays > 0 { text += " " + L10n.f("(and on %lld more days)", t.moreDays) }
+        return text
+    }
+
+    /// "15 Dec 08:00 – 20 Dec 20:00", or "From 15 Dec 08:00" for a period the notice gives no end for. Both ends already
+    /// written in the agency's zone.
+    static func noticePeriod(start: String, end: String?) -> String {
+        guard let end else { return L10n.f("In force from %@", start) }
+        return start + " – " + end
+    }
+
+    /// One period of a reading in the agency's zone: whole days as dates (the end is exclusive, so its last day is the day
+    /// before), else day and time. A zone other than the phone's is named ("GMT+1"); with no zone the phone's is used and
+    /// its offset is named, never a silent guess.
+    static func periodText(_ p: NoticePeriod, zone id: String?, device: TimeZone = .current) -> String {
+        let known = id.flatMap(TimeZone.init(identifier:))
+        let zone = known ?? device
+        let tz = zone.identifier
+        func moment(_ d: Date) -> String { p.allDay ? Fmt.dayLabel(d, tz: tz) : Fmt.dayLabel(d, tz: tz) + " " + Fmt.time(d, tz: tz) }
+        let start = moment(p.start)
+        let end = p.end.map { e in moment(p.allDay ? e.addingTimeInterval(-1) : e) }
+        // A single whole day is that day alone, not "from" it.
+        var text = end == start ? start : noticePeriod(start: start, end: end)
+        if !p.allDay {
+            let label = known == nil ? gmtOffset(device, at: p.start) : zoneLabel(zone, at: p.start, device: device)
+            if let label { text += " (" + label + ")" }
+        }
+        return text
+    }
+
+    /// The time of an added trip at this stop in its own zone, labelled when that zone is not the phone's; nil when the notice
+    /// gives none.
+    static func tripTime(_ t: NoticeTrip, device: TimeZone = .current) -> String? {
+        guard t.timeGiven, let at = t.departure else { return nil }
+        let known = t.timeZone.flatMap(TimeZone.init(identifier:))
+        let zone = known ?? device
+        var text = Fmt.time(at, tz: zone.identifier)
+        let label = known == nil ? gmtOffset(device, at: at) : zoneLabel(zone, at: at, device: device)
+        if let label { text += " " + label }
+        return text
+    }
+
+    /// "Published 30 Oct 2026" for an agency's own notice.
+    static func published(_ day: String) -> String { L10n.f("Published %@", day) }
+
+    /// A source that was not checked lately: its notices may be out of date, or, with none, it could not be checked.
+    static func staleGroup(hasNotices: Bool) -> String {
+        hasNotices ? L10n.t("These notices may be out of date: the agency's page was not read lately.")
+            : L10n.t("Couldn't check this agency's notices lately.")
+    }
+
+    /// The notices whose text is only in the agency's own list (text switched off where an AI reading covers them).
+    static func hiddenNotices(_ count: Int) -> String { L10n.f("All notices (%lld)", count) }
+
+    static func allNotices(from name: String) -> String { L10n.f("All notices from %@", name) }
+
+    /// The kind of a general event (`category`): Road, Rail, Weather, Airport, Port or Other.
+    static func generalCategory(_ category: String?) -> String {
+        switch category {
+        case "Road": return L10n.t("Roads")
+        case "Rail": return L10n.t("Railway")
+        case "Weather": return L10n.t("Weather")
+        case "Airport": return L10n.t("Airport")
+        case "Port": return L10n.t("Port")
+        default: return L10n.t("General warning")
+        }
+    }
+
+    /// "GMT+1" when `zone` differs from the phone's at `date`, so a place time in another zone is labelled; nil when the same.
+    static func zoneLabel(_ zone: TimeZone, at date: Date, device: TimeZone = .current) -> String? {
+        guard zone.secondsFromGMT(for: date) != device.secondsFromGMT(for: date) else { return nil }
+        return gmtOffset(zone, at: date)
+    }
+
+    /// "GMT+1", "GMT−3:30" or "GMT+0": a zone's offset at `date`.
+    static func gmtOffset(_ zone: TimeZone, at date: Date) -> String {
+        let offset = zone.secondsFromGMT(for: date)
+        let minutes = abs(offset) / 60
+        let sign = offset >= 0 ? "+" : "−"
+        let h = minutes / 60, m = minutes % 60
+        return m == 0 ? "GMT\(sign)\(h)" : String(format: "GMT\(sign)%d:%02d", h, m)
+    }
 }

@@ -334,14 +334,34 @@ class TransitousClient(
     }
 
     /**
-     * The notices of a station, one group per agency (`stations/{id}/notices`, cached for two minutes). A station the
-     * app has not seen is read from the map first, as the departures are. Empty when no agency has a notice there.
+     * The notices of a station by agency and source (`stations/{id}/notices`, kept two minutes in memory, never on disk: a
+     * failure is thrown for the screen to say, never an old copy). A station the app has not seen is read from the map first,
+     * as the departures are. Empty when no agency has anything to say there.
      */
-    suspend fun stopNotices(stopId: String): List<StopNoticeGroup> {
+    suspend fun stopNotices(stopId: String): List<NoticeGroup> {
         val station = resolveStation(stopId)
-        val answer = get("stations/${station.id}/notices", emptyList(), maxAgeSeconds = 120)
+        val answer = get("stations/${station.id}/notices", emptyList(), maxAgeSeconds = 120, persist = false)
         val groups = apiJson.decodeFromString(ListSerializer(AgencyNoticesDto.serializer()), answer.body.decodeToString())
         return off { TransitGraphMapping.stopNotices(groups) }
+    }
+
+    /** An agency's whole notice list (`operator-notices/{operatorGlobalId}`, iOS `agencyNotices`). */
+    suspend fun agencyNotices(operatorGlobalId: String): AgencyNoticeList {
+        val answer = get("operator-notices/${pathSegment(operatorGlobalId)}", emptyList(), maxAgeSeconds = 120, persist = false)
+        val list = apiJson.decodeFromString(AgencyNoticeListDto.serializer(), answer.body.decodeToString())
+        return off { TransitGraphMapping.agencyNoticeList(list, operatorGlobalId) }
+    }
+
+    /**
+     * The general events (roadworks, rail works, weather, airports, ports) within [radiusKm] of a point (`general-events`, 1 to
+     * 50 km). Warnings only: nothing here changes a departure.
+     */
+    suspend fun generalEvents(at: LatLon, radiusKm: Double): List<RideNote> {
+        val radius = radiusKm.coerceIn(1.0, 50.0)
+        val query = listOf("lat" to LatLon.format(at.lat, 5), "lon" to LatLon.format(at.lon, 5), "radiusKm" to LatLon.format(radius, 1))
+        val answer = get("general-events", query, maxAgeSeconds = 300, persist = false)
+        val events = apiJson.decodeFromString(GeneralEventsDto.serializer(), answer.body.decodeToString())
+        return off { TransitGraphMapping.generalEventNotes(events) }
     }
 
     /**

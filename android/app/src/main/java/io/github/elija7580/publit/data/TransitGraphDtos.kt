@@ -167,6 +167,8 @@ internal data class DepartureAlertDto(
     val ai: Boolean = false,
     val noticeUrl: String? = null,
     val sourceName: String? = null,
+    /** Where the alert applies (trip, stop, line, mode, agency, network); null from an older server. */
+    val level: String? = null,
 )
 
 /**
@@ -235,6 +237,36 @@ internal data class ReadNoticeDto(
     val noticeUrl: String? = null,
     val textHidden: Boolean = false,
     val credit: String? = null,
+    /** Where the reading applies; null from an older server. */
+    val level: String? = null,
+    /** When it is in force: closed periods, and the ones the notice gives no end for ([openFrom]). Instants as text. */
+    val periods: List<NoticePeriodDto> = emptyList(),
+    val openFrom: List<NoticePeriodDto> = emptyList(),
+    /** The agency's zone the periods are read in. */
+    val timeZone: String? = null,
+    /** The trips the notice adds, seen from the stop asked about. */
+    val trips: List<NoticeTripDto> = emptyList(),
+)
+
+/** One period of a reading (ReadNoticePeriodResponse, or ReadNoticeOpenFromResponse without [endUtc]). */
+@Serializable
+internal data class NoticePeriodDto(
+    val startUtc: String? = null,
+    val endUtc: String? = null,
+    val allDay: Boolean = false,
+)
+
+/** A trip a notice adds (`trips[]` of a read notice). [hereTimeGiven] false: the notice gives no time at this stop. */
+@Serializable
+internal data class NoticeTripDto(
+    val lineName: String? = null,
+    val headsign: String? = null,
+    val mode: String? = null,
+    val hereStopName: String? = null,
+    val hereDepartureUtc: String? = null,
+    val hereTimeGiven: Boolean = false,
+    val timeZone: String? = null,
+    val moreDays: Int = 0,
 )
 
 /** A general event near a leg's boarding or alighting station (PlanGeneralWarningDto): a warning only, never a change. */
@@ -535,21 +567,65 @@ internal data class VehicleResponseDto(
     val crowding: CrowdingDto? = null,
 )
 
-/** One agency's notices at a station (AgencyNoticesResponse, an item of `stations/{id}/notices`). Only the fields the app reads. */
+/**
+ * One agency's notices from one source (AgencyNoticesResponse, an item of `stations/{id}/notices` and a group of
+ * `operator-notices/{id}`). A stale group with no items means "couldn't check", never "no notices".
+ */
 @Serializable
 internal data class AgencyNoticesDto(
     val operatorGlobalId: String = "",
     val operatorName: String = "",
+    val operatorUnnamed: Boolean = false,
+    val officialName: String? = null,
+    val sourceName: String? = null,
+    val isStale: Boolean = false,
+    /** The agency's zone its notice dates were read in; null means they are UTC dates. */
+    val timeZone: String? = null,
+    val credit: String? = null,
+    val readNotices: List<ReadNoticeDto> = emptyList(),
+    val textHidden: Boolean = false,
+    val hiddenNoticeCount: Int = 0,
     val items: List<AgencyNoticeItemDto> = emptyList(),
 )
 
-/** One notice of an agency (AgencyNoticeItemResponse). [ai] is set when an AI reading made it; it is shown with its badge. */
+/**
+ * One notice of an agency (AgencyNoticeItemResponse). [ai] is set when an AI reading made it; it is shown with its badge.
+ * [publishedAt] is the printed day at 00:00 in the agency's zone. [readEffects] empty means not read, never "no effect".
+ */
 @Serializable
 internal data class AgencyNoticeItemDto(
     val header: String? = null,
     val description: String? = null,
+    val url: String? = null,
+    val fullText: String? = null,
+    val publishedAt: String? = null,
+    val notTiedToOneAgency: Boolean = false,
+    val readEffects: List<String> = emptyList(),
+    val level: String? = null,
     val noticeUrl: String? = null,
     val ai: Boolean = false,
+)
+
+/** `operator-notices/{operatorGlobalId}` (AgencyNoticeListResponse). */
+@Serializable
+internal data class AgencyNoticeListDto(
+    val operatorGlobalId: String = "",
+    val operatorName: String = "",
+    val officialName: String? = null,
+    val hasSource: Boolean = false,
+    val truncated: Boolean = false,
+    val groups: List<AgencyNoticesDto> = emptyList(),
+)
+
+/** `general-events` (GeneralEventsResponse): each event's warning and where it is. */
+@Serializable
+internal data class GeneralEventsDto(val events: List<GeneralEventDto> = emptyList())
+
+@Serializable
+internal data class GeneralEventDto(
+    val warning: GeneralWarningDto? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
 
 /** `StationIdAnswerResponse` (`GET stations/resolve`): what a station id names now. */

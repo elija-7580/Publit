@@ -135,9 +135,13 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride or departure, from the map's `crowding` ("Few seats free (ZET's live data)", "Usually … at this hour (n of m days, ZET)"; never a percentage) | `CrowdingRow` | `CrowdingLine` |
 | A day by the hour as bars (24 bars, an hour with no data a flat hairline, "now" in ink with the yellow dot, marks 0/6/12/18; Dec 2026, saved docks) | `HourBars` | `HourBars` |
-| Anything an AI reading of a notice made (the "AI" mark, "Read by AI and may be wrong", the notice's own words, "From this notice" with an https link only) | `AiBadge`, `RideNoteRow` | `AiBadge`, `RideNoteRow` |
+| Anything an AI reading of a notice made (the "AI" mark, "Read by AI and may be wrong", the notice's own words, "From this notice" with an https link only); since Dec 2026 also an agency's own notice ("Published …"), where a notice applies, when it is in force, the trips it adds ("time not given") and what an AI read from it | `AiBadge`, `RideNoteRow` | `AiBadge`, `RideNoteRow` |
 | A ride's facts from the map beyond its times (cancelled or reduced, skipped stops, assumed date, old live data, the line's habit, notes); the short form on a board row | `RideFactsBlock` / `RideFactsCompact` | `RideFactsBlock` / `RideFactsCompact` |
 | A route's reliability read from recorded live data (badge only when actionable, reasons, leave earlier; NoData "Not enough history yet") | `ReliabilitySection` | `ReliabilityCard` |
+| A stop's notices: each agency's own notices and the AI readings naming the stop, then the general events nearby; nothing when none, one "Try again" line when the load failed (Dec 2026) | `StopNoticesSection` | `StopNoticesCard` |
+| One agency's notices from one source (name and host, stale "Couldn't check", hidden count, credit, the notes as `RideNoteRow`) | `NoticeGroupCard` | `NoticeGroupCard` |
+| A failed load inside a card or section, with Try again (the rest of the screen stays) | `NoticeLoadFailedRow` | `NoticeLoadFailedRow` |
+| "All notices from <agency>" and the agency's whole notice list (a sheet / full-screen dialog, usable inside any row) | `AgencyNoticesLink` → `AgencyNoticesView` | `AgencyNoticesLink` → `AgencyNoticesScreen` |
 
 ## 4. Screens
 

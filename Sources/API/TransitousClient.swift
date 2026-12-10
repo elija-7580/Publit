@@ -461,6 +461,46 @@ final class TransitousClient: @unchecked Sendable {
         return DockKeys.match(collection.features, stationId: stationId, name: name)?.dockKey
     }
 
+    // MARK: Notices (10.12.2026)
+
+    /// The notices of the agencies serving a station (`stations/{id}/notices`, by the station's number; a saved permanent id
+    /// is read first). Kept two minutes in memory, never on disk: a failure is thrown for the screen to say, never an old copy.
+    /// Empty when no agency has anything to say there.
+    func stationNotices(stopId: String) async throws -> [NoticeGroup] {
+        let station = try await savedStation(stopId)
+        let answer = try await get("stations/\(station.id)/notices", [], cache: CachePolicy(maxAge: 120, persist: false))
+        let wire = try TransitGraphMapping.decodeWire([TransitGraphMapping.AgencyNoticesWire].self, answer.data, decoder: decoder)
+        return TransitGraphMapping.noticeGroups(wire)
+    }
+
+    /// An agency's whole notice list (`operator-notices/{operatorGlobalId}`). An agency the map does not know says so.
+    func agencyNotices(operatorGlobalId: String) async throws -> AgencyNoticeList {
+        do {
+            let path = "operator-notices/\(Self.pathSegment(operatorGlobalId))"
+            let api = mapApi
+            // Diagnostics name the request type only, never the agency's id.
+            let answer = try await ask("GET " + path + "?", kind: "operator-notices", policy: CachePolicy(maxAge: 120, persist: false)) {
+                try await api.getAnswer(path, query: [])
+            }
+            let wire = try TransitGraphMapping.decodeWire(TransitGraphMapping.AgencyNoticeListWire.self, answer.data, decoder: decoder)
+            return TransitGraphMapping.agencyNoticeList(wire, asked: operatorGlobalId)
+        } catch let error as APIError where error.code == "OPERATOR_NOT_FOUND" {
+            throw APIError(message: L10n.t("This agency is no longer on the map."), code: error.code)
+        }
+    }
+
+    /// The general events (roadworks, rail works, weather, airports, ports) within `radiusKm` of a point (`general-events`, 1 to
+    /// 50 km). Warnings only: nothing here changes a departure.
+    func generalEvents(near center: LatLon, radiusKm: Double) async throws -> [RideNote] {
+        let radius = Swift.min(50, Swift.max(1, radiusKm))
+        let query = [URLQueryItem(name: "lat", value: LatLon.format(center.lat, 5)),
+                     URLQueryItem(name: "lon", value: LatLon.format(center.lon, 5)),
+                     URLQueryItem(name: "radiusKm", value: LatLon.format(radius, 1))]
+        let answer = try await get("general-events", query, cache: CachePolicy(maxAge: 300, persist: false))
+        let wire = try TransitGraphMapping.decodeWire(TransitGraphMapping.GeneralEventsWire.self, answer.data, decoder: decoder)
+        return TransitGraphMapping.generalEventNotes(wire)
+    }
+
     /// One GET to the map without the response cache; nil for a 404, any other refusal as the rider's words.
     private func direct(_ path: String, _ query: [URLQueryItem]) async throws -> Data? {
         do {

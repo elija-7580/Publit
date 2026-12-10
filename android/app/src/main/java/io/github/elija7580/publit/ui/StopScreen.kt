@@ -78,6 +78,33 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     var available by remember { mutableStateOf(emptyList<ModeGroup>()) }
     val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(15_000) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // The stop's notices (its agencies' own and the AI readings naming it) and the general events within 1 km (10.12.2026).
+    // Read once per visit and on Try again, not with every board refresh; a failure is one line, the departures stay.
+    var noticeGroups by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.NoticeGroup>()) }
+    var nearbyEvents by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.RideNote>()) }
+    var noticesFailed by remember { mutableStateOf<String?>(null) }
+    var eventsFailed by remember { mutableStateOf<String?>(null) }
+    var noticeRetry by remember { mutableStateOf(0) }
+    LaunchedEffect(stopId, noticeRetry) {
+        try {
+            noticeGroups = client.stopNotices(stopId)
+            noticesFailed = null
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            // Never an older copy as if current: what failed is cleared and said.
+            noticeGroups = emptyList()
+            noticesFailed = e.message ?: L10n.t("Couldn't load the notices for this stop.")
+        }
+    }
+    LaunchedEffect(at, noticeRetry) {
+        val c = at?.takeIf { it.isValid } ?: return@LaunchedEffect
+        try {
+            nearbyEvents = client.generalEvents(c, 1.0)
+            eventsFailed = null
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            nearbyEvents = emptyList()
+            eventsFailed = e.message ?: L10n.t("Couldn't load the notices for this stop.")
+        }
+    }
 
     LaunchedEffect(stopId, filter, retry) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -144,6 +171,10 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             // The board's times from the downloaded timetable (the old copies of earlier answers are gone, 10.12.2026).
             offlineSource?.let { source -> item("offline") { OfflinePackNote(source) { retry++ } } }
             if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
+            val noticeFailure = noticesFailed ?: eventsFailed
+            if (noticeFailure != null || noticeGroups.isNotEmpty() || nearbyEvents.isNotEmpty()) item("notices") {
+                StopNoticesCard(noticeGroups, nearbyEvents, noticeFailure) { noticeRetry++ }
+            }
             item("mode") {
                 BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),
                     Modifier.padding(horizontal = 12.dp)) { showLines = it }

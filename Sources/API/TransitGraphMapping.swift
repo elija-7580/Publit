@@ -104,6 +104,8 @@ enum TransitGraphMapping {
         var ai: Bool? = nil
         var noticeUrl: String? = nil
         var sourceName: String? = nil
+        /// Where the alert applies (trip, stop, line, mode, agency, network); nil from an older server.
+        var level: String? = nil
     }
 
     struct StationWire: Decodable {
@@ -294,14 +296,44 @@ enum TransitGraphMapping {
         let url: String?
         let noticeUrl: String?
         let textHidden: Bool?
+        /// Where the reading applies; nil from an older server.
+        var level: String? = nil
+        /// When it is in force: closed periods, and the ones the notice gives no end for. Instants as text, read leniently:
+        /// one that does not read is left out, never guessed.
+        var periods: [NoticePeriodWire]? = nil
+        var openFrom: [NoticePeriodWire]? = nil
+        /// The agency's zone the periods are read in.
+        var timeZone: String? = nil
+        /// The trips the notice adds, seen from the stop asked about.
+        var trips: [NoticeTripWire]? = nil
     }
 
-    /// A general event near a leg's station (`PlanGeneralWarningDto`): a warning only.
+    struct NoticePeriodWire: Decodable {
+        let startUtc: String?
+        var endUtc: String? = nil
+        var allDay: Bool? = nil
+    }
+
+    /// A trip a notice adds (`trips[]` of a read notice). `hereTimeGiven` false: the notice gives no time at this stop.
+    struct NoticeTripWire: Decodable {
+        let lineName: String?
+        var headsign: String? = nil
+        var mode: String? = nil
+        var hereStopName: String? = nil
+        var hereDepartureUtc: String? = nil
+        var hereTimeGiven: Bool? = nil
+        var timeZone: String? = nil
+        var moreDays: Int? = nil
+    }
+
+    /// A general event near a leg's station or a point (`PlanGeneralWarningDto`): a warning only. `category` is Road, Rail,
+    /// Weather, Airport, Port or Other.
     struct GeneralWarningWire: Decodable {
         let ai: Bool?
         let noticeUrl: String?
         let sentence: String?
         let header: String?
+        var category: String? = nil
     }
 
     /// Our own live-data observation at a leg's station (`PlanLiveObservationDto`).
@@ -970,20 +1002,6 @@ enum TransitGraphMapping {
         return ((existing ?? []) + added).filter { seen.insert($0.headerText + "\u{1F}" + $0.descriptionText).inserted }
     }
 
-    /// The words of a read notice's effect, for a notice whose text is hidden or has no header.
-    private static func noticeEffect(_ effect: String?) -> String {
-        switch effect {
-        case "detour": return L10n.t("Detour")
-        case "stop-closed": return L10n.t("Stop closed")
-        case "line-not-running": return L10n.t("Line not running")
-        case "reduced": return L10n.t("Reduced service")
-        case "timetable-change": return L10n.t("Timetable change")
-        case "delays": return L10n.t("Delays")
-        case "extra-service": return L10n.t("Extra service")
-        default: return L10n.t("Information")
-        }
-    }
-
     /// What is said about a ride besides its times, as notes: the alerts an AI reading made (the others are the leg's alerts),
     /// the AI readings of agency notices (quoted, never reworded), general warnings and our own live observations. Notes with
     /// no words are left out.
@@ -995,23 +1013,12 @@ enum TransitGraphMapping {
             let text = nonEmpty(a.description)
             guard let shown = title ?? text else { continue }
             notes.append(RideNote(kind: RideNote.alert, title: shown, text: title == nil ? "" : (text ?? ""), ai: true,
-                                  url: RideWords.safeLink(a.noticeUrl ?? a.url)?.absoluteString, source: nonEmpty(a.sourceName)))
+                                  url: RideWords.safeLink(a.noticeUrl ?? a.url)?.absoluteString, source: nonEmpty(a.sourceName),
+                                  level: nonEmpty(a.level)))
         }
-        for r in readings {
-            let hidden = r.textHidden ?? false
-            let header = hidden ? nil : nonEmpty(r.header)
-            let quotes = hidden ? [] : (r.quotes ?? []).compactMap { nonEmpty($0) }
-            notes.append(RideNote(kind: RideNote.reading, title: header ?? noticeEffect(r.effect),
-                                  text: quotes.map { "\u{201C}\($0)\u{201D}" }.joined(separator: "\n"), ai: true,
-                                  url: RideWords.safeLink(r.noticeUrl ?? r.url)?.absoluteString,
-                                  source: nonEmpty(r.operatorName) ?? nonEmpty(r.officialName), date: nonEmpty(r.noticeDate)))
-        }
+        for r in readings { notes.append(readingNote(r)) }
         for w in warnings {
-            let header = nonEmpty(w.header)
-            let sentence = nonEmpty(w.sentence)
-            guard let shown = header ?? sentence else { continue }
-            notes.append(RideNote(kind: RideNote.warning, title: shown, text: header == nil ? "" : (sentence ?? ""), ai: w.ai ?? false,
-                                  url: RideWords.safeLink(w.noticeUrl)?.absoluteString))
+            if let note = warningNote(w) { notes.append(note) }
         }
         for o in observations {
             guard let sentence = nonEmpty(o.sentenceEn) else { continue }
@@ -1019,6 +1026,58 @@ enum TransitGraphMapping {
         }
         var seen = Set<String>()
         return notes.filter { seen.insert([$0.kind, $0.title, $0.text].joined(separator: "\u{1F}")).inserted }
+    }
+
+    /// One AI reading of an agency's notice as a note: its header or effect, its quoted words (none with the text hidden), its
+    /// agency and printed day, where it applies, when it is in force and the trips it adds. Always read by AI.
+    static func readingNote(_ r: ReadNoticeWire) -> RideNote {
+        let hidden = r.textHidden ?? false
+        let header = hidden ? nil : nonEmpty(r.header)
+        let quotes = hidden ? [] : (r.quotes ?? []).compactMap { nonEmpty($0) }
+        let periods = (r.periods ?? []).compactMap { noticePeriod($0, open: false) }
+            + (r.openFrom ?? []).compactMap { noticePeriod($0, open: true) }
+        let trips = (r.trips ?? []).compactMap(noticeTrip)
+        return RideNote(kind: RideNote.reading, title: header ?? RideWords.noticeEffect(r.effect),
+                        text: quotes.map { "\u{201C}\($0)\u{201D}" }.joined(separator: "\n"), ai: true,
+                        url: RideWords.safeLink(r.noticeUrl ?? r.url)?.absoluteString,
+                        source: nonEmpty(r.operatorName) ?? nonEmpty(r.officialName), date: nonEmpty(r.noticeDate),
+                        level: nonEmpty(r.level), operatorGlobalId: nonEmpty(r.operatorGlobalId),
+                        periods: periods.isEmpty ? nil : periods, timeZone: nonEmpty(r.timeZone),
+                        trips: trips.isEmpty ? nil : trips)
+    }
+
+    /// A general event as a warning note: its header (or the server's sentence) and the sentence; its kind of event as the
+    /// source. Nil when it has no words.
+    static func warningNote(_ w: GeneralWarningWire) -> RideNote? {
+        let header = nonEmpty(w.header)
+        let sentence = nonEmpty(w.sentence)
+        guard let shown = header ?? sentence else { return nil }
+        return RideNote(kind: RideNote.warning, title: shown, text: header == nil ? "" : (sentence ?? ""), ai: w.ai ?? false,
+                        url: RideWords.safeLink(w.noticeUrl)?.absoluteString,
+                        source: w.category.map { RideWords.generalCategory($0) }, level: "general")
+    }
+
+    /// One period of a reading; nil when its start does not read (never guessed). `open` periods have no end.
+    private static func noticePeriod(_ p: NoticePeriodWire, open: Bool) -> NoticePeriod? {
+        guard let start = instant(p.startUtc) else { return nil }
+        return NoticePeriod(start: start, end: open ? nil : instant(p.endUtc), allDay: p.allDay ?? false)
+    }
+
+    /// One added trip; nil without a line name. A time is kept only where the notice gives one at this stop.
+    private static func noticeTrip(_ t: NoticeTripWire) -> NoticeTrip? {
+        guard let line = nonEmpty(t.lineName) else { return nil }
+        let given = t.hereTimeGiven ?? false
+        return NoticeTrip(line: line, headsign: nonEmpty(t.headsign), stopName: nonEmpty(t.hereStopName),
+                          departure: given ? instant(t.hereDepartureUtc) : nil, timeGiven: given && instant(t.hereDepartureUtc) != nil,
+                          timeZone: nonEmpty(t.timeZone), moreDays: max(0, t.moreDays ?? 0))
+    }
+
+    /// An instant sent as text. One without an offset is UTC (every `…Utc` field is UTC by contract); text that does not
+    /// read is nil.
+    static func instant(_ text: String?) -> Date? {
+        guard let t = nonEmpty(text) else { return nil }
+        let hasZone = t.hasSuffix("Z") || t.range(of: #"[+-]\d\d:?\d\d$"#, options: .regularExpression) != nil
+        return DateParsing.parse(hasZone ? t : t + "Z")
     }
 
     /// The state of one leg from `journeys/status`: cancelled, reduced, skipped, live state and notes.

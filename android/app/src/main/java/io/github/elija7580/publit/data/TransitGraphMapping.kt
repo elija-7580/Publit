@@ -56,12 +56,6 @@ data class DelayFacts(
     fun habitOf(legIndex: Int): LegDelayFact? = legs.firstOrNull { it.legIndex == legIndex }
 }
 
-/** One notice of a station's agency: its header and description as the server gives them; [ai] when an AI reading made it. */
-data class StopNotice(val header: String, val description: String, val url: String?, val ai: Boolean)
-
-/** The notices one agency has at a station (`stations/{id}/notices`). */
-data class StopNoticeGroup(val operatorGlobalId: String, val operatorName: String, val notices: List<StopNotice>)
-
 /**
  * Pure mapping from TransitGraphAPI's answers to the app's own models (Itinerary, Leg, StopTime, GeocodeMatch, RentalsResponse).
  * No network and no Android types here, so the JVM tests can drive it with fixtures.
@@ -318,18 +312,6 @@ internal object TransitGraphMapping {
         return itinerary.copy(legs = legs)
     }
 
-    /** The words of a read notice's effect, for a notice whose text is hidden or has no header. */
-    private fun noticeEffect(effect: String): String = when (effect) {
-        "detour" -> L10n.t("Detour")
-        "stop-closed" -> L10n.t("Stop closed")
-        "line-not-running" -> L10n.t("Line not running")
-        "reduced" -> L10n.t("Reduced service")
-        "timetable-change" -> L10n.t("Timetable change")
-        "delays" -> L10n.t("Delays")
-        "extra-service" -> L10n.t("Extra service")
-        else -> L10n.t("Information")
-    }
-
     /**
      * What is said about a ride besides its times, as notes: the alerts an AI reading made (the others go to the leg's
      * alerts), the AI readings of agency notices (quoted, never reworded), general warnings and our own live observations.
@@ -346,26 +328,56 @@ internal object TransitGraphMapping {
             val title = a.header?.trim().orEmpty()
             val text = a.description?.trim().orEmpty()
             if (title.isNotEmpty() || text.isNotEmpty()) notes += RideNote(RideNote.ALERT, title.ifEmpty { text },
-                if (title.isEmpty()) "" else text, ai = true, url = RideWords.safeLink(a.noticeUrl ?: a.url), source = a.sourceName)
+                if (title.isEmpty()) "" else text, ai = true, url = RideWords.safeLink(a.noticeUrl ?: a.url), source = a.sourceName,
+                level = a.level?.takeIf { it.isNotBlank() })
         }
-        readings.forEach { r ->
-            val header = r.header?.trim()?.takeIf { !r.textHidden && it.isNotEmpty() }
-            val quotes = if (r.textHidden) emptyList() else r.quotes.map { it.trim() }.filter { it.isNotEmpty() }
-            notes += RideNote(RideNote.READING, header ?: noticeEffect(r.effect), quotes.joinToString("\n") { "“$it”" },
-                ai = true, url = RideWords.safeLink(r.noticeUrl ?: r.url), source = r.operatorName.ifBlank { r.officialName }.ifBlank { null },
-                date = r.noticeDate?.takeIf { it.isNotBlank() })
-        }
-        warnings.forEach { w ->
-            val header = w.header?.trim()?.takeIf { it.isNotEmpty() }
-            val sentence = w.sentence.trim()
-            if (header != null || sentence.isNotEmpty()) notes += RideNote(RideNote.WARNING, header ?: sentence,
-                if (header != null) sentence else "", ai = w.ai, url = RideWords.safeLink(w.noticeUrl))
-        }
+        readings.forEach { r -> notes += readingNote(r) }
+        warnings.forEach { w -> warningNote(w)?.let { notes += it } }
         observations.forEach { o ->
             val sentence = o.sentenceEn.trim()
             if (sentence.isNotEmpty()) notes += RideNote(RideNote.OBSERVATION, sentence, source = o.source.ifBlank { null })
         }
         return notes.distinctBy { listOf(it.kind, it.title, it.text) }
+    }
+
+    /**
+     * One AI reading of an agency's notice as a note: its header or effect, its quoted words (none with the text hidden), its
+     * agency and printed day, where it applies, when it is in force and the trips it adds. Always read by AI.
+     */
+    fun readingNote(r: ReadNoticeDto): RideNote {
+        val header = r.header?.trim()?.takeIf { !r.textHidden && it.isNotEmpty() }
+        val quotes = if (r.textHidden) emptyList() else r.quotes.map { it.trim() }.filter { it.isNotEmpty() }
+        val periods = r.periods.mapNotNull { noticePeriod(it, open = false) } + r.openFrom.mapNotNull { noticePeriod(it, open = true) }
+        return RideNote(RideNote.READING, header ?: RideWords.noticeEffect(r.effect), quotes.joinToString("\n") { "“$it”" },
+            ai = true, url = RideWords.safeLink(r.noticeUrl ?: r.url), source = r.operatorName.ifBlank { r.officialName }.ifBlank { null },
+            date = r.noticeDate?.takeIf { it.isNotBlank() }, level = r.level?.takeIf { it.isNotBlank() },
+            operatorGlobalId = r.operatorGlobalId.ifBlank { null }, periods = periods,
+            timeZone = r.timeZone?.takeIf { it.isNotBlank() }, trips = r.trips.mapNotNull(::noticeTrip))
+    }
+
+    /** A general event as a warning note: its header (or the server's sentence) and the sentence; its kind as the source. */
+    fun warningNote(w: GeneralWarningDto): RideNote? {
+        val header = w.header?.trim()?.takeIf { it.isNotEmpty() }
+        val sentence = w.sentence.trim()
+        if (header == null && sentence.isEmpty()) return null
+        return RideNote(RideNote.WARNING, header ?: sentence, if (header != null) sentence else "", ai = w.ai,
+            url = RideWords.safeLink(w.noticeUrl), source = w.category.takeIf { it.isNotBlank() }?.let(RideWords::generalCategory),
+            level = "general")
+    }
+
+    /** One period of a reading; null when its start does not read (never guessed). [open] periods have no end. */
+    private fun noticePeriod(p: NoticePeriodDto, open: Boolean): NoticePeriod? {
+        val start = instant(p.startUtc) ?: return null
+        return NoticePeriod(start, if (open) null else instant(p.endUtc), p.allDay)
+    }
+
+    /** One added trip; null without a line name. A time is kept only where the notice gives one at this stop. */
+    private fun noticeTrip(t: NoticeTripDto): NoticeTrip? {
+        val line = t.lineName?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val at = if (t.hereTimeGiven) instant(t.hereDepartureUtc) else null
+        return NoticeTrip(line = line, headsign = t.headsign?.trim()?.takeIf { it.isNotEmpty() },
+            stopName = t.hereStopName?.trim()?.takeIf { it.isNotEmpty() }, departure = at, timeGiven = at != null,
+            timeZone = t.timeZone?.takeIf { it.isNotBlank() }, moreDays = maxOf(0, t.moreDays))
     }
 
     /** The state of one leg from `journeys/status`: cancelled, reduced, skipped, live state and notes. */
@@ -646,34 +658,87 @@ internal object TransitGraphMapping {
         )
     }
 
+    // --- Notices (10.12.2026; iOS TransitNotices.swift) --------------------------------------------------------------
+
     /**
-     * A station's notices by agency, from `stations/{id}/notices`. A notice with neither a header nor a description is
-     * left out, and an agency with none left is left out. The notice's words are the server's, unchanged.
+     * A station's notices by agency and source, from `stations/{id}/notices` (and the groups of an agency's list). A group with
+     * nothing to say is left out; a stale one stays, so the screen can say it could not check (never "no notices").
      */
-    fun stopNotices(groups: List<AgencyNoticesDto>): List<StopNoticeGroup> = groups.mapNotNull { group ->
-        val notices = group.items.mapNotNull { item ->
-            val header = item.header.orEmpty().trim()
-            val description = item.description.orEmpty().trim()
-            if (header.isEmpty() && description.isEmpty()) null
-            else StopNotice(header = header, description = description, url = item.noticeUrl?.takeIf { it.isNotBlank() }, ai = item.ai)
-        }
-        val unique = distinctNotices(notices)
-        if (unique.isEmpty()) null else StopNoticeGroup(operatorGlobalId = group.operatorGlobalId, operatorName = group.operatorName, notices = unique)
+    fun stopNotices(groups: List<AgencyNoticesDto>): List<NoticeGroup> = groups.mapNotNull(::noticeGroup).filter { !it.isEmpty }
+
+    /** One group: the agency's own notices (each once, by header) and the AI readings that name this station. */
+    fun noticeGroup(g: AgencyNoticesDto): NoticeGroup? {
+        val id = g.operatorGlobalId.trim().ifEmpty { return null }
+        val zone = g.timeZone?.takeIf { it.isNotBlank() }
+        val notices = distinctNotices(g.items.mapNotNull { noticeNote(it, zone, id) })
+        return NoticeGroup(
+            operatorGlobalId = id,
+            operatorName = g.operatorName.trim().ifEmpty { g.officialName?.trim().orEmpty() }.ifEmpty { id },
+            operatorUnnamed = g.operatorUnnamed,
+            sourceName = g.sourceName?.trim().orEmpty(),
+            isStale = g.isStale,
+            credit = g.credit?.trim()?.takeIf { it.isNotEmpty() },
+            textHidden = g.textHidden,
+            hiddenNoticeCount = maxOf(0, g.hiddenNoticeCount),
+            notices = notices,
+            readings = g.readNotices.map(::readingNote).distinct(),
+        )
     }
 
     /**
-     * One notice per header: the server can list a notice twice (its title alone, then with its text), and the same
-     * notice comes once per saved stop. The copy with the longest text is kept, in the order first seen.
+     * One agency notice as a note: its header (else its text), its full text (else its summary), the day it was published in
+     * the agency's zone, where it applies, its own page (https only) and what the AI read from it. Null when it has no words.
      */
-    fun distinctNotices(notices: List<StopNotice>): List<StopNotice> {
-        val byHeader = LinkedHashMap<String, StopNotice>()
+    fun noticeNote(item: AgencyNoticeItemDto, zone: String?, operatorGlobalId: String?): RideNote? {
+        val header = item.header?.trim()?.takeIf { it.isNotEmpty() }
+        val body = (item.fullText?.trim()?.takeIf { it.isNotEmpty() }) ?: item.description?.trim()?.takeIf { it.isNotEmpty() }
+        val title = header ?: body ?: return null
+        val text = if (header == null || body == header) "" else body.orEmpty()
+        return RideNote(RideNote.NOTICE, title, text, ai = item.ai, url = RideWords.safeLink(item.noticeUrl ?: item.url),
+            source = if (item.notTiedToOneAgency) L10n.t("Covers several agencies") else null,
+            date = publishedDay(item.publishedAt, zone), level = item.level?.takeIf { it.isNotBlank() },
+            operatorGlobalId = operatorGlobalId, effects = item.readEffects.map { it.trim() }.filter { it.isNotEmpty() })
+    }
+
+    /**
+     * The printed day (`yyyy-MM-dd`) of an agency's notice: its instant read in the agency's zone, or in UTC when the answer
+     * names none (the server then sent the UTC date). Null when it does not read.
+     */
+    fun publishedDay(text: String?, zone: String?): String? {
+        val at = instant(text) ?: return null
+        val z = zone?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() } ?: java.time.ZoneOffset.UTC
+        return at.atZone(z).toLocalDate().toString()
+    }
+
+    /**
+     * One notice per header: the server can list a notice twice (its title alone, then with its text), and the same notice
+     * comes once per saved stop. The copy with the longest text is kept, in the order first seen.
+     */
+    fun distinctNotices(notices: List<RideNote>): List<RideNote> {
+        val byHeader = LinkedHashMap<String, RideNote>()
         notices.forEach { n ->
-            val key = n.header.ifEmpty { n.description }.lowercase()
+            val key = n.title.lowercase()
             val kept = byHeader[key]
-            if (kept == null || n.description.length > kept.description.length) byHeader[key] = n
+            if (kept == null || n.text.length > kept.text.length) byHeader[key] = n
         }
         return byHeader.values.toList()
     }
+
+    /** An agency's notice list. */
+    fun agencyNoticeList(w: AgencyNoticeListDto, asked: String): AgencyNoticeList {
+        val id = w.operatorGlobalId.trim().ifEmpty { asked }
+        return AgencyNoticeList(
+            operatorGlobalId = id,
+            operatorName = w.operatorName.trim().ifEmpty { w.officialName?.trim().orEmpty() }.ifEmpty { id },
+            officialName = w.officialName?.trim().orEmpty(),
+            hasSource = w.hasSource,
+            truncated = w.truncated,
+            groups = stopNotices(w.groups),
+        )
+    }
+
+    /** The general events around a point as warning notes, each once. */
+    fun generalEventNotes(w: GeneralEventsDto): List<RideNote> = w.events.mapNotNull { e -> e.warning?.let(::warningNote) }.distinct()
 
     // --- Places and rentals --------------------------------------------------------------------------------------
 
