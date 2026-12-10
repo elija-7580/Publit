@@ -31,8 +31,19 @@ print(c[0]['udid'])")
   ready)
     UDID="$2"; LOC="${3:-48.13715,11.57540}"
     start=$(date +%s)
-    xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
-    xcrun simctl bootstatus "$UDID" -b
+    state() { xcrun simctl list devices -j | python3 -c "import json,sys; print(next(x['state'] for v in json.load(sys.stdin)['devices'].values() for x in v if x['udid']=='$UDID'))"; }
+    echo "State before waiting: $(state)"
+    # The background boot does not always survive (10.12.2026: back to Shutdown when this step began, and
+    # bootstatus gave up after 35 s). Boot again until it is up, at most three times.
+    for attempt in 1 2 3; do
+      xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+      xcrun simctl bootstatus "$UDID" -b || true
+      [ "$(state)" = Booted ] && break
+      echo "Not booted after attempt $attempt ($(state)), trying again"
+      xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+      sleep 5
+    done
+    [ "$(state)" = Booted ] || { echo "::error::Simulator $UDID did not boot"; exit 1; }
     echo "Simulator ready after waiting $(( $(date +%s) - start )) s"
     xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
     xcrun simctl location "$UDID" set "$LOC"

@@ -137,6 +137,8 @@ jobs:
         id: sim
         run: tools/ci/sim.sh boot
       - name: Download the build products
+        # Usually 15 s for the ~110 MB, once 6.5 min (10.12.2026).
+        timeout-minutes: 12
         uses: actions/download-artifact@v4
         with:
           name: ios-products
