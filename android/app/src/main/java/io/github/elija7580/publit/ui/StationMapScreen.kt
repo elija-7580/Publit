@@ -492,9 +492,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 BevelSegmented(base, listOf("muted" to L10n.t("Transit"), "standard" to L10n.t("Standard")),
                     Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { k -> base = k; prefs.edit().putString("mapBase", k).apply() }
                 SwitchRow(L10n.t("Stations"), showStations) { showStations = it; set("mapStations", it) }
-                SwitchRow(L10n.t("Lines"), showLines) { showLines = it; set("mapLines", it) }
+                // No "Lines" switches (owner, 2026-12-10): the map API sends no line shapes; they may come back with them.
                 SwitchRow(L10n.t("Vehicles"), showVehicles) { showVehicles = it; set("mapVehicles", it) }
-                SwitchRow(L10n.t("Lines when zoomed out"), overviewLines) { overviewLines = it; set("mapOverviewLines", it) }
                 SwitchRow(L10n.t("Vehicles when zoomed out"), overviewVehicles) { overviewVehicles = it; set("mapOverviewVehiclesOn", it) }
                 SwitchRow(L10n.t("Bikes and scooters"), showSharing) { showSharing = it; set("mapSharing", it) }
                 // As the web map's notice layer (UI rework step 9): what the notices change, read by AI.
