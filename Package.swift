@@ -59,6 +59,7 @@ let core = [
     "Models/PanelInsets.swift",
     "Models/MapLink.swift",
     "Models/SavedPlace.swift",
+    "Models/SavedDocks.swift",
     "Models/SavedTrip.swift",
     "Models/WatchTrip.swift",
     "Models/WatchSync.swift",

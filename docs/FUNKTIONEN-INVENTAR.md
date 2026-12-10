@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**325 Views, 11 App Intents, 5 Widgets in 122 Dateien.**
+**329 Views, 11 App Intents, 5 Widgets in 124 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -144,6 +144,9 @@
 
 ## `Sources/Views/Components/DurationFigure.swift`
 - Views: `DurationFigure`
+
+## `Sources/Views/Components/HourBars.swift`
+- Views: `HourBars`
 
 ## `Sources/Views/Components/LineBadge.swift`
 - Views: `LineBadge`, `AttributionFooter`
@@ -330,6 +333,10 @@
 ## `Sources/Views/RunSwitchRow.swift`
 - Views: `RunSwitchRow`
 - Sichtbare Texte: Back to the planned connection
+
+## `Sources/Views/SavedDockViews.swift`
+- Views: `SavedDockSections`, `SavedDockCard`, `DockStarButton`
+- Sichtbare Texte: Remove saved dock · This dock is no longer on the map. · Remove · Couldn't load this dock. · Try again · Now · Couldn't save this dock. Try again.
 
 ## `Sources/Views/SavedTripView.swift`
 - Views: `SavedTripView`, `SavedTripRow`

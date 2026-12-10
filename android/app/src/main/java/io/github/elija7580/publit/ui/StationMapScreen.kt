@@ -355,7 +355,11 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                             Unit
                         } ?: Text(L10n.t("Trip"), color = ink.muted)
                         sel.startsWith("rs|") -> rentals.stations.firstOrNull { it.id == sel.removePrefix("rs|") }?.let { st ->
-                            Text(st.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            // The star saves the dock for its card on Nearby (10.12.2026).
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text(st.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f).padding(top = 12.dp))
+                                (appContext as? io.github.elija7580.publit.PublitApplication)?.let { app -> DockStar(client, app.favorites, st) }
+                            }
                             Text(rentals.groupName(st.providerGroupId), color = ink.muted)
                             st.numVehiclesAvailable?.let { n -> Text(L10n.t("Available now") + ": " + n, fontWeight = FontWeight.SemiBold, color = if (n > 0) ink.live else ink.muted) }
                             Text(L10n.t("Rent in the provider's app"), color = ink.muted, fontSize = 13.sp)

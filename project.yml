@@ -190,6 +190,8 @@ targets:
       - Sources/Models/LiveMap.swift
       # The map's colours by kind of transport (vehicle dots, stop symbols, docks).
       - Sources/Models/MapPalette.swift
+      # The saved docks' answers, read by TransitousClient (10.12.2026).
+      - Sources/Models/SavedDocks.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
       # ModeStyle.image (the funicular symbol, 10.12.2026), used by LineBadge.
@@ -282,6 +284,8 @@ targets:
       - Sources/Models/LiveMap.swift
       # The map's colours by kind of transport (vehicle dots, stop symbols, docks).
       - Sources/Models/MapPalette.swift
+      # The saved docks' answers, read by TransitousClient (10.12.2026).
+      - Sources/Models/SavedDocks.swift
       - Sources/Stores/JSONFileStore.swift
       - Sources/Tickets/TicketPass.swift
       - Sources/Tickets/PassStyle.swift
@@ -384,6 +388,8 @@ targets:
       - Sources/Models/LiveMap.swift
       # The map's colours by kind of transport (vehicle dots, stop symbols, docks).
       - Sources/Models/MapPalette.swift
+      # The saved docks' answers, read by TransitousClient (10.12.2026).
+      - Sources/Models/SavedDocks.swift
       - Sources/Stores/StopGrouping.swift
       - Sources/Views/Components/LineBadge.swift
       # ModeStyle.image (the funicular symbol, 10.12.2026), used by LineBadge.

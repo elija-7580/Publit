@@ -217,6 +217,43 @@ class TransitousClient(
     }
 
     /**
+     * The live counts of saved docks by their durable keys (`mobility/stations/live`, 1 to 50 keys), one answer per key. Asked
+     * straight from the map every time: no memory or disk copy stands in for a live count (10.12.2026, saved docks).
+     */
+    suspend fun dockLive(keys: List<String>): List<DockLiveDto> {
+        // A 404 here is a missing route, not a missing dock: it is a failure, never "gone".
+        val answer = direct("mobility/stations/live", listOf("keys" to keys.joinToString(","))) ?: throw ApiException(L10n.t("Couldn't load this dock."))
+        return apiJson.decodeFromString(ListSerializer(DockLiveDto.serializer()), answer.body.decodeToString())
+    }
+
+    /** A dock's recorded history (`mobility/stations/{id}/history`), or null when the map has no such dock (404). */
+    suspend fun dockHistory(id: Int): DockHistoryDto? {
+        val answer = direct("mobility/stations/$id/history", emptyList()) ?: return null
+        return apiJson.decodeFromString(DockHistoryDto.serializer(), answer.body.decodeToString())
+    }
+
+    /**
+     * The durable key of a dock tapped on the station map, which the box list does not carry: the area's docks as the map
+     * page reads them (`mobility/stations?format=geojson`, 2 km round the dock, which covers the server's rounded centre),
+     * matched by the dock's GBFS id and, when two operators share it, its name. Null when no single dock fits.
+     */
+    suspend fun dockKeyAt(stationId: String, name: String, at: LatLon): String? {
+        val answer = direct("mobility/stations", listOf("format" to "geojson", "lat" to fmt(at.lat), "lon" to fmt(at.lon), "radiusKm" to "2"))
+            ?: return null
+        val collection = apiJson.decodeFromString(DocksGeoJsonDto.serializer(), answer.body.decodeToString())
+        return DockKeys.match(collection.features, stationId, name)?.dockKey
+    }
+
+    /** One GET to the map without the response cache; null for a 404, any other refusal as the rider's words. */
+    private suspend fun direct(path: String, query: List<Pair<String, String>>): ApiAnswer? = withContext(Dispatchers.IO) {
+        try {
+            transport.get(path, query)
+        } catch (p: ApiProblem) {
+            if (p.status == 404) null else throw ApiException(problemMessage(p))
+        }
+    }
+
+    /**
      * New live times for a planned route (`POST journeys/status`). The route is found by the id a plan gave it, in this run; a
      * route from before a restart says so. Legs with no operator, or whose status is unknown, keep the times the plan gave.
      */

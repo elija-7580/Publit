@@ -135,6 +135,8 @@ struct NearbyView: View {
             if hero { MapHeroSpace() }
             goSection(search: true)
             activeTripSection
+            // Saved bike and scooter docks (10.12.2026): live count, usual day, one fact.
+            SavedDockSections()
             OfflineNote()
             if !location.isDenied, availableGroups.count > 1 || filter.isActive {
                 ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
