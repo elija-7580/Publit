@@ -368,9 +368,14 @@ struct TransitMapView: UIViewRepresentable {
                     let target = v.coordinate.clCoordinate
                     if abs(pin.coordinate.latitude - target.latitude) > 1e-7 || abs(pin.coordinate.longitude - target.longitude) > 1e-7 {
                         // Back from the background or a pause: jump to the live position instead of racing there (#368).
-                        if LiveMap.shouldGlide(from: LatLon(lat: pin.coordinate.latitude, lon: pin.coordinate.longitude), to: v.coordinate,
+                        // Battery: vehicles glide at 30 frames a second (a slow drift needs no 120 Hz, and with hundreds of
+                        // pins gliding all the time the map otherwise redraws at full rate as long as it is open); in Low
+                        // Power Mode or when the phone is hot they jump to each new position instead.
+                        if !Energy.isConstrained,
+                           LiveMap.shouldGlide(from: LatLon(lat: pin.coordinate.latitude, lon: pin.coordinate.longitude), to: v.coordinate,
                                                glide: glide, sinceLastUpdate: sinceLast) {
-                            UIView.animate(withDuration: glide, delay: 0, options: [.curveLinear, .allowUserInteraction, .beginFromCurrentState]) {
+                            UIView.animate(withDuration: glide, delay: 0,
+                                           options: [.curveLinear, .allowUserInteraction, .beginFromCurrentState, .preferredFramesPerSecond30]) {
                                 pin.coordinate = target
                             }
                         } else {
