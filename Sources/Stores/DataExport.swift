@@ -40,7 +40,8 @@ enum DataExport {
     }
 }
 
-/// The tab Publit opens with (Settings → Start screen): Nearby, Plan, or the departures of one saved stop.
+/// The tab Publit opens with (Settings → Start screen): Home, the Map with the planner open, or the departures of one
+/// saved stop. The stored values keep their old names (`nearby` = Home, `plan` = Map with the planner), so a saved choice still reads.
 enum StartTab: String, CaseIterable, Identifiable {
     case nearby, plan, stop
     static let defaultsKey = "startTab"

@@ -45,10 +45,10 @@ final class CommunityWishesTests: XCTestCase {
 
     func testRouteForAConnectionPlansFromStartToEndNow() async {
         let app = AppState()
-        app.tab = .favorites
+        app.tab = .trips
         let c = SavedConnection(from: place("a"), to: place("b", lat: 48.4))
         app.route(c)
-        XCTAssertEqual(app.tab, .plan)
+        XCTAssertEqual(app.tab, .map)
         XCTAssertEqual(app.plan.from, .place(c.from))
         XCTAssertEqual(app.plan.to, .place(c.to))
         XCTAssertTrue(app.plan.searchStarted)

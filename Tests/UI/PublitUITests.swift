@@ -211,9 +211,9 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Fertig"].waitForExistence(timeout: 5))
         app.buttons["Fertig"].tap()
         app.tab(0).tap()
-        XCTAssertTrue(app.navigationBars["In der Nähe"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Start"].waitForExistence(timeout: 5))
         snap("de-nearby")
-        app.tab(3).tap()
+        app.tab(2).tap()
         XCTAssertTrue(app.navigationBars["Gespeichert"].waitForExistence(timeout: 5))
         snap("de-saved")
     }
@@ -291,16 +291,16 @@ final class PublitUITests: XCTestCase {
             app.swipeUp()
             sleep(2)
             snap("start-nearby-more\(suffix)")
-            app.tab(1).tap()
+            app.openPlanner()
             sleep(12) // routes
             snap("start-plan\(suffix)")
             app.swipeUp()
             sleep(2)
             snap("start-plan-more\(suffix)")
-            app.tab(2).tap()
+            app.tab(3).tap()
             sleep(2)
             snap("start-tickets\(suffix)")
-            app.tab(3).tap()
+            app.tab(2).tap()
             sleep(2)
             snap("start-saved\(suffix)")
             app.terminate()
@@ -325,7 +325,7 @@ final class PublitUITests: XCTestCase {
         allowLocation()
         sleep(10) // departures, stations and vehicles on the map
         snap("wide-nearby\(o)")
-        app.tab(1).tap()
+        app.openPlanner()
         sleep(12) // routes on the map
         snap("wide-plan\(o)")
         let row = app.descendants(matching: .any).matching(identifier: "routeRow").firstMatch
@@ -334,7 +334,7 @@ final class PublitUITests: XCTestCase {
             sleep(4)
             snap("wide-route\(o)")
         }
-        app.tab(3).tap()
+        app.tab(2).tap()
         sleep(2)
         snap("wide-saved\(o)")
         app.terminate()
@@ -390,13 +390,13 @@ final class PublitUITests: XCTestCase {
         allowLocation()
         sleep(8)
         snap("web-nearby\(suffix)")
-        app.tab(1).tap()
+        app.openPlanner()
         sleep(10)
         snap("web-plan\(suffix)")
-        app.tab(2).tap()
+        app.tab(3).tap()
         sleep(2)
         snap("web-tickets\(suffix)")
-        app.tab(3).tap()
+        app.tab(2).tap()
         sleep(2)
         snap("web-saved\(suffix)")
         app.tab(0).tap()
@@ -816,7 +816,7 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 10), "stop screen did not open")
         snap("stop")
         app.buttons["Save"].tap()
-        app.tab(3).tap()
+        app.tab(2).tap()
         let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Marienplatz'")).firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 5), "saved stop not listed")
     }
@@ -866,7 +866,7 @@ final class PublitUITests: XCTestCase {
         snap("saved")
 
         // Plan has no quick destinations since build 14: Home comes first when picking a place.
-        app.tab(1).tap()
+        app.openPlanner()
         let to = app.buttons["endpoint-to"]
         XCTAssertTrue(to.waitForExistence(timeout: 10), "no To field in Plan")
         to.tap()
@@ -999,7 +999,7 @@ final class PublitUITests: XCTestCase {
         sleep(1)
         app.navigationBars["Route"].buttons.firstMatch.tap()
         // Saved trips are listed in the Saved tab (Plan is for planning only).
-        app.tab(3).tap()
+        app.tab(2).tap()
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Flughafen München'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "saved trip not under Upcoming in Saved")
         snap("trips")
@@ -1086,7 +1086,7 @@ final class PublitUITests: XCTestCase {
         // Demo location so Lines has nearby data even when the simulator GPS is cold.
         let app = launch(["PUBLIT_DEMO": "munich"])
         nudge(app)
-        app.tab(3).tap()
+        app.tab(2).tap()
         XCTAssertTrue(app.buttons["findLine"].waitForExistence(timeout: 10))
         app.buttons["findLine"].tap()
         XCTAssertTrue(app.navigationBars["Lines"].waitForExistence(timeout: 10))
@@ -1292,12 +1292,19 @@ final class PublitUITests: XCTestCase {
 }
 
 extension XCUIApplication {
-    /// The tab at `index` (Nearby, Plan, Tickets, Saved). iPhone has a classic tab bar; iPad and the
+    /// The tab at `index` (Home, Map, Trips, Tickets, Profile). iPhone has a classic tab bar; iPad and the
     /// inner display of iPhone Duo show the floating tab bar at the top, whose items are not inside a
     /// `TabBar` element, so they are found by their title instead.
+    /// The planner (UI rework step 1): the Map tab, then its Plan key on an iPhone; on a wide screen the Map tab shows the planner.
+    func openPlanner() {
+        tab(1).tap()
+        let key = buttons["mapOpenPlanner"]
+        if key.waitForExistence(timeout: 5) { key.tap() }
+    }
+
     func tab(_ index: Int) -> XCUIElement {
         if tabBars.firstMatch.exists { return tabBars.buttons.element(boundBy: index) }
-        let titles = [["Nearby", "In der Nähe"], ["Plan", "Planen"], ["Tickets"], ["Saved", "Gespeichert"]][index]
+        let titles = [["Home", "Start"], ["Map", "Karte"], ["Trips", "Reisen"], ["Tickets"], ["Profile", "Profil"]][index]
         let match = NSPredicate(format: "label IN %@", titles)
         let button = buttons.matching(match).firstMatch
         return button.exists ? button : cells.matching(match).firstMatch

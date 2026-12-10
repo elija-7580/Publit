@@ -72,6 +72,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ConfirmationNumber
@@ -99,16 +100,32 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
     PublitTheme {
         val ink = LocalInk.current
         // One back stack per tab, as the tabs on iOS: a tab keeps its own screens, tapping it again goes to its top.
-        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (prefs.getString(START_TAB_KEY, "nearby") == "plan") "plan" else "nearby") }
-        val nearbyNav = androidx.navigation.compose.rememberNavController()
-        val planNav = androidx.navigation.compose.rememberNavController()
+        // Tabs: home, map, trips, tickets, profile. The stored start screen of older builds is read as before:
+        // "nearby" is Home, "plan" is the Map tab with the planner open (the planner now lives on the Map tab's stack).
+        val storedStart = prefs.getString(START_TAB_KEY, "home")
+        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (storedStart == "plan" || storedStart == "map") "map" else "home") }
+        /** The planner waits for the Map tab's screens before it opens on top of the map. */
+        var planPending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(storedStart == "plan") }
+        val homeNav = androidx.navigation.compose.rememberNavController()
+        val mapNav = androidx.navigation.compose.rememberNavController()
+        val tripsNav = androidx.navigation.compose.rememberNavController()
         val ticketsNav = androidx.navigation.compose.rememberNavController()
-        val savedNav = androidx.navigation.compose.rememberNavController()
-        val nav = when (tab) { "plan" -> planNav; "tickets" -> ticketsNav; "saved" -> savedNav; else -> nearbyNav }
+        val profileNav = androidx.navigation.compose.rememberNavController()
+        val nav = when (tab) { "map" -> mapNav; "trips" -> tripsNav; "tickets" -> ticketsNav; "profile" -> profileNav; else -> homeNav }
+        /** The first screen (route) of each tab. */
+        fun rootOf(t: String) = when (t) { "map" -> "stationmap"; "trips" -> "saved"; "tickets" -> "tickets"; "profile" -> "accounttab"; else -> "nearby" }
         val entry by nav.currentBackStackEntryAsState()
-        val route = entry?.destination?.route ?: tab
-        /** Plan with the search set up: the Plan tab at its top. */
-        fun openPlan() { tab = "plan"; runCatching { planNav.popBackStack("plan", false) } }
+        val route = entry?.destination?.route ?: rootOf(tab)
+        /** A tab at its top screen. */
+        fun goRoot(t: String) {
+            tab = t
+            runCatching { (when (t) { "map" -> mapNav; "trips" -> tripsNav; "tickets" -> ticketsNav; "profile" -> profileNav; else -> homeNav }).popBackStack(rootOf(t), false) }
+        }
+        /** Plan with the search set up: the Map tab, the planner on top of the map. */
+        fun openPlan() { tab = "map"; planPending = true }
+        LaunchedEffect(tab, planPending) {
+            if (planPending && tab == "map") { planPending = false; runCatching { mapNav.navigate("plan") { launchSingleTop = true } } }
+        }
         var savedLine by remember { mutableStateOf<io.github.elija7580.publit.data.SavedLine?>(null) }
         var pickFor by remember { mutableStateOf<Pair<String, (io.github.elija7580.publit.data.SavedPlace) -> Unit>?>(null) }
         var onboarding by remember { mutableStateOf(!prefs.getBoolean(ONBOARDING_DONE_KEY, false)) }
@@ -195,18 +212,16 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             } else if (link.startsWith("go:")) {
                 val role = if (link == "go:work") io.github.elija7580.publit.data.PlaceRole.WORK else io.github.elija7580.publit.data.PlaceRole.HOME
                 val p = favorites.state.value.place(role)
-                if (p == null) tab = "saved" else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
+                if (p == null) tab = "trips" else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
             } else if (link == "whatsnew:") {
                 // publit://whatsnew: the story of this version, as from Settings (e.g. for the CI view check).
                 storyOpen = true
             } else if (link == "map:") {
-                // publit://map: the station map (as the map button on Nearby), e.g. for the website screenshots.
-                tab = "nearby"
-                runCatching { nearbyNav.navigate("stationmap") { launchSingleTop = true } }
+                // publit://map: the map tab (as the map button on Home), e.g. for the website screenshots.
+                goRoot("map")
             } else if (link.startsWith(io.github.elija7580.publit.sherlane.UsualRouteAlarms.OPEN_PREFIX)) {
-                // A usual route's notification: Nearby, where its card shows the same facts, checked again.
-                tab = "nearby"
-                runCatching { nearbyNav.popBackStack("nearby", false) }
+                // A usual route's notification: Home, where its card shows the same facts, checked again.
+                goRoot("home")
             } else if (link.startsWith("stop:")) {
                 val (id, name) = link.removePrefix("stop:").split("|", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
                 nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=false")
@@ -230,11 +245,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             onDispose { prefs.unregisterOnSharedPreferenceChangeListener(tabListener) }
         }
         val tabs = listOfNotNull(
-            Triple("nearby", L10n.t("Nearby"), androidx.compose.material.icons.Icons.Filled.NearMe),
-            Triple("plan", L10n.t("Plan"), androidx.compose.material.icons.Icons.Filled.Route),
+            Triple("home", L10n.t("Home tab"), androidx.compose.material.icons.Icons.Filled.Home),
+            Triple("map", L10n.t("Map"), androidx.compose.material.icons.Icons.Filled.Map),
+            Triple("trips", L10n.t("Trips"), androidx.compose.material.icons.Icons.Filled.Route),
             Triple("tickets", L10n.t("Tickets"), androidx.compose.material.icons.Icons.Filled.ConfirmationNumber)
                 .takeIf { showsTicketsTab || tab == "tickets" },
-            Triple("saved", L10n.t("Saved"), androidx.compose.material.icons.Icons.Filled.Star),
+            Triple("profile", L10n.t("Profile"), androidx.compose.material.icons.Icons.Filled.Person),
         )
         androidx.compose.material3.Scaffold(
             containerColor = ink.ground,
@@ -246,7 +262,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         val selected = tab == r
                         NavigationBarItem(
                             selected = selected,
-                            onClick = { if (selected) runCatching { nav.popBackStack(r, false) } else tab = r },
+                            onClick = { if (selected) runCatching { nav.popBackStack(rootOf(r), false) } else tab = r },
                             icon = { androidx.compose.material3.Icon(icon, null) }, label = { Text(title) },
                             colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                                 selectedIconColor = ink.ink, selectedTextColor = ink.ink, indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -256,14 +272,14 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
             } },
         ) { padding ->
-            // Back on a tab's top screen goes to Nearby, as leaving a tab on iOS.
-            androidx.activity.compose.BackHandler(enabled = tab != "nearby" && entry?.destination?.route == tab) { tab = "nearby" }
+            // Back on a tab's top screen goes to Home, as leaving a tab on iOS.
+            androidx.activity.compose.BackHandler(enabled = tab != "home" && entry?.destination?.route == rootOf(tab)) { tab = "home" }
             androidx.compose.runtime.key(tab) {
             // consumeWindowInsets: the tab bar already sits above the system navigation bar, so screens that add
             // navigationBarsPadding() (trip action bar, settings …) must not add that gap a second time.
-            androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+            androidx.navigation.compose.NavHost(nav, startDestination = rootOf(tab), modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable("nearby") {
-                    NearbyScreen(vm, onOpenMap = { nav.navigate("stationmap") }, onSettings = { nav.navigate("settings") },
+                    NearbyScreen(vm, onOpenMap = { tab = "map" }, onSettings = { nav.navigate("settings") },
                         pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,
                         saved = favorites.state.collectAsStateWithLifecycle().value.items,
                         // The next calendar event: Plan opens with the route that arrives a little early (CalendarRouting.open on iOS).
@@ -287,11 +303,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") })
                 }
                 composable("stationmap") {
-                    StationMapScreen(client, vm.state.value.fix?.coordinate, onBack = { nav.popBackStack() }, onRoute = { name, at, to ->
+                    StationMapScreen(client, vm.state.value.fix?.coordinate, showsBack = false, onBack = { tab = "home" }, onRoute = { name, at, to ->
                         val e = Endpoint.At(name, at)
                         if (to) plan.route(Endpoint.Here, e) else plan.route(e, null)
                         openPlan()
-                    }, onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }) { id, name, exact ->
+                    }, onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }, onPlan = { openPlan() }) { id, name, exact ->
                         nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=$exact")
                     }
                 }
@@ -430,6 +446,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 // The optional Sherlane account (owner, 2026-12-09): sign in or create one, and the signed-in account's pages.
                 composable("account") { AccountScreen(onBack = { nav.popBackStack() }, onRegister = { nav.navigate("register") }) }
                 composable("register") { RegisterScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() }) }
+                // The Profile tab's first screen: the sign-in page, or the account page once signed in; neither has a back arrow here.
+                composable("accounttab") {
+                    val auth by io.github.elija7580.publit.data.SherlaneAuth.state.collectAsStateWithLifecycle()
+                    if (auth is io.github.elija7580.publit.data.AuthState.SignedIn)
+                        io.github.elija7580.publit.ui.profile.AccountPage(onBack = {}, showsBack = false) { r -> nav.navigate(r) }
+                    else AccountScreen(onBack = {}, onRegister = { nav.navigate("register") }, showsBack = false)
+                }
                 composable("profile") { io.github.elija7580.publit.ui.profile.AccountPage(onBack = { nav.popBackStack() }) { r -> nav.navigate(r) } }
                 composable("journeyprice") {
                     io.github.elija7580.publit.sherlane.JourneyPriceScreen(io.github.elija7580.publit.sherlane.PendingJourneyLegs.json,
@@ -452,7 +475,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val needsLocation = nearbyAccess.access == LocationAccess.NOT_ASKED
         // The guided tour (onboarding, or again from Settings) over the tabs; it opens the tabs itself.
         LaunchedEffect(Unit) {
-            TourGuide.showTab = { t -> tab = t; runCatching { (when (t) { "plan" -> planNav; "tickets" -> ticketsNav; "saved" -> savedNav; else -> nearbyNav }).popBackStack(t, false) } }
+            // "plan" is the tour's name for the planner, which sits on the Map tab.
+            TourGuide.showTab = { t -> if (t == "plan") openPlan() else goRoot(t) }
             TourGuide.onEnd = {
                 prefs.edit().putBoolean(TourGuide.DONE_KEY, true).apply()
                 // Ended before its location step: the location is asked now.
@@ -482,7 +506,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash && updateSettled,
             onSupport = { nav.navigate("support") },
-            onTry = { target -> if (target == io.github.elija7580.publit.data.ReleaseStory.Target.PLAN) openPlan() else { tab = "nearby"; runCatching { nearbyNav.popBackStack("nearby", false) } } })
+            onTry = { target -> if (target == io.github.elija7580.publit.data.ReleaseStory.Target.PLAN) openPlan() else goRoot("home") })
         if (storyOpen) io.github.elija7580.publit.data.ReleaseStory.all.firstOrNull()?.let { story ->
             ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
         }

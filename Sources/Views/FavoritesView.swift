@@ -268,7 +268,7 @@ struct PastTripsView: View {
         app.plan.timeMode = .departAt
         app.plan.date = PlanView.nextOccurrence(of: t.startTime)
         app.plan.searchStarted = true
-        app.tab = .plan
+        app.openPlanner()
     }
 }
 

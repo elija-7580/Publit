@@ -279,7 +279,7 @@ final class RouteFromStopTests: XCTestCase {
         app.route(from: stop)
         XCTAssertEqual(app.plan.from, .place(stop))
         XCTAssertEqual(app.plan.to, .place(other))
-        XCTAssertEqual(app.tab, .plan)
+        XCTAssertEqual(app.tab, .map)
     }
 
     @MainActor func testRouteFromAndToSameStopNeverBothEnds() async {

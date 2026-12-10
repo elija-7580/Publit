@@ -97,13 +97,13 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
         fun steps(showsTickets: Boolean): List<TourStep> = if (showsTickets) all else all.filter { it.tab != "tickets" }
 
         val all = listOf(
-            TourStep("location", "nearby", Kind.LOCATION, null, "Nearby", "Departures where you are",
+            TourStep("location", "home", Kind.LOCATION, null, "Home tab", "Departures where you are",
                 "Publit uses your location to show what leaves nearby and to plan from here. It is only sent with a search, never stored or shared.", null),
-            TourStep("whereTo", "nearby", Kind.SPOTLIGHT, TourTarget.WHERE_TO, "Nearby", "Where to now?",
+            TourStep("whereTo", "home", Kind.SPOTLIGHT, TourTarget.WHERE_TO, "Home tab", "Where to now?",
                 "Type any address, stop or place. Publit finds the way from where you are, leaving now.", "Tap the field to try it."),
-            TourStep("departures", "nearby", Kind.SPOTLIGHT, TourTarget.DEPARTURES, "Nearby", "Live departures",
+            TourStep("departures", "home", Kind.SPOTLIGHT, TourTarget.DEPARTURES, "Home tab", "Live departures",
                 "The stations around you with their next departures, always up to date. Tap a station for its full board.", "Tap a station to open it."),
-            TourStep("map", "nearby", Kind.SPOTLIGHT, TourTarget.STATION_MAP, "Map", "The map",
+            TourStep("map", "home", Kind.SPOTLIGHT, TourTarget.STATION_MAP, "Map", "The map",
                 "Stations, lines and vehicles moving live, from your street to trains across borders.", "Tap the map key to open it."),
             TourStep("plan", "plan", Kind.SPOTLIGHT, TourTarget.PLAN_ENDPOINTS, "Plan", "Plan for later",
                 "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.", "Tap To and enter a destination."),
@@ -111,9 +111,9 @@ data class TourStep(val id: String, val tab: String?, val kind: Kind, val target
                 "Start a route and Publit follows along: delays, platforms, changes and where to get off, also in the notification and on your watch.", null),
             TourStep("tickets", "tickets", Kind.SPOTLIGHT, TourTarget.ADD_TICKET, "Tickets", "All your tickets",
                 "Add a ticket from a PDF, a photo or a screenshot. It stays on your phone, ready for inspections, even offline.", "Tap + to add one."),
-            TourStep("saved", "saved", Kind.SPOTLIGHT, TourTarget.HOME_WORK, "Saved", "Home and Work",
+            TourStep("saved", "trips", Kind.SPOTLIGHT, TourTarget.HOME_WORK, "Trips", "Home and Work",
                 "One tap to get home or to work, from anywhere. Set them now or any time later.", "Tap a row to set it."),
-            TourStep("done", "nearby", Kind.DONE, null, "Publit", "You're all set",
+            TourStep("done", "home", Kind.DONE, null, "Publit", "You're all set",
                 "You can take this tour again any time in Settings.", null),
         )
     }

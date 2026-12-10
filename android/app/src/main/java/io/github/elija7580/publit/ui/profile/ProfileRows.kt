@@ -71,9 +71,10 @@ fun ProfileDivider() {
 
 /** The top line of a page under Profile: a back key and a small title (no large screen title). */
 @Composable
-fun ProfileTopBar(title: String, onBack: () -> Unit) {
+fun ProfileTopBar(title: String, onBack: () -> Unit, showsBack: Boolean = true) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+        if (showsBack) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+        else Spacer(Modifier.width(24.dp))
         Text(title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
     }
 }

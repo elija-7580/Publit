@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
@@ -96,8 +97,10 @@ private const val OVERVIEW_HUB_SPAN = 1.0
  * Tap a station for its departures. Live vehicles, line shapes and sharing follow later.
  */
 @Composable
-fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Unit, onRoute: ((String, LatLon, Boolean) -> Unit)? = null,
+fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Unit, showsBack: Boolean = true, onRoute: ((String, LatLon, Boolean) -> Unit)? = null,
                      onPlanFromVehicle: ((ride: Leg, lineName: String) -> Unit)? = null,
+                     /** The Map tab's planner (UI rework step 1): its key replaces "Departures nearby" when the map is the tab's first screen. */
+                     onPlan: (() -> Unit)? = null,
                      onOpenStation: (id: String, name: String, exact: Boolean) -> Unit) {
     val ink = LocalInk.current
     var region by remember { mutableStateOf<MapRegion?>(null) }
@@ -279,7 +282,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         Column(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Surface(shape = RoundedCornerShape(14.dp), color = ink.surface, shadowElevation = 3.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { if (searching) { searching = false; query = "" } else onBack() }) {
+                    // As the Map tab's first screen there is no back arrow; while searching it still closes the search.
+                    if (showsBack || searching) IconButton(onClick = { if (searching) { searching = false; query = "" } else onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back"))
                     }
                     TextField(query, { query = it; searching = true }, Modifier.weight(1f), singleLine = true,
@@ -395,13 +399,15 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 SwitchRow(L10n.t("Bikes and scooters"), showSharing) { showSharing = it; set("mapSharing", it) }
             }
         }
-        // Back to the departures around you (iOS #17): one key at the bottom while nothing is open on the map.
+        // Back to the departures around you (iOS #17): one key at the bottom while nothing is open on the map. As the Map tab's
+        // first screen the key opens the planner instead (the departures are the Home tab).
+        val planKey = !showsBack && onPlan != null
         if (selected == null && focus == null && !layers) Surface(shape = RoundedCornerShape(50), color = ink.surface, shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp)) {
-            Row(Modifier.clickable(onClick = onBack).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(18.dp))
+            Row(Modifier.clickable(onClick = { if (planKey) onPlan?.invoke() else onBack() }).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (planKey) Icons.Filled.Directions else Icons.AutoMirrored.Filled.List, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(L10n.t("Departures nearby"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(L10n.t(if (planKey) "Plan" else "Departures nearby"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
         }
         if (start != null) Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp,

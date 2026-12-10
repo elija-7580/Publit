@@ -900,10 +900,26 @@ struct SharedTicketFile: Identifiable {
     let url: URL
 }
 
-enum AppTab: Hashable { case nearby, plan, tickets, favorites }
+/// The five tabs: Home (today's Nearby), Map (the full map; the planner opens on it), Trips (today's Saved),
+/// Tickets and Profile (the Sherlane account).
+enum AppTab: Hashable {
+    case home, map, trips, tickets, profile
+
+    /// An old stored or external tab name (`PUBLIT_TAB`, earlier start screens): "nearby" is Home, "plan" is the
+    /// Map with the planner open, "saved" and "lines" are Trips.
+    static func legacy(_ name: String) -> (tab: AppTab, planner: Bool) {
+        switch name {
+        case "plan", "map": return (.map, name == "plan")
+        case "saved", "lines", "favorites", "trips": return (.trips, false)
+        case "tickets": return (.tickets, false)
+        case "profile": return (.profile, false)
+        default: return (.home, false)
+        }
+    }
+}
 
 /// Which tabs the tab bar shows (wish #44 "Menu bar configurable"): Tickets can be left out by
-/// people who keep no tickets in Publit. Nearby, Plan and Saved always stay.
+/// people who keep no tickets in Publit. Home, Map, Trips and Profile always stay.
 enum TabBar {
     static let ticketsKey = "tabBarTickets"
     static var showsTickets: Bool { UserDefaults.standard.object(forKey: ticketsKey) as? Bool ?? true }
@@ -912,7 +928,9 @@ enum TabBar {
 @MainActor
 @Observable
 final class AppState {
-    var tab: AppTab = .nearby
+    var tab: AppTab = .home
+    /// The planner (`PlanView`) is open on the Map tab's stack.
+    var mapPlanner = false
     /// Plan tab: trips for later (tonight, next week).
     let plan: PlanModel = {
         let m = PlanModel()
@@ -937,6 +955,12 @@ final class AppState {
     /// "mega mall" means the one nearby. Set by the app once the location manager is there.
     @ObservationIgnored var nearHere: @MainActor () async -> LatLon? = { nil }
 
+    /// Everything that used to select the Plan tab: the Map tab with the planner pushed on it.
+    func openPlanner() {
+        tab = .map
+        mapPlanner = true
+    }
+
     func open(_ url: URL) {
         if url.isFileURL, url.pathExtension.lowercased() == "zip" {
             deepLink = nil
@@ -955,8 +979,8 @@ final class AppState {
         // The default ticket link opens the Tickets tab.
         if case .ticket(nil) = link { tab = .tickets; deepLink = nil; return }
         switch link {
-        case .trip, .route: tab = .plan
-        case .stop: tab = .nearby
+        case .trip, .route: openPlanner()
+        case .stop: tab = .home
         case .ticket, .tripTickets, .go: break
         case .alternatives(let from, let to):
             // A change at risk: other routes from the change stop (or from here) to the destination, leaving now.
@@ -1029,7 +1053,7 @@ final class AppState {
     func routeShared(to place: SavedPlace?) {
         dismissToken &+= 1
         showGoNow = false
-        tab = .plan
+        openPlanner()
         guard let place else { return }
         plan.from = .currentLocation
         plan.to = .place(place)
@@ -1051,7 +1075,7 @@ final class AppState {
         plan.timeMode = .arriveBy
         plan.date = max(appointment.arriveBy, now.addingTimeInterval(60))
         plan.searchStarted = true
-        tab = .plan
+        openPlanner()
     }
 
     /// Routes from the current location to `place`, leaving now (Nearby → "Where to now?").
@@ -1060,7 +1084,7 @@ final class AppState {
         goNow.to = .place(place)
         goNow.source = source
         goNow.timeMode = .now
-        tab = .nearby
+        tab = .home
         showGoNow = true
     }
 
@@ -1077,7 +1101,7 @@ final class AppState {
         if plan.from == .place(place) { plan.from = .currentLocation }
         plan.to = .place(place)
         plan.source = source
-        tab = .plan
+        openPlanner()
     }
 
     /// A saved connection (#28): the Plan tab from its start to its destination, leaving now.
@@ -1090,7 +1114,7 @@ final class AppState {
         plan.timeMode = .now
         plan.date = .now
         plan.searchStarted = true
-        tab = .plan
+        openPlanner()
     }
 
     /// Plan tab with tonight's last connection to `place`, from here.
@@ -1106,7 +1130,7 @@ final class AppState {
         plan.from = .place(start)
         plan.to = .place(place)
         plan.source = source
-        tab = .plan
+        openPlanner()
     }
 
     /// Plan tab with `place` as the start; the destination stays unless it is the same place.
@@ -1114,7 +1138,7 @@ final class AppState {
         if plan.to == .place(place) { plan.to = nil }
         plan.source = source
         plan.from = .place(place)
-        tab = .plan
+        openPlanner()
     }
 
     /// A shared route that can no longer be fetched: the same places in the Plan tab, at the shared time
@@ -1127,7 +1151,7 @@ final class AppState {
         plan.date = max(r.departure, now)
         plan.searchStarted = true
         deepLink = nil
-        tab = .plan
+        openPlanner()
     }
 
     /// Preset state for UI tests and store screenshots (`PUBLIT_DEMO=munich`, or `carinthia` for a trip where data is missing).

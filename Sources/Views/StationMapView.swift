@@ -361,6 +361,8 @@ struct StationMapView: View {
     let embedded: Bool
     /// Width the panel covers on the left (iPad layout).
     let leadingInset: CGFloat
+    /// The Map tab's root: nothing to close or go back to; the planner is pushed on its stack (`AppState.mapPlanner`).
+    let root: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(LocationManager.self) private var location
@@ -403,9 +405,10 @@ struct StationMapView: View {
     @AppStorage("mapPOI") private var pointsOfInterest = false
     @AppStorage("mapTraffic") private var traffic = false
 
-    init(embedded: Bool = false, leadingInset: CGFloat = 0) {
+    init(embedded: Bool = false, leadingInset: CGFloat = 0, root: Bool = false) {
         self.embedded = embedded
         self.leadingInset = leadingInset
+        self.root = root
     }
 
     private var look: MapLook {
@@ -456,7 +459,20 @@ struct StationMapView: View {
                 }
                 // Back to the departures around you (#17): the board comes back up from the bottom.
                 .overlay(alignment: .bottom) {
-                    if !embedded, selection == nil {
+                    if root, selection == nil {
+                        // The Map tab has no board to go back to: its planner opens on its stack instead (as on Android; until step 4 of the UI rework puts the planner on the map).
+                        Button { app.mapPlanner = true } label: {
+                            Label("Plan", systemImage: "arrow.triangle.turn.up.right.diamond")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.ink)
+                                .padding(.horizontal, 16).frame(height: 44)
+                                .matteSurface(in: Capsule())
+                                .mapShadow()
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, 28)
+                        .accessibilityIdentifier("mapOpenPlanner")
+                    } else if !embedded, selection == nil {
                         Button { dismiss() } label: {
                             Label("Departures nearby", systemImage: "list.bullet")
                                 .font(.subheadline.weight(.semibold))
@@ -499,11 +515,13 @@ struct StationMapView: View {
                                              near: model.center ?? location.coordinate)
                 }
                 .toolbar {
-                    if !embedded {
+                    if !embedded, !root {
                         ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                     }
                 }
-                .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
+                .toolbar(embedded || root ? .hidden : .automatic, for: .navigationBar)
+                // The Map tab: the planner pushed on the map (everything that used to select the Plan tab).
+                .navigationDestination(isPresented: Binding(get: { root && app.mapPlanner }, set: { app.mapPlanner = $0 })) { PlanView() }
                 .sheet(item: $selection, onDismiss: {
                     // Closed by a swipe, ✕ or a tap on the map: the marker of a picked place goes too.
                     if selection == nil { focus = nil }
@@ -805,14 +823,14 @@ struct StationMapView: View {
     private func route(_ place: SavedPlace) {
         selection = nil
         app.goNow(to: place)
-        if !embedded { dismiss() }
+        if !embedded, !root { dismiss() }
     }
 
     /// "Route from here": this place as the start in Plan.
     private func routeFrom(_ place: SavedPlace) {
         selection = nil
         app.route(from: place)
-        if !embedded { dismiss() }
+        if !embedded, !root { dismiss() }
     }
 }
 

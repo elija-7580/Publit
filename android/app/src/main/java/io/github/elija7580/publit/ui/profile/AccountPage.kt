@@ -116,7 +116,7 @@ fun AccountCard(onOpen: (String) -> Unit) {
  * usual routes, AI ticket reading, the sync state with Try again, Sign out and Delete account. Signed out, it goes back.
  */
 @Composable
-fun AccountPage(onBack: () -> Unit, onOpen: (String) -> Unit) {
+fun AccountPage(onBack: () -> Unit, showsBack: Boolean = true, onOpen: (String) -> Unit) {
     val ink = LocalInk.current
     val scope = rememberCoroutineScope()
     val auth by SherlaneAuth.state.collectAsStateWithLifecycle()
@@ -157,7 +157,7 @@ fun AccountPage(onBack: () -> Unit, onOpen: (String) -> Unit) {
 
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)) {
-        item("top") { ProfileTopBar(L10n.t("Account"), onBack) }
+        item("top") { ProfileTopBar(L10n.t("Account"), onBack, showsBack) }
         item("account") {
             ProfileGroup {
                 ProfileRow(L10n.t("Personal information"), icon = Icons.Filled.Person) { onOpen("personal") }

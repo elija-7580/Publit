@@ -97,7 +97,7 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
     val ink = LocalInk.current
     val context = LocalContext.current
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    var startTab by remember { mutableStateOf(prefs.getString(START_TAB_KEY, "nearby") ?: "nearby") }
+    var startTab by remember { mutableStateOf(prefs.getString(START_TAB_KEY, "home").let { if (it == "plan" || it == "map") "map" else "home" }) }
     var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     if (page != null) androidx.activity.compose.BackHandler { page = null }
@@ -175,7 +175,7 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                     Group(L10n.t("General")) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(L10n.t("Start screen"), fontSize = 16.sp)
-                            BevelSegmented(startTab, listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan"))) { k ->
+                            BevelSegmented(startTab, listOf("home" to L10n.t("Home tab"), "map" to L10n.t("Map"))) { k ->
                                 startTab = k; prefs.edit().putString(START_TAB_KEY, k).apply()
                             }
                         }

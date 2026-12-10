@@ -74,17 +74,18 @@ struct PublitApp: App {
                     app.applyDemo(ProcessInfo.processInfo.environment["PUBLIT_DEMO"])
                     if ProcessInfo.processInfo.environment["PUBLIT_TAB"] == nil,
                        UserDefaults.standard.string(forKey: StartTab.defaultsKey) == StartTab.plan.rawValue {
-                        app.tab = .plan
+                        app.openPlanner() // the old "Plan" start screen: the Map tab with the planner open
                     }
                     // Start screen "a saved stop": its departures over Nearby, every launch.
                     if ProcessInfo.processInfo.environment["PUBLIT_TAB"] == nil, app.deepLink == nil,
                        let stop = StartTab.startStop(in: favorites), let id = stop.stopId {
-                        app.tab = .nearby
+                        app.tab = .home
                         app.deepLink = .stop(id: id, name: stop.name, lat: stop.lat, lon: stop.lon)
                     }
                     if let tab = ProcessInfo.processInfo.environment["PUBLIT_TAB"] {
-                        app.tab = tab == "plan" ? .plan : tab == "saved" ? .favorites : tab == "lines" ? .favorites
-                            : tab == "tickets" ? .tickets : .nearby
+                        let start = AppTab.legacy(tab)
+                        app.tab = start.tab
+                        app.mapPlanner = start.planner
                     }
                     #if DEBUG
                     if let sample = ProcessInfo.processInfo.environment["PUBLIT_IMPORT_SAMPLE"],
@@ -195,7 +196,11 @@ struct RootView: View {
                 }
             }
             .onAppear {
-                TourGuide.shared.showTab = { [app] tab in app.tab = tab }
+                TourGuide.shared.showTab = { [app] tab in
+                    app.tab = tab
+                    // The planner lives on the Map tab's stack: its tour step needs it open.
+                    if tab == .map { app.mapPlanner = true }
+                }
                 if OnboardingView.needed && !onboardingDone { onboarding = true }
             }
             .task { await endSplash() }
@@ -223,7 +228,7 @@ struct RootView: View {
         while Date().timeIntervalSince(start) < 0.7, !openedForTask {
             try? await Task.sleep(for: .milliseconds(50))
         }
-        while !openedForTask, !app.firstBoardReady, app.tab == .nearby, Date().timeIntervalSince(start) < 2 {
+        while !openedForTask, !app.firstBoardReady, app.tab == .home, Date().timeIntervalSince(start) < 2 {
             try? await Task.sleep(for: .milliseconds(100))
         }
         withAnimation(.easeOut(duration: openedForTask ? 0.15 : 0.3)) { splash = false }
@@ -245,12 +250,15 @@ struct RootView: View {
                 AdaptiveTabs(tab: $app.tab, wide: wide)
             } else {
                 TabView(selection: $app.tab) {
-                    RootTab.content(.nearby, wide: wide)
-                        .tabItem { Label("Nearby", systemImage: "location.circle") }
-                        .tag(AppTab.nearby)
-                    RootTab.content(.plan, wide: wide)
-                        .tabItem { Label("Plan", systemImage: "calendar") }
-                        .tag(AppTab.plan)
+                    RootTab.content(.home, wide: wide)
+                        .tabItem { Label("Home tab", systemImage: "house") }
+                        .tag(AppTab.home)
+                    RootTab.content(.map, wide: wide)
+                        .tabItem { Label("Map", systemImage: "map") }
+                        .tag(AppTab.map)
+                    RootTab.content(.trips, wide: wide)
+                        .tabItem { Label("Trips", systemImage: "calendar") }
+                        .tag(AppTab.trips)
                     // Wish #44: the Tickets tab can be hidden (Settings → General); a ticket opened
                     // from outside still shows it.
                     if showsTicketsTab || app.tab == .tickets {
@@ -258,9 +266,9 @@ struct RootView: View {
                             .tabItem { Label("Tickets", systemImage: "ticket") }
                             .tag(AppTab.tickets)
                     }
-                    RootTab.content(.favorites, wide: wide)
-                        .tabItem { Label("Saved", systemImage: "star") }
-                        .tag(AppTab.favorites)
+                    RootTab.content(.profile, wide: wide)
+                        .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+                        .tag(AppTab.profile)
                 }
             }
         }
@@ -343,7 +351,7 @@ struct RootView: View {
             if let place = favorites.place(for: role) {
                 app.goNow(to: place, source: .favorite)
             } else {
-                app.tab = .favorites // Home/Work not set yet: that is where it is set.
+                app.tab = .trips // Home/Work not set yet: that is where it is set.
             }
         }
         .onChange(of: app.tab) { _, tab in HangLog.shared.note("tab \(tab)") }
@@ -513,7 +521,7 @@ struct RootView: View {
     }
 }
 
-/// The four tabs: on iPhone in the tab bar, on iPad in the tab bar at the top that turns into a sidebar.
+/// The five tabs: on iPhone in the tab bar, on iPad in the tab bar at the top that turns into a sidebar.
 @available(iOS 18, *)
 private struct AdaptiveTabs: View {
     @Binding var tab: AppTab
@@ -523,12 +531,13 @@ private struct AdaptiveTabs: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Nearby", systemImage: "location.circle", value: AppTab.nearby) { RootTab.content(.nearby, wide: wide).tint(Color.ink) }
-            Tab("Plan", systemImage: "calendar", value: AppTab.plan) { RootTab.content(.plan, wide: wide).tint(Color.ink) }
+            Tab("Home tab", systemImage: "house", value: AppTab.home) { RootTab.content(.home, wide: wide).tint(Color.ink) }
+            Tab("Map", systemImage: "map", value: AppTab.map) { RootTab.content(.map, wide: wide).tint(Color.ink) }
+            Tab("Trips", systemImage: "calendar", value: AppTab.trips) { RootTab.content(.trips, wide: wide).tint(Color.ink) }
             if showsTickets || tab == .tickets {
                 Tab("Tickets", systemImage: "ticket", value: AppTab.tickets) { RootTab.content(.tickets, wide: wide).tint(Color.ink) }
             }
-            Tab("Saved", systemImage: "star", value: AppTab.favorites) { RootTab.content(.favorites, wide: wide).tint(Color.ink) }
+            Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) { RootTab.content(.profile, wide: wide).tint(Color.ink) }
         }
         .tabViewStyle(.sidebarAdaptable)
         // Only the tab bar / sidebar itself: on a wide screen iPadOS fills the focused row with the
@@ -539,27 +548,30 @@ private struct AdaptiveTabs: View {
 }
 
 /// What a tab shows: the iPhone screens in a navigation stack, or on a wide screen (iPad, iPhone Duo
-/// unfolded) the map with a floating panel (Nearby, Plan) or a list with details beside it (Tickets, Saved).
+/// unfolded) the map with a floating panel (Home, the Map tab's planner) or a list with details beside it (Tickets, Trips).
 enum RootTab {
     @MainActor @ViewBuilder
     static func content(_ tab: AppTab, wide: Bool) -> some View {
         switch tab {
-        case .nearby:
+        case .home:
             if wide { WideMapScreen { NearbyView() } } else { NavigationStack { NearbyView() }.liveTripBar() }
-        case .plan:
-            if wide { WideMapScreen { PlanView() } } else { NavigationStack { PlanView() }.liveTripBar() }
+        case .map:
+            // iPhone: the full map as a root, the planner pushed on it (`app.mapPlanner`). Wide: the planner's panel.
+            if wide { WideMapScreen { PlanView() } } else { StationMapView(root: true).liveTripBar() }
         case .tickets:
             if wide {
                 WideSplitScreen(list: { PassWalletView() }, placeholder: L10n.t("Choose a ticket"), symbol: "ticket")
             } else {
                 NavigationStack { PassWalletView() }.liveTripBar()
             }
-        case .favorites:
+        case .trips:
             if wide {
                 WideSplitScreen(list: { FavoritesView() }, placeholder: L10n.t("Choose a trip or place"), symbol: "star")
             } else {
                 NavigationStack { FavoritesView() }.liveTripBar()
             }
+        case .profile:
+            NavigationStack { ProfileTabView() }.liveTripBar()
         }
     }
 }

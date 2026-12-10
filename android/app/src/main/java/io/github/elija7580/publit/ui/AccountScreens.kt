@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -55,7 +57,7 @@ internal fun passwordIsStrong(p: String): Boolean =
 
 /** Sign in, create an account, or sign in with Google or Apple. Goes back once signed in. The app works without any of it. */
 @Composable
-fun AccountScreen(onBack: () -> Unit, onRegister: () -> Unit) {
+fun AccountScreen(onBack: () -> Unit, onRegister: () -> Unit, showsBack: Boolean = true) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     val activity = ctx as? Activity
@@ -83,13 +85,14 @@ fun AccountScreen(onBack: () -> Unit, onRegister: () -> Unit) {
     }
 
     LaunchedEffect(signedIn != null) {
-        if (signedIn != null) onBack()
+        if (signedIn != null && showsBack) onBack()
     }
 
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+                if (showsBack) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+                else Spacer(Modifier.width(24.dp))
                 Text(L10n.t("Sign in"), fontWeight = FontWeight.Bold, fontSize = 24.sp)
             }
         }

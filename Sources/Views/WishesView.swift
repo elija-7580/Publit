@@ -67,7 +67,7 @@ struct WhatsNewSheet: ViewModifier {
                 ReleaseStoryView(story: story, onTry: { target in
                     markSeen()
                     self.story = nil
-                    app.tab = target == .plan ? .plan : .nearby
+                    if target == .plan { app.openPlanner() } else { app.tab = .home }
                 }, onClose: { self.story = nil })
             }
     }

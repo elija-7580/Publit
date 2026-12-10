@@ -232,9 +232,9 @@ struct SettingsView: View {
         switch c {
         case .general:
             switch startTab {
-            case StartTab.plan.rawValue: return L10n.t("Plan")
-            case StartTab.stop.rawValue: return savedStops.first { $0.id == startStop }?.name ?? L10n.t("Nearby")
-            default: return L10n.t("Nearby")
+            case StartTab.plan.rawValue: return L10n.t("Map")
+            case StartTab.stop.rawValue: return savedStops.first { $0.id == startStop }?.name ?? L10n.t("Home")
+            default: return L10n.t("Home tab")
             }
         case .about: return AppInfo.version
         default: return nil
@@ -266,8 +266,8 @@ struct SettingsView: View {
     private var generalSections: some View {
         Section {
             Picker(L10n.t("Start screen"), selection: $startTab) {
-                Text("Nearby").tag(StartTab.nearby.rawValue)
-                Text("Plan").tag(StartTab.plan.rawValue)
+                Text("Home tab").tag(StartTab.nearby.rawValue)
+                Text("Map").tag(StartTab.plan.rawValue)
                 Text("A saved stop").tag(StartTab.stop.rawValue)
             }
             .accessibilityIdentifier("startTab")
