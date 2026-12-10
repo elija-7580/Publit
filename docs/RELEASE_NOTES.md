@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 159) – 2026-12-10
+
+### Deutsch
+
+- Deine Statistik unter Gespeichert: Fahrten, Kilometer, Zeit an Bord, gespartes CO₂, Pünktlichkeit, deine Linien, wann du fährst und Länder. Nur auf deinem Gerät berechnet.
+
+### English
+
+- Your statistics under Saved: trips, kilometres, time on board, CO₂ saved, punctuality, your lines, when you travel and countries. Computed on your device only.
+
 ## Publit 1.3 (build 157) – 2026-12-10
 
 ### Deutsch

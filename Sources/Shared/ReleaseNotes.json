@@ -46,7 +46,15 @@
       "tr": "Kaydedilenler altında: yolculukların, kilometrelerin, dakiklik, hatlar ve tasarruf edilen CO₂ grafiklerle, yalnızca telefonunda."
      }
     }
-   ]
+   ],
+   "notes": {
+    "en": [
+     "Your statistics under Saved: trips, kilometres, time on board, CO₂ saved, punctuality, your lines, when you travel and countries. Computed on your device only."
+    ],
+    "de": [
+     "Deine Statistik unter Gespeichert: Fahrten, Kilometer, Zeit an Bord, gespartes CO₂, Pünktlichkeit, deine Linien, wann du fährst und Länder. Nur auf deinem Gerät berechnet."
+    ]
+   }
   },
   {
    "build": 157,
