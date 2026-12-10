@@ -48,6 +48,8 @@ class TripStore(dir: File) {
         val activeId: String? = null,
         /** "Lost time" (Publit#321): planned and real arrival of every trip that is over, on the device only. */
         val lostTime: List<LostTime.Entry> = emptyList(),
+        /** "Your statistics": every trip that is over (rides, distance, country), on the device only. */
+        val travelLog: List<TravelLog.Entry> = emptyList(),
     )
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
@@ -56,6 +58,8 @@ class TripStore(dir: File) {
     private val activeFile = File(dir, "active-trip.json")
     private val lostTimeFile = File(dir, LostTime.FILE_NAME)
     private val lostTimeSer = ListSerializer(LostTime.Entry.serializer())
+    private val travelLogFile = File(dir, TravelLog.FILE_NAME)
+    private val travelLogSer = ListSerializer(TravelLog.Entry.serializer())
     private val _state: MutableStateFlow<State>
     val state get() = _state.asStateFlow()
 
@@ -64,16 +68,33 @@ class TripStore(dir: File) {
         val trips = SavedLists.load(json, SavedTrip.serializer(), file)
         val active = runCatching { activeFile.readText().trim() }.getOrDefault("")
         val lost = SavedLists.load(json, LostTime.Entry.serializer(), lostTimeFile)
-        _state = MutableStateFlow(State(trips, active.takeIf { a -> trips.any { it.id == a } }, lost))
+        val log = SavedLists.load(json, TravelLog.Entry.serializer(), travelLogFile)
+        _state = MutableStateFlow(State(trips, active.takeIf { a -> trips.any { it.id == a } }, lost, log))
         recordLostTime()
     }
 
     val lostTime get() = _state.value.lostTime
+    val travelLog get() = _state.value.travelLog
 
-    /** Notes the arrival of every saved trip that is over (start, past trips opened, before a delete). */
+    /** Notes the arrival of every saved trip that is over (start, past trips opened, before a delete), also for "Your statistics". */
     @Synchronized fun recordLostTime(now: Instant = Instant.now()) {
+        TravelLog.merged(travelLog, trips, now)?.let(::setTravelLog)
         val next = LostTime.merged(lostTime, trips, now) ?: return
         setLostTime(next)
+    }
+
+    /** "Reset statistics": forgets the travel log and the lost time (the trips stay and count again). */
+    @Synchronized fun resetStatistics() {
+        setTravelLog(emptyList())
+        resetLostTime()
+    }
+
+    @Synchronized private fun setTravelLog(list: List<TravelLog.Entry>) {
+        _state.value = _state.value.copy(travelLog = list)
+        runCatching {
+            val tmp = File(travelLogFile.parentFile, TravelLog.FILE_NAME + ".tmp")
+            tmp.writeText(json.encodeToString(travelLogSer, list)); tmp.renameTo(travelLogFile)
+        }
     }
 
     /** "Reset lost time": forgets all entries (the trips themselves stay). */

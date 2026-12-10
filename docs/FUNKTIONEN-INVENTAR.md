@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**333 Views, 11 App Intents, 5 Widgets in 125 Dateien.**
+**334 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -202,7 +202,7 @@
 
 ## `Sources/Views/FavoritesView.swift`
 - Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedConnectionRow`
-- Sichtbare Texte: Remove · Change · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app. · Connections · Way back · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Past trips · Upcoming trips · Save a route to see it here, add it to your calendar and get a reminder when to leave. · Last connection · Plan again · Icon · At %@
+- Sichtbare Texte: Remove · Change · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app. · Connections · Way back · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Save a route to see it here, add it to your calendar and get a reminder when to leave. · Last connection · Plan again · Past trips · Icon · At %@
 
 ## `Sources/Views/GoNowView.swift`
 - Views: `GoNowView`
@@ -403,6 +403,10 @@
 ## `Sources/Views/TransferCard.swift`
 - Views: `TransferCard`, `TrainDivisionNotice`
 - Sichtbare Texte: Change at %@ · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Platform %@ · %@ walk · Live · Platform changed (was %@)
+
+## `Sources/Views/TravelStatsSections.swift`
+- Views: `TravelStatsSections`
+- Sichtbare Texte: Month · Year · All time · Your statistics fill up as you save or start trips. Every trip that is over counts. · Reset statistics · Reset statistics? · Cancel · Trips you still have saved are counted again. · Trip · Trips · by public transport · on board · CO₂ saved against the car · Trips over time · On time · 1–10 min late · Over 10 min late · Punctuality · Arrivals at your destination with live times. Under 1 min late counts as on time. · By mode · 1 ride · %lld rides · %@ on time · Your lines · 6–9 · 9–16 · 16–19 · Evening · When you travel · 1 trip · %lld trips · Countries
 
 ## `Sources/Views/TripActions.swift`
 - Views: `TripActionsSection`, `TripActionBar`, `TripTicketSections`, `TicketSection`, `UnknownTicketShopRow`, `RideTicketButton`, `TicketCardButton`
