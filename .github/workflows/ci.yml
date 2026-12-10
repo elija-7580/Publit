@@ -126,7 +126,7 @@ jobs:
     name: iOS tests ${{ matrix.shard == 1 && '(UI part 1)' || '(unit + UI part 2)' }}
     needs: ios-build
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -150,6 +150,18 @@ jobs:
         id: ready
         timeout-minutes: 10
         run: tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.13715,11.57540
+      # The first app start on a fresh simulator is slow (10.12.2026: testF01, the first test of part 1,
+      # got no idle app for a minute and was stopped by its watchdog, 4.5 min lost). Before the split the
+      # unit tests, hosted in the app, started it first; part 1 has none, so it starts the app once here.
+      - name: Warm up the app
+        if: matrix.shard == 1
+        timeout-minutes: 5
+        run: |
+          UDID="${{ steps.sim.outputs.udid }}"
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Publit.app
+          xcrun simctl launch "$UDID" io.github.elija7580.publit
+          sleep 30
+          xcrun simctl terminate "$UDID" io.github.elija7580.publit || true
       - name: Unit tests
         if: matrix.shard == 2 && github.event.inputs.ui_only == ''
         timeout-minutes: 15
@@ -158,12 +170,13 @@ jobs:
           set -o pipefail
           xcodebuild test-without-building -xctestrun build/Build/Products/*.xctestrun \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:PublitTests 2>&1 | tee ci/unit.log | grep -E "Test Case|error:|Executed" || true
+            -only-testing:PublitTests 2>&1 | tee ci/unit.log | grep --line-buffered -E "Test Case|error:|Executed" || true
           grep -q "TEST EXECUTE SUCCEEDED" ci/unit.log
       - name: UI tests and screenshots
         # Also after failed unit tests, so one run shows every failure.
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        timeout-minutes: 30
+        # 15–20 min when all pass; a stopped test plus its retry adds up to 10.
+        timeout-minutes: 45
         env:
           UI_ONLY: ${{ github.event.inputs.ui_only }}
         run: |
@@ -174,7 +187,7 @@ jobs:
           xcodebuild test-without-building -xctestrun build/Build/Products/*.xctestrun \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             $ARGS -retry-tests-on-failure -test-iterations 2 \
-            2>&1 | tee ci/ui.log | grep -E "Test Case|error:|Executed|HEROPROBE|TIMING:" || true
+            2>&1 | tee ci/ui.log | grep --line-buffered -E "Test Case|error:|Executed|HEROPROBE|TIMING:|WATCHDOG" || true
           mkdir -p ci/screenshots && cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
           grep -E ": error: |WATCHDOG" ci/ui.log | sed -E "s#${GITHUB_WORKSPACE}/##" > ci/ui-failures.txt || true
           # What a stopped test was doing: its last steps, in the job log (pull request runs publish no ui.log).
