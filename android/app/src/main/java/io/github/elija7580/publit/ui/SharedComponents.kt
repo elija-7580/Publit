@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.composed
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -146,7 +147,7 @@ fun FullMap(title: String, onDone: () -> Unit, map: @Composable BoxScope.() -> U
  * reaches every key. With animations off in the system settings Compose skips the spring.
  */
 fun Modifier.pressFeel(interaction: androidx.compose.foundation.interaction.InteractionSource, scale: Float = 0.96f): Modifier =
-    androidx.compose.ui.composed {
+    composed {
         val pressed by interaction.collectIsPressedAsState()
         val s by androidx.compose.animation.core.animateFloatAsState(if (pressed) scale else 1f,
             androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 900f), label = "press")
@@ -160,7 +161,7 @@ fun Modifier.pressFeel(interaction: androidx.compose.foundation.interaction.Inte
  */
 fun Modifier.pressClick(source: androidx.compose.foundation.interaction.MutableInteractionSource, role: Role = Role.Button,
                         enabled: Boolean = true, onClick: () -> Unit): Modifier =
-    androidx.compose.ui.composed {
+    composed {
         this.clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current,
             enabled = enabled, role = role, onClick = onClick)
     }
