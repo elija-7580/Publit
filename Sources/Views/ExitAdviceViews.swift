@@ -71,7 +71,7 @@ struct ExitAdviceRow: View {
                     }
                 } label: {
                     Label("Not right?", systemImage: "hand.raised")
-                        .font(.footnote.weight(.semibold))
+                        .labelStyle(.cardRow)
                 }
                 .accessibilityIdentifier("correctTrainPart")
             }
@@ -94,11 +94,13 @@ struct ExitAdviceRow: View {
                 } label: {
                     Label(advice.door == nil ? LocalizedStringKey("Choose exit") : LocalizedStringKey("Change exit"),
                           systemImage: "arrow.triangle.branch")
-                        .font(.footnote.weight(.semibold))
+                        .labelStyle(.cardRow)
                 }
                 .accessibilityIdentifier("chooseStationExit")
             }
         }
+        // The separator under it starts where the text starts, like every `CardRowLabelStyle` line.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in CardRowLabelStyle.textLeading }
     }
 }
 
