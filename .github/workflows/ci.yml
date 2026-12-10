@@ -226,7 +226,7 @@ jobs:
         if: github.event_name != 'pull_request' && !cancelled()
         run: |
           STATUS=success
-          for r in "${{ needs.ios-build.result }}" "${{ needs.ios-test.result }}"; do [ "$r" = success ] || STATUS=$r; done
+          for r in "${{ needs.ios-build.result }}" "${{ needs.ios-test.result }}"; do [ "$STATUS" = success ] && [ "$r" != success ] && STATUS=$r; done
           for f in ci/*.log; do [ -f "$f" ] && tail -n 400 "$f" > "$f.tail" && mv "$f.tail" "$f"; done
           echo "${{ github.sha }} $STATUS" > ci/RESULT
           cd ci
