@@ -148,6 +148,8 @@ let core = [
     "Sherlane/SherlaneSyncPlan.swift",
     "Sherlane/UsualRoute.swift",
     "Sherlane/UsualRouteRules.swift",
+    "Sherlane/AppVersionCheck.swift",
+    "Models/SearchPick.swift",
 ]
 
 let package = Package(

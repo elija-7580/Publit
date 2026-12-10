@@ -191,7 +191,7 @@ struct PlaceSearchView: View {
         switch hit {
         case .match(let m):
             let place = SavedPlace(match: m)
-            if save { favorites.toggle(place) } else { select(.place(place)) }
+            if save { favorites.toggle(place) } else { if !picked { search.picked(m) }; select(.place(place)) }
         case .suggestion(let s):
             guard search.resolving == nil, !picked else { return }
             Task {

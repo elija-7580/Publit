@@ -160,6 +160,15 @@ data class GeocodeMatch(
     val houseNumber: String? = null,
     val country: String? = null,
     val areas: List<GeocodeArea> = emptyList(),
+    /** What kind of place a point of interest is ("museum"); null for the other rows. */
+    val category: String? = null,
+    /**
+     * The map search row's own kind (`station`, `settlement`, `address`, `poi`); null for a row the map's search did not give
+     * (a pin, a saved place). Only such rows are sent as a search pick ([SearchPick]).
+     */
+    val searchKind: String? = null,
+    /** A station row's stop ids as the map gives them (`onestopId`), the busiest first; sent with a search pick. */
+    val onestopIds: List<String> = emptyList(),
 ) {
     val isStop: Boolean get() = type == "STOP"
     val subtitle: String

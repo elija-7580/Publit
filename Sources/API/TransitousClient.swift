@@ -81,6 +81,16 @@ final class TransitousClient: @unchecked Sendable {
         return Array(matches.filter { type == nil || $0.type == type }.prefix(15))
     }
 
+    /// A rider's pick of a search row (`POST search/pick`), so the map's search learns which place a text means.
+    /// Fire-and-forget: the map answers 204 whether or not it counted anything; nothing waits for it, it is never retried,
+    /// and a failure is ignored. The body is `SearchPick`: the typed text, the place, and this run's caller only. (Generic, so
+    /// the widget and watch targets, which share this file, need not carry `SearchPick`.)
+    func sendSearchPick<Pick: Encodable & Sendable>(_ pick: Pick) {
+        guard let json = try? JSONEncoder().encode(pick) else { return }
+        let map = mapApi
+        Task.detached(priority: .utility) { _ = try? await map.postAnswer("search/pick", json: json) }
+    }
+
     /// Walking limits for the first and last leg and for walk-only routes (seconds). The map sets its own walk limits;
     /// these are kept for the request helpers below and the wider search steps (`Reach.walkSteps`).
     static let walkLimits = (prePost: 1800, direct: 3600)

@@ -788,7 +788,7 @@ struct StationMapView: View {
     /// towns and districts are for looking around, so the map stays free.
     private func show(_ hit: PlaceHit) {
         switch hit {
-        case .match(let m): show(m)
+        case .match(let m): placeSearch.picked(m); show(m)
         case .suggestion(let s):
             guard placeSearch.resolving == nil else { return }
             Task { if let m = await placeSearch.resolve(s) { show(m) } }

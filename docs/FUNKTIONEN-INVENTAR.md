@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**329 Views, 11 App Intents, 5 Widgets in 124 Dateien.**
+**331 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -106,6 +106,10 @@
 ## `Sources/Views/AboardView.swift`
 - Views: `AboardView`
 - Sichtbare Texte: Waiting for your location… · No vehicles near you right now. · Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest. · I'm already on board · Done · Next stop: %@ · %@ away · %lld min late · This vehicle's trip is not available right now. · This ride has ended.
+
+## `Sources/Views/AppUpdateViews.swift`
+- Views: `UpdateNeededView`
+- Sichtbare Texte: Update available · Update · Not now · Publit %@ is ready to install. · A new version of Publit is ready to install. · Update needed · This version of Publit no longer works with our servers. Please update it to go on.
 
 ## `Sources/Views/AreaPlanViews.swift`
 - Views: `AreaRadiusButton`, `AreaRadiusSheet`, `AreaMeetingRow`
@@ -378,6 +382,10 @@
 ## `Sources/Views/StationViews.swift`
 - Views: `StopMap`, `PlatformChipsSection`, `PlatformMapSection`, `PlatformPin`, `PlatformSummaryRow`, `FlowLines`, `PlatformHeaderRow`, `ChangeGuideCard`
 - Sichtbare Texte: All · Platforms · Next: %@ · Get off here · Board here · Same platform · %@ walk · Step-free · With stairs
+
+## `Sources/Views/SuggestedTripsSection.swift`
+- Views: `SuggestedTripsSection`
+- Sichtbare Texte: Trip from your tickets · Saved to your account. · This trip wasn't saved. Please try again. · Save as trip · Dismiss · Suggested trips · Tickets on your account that are in no trip yet. Saving keeps them together as one trip on your account.
 
 ## `Sources/Views/SupportView.swift`
 - Views: `SupportView`

@@ -92,7 +92,7 @@ struct NearbyStopSearch: View {
             defer { opening = nil }
             let match: GeocodeMatch?
             switch hit {
-            case .match(let m): match = m
+            case .match(let m): match = m; search.picked(m)
             case .suggestion(let s): match = await search.resolve(s)
             }
             guard let m = match else { return }

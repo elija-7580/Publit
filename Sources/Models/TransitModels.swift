@@ -616,6 +616,11 @@ struct GeocodeMatch: Decodable, Identifiable, Hashable, Sendable {
     let category: String?
     /// The station's permanent GlobalId for a station row, when the map gave one (`id` is then the integer id as text).
     var globalId: String? = nil
+    /// The map search row's own kind (`station`, `settlement`, `address`, `poi`); nil for a row the map's search did not
+    /// give (Apple Maps, a link, a pin). Only such rows are sent as a search pick (`SearchPick`).
+    var searchKind: String? = nil
+    /// A station row's stop ids as the map gives them (`onestopId`), the busiest first; sent with a search pick.
+    var onestopIds: [String]? = nil
 
     var isStop: Bool { type == "STOP" }
     var subtitle: String {

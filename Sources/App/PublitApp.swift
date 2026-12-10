@@ -67,6 +67,8 @@ struct PublitApp: App {
                 .toggleStyle(InkSwitchStyle())
                 .preferredColorScheme(Self.forcedScheme)
                 .onOpenURL { app.open($0) }
+                // The update check first ("Update needed" or a note once per version); the crash question waits for it.
+                .appUpdatePrompt()
                 .crashReportPrompt()
                 .onAppear {
                     app.applyDemo(ProcessInfo.processInfo.environment["PUBLIT_DEMO"])
@@ -209,7 +211,7 @@ struct RootView: View {
             // The tour ended (also before its location step): the location runs as on every start.
             .onChange(of: TourGuide.shared.isActive) { _, active in if !active { location.start() } }
             // After each update: what's new and the wish list (after onboarding, never over it).
-            .whatsNew(freshInstall: freshInstall, ready: onboardingDone && !onboarding && !splash)
+            .whatsNew(freshInstall: freshInstall, ready: onboardingDone && !onboarding && !splash && AppUpdateCheck.shared.settled)
     }
 
     /// At least 0.7 s (the animation), at most 2 s, ended earlier by the first board. Opened for a

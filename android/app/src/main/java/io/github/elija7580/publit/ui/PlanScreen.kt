@@ -1122,6 +1122,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
                 // The keyboard's search key takes the first suggestion, like tapping it.
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                     matches.firstOrNull()?.let { m ->
+                        vm.picked(m)
                         if (onMatch != null) onMatch(m) else onPick(Endpoint.At(m.name, LatLon(m.lat, m.lon)))
                     }
                 }),
@@ -1183,6 +1184,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
             }
             items(matches, key = { it.id + it.lat + it.lon }) { m ->
                 Row(Modifier.fillMaxWidth().clickable {
+                    vm.picked(m)
                     val role = setting
                     if (role != null && onSetRole != null) { onSetRole(role, io.github.elija7580.publit.data.SavedPlace.of(m)); setting = null; onPick(Endpoint.At(role.title, LatLon(m.lat, m.lon))) }
                     else if (onMatch != null) onMatch(m) else onPick(Endpoint.At(m.name, LatLon(m.lat, m.lon))) }.padding(horizontal = 16.dp, vertical = 10.dp),
