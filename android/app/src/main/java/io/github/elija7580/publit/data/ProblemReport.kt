@@ -6,23 +6,15 @@ package io.github.elija7580.publit.data
 import java.net.URLEncoder
 
 /**
- * "Report a problem" (Settings → Community, as on iOS): an email to support or a GitHub issue, each with
- * version and device filled in. Email needs no account (tester feedback 2 Dec 2026: "where can I report minor bugs?").
+ * "Report a problem" (Settings → Community, as on iOS): the message goes to Publit's own server from the app
+ * (`ProblemReportDialog`, [Feedback]), no account and no email needed (tester feedback 2 Dec 2026: "where can I report
+ * minor bugs?"). The other way is a GitHub issue with version and device filled in, built here.
  */
 object ProblemReport {
-    const val SUPPORT_EMAIL = "support@publit.eu"
     const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
-    /** "Publit 1.2.0 · Google Pixel 8 · Android 15": under every report. */
+    /** "Publit 1.2.0 · Google Pixel 8 · Android 15": under every GitHub issue. */
     fun footer(version: String, device: String, android: String): String = "Publit $version · $device · Android $android"
-
-    fun subject(version: String): String = "Publit $version: problem"
-
-    fun mailBody(footer: String): String = "What happened?\n\n\nWhat did you expect?\n\n\n---\n$footer\n"
-
-    /** mailto: with subject and body; spaces as %20 (mail apps show a "+" literally). */
-    fun mailUri(version: String, footer: String): String =
-        "mailto:$SUPPORT_EMAIL?subject=${encode(subject(version))}&body=${encode(mailBody(footer))}"
 
     /** A new GitHub issue with the same facts filled in. */
     fun issueUrl(footer: String): String {

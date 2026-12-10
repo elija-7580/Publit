@@ -6,6 +6,11 @@ import UIKit
 /// Crashes and hangs that iOS itself recorded (MetricKit), written into the diagnostics with the
 /// crashed thread's call stack. iOS hands them over at the next launch (from iOS 15 right away),
 /// also for crashes the app could not note itself. Plus memory warnings and heat as steps.
+///
+/// Each crash is also saved as a crash report for Publit's server (`CrashReportOutbox`), sent only once the rider
+/// allowed it. MetricKit's `MXCrashDiagnostic` is used rather than an own signal or exception handler: it was already
+/// here, it covers every kind of crash (Swift traps, signals, Objective-C exceptions, the watchdog) with the crashed
+/// thread's stack, and no code has to run inside a crashing process, where almost nothing is safe to call.
 final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
     static let shared = CrashReports()
     /// End time of the newest payload already written, so a relaunch does not repeat it.
@@ -45,6 +50,7 @@ final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendab
         let defaults = UserDefaults.standard
         let seen = defaults.double(forKey: seenKey)
         var newest = seen
+        var reports: [String] = []
         for p in payloads.sorted(by: { $0.timeStampEnd < $1.timeStampEnd }) {
             let end = p.timeStampEnd.timeIntervalSince1970
             guard end > seen else { continue }
@@ -58,7 +64,13 @@ final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendab
                 if #available(iOS 17.0, *), let objc = c.exceptionReason {
                     text += "\n\(objc.className): \(objc.composedMessage)"
                 }
-                HangLog.shared.report("CRASH", text, at: p.timeStampEnd, steps: [], stack: Self.stack(c.callStackTree, build: c.metaData.applicationBuildVersion))
+                let stack = Self.stack(c.callStackTree, build: c.metaData.applicationBuildVersion)
+                HangLog.shared.report("CRASH", text, at: p.timeStampEnd, steps: [], stack: stack)
+                // Only the build, the system, the model and the crash: never the region format or anything else iOS adds.
+                let build = c.metaData.applicationBuildVersion
+                reports.append(CrashReportText.compose(
+                    appVersion: build == AppInfo.build ? Feedback.currentAppVersion : "build \(build)",
+                    os: c.metaData.osVersion, device: c.metaData.deviceType, what: text, stack: stack))
             }
             for h in p.hangDiagnostics ?? [] {
                 let seconds = h.hangDuration.converted(to: .seconds).value
@@ -71,6 +83,10 @@ final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendab
             }
         }
         if newest > seen { defaults.set(newest, forKey: seenKey) }
+        if !reports.isEmpty {
+            let found = reports
+            Task { @MainActor in CrashReportOutbox.shared.add(found) }
+        }
     }
 
     /// The attributed (crashed or hung) thread, innermost frame first. Names are looked up here when

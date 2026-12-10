@@ -10,4 +10,5 @@
     <exclude domain="file" path="passes.json" />
     <exclude domain="file" path="passes/" />
     <exclude domain="file" path="last-crash.txt" />
+    <exclude domain="file" path="crash-reports/" />
 </full-backup-content>

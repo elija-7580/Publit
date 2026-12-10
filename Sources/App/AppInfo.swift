@@ -21,8 +21,6 @@ enum AppInfo {
 
     static var repositoryURL: URL { URL(string: contact) ?? URL(string: "https://github.com")! }
     static let websiteURL = URL(string: "https://publit.eu/")!
-    /// Where "Report a problem → By email" goes.
-    static let supportEmail = "support@publit.eu"
     static let privacyURL = URL(string: "https://publit.eu/privacy/")!
     /// The wish list (suggest features and vote), opened in the browser: Publit calls no server but the map's.
     static let wishesURL = URL(string: "https://publit.eu/wuensche/")!

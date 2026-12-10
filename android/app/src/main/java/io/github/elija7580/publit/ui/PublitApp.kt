@@ -62,9 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -97,7 +95,7 @@ import java.time.Instant
 @Composable
 fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7580.publit.data.TransitousClient,
               favorites: io.github.elija7580.publit.data.FavoritesStore, prefs: android.content.SharedPreferences, trips: io.github.elija7580.publit.data.TripStore, passes: io.github.elija7580.publit.tickets.PassStore,
-              openTrip: kotlinx.coroutines.flow.MutableStateFlow<String?>, crashReport: String?, goNow: PlanViewModel = plan) {
+              openTrip: kotlinx.coroutines.flow.MutableStateFlow<String?>, goNow: PlanViewModel = plan) {
     PublitTheme {
         val ink = LocalInk.current
         // One back stack per tab, as the tabs on iOS: a tab keeps its own screens, tapping it again goes to its top.
@@ -444,7 +442,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         LaunchedEffect(nearbyState.groups.isNotEmpty()) { if (nearbyState.groups.isNotEmpty()) { kotlinx.coroutines.delay(900); splash = false } }
         androidx.compose.animation.AnimatedVisibility(splash, enter = androidx.compose.animation.EnterTransition.None,
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) { LaunchSplash() }
-        CrashDialog(crashReport)
+        // After a crash: one question whether reports may go to Publit's server, then as chosen (Settings → Diagnostics).
+        CrashReportPrompt(prefs, ready = !onboarding && !splash)
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
         WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
             onSupport = { nav.navigate("support") },
@@ -453,27 +452,6 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             ReleaseStoryScreen(story, onTry = null) { storyOpen = false }
         }
     }
-}
-
-@Composable
-private fun CrashDialog(report: String?) {
-    var shown by remember { mutableStateOf(report != null) }
-    if (!shown || report == null) return
-    val clipboard = LocalClipboardManager.current
-    AlertDialog(
-        onDismissRequest = { shown = false },
-        title = { Text("Publit ist abgestürzt") },
-        text = {
-            Column {
-                Text("Kopiere den Bericht und schick ihn dem Entwickler.", fontSize = 14.sp)
-                Spacer(Modifier.height(8.dp))
-                Text(report.take(1200), fontSize = 10.sp, lineHeight = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                    modifier = Modifier.height(220.dp).verticalScroll(rememberScrollState()))
-            }
-        },
-        confirmButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(report)); shown = false }) { Text("Kopieren") } },
-        dismissButton = { TextButton(onClick = { shown = false }) { Text("Schließen") } },
-    )
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)

@@ -35,15 +35,17 @@ struct SettingsView: View {
     @State private var summary: HangLog.Summary?
     @State private var reportURL: URL?
     @State private var showSupport = false
-    /// "Report a problem" from the start page: by email or on GitHub.
+    /// "Report a problem": the in-app form to Publit's server, with GitHub as the other way.
     @State private var showReport = false
+    /// Crash reports to Publit's server (Diagnostics), the same choice as the question after a crash.
+    @State private var crashOutbox = CrashReportOutbox.shared
     @Environment(\.openURL) private var openURL
     /// The latest "What's new" story, again on request.
     @State private var showStory = false
     /// Text in the settings search.
     @State private var query = ""
 
-    /// Version, device and what Publit recorded, under every report (email or GitHub).
+    /// Version, device and what Publit recorded, under every GitHub issue.
     private var reportFooter: String {
         let s = summary ?? HangLog.Summary()
         return """
@@ -68,27 +70,6 @@ struct SettingsView: View {
         var c = URLComponents(url: AppInfo.repositoryURL.appendingPathComponent("issues/new"), resolvingAgainstBaseURL: false)
         c?.queryItems = [URLQueryItem(name: "body", value: body)]
         return c?.url ?? AppInfo.repositoryURL
-    }
-
-    /// An email to support with version and device filled in: no GitHub account needed
-    /// (tester feedback 2 Dec 2026: "where can I report minor bugs?").
-    private var mailURL: URL? {
-        let body = """
-        What happened?
-
-
-        What did you expect?
-
-
-        ---
-        \(reportFooter)
-        """
-        var c = URLComponents()
-        c.scheme = "mailto"
-        c.path = AppInfo.supportEmail
-        c.queryItems = [URLQueryItem(name: "subject", value: "Publit \(AppInfo.version) (\(AppInfo.build)): problem"),
-                        URLQueryItem(name: "body", value: body)]
-        return c.url
     }
 
     /// Saved stops for the start screen (Home and Work too, when they are stops).
@@ -146,7 +127,7 @@ struct SettingsView: View {
                         }
                         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                         .accessibilityIdentifier("settingsTour")
-                        // Found at once, not only under Diagnostics: by email (no account) or on GitHub.
+                        // Found at once, not only under Diagnostics: sent from the app (no account), or on GitHub.
                         Button { showReport = true } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "exclamationmark.bubble")
@@ -164,19 +145,6 @@ struct SettingsView: View {
                         }
                         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                         .accessibilityIdentifier("settingsReport")
-                        .confirmationDialog(L10n.t("Report a problem"), isPresented: $showReport, titleVisibility: .visible) {
-                            Button(L10n.t("By email")) {
-                                // No mail app set up: GitHub instead, so the tap still leads somewhere.
-                                if let mailURL {
-                                    openURL(mailURL) { opened in if !opened { openURL(issueURL) } }
-                                } else {
-                                    openURL(issueURL)
-                                }
-                            }
-                            Button(L10n.t("On GitHub (account needed)")) { openURL(issueURL) }
-                        } message: {
-                            Text(L10n.t("Tell us what went wrong. Version and device are filled in for you."))
-                        }
                     } header: {
                         Text(L10n.t("Community"))
                     }
@@ -224,6 +192,7 @@ struct SettingsView: View {
                 }
             }
             .navigationDestination(isPresented: $showSupport) { SupportView() }
+            .sheet(isPresented: $showReport) { ProblemReportView(issueURL: issueURL) }
             .fullScreenCover(isPresented: $showStory) {
                 if let story = ReleaseStory.all.first {
                     ReleaseStoryView(story: story, onClose: { showStory = false })
@@ -573,6 +542,15 @@ struct SettingsView: View {
     @ViewBuilder
     private var diagnosticSections: some View {
         Section {
+            // On sends what is waiting; off deletes it, so nothing is ever sent later.
+            Toggle(L10n.t("Send crash reports"), isOn: Binding(
+                get: { crashOutbox.choice == .send },
+                set: { crashOutbox.choose($0 ? .send : .dontSend) }))
+                .accessibilityIdentifier("sendCrashReports")
+        } footer: {
+            Text(L10n.t("With crash reports on, each crash is sent once to Publit's server: what went wrong, the app and system version and the device model. No account, email or location."))
+        }
+        Section {
             if let summary, summary.total > 0 {
                 if summary.freezes > 0 { LabeledContent(L10n.t("Freezes"), value: "\(summary.freezes)") }
                 if summary.errors > 0 { LabeledContent(L10n.t("Failed requests"), value: "\(summary.errors)") }
@@ -588,7 +566,7 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("shareFreezeLog")
             }
-            Link(destination: issueURL) {
+            Button { showReport = true } label: {
                 Label("Report a problem", systemImage: "exclamationmark.bubble")
             }
             if summary?.total ?? 0 > 0 {

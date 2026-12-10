@@ -24,6 +24,14 @@ object SherlaneClient {
     suspend inline fun <reified B, reified T> patch(path: String, body: B): T =
         decodeJson(bearerCall("PATCH", path, emptyMap(), encodeJson(body)))
 
+    /**
+     * A POST that carries no bearer token, even when an account is signed in (feedback and crash reports: nothing ties
+     * them to a rider). The answer's body is not read (a 204); a failure throws as [apiCall] does.
+     */
+    suspend inline fun <reified B> postAnonymous(path: String, body: B) {
+        apiCall(AppConfig.apiBaseUrl, "POST", path, emptyMap(), emptyMap(), encodeJson(body))
+    }
+
     @PublishedApi internal suspend fun bearerCall(method: String, path: String, query: Map<String, String>, body: String?): ByteArray =
         retryOnceAfter401(
             token = { SherlaneAuth.accessTokenOrNull() },

@@ -106,19 +106,8 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
     val reportFooter = io.github.elija7580.publit.data.ProblemReport.footer(BuildConfigInfo.version,
         "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}", android.os.Build.VERSION.RELEASE ?: "?")
     val issueUrl = io.github.elija7580.publit.data.ProblemReport.issueUrl(reportFooter)
-    if (reportProblem) androidx.compose.material3.AlertDialog(onDismissRequest = { reportProblem = false },
-        title = { Text(L10n.t("Report a problem")) },
-        text = { Text(L10n.t("Tell us what went wrong. Version and device are filled in for you.")) },
-        confirmButton = {
-            TextButton({
-                reportProblem = false
-                val mail = Intent(Intent.ACTION_SENDTO, Uri.parse(io.github.elija7580.publit.data.ProblemReport.mailUri(BuildConfigInfo.version, reportFooter)))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                // No mail app: GitHub instead, so the tap still leads somewhere.
-                if (runCatching { context.startActivity(mail) }.isFailure) open(issueUrl)
-            }) { Text(L10n.t("By email")) }
-        },
-        dismissButton = { TextButton({ reportProblem = false; open(issueUrl) }) { Text(L10n.t("On GitHub (account needed)")) } })
+    // In the app to Publit's own server (no email, no account); GitHub stays as the other way.
+    if (reportProblem) ProblemReportDialog(onGitHub = { reportProblem = false; open(issueUrl) }) { reportProblem = false }
     if (whatsNew) WhatsNewFromSettings(onSupport) { whatsNew = false }
     /** The story of the newest version (ReleaseStory), or the plain note when there is none. */
     val openWhatsNew: () -> Unit = { if (io.github.elija7580.publit.data.ReleaseStory.all.isNotEmpty()) onStory() else { whatsNew = true } }
@@ -151,7 +140,7 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
                         // The guided tour of the first start, again: Settings closes and the tour begins.
                         CommunityRow(Icons.Filled.Explore, L10n.t("Take the tour")) { onBack(); TourGuide.start() }
                         Line()
-                        // Found at once, not only under Diagnostics: by email (no account) or on GitHub.
+                        // Found at once, not only under Diagnostics: sent from the app (no account), or on GitHub.
                         CommunityRow(Icons.Filled.BugReport, L10n.t("Report a problem")) { reportProblem = true }
                     }
                 }
@@ -361,12 +350,25 @@ fun SettingsScreen(prefs: SharedPreferences, onSupport: () -> Unit = {}, onStory
             if (page == SettingsCategory.DIAGNOSTICS) {
                 item {
                     var crashes by remember { mutableStateOf(if (io.github.elija7580.publit.CrashLog(context).peek() != null) 1 else 0) }
-                    Group(L10n.t("Diagnostics"), footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."))) {
+                    // Crash reports to Publit's server: the same choice as the question after a crash (CrashReportPrompt).
+                    var sendCrashes by remember { mutableStateOf(io.github.elija7580.publit.data.CrashChoice.read(prefs) == io.github.elija7580.publit.data.CrashChoice.SEND) }
+                    Group(L10n.t("Diagnostics"), footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."),
+                        L10n.t("With crash reports on, each crash is sent once to Publit's server: what went wrong, the app and system version and the device model. No account, email or location."))) {
+                        SwitchRow(L10n.t("Send crash reports"), sendCrashes) { on ->
+                            sendCrashes = on
+                            val choice = if (on) io.github.elija7580.publit.data.CrashChoice.SEND else io.github.elija7580.publit.data.CrashChoice.DONT_SEND
+                            io.github.elija7580.publit.data.CrashChoice.write(prefs, choice)
+                            // On sends what is waiting; off deletes it, so nothing is ever sent later.
+                            io.github.elija7580.publit.data.CrashReports.apply(io.github.elija7580.publit.data.CrashReportPolicy.afterChoice(choice),
+                                io.github.elija7580.publit.CrashLog(context).store, io.github.elija7580.publit.data.Feedback.current())
+                            if (!on) crashes = if (io.github.elija7580.publit.CrashLog(context).peek() != null) 1 else 0
+                        }
+                        Line()
                         Text(L10n.f("Crashes: %lld", crashes), modifier = Modifier.padding(16.dp))
                         Line()
                         LinkRow(L10n.t("Share diagnostics")) { io.github.elija7580.publit.DataExport.shareDiagnostics(context) }
                         Line()
-                        LinkRow(L10n.t("Report a problem")) { open(issueUrl) }
+                        LinkRow(L10n.t("Report a problem")) { reportProblem = true }
                         Line()
                         LinkRow(L10n.t("Delete diagnostics")) { io.github.elija7580.publit.CrashLog(context).clear(); crashes = 0 }
                     }
@@ -436,7 +438,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Data sources", "Export my data")),
-    DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
+    DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Send crash reports", "Share diagnostics", "Report a problem", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));
 
     val title: String get() = L10n.t(key)

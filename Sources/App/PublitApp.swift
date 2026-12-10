@@ -17,6 +17,8 @@ struct PublitApp: App {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         HangLog.shared.start()
         CrashReports.shared.start()
+        // Crash reports waiting from earlier runs: ask once, or send or delete as the rider chose (CrashReportOutbox).
+        Task { @MainActor in CrashReportOutbox.shared.reconcile() }
         // Renewals of monthly support and purchases from other devices are finished here.
         Task { @MainActor in SupportStore.shared.start() }
         // Opt-in ride detection (#239): iOS relaunches Publit in the background for a visit without
@@ -60,6 +62,7 @@ struct PublitApp: App {
                 .toggleStyle(InkSwitchStyle())
                 .preferredColorScheme(Self.forcedScheme)
                 .onOpenURL { app.open($0) }
+                .crashReportPrompt()
                 .onAppear {
                     app.applyDemo(ProcessInfo.processInfo.environment["PUBLIT_DEMO"])
                     if ProcessInfo.processInfo.environment["PUBLIT_TAB"] == nil,
