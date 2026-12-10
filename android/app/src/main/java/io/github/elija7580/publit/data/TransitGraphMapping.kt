@@ -480,6 +480,10 @@ internal object TransitGraphMapping {
             lon = lon,
             country = row.countryCode,
             areas = listOfNotNull(row.area?.let { GeocodeArea(it) }),
+            category = row.category,
+            // What a search pick sends back (SearchPick): the row's own kind and a station's stop ids, busiest first.
+            searchKind = row.kind.ifEmpty { null },
+            onestopIds = row.station?.members.orEmpty().mapNotNull { m -> m.onestopId?.takeIf { it.isNotEmpty() } },
         )
     }
 

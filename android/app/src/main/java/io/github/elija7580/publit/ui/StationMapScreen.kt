@@ -294,6 +294,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                     LazyColumn {
                         items(results, key = { it.id + it.name }) { m ->
                             Row(Modifier.fillMaxWidth().clickable {
+                                io.github.elija7580.publit.data.SearchPick.send(client, m, query)
                                 searching = false; query = ""
                                 if (m.isStop) { onOpenStation(m.id, m.name, false) } else {
                                     focus = m

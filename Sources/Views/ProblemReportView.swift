@@ -4,12 +4,15 @@
 import SwiftUI
 
 /// The one question after a crash: "Send crash report?" with Send / Don't send, remembered (Settings → Diagnostics →
-/// "Send crash reports" changes it later). Shown only while reports wait and nobody chose (`CrashReportOutbox`).
+/// "Send crash reports" changes it later). Shown only while reports wait and nobody chose (`CrashReportOutbox`), and only
+/// once the update check at launch is settled (`AppUpdateCheck`): the update prompt goes first, never both at once.
 struct CrashReportPrompt: ViewModifier {
     @State private var outbox = CrashReportOutbox.shared
+    @State private var updates = AppUpdateCheck.shared
 
     func body(content: Content) -> some View {
-        content.alert(L10n.t("Send crash report?"), isPresented: $outbox.asking) {
+        content.alert(L10n.t("Send crash report?"), isPresented: Binding(get: { outbox.asking && updates.settled },
+                                                                        set: { outbox.asking = $0 })) {
             Button(L10n.t("Send")) { outbox.choose(.send) }
             Button(L10n.t("Don't send"), role: .cancel) { outbox.choose(.dontSend) }
         } message: {

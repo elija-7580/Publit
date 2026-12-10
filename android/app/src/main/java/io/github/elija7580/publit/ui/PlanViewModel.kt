@@ -109,6 +109,14 @@ class PlanViewModel(
     private val _matches = MutableStateFlow<List<GeocodeMatch>>(emptyList())
     val matches = _matches.asStateFlow()
     private var geocode: Job? = null
+    /** The text the map's search was asked with for the matches on screen: what a pick sends back ([picked]). */
+    private var matchesText: String? = null
+
+    /**
+     * The rider picked [m] from the matches: the map's search learns from it (`POST search/pick`, fire-and-forget). Only a
+     * row of the map's own search found by typing is sent ([io.github.elija7580.publit.data.SearchPick.of]).
+     */
+    fun picked(m: GeocodeMatch) = io.github.elija7580.publit.data.SearchPick.send(client, m, matchesText)
     var lastFix: LatLon? = null
         private set
 
@@ -302,7 +310,7 @@ class PlanViewModel(
     /** Search as you type, 300 ms after the last key. */
     fun query(text: String) {
         geocode?.cancel()
-        if (text.trim().length < 2) { _matches.value = emptyList(); return }
+        if (text.trim().length < 2) { _matches.value = emptyList(); matchesText = null; return }
         geocode = viewModelScope.launch {
             delay(300)
             try {
@@ -321,6 +329,7 @@ class PlanViewModel(
                     val found = client.geocode(text.trim(), near, language)
                     bias.nearFirst(bias.adding(short?.await() ?: emptyList(), found), near)
                 }
+                matchesText = text.trim()
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("geocode error ${e.javaClass.simpleName}") }
         }
     }

@@ -180,6 +180,7 @@ internal data class SearchRowDto(
     val title: String = "",
     val area: String? = null,
     val countryCode: String? = null,
+    val category: String? = null,
     val lat: Double? = null,
     val lon: Double? = null,
     val station: SearchStationDto? = null,
@@ -191,6 +192,7 @@ internal data class SearchStationDto(val members: List<SearchMemberDto> = emptyL
 @Serializable
 internal data class SearchMemberDto(
     val id: Int = 0,
+    val onestopId: String? = null,
     val globalId: String? = null,
     val lat: Double? = null,
     val lon: Double? = null,

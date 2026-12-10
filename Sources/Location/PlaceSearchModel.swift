@@ -105,6 +105,8 @@ final class PlaceSearchModel {
     private(set) var searched: String?
     /// The suggestion being looked up after a tap.
     private(set) var resolving: String?
+    /// The text the map's search was asked with for the hits on screen: what a pick sends back (`picked`).
+    @ObservationIgnored private var pickText: String?
 
     @ObservationIgnored private let apple = AppleCompleter()
     @ObservationIgnored private var token = UUID()
@@ -115,6 +117,7 @@ final class PlaceSearchModel {
 
     func clear() {
         token = UUID()
+        pickText = nil
         hits = []
         errorMessage = nil
         searched = nil
@@ -176,6 +179,7 @@ final class PlaceSearchModel {
             }
             hits = PlaceSearchRanking.order(transit: SearchBias.combine(found, fallback, query: query, limit: 40),
                                             suggestions: suggestions, query: query, scope: scope, near: near)
+            pickText = query
             errorMessage = nil
             searched = key
         case .failure(let error):
@@ -217,6 +221,13 @@ final class PlaceSearchModel {
             r = SearchBias.merge(r, wide.filter { !SearchBias.needsWiderSearch(text, results: [$0]) })
         }
         return r
+    }
+
+    /// The rider picked `match` from the hits: the map's search learns from it (`POST search/pick`, fire-and-forget).
+    /// Only a row of the map's own search found by typing is sent (`SearchPick.of`); nothing else about the rider.
+    func picked(_ match: GeocodeMatch) {
+        guard let text = pickText, let pick = SearchPick.of(match, typed: text) else { return }
+        TransitousClient.shared.sendSearchPick(pick)
     }
 
     /// The place behind a suggestion, with coordinates; nil (and a message) when it cannot be found.

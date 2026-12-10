@@ -60,6 +60,7 @@ fun NearbyStopSearch(vm: NearbyViewModel, modifier: Modifier = Modifier, onOpenS
     val view = LocalView.current
     fun open(m: GeocodeMatch) {
         if (opening != null) return
+        vm.pickedStop(m)
         opening = m.id + m.name
         note = null
         scope.launch {

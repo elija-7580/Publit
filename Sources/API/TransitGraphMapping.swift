@@ -173,6 +173,7 @@ enum TransitGraphMapping {
     struct SearchMemberWire: Decodable {
         let id: Int?
         let globalId: String?
+        let onestopId: String?
     }
 
     struct MobilityStationWire: Decodable {
@@ -616,6 +617,10 @@ enum TransitGraphMapping {
             if let country = row.countryCode { object["country"] = country }
             if let category = row.category { object["category"] = category }
             if let globalId = member?.globalId { object["globalId"] = globalId }
+            // What a search pick sends back (`SearchPick`): the row's own kind and a station's stop ids, busiest first.
+            object["searchKind"] = row.kind
+            let onestopIds = (row.station?.members ?? []).compactMap(\.onestopId).filter { !$0.isEmpty }
+            if !onestopIds.isEmpty { object["onestopIds"] = onestopIds }
             return try decodeModel(GeocodeMatch.self, object, decoder: decoder)
         }
     }

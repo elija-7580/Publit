@@ -442,10 +442,13 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         LaunchedEffect(nearbyState.groups.isNotEmpty()) { if (nearbyState.groups.isNotEmpty()) { kotlinx.coroutines.delay(900); splash = false } }
         androidx.compose.animation.AnimatedVisibility(splash, enter = androidx.compose.animation.EnterTransition.None,
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) { LaunchSplash() }
+        // The update check first ("Update needed", or a note once per version); the prompts below wait until it settled.
+        var updateSettled by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        AppUpdatePrompt(prefs, ready = !onboarding && !splash, onSettled = { updateSettled = true })
         // After a crash: one question whether reports may go to Publit's server, then as chosen (Settings → Diagnostics).
-        CrashReportPrompt(prefs, ready = !onboarding && !splash)
+        CrashReportPrompt(prefs, ready = !onboarding && !splash && updateSettled)
         // After each update: what's new and the community card (wishes, support); never over the onboarding.
-        WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash,
+        WhatsNewAfterUpdate(prefs, freshInstall, ready = !onboarding && !splash && updateSettled,
             onSupport = { nav.navigate("support") },
             onTry = { target -> if (target == io.github.elija7580.publit.data.ReleaseStory.Target.PLAN) openPlan() else { tab = "nearby"; runCatching { nearbyNav.popBackStack("nearby", false) } } })
         if (storyOpen) io.github.elija7580.publit.data.ReleaseStory.all.firstOrNull()?.let { story ->

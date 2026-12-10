@@ -124,6 +124,16 @@ class TransitousClient(
             .filter { type == null || (type == "STOP" && it.isStop) || it.type == type }
     }
 
+    /**
+     * A rider's pick of a search row (`POST search/pick`), so the map's search learns which place a text means.
+     * Fire-and-forget: the map answers 204 whether or not it counted anything; nothing waits for it, it is never retried,
+     * and a failure is ignored. The body is [SearchPick]: the typed text, the place, and this run's caller only.
+     */
+    fun sendSearchPick(pick: SearchPick) {
+        val body = runCatching { encodeJson(pick) }.getOrNull() ?: return
+        fireAndForget { runCatching { transport.post("search/pick", body) } }
+    }
+
     /** What lies at a point (ChooseOnMapView on iOS). Our map has no reverse lookup route, so this says so. */
     suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> {
         throw ApiException(L10n.t("Choosing a place on the map is not available yet."))

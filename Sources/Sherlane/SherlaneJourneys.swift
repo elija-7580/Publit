@@ -101,6 +101,114 @@ enum SherlaneJourneyService {
     }
 }
 
+/// One ticket of a suggested trip (`JourneyLegResponse`), the fields Publit shows. Times are the server's text, unread.
+struct SherlaneSuggestionLeg: Decodable, Equatable, Hashable, Sendable {
+    let ticketName: String?
+    let routeDescription: String?
+    let originName: String?
+    let destinationName: String?
+    let operatorNameSnapshot: String?
+
+    /// "From → To", else the route or the ticket's name, else nil.
+    var title: String? {
+        let from = originName?.trimmingCharacters(in: .whitespaces) ?? ""
+        let to = destinationName?.trimmingCharacters(in: .whitespaces) ?? ""
+        if !from.isEmpty, !to.isEmpty { return "\(from) → \(to)" }
+        for text in [routeDescription, ticketName, from, to] {
+            if let text = text?.trimmingCharacters(in: .whitespaces), !text.isEmpty { return text }
+        }
+        return nil
+    }
+}
+
+/// A suggested trip (`JourneySuggestionResponse`, `GET journeys/suggestions`): tickets on the account that are in no trip yet
+/// and look like one journey. The server never applies one; saving it is `POST journeys` with the same ticket ids.
+struct SherlaneJourneySuggestion: Decodable, Equatable, Identifiable, Sendable {
+    let suggestedName: String
+    /// Why these tickets were grouped, in words the server writes to be shown as they are.
+    let reason: String
+    let legs: [SherlaneSuggestionLeg]
+    let importedTicketIds: [Int]
+    let ticketIds: [Int]
+
+    var id: String { SherlaneSuggestionRules.key(self) }
+
+    private enum CodingKeys: String, CodingKey { case suggestedName, reason, legs, importedTicketIds, ticketIds }
+
+    init(suggestedName: String, reason: String, legs: [SherlaneSuggestionLeg], importedTicketIds: [Int], ticketIds: [Int]) {
+        self.suggestedName = suggestedName
+        self.reason = reason
+        self.legs = legs
+        self.importedTicketIds = importedTicketIds
+        self.ticketIds = ticketIds
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        suggestedName = try c.decodeIfPresent(String.self, forKey: .suggestedName) ?? ""
+        reason = try c.decodeIfPresent(String.self, forKey: .reason) ?? ""
+        legs = try c.decodeIfPresent([SherlaneSuggestionLeg].self, forKey: .legs) ?? []
+        importedTicketIds = try c.decodeIfPresent([Int].self, forKey: .importedTicketIds) ?? []
+        ticketIds = try c.decodeIfPresent([Int].self, forKey: .ticketIds) ?? []
+    }
+}
+
+/// `CreateJourneyRequest` for a suggestion: its name and its ticket ids, nothing else (a dated trip).
+struct SherlaneSaveSuggestion: Encodable, Equatable, Sendable {
+    let name: String
+    let importedTicketIds: [Int]
+    let ticketIds: [Int]
+}
+
+/// The pure rules of suggested trips: the key a dismissal is kept by, which ones are shown, and the name saved.
+enum SherlaneSuggestionRules {
+    /// The server's name limit (`CreateJourneyRequest.Name`, 200).
+    static let nameLimit = 200
+    /// Dismissals kept at most; the oldest go first.
+    static let dismissedLimit = 200
+    static let dismissedKey = "sherlane.suggestions.dismissed"
+
+    /// The same tickets give the same key, in any order.
+    static func key(_ s: SherlaneJourneySuggestion) -> String {
+        "i:" + s.importedTicketIds.sorted().map(String.init).joined(separator: ",")
+            + "|t:" + s.ticketIds.sorted().map(String.init).joined(separator: ",")
+    }
+
+    /// The suggestions to show: not dismissed, and naming at least one ticket.
+    static func shown(_ list: [SherlaneJourneySuggestion], dismissed: [String]) -> [SherlaneJourneySuggestion] {
+        let gone = Set(dismissed)
+        return list.filter { !($0.importedTicketIds.isEmpty && $0.ticketIds.isEmpty) && !gone.contains(key($0)) }
+    }
+
+    /// The dismissals after dismissing `s`, newest last, at most `dismissedLimit`.
+    static func dismissing(_ s: SherlaneJourneySuggestion, in dismissed: [String]) -> [String] {
+        let k = key(s)
+        return Array((dismissed.filter { $0 != k } + [k]).suffix(dismissedLimit))
+    }
+
+    /// The trip's name: the server's suggestion, else `fallback`, cut to the server's limit.
+    static func name(_ s: SherlaneJourneySuggestion, fallback: String) -> String {
+        let name = s.suggestedName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return String((name.isEmpty ? fallback : name).prefix(nameLimit))
+    }
+
+    static func request(_ s: SherlaneJourneySuggestion, fallbackName: String) -> SherlaneSaveSuggestion {
+        SherlaneSaveSuggestion(name: name(s, fallback: fallbackName), importedTicketIds: s.importedTicketIds, ticketIds: s.ticketIds)
+    }
+}
+
+extension SherlaneJourneyService {
+    /// `GET journeys/suggestions` (signed in only, `journeys.view`).
+    static func suggestions() async throws -> [SherlaneJourneySuggestion] {
+        try await SherlaneClient.shared.get("journeys/suggestions")
+    }
+
+    /// Saves a suggestion as a trip on the account (`POST journeys` with its ticket ids).
+    static func save(_ s: SherlaneJourneySuggestion, fallbackName: String) async throws -> SherlaneJourney {
+        try await SherlaneClient.shared.post("journeys", body: SherlaneSuggestionRules.request(s, fallbackName: fallbackName))
+    }
+}
+
 /// A saved stop on the account (`FavouriteStopResponse`). Kind is `FavouriteStopKind`: Stop 0, Dock 1.
 struct SherlaneFavouriteStop: Decodable, Identifiable, Equatable, Sendable {
     let id: Int

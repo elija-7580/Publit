@@ -137,16 +137,23 @@ class NearbyViewModel(
     private val _stopHits = MutableStateFlow<List<io.github.elija7580.publit.data.GeocodeMatch>>(emptyList())
     val stopHits: StateFlow<List<io.github.elija7580.publit.data.GeocodeMatch>> = _stopHits.asStateFlow()
     private var stopSearch: Job? = null
+    /** The text the map's search was asked with for the hits on screen: what a pick sends back ([pickedStop]). */
+    private var stopHitsText: String? = null
+
+    /** The rider picked [m] from the stop hits: the map's search learns from it (`POST search/pick`, fire-and-forget). */
+    fun pickedStop(m: io.github.elija7580.publit.data.GeocodeMatch) =
+        io.github.elija7580.publit.data.SearchPick.send(client, m, stopHitsText)
 
     /** Search as you type, 300 ms after the last key; stops first, a few rows. */
     fun searchStops(text: String) {
         stopSearch?.cancel()
-        if (text.trim().length < 2) { _stopHits.value = emptyList(); return }
+        if (text.trim().length < 2) { _stopHits.value = emptyList(); stopHitsText = null; return }
         stopSearch = viewModelScope.launch {
             delay(300)
             try {
                 val language = io.github.elija7580.publit.core.L10n.locale.language.ifEmpty { "en" }
                 _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.geocode(text.trim(), _state.value.fix?.coordinate, language))
+                stopHitsText = text.trim()
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("stop search error ${e.javaClass.simpleName}") }
         }
     }

@@ -7,6 +7,9 @@ struct FavoritesView: View {
     @State private var adding = false
     @State private var settingRole: PlaceRole?
     @State private var addingShortcut = false
+    /// Suggested trips from the account's tickets, only while signed in (`SuggestedTripsSection`).
+    @State private var suggested = SuggestedTrips()
+    @ObservedObject private var account = SherlaneAuth.shared
 
     var body: some View {
         List {
@@ -72,6 +75,8 @@ struct FavoritesView: View {
             }
 
             upcomingTrips
+
+            SuggestedTripsSection(model: suggested)
 
             // Usual routes (owner, 2026-12-09): checked while on screen; kept on this iPhone, synced when signed in.
             UsualRoutesSection()
@@ -163,6 +168,7 @@ struct FavoritesView: View {
         }
         .readableWidth()
         .inkList()
+        .task(id: account.isSignedIn) { await suggested.load(signedIn: account.isSignedIn) }
         .navigationTitle("Saved")
         .screenTrail("Saved")
         .withSettingsButton()
