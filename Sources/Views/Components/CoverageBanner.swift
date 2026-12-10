@@ -35,8 +35,9 @@ struct CoverageBanner: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.delay.opacity(0.13), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.delay.opacity(0.55), lineWidth: 1))
+            // A plain card like every other one: the orange triangle carries the warning, no tinted box
+            // or orange frame (feedback 10.12.2026: "not well integrated compared to the rest").
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityIdentifier("coverageBanner")
         }
     }
@@ -74,7 +75,6 @@ struct CoverageMapNote: View {
                     }
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .matteSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.delay.opacity(0.6), lineWidth: 1))
                 }
                 .buttonStyle(.pressable)
                 .accessibilityElement(children: .combine)

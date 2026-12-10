@@ -3,7 +3,6 @@ package io.github.elija7580.publit.ui
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,8 +37,9 @@ fun CoverageBanner(notices: List<CoverageNotice>, compact: Boolean = false, modi
     val first = notices.firstOrNull() ?: return
     val ink = LocalInk.current
     val ctx = LocalContext.current
-    Column(modifier.fillMaxWidth().background(ink.delay.copy(alpha = 0.13f), RoundedCornerShape(14.dp))
-        .border(1.dp, ink.delay.copy(alpha = 0.55f), RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // A plain card like every other one: the orange triangle carries the warning (no tinted box, no orange frame).
+    Column(modifier.fillMaxWidth().background(ink.surface, RoundedCornerShape(14.dp))
+        .padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = ink.delay); Spacer(Modifier.width(6.dp))
             Text(L10n.t("Not reliable here"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -60,7 +60,7 @@ fun CoverageMapNote(notice: CoverageNotice) {
     var open by remember(notice.area.id) { mutableStateOf(false) }
     val ink = LocalInk.current
     if (open) Column(Modifier.background(ink.surface, RoundedCornerShape(14.dp)).clickable { open = false }) { CoverageBanner(listOf(notice), modifier = Modifier) }
-    else Row(Modifier.background(ink.surface, RoundedCornerShape(14.dp)).border(1.dp, ink.delay.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+    else Row(Modifier.background(ink.surface, RoundedCornerShape(14.dp))
         .clickable { open = true }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.Warning, null, Modifier.size(16.dp), tint = ink.delay); Spacer(Modifier.width(8.dp))
         Column { Text(L10n.t("Not reliable here"), fontWeight = FontWeight.Bold, fontSize = 13.sp); Text(notice.area.summary, color = ink.muted, fontSize = 12.sp, maxLines = 2) }
