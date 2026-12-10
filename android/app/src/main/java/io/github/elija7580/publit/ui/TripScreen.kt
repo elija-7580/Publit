@@ -206,6 +206,10 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                             }
                             Text(L10n.t(if (leg.realTime) "Position estimated from live stop times."
                                 else "No live data for this trip. Position estimated from the timetable."), fontSize = 12.sp, color = ink.muted)
+                            // The trip's own facts from the map: how full, cancelled or reduced (AI-made ones marked), skipped
+                            // stops, an assumed date, old live data, and the AI readings of notices with their own words.
+                            leg.crowding?.let { CrowdingLine(it) }
+                            RideFactsBlock(leg.facts)
                         }
                         if (onTrack != null) {
                             HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
@@ -308,7 +312,8 @@ private fun StopTimeRow(stop: Place, index: Int, count: Int, isFocus: Boolean, p
     val mark = vehicleMark(index, progress)
     fun reached(i: Int) = vehicleMark(i, progress).let { it == VehicleMark.PAST || it == VehicleMark.HERE }
     val dot = mark == VehicleMark.HERE || mark == VehicleMark.NEXT
-    DiagramRow(time?.let { Fmt.time(it, stop.tz) }, delay,
+    // "~": the timetable marks this time as approximate.
+    DiagramRow(time?.let { (if (stop.approximate == true) "~" else "") + Fmt.time(it, stop.tz) }, delay,
         top = if (index == 0) Rail.NONE else if (reached(index)) Rail.DONE else Rail.LINE,
         bottom = if (index == count - 1) Rail.NONE else if (reached(index + 1)) Rail.DONE else Rail.LINE,
         node = if (dot) RailNode.YOU else if (isFocus) RailNode.STATION else RailNode.STOP,

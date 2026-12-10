@@ -83,6 +83,8 @@ struct LiveVehicle: Identifiable, Hashable, Sendable {
     var routeType: String? = nil
     /// The line number drawn inside the dot from zoom 14 (the answer's short name only); nil when there is none.
     var lineNumber: String? = nil
+    /// How full the vehicle is now (its feed's live level, `realtime/vehicles` → `crowding`); nil when nothing is known.
+    var crowding: MapCrowding? = nil
 
     /// The route type the map colours this vehicle by: the answer's, else the one its mode stands for.
     var paletteType: String? { routeType ?? MapPalette.routeType(ofMode: mode) }

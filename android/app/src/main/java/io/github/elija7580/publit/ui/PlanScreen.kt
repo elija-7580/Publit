@@ -549,6 +549,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         }
         earlier?.let { r -> if (onOpen != null) item("earlier") { CatchEarlierCard(r) { onOpen(r.route) } } }
         if (changes.isNotEmpty()) item("changes") { ChangesCard(changes) }
+        // The map's reliability read: its badge (or "Not enough history yet") and the reasons, each a recorded fact.
+        it.reliability?.let { r -> item("reliability") { ReliabilityCard(r) } }
         if (it.transitLegs.any { l -> l.endTime > java.time.Instant.now() }) item("getoff") { GetOffCard(it) }
         // A saved trip: its steps as the one line of the live trip (iOS TripLineDiagram, Publit#353), not the old timeline.
         if (lineDestination != null) item("line") {
@@ -565,7 +567,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             TransferCard(it, i)
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                 if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
-                    onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }, habit = it.reliability?.habitOf(i)) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
                     Spacer(Modifier.width(8.dp))
                     val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
@@ -687,6 +689,7 @@ fun changeSource(s: io.github.elija7580.publit.data.SmartRouting.Change.Source):
     is io.github.elija7580.publit.data.SmartRouting.Change.Source.History -> L10n.f("Based on %lld past trips", s.observations)
     io.github.elija7580.publit.data.SmartRouting.Change.Source.Estimate -> L10n.t("Estimate")
     io.github.elija7580.publit.data.SmartRouting.Change.Source.ThroughRun -> L10n.t("Same vehicle continues")
+    is io.github.elija7580.publit.data.SmartRouting.Change.Source.Measured -> L10n.t("At least, from recorded runs")
 }
 
 @Composable
@@ -706,6 +709,8 @@ private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouti
                     val v = if (c.source == io.github.elija7580.publit.data.SmartRouting.Change.Source.ThroughRun) L10n.t("Stay on board") else verdict
                     Text("$v · $spare", color = ink.muted, fontSize = 12.sp)
                     Text(changeSource(c.source), color = ink.muted, fontSize = 11.sp)
+                    // What the map read about this change: the recorded runs behind it, or why it has no figure.
+                    c.fact?.let { f -> io.github.elija7580.publit.data.RideWords.transfer(f).forEach { line -> Text(line, color = ink.muted, fontSize = 12.sp) } }
                     val b = io.github.elija7580.publit.data.SmartRouting.backup(c.outgoing)
                     if (b != null) {
                         val then = if (i == changes.lastIndex) L10n.f("Arrive %@", Fmt.time(b.arrival, c.outgoing.to.tz)) else L10n.t("still makes the next change")
@@ -1053,7 +1058,8 @@ private fun TransferCard(it: Itinerary, index: Int) {
 }
 
 @Composable
-private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null) {
+private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null,
+                       habit: io.github.elija7580.publit.data.LegDelayFact? = null) {
     val ink = LocalInk.current
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1068,6 +1074,9 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
         StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
+        // What the map says about this ride: how full, its state (AI-made ones marked), its notices and its usual delay.
+        leg.crowding?.let { CrowdingLine(it) }
+        RideFactsBlock(leg.facts, habit)
         // Build your own connection (#142, #143): another way on from this ride, or change somewhere else.
         if (onChange != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton({ onChange(false) }) { Text(L10n.t("Go on another way"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }

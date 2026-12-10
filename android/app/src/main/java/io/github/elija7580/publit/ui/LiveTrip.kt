@@ -667,6 +667,8 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
         if (leg.cancelled == true) Text(L10n.t("This trip is cancelled."), color = ink.danger, fontWeight = FontWeight.SemiBold)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
+        leg.crowding?.let { c -> CrowdingLine(c) }
+        RideFactsBlock(leg.facts, it.reliability?.habitOf(legIndex))
         Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", leg.to.name)).joinToString(" · "), color = ink.muted, fontSize = 14.sp)
     }
 }
@@ -676,6 +678,7 @@ private fun ChangeLine(c: SmartRouting.Change) {
     val ink = LocalInk.current
     val tight = c.spareMinutes < 1
     Text(if (tight) L10n.t("Very tight change") else if (c.isEstimate) L10n.f("Change at %@ may be tight", c.stopName)
+        else if (c.source is SmartRouting.Change.Source.Measured) L10n.f("Change at %@: at least %lld %% chance", c.stopName, c.percent)
         else L10n.f("Change at %@: %lld %% chance", c.stopName, c.percent),
         color = if (c.percent < 50) ink.danger else if (c.percent < 80) ink.delay else ink.muted, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
 }
@@ -707,6 +710,8 @@ private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: Trip
         Text(L10n.t(if (fromLastFix) "Estimated from your last location and the stop times." else if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 12.sp)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex > legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
+        leg.crowding?.let { c -> CrowdingLine(c) }
+        RideFactsBlock(leg.facts, it.reliability?.habitOf(legIndex))
     }
 }
 

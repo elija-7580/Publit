@@ -348,8 +348,11 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                             if (v.nextStop.isNotBlank()) Text(L10n.f("Next: %@", v.nextStop), color = ink.muted)
                             Text(if (!v.realTime) L10n.t("Position estimated from the timetable.") else if (v.delayMinutes > 0) L10n.f("+%lld min", v.delayMinutes) else L10n.t("On time"),
                                 color = if (v.delayMinutes > 0) ink.delay else ink.muted, fontSize = 13.sp)
-                            // You sit in this vehicle: plan on from it. Only while it has not arrived.
+                            // How full it is now (the map's live crowding), and what its trip says (cancelled, skips, readings).
                             val ride = vehicleRide?.takeIf { it.first == v.id }?.second
+                            (ride?.crowding ?: v.crowding)?.let { CrowdingLine(it) }
+                            RideFactsCompact(ride?.facts)
+                            // You sit in this vehicle: plan on from it. Only while it has not arrived.
                             if (ride != null) androidx.compose.material3.TextButton({ onPlanFromVehicle?.invoke(ride, v.name) }) {
                                 Text(L10n.t("Plan from this vehicle"), color = ink.ink)
                             }

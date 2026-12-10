@@ -64,6 +64,10 @@ struct TripView: View {
                 Section {
                     OfflineNote()
                     statusLine(progress: progress, stops: stops, leg: leg)
+                    // The trip's own facts from the map: how full, cancelled or reduced (AI-made ones with their badge and
+                    // notice), skipped stops, an assumed date, old live data.
+                    if let crowding = leg.crowding { CrowdingRow(crowding: crowding) }
+                    RideFactsBlock(facts: leg.facts)
                     NavigationLink {
                         VehicleTrackingView(stopTime: stopTime, stationName: stationName)
                     } label: {
@@ -383,7 +387,7 @@ private struct StopTimeRow: View {
                    top: index == 0 ? .none : .line(done: reached(index)),
                    bottom: index == count - 1 ? .none : .line(done: reached(index + 1)),
                    node: mark == .here || mark == .next ? .you : (isFocus ? .station : .stop),
-                   color: color, done: mark == .past, small: !isFocus) {
+                   color: color, done: mark == .past, small: !isFocus, approximate: stop.approximate == true) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: stop.name)
                     .font((isFocus ? Font.subheadline : .footnote).weight(isFocus || mark == .here || mark == .next ? .semibold : .regular))

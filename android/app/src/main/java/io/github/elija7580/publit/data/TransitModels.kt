@@ -81,6 +81,8 @@ data class Place(
     val departureTimestampReason: String? = null,
     /** The station's permanent id (GlobalId) when the map gives one; the board is asked by [stopId] (the map's station number). */
     val globalId: String? = null,
+    /** The timetable marks this stop's time as approximate (shown with "~"); null when not said. */
+    val approximate: Boolean? = null,
 ) {
     val coordinate get() = LatLon(lat, lon)
     val alertsList get() = alerts.orEmpty()
@@ -169,6 +171,10 @@ data class StopTime(
     val tripTo: SegmentStop? = null,
     /** TransitGraph's route type for the row ([RouteStyled.mapRouteType]); null for older cached rows. */
     override val mapRouteType: String? = null,
+    /** How full the vehicle is close by, or usually is here at this hour (the map's `crowding`); null when nothing is known. */
+    val crowding: MapCrowding? = null,
+    /** An AI-made cancellation or skip here and the readings that name the run; null when there is none. */
+    val facts: LegFacts? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId

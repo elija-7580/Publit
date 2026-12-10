@@ -101,6 +101,8 @@ struct Place: Codable, Hashable, Sendable {
     /// The station's permanent TransitGraph GlobalId, when the map gave one. `stopId` is the station's integer id for a map
     /// stop (what its board is read by); this is kept beside it.
     var globalId: String? = nil
+    /// The timetable marks this stop's time as approximate (shown with "~"); nil when not said.
+    var approximate: Bool? = nil
 
     var coordinate: LatLon { LatLon(lat: lat, lon: lon) }
     var alertsList: [Alert] { alerts ?? [] }
@@ -173,6 +175,10 @@ struct Leg: Codable, Sendable, RouteStyled {
     /// The operator's TransitGraph GlobalId for a transit leg from the map's plan. A saved route's live status
     /// (`journeys/status`) is asked with it; older saved legs have none.
     var operatorGlobalId: String? = nil
+    /// How full the vehicle is or usually is (the map's `crowding`); nil when nothing is known.
+    var crowding: MapCrowding? = nil
+    /// What the map says about the ride beyond its times (`LegFacts`); nil when it said nothing.
+    var facts: LegFacts? = nil
 
     var directionName: String? { TransitLabels.direction(headsign: headsign, tripEnd: tripTo?.name) }
     var isTransit: Bool { ModeStyle.isTransit(mode) }
@@ -245,8 +251,22 @@ struct Itinerary: Codable, Identifiable, Sendable {
     /// Only for a route built leg by leg (#91, `RouteBuilder`): the planned routes it is made of,
     /// in order. Routes from the server, saved trips and older versions have none.
     var builtFrom: [RoutePart]? = nil
+    /// The map's reliability read of the route (`journeys/status`); nil until it was asked or when it gave none.
+    var reliability: DelayFacts? = nil
 
     var transitLegs: [Leg] { legs.filter(\.isTransit) }
+
+    /// The map's facts copied onto this route by leg index (crowding, ride facts, reliability), its own times unchanged.
+    func withFacts(from other: Itinerary) -> Itinerary {
+        guard other.legs.count == legs.count else { return self }
+        var copy = self
+        for i in copy.legs.indices {
+            copy.legs[i].crowding = other.legs[i].crowding
+            copy.legs[i].facts = other.legs[i].facts ?? copy.legs[i].facts
+        }
+        copy.reliability = other.reliability ?? reliability
+        return copy
+    }
     var firstTransitLeg: Leg? { legs.first(where: \.isTransit) }
     var hasRealtime: Bool { legs.contains { $0.isTransit && $0.realTime } }
     /// A cancelled ride; walks have no service to cancel (a "cancelled" walk to a cancelled stop
@@ -525,6 +545,10 @@ struct StopTime: Decodable, Identifiable, Sendable, RouteStyled {
     var nextStops: UpcomingStops? = nil
     /// From a timetable the user added (Settings → Own timetables, #171): its name. Scheduled times only.
     var ownTimetable: String? = nil
+    /// How full the vehicle is close by, or usually is here at this hour (the map's `crowding`); nil when nothing is known.
+    var crowding: MapCrowding? = nil
+    /// An AI reading's cancellation or skip here and the readings that name the run; nil when there is none.
+    var facts: LegFacts? = nil
 
     /// By the timetable time where known: a new delay must not turn a row into a different row
     /// (in a list that would close a screen opened from it).

@@ -133,8 +133,11 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | The map drawn from a downloaded offline map ("Offline map, <country>, built <date>", or "No offline map for this area") | — (maps are Apple's) | `OfflineMapNote` (in `PublitMap`) |
 | A download under way (bar, "12 MB of 80 MB", Cancel) | `DownloadProgress` | `DownloadProgress` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
-| Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| Crowding under a ride or departure, from the map's `crowding` ("Few seats free (ZET's live data)", "Usually … at this hour (n of m days, ZET)"; never a percentage) | `CrowdingRow` | `CrowdingLine` |
 | A day by the hour as bars (24 bars, an hour with no data a flat hairline, "now" in ink with the yellow dot, marks 0/6/12/18; Dec 2026, saved docks) | `HourBars` | `HourBars` |
+| Anything an AI reading of a notice made (the "AI" mark, "Read by AI and may be wrong", the notice's own words, "From this notice" with an https link only) | `AiBadge`, `RideNoteRow` | `AiBadge`, `RideNoteRow` |
+| A ride's facts from the map beyond its times (cancelled or reduced, skipped stops, assumed date, old live data, the line's habit, notes); the short form on a board row | `RideFactsBlock` / `RideFactsCompact` | `RideFactsBlock` / `RideFactsCompact` |
+| A route's reliability read from recorded live data (badge only when actionable, reasons, leave earlier; NoData "Not enough history yet") | `ReliabilitySection` | `ReliabilityCard` |
 
 ## 4. Screens
 

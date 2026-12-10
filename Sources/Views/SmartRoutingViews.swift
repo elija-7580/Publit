@@ -93,6 +93,7 @@ struct ChangeChanceRow: View {
     static func sourceText(_ source: SmartRouting.Change.Source) -> String {
         switch source {
         case .history(let n): return L10n.f("Based on %lld past trips", n)
+        case .measured: return L10n.t("At least, from recorded runs")
         case .estimate: return L10n.t("Estimate")
         case .throughRun: return L10n.t("Same vehicle continues")
         }
@@ -116,9 +117,10 @@ struct ChangeChanceRow: View {
                     .foregroundStyle(tint)
                 Text(L10n.f("Change at %@", change.stopName)).font(.subheadline.weight(.semibold))
                 Spacer(minLength: 8)
-                // Estimates too, marked "≈" (their source line below says "Estimate").
+                // Estimates too, marked "≈" (their source line below says "Estimate"); the map's figure is a floored lower
+                // bound, "≥".
                 if change.source != .throughRun {
-                    Text(verbatim: "\(change.isEstimate ? "≈ " : "")\(change.percent) %")
+                    Text(verbatim: "\(change.isMeasured ? "≥ " : change.isEstimate ? "≈ " : "")\(change.percent) %")
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         .foregroundStyle(tint)
                 }
@@ -127,6 +129,12 @@ struct ChangeChanceRow: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Text(Self.sourceText(change.source))
                 .font(.footnote).foregroundStyle(.secondary)
+            // What the map read about this change from recorded runs (how often the feeder was late, a frequent line …).
+            if let fact = change.fact {
+                ForEach(RideWords.transfer(fact), id: \.self) { line in
+                    Text(line).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
             if let minutes = change.trafficMinutes {
                 Label(L10n.f("Traffic on the road: the bus may be up to %lld min late (estimate)", minutes), systemImage: "car.side")
                     .font(.footnote).foregroundStyle(Color.delay)
