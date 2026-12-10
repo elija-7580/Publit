@@ -29,6 +29,7 @@ struct InkButtonStyle: ButtonStyle {
             .background(Color.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.35)
+            .pressFeel(configuration.isPressed, scale: 0.97)
     }
 }
 
@@ -59,6 +60,7 @@ struct SoftButtonStyle: ButtonStyle {
             .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
+            .pressFeel(configuration.isPressed, scale: 0.97)
     }
 }
 
@@ -81,6 +83,7 @@ struct MapControlStyle: ButtonStyle {
             .mapShadow()
             .contentShape(Circle())
             .opacity(configuration.isPressed ? 0.75 : 1)
+            .pressFeel(configuration.isPressed, scale: 0.92)
     }
 }
 
@@ -272,6 +275,7 @@ struct ChipButtonStyle: ButtonStyle {
             .background(selected ? Color.ink : Color.inkFill, in: Capsule())
             .contentShape(Capsule())
             .modifier(ChipDimming(pressed: configuration.isPressed))
+            .pressFeel(configuration.isPressed, scale: 0.94)
     }
 }
 

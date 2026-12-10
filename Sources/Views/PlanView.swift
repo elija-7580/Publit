@@ -695,15 +695,6 @@ struct PlanView: View {
                                  loading: plan.isLoadingMore) { Task { await plan.loadMore() } }
                     .moreRoutesRow()
                     .accessibilityIdentifier("laterConnections")
-                    // Scrolled down to the end of the list: later connections come by themselves, as in
-                    // other journey planners (feedback 10 Dec 2026, "earlier/later play a big part when
-                    // touching"). Only once the first route is out of sight, so a short list that fits on
-                    // the screen does not load a page nobody asked for; the key stays for a tap.
-                    .onAppear {
-                        guard let first = its.first?.routeKey, !visibleRows.contains(first),
-                              !plan.isLoadingMore, !plan.isLoading else { return }
-                        Task { await plan.loadMore() }
-                    }
             }
         }
 

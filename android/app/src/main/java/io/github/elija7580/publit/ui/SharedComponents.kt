@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -138,12 +139,39 @@ fun FullMap(title: String, onDone: () -> Unit, map: @Composable BoxScope.() -> U
     }
 }
 
+/**
+ * Press: every key gives way under the finger (iOS `PressFeel` / `.pressable`): it shrinks a little with a
+ * quick spring while held and springs back on release (feedback 10 Dec 2026: "the button click itself").
+ * One piece for [InkButton], [SoftButton], [InkChip], [MapRoundKey] and [MoreRoutesButton] (with [pressClick]), so a change here
+ * reaches every key. With animations off in the system settings Compose skips the spring.
+ */
+fun Modifier.pressFeel(interaction: androidx.compose.foundation.interaction.InteractionSource, scale: Float = 0.96f): Modifier =
+    androidx.compose.ui.composed {
+        val pressed by interaction.collectIsPressedAsState()
+        val s by androidx.compose.animation.core.animateFloatAsState(if (pressed) scale else 1f,
+            androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 900f), label = "press")
+        this.then(Modifier.graphicsLayer { scaleX = s; scaleY = s })
+    }
+
+/**
+ * The click half of the press: [clickable] on the same [source] that [pressFeel] watches. Put [pressFeel]
+ * first in the chain (before background and border) so the whole key shrinks, and this one where the
+ * click belongs.
+ */
+fun Modifier.pressClick(source: androidx.compose.foundation.interaction.MutableInteractionSource, role: Role = Role.Button,
+                        enabled: Boolean = true, onClick: () -> Unit): Modifier =
+    androidx.compose.ui.composed {
+        this.clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current,
+            enabled = enabled, role = role, onClick = onClick)
+    }
+
 /** A round white 44-dp control floating over a map (iOS `.mapControl`). */
 @Composable
 fun MapRoundKey(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Box(modifier.size(44.dp).shadow(5.dp, CircleShape).background(ink.surface, CircleShape).border(1.dp, ink.ink.copy(alpha = 0.09f), CircleShape)
-        .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Box(modifier.pressFeel(source, 0.92f).size(44.dp).shadow(5.dp, CircleShape).background(ink.surface, CircleShape).border(1.dp, ink.ink.copy(alpha = 0.09f), CircleShape)
+        .pressClick(source, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.OpenInFull, null, Modifier.size(20.dp), tint = ink.ink)
     }
 }
@@ -178,9 +206,10 @@ fun <T> BevelSegmented(selection: T, options: List<Pair<T, String>>, modifier: M
 fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true,
                icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
-    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp), enabled = enabled, shape = RoundedCornerShape(14.dp),
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
-            disabledContainerColor = ink.fill, disabledContentColor = ink.muted)) {
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
         Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
     }
@@ -191,10 +220,11 @@ fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = tr
 fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true,
                icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
-    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp), enabled = enabled, shape = RoundedCornerShape(14.dp),
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink,
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
-        elevation = null) {
+        elevation = null, interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
         Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
     }
@@ -319,11 +349,12 @@ fun InkChip(text: String, selected: Boolean = false, onMap: Boolean = false,
     val ink = LocalInk.current
     val bg = when { selected -> ink.ink; onMap -> ink.surface; else -> ink.fill }
     val fg = if (selected) ink.onInk else ink.ink
-    Row(modifier.heightIn(min = 34.dp)
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(modifier.pressFeel(source, 0.94f).heightIn(min = 34.dp)
         .then(if (onMap) Modifier.shadow(5.dp, CircleShape) else Modifier)
         .background(bg, CircleShape)
         .then(if (onMap && !selected) Modifier.border(1.dp, ink.hairline, CircleShape) else Modifier)
-        .clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected }
+        .pressClick(source, onClick = onClick).semantics { this.selected = selected }
         .padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = fg)

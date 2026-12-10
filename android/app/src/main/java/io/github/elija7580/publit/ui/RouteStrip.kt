@@ -158,7 +158,9 @@ fun MoreRoutesButton(earlier: Boolean, title: String, detail: String?, onClick: 
     }
     // At least 48 dp high: a thumb-sized target even where the capsule is smaller (Fitts, docs/design §5).
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        Row(Modifier.clip(CircleShape).background(ink.fill).clickable(enabled = !loading, onClick = onClick)
+        val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        // Press feel (shared `pressFeel`); not disabled while loading, so the capsule keeps its colour.
+        Row(Modifier.pressFeel(source).clip(CircleShape).background(ink.fill).pressClick(source) { if (!loading) onClick() }
             .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = listOfNotNull(title, detail).joinToString(", ") }
             .padding(start = 8.dp, end = 18.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(26.dp).background(Signature, CircleShape), contentAlignment = Alignment.Center) {

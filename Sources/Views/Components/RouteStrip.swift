@@ -190,7 +190,8 @@ struct MoreRoutesButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        // Not `.disabled` while loading: the capsule keeps its colour and only the spinner says it is busy.
+        Button { if !loading { action() } } label: {
             HStack(spacing: 10) {
                 ZStack {
                     Circle().fill(Color.signature).frame(width: 26, height: 26)
@@ -215,8 +216,7 @@ struct MoreRoutesButton: View {
             .frame(maxWidth: fill ? .infinity : nil)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .disabled(loading)
+        .buttonStyle(.pressable)
         // A light tick when the new routes are in (loading ends), felt where the eye may be elsewhere.
         .sensoryFeedback(.impact(weight: .light), trigger: loading) { was, now in was && !now }
         .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
