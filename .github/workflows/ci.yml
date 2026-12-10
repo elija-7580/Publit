@@ -52,20 +52,36 @@ jobs:
       - working-directory: feeds/amtab-gtfsrt/worker
         run: node --test
 
-  # The iOS part used to be one job of 55 to 62 minutes (60-minute limit): simulator boot 5, build 12–16,
-  # unit tests 2–6, UI tests 30–35, cleanup 1–2. Now the build runs once and hands its products to two
-  # parallel test jobs, which boot their simulator while the products download. See docs/ci.md.
-  ios-build:
-    name: iOS build
+  # Until 10.12.2026 one job of 55–62 minutes against a 60-minute limit: simulator boot 5, build 12–16,
+  # unit tests 2–6, UI tests 30–35, cleanup 1–2. Now the simulator boots while the app builds, the build
+  # uses Xcode's compilation cache and no index store (3–5 min), and the simulators are shut down before
+  # the runner's cleanup. One job on purpose: xcode-27 runners are scarce, extra jobs waited 30–60 min.
+  ios:
+    name: iOS build, unit and UI tests
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - name: Generate project
-        run: brew install xcodegen && xcodegen generate
-      - name: Pick the simulator
+      - name: Boot the simulator (while the app builds)
         id: sim
-        run: tools/ci/sim.sh pick
+        run: tools/ci/sim.sh boot
+      - name: Generate project
+        # The pinned release zip instead of Homebrew (brew took 5 min once on a busy runner, 10.12.2026).
+        # A wrong checksum or a failed download falls back to Homebrew.
+        env:
+          XCODEGEN_VERSION: "2.49.0"
+          XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
+        run: |
+          XG=xcodegen
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
+             && echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c - \
+             && unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; then
+            XG="$RUNNER_TEMP/xcodegen/bin/xcodegen"
+          else
+            echo "::warning::XcodeGen zip unavailable or checksum mismatch; using Homebrew"
+            brew install xcodegen
+          fi
+          "$XG" generate
       # Xcode's compilation cache (content-addressed, so the fresh checkout's file dates do not matter)
       # and the Swift packages. Saved from main only, so pull requests do not push it out of the 10 GB.
       - name: Restore the build cache
@@ -88,9 +104,8 @@ jobs:
             -skipMacroValidation -skipPackagePluginValidation -showBuildTimingSummary \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             COMPILATION_CACHE_ENABLE_CACHING=YES 2>&1 | tee ci/build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
-          # Where the time went, and how much the compilation cache saved.
-          sed -n '/Build Timing Summary/,/^\*\*/p' ci/build.log | sort -t'|' -k2 -rn | head -25 || true
-          grep -iE "cache (hit|miss)|cacheable|compilation cache" ci/build.log | tail -5 || true
+          # Where the time went.
+          sed -n '/Build Timing Summary/,/^\*\*/p' ci/build.log | head -40 || true
           du -sh build/CompilationCache.noindex build/SourcePackages 2>/dev/null || true
           if ! grep -q "TEST BUILD SUCCEEDED" ci/build.log; then
             grep -E ": error:" ci/build.log | sed -E "s#${GITHUB_WORKSPACE}/##" | sort -u | head -40 > ci/errors.txt
@@ -105,74 +120,35 @@ jobs:
             build/CompilationCache.noindex
             build/SourcePackages
           key: ios-build-${{ hashFiles('project.yml') }}-${{ github.sha }}
-      - name: Pack the build products
-        run: tar -cf products.tar -C build/Build Products
-      - name: Upload the build products
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-products
-          path: products.tar
-          retention-days: 1
-          compression-level: 1
-      - name: Upload the build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-build
-          path: ci
-          if-no-files-found: ignore
-
-  ios-test:
-    name: iOS tests ${{ matrix.shard == 1 && '(UI part 1)' || '(unit + UI part 2)' }}
-    needs: ios-build
-    runs-on: xcode-27
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Boot the simulator
-        id: sim
-        run: tools/ci/sim.sh boot
-      - name: Download the build products
-        uses: actions/download-artifact@v4
-        with:
-          name: ios-products
-      - name: Unpack the build products
-        run: |
-          mkdir -p build/Build && tar -xf products.tar -C build/Build && rm products.tar
-          ls build/Build/Products/*.xctestrun
       - name: Simulator ready
         id: ready
         timeout-minutes: 10
         run: tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.13715,11.57540
       - name: Unit tests
-        if: matrix.shard == 2 && github.event.inputs.ui_only == ''
+        if: github.event.inputs.ui_only == ''
         timeout-minutes: 15
         run: |
-          mkdir -p ci
           set -o pipefail
-          xcodebuild test-without-building -xctestrun build/Build/Products/*.xctestrun \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:PublitTests 2>&1 | tee ci/unit.log | grep -E "Test Case|error:|Executed" || true
+          xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            -only-testing:PublitTests 2>&1 | tee ci/unit.log | grep --line-buffered -E "Test Case.*failed|error:|Executed" || true
           grep -q "TEST EXECUTE SUCCEEDED" ci/unit.log
+      - name: Wait until the fresh simulator has settled
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        timeout-minutes: 12
+        run: tools/ci/sim.sh settle "${{ steps.sim.outputs.udid }}" 0 600
       - name: UI tests and screenshots
         # Also after failed unit tests, so one run shows every failure.
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        timeout-minutes: 30
+        timeout-minutes: 50
         env:
           UI_ONLY: ${{ github.event.inputs.ui_only }}
         run: |
-          mkdir -p ci
-          ARGS=$(tools/ci/ui_args.sh ${{ matrix.shard }} "$UI_ONLY")
-          if [ -z "$ARGS" ]; then echo "Nothing to run in this part."; exit 0; fi
           set -o pipefail
-          xcodebuild test-without-building -xctestrun build/Build/Products/*.xctestrun \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            $ARGS -retry-tests-on-failure -test-iterations 2 \
-            2>&1 | tee ci/ui.log | grep -E "Test Case|error:|Executed|HEROPROBE|TIMING:" || true
+          xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            $(tools/ci/ui_args.sh "$UI_ONLY") -retry-tests-on-failure -test-iterations 2 \
+            2>&1 | tee ci/ui.log | grep --line-buffered -E "Test Case|error:|Executed|HEROPROBE|TIMING:|WATCHDOG" || true
           mkdir -p ci/screenshots && cp ~/publit-shots/*.png ci/screenshots/ 2>/dev/null || true
           grep -E ": error: |WATCHDOG" ci/ui.log | sed -E "s#${GITHUB_WORKSPACE}/##" > ci/ui-failures.txt || true
           # What a stopped test was doing: its last steps, in the job log (pull request runs publish no ui.log).
@@ -181,54 +157,19 @@ jobs:
       - name: Shut the simulator down
         if: always()
         run: tools/ci/sim.sh stop
-      - name: Rename the logs of this part
-        if: always()
-        run: |
-          mkdir -p ci
-          for f in ci/*.log ci/ui-failures.txt; do [ -f "$f" ] || continue; case "$f" in ci/unit.log) ;; *) mv "$f" "${f%.*}-${{ matrix.shard }}.${f##*.}";; esac; done
-      - name: Upload screenshots and logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-test-${{ matrix.shard }}
-          path: ci
-          if-no-files-found: ignore
-
-  # Everything in one place: the "screenshots" artifact as before, and on main the ci-results branch.
-  ios-results:
-    name: iOS results
-    needs: [ios-build, ios-test]
-    if: ${{ !cancelled() && needs.ios-build.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Collect
-        uses: actions/download-artifact@v4
-        with:
-          pattern: ci-*
-          path: parts
-      - name: Merge
-        run: |
-          mkdir -p ci/screenshots
-          for d in parts/*/; do
-            cp -R "$d"screenshots/. ci/screenshots/ 2>/dev/null || true
-            find "$d" -maxdepth 1 -type f -exec cp {} ci/ \;
-          done
-          cat ci/ui-failures-*.txt > ci/ui-failures.txt 2>/dev/null || true
-          ls -R ci | head -60
       - name: Upload screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: ci/screenshots
           if-no-files-found: ignore
       - name: Publish results to the ci-results branch
-        if: github.event_name != 'pull_request' && !cancelled()
+        if: always() && !cancelled() && github.event_name != 'pull_request'
         run: |
-          STATUS=success
-          for r in "${{ needs.ios-build.result }}" "${{ needs.ios-test.result }}"; do [ "$STATUS" = success ] && [ "$r" != success ] && STATUS=$r; done
+          mkdir -p ci
           for f in ci/*.log; do [ -f "$f" ] && tail -n 400 "$f" > "$f.tail" && mv "$f.tail" "$f"; done
-          echo "${{ github.sha }} $STATUS" > ci/RESULT
+          echo "${{ github.sha }} ${{ job.status }}" > ci/RESULT
           cd ci
           git init -q -b ci-results
           git config user.name "github-actions"

@@ -6,30 +6,36 @@
 | --- | --- | --- | --- |
 | Core tests (Linux) | ubuntu | `swift test` of the shared core | ~2 min |
 | Feed converters | ubuntu | Python and Node tests in `feeds/` | <1 min |
-| iOS build | macOS (`xcode-27`) | `build-for-testing` once, products as artifact `ios-products` | ~12–16 min, less with a warm cache |
-| iOS tests (UI part 1) | macOS | about half of the UI tests | ~17 min |
-| iOS tests (unit + UI part 2) | macOS | unit tests and the other half of the UI tests | ~20 min |
-| iOS results | ubuntu | merges screenshots and logs (artifact `screenshots`), on `main` the `ci-results` branch | <1 min |
+| iOS build, unit and UI tests | macOS (`xcode-27`) | build, unit tests, UI tests, screenshots (artifact `screenshots`), on `main` the `ci-results` branch | ~45 min (build 2–5, unit 2, wait for the simulator to settle, UI ~27) |
 
-Until 10.12.2026 the iOS part was one job of 55–62 minutes against a 60-minute limit (simulator boot 5,
-build 12–16, unit 2–6, UI 30–35, runner cleanup 1–2); a run that was green in every step could still
-be stopped "while cleaning up". What changed:
+Until 10.12.2026 the iOS job took 55–62 minutes against a 60-minute limit (simulator boot 5, build 12–16,
+unit 2–6, UI 30–35, runner cleanup 1–2); a run that was green in every step could still be stopped
+"while cleaning up". What changed:
 
 - **A newer push cancels the older run** of the same pull request (`concurrency`); on `main` runs queue instead.
-- **Build once, test in two parallel jobs.** The test jobs boot their simulator while the build products
-  download (`tools/ci/sim.sh`). Which UI test runs where: `tools/ci/ui_args.sh` (part 1 is a fixed list,
-  part 2 everything else, so new tests always run). Balance it with the `TIMING:` lines in the job logs.
-- **Compilation cache**: `COMPILATION_CACHE_ENABLE_CACHING=YES`, the cache and the Swift packages are
-  saved from `main` (`actions/cache`) and restored by every run. No index store while building.
-- **Timeouts per step**, and the simulators are shut down before the runner cleans up.
-- `-showBuildTimingSummary`: the build step prints where the time went.
+- **The simulator boots while the app builds** (`tools/ci/sim.sh`), and boots again if that did not hold.
+- **Faster build (3–5 min)**: Xcode's compilation cache (`COMPILATION_CACHE_ENABLE_CACHING=YES`; the cache and
+  the Swift packages are saved from `main` with `actions/cache` and restored by every run), no index store.
+  `-showBuildTimingSummary` prints where the time went.
+- **The UI tests wait until the Mac has calmed down** after the fresh boot (`sim.sh settle`). A fresh
+  simulator keeps the 3-core runner busy for about 20 minutes (load average ~300 at boot +13 min, 27 at
+  +21); UI tests started earlier failed with "does not have a process ID". The old job hid this behind
+  its slow build. The wait ends once the load is below 20 per core (at most 10 min); the job log shows
+  the busiest processes.
+- **XcodeGen from its release zip** instead of Homebrew (brew took 5 min once).
+- **Timeouts per step** (job 75 min), the simulators are shut down before the runner cleans up, and the
+  test lines appear in the job log as they run.
 
-Logs on `ci-results`: `build.log`, `unit.log`, `ui-1.log`, `ui-2.log`, `ui-failures.txt`, `screenshots/`.
+Tried and dropped (10.12.2026): build once and run the tests in two parallel jobs. Each job alone was
+faster, but `xcode-27` runners were scarce that day and the extra jobs waited 30–60 minutes for one, and
+each fresh simulator needed its settle time again.
 
-Manual run: Actions → CI → Run workflow, field `ui_only` = one UI test name (it runs in part 1, unit tests are skipped).
+Logs on `ci-results`: `build.log`, `unit.log`, `ui.log`, `ui-failures.txt`, `screenshots/`.
 
-Costs: the repository is public, so GitHub-hosted runners (macOS included) cost nothing. Free accounts can
-run 5 macOS jobs at once; one CI run uses at most 2 at a time.
+Manual run: Actions → CI → Run workflow, field `ui_only` = one UI test name (unit tests are skipped).
+Which UI tests run: `tools/ci/ui_args.sh` (all but the screenshot and store tests).
+
+Costs: the repository is public, so GitHub-hosted runners (macOS included) cost nothing.
 
 Screenshot workflows (`design.yml`, `appstore-*.yml`) build on their own; `design.yml` retries a failed
 screenshot test once (`testF27` sometimes failed with "no process ID" on launch).

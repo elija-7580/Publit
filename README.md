@@ -161,7 +161,7 @@ swift test
 
 | Workflow | Trigger | Does |
 | --- | --- | --- |
-| [`ci.yml`](.github/workflows/ci.yml) | push to `main`, PRs | Core tests on Linux (Swift 6), feed converter tests (Python, Node), iOS build once, then unit + UI tests in two parallel macOS jobs, uploads screenshots, publishes results to the `ci-results` branch (see [docs/ci.md](docs/ci.md)) |
+| [`ci.yml`](.github/workflows/ci.yml) | push to `main`, PRs | Core tests on Linux (Swift 6), feed converter tests (Python, Node), iOS build + unit tests + UI tests on macOS, uploads screenshots, publishes results to the `ci-results` branch (see [docs/ci.md](docs/ci.md)) |
 | [`design.yml`](.github/workflows/design.yml) | manual, `design/**` branches | Screenshots of the trip screens, light and dark |
 | [`testflight.yml`](.github/workflows/testflight.yml) | tags `v*` | Archive, cloud signing with the App Store Connect API key, upload to TestFlight (no Mac needed) |
 

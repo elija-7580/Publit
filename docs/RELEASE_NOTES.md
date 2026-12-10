@@ -12,6 +12,20 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 
 - Your statistics under Saved: trips, kilometres, time on board, CO₂ saved, punctuality, your lines, when you travel and countries. Computed on your device only.
 
+## Publit 1.3 (build 158) – 2026-12-10
+
+### Deutsch
+
+- Live-Fahrt-Karte: ein Zeilenstil, Trennlinien ab der Textkante, Ticket nur noch oben als Taste, Live-Status mittig.
+- Routendetails: die Aktionsleiste bleibt über der Live-Leiste und ist während einer Fahrt bedienbar.
+- Dynamic Island: kompakt nur noch Fahrzeugsymbol in Linienfarbe und Minuten:Sekunden.
+
+### English
+
+- Live trip card: one line style, separators from the text edge, ticket only in the key at the top, live status centred.
+- Route details: the action bar stays above the live trip bar and can be used while a trip runs.
+- Dynamic Island: compact view only shows the vehicle symbol in line colour and minutes:seconds.
+
 ## Publit 1.3 (build 157) – 2026-12-10
 
 ### Deutsch
