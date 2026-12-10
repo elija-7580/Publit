@@ -121,7 +121,7 @@ fun CalendarPlanSection(vm: PlanViewModel, saved: List<SavedPlace>) {
             Row(Modifier.padding(start = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.CalendarMonth, null, Modifier.size(14.dp), tint = ink.muted)
                 Spacer(Modifier.width(6.dp))
-                Text(L10n.t("From your calendar").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(L10n.t("From your calendar"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
             Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
                 Column {

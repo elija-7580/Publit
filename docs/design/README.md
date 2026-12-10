@@ -118,11 +118,14 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` | `DiagramRow` |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
-| Line badge | `LineBadge` | `LineBadge` |
+| Line badge | `LineBadge` | `LineBadge` (`compact` in route steps) |
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
-| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
-| Segment (2–3 choices) | `BevelSegmented` | `BevelSegmented` |
+| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
+| Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |
+| Switch in a setting | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
+| Time column of a timeline (route steps, trip line, a ride's stops) | `TimelineTime.width` | `TimelineTime.width` |
+| Section header above a card | system list header | sentence case, 13 sp semibold, grey (never uppercased) |
 | Round control on a map | `.buttonStyle(.mapControl)` | `MapRoundKey` |
 | Empty, error and "not found" states | `EmptyState` (never `ContentUnavailableView`) | `EmptyState` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |

@@ -287,3 +287,46 @@ fun ConfirmIcon(on: Boolean, onIcon: androidx.compose.ui.graphics.vector.ImageVe
         Icon(if (v) onIcon else offIcon, contentDescription)
     }
 }
+
+/**
+ * The time column of every timeline (route steps, the trip line, a ride's stops): wide enough for the
+ * widest clock time on one line, "12:59 PM" with the 12-hour clock, "23:59" with 24 hours (iOS `TimelineTime`).
+ */
+object TimelineTime {
+    val width: androidx.compose.ui.unit.Dp get() = if (io.github.elija7580.publit.core.Fmt.timePattern.startsWith("H")) 52.dp else 70.dp
+}
+
+/** A setting's switch (iOS `InkSwitchStyle`): ink track when on, a soft well with a white knob when off. */
+@Composable
+fun InkSwitch(on: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier) {
+    val ink = LocalInk.current
+    androidx.compose.material3.Switch(on, onChange, modifier, enabled = enabled,
+        colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedTrackColor = ink.ink, checkedThumbColor = ink.onInk, checkedBorderColor = Color.Transparent,
+            uncheckedTrackColor = ink.fill, uncheckedThumbColor = if (ink.dark) ink.muted else Color.White,
+            uncheckedBorderColor = Color.Transparent,
+            disabledCheckedTrackColor = ink.ink.copy(alpha = 0.3f), disabledUncheckedTrackColor = ink.fill.copy(alpha = 0.5f),
+            disabledUncheckedBorderColor = Color.Transparent, disabledCheckedBorderColor = Color.Transparent))
+}
+
+/**
+ * A chip (iOS `.buttonStyle(.chip)` / `.chip(selected:)`): a soft capsule, ink when chosen, 34 dp high. On a map
+ * ([onMap]) a white chip with a hairline and the map shadow. Used by [ModeChips], [TextChips] and small actions.
+ */
+@Composable
+fun InkChip(text: String, selected: Boolean = false, onMap: Boolean = false,
+            icon: androidx.compose.ui.graphics.vector.ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    val bg = when { selected -> ink.ink; onMap -> ink.surface; else -> ink.fill }
+    val fg = if (selected) ink.onInk else ink.ink
+    Row(modifier.heightIn(min = 34.dp)
+        .then(if (onMap) Modifier.shadow(5.dp, CircleShape) else Modifier)
+        .background(bg, CircleShape)
+        .then(if (onMap && !selected) Modifier.border(1.dp, ink.hairline, CircleShape) else Modifier)
+        .clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected }
+        .padding(horizontal = 14.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = fg)
+        Text(text, color = fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}

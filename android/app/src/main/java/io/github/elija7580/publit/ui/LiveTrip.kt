@@ -251,7 +251,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                                 }
                                 Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     LineBadge(next)
-                                    next.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                                    next.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                 }
                                 val nextStops = next.allStops
                                 nextStops.forEachIndexed { i, s -> GuideStopRow(s, StopMark.AHEAD, i == 0, i == nextStops.lastIndex, color) }
@@ -376,7 +376,7 @@ private fun RoundKey(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 private fun Section(title: String?, content: @Composable ColumnScope.() -> Unit) {
     val ink = LocalInk.current
     Column(Modifier.padding(horizontal = 12.dp)) {
-        title?.let { Text(it.uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)) }
+        title?.let { Text(it, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)) }
         Surface(shape = RoundedCornerShape(14.dp), color = ink.surface, modifier = Modifier.fillMaxWidth()) { Column(content = content) }
     }
 }
@@ -630,7 +630,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     }
     if (!away && route.maneuvers.size > 2) {
         HorizontalDivider(color = ink.hairline)
-        Text(L10n.t("Directions").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
+        Text(L10n.t("Directions"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
         route.maneuvers.forEachIndexed { i, m ->
             val isNow = pos?.index == i
             val isPast = (pos?.index ?: -1) > i
@@ -668,7 +668,7 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
     val leg = it.legs[legIndex]
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LineBadge(leg); leg.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1) }
+            LineBadge(leg); leg.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         Text(departure(leg, now), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -706,7 +706,7 @@ private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: Trip
     val value = progress.stopValue(stops.size) / max(stops.size - 1, 1)
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LineBadge(leg); leg.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1) }
+            LineBadge(leg); leg.shownDirection?.let { d -> Text(L10n.f("Towards %@", d), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         Text(L10n.f("Get off at %@", leg.to.name), fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -751,7 +751,8 @@ private fun GuideStopRow(stop: Place, mark: StopMark, isFirst: Boolean, isLast: 
             }
         }
         Spacer(Modifier.width(10.dp))
-        Text((stop.arrival ?: stop.departure)?.let { t -> Fmt.time(t, stop.tz) } ?: "", fontSize = 14.sp, color = ink.muted, modifier = Modifier.width(48.dp))
+        Text((stop.arrival ?: stop.departure)?.let { t -> Fmt.time(t, stop.tz) } ?: "", fontSize = 14.sp, color = ink.muted, maxLines = 1, softWrap = false,
+            modifier = Modifier.width(TimelineTime.width))
         Text(stop.name, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             fontWeight = if (isLast || mark == StopMark.HERE || mark == StopMark.NEXT) FontWeight.Bold else FontWeight.Normal,
             color = if (mark == StopMark.PAST) ink.muted else ink.ink, modifier = Modifier.padding(vertical = 10.dp))
@@ -1069,7 +1070,7 @@ internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, 
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 12.dp, end = 16.dp)
         .then(if (done) Modifier.alpha(0.55f) else Modifier), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.width(if (Fmt.timePattern.startsWith("H")) 52.dp else 70.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.width(TimelineTime.width), horizontalAlignment = Alignment.End) {
             time?.let { Text(it, fontSize = if (small) 13.sp else 14.sp, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, softWrap = false) }
             if (delay > 0) Text("+$delay", fontSize = 11.sp, color = ink.delay, fontWeight = FontWeight.SemiBold)
         }

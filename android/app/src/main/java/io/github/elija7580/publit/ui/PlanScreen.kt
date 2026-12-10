@@ -29,9 +29,6 @@ import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.AssistChip
 import kotlinx.coroutines.launch
 import io.github.elija7580.publit.data.SmartRouting.Change.Level as ChangeLevel
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -253,7 +250,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             val fav by favorites.state.collectAsStateWithLifecycle()
             val list = fav.connections.take(4)
             if (list.isNotEmpty()) Column(Modifier.padding(horizontal = 12.dp)) {
-                Text(L10n.t("Connections").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+                Text(L10n.t("Connections"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
                 Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                     Column {
                         list.forEachIndexed { i, c ->
@@ -559,15 +556,7 @@ internal fun routeFactsStop(leg: io.github.elija7580.publit.data.Leg): String =
     listOfNotNull(leg.from.name, io.github.elija7580.publit.data.TransitLabels.clean(leg.from.track)?.let { t -> L10n.f("Pl. %@", t) }).joinToString(" · ")
 
 @Composable
-private fun LegBadge(leg: Leg) {
-    val c = leg.lineColors
-    Row(Modifier.background(hexColor(c.background), RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(modeIcon(leg.mode), null, Modifier.size(14.dp), tint = hexColor(c.text))
-        Spacer(Modifier.width(3.dp))
-        Text(leg.lineName, color = hexColor(c.text), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-    }
-}
+private fun LegBadge(leg: Leg) = LineBadge(leg, compact = true)
 
 @Composable
 fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, top: @Composable () -> Unit = {},
@@ -629,7 +618,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
                     Spacer(Modifier.width(8.dp))
                     val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
-                    Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + leg.to.name, color = ink.muted, fontSize = 14.sp)
+                    Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + shownPlaceName(leg.to.name), color = ink.muted, fontSize = 14.sp)
                 }
             }
         }
@@ -954,8 +943,7 @@ fun OptionGroup(title: String?, footer: String?, content: @Composable () -> Unit
 fun SwitchRow(title: String, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f))
-        androidx.compose.material3.Switch(on, onChange, enabled = enabled, colors = androidx.compose.material3.SwitchDefaults.colors(
-            checkedTrackColor = LocalInk.current.ink, checkedThumbColor = LocalInk.current.onInk))
+        InkSwitch(on, onChange, enabled = enabled)
     }
 }
 
@@ -1048,13 +1036,8 @@ fun SmartRoutingSettings() {
                 Text(L10n.f("A change counts like %lld extra minutes.", minutes.toInt()), color = LocalInk.current.muted, fontSize = 12.sp)
             }
             Text(L10n.t("Extra time for changes"), modifier = Modifier.padding(start = 16.dp, top = 8.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(12.dp)) {
-                S.extraTransferChoices.forEachIndexed { i, m ->
-                    SegmentedButton(extra == m, { extra = m; p.edit().putInt(S.EXTRA_TRANSFER, m).apply() }, SegmentedButtonDefaults.itemShape(i, S.extraTransferChoices.size)) {
-                        Text(if (m == 0) L10n.t("None") else L10n.f("+%lld min", m), fontSize = 12.sp)
-                    }
-                }
-            }
+            BevelSegmented(extra, S.extraTransferChoices.map { m -> m to (if (m == 0) L10n.t("None") else L10n.f("+%lld min", m)) },
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { m -> extra = m; p.edit().putInt(S.EXTRA_TRANSFER, m).apply() }
             WalkingSpeedRows(p)
             CyclingSpeedRows(p)
             SwitchRow(L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
@@ -1112,6 +1095,7 @@ private fun TransferCard(it: Itinerary, index: Int) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null) {
     val ink = LocalInk.current
@@ -1119,23 +1103,28 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             LegBadge(leg)
             Spacer(Modifier.width(8.dp))
-            Text(leg.shownDirection?.let { L10n.t("Towards") + " " + it } ?: "", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2)
+            Text(leg.shownDirection?.let { L10n.t("Towards") + " " + it } ?: "", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2,
+                modifier = Modifier.weight(1f))
         }
         StopLine(leg.startTime, leg.from.tz, leg.from.name, leg.from.track, leg.delayMinutes, leg.realTime)
         val n = leg.intermediateStops?.size ?: 0
         Text(Fmt.duration(leg.duration) + if (n > 0) " · " + (if (n == 1) L10n.t("1 stop") else L10n.f("%lld stops", n)) else "",
-            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 56.dp))
+            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = TimelineTime.width + 8.dp))
         StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
         CrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
         // Build your own connection (#142, #143): another way on from this ride, or change somewhere else.
-        if (onChange != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton({ onChange(false) }) { Text(L10n.t("Go on another way"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
-            TextButton({ onChange(true) }) { Text(L10n.t("Change somewhere else"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
+        // One row of chips (iOS: the ride's actions), wrapping on narrow screens instead of loose text links.
+        if (onChange != null || onSkip != null) FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (onChange != null) {
+                InkChip(L10n.t("Go on another way")) { onChange(false) }
+                InkChip(L10n.t("Change somewhere else")) { onChange(true) }
+            }
+            // Wish #47 (Publit#324): a ride you won't catch; the legs before it stay, the next way from its stop opens.
+            if (onSkip != null) InkChip(L10n.t("Take the next one")) { onSkip() }
         }
-        // Wish #47 (Publit#324): a ride you won't catch; the legs before it stay, the next way from its stop opens.
-        if (onSkip != null) TextButton(onSkip) { Text(L10n.t("Take the next one"), fontWeight = FontWeight.SemiBold, color = ink.ink, fontSize = 14.sp) }
     }
 }
 
@@ -1143,9 +1132,10 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
 private fun StopLine(time: Instant, tz: String?, name: String, track: String?, delay: Int, live: Boolean) {
     val ink = LocalInk.current
     Row(verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(56.dp)) {
-            Text(Fmt.time(time, tz), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (delay > 0) ink.delay else ink.ink)
-            if (delay > 0) Text(L10n.f("+%lld min", delay), color = ink.delay, fontSize = 11.sp)
+        Column(Modifier.width(TimelineTime.width + 8.dp)) {
+            Text(Fmt.time(time, tz), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (delay > 0) ink.delay else ink.ink,
+                maxLines = 1, softWrap = false)
+            if (delay > 0) Text(L10n.f("+%lld min", delay), color = ink.delay, fontSize = 12.sp, maxLines = 1)
         }
         Column {
             Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
@@ -1225,12 +1215,12 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
                 }
             }
             if (text.isBlank() && onMatch == null && onAppointment != null && calendarOn && appointments.isNotEmpty()) {
-                item("calendarHead") { Text(L10n.t("From your calendar").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)) }
+                item("calendarHead") { Text(L10n.t("From your calendar"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)) }
                 items(appointments, key = { "cal" + it.id }) { a -> AppointmentRow(a, resolving == a.id) { onAppointment(a) } }
             }
             val others = saved.filter { it.role == null }
             if (text.isBlank() && onMatch == null && others.isNotEmpty()) {
-                item("savedHead") { Text(L10n.t("Saved").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)) }
+                item("savedHead") { Text(L10n.t("Saved"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)) }
                 items(others, key = { "s" + it.id }) { f ->
                     Row(Modifier.fillMaxWidth().clickable { onPick(Endpoint.At(f.name, f.coordinate)) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (f.isStop) modeIcon("BUS") else Icons.Filled.Star, null, tint = ink.muted)
@@ -1268,7 +1258,7 @@ fun RecentSearches(vm: PlanViewModel) {
     if (recents.isEmpty()) return
     Column(Modifier.padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(L10n.t("Recently searched").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 16.dp))
+            Text(L10n.t("Recently searched"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 16.dp))
             TextButton(onClick = vm::clearRecents) { Text(L10n.t("Clear history"), fontSize = 13.sp) }
         }
         Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
@@ -1503,7 +1493,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             }
         }
         if (!modeTiles && state.street.isNotEmpty()) item("street") {
-            Text(L10n.t("Other ways").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
+            Text(L10n.t("Other ways"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
             val best = state.routes.filter { r -> !r.isDirect && !r.isCancelled }.minOfOrNull { r -> r.duration }
             Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                 Column {
@@ -1584,7 +1574,7 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
                     CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(vm.lastFix, to))
                 }
                 item("from") {
-                    Text(L10n.t("From your location").uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp))
+                    Text(L10n.t("From your location"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp))
                 }
                 routeResults(state, vm, ink, timelines, onOptions = { options = true })
             }
@@ -1706,7 +1696,7 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 listOf(true to L10n.t("Destination"), false to L10n.t("Start")).forEach { (destination, title) ->
-                    Text(title.uppercase(), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    Text(title, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                     val current = if (destination) state.toRadiusKm else state.fromRadiusKm
                     (listOf<Int?>(null) + io.github.elija7580.publit.data.AreaPlan.radiusChoices).forEach { km ->
                         Row(Modifier.fillMaxWidth().clickable(enabled = !destination || state.to != null) { vm.setRadius(destination, km) }.padding(vertical = 10.dp),

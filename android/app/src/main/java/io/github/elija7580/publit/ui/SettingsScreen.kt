@@ -320,7 +320,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         alerts = ok; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, ok)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Notifications"), L10n.t("Publit checks your saved lines when you open it and from time to time in the background (iOS decides when), and tells you about alerts and cancelled departures.").replace(" (iOS decides when)", "")) {
+                        OptionGroup(L10n.t("Notifications"), L10n.t("Publit checks your saved lines when you open it and from time to time in the background (iOS decides when), and tells you about alerts and cancelled departures.").replace(Regex("\\s*\\([^)]*iOS[^)]*\\)"), "")) {
                             SwitchRow(L10n.t("Disruptions on saved lines"), alerts) { on ->
                                 if (on && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                 else { alerts = on; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, on) }
@@ -386,7 +386,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     }
                 }
                 item {
-                    Group(L10n.t("Data")) {
+                    Group(null) {
                         LinkRow(L10n.t("Export my data")) { io.github.elija7580.publit.DataExport.share(context) }
                     }
                 }
@@ -491,7 +491,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
 
 @Composable
 private fun LinkRow(title: String, onClick: () -> Unit) =
-    Text(title, color = LocalInk.current.ink, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
+    Text(title, color = LocalInk.current.ink, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
 
 @Composable
 private fun Group(title: String?, footer: List<String> = emptyList(), content: @Composable () -> Unit) {
