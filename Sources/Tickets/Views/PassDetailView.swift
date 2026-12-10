@@ -9,6 +9,7 @@ struct PassDetailView: View {
     @State private var showingOriginal = false
     @State private var editing = false
     @State private var confirmingDelete = false
+    @State private var confirmingUsed = false
 
     var body: some View {
         if let pass = store.pass(passId) {
@@ -31,17 +32,42 @@ struct PassDetailView: View {
                     .accessibilityElement(children: .contain)
 
                 if case .expired(let date) = pass.validity() {
-                    Label(L10n.f("Expired on %@", PassFormat.date(date, end: true)), systemImage: "exclamationmark.circle")
+                    Label(L10n.f("Expired on %@", PassFormat.date(date, end: true, zone: pass.displayZone)), systemImage: "exclamationmark.circle")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.danger)
+                }
+                if let used = pass.usedAt {
+                    Label(L10n.f("Used on %@", PassFormat.date(used, end: false, zone: pass.displayZone)), systemImage: "checkmark.seal")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                // Times printed in another zone than this iPhone's: say which.
+                if pass.timeZone != nil, pass.displayZone.secondsFromGMT() != TimeZone.current.secondsFromGMT(),
+                   pass.validFrom != nil || pass.validUntil != nil {
+                    Text(L10n.f("Times are in the ticket's time zone (%@).", pass.displayZone.identifier))
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
 
                 VStack(spacing: 10) {
+                    if !pass.isUsed {
+                        Button { confirmingUsed = true } label: {
+                            Label(L10n.t("Mark as used"), systemImage: "checkmark.seal").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.soft)
+                        .accessibilityIdentifier("passMarkUsed")
+                    }
                     if pass.document != nil {
                         Button { showingOriginal = true } label: {
                             Label(L10n.t("Show original"), systemImage: "doc.text.magnifyingglass").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.soft)
                         .accessibilityIdentifier("showOriginal")
+                    }
+                    // The Wallet pass, calendar file or email the ticket came from, to open in Wallet, Calendar or Mail.
+                    if let url = store.originalURL(pass), FileManager.default.fileExists(atPath: url.path) {
+                        ShareLink(item: url) {
+                            Label(L10n.t("Open the imported file"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.soft)
+                        .accessibilityIdentifier("shareImportedFile")
                     }
                     // Plan around this ticket (#24): the way to its first station in time, and on from its last.
                     if pass.hasRoute, !pass.isArchived() {
@@ -53,6 +79,8 @@ struct PassDetailView: View {
                         .accessibilityIdentifier("planAroundTicket")
                     }
                 }
+
+                PassAccountSection(pass: pass)
 
                 if let notes = pass.notes, !notes.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
@@ -110,7 +138,16 @@ struct PassDetailView: View {
                 dismiss()
             }
         } message: {
-            Text("The copy and its original are removed from this iPhone.")
+            if SherlaneSync.shared.isOnAccount(pass.id) {
+                Text("The copy and its original are removed from this iPhone and from your Sherlane account. A used or expired ticket stays on the account as a record.")
+            } else {
+                Text("The copy and its original are removed from this iPhone.")
+            }
+        }
+        .confirmationDialog(L10n.t("Mark this ticket as used?"), isPresented: $confirmingUsed, titleVisibility: .visible) {
+            Button(L10n.t("Mark as used")) { store.markUsed(pass.id) }
+        } message: {
+            Text("This can't be undone. On your Sherlane account the ticket is marked as used too.")
         }
     }
 }

@@ -49,6 +49,48 @@ final class PassStore {
         pass.logo.map { documentDirectory.appendingPathComponent($0.file) }
     }
 
+    /// The file as imported (`.pkpass`, `.ics`, `.eml`) when it is kept beside the shown document.
+    func originalURL(_ pass: TicketPass) -> URL? {
+        pass.originalFile.map { documentDirectory.appendingPathComponent($0) }
+    }
+
+    /// Keeps the imported file of a saved pass (a Wallet pass, calendar file or email), for the account when signed in.
+    /// Refused above the document limit; the pass then simply has no kept original.
+    func setOriginal(_ data: Data, ext: String, for id: String) async throws {
+        guard var pass = pass(id) else { return }
+        guard data.count <= Self.maxDocumentBytes else { throw Failure.documentTooLarge }
+        let name = "\(id)-original.\(ext)"
+        let url = documentDirectory.appendingPathComponent(name)
+        try await Task.detached(priority: .utility) {
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
+        }.value
+        pass = self.pass(id) ?? pass
+        pass.originalFile = name
+        update(pass)
+    }
+
+    /// Marks a ticket as used (once; the account cannot take it back either).
+    func markUsed(_ id: String, at date: Date = .now) {
+        guard var pass = pass(id), pass.usedAt == nil else { return }
+        pass.usedAt = date
+        update(pass)
+    }
+
+    /// The AI reading of a pass ended without being checked (dismissed, or its upload is gone): the pass syncs as it is.
+    func forgetReading(_ id: String) {
+        guard var pass = pass(id), pass.readingKey != nil else { return }
+        pass.readingKey = nil
+        pass.readingChecked = nil
+        update(pass)
+    }
+
+    /// Removes the files of a pass (document, logo, kept original).
+    private func removeFiles(_ p: TicketPass) {
+        for url in [documentURL(p), logoURL(p), originalURL(p)].compactMap({ $0 }) {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
     /// Sets or removes (nil) the operator logo of a saved pass. PNG data, already scaled down.
     func setLogo(_ png: Data?, source: String?, for id: String) {
         guard var pass = pass(id) else { return }
@@ -91,10 +133,7 @@ final class PassStore {
     @discardableResult
     func removeArchived(at date: Date = .now) -> Int {
         let gone = archived(at: date)
-        for p in gone {
-            if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
-            if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
-        }
+        for p in gone { removeFiles(p) }
         let ids = Set(gone.map(\.id))
         passes.removeAll { ids.contains($0.id) }
         if !gone.isEmpty { persist() }
@@ -188,10 +227,7 @@ final class PassStore {
 
     func remove(_ id: String) {
         let legacyId = pass(id)?.legacyId
-        if let p = pass(id) {
-            if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
-            if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
-        }
+        if let p = pass(id) { removeFiles(p) }
         passes.removeAll { $0.id == id }
         persist()
         if let legacyId {
@@ -206,8 +242,7 @@ final class PassStore {
         guard new != passes else { return }
         let kept = Set(new.map(\.id))
         for p in passes where !kept.contains(p.id) {
-            if let url = documentURL(p) { try? FileManager.default.removeItem(at: url) }
-            if let url = logoURL(p) { try? FileManager.default.removeItem(at: url) }
+            removeFiles(p)
             if let legacyId = p.legacyId {
                 rememberImported([legacyId])
                 onRemoveLegacy?(legacyId)

@@ -66,9 +66,11 @@ struct SherlaneAccountScreen: View {
             } header: {
                 Text("Synced with your account")
             } footer: {
-                Text("Saved trips, favourite stops and usual routes stay on this iPhone and are copied to your account. Signed out, they stay here.")
+                Text("Saved trips, favourite stops, usual routes and tickets stay on this iPhone and are copied to your account. Signed out, they stay here.")
             }
             .inkCard()
+
+            SherlaneAiReadingSection()
 
             Section {
                 NavigationLink { SherlanePersonalInfoView() } label: {

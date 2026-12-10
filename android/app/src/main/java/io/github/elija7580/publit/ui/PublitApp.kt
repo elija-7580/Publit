@@ -126,6 +126,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         LaunchedEffect(tab, openPassEditor) {
             if (openPassEditor && tab == "tickets") { openPassEditor = false; runCatching { ticketsNav.navigate("passedit?new=true") } }
         }
+        /** A ticket file opened in or shared to Publit (calendar, email, PDF, picture): the import reads it like a picked file. */
+        var openedTicketFile by remember { mutableStateOf<android.net.Uri?>(null) }
+        var openTicketImport by remember { mutableStateOf(false) }
+        LaunchedEffect(tab, openTicketImport) {
+            if (openTicketImport && tab == "tickets") { openTicketImport = false; runCatching { ticketsNav.navigate("passimport?trip=") } }
+        }
         val planScope = androidx.compose.runtime.rememberCoroutineScope()
         /** Plan around a ticket (iOS Publit#23, #24): to its start, arriving before it leaves, or on from its end. */
         fun planAround(pass: io.github.elija7580.publit.tickets.TicketPass, onward: Boolean) {
@@ -155,13 +161,20 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             if (link.startsWith("pkpass:")) {
                 // A Wallet pass opened from another app: straight to the ticket editor.
                 val file = java.io.File(linkContext.cacheDir, "opened.pkpass")
-                val read = if (link == "pkpass:") runCatching {
-                    io.github.elija7580.publit.tickets.WalletPassImport.read(file.readBytes())
-                }.also { file.delete() } else null
+                val bytes = if (link == "pkpass:") runCatching { file.readBytes() }.getOrNull() else null
+                val read = bytes?.let { b -> runCatching { io.github.elija7580.publit.tickets.WalletPassImport.read(b) } }
+                file.delete()
                 val r = read?.getOrNull()
                 if (r != null) {
-                    pendingPass = PendingImport(r.pass, null, null, 0, null); tab = "tickets"; openPassEditor = true
+                    pendingPass = PendingImport(r.pass.copy(source = io.github.elija7580.publit.tickets.TicketPass.Source.PKPASS), null, null, 0, null,
+                        original = bytes); tab = "tickets"; openPassEditor = true
                 } else android.widget.Toast.makeText(linkContext, read?.exceptionOrNull()?.message ?: L10n.t("This file is not a Wallet pass Publit can read."), android.widget.Toast.LENGTH_LONG).show()
+            } else if (link.startsWith("ticketfile:")) {
+                val ext = link.removePrefix("ticketfile:")
+                val file = java.io.File(linkContext.cacheDir, "opened-ticket.$ext")
+                if (ext.isNotEmpty() && file.isFile) {
+                    openedTicketFile = android.net.Uri.fromFile(file); tab = "tickets"; openTicketImport = true
+                } else android.widget.Toast.makeText(linkContext, L10n.t("This file could not be read."), android.widget.Toast.LENGTH_LONG).show()
             } else if (link.startsWith("route:")) {
                 sharedRoute = io.github.elija7580.publit.data.SharedRoute.parse(link.removePrefix("route:"))
                 if (sharedRoute != null) nav.navigate("sharedroute") { launchSingleTop = true }
@@ -312,10 +325,22 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                             onBought = { nav.navigate("boughttickets") },
                             onImported = { nav.navigate("importedtickets") },
                             onImport = { nav.navigate("importtickets") },
-                            // A ready AI reading: the ticket editor opens with what the reading gave, to be checked and saved as a new ticket.
+                            // A ready AI reading: the ticket it was asked for opens in the editor with what the reading found, to be checked.
+                            // A reading with no ticket here (asked before tickets lived on the phone) becomes a new ticket, linked to its upload.
                             onOpenReading = { form ->
-                                pendingPass = PendingImport(io.github.elija7580.publit.tickets.TicketPass.of(form.toDraft(), null), null, null, 0, null)
-                                nav.navigate("passedit?new=true")
+                                val waiting = passes.passes.value.firstOrNull { it.readingKey == form.blobKey }
+                                val fields = form.fields
+                                if (waiting != null) {
+                                    val read = if (fields != null) io.github.elija7580.publit.sherlane.TicketMapping.apply(fields, waiting) else waiting
+                                    pendingPass = PendingImport(read.copy(readingChecked = true), null, null, 0, null)
+                                    nav.navigate("passedit?new=false")
+                                } else {
+                                    var p = io.github.elija7580.publit.tickets.TicketPass.of(form.toDraft(), null)
+                                    if (fields != null) p = io.github.elija7580.publit.sherlane.TicketMapping.apply(fields, p)
+                                    pendingPass = PendingImport(p.copy(readingKey = form.blobKey, readingChecked = true,
+                                        source = io.github.elija7580.publit.tickets.TicketPass.Source.MANUAL), null, null, 0, null)
+                                    nav.navigate("passedit?new=true")
+                                }
                             }))
                 }
                 // The optional account's tickets (signed in): wallet and payments, bought and imported tickets, importing one.
@@ -327,13 +352,16 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("importtickets") { io.github.elija7580.publit.sherlane.TicketImportScreen { nav.popBackStack() } }
                 composable("pass?id={id}") { e ->
                     PassDetailScreen(passes, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
-                        onPlan = { pass, onward -> planAround(pass, onward) }) { id ->
+                        onPlan = { pass, onward -> planAround(pass, onward) },
+                        onCheck = { draft -> pendingPass = PendingImport(draft, null, null, 0, null); nav.navigate("passedit?new=false") }) { id ->
                         passes.pass(id)?.let { pendingPass = PendingImport(it, null, null, 0, null); nav.navigate("passedit?new=false") }
                     }
                 }
                 composable("passarchive") { PassArchiveScreen(passes, onBack = { nav.popBackStack() }) { nav.navigate("pass?id=$it") } }
                 composable("passimport?trip={trip}") { e ->
-                    PassImportScreen(passes, e.arguments?.getString("trip")?.takeIf { it.isNotEmpty() }, onBack = { nav.popBackStack() }) {
+                    PassImportScreen(passes, e.arguments?.getString("trip")?.takeIf { it.isNotEmpty() }, onBack = { nav.popBackStack() },
+                        sharedUri = openedTicketFile) {
+                        openedTicketFile = null
                         pendingPass = it; nav.navigate("passedit?new=true") { popUpTo("passimport?trip={trip}") { inclusive = true } }
                     }
                 }

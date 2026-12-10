@@ -23,6 +23,9 @@ class PassStore(dir: File) {
     fun pass(id: String) = _passes.value.firstOrNull { it.id == id }
     fun documentFile(p: TicketPass) = p.document?.let { File(documentDirectory, it.file) }
     fun logoFile(p: TicketPass) = p.logo?.let { File(documentDirectory, it.file) }
+    /** The file as imported (`.pkpass`, `.ics`, `.eml`) when it is kept beside the shown document. */
+    fun originalFile(p: TicketPass) = p.originalFile?.let { File(documentDirectory, it) }
+    private fun deleteFiles(p: TicketPass) { documentFile(p)?.delete(); logoFile(p)?.delete(); originalFile(p)?.delete() }
 
     fun grouped(at: Instant = Instant.now()) = PassGroup.grouped(_passes.value, at)
     /** Expired a day ago or longer, or moved there by hand. Newest first. */
@@ -38,7 +41,7 @@ class PassStore(dir: File) {
     /** Deletes every archived ticket with its original. Returns how many. */
     fun removeArchived(): Int {
         val gone = archived()
-        gone.forEach { p -> documentFile(p)?.delete(); logoFile(p)?.delete() }
+        gone.forEach { deleteFiles(it) }
         val ids = gone.map { it.id }.toSet()
         set(_passes.value.filter { it.id !in ids })
         return gone.size
@@ -84,10 +87,31 @@ class PassStore(dir: File) {
         update(p.copy(logo = logo))
     }
 
+    /** Keeps the imported file of a saved pass (Wallet pass, calendar file, email). Refused above the document limit. */
+    fun setOriginal(id: String, data: ByteArray, ext: String) {
+        val p = pass(id) ?: return
+        if (data.size > MAX_DOCUMENT_BYTES) throw TooLarge()
+        val name = "$id-original.$ext"
+        File(documentDirectory, name).writeBytes(data)
+        update((pass(id) ?: p).copy(originalFile = name))
+    }
+
+    /** Marks a ticket as used, once (the account cannot take it back either). */
+    fun markUsed(id: String, at: Instant = Instant.now()) {
+        val p = pass(id) ?: return
+        if (p.usedAt == null) update(p.copy(usedAt = at))
+    }
+
+    /** The AI reading of a pass ended without being checked: the pass syncs as it is. */
+    fun forgetReading(id: String) {
+        val p = pass(id) ?: return
+        if (p.readingKey != null) update(p.copy(readingKey = null, readingChecked = null))
+    }
+
     fun update(p: TicketPass) = set(_passes.value.map { if (it.id == p.id) p.copy(updatedAt = Instant.now()) else it })
 
     fun remove(id: String) {
-        pass(id)?.let { p -> documentFile(p)?.delete(); logoFile(p)?.delete() }
+        pass(id)?.let { deleteFiles(it) }
         set(_passes.value.filter { it.id != id })
     }
 

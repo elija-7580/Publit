@@ -180,6 +180,51 @@ struct TicketPass: Codable, Identifiable, Hashable, Sendable {
         var fingerprint: String? = nil
     }
 
+    /// Where the ticket came from, as the Sherlane account names it (`ImportSource`: Manual 0, Photo 1, Pdf 2, QrScan 3,
+    /// PkPass 4, Calendar 5, Text 6, Email 7). Older saved tickets have none; their document says it.
+    enum Source: String, Codable, CaseIterable, Sendable {
+        case manual, photo, pdf, scan, pkpass, calendar, text, email
+
+        /// The number the account sends and takes for this source.
+        var serverValue: Int {
+            switch self {
+            case .manual: return 0
+            case .photo: return 1
+            case .pdf: return 2
+            case .scan: return 3
+            case .pkpass: return 4
+            case .calendar: return 5
+            case .text: return 6
+            case .email: return 7
+            }
+        }
+
+        init?(serverValue: Int) {
+            guard let match = Self.allCases.first(where: { $0.serverValue == serverValue }) else { return nil }
+            self = match
+        }
+
+        /// The file extension of a kept original of this kind (`.pkpass`, `.ics`, `.eml`), nil for the others.
+        var originalExtension: String? {
+            switch self {
+            case .pkpass: return "pkpass"
+            case .calendar: return "ics"
+            case .email: return "eml"
+            default: return nil
+            }
+        }
+
+        /// The content type an original of this kind is uploaded with.
+        var originalContentType: String? {
+            switch self {
+            case .pkpass: return "application/vnd.apple.pkpass"
+            case .calendar: return "text/calendar"
+            case .email: return "message/rfc822"
+            default: return nil
+            }
+        }
+    }
+
 
     enum Validity: Equatable, Sendable {
         case unknown
@@ -219,6 +264,20 @@ struct TicketPass: Codable, Identifiable, Hashable, Sendable {
     var archivedAt: Date? = nil
     /// The user took an expired ticket back out of the archive: it stays in the list.
     var keptOut: Bool? = nil
+    /// The IANA zone the ticket's times are printed in: the zone the details were read or typed in on this phone, or the
+    /// one the file or the Sherlane account names. Nil for tickets saved before 10.12.2026 (shown in the phone's zone).
+    var timeZone: String? = nil
+    /// When the rider marked the ticket as used. On the Sherlane account this is the status Used, which cannot be undone.
+    var usedAt: Date? = nil
+    /// How the ticket came in (photo, PDF, Wallet pass, calendar, email …); nil for older tickets.
+    var source: Source? = nil
+    /// The file as imported when it is not the shown document: a `.pkpass`, `.ics` or `.eml` next to the documents. Kept so
+    /// a signed-in rider's account gets the same file.
+    var originalFile: String? = nil
+    /// The Sherlane upload whose AI reading this ticket waits for (signed in, AI reading switched on). Never sent anywhere else.
+    var readingKey: String? = nil
+    /// The rider checked what the AI read and saved it: the next sync makes the account's ticket from that upload.
+    var readingChecked: Bool? = nil
     let createdAt: Date
     var updatedAt: Date
 
@@ -282,14 +341,26 @@ struct TicketPass: Codable, Identifiable, Hashable, Sendable {
 
     var travelClassText: String? { travelClass.map { L10n.f("Class %@", $0) } }
 
+    var isUsed: Bool { usedAt != nil }
+
+    /// What the Sherlane sync shares of a ticket besides its id: used, its trip, and a checked AI reading. A change of one
+    /// asks for a sync (details stay on each side).
+    var syncFingerprint: String { "\(id)|\(usedAt != nil)|\(tripId ?? "")|\(readingChecked == true)" }
+
+    /// Waiting for an AI reading the rider has not checked yet: the account gets this ticket only once it is checked.
+    var waitsForReading: Bool { readingKey != nil && readingChecked != true }
+
+    /// The zone the ticket's times are shown in: its own when it has one the phone knows, else the phone's.
+    var displayZone: TimeZone { timeZone.flatMap(TimeZone.init(identifier:)) ?? .current }
+
     /// One sentence for VoiceOver.
     var accessibilitySummary: String {
         var parts = [displayTitle]
         if let operatorName { parts.append(operatorName) }
         if hasRoute, let origin, let destination { parts.append(L10n.f("from %1$@ to %2$@", origin, destination)) }
         switch validity() {
-        case .valid(let until): parts.append(until.map { L10n.f("Valid until %@", PassFormat.date($0, end: true)) } ?? L10n.t("Valid now"))
-        case .upcoming(let from): parts.append(L10n.f("Valid from %@", PassFormat.date(from, end: false)))
+        case .valid(let until): parts.append(until.map { L10n.f("Valid until %@", PassFormat.date($0, end: true, zone: displayZone)) } ?? L10n.t("Valid now"))
+        case .upcoming(let from): parts.append(L10n.f("Valid from %@", PassFormat.date(from, end: false, zone: displayZone)))
         case .expired: parts.append(L10n.t("Expired"))
         case .unknown: break
         }
@@ -384,5 +455,33 @@ enum PassFormat {
             return date.formatted(date: .abbreviated, time: .omitted)
         }
         return date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    /// A ticket time in the ticket's own zone (place time). When that zone is not the phone's, the time carries its
+    /// offset ("12 Dec 2026, 10:05 GMT+1"), so it is never read as the phone's clock.
+    static func date(_ date: Date, end: Bool, zone: TimeZone, viewer: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let c = calendar.dateComponents([.hour, .minute], from: date)
+        let dateOnly = (end && c.hour == 23 && c.minute == 59) || (!end && c.hour == 0 && c.minute == 0)
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.timeZone = zone
+        formatter.dateStyle = .medium
+        formatter.timeStyle = dateOnly ? .none : .short
+        var text = formatter.string(from: date)
+        if !dateOnly, zone.secondsFromGMT(for: date) != viewer.secondsFromGMT(for: date) {
+            text += " " + offsetLabel(zone, at: date)
+        }
+        return text
+    }
+
+    /// "GMT+1", "GMT+5:30", "GMT" for a zone at an instant.
+    static func offsetLabel(_ zone: TimeZone, at date: Date) -> String {
+        let seconds = zone.secondsFromGMT(for: date)
+        guard seconds != 0 else { return "GMT" }
+        let sign = seconds < 0 ? "-" : "+"
+        let hours = abs(seconds) / 3600, minutes = (abs(seconds) % 3600) / 60
+        return minutes == 0 ? "GMT\(sign)\(hours)" : String(format: "GMT%@%d:%02d", sign, hours, minutes)
     }
 }

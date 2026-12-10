@@ -109,10 +109,12 @@ struct PublitApp: App {
                     // Opt-in "Sync with iCloud" (#59): saved places, settings and tickets in the person's own iCloud.
                     ICloudSync.shared.attach(favorites: favorites, passes: passes)
                     // The optional Sherlane account: saved trips, favourite stops and usual routes, while signed in.
-                    SherlaneSync.shared.attach(trips: trips, favorites: favorites)
+                    SherlaneSync.shared.attach(trips: trips, favorites: favorites, passes: passes)
                 }
                 .onChange(of: favorites.stops.map(\.id)) { SherlaneSync.shared.syncSoon() }
                 .onChange(of: trips.trips.map(\.id)) { SherlaneSync.shared.syncSoon() }
+                // Tickets: a new or deleted one, "used", its trip, or a checked AI reading (owner, 2026-12-10).
+                .onChange(of: passes.passes.map(\.syncFingerprint)) { SherlaneSync.shared.syncSoon() }
                 .onChange(of: usualRoutes.routes) { _, routes in
                     SherlaneSync.shared.syncSoon()
                     UsualRouteAlarms.shared.scheduleNext(routes: routes)

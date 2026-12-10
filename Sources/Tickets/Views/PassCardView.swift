@@ -77,7 +77,7 @@ struct PassCardView: View {
                 }
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-            ValidityBadge(validity: pass.validity(at: now), foreground: foreground)
+            ValidityBadge(validity: pass.validity(at: now), foreground: foreground, zone: pass.displayZone)
         }
     }
 
@@ -101,8 +101,8 @@ struct PassCardView: View {
     private var detailFields: [(String, String)] {
         var out: [(String, String)] = []
         if pass.hasRoute, let via = pass.via, !via.isEmpty { out.append((L10n.t("Via"), via)) }
-        if let from = pass.validFrom { out.append((L10n.t("Valid from"), PassFormat.date(from, end: false))) }
-        if let until = pass.validUntil { out.append((L10n.t("Valid until"), PassFormat.date(until, end: true))) }
+        if let from = pass.validFrom { out.append((L10n.t("Valid from"), PassFormat.date(from, end: false, zone: pass.displayZone))) }
+        if let until = pass.validUntil { out.append((L10n.t("Valid until"), PassFormat.date(until, end: true, zone: pass.displayZone))) }
         if let passenger = pass.passenger { out.append((L10n.t("Passenger"), passenger)) }
         if let c = pass.travelClassText { out.append((L10n.t("Class"), c)) }
         if let price = pass.price { out.append((L10n.t("Price"), price)) }
@@ -178,6 +178,8 @@ struct PassCardView: View {
 struct ValidityBadge: View {
     let validity: TicketPass.Validity
     let foreground: Color
+    /// The ticket's own zone (place time); the phone's for older tickets.
+    var zone: TimeZone = .current
 
     var body: some View {
         if let content {
@@ -192,7 +194,7 @@ struct ValidityBadge: View {
     private var content: (text: String, icon: String)? {
         switch validity {
         case .valid: return (L10n.t("Valid now"), "checkmark.circle.fill")
-        case .upcoming(let from): return (L10n.f("From %@", PassFormat.date(from, end: false)), "clock")
+        case .upcoming(let from): return (L10n.f("From %@", PassFormat.date(from, end: false, zone: zone)), "clock")
         case .expired: return (L10n.t("Expired"), "xmark.circle")
         case .unknown: return nil
         }

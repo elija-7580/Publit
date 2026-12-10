@@ -11,6 +11,8 @@ struct PassEditorView: View {
 
     let mode: Mode
     var onFinish: (() -> Void)? = nil
+    /// The file as imported when it is not the shown document (a Wallet pass, calendar file or email), kept with the ticket.
+    var original: Data? = nil
 
     @Environment(PassStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -25,8 +27,9 @@ struct PassEditorView: View {
     @State private var choosingLogo = false
     @State private var mappingFields = false
 
-    init(mode: Mode, onFinish: (() -> Void)? = nil) {
+    init(mode: Mode, original: Data? = nil, onFinish: (() -> Void)? = nil) {
         self.mode = mode
+        self.original = original
         self.onFinish = onFinish
         switch mode {
         case .new(let pass, _, _, _, let codes, _):
@@ -287,13 +290,16 @@ struct PassEditorView: View {
     @ViewBuilder
     private func dateRow(_ title: String, _ path: WritableKeyPath<TicketPass, Date?>, end: Bool) -> some View {
         Toggle(title, isOn: Binding(get: { pass[keyPath: path] != nil }, set: { on in
-            let calendar = Calendar.current
+            var calendar = Calendar.current
+            calendar.timeZone = pass.displayZone
             let start = calendar.startOfDay(for: .now)
             pass[keyPath: path] = on ? (end ? calendar.date(byAdding: .second, value: 86_399, to: start) : start) : nil
         }))
         if let value = pass[keyPath: path] {
             DatePicker(title, selection: Binding(get: { value }, set: { pass[keyPath: path] = $0 }))
                 .labelsHidden()
+                // The ticket's own clock (place time): the times printed on it, wherever this iPhone is.
+                .environment(\.timeZone, pass.displayZone)
         }
     }
 
@@ -308,6 +314,10 @@ struct PassEditorView: View {
         switch mode {
         case .new(_, let document, let kind, let page, _, _):
             do {
+                var pass = pass
+                // The times were read or typed on this iPhone's clock unless the file named its own zone.
+                if pass.timeZone == nil { pass.timeZone = TimeZone.current.identifier }
+                if pass.source == nil { pass.source = kind == .pdf ? .pdf : kind == .image ? .photo : .manual }
                 let saved = try await store.add(pass, document: document, kind: kind, page: page, deduplicate: true)
                 guard saved.id == pass.id else {
                     // Another import may have completed during disk I/O; do not silently lose
@@ -316,6 +326,10 @@ struct PassEditorView: View {
                     return
                 }
                 if let logoData { store.setLogo(logoData, source: logoCredit, for: saved.id) }
+                if let original, let ext = pass.source?.originalExtension {
+                    // A kept original over the limit is left out; the ticket itself is saved.
+                    try? await store.setOriginal(original, ext: ext, for: saved.id)
+                }
                 finish()
             } catch {
                 self.error = error.localizedDescription

@@ -17,6 +17,14 @@ struct PassImportView: View {
     @State private var choosingPhoto = false
     @State private var scanning = false
     @State private var readingTask: Task<Void, Never>?
+    /// The file as imported when the ticket is read from something inside it (an email's attachment) or it is not the
+    /// shown document (a Wallet pass, calendar file, email): kept with the ticket, and what a signed-in rider's account gets.
+    @State private var original: Original?
+
+    struct Original {
+        var source: TicketPass.Source
+        var data: Data
+    }
 
     enum Stage {
         case choose
@@ -38,7 +46,7 @@ struct PassImportView: View {
                     readingTask?.cancel()
                     readingTask = Task { await read(data, pdf: true, page: page) }
                 }
-                case .review(let mode): PassEditorView(mode: mode) { dismiss() }
+                case .review(let mode): PassEditorView(mode: mode, original: original?.data) { dismiss() }
                 case .failed(let message):
                     EmptyState(title: L10n.t("This file could not be read."), systemImage: "exclamationmark.triangle", message: message) {
                         Button(L10n.t("Try another file")) { stage = .choose }.buttonStyle(.ink)
@@ -58,7 +66,7 @@ struct PassImportView: View {
         }
         .photosPicker(isPresented: $choosingPhoto, selection: $photo, matching: .images)
         .task { if let sharedURL { await open(sharedURL) } }
-        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image] + Self.walletTypes) { result in
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image] + Self.walletTypes + Self.calendarTypes + Self.emailTypes) { result in
             guard case .success(let url) = result else { return }
             readingTask?.cancel()
             readingTask = Task { await open(url) }
@@ -68,6 +76,7 @@ struct PassImportView: View {
             readingTask?.cancel()
             readingTask = Task {
                 stage = .reading
+                original = nil
                 if let data = try? await item.loadTransferable(type: Data.self) {
                     await read(data, pdf: false, page: 0)
                 } else {
@@ -80,6 +89,7 @@ struct PassImportView: View {
             DocumentScanner { image in
                 scanning = false
                 guard let image, let data = image.jpegData(compressionQuality: 0.9) else { return }
+                original = nil
                 readingTask?.cancel()
                 readingTask = Task { await read(data, pdf: false, page: 0) }
             }
@@ -100,7 +110,7 @@ struct PassImportView: View {
                 }
                 .accessibilityIdentifier("importPhoto")
                 Button { choosingFile = true } label: {
-                    Label(L10n.t("PDF, image or Wallet pass"), systemImage: "doc")
+                    Label(L10n.t("PDF, image, Wallet pass, calendar or email file"), systemImage: "doc")
                 }
                 .accessibilityIdentifier("importFile")
                 if VNDocumentCameraViewController.isSupported {
@@ -109,7 +119,7 @@ struct PassImportView: View {
                     }
                 }
             } footer: {
-                Text("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.")
+                Text("Publit reads the ticket on your iPhone. Signed out, it stays on this iPhone. Signed in to a Sherlane account, the ticket and its file are copied to your account. Codes that change every few seconds only work in the operator's app.")
             }
         }
         .inkList()
@@ -122,51 +132,102 @@ struct PassImportView: View {
         stage = .reading
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
+        original = nil
         do {
             let type = UTType(filenameExtension: url.pathExtension)
-            if url.pathExtension.lowercased() == "pkpass" || Self.walletTypes.contains(where: { type?.conforms(to: $0) == true }) {
-                try await openWalletPass(url)
-                return
-            }
-            guard type?.conforms(to: .pdf) == true || type?.conforms(to: .image) == true else {
+            let ext = url.pathExtension.lowercased()
+            let isWallet = ext == "pkpass" || Self.walletTypes.contains(where: { type?.conforms(to: $0) == true })
+            let isCalendar = ext == "ics" || Self.calendarTypes.contains(where: { type?.conforms(to: $0) == true })
+            let isEmail = ext == "eml" || Self.emailTypes.contains(where: { type?.conforms(to: $0) == true })
+            guard isWallet || isCalendar || isEmail || type?.conforms(to: .pdf) == true || type?.conforms(to: .image) == true else {
                 throw TicketRecognizer.Failure.unreadable
             }
-            let isPDF = type?.conforms(to: .pdf) == true
-            let data = try await Task.detached(priority: .userInitiated) {
-                let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-                guard size <= PassStore.maxDocumentBytes else { throw PassStore.Failure.documentTooLarge }
-                let handle = try FileHandle(forReadingFrom: url)
-                defer { try? handle.close() }
-                let bytes = try handle.read(upToCount: PassStore.maxDocumentBytes + 1) ?? Data()
-                guard bytes.count <= PassStore.maxDocumentBytes else { throw PassStore.Failure.documentTooLarge }
-                guard !bytes.isEmpty else { throw TicketRecognizer.Failure.unreadable }
-                return bytes
-            }.value
+            let data = try await Self.load(url)
             try Task.checkCancellation()
-            guard isPDF else { await read(data, pdf: false, page: 0); return }
-            let count = await Task.detached(priority: .userInitiated) { TicketRecognizer.pageCount(pdf: data) }.value
+            if isWallet {
+                original = Original(source: .pkpass, data: data)
+                try await openWalletPass(data)
+            } else if isCalendar {
+                original = Original(source: .calendar, data: data)
+                try openCalendar(data)
+            } else if isEmail {
+                original = Original(source: .email, data: data)
+                try await openEmail(data)
+            } else {
+                await openDocument(data, pdf: type?.conforms(to: .pdf) == true)
+            }
+        } catch is CancellationError {
+            // Dismissing the import must never turn into a late save.
+        } catch { stage = .failed(error.localizedDescription) }
+    }
+
+    /// A file's bytes, refused above the document limit.
+    private static func load(_ url: URL) async throws -> Data {
+        try await Task.detached(priority: .userInitiated) {
+            let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            guard size <= PassStore.maxDocumentBytes else { throw PassStore.Failure.documentTooLarge }
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let bytes = try handle.read(upToCount: PassStore.maxDocumentBytes + 1) ?? Data()
+            guard bytes.count <= PassStore.maxDocumentBytes else { throw PassStore.Failure.documentTooLarge }
+            guard !bytes.isEmpty else { throw TicketRecognizer.Failure.unreadable }
+            return bytes
+        }.value
+    }
+
+    /// A PDF (page picker for several pages) or an image, read on this iPhone.
+    private func openDocument(_ data: Data, pdf isPDF: Bool) async {
+        guard isPDF else { await read(data, pdf: false, page: 0); return }
+        let count = await Task.detached(priority: .userInitiated) { TicketRecognizer.pageCount(pdf: data) }.value
+        do {
             if count > 1 {
                 if sharedURL != nil, let candidate = try await TicketRecognizer.uniqueTicket(pdf: data, count: count) {
                     await accept(candidate.scan, data: data, pdf: true, page: candidate.page)
                 } else { stage = .pages(data, count: count) }
             } else { await read(data, pdf: true, page: 0) }
         } catch is CancellationError {
-            // Dismissing the import must never turn into a late save.
         } catch { stage = .failed(error.localizedDescription) }
     }
 
     /// Apple Wallet passes (#20), e.g. shared from Wallet, Mail or a rail operator's website.
     static let walletTypes: [UTType] = [UTType("com.apple.pkpass") ?? UTType(filenameExtension: "pkpass")].compactMap { $0 }
+    /// A booking's calendar file (`.ics`).
+    static let calendarTypes: [UTType] = [UTType.calendarEvent, UTType("com.apple.ical.ics"), UTType(filenameExtension: "ics")].compactMap { $0 }
+    /// A saved email (`.eml`).
+    static let emailTypes: [UTType] = [UTType("com.apple.mail.email"), UTType("public.email-message"), UTType(filenameExtension: "eml")].compactMap { $0 }
+
+    /// An email: its attached ticket read as that file, else its text. The email is kept as the ticket's original.
+    private func openEmail(_ data: Data) async throws {
+        let message = try await Task.detached(priority: .userInitiated) { try EmailTicketImport.parse(data) }.value
+        try Task.checkCancellation()
+        guard let attachment = message.ticketAttachment, let kind = attachment.kind else {
+            var pass = EmailTicketImport.pass(fromText: message)
+            if let tripId { pass.tripId = tripId }
+            stage = .review(.new(pass, document: nil, kind: nil, page: 0, codes: [], colorFromTicket: nil))
+            return
+        }
+        switch kind {
+        case .pkpass: try await openWalletPass(attachment.data, source: .email)
+        case .calendar: try openCalendar(attachment.data, source: .email)
+        case .pdf: await openDocument(attachment.data, pdf: true)
+        case .image: await openDocument(attachment.data, pdf: false)
+        }
+    }
+
+    /// A calendar file: the event's times and text, on the check screen. Inside an email, its source is the email.
+    private func openCalendar(_ data: Data, source: TicketPass.Source = .calendar) throws {
+        var pass = try CalendarTicketImport.read(ics: data)
+        pass.source = source
+        if let tripId { pass.tripId = tripId }
+        stage = .review(.new(pass, document: nil, kind: nil, page: 0, codes: [], colorFromTicket: nil))
+    }
 
     /// A Wallet pass: its code exactly as issued and its details, on the check screen.
-    private func openWalletPass(_ url: URL) async throws {
-        let result = try await Task.detached(priority: .userInitiated) { () throws -> WalletPassImport.Result in
-            let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            guard size <= PassStore.maxDocumentBytes else { throw PassStore.Failure.documentTooLarge }
-            return try WalletPassImport.read(pkpass: try Data(contentsOf: url))
-        }.value
+    private func openWalletPass(_ data: Data, source: TicketPass.Source = .pkpass) async throws {
+        let result = try await Task.detached(priority: .userInitiated) { try WalletPassImport.read(pkpass: data) }.value
         try Task.checkCancellation()
         var pass = result.pass
+        pass.source = source
         if let tripId { pass.tripId = tripId }
         // The same pass again: its existing ticket, not a second one.
         if let code = pass.barcode?.dedupeKey, let existing = store.passes.first(where: { $0.barcode?.dedupeKey == code }) {
@@ -205,6 +266,8 @@ struct PassImportView: View {
             // Added from a trip: it belongs to that trip whatever type was recognised,
             // so changing the type on the check screen does not lose the link.
             if let tripId { pass.tripId = tripId }
+            // Read from an email's attachment: the email is the ticket's original.
+            pass.source = original?.source
             if PassStyle.suggested(forOperator: draft.operatorName) == nil, let color = scan.suggestedColor {
                 pass.style = PassStyle(background: color)
             }

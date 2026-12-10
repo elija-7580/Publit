@@ -190,7 +190,7 @@ fun PassCard(p: TicketPass, compact: Boolean, now: Instant = Instant.now(), stor
                     p.operatorName?.let { Text(it.uppercase(), color = label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
                     Text(p.displayTitle, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 }
-                ValidityBadge(p.validity(now), fg)
+                ValidityBadge(p.validity(now), fg, p.displayZone)
             }
             if (p.hasRoute) Row(verticalAlignment = Alignment.Top) {
                 Field(L10n.t("From"), p.origin!!, label, fg, true, Modifier.weight(1f))
@@ -200,8 +200,8 @@ fun PassCard(p: TicketPass, compact: Boolean, now: Instant = Instant.now(), stor
             if (!compact) {
                 val fields = buildList {
                     if (p.hasRoute && !p.via.isNullOrEmpty()) add(L10n.t("Via") to p.via)
-                    p.validFrom?.let { add(L10n.t("Valid from") to PassFormat.date(it, false)) }
-                    p.validUntil?.let { add(L10n.t("Valid until") to PassFormat.date(it, true)) }
+                    p.validFrom?.let { add(L10n.t("Valid from") to PassFormat.date(it, false, p.displayZone)) }
+                    p.validUntil?.let { add(L10n.t("Valid until") to PassFormat.date(it, true, p.displayZone)) }
                     p.passenger?.let { add(L10n.t("Passenger") to it) }
                     p.travelClassText?.let { add(L10n.t("Class") to it) }
                     p.price?.let { add(L10n.t("Price") to it) }
@@ -227,10 +227,10 @@ private fun Field(title: String, value: String, label: Color, fg: Color, big: Bo
 }
 
 @Composable
-private fun ValidityBadge(v: TicketPass.Validity, fg: Color) {
+private fun ValidityBadge(v: TicketPass.Validity, fg: Color, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) {
     val (text, icon) = when (v) {
         is TicketPass.Validity.Valid -> L10n.t("Valid now") to Icons.Filled.CheckCircle
-        is TicketPass.Validity.Upcoming -> L10n.f("From %@", PassFormat.date(v.from, false)) to Icons.Filled.Schedule
+        is TicketPass.Validity.Upcoming -> L10n.f("From %@", PassFormat.date(v.from, false, zone)) to Icons.Filled.Schedule
         is TicketPass.Validity.Expired -> L10n.t("Expired") to Icons.Filled.Cancel
         TicketPass.Validity.Unknown -> return
     }
@@ -270,7 +270,9 @@ fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: 
 
 /** One pass with its code, details, original and actions (PassDetailView on iOS). Screen at full brightness for the gate. */
 @Composable
-fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: ((TicketPass, onward: Boolean) -> Unit)? = null, onEdit: (String) -> Unit) {
+/** [onCheck] opens the editor with a changed copy to check (an AI reading, pasted text), signed in only. */
+fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: ((TicketPass, onward: Boolean) -> Unit)? = null,
+                     onCheck: (TicketPass) -> Unit = {}, onEdit: (String) -> Unit) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
     val p = passes.firstOrNull { it.id == id }
@@ -283,6 +285,9 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
     var fullCode by remember { mutableStateOf(false) }
     var original by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmUsed by remember { mutableStateOf(false) }
+    val linked by io.github.elija7580.publit.sherlane.AccountSync.passesOnAccount.collectAsStateWithLifecycle()
+    val shareContext = LocalContext.current
     if (p == null) { LaunchedEffect(Unit) { onBack() }; return }
     if (fullCode) {
         BackHandler { fullCode = false }
@@ -300,7 +305,32 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PassCard(p, compact = false, store = store) { PassCode(store, p, onTap = { fullCode = true }) }
+            p.usedAt?.let { used ->
+                Text(L10n.f("Used on %@", PassFormat.date(used, false, p.displayZone)), color = ink.muted, fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp, modifier = Modifier.padding(horizontal = 8.dp))
+            }
+            // Times printed in another zone than this phone's: say which.
+            if (p.timeZone != null && (p.validFrom != null || p.validUntil != null) &&
+                p.displayZone.rules.getOffset(Instant.now()) != ZoneId.systemDefault().rules.getOffset(Instant.now())) {
+                Text(L10n.f("Times are in the ticket's time zone (%@).", p.displayZone.id), color = ink.muted, fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = 8.dp))
+            }
             if (p.document != null) OutlinedSurfaceButton(L10n.t("Show original")) { original = true }
+            if (!p.isUsed) OutlinedSurfaceButton(L10n.t("Mark as used")) { confirmUsed = true }
+            // The Wallet pass, calendar file or email the ticket came from, to open in another app.
+            val imported = store.originalFile(p)?.takeIf { it.isFile }
+            val importedType = p.source?.originalContentType
+            if (imported != null && importedType != null) OutlinedSurfaceButton(L10n.t("Open the imported file")) {
+                runCatching {
+                    val dir = java.io.File(shareContext.cacheDir, "share").apply { mkdirs() }
+                    val copy = java.io.File(dir, "ticket." + imported.extension).also { imported.copyTo(it, overwrite = true) }
+                    val uri = androidx.core.content.FileProvider.getUriForFile(shareContext, shareContext.packageName + ".files", copy)
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType(importedType)
+                        .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    shareContext.startActivity(android.content.Intent.createChooser(send, L10n.t("Open the imported file")))
+                }
+            }
+            io.github.elija7580.publit.sherlane.PassAccountSection(store, p, onCheck)
             // Plan around this ticket (iOS Publit#23, #24): the way to its start, or on from its end.
             if (onPlan != null && (p.origin != null || p.destination != null)) {
                 var choose by remember { mutableStateOf(false) }
@@ -323,9 +353,17 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
     }
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false },
         title = { Text(L10n.t("Delete this ticket?")) },
-        text = { Text(L10n.t("The copy and its original are removed from this iPhone.").replace("iPhone", "Android")) },
+        text = {
+            Text((if (p.id in linked) L10n.t("The copy and its original are removed from this iPhone and from your Sherlane account. A used or expired ticket stays on the account as a record.")
+                  else L10n.t("The copy and its original are removed from this iPhone.")).replace("iPhone", "Android"))
+        },
         confirmButton = { TextButton({ confirmDelete = false; store.remove(p.id); onBack() }) { Text(L10n.t("Delete ticket"), color = ink.danger) } },
         dismissButton = { TextButton({ confirmDelete = false }) { Text(L10n.t("Cancel")) } })
+    if (confirmUsed) AlertDialog(onDismissRequest = { confirmUsed = false },
+        title = { Text(L10n.t("Mark this ticket as used?")) },
+        text = { Text(L10n.t("This can't be undone. On your Sherlane account the ticket is marked as used too.")) },
+        confirmButton = { TextButton({ confirmUsed = false; store.markUsed(p.id) }) { Text(L10n.t("Mark as used")) } },
+        dismissButton = { TextButton({ confirmUsed = false }) { Text(L10n.t("Cancel")) } })
 }
 
 @Composable
@@ -396,11 +434,13 @@ fun PassArchiveScreen(store: PassStore, onBack: () -> Unit, onOpen: (String) -> 
 }
 
 /** A ticket being added: the read pass, its original and the recognised lines for field assignment. */
-class PendingImport(val pass: TicketPass, val bytes: ByteArray?, val kind: TicketPass.Document.Kind?, val page: Int, val scan: TicketScan?)
+/** A ticket to check before it is saved. [original] is the file as imported when it is not the shown document (Wallet pass, calendar file, email). */
+class PendingImport(val pass: TicketPass, val bytes: ByteArray?, val kind: TicketPass.Document.Kind?, val page: Int, val scan: TicketScan?,
+                    val original: ByteArray? = null)
 
 /** Adding a ticket (PassImportView on iOS): a PDF or image file, a photo, or a scan of a paper ticket. */
 @Composable
-fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRead: (PendingImport) -> Unit) {
+fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, sharedUri: Uri? = null, onRead: (PendingImport) -> Unit) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     var busy by remember { mutableStateOf(false) }
@@ -410,25 +450,55 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
     var job by remember { mutableStateOf<Pair<Uri, Boolean>?>(null) }
     var pickPage by remember { mutableStateOf<Int?>(null) }
 
+    // The email a ticket was read from: kept as the ticket's original (what a signed-in rider's account gets).
+    var email by remember { mutableStateOf<ByteArray?>(null) }
+
     fun finish(bytes: ByteArray, pdf: Boolean, page: Int, s: TicketScan) {
         val draft = TicketTextParser.parse(s.lines, s.barcodes, strictValidity = pdf)
-        onRead(PendingImport(io.github.elija7580.publit.tickets.TicketPass.of(draft, s.barcodes.firstOrNull()).copy(tripId = tripId), bytes,
-            if (pdf) TicketPass.Document.Kind.PDF else TicketPass.Document.Kind.IMAGE, page, s))
+        val pass = io.github.elija7580.publit.tickets.TicketPass.of(draft, s.barcodes.firstOrNull())
+            .copy(tripId = tripId, source = if (email != null) TicketPass.Source.EMAIL else null)
+        onRead(PendingImport(pass, bytes, if (pdf) TicketPass.Document.Kind.PDF else TicketPass.Document.Kind.IMAGE, page, s, original = email))
     }
 
     LaunchedEffect(job, pickPage) {
         val (uri, pdfHint) = job ?: return@LaunchedEffect
         busy = true; error = null
         try {
-            val bytes = loaded ?: withContext(Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: throw TicketRecognizer.Unreadable()
+            var bytes = loaded ?: withContext(Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: throw TicketRecognizer.Unreadable()
             if (bytes.size > PassStore.MAX_DOCUMENT_BYTES) throw PassStore.TooLarge()
             loaded = bytes
+            val type = ctx.contentResolver.getType(uri)?.lowercase().orEmpty()
+            val name = uri.lastPathSegment?.lowercase().orEmpty()
+            var pdfFromEmail = false
+            // A saved email (owner, 2026-12-10): its attached ticket is read as that file, else its text.
+            if (email == null && (type == "message/rfc822" || name.endsWith(".eml") || io.github.elija7580.publit.tickets.EmailTicketImport.looksLikeEmail(bytes))) {
+                val message = withContext(Dispatchers.Default) { io.github.elija7580.publit.tickets.EmailTicketImport.parse(bytes) }
+                email = bytes
+                val attachment = message.ticketAttachment
+                if (attachment == null) {
+                    onRead(PendingImport(io.github.elija7580.publit.tickets.EmailTicketImport.passFromText(message).copy(tripId = tripId),
+                        null, null, 0, null, original = bytes)); return@LaunchedEffect
+                }
+                bytes = attachment.data
+                loaded = bytes
+                pdfFromEmail = attachment.kind == io.github.elija7580.publit.tickets.EmailTicketImport.Kind.PDF
+                if (attachment.kind == io.github.elija7580.publit.tickets.EmailTicketImport.Kind.CALENDAR) {
+                    val p = io.github.elija7580.publit.tickets.CalendarTicketImport.read(bytes)
+                    onRead(PendingImport(p.copy(tripId = tripId, source = TicketPass.Source.EMAIL), null, null, 0, null, original = email)); return@LaunchedEffect
+                }
+            }
+            // A booking's calendar file (owner, 2026-12-10): the event's times and text.
+            if (email == null && (type == "text/calendar" || name.endsWith(".ics") || String(bytes, 0, minOf(bytes.size, 64), Charsets.ISO_8859_1).trimStart().startsWith("BEGIN:VCALENDAR"))) {
+                val p = io.github.elija7580.publit.tickets.CalendarTicketImport.read(bytes)
+                onRead(PendingImport(p.copy(tripId = tripId), null, null, 0, null, original = bytes)); return@LaunchedEffect
+            }
             // A Wallet pass (.pkpass, iOS Publit#20): its code and fields as they are, no recognition needed.
             if (io.github.elija7580.publit.tickets.WalletPassImport.isZip(bytes)) {
                 val r = withContext(Dispatchers.Default) { io.github.elija7580.publit.tickets.WalletPassImport.read(bytes) }
-                onRead(PendingImport(r.pass.copy(tripId = tripId), null, null, 0, null)); return@LaunchedEffect
+                val source = if (email != null) TicketPass.Source.EMAIL else TicketPass.Source.PKPASS
+                onRead(PendingImport(r.pass.copy(tripId = tripId, source = source), null, null, 0, null, original = email ?: bytes)); return@LaunchedEffect
             }
-            val pdf = pdfHint || (bytes.size > 4 && String(bytes, 0, 4) == "%PDF")
+            val pdf = pdfHint || pdfFromEmail || (bytes.size > 4 && String(bytes, 0, 4) == "%PDF")
             val tmp = File(ctx.cacheDir, "import." + if (pdf) "pdf" else "img").apply { writeBytes(bytes) }
             if (!pdf) { finish(bytes, false, 0, TicketRecognizer.scan(tmp, false, 0)); return@LaunchedEffect }
             val count = TicketRecognizer.pageCount(tmp)
@@ -447,11 +517,13 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
         }
     }
 
-    val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { loaded = null; pickPage = null; job = it to (ctx.contentResolver.getType(it) == "application/pdf") } }
-    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> u?.let { loaded = null; pickPage = null; job = it to false } }
+    val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { loaded = null; email = null; pickPage = null; job = it to (ctx.contentResolver.getType(it) == "application/pdf") } }
+    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> u?.let { loaded = null; email = null; pickPage = null; job = it to false } }
     val scanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        TicketVision.scannedPdf(r.data)?.let { loaded = null; pickPage = null; job = it to true }
+        TicketVision.scannedPdf(r.data)?.let { loaded = null; email = null; pickPage = null; job = it to true }
     }
+    // A file opened in Publit from another app (Files, Mail, a browser): read like a picked one.
+    LaunchedEffect(sharedUri) { sharedUri?.let { loaded = null; email = null; pickPage = null; job = it to false } }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -479,8 +551,9 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
                     }
                 }
                 else -> {
-                    ImportOption(Icons.Filled.Description, L10n.t("PDF, image or Wallet pass")) {
-                        file.launch(arrayOf("application/pdf", "image/*", "application/vnd.apple.pkpass", "application/vnd-com.apple.pkpass", "application/zip", "application/octet-stream"))
+                    ImportOption(Icons.Filled.Description, L10n.t("PDF, image, Wallet pass, calendar or email file")) {
+                        file.launch(arrayOf("application/pdf", "image/*", "application/vnd.apple.pkpass", "application/vnd-com.apple.pkpass", "application/zip",
+                            "text/calendar", "message/rfc822", "application/octet-stream"))
                     }
                     ImportOption(Icons.Filled.Image, L10n.t("Photo or screenshot")) { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                     if (TicketVision.canScanPaper) ImportOption(Icons.Filled.DocumentScanner, L10n.t("Scan a paper ticket")) {
@@ -488,7 +561,7 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
                         TicketVision.startPaperScan(activity, { scanner.launch(androidx.activity.result.IntentSenderRequest.Builder(it).build()) }) { e -> error = e }
                     }
                     error?.let { Text(it, color = ink.danger) }
-                    Text(L10n.t("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.").replace("iPhone", "Android"),
+                    Text(L10n.t("Publit reads the ticket on your iPhone. Signed out, it stays on this iPhone. Signed in to a Sherlane account, the ticket and its file are copied to your account. Codes that change every few seconds only work in the operator's app.").replace("iPhone", "Android"),
                         color = ink.muted, fontSize = 13.sp)
                 }
             }
@@ -504,15 +577,18 @@ private fun ImportOption(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 }
 
 private val editDate = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
-private fun fmt(i: Instant?) = i?.atZone(ZoneId.systemDefault())?.format(editDate) ?: ""
+/** A ticket time as typed, on the ticket's own clock (place time). */
+private fun fmt(i: Instant?, zone: ZoneId = ZoneId.systemDefault()) = i?.atZone(zone)?.format(editDate) ?: ""
 
 /** Checking and editing a ticket (PassEditorView on iOS); for a new one, recognised lines can be assigned to fields. */
 @Composable
 fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, onCancel: () -> Unit, onSaved: (TicketPass) -> Unit) {
     val ink = LocalInk.current
     var p by remember { mutableStateOf(initial.pass) }
-    var from by remember { mutableStateOf(fmt(p.validFrom)) }
-    var until by remember { mutableStateOf(fmt(p.validUntil)) }
+    // The ticket's own zone: the times printed on it, wherever this phone is.
+    val zone = initial.pass.displayZone
+    var from by remember { mutableStateOf(fmt(p.validFrom, zone)) }
+    var until by remember { mutableStateOf(fmt(p.validUntil, zone)) }
     var error by remember { mutableStateOf<String?>(null) }
     // Logo: the ticket's own (from its Wallet pass), kept or removed. Publit no longer looks up logos on Wikidata,
     // Wikimedia Commons or Google: it calls no server but ours.
@@ -524,10 +600,16 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
             TextButton(onCancel) { Text(L10n.t("Cancel"), color = ink.ink) }
             Text(L10n.t(if (isNew) "Add ticket" else "Edit ticket"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             TextButton({
-                val vf = if (from.isBlank()) null else TicketTextParser.date(from, false)
-                val vu = if (until.isBlank()) null else TicketTextParser.date(until, true)
+                val vf = if (from.isBlank()) null else TicketTextParser.date(from, false, zone)
+                val vu = if (until.isBlank()) null else TicketTextParser.date(until, true, zone)
                 if (vf != null && vu != null && vu < vf) { error = L10n.t("The end date must not be before the start date."); return@TextButton }
-                val final = p.copy(validFrom = vf, validUntil = vu)
+                var final = p.copy(validFrom = vf, validUntil = vu)
+                if (isNew) {
+                    // The times were read or typed on this phone's clock unless the file named its own zone.
+                    final = final.copy(timeZone = final.timeZone ?: zone.id, source = final.source ?: when (initial.kind) {
+                        TicketPass.Document.Kind.PDF -> TicketPass.Source.PDF; TicketPass.Document.Kind.IMAGE -> TicketPass.Source.PHOTO; null -> TicketPass.Source.MANUAL
+                    })
+                }
                 try {
                     val saved = if (isNew) {
                         val before = store.passes.value.size
@@ -536,6 +618,9 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                         s
                     } else { store.update(final); final }
                     if (removeLogo) store.setLogo(saved.id, null, null)
+                    // The file as imported is kept with the ticket; one over the limit is left out, the ticket itself is saved.
+                    val ext = final.source?.originalExtension
+                    if (isNew && initial.original != null && ext != null) runCatching { store.setOriginal(saved.id, initial.original, ext) }
                     onSaved(saved)
                 } catch (e: Exception) { error = e.message ?: L10n.t("Ticket could not be saved") }
             }) { Text(L10n.t("Save"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
@@ -543,7 +628,7 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (isNew) item { Text(L10n.t("Read on your iPhone. Check every detail before you save.").replace("iPhone", "Android"), color = ink.muted, fontSize = 13.sp) }
             error?.let { item { Text(it, color = ink.danger) } }
-            item { PassCard(p.copy(validFrom = TicketTextParser.date(from, false), validUntil = TicketTextParser.date(until, true)), compact = true) }
+            item { PassCard(p.copy(validFrom = TicketTextParser.date(from, false, zone), validUntil = TicketTextParser.date(until, true, zone)), compact = true) }
             val lines = initial.scan?.lines.orEmpty()
             if (lines.isNotEmpty()) item {
                 Group(L10n.t("Assign fields on the ticket")) {

@@ -73,9 +73,50 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    /**
+     * A booking's calendar file, a saved email, a PDF or a picture opened in or shared to Publit (owner, 2026-12-10): copied for the
+     * ticket import as "ticketfile:<ext>", read on this phone like a picked file. Nothing is uploaded here.
+     */
+    private fun ticketFile(i: android.content.Intent?): Boolean {
+        @Suppress("DEPRECATION")
+        fun stream(i: android.content.Intent): android.net.Uri? =
+            if (android.os.Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)
+            else i.getParcelableExtra<android.os.Parcelable>(android.content.Intent.EXTRA_STREAM) as? android.net.Uri
+        if (i == null) return false
+        val uri: android.net.Uri = when (i.action) {
+            android.content.Intent.ACTION_VIEW -> i.data
+            android.content.Intent.ACTION_SEND -> stream(i)
+            else -> null
+        } ?: return false
+        if (uri.scheme !in setOf("content", "file")) return false
+        val type = (i.type ?: contentResolver.getType(uri))?.lowercase().orEmpty()
+        val name = uri.lastPathSegment?.lowercase().orEmpty()
+        val ext = when {
+            "pkpass" in type || name.endsWith(".pkpass") -> "pkpass"
+            type == "text/calendar" || name.endsWith(".ics") -> "ics"
+            type == "message/rfc822" || name.endsWith(".eml") -> "eml"
+            type == "application/pdf" || name.endsWith(".pdf") -> "pdf"
+            type.startsWith("image/") -> "img"
+            else -> return false
+        }
+        lifecycleScope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching false
+                    if (bytes.isEmpty() || bytes.size > io.github.elija7580.publit.tickets.PassStore.MAX_DOCUMENT_BYTES) return@runCatching false
+                    cacheDir.listFiles { f -> f.name.startsWith("opened-ticket.") }?.forEach { it.delete() }
+                    java.io.File(cacheDir, "opened-ticket.$ext").writeBytes(bytes); true
+                }.getOrDefault(false)
+            }
+            openTrip.value = if (ok) "ticketfile:$ext" else "ticketfile:"
+        }
+        return true
+    }
+
     /** A place shared or opened from another app: a route there (as "place:" for the app's navigation). */
     private fun shared(i: android.content.Intent?) {
         if (walletPass(i)) return
+        if (ticketFile(i)) return
         // The way back from the browser's Sign in with Apple (the optional Sherlane account).
         if (i?.data?.let(io.github.elija7580.publit.data.SherlaneAuth::handleReturn) == true) return
         // publit:// links and https://publit.eu/open/#… links from iPhone or Android.

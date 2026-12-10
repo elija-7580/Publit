@@ -81,6 +81,26 @@ struct SherlaneImportedTicket: Decodable, Identifiable, Equatable, Sendable {
     let validTo: String?
     let timeZoneId: String?
     let validityHasTime: Bool?
+    // The fields the ticket sync reads (`ImportedTicketResponse`). The list leaves `rawPayload` and `payloadBytes` out; a
+    // single ticket (`GET importedtickets/{id}`) has them.
+    var clientId: String? = nil
+    /// `ImportSource` as its number.
+    var source: Int? = nil
+    var rawPayload: String? = nil
+    /// `BarcodeSymbology`: QrCode 0, Aztec 1, Pdf417 2, DataMatrix 3, Code128 4, Code39 5, Ean13 6, Itf 7.
+    var payloadSymbology: Int? = nil
+    /// `TicketFormat`: QR 0, Barcode 1, PDF 2, NFC 3, Reference 4.
+    var payloadFormat: Int? = nil
+    /// The code's bytes, base64.
+    var payloadBytes: String? = nil
+    var payloadBytesExact: Bool? = nil
+    /// `GateCodeKind`: None 0, OriginalImage 1, VerifiedRedraw 2. Above None, `GET importedtickets/{id}/code` has the image.
+    var gateKind: Int? = nil
+    var sourceFileContentType: String? = nil
+    var filesRemovedAt: String? = nil
+    var journeyId: Int? = nil
+    var createdAt: String? = nil
+    var updatedAt: String? = nil
 
     var name: String {
         if let name = ticketName?.trimmingCharacters(in: .whitespaces), !name.isEmpty { return name }
