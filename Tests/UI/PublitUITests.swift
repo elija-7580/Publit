@@ -341,11 +341,15 @@ final class PublitUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    // MARK: Website screenshots (English, for every language of the site)
+    // MARK: Website screenshots (English by default; WEB_SHOT_LANG=de for the German pages of the site)
 
-    private func english(_ env: [String: String]) -> XCUIApplication {
+    /// Language of the website shots (TEST_RUNNER_WEB_SHOT_LANG in design.yml, input "lang").
+    private var webLang: String { ProcessInfo.processInfo.environment["WEB_SHOT_LANG"] ?? "en" }
+
+    private func website(_ env: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                               "-AppleLanguages", "(\(webLang))", "-AppleLocale", webLang == "de" ? "de_AT" : "en_GB"]
         app.launchEnvironment = env
         app.launch()
         return app
@@ -354,7 +358,7 @@ final class PublitUITests: XCTestCase {
     /// Route preview, live trip (panel down, up) and the live trip overview map.
     private func websiteTripShots(dark: Bool) {
         let suffix = dark ? "-dark" : ""
-        var app = english(["PUBLIT_UI_SAMPLE": "route", "PUBLIT_UI_DARK": dark ? "1" : "0"])
+        var app = website(["PUBLIT_UI_SAMPLE": "route", "PUBLIT_UI_DARK": dark ? "1" : "0"])
         allowLocation()
         sleep(6)
         snap("web-route\(suffix)")
@@ -363,7 +367,7 @@ final class PublitUITests: XCTestCase {
         snap("web-route-steps\(suffix)")
         app.terminate()
 
-        app = english(["PUBLIT_UI_SAMPLE": "live", "PUBLIT_UI_DARK": dark ? "1" : "0"])
+        app = website(["PUBLIT_UI_SAMPLE": "live", "PUBLIT_UI_DARK": dark ? "1" : "0"])
         allowLocation()
         sleep(8)
         snap("web-live\(suffix)")
@@ -386,7 +390,7 @@ final class PublitUITests: XCTestCase {
     /// Nearby, Plan, Tickets, Saved and the map with a category search.
     private func websiteStartShots(dark: Bool) {
         let suffix = dark ? "-dark" : ""
-        let app = english(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0"])
+        let app = website(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0"])
         allowLocation()
         sleep(8)
         snap("web-nearby\(suffix)")
@@ -401,7 +405,7 @@ final class PublitUITests: XCTestCase {
         snap("web-saved\(suffix)")
         app.tab(0).tap()
         sleep(1)
-        let map = app.buttons["Station map"]
+        let map = app.buttons[webLang == "de" ? "Haltestellenkarte" : "Station map"]
         if map.waitForExistence(timeout: 5) {
             map.tap()
             sleep(6)
@@ -680,7 +684,7 @@ final class PublitUITests: XCTestCase {
     func testF29WebsiteMissed() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.1617, longitude: 11.5866))
         for dark in [false, true] {
-            let app = english(["PUBLIT_UI_SAMPLE": "live-missed", "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": "0"])
+            let app = website(["PUBLIT_UI_SAMPLE": "live-missed", "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": "0"])
             allowLocation()
             sleep(6)
             let window = app.windows.firstMatch
@@ -695,7 +699,7 @@ final class PublitUITests: XCTestCase {
     }
 
     func testF28WebsiteExtras() {
-        var app = english(["PUBLIT_UI_SAMPLE": "passes", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"])
+        var app = website(["PUBLIT_UI_SAMPLE": "passes", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"])
         sleep(4)
         snap("web-passes")
         let card = app.buttons["passCard"].firstMatch
@@ -705,11 +709,11 @@ final class PublitUITests: XCTestCase {
             snap("web-pass-detail")
         }
         app.terminate()
-        app = english(["PUBLIT_UI_SAMPLE": "widget", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"])
+        app = website(["PUBLIT_UI_SAMPLE": "widget", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"])
         sleep(4)
         snap("web-widgets")
         app.terminate()
-        app = english(["PUBLIT_UI_SAMPLE": "widget", "PUBLIT_UI_DARK": "1", "PUBLIT_UI_LARGE": "0"])
+        app = website(["PUBLIT_UI_SAMPLE": "widget", "PUBLIT_UI_DARK": "1", "PUBLIT_UI_LARGE": "0"])
         sleep(4)
         snap("web-widgets-dark")
         app.terminate()
