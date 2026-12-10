@@ -80,6 +80,7 @@ struct TravelStatsSections: View {
             .foregroundStyle(tint ?? Color.ink)
             .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -90,17 +91,19 @@ struct TravelStatsSections: View {
     }
 
     private func barChart(_ s: TravelStats.Summary) -> some View {
-        let lo = s.bars.first?.index ?? 0, hi = s.bars.last?.index ?? 0
+        // Categorical x (one string per bar, in order): numeric x with .ratio widths drew no bars.
+        let keys = s.bars.map { String($0.index) }
+        let ticks = Set(axisValues(s.bars).map(String.init))
         return Chart(s.bars) { bar in
-            BarMark(x: .value("Period", Double(bar.index)), y: .value("Trips", bar.trips), width: .ratio(0.7))
+            BarMark(x: .value("Period", String(bar.index)), y: .value("Trips", bar.trips), width: .ratio(0.7))
                 .foregroundStyle(bar.isCurrent ? Color.ink : Color.ink.opacity(0.35))
                 .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
         }
-        .chartXScale(domain: (Double(lo) - 0.5)...(Double(hi) + 0.5))
+        .chartXScale(domain: keys)
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks(values: axisValues(s.bars).map(Double.init)) { value in
-                AxisValueLabel { if let i = value.as(Double.self) { Text(verbatim: label(Int(i))) } }.font(.caption2)
+            AxisMarks(values: keys.filter { ticks.contains($0) }) { value in
+                AxisValueLabel { if let k = value.as(String.self), let i = Int(k) { Text(verbatim: label(i)) } }.font(.caption2)
             }
         }
         .frame(height: 110)
@@ -224,28 +227,36 @@ struct TravelStatsSections: View {
 
     // MARK: When
 
-    private struct HeatCell: Identifiable {
-        var id: String { "\(day)|\(part)" }
-        let day: String, part: String, trips: Int
-    }
-
     private func heatSection(_ s: TravelStats.Summary) -> some View {
         let days = Self.weekdays()
         let parts = [L10n.t("6–9"), L10n.t("9–16"), L10n.t("16–19"), L10n.t("Evening")]
-        let cells = parts.indices.flatMap { p in days.indices.map { d in HeatCell(day: days[d], part: parts[p], trips: s.heat[p][d]) } }
         let top = max(1, s.heatMax)
+        // A plain grid: Swift Charts' RectangleMark with two categorical axes drew thin bars under the labels.
         return Section {
-            Chart(cells) { c in
-                RectangleMark(x: .value("Day", c.day), y: .value("Time", c.part), width: .ratio(0.9), height: .ratio(0.85))
-                    .foregroundStyle(c.trips == 0 ? Color.inkFill : Color.ink.opacity(0.15 + 0.85 * Double(c.trips) / Double(top)))
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            Grid(alignment: .leading, horizontalSpacing: 4, verticalSpacing: 4) {
+                GridRow {
+                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                    ForEach(days.indices, id: \.self) { d in
+                        Text(verbatim: days[d]).font(.caption2).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                ForEach(parts.indices, id: \.self) { p in
+                    GridRow {
+                        Text(verbatim: parts[p]).font(.caption2).foregroundStyle(.secondary)
+                            .lineLimit(1).fixedSize()
+                        ForEach(days.indices, id: \.self) { d in
+                            let n = s.heat[p][d]
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(n == 0 ? Color.inkFill : Color.ink.opacity(0.15 + 0.85 * Double(n) / Double(top)))
+                                .frame(height: 22)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
             }
-            .chartXScale(domain: days)
-            .chartYScale(domain: parts)
-            .chartXAxis { AxisMarks(position: .top) { _ in AxisValueLabel().font(.caption2) } }
-            .chartYAxis { AxisMarks(position: .leading) { _ in AxisValueLabel().font(.caption2) } }
-            .frame(height: 130)
             .padding(.vertical, 4)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("When you travel"))
         } header: {
             Text("When you travel")
