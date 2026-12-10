@@ -11,9 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -120,15 +119,10 @@ fun FlaggedBoards(flagged: List<FlaggedStop>, now: Instant, onOpenStop: (SavedPl
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         flagged.forEach { f ->
             InkCard {
-                var menu by remember { mutableStateOf(false) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { onOpenStop(f.place) }) { StationHeader(f.group, nearest = false) }
-                    Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, L10n.t("More")) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text(L10n.t("Remove"), color = ink.danger) }, onClick = { menu = false; onRemove(f.place) })
-                        }
-                    }
+                    // The filled star unsaves the stop, as on its board (owner, 10.12.2026).
+                    IconButton(onClick = { onRemove(f.place) }) { ConfirmIcon(true, Icons.Filled.Star, Icons.Filled.StarBorder, L10n.t("Saved")) }
                 }
                 when {
                     f.boardError != null && f.departures.isEmpty() -> Text(f.boardError, color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(16.dp))

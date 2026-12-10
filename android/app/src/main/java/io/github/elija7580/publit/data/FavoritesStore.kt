@@ -243,7 +243,15 @@ class FavoritesStore(private val prefs: SharedPreferences) {
     fun set(place: SavedPlace, role: PlaceRole) = savePlaces(SavedPlaces.set(_state.value.items, place, role))
     fun clear(role: PlaceRole) = savePlaces(_state.value.items.filter { it.role != role })
 
-    fun toggle(place: SavedPlace) = savePlaces(SavedPlaces.toggle(_state.value.items, place))
+    /**
+     * Saves [place], or removes it when it is saved already. One more saved stop is not added when [MAX_SAVED_STOPS] stops
+     * and docks are saved together (owner, 10.12.2026; see [canAddStop]); the caller says so. Places and shortcuts have no limit.
+     */
+    fun toggle(place: SavedPlace): Unit {
+        val s = _state.value
+        if (place.isStop && place.role == null && !s.contains(place) && !canAddStop()) return
+        savePlaces(SavedPlaces.toggle(s.items, place))
+    }
 
     // Own shortcuts (iOS Publit#22).
     /** Adds `place` as a shortcut, or makes the saved place one. */
@@ -271,11 +279,11 @@ class FavoritesStore(private val prefs: SharedPreferences) {
 
     // Saved docks (10.12.2026): on this phone only, by their durable key.
     fun containsDock(key: String) = _state.value.docks.any { it.key == key }
-    /** Whether one more dock fits: at most [MAX_DOCKS] are saved (10.12.2026). */
-    fun canAddDock() = _state.value.docks.size < MAX_DOCKS
-    /** Saves [dock], or removes it when a dock with its key is saved already. An 11th dock is not added (see [canAddDock]); the caller says so. */
+    /** Whether one more stop fits: saved stops and saved docks together are at most [MAX_SAVED_STOPS] (owner, 10.12.2026). Nobody loses what they already saved above it. */
+    fun canAddStop() = _state.value.let { it.stops.size + it.docks.size } < MAX_SAVED_STOPS
+    /** Saves [dock], or removes it when a dock with its key is saved already. An 11th stop or dock is not added (see [canAddStop]); the caller says so. */
     fun toggle(dock: SavedDock) = saveDocks(_state.value.docks.let { d ->
-        if (d.any { it.key == dock.key }) d.filter { it.key != dock.key } else if (d.size >= MAX_DOCKS) d else d + dock
+        if (d.any { it.key == dock.key }) d.filter { it.key != dock.key } else if (!canAddStop()) d else d + dock
     })
     fun removeDock(key: String) = saveDocks(_state.value.docks.filter { it.key != key })
 
@@ -303,7 +311,7 @@ class FavoritesStore(private val prefs: SharedPreferences) {
         const val LINES_KEY = "publit.lines.v1"
         const val CONNECTIONS_KEY = "publit.connections.v1"
         const val DOCKS_KEY = "publit.docks.v1"
-        /** Most saved bike and scooter docks (owner, 10.12.2026). */
-        const val MAX_DOCKS = 10
+        /** Most saved stops, bike and scooter docks included (owner, 10.12.2026). */
+        const val MAX_SAVED_STOPS = 10
     }
 }

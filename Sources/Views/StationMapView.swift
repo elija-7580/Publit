@@ -492,6 +492,9 @@ struct StationMapView: View {
     @State private var plannerTop: CGFloat = 0
     /// How much of the screen the planner's routes panel covers from the bottom.
     @State private var plannerBottom: CGFloat = TripPanelMetrics.peek
+    /// The Map tab's root hides the navigation bar, and with it the system search field: a tap on the map's own search bar
+    /// (`rootSearchBar`) shows it until the search ends.
+    @State private var searchBarShown = false
 
     init(embedded: Bool = false, leadingInset: CGFloat = 0, root: Bool = false, takesFocus: Bool = false) {
         self.embedded = embedded
@@ -503,6 +506,11 @@ struct StationMapView: View {
     /// The planner is open on this map (the Map tab's root on iPhone).
     private var planning: Bool { root && app.mapPlanner }
 
+    /// The planner's routes are drawn on the map (owner, 2026-12-10, as on Android): only the stops that matter show, the
+    /// ones `WideRoutesMap` marks (start, each ride's boarding, change and alighting stop, destination). Station pins, hubs,
+    /// lines, vehicles, bike docks and notice pins leave the transit map under them and come back when the planner closes.
+    private var routesShown: Bool { planning && plannedRoutes?.list.isEmpty == false }
+
     private var look: MapLook {
         MapLook(base: MapBase(storageValue: storedBase), realistic3D: realistic3D, pointsOfInterest: pointsOfInterest, traffic: traffic)
     }
@@ -513,7 +521,7 @@ struct StationMapView: View {
 
     var body: some View {
         NavigationStack {
-            TransitMapView(content: model.content, initialCenter: center ?? location.coordinate,
+            TransitMapView(content: routesShown ? .hiddenUnderRoutes : model.content, initialCenter: center ?? location.coordinate,
                            look: look, focus: focus,
                            glide: TransitMapModel.glideSeconds,
                            vehicleIcons: vehicleIcons,
@@ -566,22 +574,9 @@ struct StationMapView: View {
                     }
                 }
                 // Back to the departures around you (#17): the board comes back up from the bottom.
+                // The Map tab opens the planner from the directions key in its search bar (`rootSearchBar`, owner, 2026-12-10).
                 .overlay(alignment: .bottom) {
-                    if root, !planning, selection == nil {
-                        // The Map tab has no board to go back to: "Where to?" opens the planner on this map (UI rework step 4,
-                        // as on Android), with the From/To panel over it and the routes drawn on it.
-                        Button { withAnimation(.snappy(duration: 0.25)) { app.mapPlanner = true } } label: {
-                            Label("Where to?", systemImage: "magnifyingglass")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.ink)
-                                .padding(.horizontal, 18).frame(height: 44)
-                                .matteSurface(in: Capsule())
-                                .mapShadow()
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.bottom, 28)
-                        .accessibilityIdentifier("mapOpenPlanner")
-                    } else if !root, !embedded, selection == nil {
+                    if !root, !embedded, selection == nil {
                         Button { dismiss() } label: {
                             Label("Departures nearby", systemImage: "list.bullet")
                                 .font(.subheadline.weight(.semibold))
@@ -638,7 +633,7 @@ struct StationMapView: View {
                         ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                     }
                 }
-                .toolbar(embedded || root ? .hidden : .automatic, for: .navigationBar)
+                .toolbar(embedded || (root && !searchBarShown) ? .hidden : .automatic, for: .navigationBar)
                 .sheet(item: $selection, onDismiss: {
                     // Closed by a swipe, ✕ or a tap on the map: the marker of a picked place goes too.
                     if selection == nil { focus = nil }
@@ -682,6 +677,8 @@ struct StationMapView: View {
             if planning, plannedRoutes?.list.isEmpty == false { model.pause() }
         }
         .onChange(of: showNotices) { model.showNotices = showNotices }
+        // The search ended (Cancel, a hit chosen, the planner opened): the Map tab's own search bar comes back.
+        .onChange(of: searching) { _, on in if !on { searchBarShown = false } }
         // A stop sent to the map from anywhere (`AppState.showOnMap`, UI rework step 3): the camera on it and its card open.
         .onChange(of: app.mapFocusRequest, initial: true) { _, request in takeFocus(request) }
         // The planner closed: its routes leave the map.
@@ -728,6 +725,7 @@ struct StationMapView: View {
 
     private var header: some View {
         VStack(spacing: 6) {
+            if root, !searchBarShown { rootSearchBar }
             ModeFilterBar(available: ModeGroup.allCases.filter { $0 != .other }, filter: filterBinding, iconsOnly: true)
                 .frame(maxWidth: .infinity)
             if let message = model.stationsError ?? model.liveError ?? (showNotices ? model.noticesError : nil) {
@@ -740,6 +738,47 @@ struct StationMapView: View {
                     .matteSurface(in: Capsule())
                     .mapShadow()
             }
+        }
+    }
+
+    /// The Map tab's search bar (owner, 2026-12-10, as Android's): a tap searches places, sights and stops; the directions
+    /// key at its right end opens the planner on this map, with the From/To panel over it and the routes drawn on it.
+    private var rootSearchBar: some View {
+        HStack(spacing: 0) {
+            Button { openSearch() } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Text("Search places, sights and stops").foregroundStyle(.secondary).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 14)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("mapSearchBar")
+            Button { withAnimation(.snappy(duration: 0.25)) { app.mapPlanner = true } } label: {
+                Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("Directions"))
+            .accessibilityIdentifier("mapOpenPlanner")
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 2)
+        .matteSurface(in: Capsule())
+        .mapShadow()
+        .padding(.horizontal, 12)
+    }
+
+    /// Shows the system search field (in the navigation bar the root hides), then gives it the focus once it is there.
+    private func openSearch() {
+        searchBarShown = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            if searchBarShown { searching = true }
         }
     }
 
@@ -1320,5 +1359,21 @@ struct VehicleTripView: View {
         let stops = leg.allStops
         guard !stops.isEmpty else { return nil }
         return LineRef(leg: leg, at: stops[min(next, stops.count - 1)])
+    }
+}
+
+extension TransitMapContent {
+    /// Nothing of the transit map, while the planner's routes are drawn over it (`StationMapView.routesShown`). Its versions
+    /// differ from the map view's start (-1) and from every version `TransitMapModel` hands out (0 and up), so the pins and
+    /// lines go when it is applied and the model's come back with their own versions when the planner closes.
+    static var hiddenUnderRoutes: TransitMapContent {
+        var c = TransitMapContent()
+        c.stationsVersion = -2
+        c.shapesVersion = -2
+        c.hubsVersion = -2
+        c.vehiclesVersion = -2
+        c.rentalsVersion = -2
+        c.noticesVersion = -2
+        return c
     }
 }

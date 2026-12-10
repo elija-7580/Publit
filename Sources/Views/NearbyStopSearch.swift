@@ -16,6 +16,8 @@ struct NearbyStopSearch: View {
     /// The hit being turned into a stop (a suggestion is looked up, a place needs its nearest stop).
     @State private var opening: String?
     @State private var note: String?
+    /// "Save" on an 11th stop (owner, 2026-12-10): said, not added.
+    @State private var savedStopsFull = false
     @FocusState private var focused: Bool
 
     private var hits: [PlaceHit] { StopSearchHits.shown(search.hits) }
@@ -72,6 +74,7 @@ struct NearbyStopSearch: View {
             Text("Departures at a stop")
         }
         .inkCard()
+        .savedStopLimitAlert(isPresented: $savedStopsFull)
         .task(id: query) {
             let saved = PlaceRole.allCases.compactMap { favorites.place(for: $0)?.coordinate } + favorites.places.map(\.coordinate)
             await search.search(query, scope: .all, near: SearchBias.anchor(location: location.coordinate, saved: saved))
@@ -80,7 +83,7 @@ struct NearbyStopSearch: View {
 
     private func saveHit(_ hit: PlaceHit) {
         guard let m = hit.match else { return }
-        favorites.toggle(SavedPlace(match: m))
+        if !favorites.toggle(SavedPlace(match: m)) { savedStopsFull = true }
     }
 
     /// A stop opens as it is; a place opens the stop closest to it; a suggestion is looked up first.

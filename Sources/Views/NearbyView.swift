@@ -637,6 +637,8 @@ struct StopDeparturesView: View {
     @State private var nearbyEvents: [RideNote] = []
     /// The words of a failed notices load, shown as one line with Try again; the departures stay.
     @State private var noticesFailed: String?
+    /// The star was tapped with 10 stops and docks saved already (owner, 2026-12-10): said, not added.
+    @State private var savedStopsFull = false
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// The map at the top of the page, as on Nearby, a trip and a route (not on iPad: the big map is beside the panel).
@@ -821,13 +823,14 @@ struct StopDeparturesView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    favorites.toggle(saved)
+                    if !favorites.toggle(saved) { savedStopsFull = true }
                 } label: {
                     Label("Save", systemImage: favorites.contains(saved) ? "star.fill" : "star")
                         .confirmPulse(favorites.contains(saved))
                 }
             }
         }
+        .savedStopLimitAlert(isPresented: $savedStopsFull)
         .refreshable {
             await load()
             await loadNotices()

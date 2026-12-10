@@ -5,12 +5,10 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(TicketStore.self) private var tickets
-    @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
     @AppStorage(RideWatch.enabledKey) private var rideCheck = true
     @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
     @AppStorage("mapVehicles") private var mapVehicles = true
-    @AppStorage("mapOverviewLines") private var mapOverviewLines = true
     @AppStorage("mapOverviewVehiclesOn") private var mapOverviewVehicles = false
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     // On by default since 10.12.2026, as the map page shows its docks (the layer list's "docks").
@@ -363,14 +361,12 @@ struct SettingsView: View {
                 ForEach(MapBase.allCases) { Text($0.title).tag($0.rawValue) }
             }
             Toggle(L10n.t("Points of interest"), isOn: $mapPOI)
-            Toggle(L10n.t("Lines"), isOn: $mapLines)
+            // No "Lines" switches (owner, 2026-12-10, as on Android): the map API sends no line shapes yet; they may come
+            // back when it does. The stored "mapLines" and "mapOverviewLines" values stay (the map still reads them).
             Toggle(L10n.t("Vehicles"), isOn: $mapVehicles)
             Toggle(L10n.t("Vehicles as icons"), isOn: $mapVehicleIcons)
                 .disabled(!mapVehicles)
                 .accessibilityIdentifier("settingVehicleIcons")
-            Toggle(L10n.t("Lines when zoomed out"), isOn: $mapOverviewLines)
-                .disabled(!mapLines)
-                .accessibilityIdentifier("settingOverviewLines")
             Toggle(L10n.t("Vehicles when zoomed out"), isOn: $mapOverviewVehicles)
                 .disabled(!mapVehicles)
                 .accessibilityIdentifier("settingOverviewVehicles")

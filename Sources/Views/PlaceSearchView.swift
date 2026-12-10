@@ -20,6 +20,8 @@ struct PlaceSearchView: View {
     /// Optional: the search is also shown where the app state is not handed on (onboarding).
     @Environment(AppState.self) private var app: AppState?
     @State private var confirmClear = false
+    /// "Save" on an 11th stop (owner, 2026-12-10): said, not added.
+    @State private var savedStopsFull = false
     @State private var query = ""
     @State private var scope: PlaceSearchScope = .all
     @State private var search = PlaceSearchModel()
@@ -158,6 +160,7 @@ struct PlaceSearchView: View {
         }
         // Sent to the map (`AppState.showOnMap`) or a shared place arrived: a search of its own closes.
         .onChange(of: app?.dismissToken) { if !embedded { dismiss() } }
+        .savedStopLimitAlert(isPresented: $savedStopsFull)
         .task(id: "\(scope.rawValue)|\(query)") {
             // Without location access (setting Home in onboarding) Home, Work or a saved place
             // anchors the search, so your own town comes first (#112).
@@ -230,13 +233,13 @@ struct PlaceSearchView: View {
         switch hit {
         case .match(let m):
             let place = SavedPlace(match: m)
-            if save { favorites.toggle(place) } else { if !picked { search.picked(m) }; select(.place(place)) }
+            if save { if !favorites.toggle(place) { savedStopsFull = true } } else { if !picked { search.picked(m) }; select(.place(place)) }
         case .suggestion(let s):
             guard search.resolving == nil, !picked else { return }
             Task {
                 guard let m = await search.resolve(s) else { return }
                 let place = SavedPlace(match: m)
-                if save { favorites.toggle(place) } else { select(.place(place)) }
+                if save { if !favorites.toggle(place) { savedStopsFull = true } } else { select(.place(place)) }
             }
         }
     }

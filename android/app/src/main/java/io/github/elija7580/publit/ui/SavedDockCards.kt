@@ -169,15 +169,15 @@ fun DockStar(client: TransitousClient, favorites: FavoritesStore, station: Renta
     Column(horizontalAlignment = Alignment.End) {
         IconButton(enabled = !busy, onClick = {
             if (saved != null) { favorites.removeDock(saved.key); return@IconButton }
-            // At most 10 saved docks (owner, 10.12.2026): the 11th says so and is not added.
-            if (!favorites.canAddDock()) { error = L10n.f("You can save up to %lld docks. Remove one first.", io.github.elija7580.publit.data.FavoritesStore.MAX_DOCKS); return@IconButton }
+            // At most 10 saved stops, docks included (owner, 10.12.2026): the 11th says so and is not added.
+            if (!favorites.canAddStop()) { error = L10n.f("You can save up to %lld stops. Remove one first.", io.github.elija7580.publit.data.FavoritesStore.MAX_SAVED_STOPS); return@IconButton }
             busy = true; error = null
             scope.launch {
                 try {
                     val key = client.dockKeyAt(station.id, station.name, at)
                     if (key == null) error = L10n.t("Couldn't save this dock. Try again.")
                     else if (!favorites.containsDock(key)) {
-                        if (!favorites.canAddDock()) error = L10n.f("You can save up to %lld docks. Remove one first.", io.github.elija7580.publit.data.FavoritesStore.MAX_DOCKS)
+                        if (!favorites.canAddStop()) error = L10n.f("You can save up to %lld stops. Remove one first.", io.github.elija7580.publit.data.FavoritesStore.MAX_SAVED_STOPS)
                         else favorites.toggle(SavedDock(key, station.name, station.lat, station.lon, station.formFactors?.firstOrNull()))
                     }
                 } catch (e: CancellationException) {

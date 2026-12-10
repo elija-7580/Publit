@@ -163,4 +163,36 @@ final class SavedDocksTests: XCTestCase {
         store.removeDock(dock.key)
         XCTAssertTrue(FavoritesStore(defaults: defaults).docks.isEmpty)
     }
+
+    /// One limit of 10 for saved stops and docks together (owner, 2026-12-10): the 11th is refused by the store itself,
+    /// whether a stop or a dock; removing one makes room again, and places that are not stops have no limit.
+    func testStopsAndDocksShareOneLimitOfTen() {
+        let store = FavoritesStore(defaults: UserDefaults(suiteName: "publit-limit-tests-\(UUID().uuidString)")!)
+        func stop(_ n: Int) -> SavedPlace {
+            SavedPlace(id: "s\(n)", name: "Stop \(n)", subtitle: nil, lat: 45 + Double(n) / 100, lon: 16, stopId: "s\(n)")
+        }
+        func dock(_ n: Int) -> SavedDock { SavedDock(key: "dock:gt-b:\(n)", name: "Dock \(n)", lat: 45, lon: 16, formFactor: nil) }
+        for n in 0..<6 { XCTAssertTrue(store.toggle(stop(n))) }
+        for n in 0..<4 { XCTAssertTrue(store.toggle(dock(n))) }
+        XCTAssertEqual(FavoritesStore.savedStopLimit, 10)
+        XCTAssertTrue(store.savedStopsFull)
+        XCTAssertFalse(store.toggle(stop(6)), "an 11th stop is refused")
+        XCTAssertFalse(store.toggle(dock(4)), "an 11th dock is refused")
+        XCTAssertFalse(store.contains(stop(6)))
+        XCTAssertFalse(store.containsDock(dock(4).key))
+        XCTAssertEqual(store.savedStopCount, 10)
+
+        // A place that is not a stop is not limited.
+        XCTAssertTrue(store.toggle(SavedPlace(id: "gym", name: "Gym", subtitle: nil, lat: 46, lon: 16, stopId: nil)))
+
+        // The star again takes one off (always allowed), which makes room for another.
+        XCTAssertTrue(store.toggle(stop(0)))
+        XCTAssertFalse(store.contains(stop(0)))
+        XCTAssertTrue(store.toggle(dock(4)))
+        XCTAssertTrue(store.savedStopsFull)
+
+        // A stop the account already holds is adopted by a sync whatever the limit.
+        XCTAssertTrue(store.toggle(stop(7), enforcingLimit: false))
+        XCTAssertEqual(store.savedStopCount, 11)
+    }
 }

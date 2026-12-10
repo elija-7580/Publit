@@ -146,8 +146,8 @@ struct DockStarButton: View {
     var body: some View {
         Button {
             if let saved { favorites.removeDock(saved.key); return }
-            // Owner, 2026-12-10: at most 10 docks; the 11th says so and is not added.
-            if favorites.docksFull { full = true; return }
+            // Owner, 2026-12-10: at most 10 saved stops, docks included; the 11th says so and is not added.
+            if favorites.savedStopsFull { full = true; return }
             Task { await save() }
         } label: {
             Image(systemName: saved != nil ? "star.fill" : "star")
@@ -157,9 +157,7 @@ struct DockStarButton: View {
         .alert(L10n.t("Couldn't save this dock. Try again."), isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
-        .alert(L10n.f("You can save up to %lld docks. Remove one first.", FavoritesStore.dockLimit), isPresented: $full) {
-            Button("OK", role: .cancel) {}
-        }
+        .savedStopLimitAlert(isPresented: $full)
     }
 
     private func save() async {
@@ -171,12 +169,23 @@ struct DockStarButton: View {
                 return
             }
             if !favorites.containsDock(key) {
-                favorites.toggle(SavedDock(key: key, name: station.name, lat: station.lat, lon: station.lon,
-                                           formFactor: station.formFactors?.first))
+                // A stop saved elsewhere while the key was looked up can fill the last place: said, not dropped.
+                full = !favorites.toggle(SavedDock(key: key, name: station.name, lat: station.lat, lon: station.lon,
+                                                   formFactor: station.formFactors?.first))
             }
         } catch {
             HangLog.shared.error("save dock", error)
             failed = true
+        }
+    }
+}
+
+extension View {
+    /// The one "limit reached" alert of every star that saves a stop or a bike or scooter dock (owner, 2026-12-10, as on
+    /// Android): at most `FavoritesStore.savedStopLimit` together; the 11th is refused, never replacing one.
+    func savedStopLimitAlert(isPresented: Binding<Bool>) -> some View {
+        alert(L10n.f("You can save up to %lld stops. Remove one first.", FavoritesStore.savedStopLimit), isPresented: isPresented) {
+            Button("OK", role: .cancel) {}
         }
     }
 }

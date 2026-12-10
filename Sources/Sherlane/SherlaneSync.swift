@@ -298,7 +298,8 @@ final class SherlaneSync {
             guard let station: TransitGraphMapping.StationWire = try? await TransitGraphClient.shared.get("stations/\(row.stationId)") else { continue }
             let place = SavedPlace(id: String(station.id), name: row.name, subtitle: nil, lat: station.latitude,
                                    lon: station.longitude, stopId: String(station.id))
-            if !favorites.contains(place) { favorites.toggle(place) }
+            // The account holds this stop already (saved on another device): adopted whatever the 10-stop limit, never dropped.
+            if !favorites.contains(place) { favorites.toggle(place, enforcingLimit: false) }
             let localId = favorites.items.first(where: { place.isSaved(as: $0) })?.id ?? place.id
             refs[localId] = StationRef(id: station.id, globalId: station.globalId ?? row.stationOnestopId)
             state.links[localId] = key

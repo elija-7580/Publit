@@ -152,7 +152,11 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             at?.let { c ->
                 val place = io.github.elija7580.publit.data.SavedPlace(stopId, name, null, c.lat, c.lon, stopId, exact = if (exact) true else null)
                 val isSaved = saved.contains(place)
-                IconButton(onClick = { favorites.toggle(place) }) {
+                IconButton(onClick = {
+                    // At most 10 saved stops, docks included (owner, 10.12.2026).
+                    if (!isSaved && !favorites.canAddStop()) android.widget.Toast.makeText(ctx, L10n.f("You can save up to %lld stops. Remove one first.", io.github.elija7580.publit.data.FavoritesStore.MAX_SAVED_STOPS), android.widget.Toast.LENGTH_LONG).show()
+                    else favorites.toggle(place)
+                }) {
                     ConfirmIcon(isSaved, Icons.Filled.Star, Icons.Filled.StarBorder, L10n.t("Save"))
                 }
             }

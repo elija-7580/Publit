@@ -115,24 +115,35 @@ struct SavedStopSections: View {
             let entry = board.boards[stop.id]
             let stopId = stop.stopId ?? stop.id
             Section {
-                // The stop on the Map tab with its board open (one map); "All departures" below opens its page here.
-                Button { app.showOnMap(stopId: stopId, name: stop.name, coordinate: stop.coordinate) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: stop.name).font(.title3.weight(.bold))
-                        if let subtitle = stop.subtitle, !subtitle.isEmpty {
-                            Text(verbatim: subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 12) {
+                    // The stop on the Map tab with its board open (one map); "All departures" below opens its page here.
+                    Button { app.showOnMap(stopId: stopId, name: stop.name, coordinate: stop.coordinate) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: stop.name).font(.title3.weight(.bold))
+                            if let subtitle = stop.subtitle, !subtitle.isEmpty {
+                                Text(verbatim: subtitle).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("savedStop")
+                    // Unsaved by its star again, the same star that saved it (owner, 2026-12-10, as the MAUI app and Android):
+                    // filled while saved, a tap takes the stop off Home. No swipe or long-press Remove.
+                    Button { favorites.toggle(stop) } label: {
+                        Label("Save", systemImage: favorites.contains(stop) ? "star.fill" : "star")
+                            .labelStyle(.iconOnly)
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                            .confirmPulse(favorites.contains(stop))
+                    }
+                    .accessibilityLabel(Text("Remove"))
+                    .accessibilityIdentifier("savedStopStar")
                 }
-                .swipeActions {
-                    Button(role: .destructive) { favorites.remove([stop.id]) } label: { Label("Remove", systemImage: "trash") }
-                        .tint(Color.danger)
-                }
-                .contextMenu {
-                    Button(role: .destructive) { favorites.remove([stop.id]) } label: { Label("Remove", systemImage: "trash") }
-                }
-                .accessibilityIdentifier("savedStop")
+                // Two keys in one row: each takes only its own taps.
+                .buttonStyle(.borderless)
                 if let pack = entry?.offlinePack {
                     OfflinePackNote(source: pack) { Task { await board.refresh(favorites.stops, force: true) } }
                 }

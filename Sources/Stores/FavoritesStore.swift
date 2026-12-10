@@ -137,18 +137,21 @@ final class FavoritesStore {
 
     func containsDock(_ key: String) -> Bool { docks.contains { $0.key == key } }
 
-    /// At most this many docks are saved (owner, 2026-12-10); an 11th is refused, never replacing one.
-    static let dockLimit = 10
-    var docksFull: Bool { docks.count >= Self.dockLimit }
+    /// At most this many stops are saved, bike and scooter docks included (owner, 2026-12-10, as on Android): one limit for
+    /// both. An 11th is refused, never replacing one; someone who saved more before the limit keeps them all.
+    static let savedStopLimit = 10
+    /// Saved stops and saved docks together.
+    var savedStopCount: Int { stops.count + docks.count }
+    var savedStopsFull: Bool { savedStopCount >= Self.savedStopLimit }
 
-    /// Saves `dock`, or removes it when a dock with its key is saved already. A new dock is not added once `dockLimit` are
-    /// saved: returns false then (the caller says so), true otherwise.
+    /// Saves `dock`, or removes it when a dock with its key is saved already. A new dock is not added once `savedStopLimit`
+    /// stops and docks are saved: returns false then (the caller says so), true otherwise.
     @discardableResult
     func toggle(_ dock: SavedDock) -> Bool {
         if containsDock(dock.key) {
             docks.removeAll { $0.key == dock.key }
         } else {
-            guard !docksFull else { return false }
+            guard !savedStopsFull else { return false }
             docks.append(dock)
         }
         persistDocks()
@@ -284,17 +287,27 @@ final class FavoritesStore {
     func contains(_ id: String) -> Bool { items.contains { $0.id == id } }
     func contains(_ place: SavedPlace) -> Bool { items.contains { place.isSaved(as: $0) } }
 
-    func toggle(_ place: SavedPlace) {
+    /// Saves `place`, or removes it when it is saved already. A new stop is not added once `savedStopLimit` stops and docks
+    /// are saved (owner, 2026-12-10): returns false then (the caller says so), true otherwise. Places other than stops have
+    /// no limit. `enforcingLimit: false` is only for stops the account already holds (a sync adopting them), which are kept
+    /// like those saved before the limit.
+    @discardableResult
+    func toggle(_ place: SavedPlace, enforcingLimit: Bool = true) -> Bool {
         if contains(place) {
             items.removeAll { place.isSaved(as: $0) }
         } else {
+            if enforcingLimit, Self.countsAsSavedStop(place), savedStopsFull { return false }
             var p = place
             // Another address with this ID is saved already: both stay, each under its own ID.
             if items.contains(where: { $0.id == p.id }) { p.id = place.ownID }
             items.append(p)
         }
         persist()
+        return true
     }
+
+    /// Whether saving `place` adds one to `stops` (and so counts toward `savedStopLimit`).
+    static func countsAsSavedStop(_ place: SavedPlace) -> Bool { place.isStop && place.role == nil && !place.isShortcut }
 
     func remove(_ ids: [String]) {
         items.removeAll { ids.contains($0.id) }

@@ -341,11 +341,12 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
         }
         MapContent(lines = lines + effectLines, dots = dots + effectDots)
     }
-    // Planning: the routes over the stations (lines, vehicles and docks step back so the routes read).
+    // Planning (owner, 10.12.2026): only the stops that matter show, each route's boarding, change and alighting stops and the two
+    // ends; the normal layer (stations, hubs, docks, scooters, notice pins, lines) is hidden and comes back when the routes clear.
     val routeContent = remember(planKeys, strongRoute?.routeKey, ink.dark) {
-        if (planRoutes.isEmpty()) null else routesMapContent(planRoutes, strongRoute, ink)
+        if (planRoutes.isEmpty()) null else routesMapContent(planRoutes, strongRoute, ink, legEnds = true)
     }
-    val shownContent = routeContent?.let { rc -> MapContent(lines = rc.lines, dots = content.dots.filter { it.id?.startsWith("s|") == true } + rc.dots) } ?: content
+    val shownContent = routeContent?.let { rc -> rc } ?: content
 
     Box(Modifier.fillMaxSize()) {
         // The compass above the layers and location buttons, never under the search bar or a rounded corner (Publit#335).
@@ -354,8 +355,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
             onLongPress = { p -> if (!planning) focus = GeocodeMatch(name = L10n.t("Dropped pin"), lat = p.lat, lon = p.lon) }, onTap = { id ->
             when {
                 id == null -> selected = null
-                // While planning only the stations open (their departures); the rest belongs to the plain map.
-                planning && !id.startsWith("s|") -> Unit
+                // While planning only the route's own stops show, and none opens; the rest belongs to the plain map.
+                planning && (routeContent != null || !id.startsWith("s|")) -> Unit
                 id.startsWith("n|") -> { pickedEffect = id.removePrefix("n|").toIntOrNull()?.let { effects.getOrNull(it) }; selected = id }
                 id.startsWith("s|") -> stations.firstOrNull { it.id == id.removePrefix("s|") }?.let { s -> onOpenStation(s.id, s.name, s.isPole) }
                 // A station on the city view: zoom in to it, where its pin and departures are.

@@ -84,7 +84,7 @@ fun RoutesMapScreen(routes: List<Itinerary>, recommended: String?, title: String
  * The routes of a search as map lines (shared by this screen and the planner on the Map tab, UI rework step 4): [current] in its
  * line colours on top, the others grey below it, and the change points, start and destination of [current].
  */
-internal fun routesMapContent(routes: List<Itinerary>, current: Itinerary?, ink: Ink): MapContent {
+internal fun routesMapContent(routes: List<Itinerary>, current: Itinerary?, ink: Ink, legEnds: Boolean = false): MapContent {
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
     val lines = RoutesOnMap.ordered(routes, current?.routeKey).flatMap { r ->
         val strong = r.routeKey == current?.routeKey
@@ -96,6 +96,14 @@ internal fun routesMapContent(routes: List<Itinerary>, current: Itinerary?, ink:
     }
     // Change points, start and destination of the picked route, as on the map of a single route.
     val dots = ArrayList<MapContent.Dot>()
+    // Planning on the map (owner, 10.12.2026): the station layer is hidden, so every route shows where you board, change and get off
+    // (the two ends of each transit leg); the picked route's own marks below are drawn over them.
+    if (legEnds) routes.forEach { r ->
+        r.legs.filter { l -> l.isTransit }.forEach { l ->
+            dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 7f, 2f)
+            dots += MapContent.Dot(l.to.coordinate, Color.White, ink.ink, 7f, 2f)
+        }
+    }
     if (current != null) {
         current.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
         current.legs.firstOrNull()?.let { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 16f, 4f) }
