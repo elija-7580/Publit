@@ -466,8 +466,14 @@ struct PlanView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                             .font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                        Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                        // Never cut off ("In Abschnitten pl…" next to the one-line "Halt hinzufügen", UI pass
+                        // Dec 2026): on one line where it fits, otherwise on two.
+                        let title = plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately")
+                        ViewThatFits(in: .horizontal) {
+                            Text(verbatim: title).lineLimit(1).fixedSize()
+                            Text(verbatim: title).lineLimit(2).multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.ink)
