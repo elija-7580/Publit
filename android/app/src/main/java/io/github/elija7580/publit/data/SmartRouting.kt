@@ -478,6 +478,14 @@ object SmartRouting {
     fun changeAtRisk(it: Itinerary, now: Instant): Change? =
         changes(it, now).firstOrNull { c -> c.outgoing.startTime > now && c.incoming.endTime > now.minusSeconds(120) && c.chance < 0.5 }
 
+    /** The user's own walking speed (m/s, rounded to 0.01) when smart routing uses it, else null (the server's 1.2). */
+    fun ownWalkSpeed(): Double? {
+        if (!isEnabled) return null
+        val p = prefs ?: return null
+        if (!p.getBoolean(OWN_SPEED, false)) return null
+        return p.getFloat(MEASURED_SPEED, 0f).toDouble().takeIf { it in 0.6..2.2 }?.let { Math.round(it * 100) / 100.0 }
+    }
+
     /**
      * What smart routing adds to the search. "Arrive by" asks without the slower direct rides: with them
      * Transitous also plans routes from the destination back to the start (boarding and getting off swapped,
@@ -490,10 +498,7 @@ object SmartRouting {
         // Vienna–Munich): only searches leaving soon ask for them (TransitousClient.wantsLegAlternatives, as iOS).
         val q = if (legAlternatives) mutableListOf("numLegAlternatives" to "2") else mutableListOf()
         if (!arriveBy) q += listOf("slowDirect" to "true", "fastestSlowDirectFactor" to "1.5")
-        val p = prefs
-        if (p != null && p.getBoolean(OWN_SPEED, false)) p.getFloat(MEASURED_SPEED, 0f).toDouble().takeIf { it in 0.6..2.2 }?.let {
-            q += "pedestrianSpeed" to (Math.round(it * 100) / 100.0).toString()
-        }
+        ownWalkSpeed()?.let { q += "pedestrianSpeed" to it.toString() }
         ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
         val extra = prefs?.getInt(EXTRA_TRANSFER, 0) ?: 0
         if (extra > 0) q += "additionalTransferTime" to extra.toString()
