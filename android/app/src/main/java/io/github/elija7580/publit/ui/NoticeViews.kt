@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FindInPage
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -83,7 +85,7 @@ fun StopNoticesCard(alerts: List<io.github.elija7580.publit.data.Alert>, groups:
             failed?.let { NoticeLoadFailedRow(it, onRetry) }
             groups.forEachIndexed { i, g ->
                 if (i > 0) HorizontalDivider(color = ink.hairline)
-                NoticeGroupCard(g, textLimit = 4)
+                NoticeGroupCard(g, folds = true)
             }
             if (events.isNotEmpty()) {
                 if (groups.isNotEmpty()) HorizontalDivider(color = ink.hairline)
@@ -110,22 +112,32 @@ fun NoticeLoadFailedRow(message: String, onRetry: () -> Unit) {
  * One agency's notices from one source (iOS `NoticeGroupCard`): its name, its own notices (the agency's words, with their day
  * and page), the AI readings that name the stop (badge, "may be wrong", quotes, "From this notice"), a stale source said as
  * such (never "no notices"), how many notices are only in its own list, the source's credit, and "All notices from <agency>".
+ *
+ * [folds] (a stop's board, as the MAUI app did it): the agency is one closed line, "⚠ ZET · 9 notices", that opens on a tap;
+ * open, each notice shows its title and opens its text on a tap of the title. Without it everything shows (the agency's own list).
  */
 @Composable
-fun NoticeGroupCard(group: NoticeGroup, textLimit: Int? = null, showsAgencyLink: Boolean = true) {
+fun NoticeGroupCard(group: NoticeGroup, textLimit: Int? = null, showsAgencyLink: Boolean = true, folds: Boolean = false) {
     val ink = LocalInk.current
     val name = RideWords.operatorName(group.operatorName, group.operatorUnnamed)
+    var open by remember(group.operatorGlobalId, group.sourceName) { mutableStateOf(!folds) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        val count = group.notices.size + group.readings.size
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = if (folds) Modifier.fillMaxWidth().clickable { open = !open } else Modifier) {
+            if (folds) { Icon(Icons.Filled.Warning, null, Modifier.size(16.dp), tint = ink.delay); Spacer(Modifier.width(6.dp)) }
+            Text(if (folds && count > 0) RideWords.noticesLine(name, count) else name,
+                fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
             if (group.sourceName.isNotEmpty()) Text(group.sourceName, color = ink.muted, fontSize = 12.sp)
+            if (folds) { Spacer(Modifier.width(4.dp)); Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.size(20.dp), tint = ink.muted) }
         }
         if (group.isStale) Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, null, Modifier.size(14.dp), tint = ink.delay)
             Spacer(Modifier.width(6.dp))
             Text(RideWords.staleGroup(group.notices.isNotEmpty()), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
-        group.notices.forEach { RideNoteRow(it, textLimit = textLimit, showsAgencyLink = false) }
+        if (!open) return@Column
+        group.notices.forEach { RideNoteRow(it, textLimit = textLimit, showsAgencyLink = false, foldsText = folds) }
         group.readings.forEach { RideNoteRow(it, textLimit = textLimit, showsAgencyLink = false) }
         if (group.hiddenNoticeCount > 0) Text(RideWords.hiddenNotices(group.hiddenNoticeCount), color = ink.muted, fontSize = 12.sp)
         group.credit?.let { Text(it, color = ink.muted, fontSize = 11.sp) }

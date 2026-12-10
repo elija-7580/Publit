@@ -518,6 +518,9 @@ object RideWords {
 
     fun allNotices(from: String): String = L10n.f("All notices from %@", from)
 
+    /** An agency's folded notices on a stop board, "ZET · 9 notices", as the MAUI app's group line read. */
+    fun noticesLine(name: String, count: Int): String = L10n.f("%@ · %lld notices", name, count)
+
     /** The kind of a general event (`category`): Road, Rail, Weather, Airport, Port or Other. */
     fun generalCategory(category: String?): String = when (category) {
         "Road" -> L10n.t("Roads")

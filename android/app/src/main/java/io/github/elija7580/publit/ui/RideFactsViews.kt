@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
@@ -25,6 +27,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -77,24 +83,33 @@ fun AiBadge() {
 /**
  * One note on a ride (an alert, an AI reading of a notice, a general warning, our own live observation). An AI one opens
  * with the AI badge and the warning, as the MAUI app showed it, then the notice's own words, then "From this notice".
+ * [foldsText]: an agency's own notice shows its title, day and page, and its text opens on a tap of the title (stop boards, as
+ * the MAUI app did); an AI reading always shows in full.
  */
 @Composable
-fun RideNoteRow(note: RideNote, textLimit: Int? = null, showsAgencyLink: Boolean = true) {
+fun RideNoteRow(note: RideNote, textLimit: Int? = null, showsAgencyLink: Boolean = true, foldsText: Boolean = false) {
     val ink = LocalInk.current
     val context = LocalContext.current
+    val folds = foldsText && note.kind == RideNote.NOTICE && (note.text.isNotBlank() || note.periods.isNotEmpty() || note.trips.isNotEmpty())
+    var open by remember(note) { mutableStateOf(false) }
+    val shows = !folds || open
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = if (folds) Modifier.fillMaxWidth().clickable { open = !open } else Modifier) {
             if (note.ai) { AiBadge(); Spacer(Modifier.width(8.dp)) }
-            Text(note.title, color = if (note.kind == RideNote.OBSERVATION) ink.muted else ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(note.title, color = if (note.kind == RideNote.OBSERVATION) ink.muted else ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                modifier = Modifier.weight(1f, fill = false))
+            if (folds) Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                null, Modifier.size(18.dp), tint = ink.muted)
         }
         // Where the notice applies (a general warning says so by its kind, below).
         if (note.kind != RideNote.WARNING) RideWords.noticeLevel(note.level)?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
         if (note.ai) Text(RideWords.aiWarning(note, noticeDay(note.date)), color = ink.muted, fontSize = 12.sp)
         else if (note.kind == RideNote.NOTICE) noticeDay(note.date)?.let { Text(RideWords.published(it), color = ink.muted, fontSize = 12.sp) }
-        if (note.text.isNotBlank()) Text(note.text, fontSize = 13.sp, maxLines = textLimit ?: Int.MAX_VALUE,
+        if (shows && note.text.isNotBlank()) Text(note.text, fontSize = 13.sp, maxLines = if (folds) Int.MAX_VALUE else textLimit ?: Int.MAX_VALUE,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        note.periods.forEach { p -> NoteDetail(Icons.Filled.Event, RideWords.periodText(p, note.timeZone)) }
-        note.trips.forEach { t -> NoteDetail(Icons.Filled.AddCircleOutline, RideWords.noticeTrip(t, RideWords.tripTime(t))) }
+        if (shows) note.periods.forEach { p -> NoteDetail(Icons.Filled.Event, RideWords.periodText(p, note.timeZone)) }
+        if (shows) note.trips.forEach { t -> NoteDetail(Icons.Filled.AddCircleOutline, RideWords.noticeTrip(t, RideWords.tripTime(t))) }
         // What an AI read from the agency's own notice: marked as the AI's, never as the agency's words.
         RideWords.readEffects(note.effects)?.let { effects ->
             Row(verticalAlignment = Alignment.Top) {

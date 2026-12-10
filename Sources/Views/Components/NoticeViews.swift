@@ -26,7 +26,7 @@ struct StopNoticesSection: View {
                     NoticeLoadFailedRow(message: failed, onRetry: onRetry)
                 }
                 ForEach(groups) { g in
-                    NoticeGroupCard(group: g, textLimit: 4)
+                    NoticeGroupCard(group: g, folds: true)
                 }
                 if !events.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
@@ -59,29 +59,63 @@ struct NoticeLoadFailedRow: View {
 /// One agency's notices from one source: its name, its own notices (the agency's words, with their day and page), the AI
 /// readings that name the stop (badge, "may be wrong", quotes, "From this notice"), a stale source said as such (never "no
 /// notices"), how many notices are only in its own list, the source's credit, and "All notices from <agency>".
+///
+/// `folds` (a stop's board, as the MAUI app did it): the agency is one closed line, "⚠ ZET · 9 notices", that opens on a tap;
+/// open, each notice shows its title and opens its text on a tap of the title. Without it everything shows (the agency's own list).
 struct NoticeGroupCard: View {
     let group: NoticeGroup
     /// Lines of a notice's text shown at most; nil shows all (the agency's own list).
     var textLimit: Int? = nil
     /// Off on the agency's own list, which is that list already.
     var showsAgencyLink = true
+    var folds = false
+    @State private var open = false
 
     private var name: String { RideWords.operatorName(group.operatorName, unnamed: group.operatorUnnamed) }
+    private var count: Int { group.notices.count + group.readings.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: name).font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
-                if !group.sourceName.isEmpty {
-                    Text(verbatim: group.sourceName).font(.caption).foregroundStyle(.secondary)
-                }
-            }
+            header
             if group.isStale {
                 InlineNotice(text: RideWords.staleGroup(hasNotices: !group.notices.isEmpty))
             }
+            if !folds || open {
+                content
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var headerLine: some View {
+        HStack(alignment: .firstTextBaseline) {
+            if folds {
+                Image(systemName: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Color.delay)
+            }
+            Text(verbatim: folds && count > 0 ? RideWords.noticesLine(name, count: count) : name)
+                .font(.subheadline.weight(.semibold))
+            Spacer(minLength: 8)
+            if !group.sourceName.isEmpty {
+                Text(verbatim: group.sourceName).font(.caption).foregroundStyle(.secondary)
+            }
+            if folds {
+                Image(systemName: open ? "chevron.up" : "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        if folds {
+            Button { open.toggle() } label: { headerLine.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+        } else {
+            headerLine
+        }
+    }
+
+    @ViewBuilder private var content: some View {
             ForEach(Array(group.notices.enumerated()), id: \.offset) { _, n in
-                RideNoteRow(note: n, textLimit: textLimit, showsAgencyLink: false)
+                RideNoteRow(note: n, textLimit: textLimit, showsAgencyLink: false, foldsText: folds)
             }
             ForEach(Array(group.readings.enumerated()), id: \.offset) { _, r in
                 RideNoteRow(note: r, textLimit: textLimit, showsAgencyLink: false)
@@ -95,8 +129,6 @@ struct NoticeGroupCard: View {
             if showsAgencyLink {
                 AgencyNoticesLink(operatorGlobalId: group.operatorGlobalId, name: name)
             }
-        }
-        .padding(.vertical, 4)
     }
 }
 

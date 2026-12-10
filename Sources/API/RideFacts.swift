@@ -515,6 +515,9 @@ enum RideWords {
 
     static func allNotices(from name: String) -> String { L10n.f("All notices from %@", name) }
 
+    /// An agency's folded notices on a stop board, "ZET · 9 notices", as the MAUI app's group line read.
+    static func noticesLine(_ name: String, count: Int) -> String { L10n.f("%@ · %lld notices", name, count) }
+
     /// The kind of a general event (`category`): Road, Rail, Weather, Airport, Port or Other.
     static func generalCategory(_ category: String?) -> String {
         switch category {

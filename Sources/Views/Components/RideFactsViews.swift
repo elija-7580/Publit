@@ -64,6 +64,16 @@ struct RideNoteRow: View {
     var textLimit: Int? = nil
     /// "All notices from <agency>" under an AI reading that names its agency; off where the agency's link is already shown.
     var showsAgencyLink = true
+    /// An agency's own notice shows its title, day and page, and its text opens on a tap of the title (stop boards, as the MAUI
+    /// app did); an AI reading always shows in full.
+    var foldsText = false
+    @State private var open = false
+
+    private var folds: Bool {
+        foldsText && note.kind == RideNote.notice
+            && (!note.text.isEmpty || !(note.periods ?? []).isEmpty || !(note.trips ?? []).isEmpty)
+    }
+    private var shows: Bool { !folds || open }
 
     /// The notice's printed day in the phone's format; it is a calendar day, so it is read and written in UTC (no shift).
     static func noticeDay(_ raw: String?) -> String? {
@@ -87,7 +97,13 @@ struct RideNoteRow: View {
                 Text(note.title).font(.footnote.weight(.semibold))
                     .foregroundStyle(note.kind == RideNote.observation ? Color.secondary : Color.delay)
                     .fixedSize(horizontal: false, vertical: true)
+                if folds {
+                    Spacer(minLength: 4)
+                    Image(systemName: open ? "chevron.up" : "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                }
             }
+            .contentShape(Rectangle())
+            .onTapGesture { if folds { open.toggle() } }
             if let level = RideWords.noticeLevel(note.level), note.kind != RideNote.warning {
                 Text(level).font(.caption).foregroundStyle(.secondary)
             }
@@ -97,16 +113,16 @@ struct RideNoteRow: View {
             } else if note.kind == RideNote.notice, let day = Self.noticeDay(note.date) {
                 Text(RideWords.published(day)).font(.caption).foregroundStyle(.secondary)
             }
-            if !note.text.isEmpty {
+            if shows, !note.text.isEmpty {
                 Text(note.text).font(.footnote).foregroundStyle(.secondary)
-                    .lineLimit(textLimit)
+                    .lineLimit(folds ? nil : textLimit)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(Array((note.periods ?? []).enumerated()), id: \.offset) { _, p in
+            ForEach(Array((shows ? note.periods ?? [] : []).enumerated()), id: \.offset) { _, p in
                 Label(RideWords.periodText(p, zone: note.timeZone), systemImage: "calendar")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            ForEach(Array((note.trips ?? []).enumerated()), id: \.offset) { _, t in
+            ForEach(Array((shows ? note.trips ?? [] : []).enumerated()), id: \.offset) { _, t in
                 Label(RideWords.noticeTrip(t, time: RideWords.tripTime(t)), systemImage: "plus.circle")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
