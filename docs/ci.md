@@ -15,7 +15,7 @@ Until 10.12.2026 the iOS part was one job of 55–62 minutes against a 60-minute
 build 12–16, unit 2–6, UI 30–35, runner cleanup 1–2); a run that was green in every step could still
 be stopped "while cleaning up". What changed:
 
-- **A newer push cancels the older run** of the same pull request (or of `main`) (`concurrency`).
+- **A newer push cancels the older run** of the same pull request (`concurrency`); on `main` runs queue instead.
 - **Build once, test in two parallel jobs.** The test jobs boot their simulator while the build products
   download (`tools/ci/sim.sh`). Which UI test runs where: `tools/ci/ui_args.sh` (part 1 is a fixed list,
   part 2 everything else, so new tests always run). Balance it with the `TIMING:` lines in the job logs.

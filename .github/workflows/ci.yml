@@ -16,11 +16,12 @@ on:
 permissions:
   contents: write
 
-# A newer push to the same pull request (or to main) stops the run that is still going: it only
-# tested an older state and held one of the few macOS runners.
+# A newer push to the same pull request stops the run that is still going: it only tested an older
+# state and held one of the few macOS runners. On main, runs wait for each other instead (a newer
+# waiting run replaces an older waiting one), so ci-results always shows a finished run.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -222,7 +223,7 @@ jobs:
           path: ci/screenshots
           if-no-files-found: ignore
       - name: Publish results to the ci-results branch
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !cancelled()
         run: |
           STATUS=success
           for r in "${{ needs.ios-build.result }}" "${{ needs.ios-test.result }}"; do [ "$r" = success ] || STATUS=$r; done
