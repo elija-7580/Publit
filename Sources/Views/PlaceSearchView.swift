@@ -11,6 +11,9 @@ struct PlaceSearchView: View {
     /// Upcoming calendar events with a place as destinations (Plan's To field, when turned on).
     /// A pick routes there itself, arriving on time, instead of only filling the field.
     var onAppointment: ((CalendarAppointment) -> Void)? = nil
+    /// A recent search tapped in the planner's From or To field: the whole search comes back, start
+    /// and destination, instead of only the field being filled (wish #67).
+    var onRecent: ((RecentSearch) -> Void)? = nil
     let onSelect: (Endpoint) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -146,7 +149,8 @@ struct PlaceSearchView: View {
         var seen = Set<String>()
         return history.entries.filter { entry in
             if case .currentLocation = entry.to { return false }
-            return seen.insert(entry.to.key).inserted
+            // Restoring whole searches: the same destination from another start is another search.
+            return seen.insert(onRecent == nil ? entry.to.key : entry.from.key + "→" + entry.to.key).inserted
         }
     }
 
@@ -156,7 +160,7 @@ struct PlaceSearchView: View {
         if !recent.isEmpty {
             Section {
                 ForEach(recent) { search in
-                    Button { select(search.to) } label: {
+                    Button { restore(search) } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "clock.arrow.circlepath")
                                 .font(.title3).foregroundStyle(.secondary)
@@ -177,6 +181,15 @@ struct PlaceSearchView: View {
                 Button("Cancel", role: .cancel) { }
             }
         }
+    }
+
+    /// A recent search: the whole search when the caller takes it (wish #67), else its destination.
+    private func restore(_ search: RecentSearch) {
+        guard let onRecent else { return select(search.to) }
+        guard !picked else { return }
+        picked = true
+        onRecent(search)
+        if !embedded { dismiss() }
     }
 
     private func select(_ endpoint: Endpoint) {
