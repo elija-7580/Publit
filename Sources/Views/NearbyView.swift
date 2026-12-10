@@ -62,7 +62,18 @@ struct NearbyView: View {
     private var mapLayout: Bool { showNearbyMap && wideMap == nil && !location.isDenied }
 
     var body: some View {
-        board(hero: mapLayout)
+        ScrollViewReader { proxy in
+            board(hero: mapLayout)
+                // The tour's departures step: the nearest station in view, not under the live bar;
+                // the steps before it scroll back up to the field and the map key.
+                .onChange(of: TourGuide.shared.step?.id) { old, id in
+                    if id == "departures", let first = shownStops.main.first?.id {
+                        withAnimation(.smooth(duration: 0.35)) { proxy.scrollTo(first, anchor: .center) }
+                    } else if old == "departures", id == "whereTo" || id == "map" {
+                        withAnimation(.smooth(duration: 0.35)) { proxy.scrollTo(Self.whereToRow, anchor: .bottom) }
+                    }
+                }
+        }
         .navigationTitle("Nearby")
         .navigationBarTitleDisplayMode(mapLayout ? .inline : .automatic)
         .screenTrail("Nearby")
@@ -70,7 +81,9 @@ struct NearbyView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showMap = true } label: { Label("Station map", systemImage: "map") }
-                    .tourTarget(.stationMap)
+                    .accessibilityIdentifier("stationMapKey")
+                    // With the map on top the tour points at the key on the map instead, as on Android.
+                    .tourTarget(mapLayout ? nil : .stationMap)
             }
         }
         // The search opens as a page of its own, not as a window over the board.
@@ -128,6 +141,13 @@ struct NearbyView: View {
         }
     }
 
+    private static let whereToRow = "whereToRow"
+
+    /// The stations on the board: the main ones, and those of kinds shown less (folded).
+    private var shownStops: (main: [StopGroup], folded: [StopGroup]) {
+        NearbyPrefs.split(NearbyPrefs.visible(groups, hidden: hiddenStops), less: lessKinds)
+    }
+
     /// The board: where to, your next trip, notes, mode chips and the stations with their departures.
     /// With `hero` the map is the picture at its top.
     private func board(hero: Bool) -> some View {
@@ -180,7 +200,7 @@ struct NearbyView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
 
-            let shown = NearbyPrefs.split(NearbyPrefs.visible(groups, hidden: hiddenStops), less: lessKinds)
+            let shown = shownStops
             ForEach(shown.main) { group in
                 stopCard(group, nearest: group.id == shown.main.first?.id)
             }
@@ -218,7 +238,7 @@ struct NearbyView: View {
         }
         .readableWidth()
         // Pulled far down, the board gives way to the station map (#17).
-        .inkList(hero: hero, pullToExpand: true, zoom: mapZoom, onExpand: { showMap = true }) { insets in
+        .inkList(hero: hero, pullToExpand: true, zoom: mapZoom, tourTarget: .stationMap, onExpand: { showMap = true }) { insets in
             NearbyMap(here: location.coordinate, groups: groups, onOpenStation: { openedStop = StopTarget($0) }, preview: true,
                       heading: location.heading)
                 .safeAreaPadding(insets)
@@ -251,6 +271,7 @@ struct NearbyView: View {
             .buttonStyle(.borderless)
             .tint(.primary)
             .tourTarget(nearest ? .departures : nil)
+            .id(group.id)
             .contextMenu {
                 Button { go(.place(StopTarget(group).place)) } label: {
                     Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond")
@@ -367,7 +388,7 @@ struct NearbyView: View {
     @ViewBuilder
     private func goSection(search: Bool) -> some View {
         Section {
-            if search { whereToButton }
+            if search { whereToButton.id(Self.whereToRow) }
             ForEach(favorites.pinned) { p in
                 Button { go(.place(p)) } label: {
                     PlaceKeyRow(symbol: p.shownSymbol, title: p.keyTitle, detail: p.role == nil ? p.subtitle : p.name, routes: true)
