@@ -575,3 +575,8 @@ So läuft es:
 ## Bewertung erbitten (2026-12-09, Port von iOS `ReviewPrompt`, Marketingstrategie)
 
 - [x] `core/ReviewPrompt.kt`: Endet eine Live-Fahrt von selbst am Ziel mit höchstens 5 min Verspätung, zählt sie als gelungen. Ab der dritten fragt ein eigener Dialog (`ReviewAskDialog` in `PublitApp`, Texte in `tools/strings-android.json`) „Enjoying Publit?“ mit „Rate Publit“ (öffnet `market://`, sonst die Play-Webseite) und „Not now“; höchstens einmal je `versionName` und alle 120 Tage; jede Fahrt zählt nur einmal (zuletzt gezählte Fahrt-ID). Keine Google-Bibliothek (In-App-Review-API aus Play Core ist verboten, siehe `check-foss-apk.sh`): gefragt wird nur, wenn Google Play die App installiert hat (`getInstallSourceInfo`), Installationen aus GitHub/F-Droid nie. Test `ReviewPromptTest`. Nicht am Gerät getestet.
+
+## Ankunft und Abfahrt an Halten mit Aufenthalt (2026-12-10, Wunsch #69, Port von iOS `StopDwell`)
+
+- `data/TripProgress.kt` `StopDwell.line(stop)`: bei mindestens 60 s Aufenthalt „Arr. %@ · dep. %@“ (Katalog-String), sonst nichts. `TripScreen.kt` `StopTimeRow` zeigt die Zeile klein unter dem Haltnamen. Test `StopDwellTest`.
+- Wunsch #67 (letzte Suche stellt Start und Ziel wieder her) gab es auf Android schon (`RecentSearches` in `PlanScreen.kt`).

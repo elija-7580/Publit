@@ -776,8 +776,14 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
 
 private fun BitmapFactory_decode(b: ByteArray): Bitmap? = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)
 
-/** Small in-memory cache of operator logos (PassLogoCache on iOS). */
+/**
+ * Small in-memory cache of operator logos (PassLogoCache on iOS). Capped at 8 MB of pixels, not a count, and
+ * emptied when the app goes to the background (Google Play's bitmap limit for hidden apps, from Feb 2027).
+ */
 object LogoCache {
-    private val cache = android.util.LruCache<String, Bitmap>(80)
+    private val cache = object : android.util.LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+    }
     fun get(f: File): Bitmap? = cache.get(f.path) ?: android.graphics.BitmapFactory.decodeFile(f.path)?.also { cache.put(f.path, it) }
+    fun clear() = cache.evictAll()
 }

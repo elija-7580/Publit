@@ -386,10 +386,16 @@ private struct StopTimeRow: View {
                    node: mark == .here || mark == .next ? .you : (isFocus ? .station : .stop),
                    color: color, done: mark == .past, small: !isFocus) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: stop.name)
-                    .font((isFocus ? Font.subheadline : .footnote).weight(isFocus || mark == .here || mark == .next ? .semibold : .regular))
-                    .strikethrough(stop.cancelled == true)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: stop.name)
+                        .font((isFocus ? Font.subheadline : .footnote).weight(isFocus || mark == .here || mark == .next ? .semibold : .regular))
+                        .strikethrough(stop.cancelled == true)
+                        .lineLimit(1)
+                    // Wish #69: where the vehicle waits, arrival and departure apart.
+                    if let dwell = StopDwell.line(stop) {
+                        Text(verbatim: dwell).font(.caption).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                    }
+                }
                 Spacer(minLength: 4)
                 if let track = TransitLabels.clean(stop.track) {
                     Text(verbatim: L10n.f("Pl. %@", track))

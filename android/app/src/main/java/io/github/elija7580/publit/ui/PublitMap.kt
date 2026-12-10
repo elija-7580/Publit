@@ -84,7 +84,15 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, e -> holder.lifecycle(e) }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); holder.destroy() }
+        // Memory pressure or the app hidden: MapLibre drops its in-memory tile cache (Google Play memory limits, Feb 2027).
+        val app = context.applicationContext
+        val memory = object : android.content.ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) { if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) holder.lowMemory() }
+            @Deprecated("Deprecated in Java") override fun onLowMemory() = holder.lowMemory()
+            override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {}
+        }
+        app.registerComponentCallbacks(memory)
+        onDispose { app.unregisterComponentCallbacks(memory); lifecycle.removeObserver(observer); holder.destroy() }
     }
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         holder.inset((bottomInset.value * holder.density).toInt())
@@ -271,6 +279,10 @@ private class MapHolder(ctx: Context) {
                 else -> {}
             }
         }
+    }
+
+    fun lowMemory() {
+        if (!destroyed) runCatching { view.onLowMemory() }
     }
 
     fun destroy() {

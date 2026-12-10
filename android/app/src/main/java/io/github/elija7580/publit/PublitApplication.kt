@@ -24,6 +24,12 @@ class PublitApplication : Application() {
     val trips by lazy { io.github.elija7580.publit.data.TripStore(filesDir) }
     val favorites by lazy { io.github.elija7580.publit.data.FavoritesStore(getSharedPreferences("publit", MODE_PRIVATE)) }
 
+    /** Hidden or short of memory: decoded logos go (Google Play's bitmap limit for hidden apps, from Feb 2027). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) io.github.elija7580.publit.ui.LogoCache.clear()
+    }
+
     override fun onCreate() {
         super.onCreate()
         crashLog = CrashLog(this).also { it.install() }
