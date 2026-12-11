@@ -1,0 +1,3 @@
+app: build/Build/Products/Debug-iphonesimulator/Publit.app
+PublitWatch.app
+pad: 263B2025-F5CD-4CF6-9497-A790ABB4F5A3

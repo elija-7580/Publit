@@ -1,0 +1,13 @@
+11:08:31 boot E9A4AE21-D50D-471B-A586-FA9961A8E36C
+11:10:01 booted E9A4AE21-D50D-471B-A586-FA9961A8E36C
+TIMEOUT after 30s: xcrun simctl status_bar E9A4AE21-D50D-471B-A586-FA9961A8E36C override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+11:15:00 installed on the iPhone
+11:15:50 screenshot iphone-route-gap-en
+11:16:13 screenshot iphone-route-gap-de
+11:16:37 screenshot iphone-route-munich-en
+11:17:04 screenshot iphone-plan-gap-en
+11:17:28 screenshot iphone-nearby-gap-en
+11:17:51 screenshot iphone-nearby-gap-de
+11:18:22 boot 263B2025-F5CD-4CF6-9497-A790ABB4F5A3
+11:19:36 booted 263B2025-F5CD-4CF6-9497-A790ABB4F5A3
+11:28:58 screenshot ipad-map-gap-en
