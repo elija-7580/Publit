@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 162) – 2026-12-11
+
+### Deutsch
+
+- Dein Jahr im Rückblick: deine Statistik als Story zum Durchwischen und Teilen.
+
+### English
+
+- Your year in review: your statistics as a story to swipe through and share.
+
 ## Publit 1.3 (build 161) – 2026-12-11
 
 ### Deutsch

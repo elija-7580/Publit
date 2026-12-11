@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 162,
+   "version": "1.3",
+   "date": "2026-12-11",
+   "items": [
+    {
+     "symbol": "sparkles",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your year in review",
+      "de": "Dein Jahr im Rückblick",
+      "fr": "Votre année en revue",
+      "it": "Il tuo anno in sintesi",
+      "es": "Tu año en resumen",
+      "pt-PT": "O teu ano em revista",
+      "nl": "Jouw jaar in beeld",
+      "pl": "Twój rok w podsumowaniu",
+      "uk": "Твій рік у підсумку",
+      "ro": "Anul tău în rezumat",
+      "cs": "Tvůj rok v kostce",
+      "sv": "Ditt år i sammandrag",
+      "el": "Η χρονιά σου σε ανασκόπηση",
+      "hu": "Az éved visszatekintve",
+      "tr": "Yılın özeti"
+     },
+     "text": {
+      "en": "Your statistics as a story to swipe through and share: kilometres, line of the year, countries and more.",
+      "de": "Deine Statistik als Story zum Durchwischen und Teilen: Kilometer, Linie des Jahres, Länder und mehr.",
+      "fr": "Vos statistiques en story à faire défiler et à partager : kilomètres, ligne de l’année, pays et plus.",
+      "it": "Le tue statistiche come storia da sfogliare e condividere: chilometri, linea dell’anno, paesi e altro.",
+      "es": "Tus estadísticas como historia para deslizar y compartir: kilómetros, línea del año, países y más.",
+      "pt-PT": "As tuas estatísticas como história para deslizar e partilhar: quilómetros, linha do ano, países e mais.",
+      "nl": "Je statistieken als verhaal om door te vegen en te delen: kilometers, lijn van het jaar, landen en meer.",
+      "pl": "Twoje statystyki jako historia do przewijania i udostępniania: kilometry, linia roku, kraje i więcej.",
+      "uk": "Твоя статистика як історія, яку можна гортати й поширювати: кілометри, лінія року, країни та інше.",
+      "ro": "Statisticile tale ca poveste de răsfoit și distribuit: kilometri, linia anului, țări și altele.",
+      "cs": "Tvoje statistika jako příběh k listování a sdílení: kilometry, linka roku, země a další.",
+      "sv": "Din statistik som en berättelse att svepa igenom och dela: kilometer, årets linje, länder och mer.",
+      "el": "Τα στατιστικά σου ως ιστορία για να τη ξεφυλλίσεις και να τη μοιραστείς: χιλιόμετρα, γραμμή της χρονιάς, χώρες και άλλα.",
+      "hu": "A statisztikád lapozható és megosztható történetként: kilométerek, az év vonala, országok és még több.",
+      "tr": "İstatistiklerin kaydırıp paylaşabileceğin bir hikâye olarak: kilometreler, yılın hattı, ülkeler ve daha fazlası."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Your year in review: your statistics as a story to swipe through and share."
+    ],
+    "de": [
+     "Dein Jahr im Rückblick: deine Statistik als Story zum Durchwischen und Teilen."
+    ]
+   }
+  },
+  {
    "build": 161,
    "version": "1.3",
    "date": "2026-12-11",
