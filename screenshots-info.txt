@@ -1,3 +1,11 @@
 app: build/Build/Products/Debug-iphonesimulator/Publit.app
 PublitWatch.app
 pad: 263B2025-F5CD-4CF6-9497-A790ABB4F5A3
+total 8736
+-rw-r--r--@ 1 runner  staff   202217 Dec 11 11:28 ipad-map-gap-en.png
+-rw-r--r--@ 1 runner  staff   183021 Dec 11 11:17 iphone-nearby-gap-de.png
+-rw-r--r--@ 1 runner  staff   185362 Dec 11 11:17 iphone-nearby-gap-en.png
+-rw-r--r--@ 1 runner  staff   185362 Dec 11 11:17 iphone-plan-gap-en.png
+-rw-r--r--@ 1 runner  staff  1304571 Dec 11 11:16 iphone-route-gap-de.png
+-rw-r--r--@ 1 runner  staff  1295239 Dec 11 11:15 iphone-route-gap-en.png
+-rw-r--r--@ 1 runner  staff  1100856 Dec 11 11:16 iphone-route-munich-en.png
