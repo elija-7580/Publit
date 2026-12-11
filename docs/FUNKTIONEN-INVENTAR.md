@@ -3,11 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-<<<<<<< HEAD
-**342 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
-=======
-**338 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
->>>>>>> origin/main
+**346 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
