@@ -52,6 +52,7 @@ Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle
 - Feinschliff 10.12.2026 (wie iOS): Erklär-Fußzeilen für Offensichtliches entfernt (Einstellungen Nearby/Notifications, „Started trips“ ohne Fahrzeug-Prüfungs-Satz, Data ohne Live-Zeiten-Satz, Saved ohne Kurzbefehl-Hinweis und ohne leeren Upcoming-trips-Abschnitt, Rückfahrt ohne Erklärzeile); Datenschutz- und Haftungshinweise bleiben.
 - Drück-Gefühl (10.12.2026, wie iOS `PressFeel`): `Modifier.pressFeel(source)` + `pressClick(source)` in SharedComponents.kt, eingebaut in InkButton/SoftButton/InkChip/MapRoundKey und MoreRoutesButton; MoreRoutesButton mit Kreisel (`PlanState.loadingMore`, kein Doppelladen), 48 dp Mindesthöhe, Haptik-Tick nach dem Laden.
 - „Now“ in Plan setzt immer auf Abfahrt jetzt zurück, auch aus „Arrive“ und „Last“ (wie iOS, 10.12.2026).
+- Tickets-Tab (10.12.2026, wie iOS): Leerzustand kurz („PDF, image or Wallet pass“, Taste mit Plus), am Listenende `SoonBanner` („Buy tickets in Publit“, „Coming soon“) als Platzhalter für den Ticketkauf; neuer Baustein in SharedComponents.kt, Text „Coming soon“ im gemeinsamen Katalog.
 
 ## Letzte zwei PRs aus dem archivierten Publit-Android (2026-12-09, PUBL-21)
 Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind hier gegen den heutigen Stand nachgezogen.
@@ -585,6 +586,19 @@ So läuft es:
 - `data/TripLive.kt`: eine Fahrt ist live, sobald ein Halt live ist (`arrival/departureTimestampReason` OBSERVED/PREDICTED/PROPAGATED, neu in `Place`); MOTIS' `realTime` schaut nur auf Start und Ziel der Fahrt. Die Abfahrt, aus der die Fahrt geöffnet wurde (auch mit VRR-/EFA-Korrektur aus `LiveOverlay`), gibt Live-Gleis und Verspätung an die folgenden Halte ohne eigene Live-Zeit (nur später). In `TripScreen`, `VehicleTracking`, Fahrzeug der Karte (Plan from this vehicle).
 - `LiveTripMemory`: Korrekturen aus `LiveOverlay` (Tafel, Routen) 20 min je Fahrt; `LiveMap.build(known = …)` verschiebt Fahrzeuge ohne Transitous-Live-Zeit um diese Verspätung (`knownShift`). Keine zusätzlichen Abfragen. Test `TripLiveTest`.
 
+## Plan-Link mit Koordinaten bekommt einen Namen (2026-12-11)
+
+- [x] `PlanViewModel.openLink`: ein Ende aus Koordinaten heißt nach Straße und Hausnummer (`addressAt`, höchstens 2,5 s), sonst wie bisher die Koordinaten. Nicht am Gerät getestet.
+
+## Gespeicherte Haltestellen mit Abfahrten (2026-12-10, Port von iOS `SavedStopRow`)
+
+- [x] `SavedStopRow` in `SavedScreen.kt` (`SavedScreen` bekommt den `TransitousClient`): rechts in jeder Haltestellen-Zeile die nächsten zwei Abfahrten (Abzeichen + Uhrzeit, grün mit Echtzeit). Nicht am Gerät getestet.
+
+## Unterstützen-Hinweis in Gespeichert (2026-12-10, Port von iOS `SupportNudge`)
+
+- [x] `core/SupportNudge.kt` + `SupportNudgeCard` in `SavedScreen.kt`: ab der zehnten Live-Fahrt, die von selbst am Ziel geendet hat (`LiveTrip.kt` zählt neben `ReviewPrompt`), steht am Ende von „Saved“ eine Karte „Support Publit“ mit dem Satz aus dem Unterstützen-Screen; Tipp öffnet publit.eu/unterstuetzen (keine Käufe in der App), „Not now“ blendet sie 180 Tage aus. Kein Dialog, nie während einer Fahrt. Anders als iOS weiß Android nicht, wer schon unterstützt. Test `SupportNudgeTest`. Nicht am Gerät getestet.
+- [x] Karte ist **an** (`SupportNudge.ENABLED = true`): Entscheidung Elijá 11.12.2026, im Wissen, dass Google Play Apps wegen Spendenaufrufen mit Link auf eine Zahlungsseite außerhalb von Play abgelehnt hat (Review-Hinweis zu #415). Lehnt Play ein Update deshalb ab: Schalter auf `false`.
+
 ## Bewertung erbitten (2026-12-09, Port von iOS `ReviewPrompt`, Marketingstrategie)
 
 - [x] `core/ReviewPrompt.kt`: Endet eine Live-Fahrt von selbst am Ziel mit höchstens 5 min Verspätung, zählt sie als gelungen. Ab der dritten fragt ein eigener Dialog (`ReviewAskDialog` in `PublitApp`, Texte in `tools/strings-android.json`) „Enjoying Publit?“ mit „Rate Publit“ (öffnet `market://`, sonst die Play-Webseite) und „Not now“; höchstens einmal je `versionName` und alle 120 Tage; jede Fahrt zählt nur einmal (zuletzt gezählte Fahrt-ID). Keine Google-Bibliothek (In-App-Review-API aus Play Core ist verboten, siehe `check-foss-apk.sh`): gefragt wird nur, wenn Google Play die App installiert hat (`getInstallSourceInfo`), Installationen aus GitHub/F-Droid nie. Test `ReviewPromptTest`. Nicht am Gerät getestet.
@@ -597,3 +611,8 @@ So läuft es:
 ## Halte statt Zeit in der laufenden Mitteilung (2026-12-10, Wunsch #65, Port von iOS `LiveActivityStops`)
 
 - Einstellung „Live notification: stops instead of time“ (`GetOffAlerts.STOPS_KEY` = `liveActivityStops`, Standard aus, nur mit ortsbasiertem Aussteige-Alarm). `GetOffAlerts` merkt sich je Fahrt die Halte bis zum Aussteigen; `TripNotifications.showLive` zeigt dann „3 stops“ im Subtext statt der Countdown-Uhr.
+
+## Jahresrückblick als Story (2026-12-11, Port von iOS `YearReview` / `YearReviewView`)
+
+- `data/YearReview.kt`: Jahr wählen (ab 3 Fahrten; im Januar das vergangene Jahr), Tage je Jahr, längste Fahrt, stärkster Monat, Verkehrsmittel, Lieblings-Wochentag/Tageszeit, Seitenliste. Test `YearReviewTest`.
+- `ui/YearReviewScreen.kt`: Vollbild-Story (Dialog) aus „Your statistics“ (Zeile in `TravelStatsCard`), Rahmen `StoryHeader` + `StoryKeys` aus `ReleaseStoryScreen` (jetzt gemeinsam), Zahlen rollen hoch, Jahreskalender, Bild zum Teilen (`rememberGraphicsLayer` → PNG über FileProvider `cache/share`). `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` aus `TravelStatsCard` gemeinsam genutzt. Nicht am Gerät getestet.

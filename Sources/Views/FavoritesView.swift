@@ -7,6 +7,9 @@ struct FavoritesView: View {
     @State private var adding = false
     @State private var settingRole: PlaceRole?
     @State private var addingShortcut = false
+    /// The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
+    @State private var showSupport = false
+    @State private var openSupport = false
 
     var body: some View {
         List {
@@ -122,11 +125,7 @@ struct FavoritesView: View {
                         NavigationLink {
                             StopDeparturesView(stopId: s.stopId ?? s.id, name: s.name, coordinate: s.coordinate, exact: s.exact == true)
                         } label: {
-                            HStack(spacing: 8) {
-                                PlaceLabel(name: s.name, subtitle: s.subtitle, isStop: true)
-                                Spacer(minLength: 0)
-                                CoverageMark(point: s.coordinate)
-                            }
+                            SavedStopRow(stop: s)
                         }
                     }
                     .onDelete { idx in favorites.remove(idx.map { favorites.stops[$0].id }) }
@@ -157,9 +156,34 @@ struct FavoritesView: View {
                     .onMove { favorites.movePlaces(fromOffsets: $0, toOffset: $1) }
                 }
             }
+            // Last, after everything that is the user's own: never between their places and trips.
+            if showSupport {
+                Section {
+                    SupportNudgeCard(open: { openSupport = true }, dismiss: {
+                        SupportNudge.dismiss()
+                        withAnimation(.snappy(duration: 0.25)) { showSupport = false }
+                    })
+                }
+            }
         }
         .readableWidth()
         .inkList()
+        .navigationDestination(isPresented: $openSupport) { SupportView() }
+        // Back from the support page: after a purchase the card has nothing left to ask.
+        .onChange(of: openSupport) { _, open in
+            if !open, showSupport, !SupportNudge.shouldShow(supporter: SupportStore.shared.thanked || SupportStore.shared.hasMonthly) {
+                withAnimation(.snappy(duration: 0.25)) { showSupport = false }
+            }
+        }
+        .task {
+            // Asked of the store only once the card is due at all, so Saved opens without a StoreKit call.
+            guard SupportNudge.shouldShow(supporter: false) else { return }
+            let store = SupportStore.shared
+            if !store.loaded { await store.load() }
+            withAnimation(.snappy(duration: 0.25)) {
+                showSupport = SupportNudge.shouldShow(supporter: store.thanked || store.hasMonthly)
+            }
+        }
         .navigationTitle("Saved")
         .screenTrail("Saved")
         .withSettingsButton()
@@ -319,6 +343,42 @@ struct SavedLineRow: View {
     }
 }
 
+/// A saved stop: its name and, at the right, the next two departures from there (line and time, green
+/// when live), so Saved says something before a tap. Loaded each time the row appears; the client keeps answers for some seconds, so scrolling back asks nothing new.
+struct SavedStopRow: View {
+    let stop: SavedPlace
+    @State private var next: [StopTime] = []
+
+    var body: some View {
+        HStack(spacing: 8) {
+            PlaceLabel(name: stop.name, subtitle: stop.subtitle, isStop: true)
+            Spacer(minLength: 4)
+            CoverageMark(point: stop.coordinate)
+            if !next.isEmpty {
+                VStack(alignment: .trailing, spacing: 3) {
+                    ForEach(next) { st in
+                        HStack(spacing: 6) {
+                            LineBadge(st, compact: true).fixedSize()
+                            Text(verbatim: Fmt.time(st.departureTime, tz: st.place.tz))
+                                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(st.realTime ? Color.live : .secondary)
+                        }
+                    }
+                }
+                // The times keep their width, the stop's name gives way: a long line name ("SIM26") never wraps.
+                .fixedSize()
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .task(id: stop.id) {
+            guard let res = try? await TransitousClient.shared.departures(
+                stopId: stop.stopId ?? stop.id, count: 12,
+                radius: stop.exact == true ? nil : StopDeparturesView.stationRadius) else { return }
+            next = Array(StopTime.upcoming(res.stopTimes).filter { !$0.isCancelled }.prefix(2))
+        }
+    }
+}
+
 /// A saved connection: from → to, and when the next one leaves (with its first line).
 struct SavedConnectionRow: View {
     let connection: SavedConnection
@@ -358,5 +418,52 @@ struct SavedConnectionRow: View {
             next = res?.itineraries.first { !$0.isCancelled && ($0.firstDeparture ?? $0.startTime) > .now.addingTimeInterval(-60) }
             loaded = true
         }
+    }
+}
+
+/// "Support Publit" at the end of Saved, once Publit has helped for a while (`SupportNudge`): a row that
+/// opens the support page (heart, why support matters in one sentence) and under it "Not now", which puts
+/// it away for half a year; a swipe does the same. Two rows, one key each: two keys inside one list row
+/// would both answer a tap.
+private struct SupportNudgeCard: View {
+    let open: () -> Void
+    let dismiss: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "heart.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color(white: 0.07))
+                    .frame(width: 34, height: 34)
+                    .background(Color.signature, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Support Publit").font(.body.weight(.semibold)).foregroundStyle(.primary)
+                    Text("Publit has no ads and no tracking. Your support pays for servers and keeps development going.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    .padding(.top, 10)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressableRow)
+        .swipeActions {
+            Button(action: dismiss) { Label("Not now", systemImage: "xmark") }
+        }
+        .accessibilityIdentifier("supportNudge")
+        Button(action: dismiss) {
+            Text("Not now").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressableRow)
+        .accessibilityIdentifier("supportNudgeHide")
     }
 }

@@ -631,6 +631,43 @@ final class PublitUITests: XCTestCase {
         sleep(1)
         snap("mk-stats-3")
         stats.terminate()
+        // "Your year in review" with the sample year, in English, every page.
+        let review = XCUIApplication()
+        review.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                  "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        review.launchEnvironment = ["PUBLIT_UI_SAMPLE": "review", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
+        review.launch()
+        if review.buttons["storyNext"].waitForExistence(timeout: 15) {
+            sleep(2)
+            snap("mk-review-00")
+            for i in 1...11 {
+                let next = review.buttons["storyNext"]
+                guard next.waitForExistence(timeout: 3) else { break }
+                next.tap()
+                sleep(2)
+                snap(String(format: "mk-review-%02d", i))
+            }
+        }
+        review.terminate()
+    }
+
+    /// "Your year in review": every page of the story, light and dark.
+    func testF49DesignYearReview() {
+        for dark in [false, true] {
+            let suffix = dark ? "-dark" : ""
+            let app = sample("review", dark: dark)
+            XCTAssertTrue(app.buttons["storyNext"].waitForExistence(timeout: 15))
+            sleep(2)
+            snap("design-review-00\(suffix)")
+            for i in 1...11 {
+                let next = app.buttons["storyNext"]
+                guard next.waitForExistence(timeout: 3) else { break }
+                next.tap()
+                sleep(2)
+                snap(String(format: "design-review-%02d", i) + suffix)
+            }
+            app.terminate()
+        }
     }
 
     func testF47ReleaseCheckPlanVia() {
@@ -1224,12 +1261,17 @@ final class PublitUITests: XCTestCase {
         // An empty page keeps clear of the live trip bar (#134): with a trip in the bar (an earlier
         // test saves one) and no tickets, the whole empty state stays above it.
         let bar = app.descendants(matching: .any)["liveTripBar"].firstMatch
-        let emptyText = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Add a ticket from a PDF")).firstMatch
+        let emptyText = app.staticTexts.matching(NSPredicate(format: "label == %@", "PDF, image or Wallet pass")).firstMatch
         if bar.exists, emptyText.exists {
             let top = bar.frame.minY
             XCTAssertLessThanOrEqual(emptyText.frame.maxY, top, "the live trip bar covers the empty page's text")
             for button in app.buttons.matching(NSPredicate(format: "label == %@", "Add ticket")).allElementsBoundByIndex {
                 XCTAssertLessThanOrEqual(button.frame.maxY, top, "the live trip bar covers the empty page's button")
+            }
+            // The place held for buying tickets sits under the empty state, also clear of the bar.
+            let soon = app.descendants(matching: .any)["soonBanner"].firstMatch
+            if soon.exists {
+                XCTAssertLessThanOrEqual(soon.frame.maxY, top + 1, "the live trip bar covers the coming-soon banner")
             }
         }
         add.tap()

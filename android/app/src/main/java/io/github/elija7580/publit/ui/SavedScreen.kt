@@ -1,6 +1,7 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
@@ -68,9 +70,12 @@ import java.time.Instant
 fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.TripStore, onOpenTrip: (String) -> Unit, onPastTrips: () -> Unit,
                 onRoute: (SavedPlace) -> Unit, onOpenStop: (SavedPlace) -> Unit,
                 onOpenLine: (SavedLine) -> Unit, onSearch: (title: String, (SavedPlace) -> Unit) -> Unit, onSettings: () -> Unit,
-                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}) {
+                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}, client: TransitousClient? = null) {
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
+    var showSupport by remember { mutableStateOf(io.github.elija7580.publit.core.SupportNudge.shouldShow(context)) }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item("title") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -187,7 +192,7 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 s.stops.forEachIndexed { i, p ->
                     if (i > 0) Divider()
                     RemovableRow(onClick = { onOpenStop(p) }, onRemove = { store.remove(p.id) },
-                        extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { PlaceText(modeIcon("BUS"), p) }
+                        extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { SavedStopRow(p, client) }
                 }
             }
         }
@@ -203,6 +208,45 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                     }
                 }
             }
+        }
+        // Last, after everything that is the user's own: never between their places and trips.
+        if (showSupport) item("support") {
+            SupportNudgeCard(
+                open = {
+                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(io.github.elija7580.publit.core.SupportNudge.PAGE)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                },
+                dismiss = { io.github.elija7580.publit.core.SupportNudge.dismiss(context); showSupport = false })
+        }
+    }
+}
+
+/**
+ * "Support Publit" at the end of Saved, once Publit has helped for a while (iOS `SupportNudgeCard`): a row
+ * that opens publit.eu (heart, why support matters in one sentence) and under it "Not now", which puts
+ * it away for half a year.
+ */
+@Composable
+private fun SupportNudgeCard(open: () -> Unit, dismiss: () -> Unit) {
+    val ink = LocalInk.current
+    val openSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val hideSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    InkCard(Modifier.padding(top = 8.dp)) {
+        Row(Modifier.fillMaxWidth().pressFeel(openSource, 0.985f).pressClick(openSource, onClick = open).padding(14.dp),
+            verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(36.dp).background(Signature, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Favorite, null, Modifier.size(18.dp), tint = LightInk.ink)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(L10n.t("Support Publit"), color = ink.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(L10n.t("Publit has no ads and no tracking. Your support pays for servers and keeps development going."),
+                    color = ink.muted, fontSize = 13.sp)
+            }
+        }
+        Divider()
+        Box(Modifier.fillMaxWidth().pressFeel(hideSource, 0.985f).pressClick(hideSource, onClick = dismiss).padding(vertical = 12.dp),
+            contentAlignment = Alignment.Center) {
+            Text(L10n.t("Not now"), color = ink.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -261,6 +305,39 @@ private fun PlaceText(icon: ImageVector, p: SavedPlace) {
     Column {
         Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         p.subtitle?.takeIf { it.isNotEmpty() }?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1) }
+    }
+}
+
+/**
+ * A saved stop (iOS `SavedStopRow`): its name and, at the right, the next two departures from there (line
+ * and time, green when live). Loaded each time the row appears; the client keeps answers for 15 s, so scrolling back asks nothing new.
+ */
+@Composable
+private fun SavedStopRow(p: SavedPlace, client: TransitousClient?) {
+    val ink = LocalInk.current
+    val next by produceState(emptyList<StopTime>(), p.id, client) {
+        if (client == null) return@produceState
+        try {
+            value = StopTime.upcoming(client.departures(p.stopId ?: p.id, 12, if (p.exact == true) null else 150).stopTimes)
+                .filter { !it.isCancelled }.take(2)
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { }
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(modeIcon("BUS"), null, Modifier.size(20.dp), tint = ink.muted)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            p.subtitle?.takeIf { it.isNotEmpty() }?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        if (next.isNotEmpty()) Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            next.forEach { st ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LineBadge(st, compact = true)
+                    Text(io.github.elija7580.publit.core.Fmt.time(st.departureTime, st.place.tz), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (st.realTime) ink.live else ink.muted)
+                }
+            }
+        }
     }
 }
 

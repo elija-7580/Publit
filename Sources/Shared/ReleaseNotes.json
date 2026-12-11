@@ -1,6 +1,165 @@
 {
  "entries": [
   {
+   "build": 161,
+   "version": "1.3",
+   "date": "2026-12-11",
+   "items": [
+    {
+     "symbol": "figure.walk",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Changes you can make",
+      "de": "Umstiege, die klappen",
+      "fr": "Correspondances faisables",
+      "it": "Cambi fattibili",
+      "es": "Transbordos que funcionan",
+      "pt-PT": "Transbordos que dão tempo",
+      "nl": "Overstappen die lukken",
+      "pl": "Przesiadki, które się udają",
+      "uk": "Пересадки, які встигаєш",
+      "ro": "Schimbări realizabile",
+      "cs": "Přestupy, které stihnete",
+      "sv": "Byten som hinns",
+      "el": "Μετεπιβιβάσεις που προλαβαίνεις",
+      "hu": "Elérhető átszállások",
+      "tr": "Yetişilebilir aktarmalar"
+     },
+     "text": {
+      "en": "Routes now plan at least two minutes for every change, and the live check uses the real walk.",
+      "de": "Routen planen jetzt mindestens zwei Minuten pro Umstieg ein, und die Live-Prüfung rechnet mit dem echten Fußweg.",
+      "fr": "Les itinéraires prévoient désormais au moins deux minutes par correspondance, et la vérification en direct tient compte du vrai trajet à pied.",
+      "it": "I percorsi prevedono ora almeno due minuti per ogni cambio e il controllo dal vivo usa il vero tragitto a piedi.",
+      "es": "Las rutas planifican ahora al menos dos minutos por transbordo y la comprobación en vivo usa el camino real a pie.",
+      "pt-PT": "As rotas planeiam agora pelo menos dois minutos por transbordo e a verificação ao vivo usa o percurso real a pé.",
+      "nl": "Routes plannen nu minstens twee minuten per overstap en de livecontrole rekent met de echte looptijd.",
+      "pl": "Trasy planują teraz co najmniej dwie minuty na każdą przesiadkę, a kontrola na żywo liczy prawdziwe przejście.",
+      "uk": "Маршрути тепер закладають щонайменше дві хвилини на кожну пересадку, а перевірка наживо враховує справжній шлях пішки.",
+      "ro": "Rutele planifică acum cel puțin două minute pentru fiecare schimbare, iar verificarea live folosește drumul real pe jos.",
+      "cs": "Trasy teď počítají s nejméně dvěma minutami na každý přestup a živá kontrola počítá se skutečnou chůzí.",
+      "sv": "Resor planerar nu minst två minuter per byte, och livekontrollen räknar med den verkliga gångvägen.",
+      "el": "Οι διαδρομές υπολογίζουν πλέον τουλάχιστον δύο λεπτά για κάθε μετεπιβίβαση και ο ζωντανός έλεγχος λαμβάνει υπόψη την πραγματική διαδρομή με τα πόδια.",
+      "hu": "Az útvonalak most legalább két percet számolnak minden átszállásra, az élő ellenőrzés pedig a valódi gyalogutat veszi alapul.",
+      "tr": "Rotalar artık her aktarma için en az iki dakika planlıyor ve canlı kontrol gerçek yürüme yolunu hesaba katıyor."
+     }
+    },
+    {
+     "symbol": "list.number",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Stops instead of minutes",
+      "de": "Halte statt Minuten",
+      "fr": "Arrêts au lieu des minutes",
+      "it": "Fermate invece dei minuti",
+      "es": "Paradas en vez de minutos",
+      "pt-PT": "Paragens em vez de minutos",
+      "nl": "Haltes in plaats van minuten",
+      "pl": "Przystanki zamiast minut",
+      "uk": "Зупинки замість хвилин",
+      "ro": "Stații în loc de minute",
+      "cs": "Zastávky místo minut",
+      "sv": "Hållplatser i stället för minuter",
+      "el": "Στάσεις αντί για λεπτά",
+      "hu": "Megállók percek helyett",
+      "tr": "Dakika yerine duraklar"
+     },
+     "text": {
+      "en": "If you like, the Live Activity counts the stops until you get off instead of the time.",
+      "de": "Auf Wunsch zählt die Live-Aktivität die Halte bis zum Aussteigen statt der Zeit.",
+      "fr": "Si vous le souhaitez, l’activité en direct compte les arrêts jusqu’à votre descente au lieu du temps.",
+      "it": "Se vuoi, l’attività dal vivo conta le fermate fino alla discesa invece del tempo.",
+      "es": "Si quieres, la actividad en vivo cuenta las paradas hasta bajarte en lugar del tiempo.",
+      "pt-PT": "Se quiser, a atividade ao vivo conta as paragens até sair em vez do tempo.",
+      "nl": "Als je wilt, telt de live-activiteit de haltes tot je uitstapt in plaats van de tijd.",
+      "pl": "Na życzenie aktywność na żywo liczy przystanki do wysiadki zamiast czasu.",
+      "uk": "За бажанням жива активність рахує зупинки до виходу замість часу.",
+      "ro": "Dacă vrei, activitatea live numără stațiile până la coborâre în loc de timp.",
+      "cs": "Pokud chcete, živá aktivita počítá zastávky do vystoupení místo času.",
+      "sv": "Om du vill räknar liveaktiviteten hållplatserna tills du kliver av i stället för tiden.",
+      "el": "Αν θέλεις, η ζωντανή δραστηριότητα μετρά τις στάσεις μέχρι να κατέβεις αντί για τον χρόνο.",
+      "hu": "Ha szeretnéd, az élő tevékenység az idő helyett a leszállásig hátralévő megállókat számolja.",
+      "tr": "İstersen canlı etkinlik süre yerine inene kadar kalan durakları sayar."
+     }
+    },
+    {
+     "symbol": "bolt",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Faster and lighter",
+      "de": "Schneller und sparsamer",
+      "fr": "Plus rapide et plus économe",
+      "it": "Più veloce e leggera",
+      "es": "Más rápida y ahorradora",
+      "pt-PT": "Mais rápida e poupada",
+      "nl": "Sneller en zuiniger",
+      "pl": "Szybciej i oszczędniej",
+      "uk": "Швидше й ощадливіше",
+      "ro": "Mai rapidă și mai economă",
+      "cs": "Rychlejší a úspornější",
+      "sv": "Snabbare och snålare",
+      "el": "Πιο γρήγορη και οικονομική",
+      "hu": "Gyorsabb és takarékosabb",
+      "tr": "Daha hızlı ve tasarruflu"
+     },
+     "text": {
+      "en": "Routes no longer load forever now and then, the app starts faster and the live map saves battery.",
+      "de": "Routen laden nicht mehr ab und zu ewig, die App startet schneller und die Live-Karte spart Akku.",
+      "fr": "Les itinéraires ne chargent plus parfois sans fin, l’app démarre plus vite et la carte en direct économise la batterie.",
+      "it": "I percorsi non caricano più a volte all’infinito, l’app si avvia più in fretta e la mappa dal vivo risparmia batteria.",
+      "es": "Las rutas ya no tardan a veces una eternidad, la app arranca más rápido y el mapa en vivo ahorra batería.",
+      "pt-PT": "As rotas já não demoram por vezes uma eternidade, a app abre mais depressa e o mapa ao vivo poupa bateria.",
+      "nl": "Routes laden niet meer af en toe eindeloos, de app start sneller en de livekaart spaart de batterij.",
+      "pl": "Trasy nie ładują się już czasem w nieskończoność, aplikacja startuje szybciej, a mapa na żywo oszczędza baterię.",
+      "uk": "Маршрути більше не завантажуються часом безкінечно, застосунок запускається швидше, а жива мапа береже батарею.",
+      "ro": "Rutele nu se mai încarcă uneori la nesfârșit, aplicația pornește mai repede și harta live economisește bateria.",
+      "cs": "Trasy se už občas nenačítají donekonečna, aplikace startuje rychleji a živá mapa šetří baterii.",
+      "sv": "Resor laddar inte längre ibland i evighet, appen startar snabbare och livekartan sparar batteri.",
+      "el": "Οι διαδρομές δεν φορτώνουν πια κάποιες φορές ατελείωτα, η εφαρμογή ανοίγει πιο γρήγορα και ο ζωντανός χάρτης εξοικονομεί μπαταρία.",
+      "hu": "Az útvonalak már nem töltenek néha a végtelenségig, az app gyorsabban indul, az élő térkép pedig kíméli az akkut.",
+      "tr": "Rotalar artık ara sıra sonsuza kadar yüklenmiyor, uygulama daha hızlı açılıyor ve canlı harita pil tasarrufu yapıyor."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Changes: at least two minutes per change, live check with the real walk.",
+     "Live Activity (iOS): optionally counts the stops until you get off instead of the time.",
+     "Faster: routes no longer load forever now and then, quicker start.",
+     "Live map: vehicles glide more calmly and save battery.",
+     "A date outside the timetable now gives a clear message.",
+     "Tickets: short empty state and a place for buying tickets soon.",
+     "Route options wrap onto a second line instead of being cut off.",
+     "Saved stops show their next two departures.",
+     "Calmer cards: warnings as normal cards, nothing shows through under the live bar.",
+     "Plan links with coordinates are named after their street.",
+     "Saved: after ten live trips a quiet support row at the end, never a pop-up.",
+     "Guided tour (iOS): points at the right keys again."
+    ],
+    "de": [
+     "Umstiege: mindestens zwei Minuten pro Umstieg, Live-Prüfung mit dem echten Fußweg.",
+     "Live-Aktivität (iOS): zählt auf Wunsch die Halte bis zum Aussteigen statt der Zeit.",
+     "Schneller: Routen laden nicht mehr ab und zu ewig, schnellerer Start.",
+     "Live-Karte: Fahrzeuge gleiten ruhiger und sparen Akku.",
+     "Ein Datum außerhalb des Fahrplans gibt jetzt eine verständliche Meldung.",
+     "Tickets: kurzer Leerzustand und ein Platz für den Ticketkauf, der bald kommt.",
+     "Routenoptionen brechen in eine zweite Zeile um statt abgeschnitten zu sein.",
+     "Gespeicherte Haltestellen zeigen die nächsten zwei Abfahrten.",
+     "Ruhigere Karten: Warnungen als normale Karten, nichts scheint unter der Live-Leiste durch.",
+     "Plan-Links mit Koordinaten heißen nach ihrer Straße.",
+     "Gespeichert: nach zehn Live-Fahrten eine ruhige Unterstützen-Zeile am Ende, nie ein Pop-up.",
+     "Rundgang (iOS): zeigt wieder auf die richtigen Knöpfe."
+    ]
+   }
+  },
+  {
    "build": 160,
    "version": "1.3",
    "date": "2026-12-10",
