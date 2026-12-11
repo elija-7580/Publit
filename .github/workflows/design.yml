@@ -35,6 +35,9 @@ jobs:
         id: sim
         run: tools/ci/sim.sh boot
       - name: Build and screenshot
+        env:
+          SHOT_LANG: ${{ inputs.lang || 'en' }}
+          ONLY_TESTS: ${{ inputs.only }}
         run: |
           mkdir -p ci/screenshots
           set -o pipefail
@@ -44,9 +47,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" ci/build.log
           tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.15000,11.58030
-          export TEST_RUNNER_WEB_SHOT_LANG="${{ inputs.lang || 'en' }}"
-          if [ -n "${{ inputs.only }}" ]; then
-            ONLY=""; for t in $(echo "${{ inputs.only }}" | tr ',' ' '); do ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/$t"; done
+          export TEST_RUNNER_WEB_SHOT_LANG="$SHOT_LANG"
+          if [ -n "$ONLY_TESTS" ]; then
+            # Test names only (letters, digits, commas), so the input can never run as code.
+            [[ "$ONLY_TESTS" =~ ^[A-Za-z0-9_,]+$ ]] || { echo "only: test names separated by commas"; exit 1; }
+            ONLY=""; for t in ${ONLY_TESTS//,/ }; do ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/$t"; done
             xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
               -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build $ONLY \
               -retry-tests-on-failure -test-iterations 2 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
