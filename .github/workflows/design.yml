@@ -67,6 +67,7 @@ jobs:
             -only-testing:PublitUITests/PublitUITests/testF46ReleaseCheckMapDark \
             -only-testing:PublitUITests/PublitUITests/testF47ReleaseCheckPlanVia \
             -only-testing:PublitUITests/PublitUITests/testF50MarketingVienna \
+            -only-testing:PublitUITests/PublitUITests/testF51MarketingYearReview \
             -only-testing:PublitUITests/PublitUITests/testF22StartScreens \
             -only-testing:PublitUITests/PublitUITests/testF20PastedMapLinkIsAPlace \
             -only-testing:PublitUITests/PublitUITests/testF24WebsiteTripLight \
@@ -89,4 +90,5 @@ jobs:
           path: |
             ci/screenshots
             ci/build.log
+            ci/ui.log
           if-no-files-found: ignore
