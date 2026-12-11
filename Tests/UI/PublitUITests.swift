@@ -611,6 +611,21 @@ final class PublitUITests: XCTestCase {
             }
             map.terminate()
         }
+        // "Your statistics" with the sample year, in English.
+        let stats = XCUIApplication()
+        stats.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                 "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        stats.launchEnvironment = ["PUBLIT_UI_SAMPLE": "stats", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
+        stats.launch()
+        sleep(3)
+        snap("mk-stats")
+        stats.swipeUp()
+        sleep(1)
+        snap("mk-stats-2")
+        stats.swipeUp()
+        sleep(1)
+        snap("mk-stats-3")
+        stats.terminate()
     }
 
     func testF47ReleaseCheckPlanVia() {

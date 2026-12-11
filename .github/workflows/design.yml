@@ -8,6 +8,9 @@ on:
       lang:
         description: "Language of the website screenshots (en or de)"
         default: en
+      only:
+        description: "Only these UI tests, comma separated (e.g. testF50MarketingVienna); empty = all design tests"
+        default: ""
   push:
     branches: ["design/**"]
 
@@ -42,6 +45,14 @@ jobs:
           grep -q "TEST BUILD SUCCEEDED" ci/build.log
           tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.15000,11.58030
           export TEST_RUNNER_WEB_SHOT_LANG="${{ inputs.lang || 'en' }}"
+          if [ -n "${{ inputs.only }}" ]; then
+            ONLY=""; for t in $(echo "${{ inputs.only }}" | tr ',' ' '); do ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/$t"; done
+            xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+              -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build $ONLY \
+              -retry-tests-on-failure -test-iterations 2 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
+            tools/ci/sim.sh stop
+            exit 0
+          fi
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \
