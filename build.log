@@ -1,0 +1,300 @@
+/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/hu.lproj/nlu.appintents
+/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/hu.lproj/nlu.appintents/50e4d9475f45e933d54265473586a0fb.version
+/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/sv.lproj/nlu.appintents
+/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/sv.lproj/nlu.appintents/e024f58ffb90b7056d4fc1315c27b545.version
+/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/es.lproj/nlu.appintents
+/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/es.lproj/nlu.appintents/03d2e0070a599b57d792dc470226f285.version
+
+
+Ld /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/PublitTests normal (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/Publit -Xlinker -object_path_lto -Xlinker /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests.swiftmodule -framework Accelerate -framework AVFoundation -framework Contacts -framework CoreData -framework CoreGraphics -framework CoreImage -framework CoreLocation -framework CoreTelephony -framework CoreText -framework GLKit -framework ImageIO -framework Metal -framework OpenGLES -framework QuartzCore -framework Security -framework SystemConfiguration -framework UIKit -framework MetricKit -lc++ -lz -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/Publit.debug.dylib -o /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/PublitTests
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/wikidata_search.json /Users/runner/work/Publit/Publit/Tests/Fixtures/wikidata_search.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/wikidata_search.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/wikidata_entities.json /Users/runner/work/Publit/Publit/Tests/Fixtures/wikidata_entities.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/wikidata_entities.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/trips.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/trips.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/trips.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/trip_s3.json /Users/runner/work/Publit/Publit/Tests/Fixtures/trip_s3.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/trip_s3.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/stoptimes_prague_next_stops.json /Users/runner/work/Publit/Publit/Tests/Fixtures/stoptimes_prague_next_stops.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/stoptimes_prague_next_stops.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/stoptimes_marienplatz.json /Users/runner/work/Publit/Publit/Tests/Fixtures/stoptimes_marienplatz.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/stoptimes_marienplatz.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/stoptimes.json /Users/runner/work/Publit/Publit/Tests/Fixtures/stoptimes.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/stoptimes.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/stops.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/stops.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/stops.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/stop_times.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/stop_times.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/stop_times.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/routes.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/routes.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/routes.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/rentals.json /Users/runner/work/Publit/Publit/Tests/Fixtures/rentals.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/rentals.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_walk_steps.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_walk_steps.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_walk_steps.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_roma.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_roma.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_roma.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_rental.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_rental.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_rental.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_park_ride_two_stations.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_two_stations.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_two_stations.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_park_ride_krems.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_krems.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_krems.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_park_ride_drive_most.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_drive_most.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_drive_most.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_park_ride_bus_first.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_bus_first.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride_bus_first.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_park_ride.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_park_ride.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_paris_shape_detours.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_paris_shape_detours.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_paris_shape_detours.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_muc.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_muc.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_muc.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_long_walk.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_long_walk.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_long_walk.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_direct_modes.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_direct_modes.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_direct_modes.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan_arrive_by_slow_direct.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_arrive_by_slow_direct.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan_arrive_by_slow_direct.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/plan.json /Users/runner/work/Publit/Publit/Tests/Fixtures/plan.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/plan.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/mapstops_marienplatz.json /Users/runner/work/Publit/Publit/Tests/Fixtures/mapstops_marienplatz.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/mapstops_marienplatz.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/map_trips_vienna_westbahn.json /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips_vienna_westbahn.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips_vienna_westbahn.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/map_trips_valencia.json /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips_valencia.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips_valencia.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/map_trips_krems.json /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips_krems.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips_krems.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/map_trips.json /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/map_trips.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/gtfs_mini.zip /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini.zip (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini.zip /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/geocode_berlin_torstr.json /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_torstr.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_torstr.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/geocode_berlin_oranienstrasse_25.json /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_oranienstrasse_25.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_oranienstrasse_25.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/geocode_berlin_friedrichstrasse.json /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_friedrichstrasse.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_friedrichstrasse.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/geocode_berlin_friedrichstr_stops.json /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_friedrichstr_stops.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode_berlin_friedrichstr_stops.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/geocode.json /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/geocode.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/commons_geosearch_muenchen_hbf.json /Users/runner/work/Publit/Publit/Tests/Fixtures/commons_geosearch_muenchen_hbf.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/commons_geosearch_muenchen_hbf.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/commons_geosearch_hallesches_tor.json /Users/runner/work/Publit/Publit/Tests/Fixtures/commons_geosearch_hallesches_tor.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/commons_geosearch_hallesches_tor.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/commons_geosearch_empty.json /Users/runner/work/Publit/Publit/Tests/Fixtures/commons_geosearch_empty.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/commons_geosearch_empty.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/change-chance-vectors.json /Users/runner/work/Publit/Publit/Tests/Fixtures/change-chance-vectors.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/change-chance-vectors.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/calendar_dates.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/calendar_dates.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/calendar_dates.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/calendar.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/calendar.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/calendar.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/area_pre_car.json /Users/runner/work/Publit/Publit/Tests/Fixtures/area_pre_car.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/area_pre_car.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/area_post_walk.json /Users/runner/work/Publit/Publit/Tests/Fixtures/area_post_walk.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/area_post_walk.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/area_post_car.json /Users/runner/work/Publit/Publit/Tests/Fixtures/area_post_car.json (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/area_post_car.json /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+CpResource /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/agency.txt /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/agency.txt (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/Tests/Fixtures/gtfs_mini/agency.txt /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+Copy /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/GoogleMaps_GoogleMapsTarget.bundle /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/GoogleMaps_GoogleMapsTarget.bundle (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/GoogleMaps_GoogleMapsTarget.bundle /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+ProcessInfoPlistFile /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Info.plist /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/empty-PublitTests.plist (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-infoPlistUtility /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/empty-PublitTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -scanforprivacyfile /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/GoogleMaps_GoogleMapsTarget.bundle -o /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xPTKWp/Metal.xctoolchain --module-name PublitTests --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier io.github.elija7580.PublitTests --output /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/PublitTests --dependency-file /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests_dependency_info.dat --stringsdata-file /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests.SwiftFileList --metadata-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/PublitTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/PublitTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/Objects-normal/arm64/PublitTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-11 11:24:11.801 appintentsmetadataprocessor[26951:76794] Starting appintentsmetadataprocessor export
+2026-12-11 11:24:12.009 appintentsmetadataprocessor[26951:76794] Extracted no relevant App Intents symbols, skipping writing output
+
+CopySwiftLibs /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/PublitTests --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Frameworks --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/PlugIns --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/SystemExtensions --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xPTKWp/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Info.plist --temp-dir-path /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/ssu --bundle-id io.github.elija7580.PublitTests --product-path /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest --extracted-metadata-path /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitTests.build/PublitTests.DependencyMetadataFileList --source-file /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest/Info.plist --archive-ssu-assets
+2026-12-11 11:24:12.067 appintentsnltrainingprocessor[26965:76825] Parsing options for appintentsnltrainingprocessor
+2026-12-11 11:24:12.080 appintentsnltrainingprocessor[26965:76825] Starting AppIntents SSU YAML Generation
+2026-12-11 11:24:12.081 appintentsnltrainingprocessor[26965:76825] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+Touch /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest (in target 'PublitTests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /usr/bin/touch -c /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app/PlugIns/PublitTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app (in target 'Publit' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app
+
+Validate /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app (in target 'Publit' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-validationUtility /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app (in target 'Publit' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /usr/bin/touch -c /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/Publit.app
+
+ProcessInfoPlistFile /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Info.plist /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/empty-PublitUITests.plist (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-infoPlistUtility /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/empty-PublitUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Info.plist
+
+Ld /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/PublitUITests normal (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/PublitUITests
+
+ExtractAppIntentsMetadata (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xPTKWp/Metal.xctoolchain --module-name PublitUITests --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier io.github.elija7580.PublitUITests --output /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/PublitUITests --dependency-file /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests_dependency_info.dat --stringsdata-file /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests.SwiftFileList --metadata-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/PublitUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/PublitUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/Objects-normal/arm64/PublitUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-11 11:24:12.752 appintentsmetadataprocessor[26973:76851] Starting appintentsmetadataprocessor export
+2026-12-11 11:24:12.768 appintentsmetadataprocessor[26973:76851] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/PublitUITests --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Frameworks --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/PlugIns --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.xPTKWp/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/ssu --bundle-id io.github.elija7580.PublitUITests --product-path /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest --extracted-metadata-path /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/Publit.build/Debug-iphonesimulator/PublitUITests.build/PublitUITests.DependencyMetadataFileList --source-file /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Info.plist --archive-ssu-assets
+2026-12-11 11:24:12.824 appintentsnltrainingprocessor[26974:76852] Parsing options for appintentsnltrainingprocessor
+2026-12-11 11:24:12.825 appintentsnltrainingprocessor[26974:76852] Starting AppIntents SSU YAML Generation
+2026-12-11 11:24:12.825 appintentsnltrainingprocessor[26974:76852] No AppShortcuts found - Skipping.
+
+CopyAndPreserveArchs /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PublitUITests-Runner (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PublitUITests-Runner -extract arm64
+
+MkDir /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /bin/mkdir -p /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app
+
+CopyPlistFile /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/Info.plist /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME PublitUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER io.github.elija7580.PublitUITests.xctrunner --macro-expansion TESTPRODUCTNAME PublitUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER io.github.elija7580.PublitUITests --copy-value UIDeviceFamily /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest/Info.plist --outdir /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app -- /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+Copy /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PkgInfo /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app
+
+RegisterExecutionPolicyException /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest
+
+Touch /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest (in target 'PublitUITests' from project 'Publit')
+    cd /Users/runner/work/Publit/Publit
+    /usr/bin/touch -c /Users/runner/work/Publit/Publit/build/Build/Products/Debug-iphonesimulator/PublitUITests-Runner.app/PlugIns/PublitUITests.xctest
+
+PruneExplicitPrecompiledModules /Users/runner/work/Publit/Publit/build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Publit/Publit/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** TEST BUILD SUCCEEDED **
+
