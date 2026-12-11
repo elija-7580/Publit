@@ -2,6 +2,38 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 161) – 2026-12-11
+
+### Deutsch
+
+- Umstiege: mindestens zwei Minuten pro Umstieg, Live-Prüfung mit dem echten Fußweg.
+- Live-Aktivität (iOS): zählt auf Wunsch die Halte bis zum Aussteigen statt der Zeit.
+- Schneller: Routen laden nicht mehr ab und zu ewig, schnellerer Start.
+- Live-Karte: Fahrzeuge gleiten ruhiger und sparen Akku.
+- Ein Datum außerhalb des Fahrplans gibt jetzt eine verständliche Meldung.
+- Tickets: kurzer Leerzustand und ein Platz für den Ticketkauf, der bald kommt.
+- Routenoptionen brechen in eine zweite Zeile um statt abgeschnitten zu sein.
+- Gespeicherte Haltestellen zeigen die nächsten zwei Abfahrten.
+- Ruhigere Karten: Warnungen als normale Karten, nichts scheint unter der Live-Leiste durch.
+- Plan-Links mit Koordinaten heißen nach ihrer Straße.
+- Gespeichert: nach zehn Live-Fahrten eine ruhige Unterstützen-Zeile am Ende, nie ein Pop-up.
+- Rundgang (iOS): zeigt wieder auf die richtigen Knöpfe.
+
+### English
+
+- Changes: at least two minutes per change, live check with the real walk.
+- Live Activity (iOS): optionally counts the stops until you get off instead of the time.
+- Faster: routes no longer load forever now and then, quicker start.
+- Live map: vehicles glide more calmly and save battery.
+- A date outside the timetable now gives a clear message.
+- Tickets: short empty state and a place for buying tickets soon.
+- Route options wrap onto a second line instead of being cut off.
+- Saved stops show their next two departures.
+- Calmer cards: warnings as normal cards, nothing shows through under the live bar.
+- Plan links with coordinates are named after their street.
+- Saved: after ten live trips a quiet support row at the end, never a pop-up.
+- Guided tour (iOS): points at the right keys again.
+
 ## Publit 1.3 (build 160) – 2026-12-10
 
 ### Deutsch
