@@ -581,6 +581,11 @@ final class PublitUITests: XCTestCase {
         if row.waitForExistence(timeout: 40) {
             sleep(3)
             snap("mk-plan-vie-bts")
+            app.swipeUp()
+            sleep(1)
+            snap("mk-plan-vie-bts-more")
+            app.swipeDown()
+            sleep(1)
             if openRoute(row, in: app) {
                 sleep(5)
                 snap("mk-route-vie-bts")
@@ -600,7 +605,7 @@ final class PublitUITests: XCTestCase {
             map.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
                                    "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
             map.launchEnvironment = ["PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0",
-                                     "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "9000"]
+                                     "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "3500"]
             map.launch()
             allowLocation()
             let button = map.buttons["Station map"]
