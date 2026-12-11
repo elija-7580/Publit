@@ -568,9 +568,9 @@ final class PublitUITests: XCTestCase {
         }
     }
 
-    /// F49 Marketing shots (English): Vienna → Bratislava door to door and the Vienna station map,
+    /// F50 Marketing shots (English): Vienna → Bratislava door to door and the Vienna station map,
     /// for social posts that must show the current app. Run by design.yml.
-    func testF49MarketingVienna() {
+    func testF50MarketingVienna() {
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
