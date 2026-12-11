@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**338 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
+**346 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -177,6 +177,10 @@
 ## `Sources/Views/Components/RouteStrip.swift`
 - Views: `RouteStrip`, `RouteLineChips`, `ModeChip`, `RouteTimeStrip`, `RouteNoteLine`, `MoreRoutesButton`
 
+## `Sources/Views/Components/StoryChrome.swift`
+- Views: `StoryHeader`, `StoryStat`
+- Sichtbare Texte: Page %lld of %lld · Close · Back
+
 ## `Sources/Views/ConnectionGuideView.swift`
 - Views: `ConnectionGuideView`, `ConnectionSymbols`, `ConnectionLegendRow`
 - Sichtbare Texte: All rows use the same clock. Later departures start farther right. · The coloured blocks are rides. Thin grey sections are walking; dotted gaps are waiting between legs. · This is a comparison, not live progress. Check the departure times, line names and change warnings. · How to read connections · Ride · Walk · Wait · Time axis · Done
@@ -307,8 +311,8 @@
 - Sichtbare Texte: Ride · Get off at %@ · Change at %@ · Platform %@ · %lld min · Train · Tram · Bus · Fewer changes · Less walking · Metro · No timetable data
 
 ## `Sources/Views/ReleaseStoryView.swift`
-- Views: `ReleaseStoryView`, `StoryChip`, `StoryStat`, `StoryDemo`, `TypingDemo`, `BeforeAfterDemo`, `NearbyMapDemo`, `CompassDemo`, `TicketsDemo`, `FlowChips`, `GetOffDemo`, `SectionsDemo`, `EuropeDemo`, `LiveGlanceDemo`, `DaysDemo`, `TilesDemo`, `RadiusDemo`, `LiveRadiusDemo`, `BoardingDemo`, `CyclingSpeedDemo`, `LastConnectionDemo`, `PlacesDemo`
-- Sichtbare Texte: Page %lld of %lld · What's new in %@ · Close · Back · Try it · Continue · Let's go · Next · new things · bugs fixed · asked by you · Also new · %lld bugs fixed · Also fixed · And many smaller ones. Thanks to everyone who reported them. · Publit is a community project · What should come next? · You asked · Testers asked · New · Your address, found. · Search where your thumb is. · Now · Before · Search routes · Direction · Left · Ahead · Right · Next stop: %@. Get ready to get off. · Overnight · Stop in between · Be there by · Add a stop in between · Live · updated just now · Platform %@ · Route options · All modes · Anywhere nearby · Destination: %lld km · Exact place · Plan in sections · Get off at %@ · %@ from %@ · Live around you · Get off at %@ · %@ from here · Board at the back · Board at the front · Your choice · Closest to your next train · Not right? · Your cycling speed · From Apple Health · %lld min · Last connection · Nearby · Search · Live trip
+- Views: `ReleaseStoryView`, `StoryChip`, `StoryDemo`, `TypingDemo`, `BeforeAfterDemo`, `NearbyMapDemo`, `CompassDemo`, `TicketsDemo`, `FlowChips`, `GetOffDemo`, `SectionsDemo`, `EuropeDemo`, `LiveGlanceDemo`, `DaysDemo`, `TilesDemo`, `RadiusDemo`, `LiveRadiusDemo`, `BoardingDemo`, `CyclingSpeedDemo`, `LastConnectionDemo`, `PlacesDemo`
+- Sichtbare Texte: What's new in %@ · Continue · Let's go · Next · Try it · new things · bugs fixed · asked by you · Also new · %lld bugs fixed · Also fixed · And many smaller ones. Thanks to everyone who reported them. · Publit is a community project · What should come next? · You asked · Testers asked · New · Your address, found. · Search where your thumb is. · Now · Before · Search routes · Direction · Left · Ahead · Right · Next stop: %@. Get ready to get off. · Overnight · Stop in between · Be there by · Add a stop in between · Live · updated just now · Platform %@ · Route options · All modes · Anywhere nearby · Destination: %lld km · Exact place · Plan in sections · Get off at %@ · %@ from %@ · Live around you · Get off at %@ · %@ from here · Board at the back · Board at the front · Your choice · Closest to your next train · Not right? · Your cycling speed · From Apple Health · %lld min · Last connection · Nearby · Search · Live trip
 
 ## `Sources/Views/RideCheckRow.swift`
 - Views: `RideCheckRow`
@@ -406,8 +410,8 @@
 - Sichtbare Texte: Change at %@ · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Platform %@ · %@ walk · Live · Platform changed (was %@)
 
 ## `Sources/Views/TravelStatsSections.swift`
-- Views: `TravelStatsSections`
-- Sichtbare Texte: Month · Year · All time · Your statistics fill up as you save or start trips. Every trip that is over counts. · Reset statistics · Reset statistics? · Cancel · Trips you still have saved are counted again. · Trip · Trips · by public transport · on board · CO₂ saved against the car · Trips over time · On time · 1–10 min late · Over 10 min late · Punctuality · Arrivals at your destination with live times. Under 1 min late counts as on time. · By mode · 1 ride · %lld rides · %@ on time · Your lines · 6–9 · 9–16 · 16–19 · Evening · When you travel · 1 trip · %lld trips · Countries
+- Views: `TravelStatsSections`, `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing`
+- Sichtbare Texte: Month · Year · All time · Your %@ in review · Your statistics fill up as you save or start trips. Every trip that is over counts. · Reset statistics · Reset statistics? · Cancel · Trips you still have saved are counted again. · Trip · Trips · by public transport · on board · CO₂ saved against the car · Trips over time · On time · 1–10 min late · Over 10 min late · Punctuality · Arrivals at your destination with live times. Under 1 min late counts as on time. · By mode · 1 ride · %lld rides · %@ on time · Your lines · When you travel · 1 trip · %lld trips · Countries · 6–9 · 9–16 · 16–19 · Evening
 
 ## `Sources/Views/TripActions.swift`
 - Views: `TripActionsSection`, `TripActionBar`, `TripTicketSections`, `TicketSection`, `UnknownTicketShopRow`, `RideTicketButton`, `TicketCardButton`
@@ -435,6 +439,10 @@
 ## `Sources/Views/WishesView.swift`
 - Views: `WishesView`, `CommunityCard`, `CommunityTile`
 - Sichtbare Texte: What should Publit do? · Details (optional) · Your e-mail (optional) · Send wish · Suggest a feature · Check the list first: if your idea is there, vote for it instead. · Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest. · Privacy policy · Most votes · Newest · Wishes not reachable · The wish list is not reachable right now. Please try again later. · Try again · No wishes yet · Be the first! · Wishes · No account and no tracking: a random ID on this device marks your votes. The wish list does not store addresses. · Also on publit.eu · Vote for %@ · Planned · In progress · Done · Thanks! Your wish is in. · Please describe the wish in at least 6 characters. · At most two links, please. · This e-mail address does not look right. Leave the field empty or check it, please. · This wish already exists – just vote for it. · Too many requests. Please wait a moment. · What's new in Publit · Continue · Publit is a community project · Vote for what comes next, or suggest your own idea. No account needed.
+
+## `Sources/Views/YearReviewView.swift`
+- Views: `YearReviewView`, `RollingFigure`, `YearDaysGrid`, `YearReviewPicture`
+- Sichtbare Texte: Your %@ in review · Let's go · Done · Next · My %@ · Share · Year in review · Your %@ · Trip · Trips · Kilometres · Days with a trip · Distance · %@ times around the Earth · %@ of the way around the Earth · Longest trip · On board · on 1 day · on %lld days · Busiest month · %lld trips · Trips over time · Line of the year · 1 ride · %lld rides · By mode · %@ of your kilometres · When you travel · Countries · 1 country · %lld countries · 1 trip · Punctuality · of your arrivals on time · Lost to delays · CO₂ · CO₂ saved against the car · on public transport · Hours on board · Country · kg CO₂ saved
 
 ## `Watch/WatchDepartureTripView.swift`
 - Views: `WatchDepartureTripView`

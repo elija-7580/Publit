@@ -611,3 +611,8 @@ So läuft es:
 ## Halte statt Zeit in der laufenden Mitteilung (2026-12-10, Wunsch #65, Port von iOS `LiveActivityStops`)
 
 - Einstellung „Live notification: stops instead of time“ (`GetOffAlerts.STOPS_KEY` = `liveActivityStops`, Standard aus, nur mit ortsbasiertem Aussteige-Alarm). `GetOffAlerts` merkt sich je Fahrt die Halte bis zum Aussteigen; `TripNotifications.showLive` zeigt dann „3 stops“ im Subtext statt der Countdown-Uhr.
+
+## Jahresrückblick als Story (2026-12-11, Port von iOS `YearReview` / `YearReviewView`)
+
+- `data/YearReview.kt`: Jahr wählen (ab 3 Fahrten; im Januar das vergangene Jahr), Tage je Jahr, längste Fahrt, stärkster Monat, Verkehrsmittel, Lieblings-Wochentag/Tageszeit, Seitenliste. Test `YearReviewTest`.
+- `ui/YearReviewScreen.kt`: Vollbild-Story (Dialog) aus „Your statistics“ (Zeile in `TravelStatsCard`), Rahmen `StoryHeader` + `StoryKeys` aus `ReleaseStoryScreen` (jetzt gemeinsam), Zahlen rollen hoch, Jahreskalender, Bild zum Teilen (`rememberGraphicsLayer` → PNG über FileProvider `cache/share`). `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` aus `TravelStatsCard` gemeinsam genutzt. Nicht am Gerät getestet.

@@ -46,6 +46,7 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \
             -only-testing:PublitUITests/PublitUITests/testF48DesignStats \
+            -only-testing:PublitUITests/PublitUITests/testF49DesignYearReview \
             -only-testing:PublitUITests/PublitUITests/testF45ReleaseCheckMapLight \
             -only-testing:PublitUITests/PublitUITests/testF46ReleaseCheckMapDark \
             -only-testing:PublitUITests/PublitUITests/testF47ReleaseCheckPlanVia \
