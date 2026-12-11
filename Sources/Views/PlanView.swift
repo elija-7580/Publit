@@ -51,40 +51,42 @@ struct PlanView: View {
             Section {
                 // From, the stops in between and To in one card on one stroke (the logo's line: ring, small
                 // rings, dot), like "Add stop" in Apple Maps or Citymapper; the round swap key on the right.
-                HStack(spacing: 12) {
-                    VStack(spacing: 0) {
-                        endpointButton(label: "From", endpoint: plan.from, target: .from)
-                            .journeyRail(.start)
-                            .accessibilityIdentifier("endpoint-from")
-                        railHairline()
-                        ForEach(Array(plan.vias.enumerated()), id: \.element.stopId) { index, via in
-                            viaStopRow(plan, index: index, via: via)
-                                .journeyRail(.via)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 12) {
+                        VStack(spacing: 0) {
+                            endpointButton(label: "From", endpoint: plan.from, target: .from)
+                                .journeyRail(.start)
+                                .accessibilityIdentifier("endpoint-from")
                             railHairline()
+                            ForEach(Array(plan.vias.enumerated()), id: \.element.stopId) { index, via in
+                                viaStopRow(plan, index: index, via: via)
+                                    .journeyRail(.via)
+                                railHairline()
+                            }
+                            endpointButton(label: "To", endpoint: plan.to, target: .to)
+                                .journeyRail(.end)
+                                .accessibilityIdentifier("endpoint-to")
                         }
-                        endpointButton(label: "To", endpoint: plan.to, target: .to)
-                            .journeyRail(.end)
-                            .accessibilityIdentifier("endpoint-to")
+                        Button { withAnimation(.snappy(duration: 0.25)) { app.plan.swap() } } label: {
+                            Image(systemName: "arrow.up.arrow.down")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.ink)
+                                .frame(width: 40, height: 40)
+                                .background(Color.inkFill, in: Circle())
+                        }
+                        .disabled(plan.to == nil)
+                        .accessibilityLabel(Text("Swap"))
+                        .accessibilityIdentifier("swapEndpoints")
                     }
-                    Button { withAnimation(.snappy(duration: 0.25)) { app.plan.swap() } } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Color.ink)
-                            .frame(width: 40, height: 40)
-                            .background(Color.inkFill, in: Circle())
-                    }
-                    .disabled(plan.to == nil)
-                    .accessibilityLabel(Text("Swap"))
-                    .accessibilityIdentifier("swapEndpoints")
+                    .buttonStyle(.borderless)
+                    .tourTarget(.planEndpoints)
+                    // Another stop on the way (wish #35 "Via", up to what the server takes), and the journey
+                    // as sections of their own ways to travel (#144), both from the card. In the same row as the
+                    // places: as a row of its own it stood under a wide empty gap (tap test 11 Dec 2026).
+                    addStopRow(plan)
                 }
-                .buttonStyle(.borderless)
-                .tourTarget(.planEndpoints)
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
-                // Another stop on the way (wish #35 "Via", up to what the server takes), and the journey
-                // as sections of their own ways to travel (#144), both from the card.
-                addStopRow(plan)
-                    .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
                 VStack(alignment: .leading, spacing: 12) {
                     BevelSegmented(selection: $plan.timeMode,
@@ -126,7 +128,6 @@ struct PlanView: View {
                         .accessibilityIdentifier("planTimeNow")
                     }
                 }
-                .padding(.vertical, 6)
                 .listRowSeparator(.hidden)
                 if plan.timeMode == .lastConnection {
                     Text("The latest you can leave and still get there tonight.")
@@ -454,14 +455,7 @@ struct PlanView: View {
                             Text("Add stop").lineLimit(1).fixedSize()
                         }
                         .font(.subheadline.weight(.semibold))
-                        // The chip look by hand: a custom button style in a list row with two keys lets a tap
-                        // anywhere in the row fire both.
-                        .foregroundStyle(Color.ink)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 34)
-                        .background(Color.inkFill, in: Capsule())
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                        .cardChipLook()
                     }
                     .disabled(resolvingVia)
                     .layoutPriority(1)
@@ -481,9 +475,7 @@ struct PlanView: View {
                         }
                     }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    .cardChipLook()
                 }
                 .accessibilityIdentifier("planInSections")
                 // Both keys from the left (Dec 2026): with two stops (no more "Add stop") the other one stood
@@ -1050,5 +1042,19 @@ struct TimelineBar: View {
             .frame(width: width, height: geo.size.height, alignment: .topLeading).clipped()
         }
         .accessibilityHidden(true)
+    }
+}
+
+private extension View {
+    /// "Add stop" and "Plan in sections" as the same kind of key (tap test 11 Dec 2026: one was a capsule,
+    /// the other bare text). The chip look by hand: a custom button style in a list row with two keys lets
+    /// a tap anywhere in the row fire both.
+    func cardChipLook() -> some View {
+        foregroundStyle(Color.ink)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 34)
+            .background(Color.inkFill, in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
