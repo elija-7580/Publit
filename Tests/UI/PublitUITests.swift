@@ -631,24 +631,26 @@ final class PublitUITests: XCTestCase {
         sleep(1)
         snap("mk-stats-3")
         stats.terminate()
-        // "Your year in review" with the sample year, in English, every page.
-        let review = XCUIApplication()
-        review.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
-                                  "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
-        review.launchEnvironment = ["PUBLIT_UI_SAMPLE": "review", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
-        review.launch()
-        if review.buttons["storyNext"].waitForExistence(timeout: 15) {
+    }
+
+    /// Marketing: "Your year in review" with the sample year, in English, every page (light).
+    func testF51MarketingYearReview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launchEnvironment = ["PUBLIT_UI_SAMPLE": "review", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
+        app.launch()
+        XCTAssertTrue(app.buttons["storyNext"].waitForExistence(timeout: 20))
+        sleep(2)
+        snap("mk-review-00")
+        for i in 1...11 {
+            let next = app.buttons["storyNext"]
+            guard next.waitForExistence(timeout: 3) else { break }
+            next.tap()
             sleep(2)
-            snap("mk-review-00")
-            for i in 1...11 {
-                let next = review.buttons["storyNext"]
-                guard next.waitForExistence(timeout: 3) else { break }
-                next.tap()
-                sleep(2)
-                snap(String(format: "mk-review-%02d", i))
-            }
+            snap(String(format: "mk-review-%02d", i))
         }
-        review.terminate()
+        app.terminate()
     }
 
     /// "Your year in review": every page of the story, light and dark.
