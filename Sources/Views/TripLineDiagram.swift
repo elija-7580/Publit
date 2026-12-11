@@ -55,27 +55,32 @@ struct TripLineDiagram: View {
         let stops = leg.allStops
         let open = ridingThis ? !folded.contains(i) : unfolded.contains(i)
         let color = leg.lineStroke
+        // The stage shown above is one block: a ride from the station you get on at to the one you get off
+        // at, the wait before it the change and that same station (feedback on build 162: the grey block
+        // began under the boarding station, in the middle of the line).
+        let waitFill = fill(wait), rideFill = fill(ride)
+        let boardFill = ride != nil && ride == shown ? rideFill : waitFill
         // A change into this ride: one row before it, with the time to spare and how sure.
         if let info = TransferInfo(before: i, in: itinerary) {
-            DiagramRow(time: nil, top: .dots, bottom: .dots, node: .none, color: color, done: doneBefore,
+            DiagramRow(time: nil, top: .dots, bottom: .dots, node: .none, color: color, done: doneBefore, fill: waitFill,
                        action: { if let wait { onShow(wait) } }) {
                 LiveChangeRow(info: info, chance: LiveChanges.chance(into: i, in: itinerary),
                               exit: LiveChanges.exit(before: i, in: itinerary), done: false)
             }
-            .listRowBackground(rowBackground(wait))
+            .listRowBackground(waitFill)
             .accessibilityIdentifier("liveChangeRow")
         }
         // Get on: the station, its time and platform.
         DiagramRow(time: leg.startTime, scheduled: leg.scheduledStartTime, tz: leg.from.tz,
                    top: i == 0 ? .none : .dots, bottom: .line(done: doneAfter || ridingThis),
-                   node: waitingHere ? .you : .station, color: color, done: doneBefore,
+                   node: waitingHere ? .you : .station, color: color, done: doneBefore, fill: boardFill,
                    action: { if let wait { onShow(wait) } }) {
             stationText(leg.from.name, platform: leg.from.track, changed: leg.from.platformChange != nil)
         }
-        .listRowBackground(rowBackground(wait))
+        .listRowBackground(boardFill)
         // The ride: line, direction, stops folded or open.
         DiagramRow(time: nil, top: .line(done: doneAfter || ridingThis), bottom: .line(done: doneAfter), node: .none,
-                   color: color, done: doneAfter, action: {
+                   color: color, done: doneAfter, fill: rideFill, action: {
             withAnimation(.snappy(duration: 0.2)) {
                 if ridingThis { if folded.contains(i) { folded.remove(i) } else { folded.insert(i) } }
                 else if unfolded.contains(i) { unfolded.remove(i) } else { unfolded.insert(i) }
@@ -97,7 +102,7 @@ struct TripLineDiagram: View {
                 }
             }
         }
-        .listRowBackground(rowBackground(ride))
+        .listRowBackground(rideFill)
         .accessibilityHint(Text(open ? L10n.t("Hide stops") : L10n.t("Show stops")))
         if open, stops.count > 2 {
             ForEach(1..<(stops.count - 1), id: \.self) { s in
@@ -105,17 +110,18 @@ struct TripLineDiagram: View {
                     : (doneAfter ? .past : .ahead)
                 DiagramRow(time: stops[s].arrival ?? stops[s].departure, tz: stops[s].tz,
                            top: .line(done: mark == .past || mark == .here), bottom: .line(done: mark == .past),
-                           node: mark == .here || mark == .next ? .you : .stop, color: color, done: mark == .past, small: true) {
+                           node: mark == .here || mark == .next ? .you : .stop, color: color, done: mark == .past, small: true,
+                           fill: rideFill) {
                     Text(verbatim: stops[s].name).font(.footnote.weight(mark == .here || mark == .next ? .bold : .regular))
                         .strikethrough(stops[s].cancelled == true).lineLimit(1)
                 }
-                .listRowBackground(rowBackground(ride))
+                .listRowBackground(rideFill)
             }
         }
         // Get off: the station, its time, platform and which way out.
         DiagramRow(time: leg.endTime, scheduled: leg.scheduledEndTime, tz: leg.to.tz,
                    top: .line(done: doneAfter), bottom: i == itinerary.legs.count - 1 ? .none : .dots,
-                   node: .station, color: color, done: doneAfter, action: { if let ride { onShow(ride) } }) {
+                   node: .station, color: color, done: doneAfter, fill: rideFill, action: { if let ride { onShow(ride) } }) {
             VStack(alignment: .leading, spacing: 4) {
                 stationText(leg.to.name, platform: leg.to.track, changed: leg.to.platformChange != nil)
                 if let advice = ExitAdvice.forRide(i, in: itinerary.legs), advice.short != nil {
@@ -123,7 +129,7 @@ struct TripLineDiagram: View {
                 }
             }
         }
-        .listRowBackground(rowBackground(ride))
+        .listRowBackground(rideFill)
     }
 
     // MARK: Walks and the destination
@@ -137,7 +143,7 @@ struct TripLineDiagram: View {
         let detail = [leg.distance.map { Fmt.distance(meters: $0) }, Fmt.duration(seconds: leg.duration)]
             .compactMap { $0 }.joined(separator: " · ")
         return DiagramRow(time: i == 0 ? leg.startTime : nil, tz: leg.from.tz, top: i == 0 ? .none : .dots, bottom: .dots,
-                          node: here ? .you : (i == 0 ? .station : .none), color: .secondary, done: done,
+                          node: here ? .you : (i == 0 ? .station : .none), color: .secondary, done: done, fill: fill(step),
                           action: { if let step { onShow(step) } }) {
             HStack(spacing: 8) {
                 Image(systemName: leg.streetSymbol).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
@@ -148,7 +154,7 @@ struct TripLineDiagram: View {
                 }
             }
         }
-        .listRowBackground(rowBackground(step))
+        .listRowBackground(fill(step))
     }
 
     private var arrivalRow: some View {
@@ -156,11 +162,11 @@ struct TripLineDiagram: View {
         let step = steps.indices.last
         let arrived = steps[safe: live]?.kind == .arrive
         return DiagramRow(time: itinerary.endTime, tz: last?.to.tz, top: last?.isTransit == true ? .none : .dots, bottom: .none,
-                          node: arrived ? .you : .destination, color: .secondary, done: false,
+                          node: arrived ? .you : .destination, color: .secondary, done: false, fill: fill(step),
                           action: { if let step { onShow(step) } }) {
             Text(verbatim: destination).font(.subheadline.weight(.bold)).lineLimit(2)
         }
-        .listRowBackground(rowBackground(step))
+        .listRowBackground(fill(step))
     }
 
     private func stationText(_ name: String, platform: String?, changed: Bool) -> some View {
@@ -176,7 +182,7 @@ struct TripLineDiagram: View {
         }
     }
 
-    private func rowBackground(_ step: Int?) -> Color {
+    private func fill(_ step: Int?) -> Color {
         step != nil && step == shown ? Color.inkFill : Color.surface
     }
 }
@@ -198,19 +204,23 @@ struct DiagramRow<Content: View>: View {
     let color: Color
     let done: Bool
     var small = false
+    /// What the row lies on; the nodes are filled with it, so a highlighted row has no darker dots.
+    var fill: Color = .surface
     /// Tapping the row; nil for a row that only shows.
     var action: (() -> Void)? = nil
     @ViewBuilder let content: () -> Content
 
     /// Wide enough for "12:59 PM" on one line, the same column as the route timeline.
     static var timeWidth: CGFloat { TimelineTime.width }
-    /// Every row at least a list row's height, so the rail runs through without gaps between rows.
+    /// Every row at least this high and, above all, as high as the list makes its row (`maxHeight` below):
+    /// a list row is higher than 44 pt on current systems, and a row that kept its own height sat centred
+    /// in it with the rail ending short of both edges (feedback on build 162: gaps between all rows).
     static var minHeight: CGFloat { 44 }
 
     var body: some View {
         Group {
             if let action {
-                Button(action: action) { row }.buttonStyle(.pressable)
+                Button(action: action) { row }.buttonStyle(.pressableRow)
             } else {
                 row
             }
@@ -238,7 +248,7 @@ struct DiagramRow<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, small ? 6 : 10)
-        .frame(minHeight: Self.minHeight)
+        .frame(minHeight: Self.minHeight, maxHeight: .infinity)
         .background(alignment: .leading) {
             rail.frame(width: 16).padding(.leading, Self.timeWidth + 10).accessibilityHidden(true)
         }
@@ -256,19 +266,19 @@ struct DiagramRow<Content: View>: View {
             switch node {
             case .none: EmptyView()
             case .station:
-                Circle().fill(Color.surface).frame(width: 14, height: 14)
+                Circle().fill(fill).frame(width: 14, height: 14)
                     .overlay(Circle().strokeBorder(Color.ink, lineWidth: 3))
             case .stop:
-                Circle().fill(Color.surface).frame(width: 9, height: 9)
+                Circle().fill(fill).frame(width: 9, height: 9)
                     .overlay(Circle().strokeBorder(color, lineWidth: 2.5))
             case .you:
                 Circle().fill(Color.signature).frame(width: 16, height: 16)
-                    .overlay(Circle().strokeBorder(Color.surface, lineWidth: 3))
+                    .overlay(Circle().strokeBorder(fill, lineWidth: 3))
                     .shadow(color: .black.opacity(0.15), radius: 1)
             case .destination:
                 Image(systemName: "flag.checkered").font(.caption.weight(.bold))
                     .frame(width: 18, height: 18)
-                    .background(Color.surface, in: Circle())
+                    .background(fill, in: Circle())
             }
         }
     }
@@ -278,18 +288,26 @@ struct DiagramRow<Content: View>: View {
         switch s {
         case .none: Color.clear
         case .dots:
-            // A walk: a row of dots, as on the route screen.
-            GeometryReader { g in
-                VStack(spacing: 4) {
-                    ForEach(0..<max(1, Int(g.size.height / 8)), id: \.self) { _ in
-                        Circle().fill(Color.secondary.opacity(0.6)).frame(width: 4, height: 4)
-                    }
-                }
-                .frame(width: g.size.width, height: g.size.height, alignment: .top)
-                .clipped()
-            }
+            // A walk: dots spread evenly over the whole height, so they meet the next row's without a gap.
+            RailDots().fill(Color.secondary.opacity(0.6))
         case .line(let travelled):
             Rectangle().fill(travelled ? color.opacity(0.35) : color).frame(width: 4)
         }
+    }
+}
+
+/// Dots of 4 pt down the middle, about 8 pt apart and spaced evenly over the full height: half a step of
+/// room at both ends, so two rows of dots meet at the same rhythm.
+struct RailDots: Shape {
+    static func count(height: CGFloat) -> Int { max(1, Int((height / 8).rounded())) }
+
+    func path(in rect: CGRect) -> Path {
+        let n = Self.count(height: rect.height)
+        let step = rect.height / CGFloat(n)
+        var path = Path()
+        for i in 0..<n {
+            path.addEllipse(in: CGRect(x: rect.midX - 2, y: rect.minY + step * (CGFloat(i) + 0.5) - 2, width: 4, height: 4))
+        }
+        return path
     }
 }

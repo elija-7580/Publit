@@ -795,7 +795,7 @@ struct GuideStopRow: View {
             }
         }
         .padding(.vertical, 10)
-        .frame(minHeight: 44)
+        .frame(minHeight: 44, maxHeight: .infinity)
         .background(alignment: .leading) { line.frame(width: 16).accessibilityHidden(true) }
         .foregroundStyle(state == .past ? Color.secondary : Color.primary)
         .listRowSeparator(.hidden)

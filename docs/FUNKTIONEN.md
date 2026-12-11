@@ -623,7 +623,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `NextChangeCard`, `LiveChangeRow`, `LiveChanges` | Live-Fahrt: Umstiege in der Zeitleiste; `NextChangeCard` seit Build 146 ungenutzt (Umstieg ist eine Kachel) (§13) |
 | `RideGlanceCard` | Live-Fahrt: die Fahrt auf einen Blick (Halte, gelber Punkt, Ausstieg, Minuten), seit Build 146 in der Fahrt-Kachel (§13) |
 | `TilePager`, `TripTile` | Live-Fahrt: Kacheln Start → Fahrt → Umstieg → Fahrt → Ankunft (§13) |
-| `TripLineDiagram`, `DiagramRow` | Live-Fahrt: „Trip overview“ als durchgehende Linie wie bei Scotty (§13) |
+| `TripLineDiagram`, `DiagramRow` | Live-Fahrt: „Trip overview“ als durchgehende Linie wie bei Scotty (§13) Seit 11.12.2026 (Feedback Build 162): jede Zeile füllt die volle Höhe der Listenzeile (vorher endete die Linie an jeder Zeilengrenze ein paar Punkte zu früh), die Punkte von Fußweg und Umstieg verteilen sich gleichmäßig über die ganze Höhe (`RailDots`), und die graue Hervorhebung der gezeigten Etappe reicht bei einer Fahrt von der Einstiegs- bis zur Ausstiegshaltestelle; Kreise sind mit der Zeilenfarbe gefüllt. |
 | `LiveFreshnessLine`, `LiveTripRefresher`, `LiveGlance` | Live-Fahrt: Zeile „Live · updated …“/„Not current · as of …“ über der Etappenkarte, Aktualisierung alle 30 s, Gleis auf der Etappenkarte (§13) |
 | `TripActionBar`, `BarIconButtonStyle`, `EndTripButtonStyle` | Aktionsleiste unten im Routendetail: Speichern, Kalender, Teilen, Erinnerung, Start/Ende (§12) |
 | `TripTicketSections` | Tickets und Preise am Ende des Routendetails (§12) |

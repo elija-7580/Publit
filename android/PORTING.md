@@ -616,3 +616,8 @@ So läuft es:
 
 - `data/YearReview.kt`: Jahr wählen (ab 3 Fahrten; im Januar das vergangene Jahr), Tage je Jahr, längste Fahrt, stärkster Monat, Verkehrsmittel, Lieblings-Wochentag/Tageszeit, Seitenliste. Test `YearReviewTest`.
 - `ui/YearReviewScreen.kt`: Vollbild-Story (Dialog) aus „Your statistics“ (Zeile in `TravelStatsCard`), Rahmen `StoryHeader` + `StoryKeys` aus `ReleaseStoryScreen` (jetzt gemeinsam), Zahlen rollen hoch, Jahreskalender, Bild zum Teilen (`rememberGraphicsLayer` → PNG über FileProvider `cache/share`). `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` aus `TravelStatsCard` gemeinsam genutzt. Nicht am Gerät getestet.
+
+## Zeitleiste durchgehend (2026-12-11, Feedback Build 162)
+
+- [x] `DiagramRow` (`LiveTrip.kt`): gepunktete Abschnitte füllen die ganze Zeilenhöhe gleichmäßig (`RailDots.count`, vorher fest drei Punkte, in hohen Zeilen eine Lücke); Kreise mit der Zeilenfarbe gefüllt.
+- [x] `TripLineDiagram`: die Hervorhebung einer Fahrt reicht von der Einstiegs- bis zur Ausstiegshaltestelle, auch über aufgeklappte Zwischenhalte (wie iOS).

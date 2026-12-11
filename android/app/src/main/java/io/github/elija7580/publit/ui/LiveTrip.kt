@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -1013,11 +1014,18 @@ private fun RideGlanceCard(leg: Leg, progress: TripProgress, embedded: Boolean =
 internal enum class Rail { NONE, DOTS, LINE, DONE }
 internal enum class RailNode { NONE, STATION, STOP, YOU, FLAG }
 
+/** How many dots a dotted rail of this height (dp) has: about 8 dp apart, at least one (iOS `RailDots.count`). */
+internal object RailDots {
+    fun count(heightDp: Float): Int = maxOf(1, Math.round(heightDp / 8f))
+}
+
 /** One row of the trip line: time column, the rail through the row without gaps, its node, the content. */
 @Composable
 internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, node: RailNode, color: Color, done: Boolean,
                        selected: Boolean = false, small: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val ink = LocalInk.current
+    // The nodes are filled with what the row lies on, so a highlighted row has no darker dots.
+    val under = if (selected) ink.fill else ink.surface
     // One axis for every row: the time column fits "12:59 PM" on one line, each row at least 44 dp (iOS
     // DiagramRow, feedback on build 156: times cut off as "9:32…" at the stations).
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).height(IntrinsicSize.Min).background(if (selected) ink.fill else Color.Transparent)
@@ -1034,16 +1042,22 @@ internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, 
                     when (r) {
                         Rail.NONE -> {}
                         Rail.LINE, Rail.DONE -> Box(Modifier.width(4.dp).fillMaxHeight().background(if (r == Rail.DONE) color.copy(alpha = 0.35f) else color))
-                        Rail.DOTS -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { Box(Modifier.size(4.dp).background(ink.muted, CircleShape)) } }
+                        // Dots spread evenly over the whole height (iOS RailDots): three fixed dots left a
+                        // gap in every row higher than 44 dp (feedback on build 162).
+                        Rail.DOTS -> Box(Modifier.width(4.dp).fillMaxHeight().drawBehind {
+                            val n = RailDots.count(size.height / density)
+                            val step = size.height / n
+                            for (d in 0 until n) drawCircle(ink.muted, 2.dp.toPx(), androidx.compose.ui.geometry.Offset(size.width / 2, step * (d + 0.5f)))
+                        })
                     }
                 }
             }
             when (node) {
                 RailNode.NONE -> {}
-                RailNode.STATION -> Box(Modifier.size(14.dp).background(ink.surface, CircleShape).border(3.dp, ink.ink, CircleShape))
-                RailNode.STOP -> Box(Modifier.size(9.dp).background(ink.surface, CircleShape).border(2.5.dp, color, CircleShape))
-                RailNode.YOU -> Box(Modifier.size(16.dp).background(Color(0xFFFFC531), CircleShape).border(3.dp, ink.surface, CircleShape))
-                RailNode.FLAG -> Icon(Icons.Filled.Flag, null, Modifier.size(16.dp).background(ink.surface, CircleShape))
+                RailNode.STATION -> Box(Modifier.size(14.dp).background(under, CircleShape).border(3.dp, ink.ink, CircleShape))
+                RailNode.STOP -> Box(Modifier.size(9.dp).background(under, CircleShape).border(2.5.dp, color, CircleShape))
+                RailNode.YOU -> Box(Modifier.size(16.dp).background(Color(0xFFFFC531), CircleShape).border(3.dp, under, CircleShape))
+                RailNode.FLAG -> Icon(Icons.Filled.Flag, null, Modifier.size(16.dp).background(under, CircleShape))
             }
         }
         Spacer(Modifier.width(10.dp))
@@ -1086,7 +1100,8 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                 }
                 DiagramRow(Fmt.time(leg.startTime, leg.from.tz), delayOf(leg.startTime, leg.scheduledStartTime), if (i == 0) Rail.NONE else Rail.DOTS,
                     if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, if (waitingHere) RailNode.YOU else RailNode.STATION, color, doneBefore,
-                    selected = wait == shown, onClick = { wait?.let(onShow) }) { StationLine(leg.from.name, leg.from.track) }
+                    // A ride shown above is one block from the station you get on at to the one you get off at.
+                    selected = wait == shown || (ride != null && ride == shown), onClick = { wait?.let(onShow) }) { StationLine(leg.from.name, leg.from.track) }
                 DiagramRow(null, top = if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, bottom = if (doneAfter) Rail.DONE else Rail.LINE,
                     node = RailNode.NONE, color = color, done = doneAfter, selected = ride == shown,
                     onClick = { if (ridingThis) folded = if (i in folded) folded - i else folded + i else unfolded = if (i in unfolded) unfolded - i else unfolded + i }) {
@@ -1104,7 +1119,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                     val mark = if (ridingThis) stopState(s, rideProgress ?: TripProgress.NotStarted, stops.size) else if (doneAfter) StopMark.PAST else StopMark.AHEAD
                     DiagramRow((stops[s].arrival ?: stops[s].departure)?.let { t -> Fmt.time(t, stops[s].tz) }, top = if (mark == StopMark.PAST || mark == StopMark.HERE) Rail.DONE else Rail.LINE,
                         bottom = if (mark == StopMark.PAST) Rail.DONE else Rail.LINE, node = if (mark == StopMark.HERE || mark == StopMark.NEXT) RailNode.YOU else RailNode.STOP,
-                        color = color, done = mark == StopMark.PAST, small = true) {
+                        color = color, done = mark == StopMark.PAST, selected = ride == shown, small = true) {
                         Text(stops[s].name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             fontWeight = if (mark == StopMark.HERE || mark == StopMark.NEXT) FontWeight.Bold else FontWeight.Normal)
                     }
