@@ -290,15 +290,16 @@ final class TourProbeView: UIView {
 
 /// Where the tour's ring goes and how far a page scrolls for it: plain geometry, tested on its own.
 enum TourLayout {
-    /// Room the tab bar takes above the bottom safe area on an iPhone.
-    static let tabBar: CGFloat = 64
+    /// Room the tab bar takes above the bottom safe area where it sits at the bottom (iPhone, narrow
+    /// windows); on an iPad it is at the top and nothing is kept free.
+    static func tabBar(compact: Bool) -> CGFloat { compact ? 64 : 0 }
     /// Air around a revealed element.
     static let margin: CGFloat = 16
 
     /// The part of `target` to ring: what of it lies on the screen above the tab bar (`bottom` is the
-    /// height of the home indicator's safe area). Nil when too little of it shows to point at: a ring
+    /// height of the home indicator's safe area, `tabBar` the bar's own height above it, 0 without one there). Nil when too little of it shows to point at: a ring
     /// around a sliver at the screen's edge, or around the tab bar it hides under, points at the wrong thing.
-    static func spot(_ target: CGRect?, screen: CGRect, bottom: CGFloat) -> CGRect? {
+    static func spot(_ target: CGRect?, screen: CGRect, bottom: CGFloat, tabBar: CGFloat) -> CGRect? {
         guard let target, !target.isEmpty else { return nil }
         var clear = screen
         clear.size.height -= bottom + tabBar

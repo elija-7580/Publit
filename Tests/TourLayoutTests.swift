@@ -9,29 +9,39 @@ import XCTest
 /// (feedback on build 162: a ring around the tab bar, cut off at the screen's edge).
 final class TourLayoutTests: XCTestCase {
     private let screen = CGRect(x: 0, y: 0, width: 402, height: 874)
+    private let phoneBar = TourLayout.tabBar(compact: true)
+
+    func testOnAnIPadNothingIsKeptFreeForATabBar() {
+        // The tab bar is at the top there: a row just above the home indicator is in full view.
+        let pad = CGRect(x: 0, y: 0, width: 1024, height: 1366)
+        let row = CGRect(x: 40, y: 1240, width: 600, height: 90)
+        XCTAssertEqual(TourLayout.tabBar(compact: false), 0)
+        XCTAssertEqual(TourLayout.spot(row, screen: pad, bottom: 20, tabBar: TourLayout.tabBar(compact: false)), row)
+        XCTAssertNotEqual(TourLayout.spot(row, screen: pad, bottom: 20, tabBar: phoneBar), row)
+    }
 
     func testAnElementInViewKeepsItsFrame() {
         let row = CGRect(x: 16, y: 300, width: 370, height: 80)
-        XCTAssertEqual(TourLayout.spot(row, screen: screen, bottom: 34), row)
+        XCTAssertEqual(TourLayout.spot(row, screen: screen, bottom: 34, tabBar: phoneBar), row)
     }
 
     func testAnElementUnderTheTabBarGetsNoRing() {
         // The nearest station below a long list of shortcuts: its top edge peeks out above the tab bar.
         let row = CGRect(x: 16, y: 770, width: 370, height: 180)
-        XCTAssertNil(TourLayout.spot(row, screen: screen, bottom: 34))
-        XCTAssertNil(TourLayout.spot(CGRect(x: 16, y: -300, width: 370, height: 120), screen: screen, bottom: 34))
-        XCTAssertNil(TourLayout.spot(nil, screen: screen, bottom: 34))
+        XCTAssertNil(TourLayout.spot(row, screen: screen, bottom: 34, tabBar: phoneBar))
+        XCTAssertNil(TourLayout.spot(CGRect(x: 16, y: -300, width: 370, height: 120), screen: screen, bottom: 34, tabBar: phoneBar))
+        XCTAssertNil(TourLayout.spot(nil, screen: screen, bottom: 34, tabBar: phoneBar))
     }
 
     func testAPartlyHiddenElementIsRingedWhereItShows() throws {
         let row = CGRect(x: 16, y: 700, width: 370, height: 180)
-        let spot = try XCTUnwrap(TourLayout.spot(row, screen: screen, bottom: 34))
-        XCTAssertEqual(spot.maxY, 874 - 34 - TourLayout.tabBar)
+        let spot = try XCTUnwrap(TourLayout.spot(row, screen: screen, bottom: 34, tabBar: phoneBar))
+        XCTAssertEqual(spot.maxY, 874 - 34 - phoneBar)
         XCTAssertEqual(spot.minY, 700)
     }
 
     func testAKeyInTheNavigationBarCounts() {
-        XCTAssertNotNil(TourLayout.spot(CGRect(x: 340, y: 60, width: 44, height: 44), screen: screen, bottom: 34))
+        XCTAssertNotNil(TourLayout.spot(CGRect(x: 340, y: 60, width: 44, height: 44), screen: screen, bottom: 34, tabBar: phoneBar))
     }
 
     func testScrollsDownToAnElementBelow() {

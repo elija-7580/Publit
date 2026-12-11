@@ -10,6 +10,7 @@ import SwiftUI
 struct TourOverlay: View {
     @Environment(LocationManager.self) private var location
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var sizeClass
     private var guide: TourGuide { .shared }
 
     var body: some View {
@@ -17,7 +18,8 @@ struct TourOverlay: View {
             GeometryReader { screen in
                 // Only what shows of the element above the tab bar; nothing while it is out of sight.
                 let target = TourLayout.spot(step.target.flatMap { guide.frames[$0] }, screen: Self.screenRect(screen),
-                                             bottom: screen.safeAreaInsets.bottom)
+                                             bottom: screen.safeAreaInsets.bottom,
+                                             tabBar: TourLayout.tabBar(compact: sizeClass == .compact))
                 let compact = guide.exploring && step.target != nil
                 ZStack {
                     if !compact {
