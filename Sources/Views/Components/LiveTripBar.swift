@@ -316,12 +316,14 @@ private struct ClearOfLiveBar: ViewModifier {
     /// Zero in sheets and screens without the bar (they reset it), where the bar's top does not apply.
     @Environment(\.liveBarInset) private var liveInset
     @State private var bottom: CGFloat = 0
+    /// What fills the strip under the lifted content: the bar's own surface, or the page's ground.
+    var fill: Color = .surface
 
     func body(content: Content) -> some View {
         let lift = liveInset > 0 ? liveTop.map { max(0, bottom - $0) } ?? 0 : 0
         VStack(spacing: 0) {
             content
-            if lift > 0.5 { Color.surface.frame(height: lift).accessibilityHidden(true) }
+            if lift > 0.5 { fill.frame(height: lift).accessibilityHidden(true) }
         }
         .background {
             GeometryReader { proxy in
@@ -348,5 +350,5 @@ extension View {
     func liveTripBar() -> some View { modifier(LiveTripBarHost()) }
     func liveBarPadding() -> some View { modifier(LiveBarPadding()) }
     /// For a bar pinned to the bottom of a screen: kept above the live bar (`ClearOfLiveBar`).
-    func clearOfLiveBar() -> some View { modifier(ClearOfLiveBar()) }
+    func clearOfLiveBar(fill: Color = .surface) -> some View { modifier(ClearOfLiveBar(fill: fill)) }
 }

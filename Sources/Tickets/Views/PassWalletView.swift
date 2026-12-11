@@ -95,6 +95,9 @@ struct PassWalletView: View {
             SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart")
                 .padding(.horizontal).padding(.bottom, 12)
         }
+        // The banner is pinned to the bottom: with a trip in the live bar it stays above the bar
+        // (the tab's bottom padding does not reach this page; UI test F15 found the bar over the banner).
+        .clearOfLiveBar(fill: .ground)
     }
 }
 

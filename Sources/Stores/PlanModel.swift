@@ -1049,7 +1049,14 @@ final class AppState {
     /// Street and number at a point (as "Choose on map" names its pin), nil when unknown or offline.
     nonisolated static func streetName(at point: LatLon) async -> String? {
         #if canImport(CoreLocation)
-        guard let mark = try? await CLGeocoder().reverseGeocodeLocation(
+        // At most 2.5 s (as on Android): a slow answer must not hold up opening the link.
+        let geocoder = CLGeocoder()
+        let limit = Task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if !Task.isCancelled { geocoder.cancelGeocode() }
+        }
+        defer { limit.cancel() }
+        guard let mark = try? await geocoder.reverseGeocodeLocation(
             CLLocation(latitude: point.lat, longitude: point.lon)).first else { return nil }
         let street = [mark.thoroughfare, mark.subThoroughfare].compactMap { $0 }.joined(separator: " ")
         return street.isEmpty ? (mark.name ?? mark.locality) : street
