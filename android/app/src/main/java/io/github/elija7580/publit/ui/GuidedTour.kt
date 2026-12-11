@@ -183,7 +183,8 @@ fun Modifier.tourTarget(target: TourTarget?): Modifier = if (target == null) thi
         // Once the tab has changed and the page has settled, and once more for content that came in late.
         for (wait in listOf(350L, 550L)) {
             kotlinx.coroutines.delay(wait)
-            runCatching { requester.bringIntoView() }
+            // A step change cancels the scroll: that must end this effect, not be swallowed.
+            try { requester.bringIntoView() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}
         }
     }
     DisposableEffect(target) { onDispose { TourGuide.report(target, null) } }
