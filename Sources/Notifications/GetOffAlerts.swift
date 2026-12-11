@@ -39,6 +39,9 @@ enum GetOffAlerts {
     private static var lastRideNote: [String: String] = [:]
     /// "Next stop: Odeonsplatz · 2 stops to go", per running trip, for the Live Activity.
     static func rideNote(_ tripId: String) -> String? { lastRideNote[tripId] }
+    /// Stops still to go until getting off, counted from where the phone is, per running trip (wish #65).
+    private static var lastStopsLeft: [String: Int] = [:]
+    static func stopsLeft(_ tripId: String) -> Int? { lastStopsLeft[tripId] }
 
     static func handle(_ fix: CLLocation, trip: SavedTrip, now: Date = .now) async {
         guard fix.horizontalAccuracy >= 0, fix.horizontalAccuracy <= maxAccuracy,
@@ -64,10 +67,11 @@ enum GetOffAlerts {
         let stops = leg.allStops
         // The Live Activity: next stop and stops still to go, from where you really are (or are counted to be).
         if let next = TripProgress.nextStopIndex(progress, count: stops.count) {
-            let note = rideNoteText(next: stops[next].name, left: TripGuide.stopsLeft(progress, count: stops.count),
-                                    estimated: estimated)
+            let left = TripGuide.stopsLeft(progress, count: stops.count)
+            let note = rideNoteText(next: stops[next].name, left: left, estimated: estimated)
             if lastRideNote[trip.id] != note {
                 lastRideNote[trip.id] = note
+                lastStopsLeft[trip.id] = left
                 await LiveTripActivity.update(trip, now: now)
             }
         }
@@ -126,5 +130,5 @@ enum GetOffAlerts {
         try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 
-    static func forget(_ tripId: String) { lastRideNote[tripId] = nil }
+    static func forget(_ tripId: String) { lastRideNote[tripId] = nil; lastStopsLeft[tripId] = nil }
 }

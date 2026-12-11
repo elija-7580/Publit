@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(TicketStore.self) private var tickets
     @AppStorage("mapLines") private var mapLines = true
     @AppStorage(GetOffAlert.defaultsKey) private var getOffAlert = GetOffAlert.default.rawValue
+    @AppStorage(LiveActivityStops.defaultsKey) private var liveActivityStops = false
     @AppStorage(RideWatch.enabledKey) private var rideCheck = true
     @AppStorage(RideEstimator.defaultsKey) private var estimateUnderground = true
     @AppStorage("mapVehicles") private var mapVehicles = true
@@ -358,6 +359,9 @@ struct SettingsView: View {
             Toggle(L10n.t("Estimate the position underground"), isOn: $estimateUnderground)
                 .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
                 .accessibilityIdentifier("settingEstimateUnderground")
+            Toggle(L10n.t("Live Activity: stops instead of time"), isOn: $liveActivityStops)
+                .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
+                .accessibilityIdentifier("settingLiveActivityStops")
         } header: {
             Text(L10n.t("Started trips"))
         } footer: {

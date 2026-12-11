@@ -61,7 +61,12 @@ object GetOffAlerts {
     /** "Next stop: Odeonsplatz · 2 stops to go", per running trip, for the live notification. */
     private val notes = HashMap<String, String>()
     fun rideNote(tripId: String): String? = synchronized(notes) { notes[tripId] }
-    fun forget(tripId: String) = synchronized(notes) { notes.remove(tripId) }
+    fun forget(tripId: String) = synchronized(notes) { notes.remove(tripId); leftByTrip.remove(tripId) }
+    /** Stops still to go until getting off, from where the phone is, per running trip (wish #65). */
+    private val leftByTrip = HashMap<String, Int>()
+    fun stopsLeft(tripId: String): Int? = synchronized(notes) { leftByTrip[tripId] }
+    /** Setting (wish #65, iOS `LiveActivityStops`): on board, the live notification counts stops instead of the time. */
+    const val STOPS_KEY = "liveActivityStops"
 
     fun handle(ctx: Context, fix: Location, trip: SavedTrip, now: Instant = Instant.now()) {
         if (!fix.hasAccuracy() || fix.accuracy > MAX_ACCURACY || now.toEpochMilli() - fix.time > 30_000) return
@@ -74,7 +79,7 @@ object GetOffAlerts {
             val left = TripGuide.stopsLeft(ride.progress, stops.size)
             val note = if (left <= 1) L10n.f("Next stop: %@. Get off there.", stops[next].name)
                 else L10n.f("Next stop: %@ · %lld stops to go", stops[next].name, left)
-            val changed = synchronized(notes) { (notes.put(trip.id, note) != note) }
+            val changed = synchronized(notes) { leftByTrip[trip.id] = left; (notes.put(trip.id, note) != note) }
             if (changed) TripNotifications.showLive(ctx, trip, now)
         }
         val key = TripNotifications.getOffKey(leg)

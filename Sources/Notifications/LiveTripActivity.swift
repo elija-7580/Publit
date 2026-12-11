@@ -53,6 +53,10 @@ enum LiveTripActivity {
         state.destination = trip.toName
         // On board with location: the next stop and stops to go, from where the phone really is.
         if s.phase == .riding, let note = GetOffAlerts.rideNote(trip.id) { state.detail = note }
+        // Wish #65: stops to go in place of the countdown, if chosen and known from the location.
+        if s.phase == .riding, UserDefaults.standard.bool(forKey: LiveActivityStops.defaultsKey) {
+            state.stopsLeft = GetOffAlerts.stopsLeft(trip.id)
+        }
         // On board: the end of the train nearest the exit or the next train ("Front of the train · Exit B2").
         if s.phase == .riding, let i = legs.firstIndex(where: { $0.isTransit && $0.endTime > now }),
            let short = ExitAdvice.forRide(i, in: legs)?.short {
