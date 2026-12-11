@@ -92,8 +92,7 @@ struct PlanView: View {
                     BevelSegmented(selection: $plan.timeMode,
                                    options: [(TimeMode.departAt, L10n.t("Depart")), (TimeMode.arriveBy, L10n.t("Arrive")),
                                              (TimeMode.lastConnection, L10n.t("Last"))],
-                                   large: false)
-                        .accessibilityLabel(Text("When"))
+                                   large: false, label: L10n.t("When"))
                     HStack(spacing: 10) {
                         // Last connection: only the day counts, the time is the end of its service.
                         DatePicker(plan.timeMode == .arriveBy ? L10n.t("Arrive by") : plan.timeMode == .lastConnection ? L10n.t("Day")

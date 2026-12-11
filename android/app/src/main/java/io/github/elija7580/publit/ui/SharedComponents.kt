@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.ui
 
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -186,7 +187,9 @@ fun <T> BevelSegmented(selection: T, options: List<Pair<T, String>>, modifier: M
                        onSelect: (T) -> Unit) {
     val ink = LocalInk.current
     val radius = if (large) 23.dp else 19.dp
-    Row(modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(radius)).padding(3.dp)) {
+    // One group for TalkBack; each key keeps its own name and says whether it is chosen.
+    Row(modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(radius)).padding(3.dp)
+        .then(Modifier.selectableGroup())) {
         options.forEach { (value, title) ->
             val chosen = value == selection
             val key by animateColorAsState(if (chosen) ink.surface else Color.Transparent, tween(200), label = "segment")

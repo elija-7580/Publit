@@ -626,4 +626,4 @@ So läuft es:
 
 - [x] `Modifier.tourTarget`: kommt der Schritt eines markierten Elements, scrollt die Seite es ganz ins Bild (`BringIntoViewRequester`, wie iOS `TourProbeView.reveal`).
 - [ ] Ein Element, das in einer Lazy-Liste noch nicht zusammengesetzt ist (weit weg gescrollt), wird so nicht erreicht; auf Android nicht nachgestellt.
-
+- [x] `BevelSegmented` ist eine `selectableGroup` für TalkBack (iOS: Gruppe „When“, Tasten behalten ihre Namen).

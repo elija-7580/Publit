@@ -379,6 +379,10 @@ struct BevelSegmented<Value: Hashable>: View {
     let options: [(Value, String)]
     /// Taller keys for a main control (Plan: Depart/Arrive).
     var large = false
+    /// What the choice is about, for VoiceOver ("When"). It names the group, the keys keep their own names:
+    /// a label put on the whole control from outside renamed every key (tap test 11 Dec 2026: VoiceOver read
+    /// Depart, Arrive and Last all as "When").
+    var label: String? = nil
 
     var body: some View {
         HStack(spacing: 4) {
@@ -404,6 +408,17 @@ struct BevelSegmented<Value: Hashable>: View {
         }
         .padding(3)
         .bevelField(radius: large ? 23 : 19)
+        .accessibilityElement(children: .contain)
+        .modifier(GroupLabel(label: label))
+    }
+}
+
+/// Names an accessibility group when there is a name; leaves it alone otherwise.
+private struct GroupLabel: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label { content.accessibilityLabel(Text(verbatim: label)) } else { content }
     }
 }
 
