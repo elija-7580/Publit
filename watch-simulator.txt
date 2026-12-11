@@ -1,0 +1,17 @@
+watch simulator: 2A09F8DF-ADB0-45DD-B07B-6BE3CB55DE6E
+app: build/Products/Debug-watchsimulator/PublitWatch.app
+total 2336
+-rw-r--r--@ 1 runner  staff  104662 Dec 11 11:17 watch-gap.png
+-rw-r--r--@ 1 runner  staff   79166 Dec 11 11:14 watch-home.png
+-rw-r--r--@ 1 runner  staff   69056 Dec 11 11:15 watch-leg-s8.png
+-rw-r--r--@ 1 runner  staff   79185 Dec 11 11:14 watch-leg.png
+-rw-r--r--@ 1 runner  staff  187463 Dec 11 11:15 watch-legmap.png
+-rw-r--r--@ 1 runner  staff   46866 Dec 11 11:17 watch-nearby-gap.png
+-rw-r--r--@ 1 runner  staff   56172 Dec 11 11:16 watch-nearby.png
+-rw-r--r--@ 1 runner  staff   41075 Dec 11 11:16 watch-plan-gap.png
+-rw-r--r--@ 1 runner  staff  159536 Dec 11 11:16 watch-plan.png
+-rw-r--r--@ 1 runner  staff   52463 Dec 11 11:16 watch-saved.png
+-rw-r--r--@ 1 runner  staff   15858 Dec 11 11:16 watch-ticket.png
+-rw-r--r--@ 1 runner  staff   44893 Dec 11 11:15 watch-tickets.png
+-rw-r--r--@ 1 runner  staff  106339 Dec 11 11:14 watch-trip.png
+-rw-r--r--@ 1 runner  staff  134732 Dec 11 11:15 watch-tripmap.png
