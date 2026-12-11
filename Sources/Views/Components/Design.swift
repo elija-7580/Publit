@@ -15,6 +15,20 @@ extension Color {
     static let routeTraveled = Color(Palette.routeTraveled)
 }
 
+/// Above a bar pinned to the bottom (the route's action bar, the live trip bar): what scrolls under it fades
+/// into the ground instead of being cut at a hard edge, and nothing shows in the gap below it (tap test
+/// 11 Dec 2026). Flat, no blur (docs/design §1). One building block for every such bar.
+struct BottomBarFade: View {
+    static let height: CGFloat = 24
+
+    var body: some View {
+        LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The main action: an ink slab with the label in `onInk` (black on light, white on dark).
 struct InkButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -191,7 +205,8 @@ struct Notice: View {
     }
 }
 
-/// The card behind a notice row: a 4 pt edge in its colour.
+/// The card behind a notice row: the surface, lightly tinted for a critical one. No coloured edge
+/// (removed 11 Dec 2026, feedback: no stripes at the side); the colour is in the symbol.
 struct NoticeBackground: View {
     let tint: Color
     var tinted = false
@@ -199,7 +214,6 @@ struct NoticeBackground: View {
     var body: some View {
         Color.surface
             .overlay(tinted ? tint.opacity(0.07) : Color.clear)
-            .overlay(alignment: .leading) { tint.frame(width: 4) }
     }
 }
 
@@ -214,9 +228,45 @@ struct InlineNotice: View {
             Image(systemName: systemImage).foregroundStyle(tint).frame(width: 16)
             Text(verbatim: text).foregroundStyle(Color.ink)
         }
-        .font(.caption.weight(.semibold))
+        // Footnote like every secondary line (docs/design: never smaller), not caption.
+        .font(.footnote.weight(.semibold))
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A place held for something that is not there yet ("Buy tickets in Publit" in the Tickets tab): symbol,
+/// what is coming and a quiet "Coming soon" tag. Not a button: nothing happens on a tap, so it has no
+/// chevron and no press. One block, so every such place looks the same and goes away the same way.
+struct SoonBanner: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 34, height: 34)
+                .background(Color.inkFill, in: Circle())
+                .accessibilityHidden(true)
+            Text(verbatim: title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(verbatim: L10n.t("Coming soon"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 26)
+                .background(Color.inkFill, in: Capsule())
+        }
+        .padding(14)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("soonBanner")
     }
 }
 

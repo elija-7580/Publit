@@ -158,6 +158,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         if (!finished) return@LaunchedEffect
         // A trip that arrived on time is the moment to ask for a rating (`ReviewPrompt`).
         io.github.elija7580.publit.core.ReviewPrompt.recordArrival(ctx, trip.itinerary, trip.id)
+        io.github.elija7580.publit.core.SupportNudge.recordArrival(ctx, trip.id)
         TripSession.stop(ctx, store, trip)
     }
     // The get-off alert by location runs while the app is in front to start it (Android may not start it later).

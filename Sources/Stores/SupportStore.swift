@@ -10,6 +10,8 @@ final class SupportStore {
     private(set) var oneTime: [Product] = []
     /// The monthly support that is running now (nil when none).
     private(set) var activeMonthly: Product?
+    /// A monthly support is running, known even when the product list could not be loaded (offline).
+    private(set) var hasMonthly = false
     private(set) var loaded = false
     private(set) var failed = false
     private(set) var purchasing: String?
@@ -44,12 +46,15 @@ final class SupportStore {
 
     func refreshEntitlements() async {
         var active: Product?
+        var running = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result, t.revocationDate == nil,
                   Support.parse(t.productID)?.kind == .monthly else { continue }
+            running = true
             active = monthly.first { $0.id == t.productID } ?? active
         }
         activeMonthly = active
+        hasMonthly = running
     }
 
     func buy(_ product: Product) async {
@@ -60,6 +65,7 @@ final class SupportStore {
             case .success(.verified(let t)):
                 await t.finish()
                 thanked = true
+                SupportNudge.recordSupport()
                 await refreshEntitlements()
             default: break // cancelled, pending (Ask to Buy) or unverified
             }

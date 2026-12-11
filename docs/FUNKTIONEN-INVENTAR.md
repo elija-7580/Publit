@@ -3,7 +3,11 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
+<<<<<<< HEAD
 **342 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
+=======
+**338 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
+>>>>>>> origin/main
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -69,7 +73,7 @@
 
 ## `Sources/Tickets/Views/PassWalletView.swift`
 - Views: `PassWalletView`, `PassCards`, `PassArchiveButton`
-- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · No tickets yet · Move back to tickets · Move to archive
+- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · Buy tickets in Publit · No tickets yet · PDF, image or Wallet pass · Move back to tickets · Move to archive
 
 ## `Sources/Tickets/Views/TicketFieldMapper.swift`
 - Views: `TicketFieldMapper`, `TicketFieldAssignSheet`
@@ -128,7 +132,8 @@
 - Sichtbare Texte: Circle line · Direction unavailable · Cancelled · +%lld min · Pl. %@ · Next: %@ · Own timetable · Rail replacement bus · now · min · Towards %@ · at %@ · cancelled · live, %lld minutes late · live, on time · timetable time, no live data · platform %@
 
 ## `Sources/Views/Components/Design.swift`
-- Views: `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `PlaceKeyRow`, `WhereToField`
+- Views: `BottomBarFade`, `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `SoonBanner`, `PlaceKeyRow`, `WhereToField`
+- Sichtbare Texte: Coming soon
 
 ## `Sources/Views/Components/DurationFigure.swift`
 - Views: `DurationFigure`
@@ -205,8 +210,8 @@
 - Sichtbare Texte: Fare estimate · Fare information · Fares and tickets: %@
 
 ## `Sources/Views/FavoritesView.swift`
-- Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedConnectionRow`
-- Sichtbare Texte: Remove · Change · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@
+- Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedStopRow`, `SavedConnectionRow`, `SupportNudgeCard`
+- Sichtbare Texte: Remove · Change · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
 
 ## `Sources/Views/GoNowView.swift`
 - Views: `GoNowView`

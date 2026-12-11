@@ -365,25 +365,29 @@ private struct RollingFigure: View {
     }
 }
 
-/// Every day of the year as a small square, a week per column (Monday on top), darker with more trips.
+/// Every day of the year as a small square, a week per column (Monday on top), darker with more trips. Two
+/// rows of half a year each, so the squares stay big enough to see on a phone.
 struct YearDaysGrid: View {
     let days: [Int]
     let firstWeekday: Int
 
     var body: some View {
         let columns = (firstWeekday + days.count + 6) / 7
+        let half = (columns + 1) / 2
         let top = Double(max(1, days.max() ?? 1))
         Canvas { context, size in
-            let gap: CGFloat = 1.5
-            let cell = min((size.width - gap * CGFloat(columns - 1)) / CGFloat(columns), (size.height - gap * 6) / 7)
+            let gap: CGFloat = 2
+            let cell = (size.width - gap * CGFloat(half - 1)) / CGFloat(half)
             for (i, n) in days.enumerated() {
                 let k = i + firstWeekday
-                let rect = CGRect(x: CGFloat(k / 7) * (cell + gap), y: CGFloat(k % 7) * (cell + gap), width: cell, height: cell)
+                let column = k / 7
+                let x = CGFloat(column % half) * (cell + gap)
+                let y = CGFloat(k % 7 + (column < half ? 0 : 8)) * (cell + gap)
                 let fill = n == 0 ? Color.inkFill : Color.ink.opacity(0.35 + 0.65 * Double(n) / top)
-                context.fill(Path(roundedRect: rect, cornerRadius: cell * 0.25), with: .color(fill))
+                context.fill(Path(roundedRect: CGRect(x: x, y: y, width: cell, height: cell), cornerRadius: cell * 0.25), with: .color(fill))
             }
         }
-        .aspectRatio(CGFloat(columns) / 7, contentMode: .fit)
+        .aspectRatio(CGFloat(half) / 15, contentMode: .fit)
         .accessibilityHidden(true)
     }
 }

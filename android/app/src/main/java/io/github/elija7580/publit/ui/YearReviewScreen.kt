@@ -371,19 +371,21 @@ private fun MonthBars(bars: List<TravelStats.Bar>, busiest: Int?, active: Boolea
     }
 }
 
-/** Every day of the year as a small square, a week per column (Monday on top), darker with more trips (iOS `YearDaysGrid`). */
+/** Every day of the year as a small square, a week per column (Monday on top), darker with more trips, two rows of half a year (iOS `YearDaysGrid`). */
 @Composable
 private fun YearDaysGrid(days: List<Int>, firstWeekday: Int) {
     val ink = LocalInk.current
     val columns = (firstWeekday + days.size + 6) / 7
+    val half = (columns + 1) / 2
     val top = maxOf(1, days.maxOrNull() ?: 1)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(columns / 7f).clearAndSetSemantics { }) {
-        val gap = 1.5.dp.toPx()
-        val cell = minOf((size.width - gap * (columns - 1)) / columns, (size.height - gap * 6) / 7)
+    Canvas(Modifier.fillMaxWidth().aspectRatio(half / 15f).clearAndSetSemantics { }) {
+        val gap = 2.dp.toPx()
+        val cell = (size.width - gap * (half - 1)) / half
         days.forEachIndexed { i, n ->
             val k = i + firstWeekday
+            val column = k / 7
             drawRoundRect(if (n == 0) ink.fill else ink.ink.copy(alpha = 0.35f + 0.65f * n / top),
-                Offset((k / 7) * (cell + gap), (k % 7) * (cell + gap)), Size(cell, cell), CornerRadius(cell * 0.25f))
+                Offset((column % half) * (cell + gap), (k % 7 + if (column < half) 0 else 8) * (cell + gap)), Size(cell, cell), CornerRadius(cell * 0.25f))
         }
     }
 }

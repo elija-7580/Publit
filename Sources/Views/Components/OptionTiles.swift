@@ -35,7 +35,8 @@ struct OptionTile: View {
             .foregroundStyle(isOn ? Color.onInk : Color.primary)
             .background(isOn ? Color.ink : Color.inkFill, in: shape)
             .contentShape(shape)
-            .scaleEffect(isOn ? 1 : 0.97)
+            // No smaller "off" tiles (they stood 3 % in from the grid and left ragged edges, UI pass
+            // Dec 2026): ink against the soft well says on or off, the press gives the movement.
         }
         .buttonStyle(.pressable)
         .disabled(locked)
@@ -68,8 +69,10 @@ struct OptionChoiceRow<Value: Hashable>: View {
     var identifier: (Value) -> String = { _ in "" }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        // Every choice in sight: the capsules wrap onto a second row instead of scrolling sideways, where
+        // the last one stood cut off at the card's edge ("Max" of "Max. 2", UI pass Dec 2026).
+        FlowRow(spacing: 8) {
+            Group {
                 ForEach(values, id: \.self) { value in
                     let on = value == selection
                     Button {
@@ -89,8 +92,9 @@ struct OptionChoiceRow<Value: Hashable>: View {
                     .accessibilityIdentifier(identifier(value))
                 }
             }
-            .padding(.vertical, 4)
         }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.borderless)
     }
 }

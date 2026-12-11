@@ -86,6 +86,8 @@ struct TripActionBar: View {
                 // Flat surface with a hairline, no shadow or material (docs/design §1).
                 Color.surface.ignoresSafeArea(edges: .bottom)
                     .overlay(alignment: .top) { Rectangle().fill(Color.ink.opacity(0.09)).frame(height: 1) }
+                    // What scrolls under the bar fades out above it ("Feels like …" was cut in half).
+                    .overlay(alignment: .top) { BottomBarFade().offset(y: -BottomBarFade.height) }
             }
         }
         .sheet(item: $calendarTrip) { trip in CalendarEventSheet(trip: trip).ignoresSafeArea() }
