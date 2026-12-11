@@ -568,6 +568,25 @@ final class PublitUITests: XCTestCase {
         }
     }
 
+    /// "Your year in review": every page of the story, light and dark.
+    func testF49DesignYearReview() {
+        for dark in [false, true] {
+            let suffix = dark ? "-dark" : ""
+            let app = sample("review", dark: dark)
+            XCTAssertTrue(app.otherElements["yearReview"].waitForExistence(timeout: 10) || app.buttons["storyNext"].waitForExistence(timeout: 5))
+            sleep(2)
+            snap("design-review-00\(suffix)")
+            for i in 1...11 {
+                let next = app.buttons["storyNext"]
+                guard next.waitForExistence(timeout: 3) else { break }
+                next.tap()
+                sleep(2)
+                snap(String(format: "design-review-%02d", i) + suffix)
+            }
+            app.terminate()
+        }
+    }
+
     func testF47ReleaseCheckPlanVia() {
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",

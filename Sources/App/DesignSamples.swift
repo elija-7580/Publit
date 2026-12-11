@@ -65,6 +65,10 @@ struct DesignSampleView: View {
         NavigationStack {
             if kind == "stats" {
                 PastTripsView()
+            } else if kind == "review" {
+                let sample = DesignSamples.statistics()
+                YearReviewView(review: YearReview.make(sample.log, lost: sample.lost,
+                                                       year: Calendar.current.component(.year, from: Date()))) {}
             } else if kind == "route-gap" {
                 ItineraryDetailView(itinerary: DesignSamples.carinthia, fromName: "Zuhause", toName: "Villach")
             } else if kind.hasPrefix("route") {

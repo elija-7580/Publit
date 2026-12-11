@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -108,7 +109,7 @@ fun ReleaseStoryScreen(story: ReleaseStory, onTry: ((ReleaseStory.Target) -> Uni
         BackHandler { if (pager.currentPage > 0) scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } else onClose() }
         Surface(Modifier.fillMaxSize().testTag("releaseStory"), color = Color.Black) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                StoryHeader(story.version, pager.currentPage, pages.size, onClose)
+                StoryHeader(L10n.f("What's new in %@", story.version), pager.currentPage, pages.size, onClose)
                 HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { index ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                         Column(Modifier.widthIn(max = MAX_CONTENT_WIDTH.dp).fillMaxWidth().verticalScroll(rememberScrollState())
@@ -136,7 +137,7 @@ fun ReleaseStoryScreen(story: ReleaseStory, onTry: ((ReleaseStory.Target) -> Uni
 
 /** White status bar icons over the black story, restored when it closes. */
 @Composable
-private fun LightStatusBarIcons() {
+internal fun LightStatusBarIcons() {
     val view = LocalView.current
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
@@ -147,8 +148,9 @@ private fun LightStatusBarIcons() {
     }
 }
 
+/** The top of a story ("What's new", "Your year in review", iOS `StoryHeader`): one dash per page, the yellow dot, the title, close. */
 @Composable
-private fun StoryHeader(version: String, page: Int, count: Int, onClose: () -> Unit) {
+internal fun StoryHeader(title: String, page: Int, count: Int, onClose: () -> Unit) {
     val ink = LocalInk.current
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val pageLabel = L10n.f("Page %lld of %lld", page + 1, count)
@@ -160,7 +162,7 @@ private fun StoryHeader(version: String, page: Int, count: Int, onClose: () -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).background(Signature, CircleShape))
             Spacer(Modifier.size(8.dp))
-            Text(L10n.f("What's new in %@", version), color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+            Text(title, color = ink.ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
                 modifier = Modifier.weight(1f).semantics { heading() })
             IconButton(onClick = onClose, Modifier.size(40.dp).testTag("storyClose")) {
                 Box(Modifier.size(32.dp).background(ink.fill, CircleShape), contentAlignment = Alignment.Center) {
@@ -175,22 +177,35 @@ private fun StoryHeader(version: String, page: Int, count: Int, onClose: () -> U
 private fun StoryFooter(first: Boolean, last: Boolean, tryTarget: ReleaseStory.Target?, onBack: () -> Unit,
                         onTry: (ReleaseStory.Target) -> Unit, onNext: () -> Unit) {
     val ink = LocalInk.current
+    StoryKeys(first, last, L10n.t(if (last) "Continue" else if (first) "Let's go" else "Next"), onBack, onNext) {
+        if (tryTarget != null) {
+            Button({ onTry(tryTarget) }, Modifier.weight(1f).height(50.dp).testTag("storyTry"), shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)) {
+                Text(L10n.t("Try it"), fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * The keys at the bottom of a story (iOS `StoryFooter`): back (hidden on the first page but keeping its place), an
+ * optional key in the middle ("Try it", "Share") and the ink key that goes on, or closes the story on the last page.
+ */
+@Composable
+internal fun StoryKeys(first: Boolean, last: Boolean, next: String, onBack: () -> Unit, onNext: () -> Unit,
+                       middle: @Composable RowScope.() -> Unit = {}) {
+    val ink = LocalInk.current
     val soft = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)
     val shape = RoundedCornerShape(14.dp)
     Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Hidden on the first page but keeps its place, so "Let's go" sits on the right as on iOS.
         Button(onBack, Modifier.height(50.dp).then(if (first) Modifier.clearAndSetSemantics { } else Modifier),
             enabled = !first, shape = shape, colors = soft.copy(disabledContainerColor = Color.Transparent, disabledContentColor = Color.Transparent)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back"), Modifier.size(20.dp))
         }
-        if (tryTarget != null) {
-            Button({ onTry(tryTarget) }, Modifier.weight(1f).height(50.dp).testTag("storyTry"), shape = shape, colors = soft) {
-                Text(L10n.t("Try it"), fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        }
+        middle()
         Button(onNext, Modifier.weight(1f).height(50.dp).testTag(if (last) "storyDone" else "storyNext"), shape = shape,
             colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-            Text(L10n.t(if (last) "Continue" else if (first) "Let's go" else "Next"), fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(next, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
@@ -213,19 +228,20 @@ private fun StoryIntro(story: ReleaseStory) {
         Text(L10n.t(story.thanks), color = ink.muted, fontSize = 20.sp, lineHeight = 26.sp)
         // Equal tiles even when one label wraps (e.g. German "von euch gewünscht").
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StoryStat(story.newCount, L10n.t("new things"), Modifier.weight(1f))
-            StoryStat(story.fixCount, L10n.t("bugs fixed"), Modifier.weight(1f))
-            StoryStat(story.requestedCount, L10n.t("asked by you"), Modifier.weight(1f))
+            StoryStat("${story.newCount}", L10n.t("new things"), Modifier.weight(1f))
+            StoryStat("${story.fixCount}", L10n.t("bugs fixed"), Modifier.weight(1f))
+            StoryStat("${story.requestedCount}", L10n.t("asked by you"), Modifier.weight(1f))
         }
     }
 }
 
+/** A number with its label on a surface tile (the intro of a story, iOS `StoryStat`). */
 @Composable
-private fun StoryStat(value: Int, label: String, modifier: Modifier) {
+internal fun StoryStat(value: String, label: String, modifier: Modifier) {
     val ink = LocalInk.current
     Column(modifier.fillMaxHeight().background(ink.surface, RoundedCornerShape(18.dp)).padding(14.dp).semantics(mergeDescendants = true) { },
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$value", color = ink.ink, fontSize = 28.sp, fontWeight = FontWeight.Black)
+        Text(value, color = ink.ink, fontSize = 28.sp, fontWeight = FontWeight.Black, maxLines = 1)
         Text(label, color = ink.muted, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 2)
     }
 }

@@ -10,6 +10,7 @@ struct TravelStatsSections: View {
     @Environment(TripStore.self) private var trips
     @State private var period: TravelStats.Period = .year
     @State private var confirmingReset = false
+    @State private var reviewing = false
 
     var body: some View {
         let s = TravelStats.summary(trips.travelLog, lost: trips.lostTime, period: period)
@@ -19,6 +20,20 @@ struct TravelStatsSections: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .accessibilityIdentifier("statsPeriod")
+        }
+        if let year = YearReview.year(trips.travelLog) {
+            Section {
+                Button { reviewing = true } label: {
+                    Label(L10n.f("Your %@ in review", String(year)), systemImage: "sparkles")
+                        .labelStyle(.cardRow)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressableRow)
+                .accessibilityIdentifier("yearReview")
+            }
+            .fullScreenCover(isPresented: $reviewing) {
+                YearReviewView(review: YearReview.make(trips.travelLog, lost: trips.lostTime, year: year)) { reviewing = false }
+            }
         }
         Section {
             totals(s)
@@ -135,16 +150,7 @@ struct TravelStatsSections: View {
                                             (L10n.t("Over 10 min late"), p.late, .danger)]
         return Section {
             HStack(spacing: 20) {
-                Chart(parts, id: \.0) { part in
-                    SectorMark(angle: .value("Arrivals", part.1), innerRadius: .ratio(0.72), angularInset: 1.5)
-                        .foregroundStyle(part.2)
-                }
-                .chartLegend(.hidden)
-                .frame(width: 92, height: 92)
-                .overlay {
-                    Text(verbatim: (p.share ?? 0).formatted(.percent.precision(.fractionLength(0))))
-                        .font(.headline.monospacedDigit())
-                }
+                PunctualityRing(punctuality: p)
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(parts, id: \.0) { part in
                         HStack(spacing: 8) {
@@ -170,24 +176,12 @@ struct TravelStatsSections: View {
 
     private func modesSection(_ modes: [TravelStats.ModeShare]) -> some View {
         let total = max(1, modes.reduce(0) { $0 + $1.meters })
-        let shades: [Double] = [1, 0.7, 0.5, 0.35, 0.22, 0.14, 0.08]
         return Section {
-            // One bar split by mode: each share as wide as its distance.
-            GeometryReader { geo in
-                HStack(spacing: 2) {
-                    ForEach(Array(modes.enumerated()), id: \.element.group) { i, m in
-                        Rectangle().fill(Color.ink.opacity(shades[min(i, shades.count - 1)]))
-                            .frame(width: max(2, (geo.size.width - CGFloat(modes.count - 1) * 2) * m.meters / total))
-                    }
-                }
-            }
-            .frame(height: 14)
-            .clipShape(Capsule())
-            .padding(.vertical, 4)
-            .accessibilityHidden(true)
+            ModeShareBar(modes: modes)
+                .padding(.vertical, 4)
             ForEach(Array(modes.enumerated()), id: \.element.group) { i, m in
                 HStack(spacing: 10) {
-                    Circle().fill(Color.ink.opacity(shades[min(i, shades.count - 1)])).frame(width: 9, height: 9)
+                    Circle().fill(Color.ink.opacity(ModeShareBar.shade(i))).frame(width: 9, height: 9)
                     Label(m.group.title, systemImage: m.group.symbol).font(.subheadline)
                     Spacer()
                     Text(verbatim: "\(Self.number(m.meters / 1000)) km").font(.subheadline.monospacedDigit())
@@ -228,36 +222,9 @@ struct TravelStatsSections: View {
     // MARK: When
 
     private func heatSection(_ s: TravelStats.Summary) -> some View {
-        let days = Self.weekdays()
-        let parts = [L10n.t("6–9"), L10n.t("9–16"), L10n.t("16–19"), L10n.t("Evening")]
-        let top = max(1, s.heatMax)
-        // A plain grid: Swift Charts' RectangleMark with two categorical axes drew thin bars under the labels.
-        return Section {
-            Grid(alignment: .leading, horizontalSpacing: 4, verticalSpacing: 4) {
-                GridRow {
-                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                    ForEach(days.indices, id: \.self) { d in
-                        Text(verbatim: days[d]).font(.caption2).foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                ForEach(parts.indices, id: \.self) { p in
-                    GridRow {
-                        Text(verbatim: parts[p]).font(.caption2).foregroundStyle(.secondary)
-                            .lineLimit(1).fixedSize()
-                        ForEach(days.indices, id: \.self) { d in
-                            let n = s.heat[p][d]
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                .fill(n == 0 ? Color.inkFill : Color.ink.opacity(0.15 + 0.85 * Double(n) / Double(top)))
-                                .frame(height: 22)
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("When you travel"))
+        Section {
+            TravelHeatGrid(heat: s.heat)
+                .padding(.vertical, 4)
         } header: {
             Text("When you travel")
         }
@@ -285,6 +252,92 @@ struct TravelStatsSections: View {
             }
         } header: {
             Text("Countries")
+        }
+    }
+}
+
+/// The weekday × time-of-day grid of "Your statistics" (Monday first; 6–9, 9–16, 16–19, evening), a cell
+/// darker the more trips started then. A plain grid: Swift Charts' RectangleMark with two categorical
+/// axes drew thin bars under the labels.
+struct TravelHeatGrid: View {
+    let heat: [[Int]]
+    var cellHeight: CGFloat = 22
+
+    var body: some View {
+        let days = TravelStatsSections.weekdays()
+        let parts = [L10n.t("6–9"), L10n.t("9–16"), L10n.t("16–19"), L10n.t("Evening")]
+        let top = max(1, heat.flatMap { $0 }.max() ?? 0)
+        Grid(alignment: .leading, horizontalSpacing: 4, verticalSpacing: 4) {
+            GridRow {
+                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                ForEach(days.indices, id: \.self) { d in
+                    Text(verbatim: days[d]).font(.caption2).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            ForEach(parts.indices, id: \.self) { p in
+                GridRow {
+                    Text(verbatim: parts[p]).font(.caption2).foregroundStyle(.secondary)
+                        .lineLimit(1).fixedSize()
+                    ForEach(days.indices, id: \.self) { d in
+                        let n = heat[p][d]
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(n == 0 ? Color.inkFill : Color.ink.opacity(0.15 + 0.85 * Double(n) / Double(top)))
+                            .frame(height: cellHeight)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("When you travel"))
+    }
+}
+
+/// One bar split by mode, each share as wide as its distance, in shades of ink.
+struct ModeShareBar: View {
+    let modes: [TravelStats.ModeShare]
+    var height: CGFloat = 14
+
+    static func shade(_ i: Int) -> Double {
+        let shades: [Double] = [1, 0.7, 0.5, 0.35, 0.22, 0.14, 0.08]
+        return shades[min(i, shades.count - 1)]
+    }
+
+    var body: some View {
+        let total = max(1, modes.reduce(0) { $0 + $1.meters })
+        GeometryReader { geo in
+            HStack(spacing: 2) {
+                ForEach(Array(modes.enumerated()), id: \.element.group) { i, m in
+                    Rectangle().fill(Color.ink.opacity(Self.shade(i)))
+                        .frame(width: max(2, (geo.size.width - CGFloat(modes.count - 1) * 2) * m.meters / total))
+                }
+            }
+        }
+        .frame(height: height)
+        .clipShape(Capsule())
+        .accessibilityHidden(true)
+    }
+}
+
+/// The on-time ring: green on time, orange 1–10 min late, red more, the on-time share in the middle.
+struct PunctualityRing: View {
+    let punctuality: TravelStats.Punctuality
+    var size: CGFloat = 92
+    var font: Font = .headline
+
+    var body: some View {
+        let p = punctuality
+        let parts: [(String, Int, Color)] = [("onTime", p.onTime, .live), ("slight", p.slightlyLate, .delay), ("late", p.late, .danger)]
+        Chart(parts, id: \.0) { part in
+            SectorMark(angle: .value("Arrivals", part.1), innerRadius: .ratio(0.72), angularInset: 1.5)
+                .foregroundStyle(part.2)
+        }
+        .chartLegend(.hidden)
+        .frame(width: size, height: size)
+        .overlay {
+            Text(verbatim: (p.share ?? 0).formatted(.percent.precision(.fractionLength(0))))
+                .font(font.monospacedDigit())
         }
     }
 }

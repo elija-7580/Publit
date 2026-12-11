@@ -139,7 +139,8 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Save / favourite key that confirms (symbol swap, one swell, a tap) | `.confirmPulse(isOn)` | `ConfirmIcon` |
 | Press feel of any key (shrink + spring while held) | built into the button styles; `.buttonStyle(.pressable)` / `.pressFeel(_:)` | built into the keys; `Modifier.pressFeel(source)` + `pressClick(source)` |
 | A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
-| Charts of numbers (bars over time, on-time ring, share bar, weekday × time heat map): ink for amounts, green / orange / red only for on time / late | Swift Charts as in `TravelStatsSections` (heat map as a plain `Grid` of rounded cells) | Canvas pieces in `TravelStatsCard` |
+| Charts of numbers (bars over time, on-time ring, share bar, weekday × time heat map): ink for amounts, green / orange / red only for on time / late | Swift Charts as in `TravelStatsSections`; `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` | Canvas pieces in `TravelStatsCard`: `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` |
+| A story (full screen, one dash per page, yellow dot + title, close; back / middle key / ink next; swipe, nothing moves by itself; chip and big headline per page): "What's new", "Your year in review" | `StoryHeader` + `StoryFooter`, `StoryChip`, `StoryStat` | `StoryHeader` + `StoryKeys`, `StoryChip`, `StoryStat` |
 
 ## 4. Screens
 

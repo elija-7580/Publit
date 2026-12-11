@@ -61,66 +61,21 @@ struct ReleaseStoryView: View {
     // MARK: Chrome
 
     private var header: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 4) {
-                ForEach(pages.indices, id: \.self) { i in
-                    Capsule()
-                        .fill(i <= page ? Color.ink : Color.ink.opacity(0.15))
-                        .frame(height: 3)
-                }
-            }
-            .accessibilityElement()
-            .accessibilityLabel(L10n.f("Page %lld of %lld", page + 1, pages.count))
-            HStack {
-                Circle().fill(Color.signature).frame(width: 9, height: 9).accessibilityHidden(true)
-                Text(L10n.f("What's new in %@", story.version))
-                    .font(.subheadline.weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.subheadline.weight(.bold))
-                        .frame(width: 32, height: 32)
-                        .background(Color.inkFill, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t("Close"))
-                .accessibilityIdentifier("storyClose")
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 6)
+        StoryHeader(title: L10n.f("What's new in %@", story.version), page: page, count: pages.count, onClose: onClose)
     }
 
     private var footer: some View {
         let item = pages[page]
         let last = page == pages.count - 1
-        return HStack(spacing: 10) {
-            Button { page = max(0, page - 1) } label: {
-                Image(systemName: "chevron.left").frame(width: 24)
-            }
-            .buttonStyle(.soft)
-            .opacity(page == 0 ? 0 : 1)
-            .disabled(page == 0)
-            .accessibilityLabel(L10n.t("Back"))
+        return StoryFooter(page: $page, count: pages.count,
+                           next: last ? L10n.t("Continue") : (page == 0 ? L10n.t("Let's go") : L10n.t("Next")),
+                           onDone: onClose) {
             if case .card(let card) = item, let target = card.target, let onTry {
                 Button { onTry(target) } label: { Text("Try it").frame(maxWidth: .infinity) }
                     .buttonStyle(.soft)
                     .accessibilityIdentifier("storyTry")
             }
-            Button {
-                if last { onClose() } else { page += 1 }
-            } label: {
-                Text(last ? L10n.t("Continue") : (page == 0 ? L10n.t("Let's go") : L10n.t("Next")))
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.ink)
-            .accessibilityIdentifier(last ? "storyDone" : "storyNext")
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
     }
 
     // MARK: Pages
@@ -145,9 +100,9 @@ struct ReleaseStoryView: View {
                 .font(.title3).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                StoryStat(value: story.newCount, label: L10n.t("new things"))
-                StoryStat(value: story.fixCount, label: L10n.t("bugs fixed"))
-                StoryStat(value: story.requestedCount, label: L10n.t("asked by you"))
+                StoryStat(value: "\(story.newCount)", label: L10n.t("new things"))
+                StoryStat(value: "\(story.fixCount)", label: L10n.t("bugs fixed"))
+                StoryStat(value: "\(story.requestedCount)", label: L10n.t("asked by you"))
             }
         }
         .accessibilityElement(children: .contain)
@@ -237,23 +192,6 @@ struct StoryChip: View {
             .foregroundStyle(highlighted ? Color(white: 0.07) : Color.ink)
             .padding(.horizontal, 11).padding(.vertical, 5)
             .background(highlighted ? Color.signature : Color.inkFill, in: Capsule())
-    }
-}
-
-private struct StoryStat: View {
-    let value: Int
-    let label: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: "\(value)").font(.title.weight(.heavy)).monospacedDigit()
-            Text(verbatim: label).font(.footnote).foregroundStyle(.secondary)
-                .lineLimit(2).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 }
 
