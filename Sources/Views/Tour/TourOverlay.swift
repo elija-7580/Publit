@@ -15,7 +15,9 @@ struct TourOverlay: View {
     var body: some View {
         if let step = guide.step, let index = guide.index {
             GeometryReader { screen in
-                let target = step.target.flatMap { guide.frames[$0] }
+                // Only what shows of the element above the tab bar; nothing while it is out of sight.
+                let target = TourLayout.spot(step.target.flatMap { guide.frames[$0] }, screen: Self.screenRect(screen),
+                                             bottom: screen.safeAreaInsets.bottom)
                 let compact = guide.exploring && step.target != nil
                 ZStack {
                     if !compact {
@@ -25,14 +27,14 @@ struct TourOverlay: View {
                     VStack(spacing: 0) {
                         // The card goes where it does not cover the element: below it, or above one low on the screen.
                         if let target, !compact, target.midY > screen.frame(in: .global).midY {
-                            card(step, index: index)
+                            card(step, index: index, pointing: target != nil)
                             Spacer(minLength: 0)
                         } else if target != nil || compact {
                             Spacer(minLength: 0)
-                            if compact { compactBar(step) } else { card(step, index: index) }
+                            if compact { compactBar(step) } else { card(step, index: index, pointing: target != nil) }
                         } else {
                             Spacer(minLength: 0)
-                            card(step, index: index)
+                            card(step, index: index, pointing: target != nil)
                             Spacer(minLength: 0)
                         }
                     }
@@ -53,7 +55,15 @@ struct TourOverlay: View {
 
     // MARK: Card
 
-    private func card(_ step: TourStep, index: Int) -> some View {
+    /// The whole screen in global coordinates (the reader's own frame stops at the safe area).
+    private static func screenRect(_ screen: GeometryProxy) -> CGRect {
+        let frame = screen.frame(in: .global), safe = screen.safeAreaInsets
+        return CGRect(x: frame.minX - safe.leading, y: frame.minY - safe.top,
+                      width: frame.width + safe.leading + safe.trailing, height: frame.height + safe.top + safe.bottom)
+    }
+
+    /// `pointing`: the marked element is in view, so the card says what to try on it.
+    private func card(_ step: TourStep, index: Int, pointing: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             bars(index: index)
             HStack(alignment: .center) {
@@ -95,7 +105,7 @@ struct TourOverlay: View {
                     .padding(12)
                     .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            if let hint = step.hint, step.target.flatMap({ guide.frames[$0] }) != nil {
+            if let hint = step.hint, pointing {
                 Label {
                     Text(L10n.t(hint)).font(.footnote.weight(.semibold))
                 } icon: {

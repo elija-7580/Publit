@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -167,10 +168,27 @@ object TourGuide {
     }
 }
 
-/** Marks this element for the guided tour; null leaves it unmarked. */
+/**
+ * Marks this element for the guided tour; null leaves it unmarked. When its step comes up, the page scrolls
+ * until the whole element is in view (iOS `TourProbeView.reveal`, feedback on build 162: the nearest station
+ * lay below the fold under a long list of shortcuts, Plan was scrolled down with From and To out of sight).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun Modifier.tourTarget(target: TourTarget?): Modifier = if (target == null) this else composed {
+    val requester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val step = TourGuide.index
+    val wanted = TourGuide.step?.target == target
+    LaunchedEffect(step, wanted) {
+        if (!wanted) return@LaunchedEffect
+        // Once the tab has changed and the page has settled, and once more for content that came in late.
+        for (wait in listOf(350L, 550L)) {
+            kotlinx.coroutines.delay(wait)
+            runCatching { requester.bringIntoView() }
+        }
+    }
     DisposableEffect(target) { onDispose { TourGuide.report(target, null) } }
-    onGloballyPositioned { c -> TourGuide.report(target, if (c.isAttached) c.boundsInRoot() else null) }
+    bringIntoViewRequester(requester)
+        .onGloballyPositioned { c -> TourGuide.report(target, if (c.isAttached) c.boundsInRoot() else null) }
 }
 
 /**

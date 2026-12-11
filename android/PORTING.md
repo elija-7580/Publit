@@ -621,3 +621,9 @@ So läuft es:
 
 - [x] `DiagramRow` (`LiveTrip.kt`): gepunktete Abschnitte füllen die ganze Zeilenhöhe gleichmäßig (`RailDots.count`, vorher fest drei Punkte, in hohen Zeilen eine Lücke); Kreise mit der Zeilenfarbe gefüllt.
 - [x] `TripLineDiagram`: die Hervorhebung einer Fahrt reicht von der Einstiegs- bis zur Ausstiegshaltestelle, auch über aufgeklappte Zwischenhalte (wie iOS).
+
+## Tour: Element ins Bild holen (2026-12-11, Feedback Build 162)
+
+- [x] `Modifier.tourTarget`: kommt der Schritt eines markierten Elements, scrollt die Seite es ganz ins Bild (`BringIntoViewRequester`, wie iOS `TourProbeView.reveal`).
+- [ ] Ein Element, das in einer Lazy-Liste noch nicht zusammengesetzt ist (weit weg gescrollt), wird so nicht erreicht; auf Android nicht nachgestellt.
+
