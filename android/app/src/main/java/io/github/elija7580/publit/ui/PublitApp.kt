@@ -364,7 +364,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") },
                         onSearch = { title, done -> pickFor = title to done },
                         onSettings = { nav.navigate("settings") },
-                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() })
+                        onConnection = { c -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to)); openPlan() },
+                        client = client)
                 }
                 composable("line") {
                     val l = savedLine

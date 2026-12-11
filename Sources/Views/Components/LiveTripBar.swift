@@ -251,6 +251,9 @@ extension EnvironmentValues {
 }
 
 private struct LiveTripBarHost: ViewModifier {
+    /// The ground behind the bar only on the phone: on iPad and Mac the bar floats over the map and the
+    /// detail pane, which must stay visible.
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var height: CGFloat = 0
     @State private var top: CGFloat?
 
@@ -265,6 +268,20 @@ private struct LiveTripBarHost: ViewModifier {
             .overlay(alignment: .bottom) {
                 VStack(spacing: 0) { LiveTripBar() }
                     .fixedSize(horizontal: false, vertical: true)
+                    // The ground behind the bar down to the screen's edge, fading in above it: routes and
+                    // headings no longer peek out between the live bar and the tab bar or show through the
+                    // tab bar (tap test 11 Dec 2026, Plan and Saved).
+                    .background(alignment: .top) {
+                        if height > 0, sizeClass == .compact {
+                            VStack(spacing: 0) {
+                                BottomBarFade()
+                                Color.ground
+                            }
+                            .padding(.top, -BottomBarFade.height)
+                            .ignoresSafeArea(edges: .bottom)
+                            .allowsHitTesting(false)
+                        }
+                    }
                     .background {
                         GeometryReader { proxy in
                             Color.clear.preference(key: LiveBarHeightKey.self, value: proxy.size.height)
@@ -299,12 +316,14 @@ private struct ClearOfLiveBar: ViewModifier {
     /// Zero in sheets and screens without the bar (they reset it), where the bar's top does not apply.
     @Environment(\.liveBarInset) private var liveInset
     @State private var bottom: CGFloat = 0
+    /// What fills the strip under the lifted content: the bar's own surface, or the page's ground.
+    var fill: Color = .surface
 
     func body(content: Content) -> some View {
         let lift = liveInset > 0 ? liveTop.map { max(0, bottom - $0) } ?? 0 : 0
         VStack(spacing: 0) {
             content
-            if lift > 0.5 { Color.surface.frame(height: lift).accessibilityHidden(true) }
+            if lift > 0.5 { fill.frame(height: lift).accessibilityHidden(true) }
         }
         .background {
             GeometryReader { proxy in
@@ -331,5 +350,5 @@ extension View {
     func liveTripBar() -> some View { modifier(LiveTripBarHost()) }
     func liveBarPadding() -> some View { modifier(LiveBarPadding()) }
     /// For a bar pinned to the bottom of a screen: kept above the live bar (`ClearOfLiveBar`).
-    func clearOfLiveBar() -> some View { modifier(ClearOfLiveBar()) }
+    func clearOfLiveBar(fill: Color = .surface) -> some View { modifier(ClearOfLiveBar(fill: fill)) }
 }

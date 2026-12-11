@@ -9,34 +9,49 @@ struct CoverageBanner: View {
 
     var body: some View {
         if let first = notices.first {
-            VStack(alignment: .leading, spacing: 8) {
-                Label {
-                    Text("Not reliable here").font(.subheadline.weight(.bold)).foregroundStyle(Color.ink)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.delay)
-                }
-                ForEach(notices) { notice in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: notice.heading).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink)
-                        Text(verbatim: notice.area.summary).font(.footnote).foregroundStyle(Color.ink)
+            // A card like every other one (surface, no tint, no border): the warning colour is only in the symbol.
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.delay)
+                        .frame(width: 34, height: 34)
+                        .background(Color.inkFill, in: Circle())
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Not reliable here").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
+                        ForEach(notices) { notice in
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(verbatim: notice.heading).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink)
+                                Text(verbatim: notice.area.summary).font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("coverageNotice")
+                        }
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("coverageNotice")
+                    Spacer(minLength: 0)
                 }
                 if !compact {
                     Text("Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Link(destination: first.area.mapURL()) {
-                        Label("Coverage map", systemImage: "map").font(.caption.weight(.semibold))
+                        HStack(spacing: 6) {
+                            Image(systemName: "map")
+                            Text("Coverage map")
+                            Image(systemName: "arrow.up.right").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.ink)
+                        .padding(.horizontal, 12).frame(minHeight: 34)
+                        .background(Color.inkFill, in: Capsule())
                     }
+                    .buttonStyle(.pressable)
                     .accessibilityIdentifier("coverageMapLink")
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(12)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.delay.opacity(0.13), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.delay.opacity(0.55), lineWidth: 1))
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityIdentifier("coverageBanner")
         }
     }
@@ -52,7 +67,6 @@ struct CoverageMapNote: View {
         Group {
             if open {
                 CoverageBanner(notices: [notice])
-                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(alignment: .topTrailing) {
                         Button { open = false } label: {
                             Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
@@ -74,7 +88,6 @@ struct CoverageMapNote: View {
                     }
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .matteSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.delay.opacity(0.6), lineWidth: 1))
                 }
                 .buttonStyle(.pressable)
                 .accessibilityElement(children: .combine)
@@ -106,9 +119,9 @@ struct CoverageMark: View {
 }
 
 extension View {
-    /// The banner as a full-width list row on the list's background.
+    /// The banner as a list row on the list's background, as wide as the cards around it.
     func coverageRow() -> some View {
-        listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+        listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
     }

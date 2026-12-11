@@ -40,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CheckCircle
@@ -138,9 +139,8 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
             // Tickets bought in Publit (signed in only), above the ones added from PDFs and photos.
             if (account.signedIn) item("account") { AccountTicketsCard(onOpenAccountTicket) }
             if (passes.isEmpty() && !(account.signedIn && account.tickets.isNotEmpty())) item {
-                EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber,
-                    L10n.t("Add a ticket from a PDF, a photo or a screenshot. Publit reads the details on your iPhone and keeps the code ready for ticket inspections.").replace("iPhone", "Android")) {
-                    InkButton(L10n.t("Add ticket"), onClick = onAdd)
+                EmptyState(L10n.t("No tickets yet"), Icons.Filled.ConfirmationNumber, L10n.t("PDF, image or Wallet pass")) {
+                    InkButton(L10n.t("Add ticket"), icon = Icons.Filled.Add, onClick = onAdd)
                 }
             } else {
                 val groups = PassGroup_grouped(passes, now)
@@ -159,6 +159,8 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                     }
                 }
             }
+            // Buying tickets will live here; until then its place is held (as iOS, 10 Dec 2026).
+            item("soon") { SoonBanner(L10n.t("Buy tickets in Publit"), Icons.Filled.ShoppingCart, Modifier.padding(horizontal = 12.dp)) }
         }
     }
 }

@@ -102,6 +102,14 @@ final class TransitousClient: @unchecked Sendable {
         return try await get("/api/v1/geocode", q, cache: .search)
     }
 
+    /// What lies at a point: nearest addresses and places first (names a `publit://plan` link's coordinates).
+    func reverseGeocode(at point: LatLon,
+                        language: String? = Locale.current.language.languageCode?.identifier) async throws -> [GeocodeMatch] {
+        var q = [URLQueryItem(name: "place", value: String(format: "%.5f,%.5f", point.lat, point.lon))]
+        if let language { q.append(URLQueryItem(name: "language", value: language)) }
+        return try await get("/api/v1/reverse-geocode", q, cache: .search, timeout: 3)
+    }
+
     /// Walking limits for the first and last leg and for walk-only routes (seconds).
     /// The server default of 15 min drops many real connections, e.g. to airports or
     /// stations at the edge of town; 30 min matches what people actually walk.

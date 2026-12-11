@@ -231,6 +231,25 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
     }
 }
 
+/**
+ * A place held for something that is not there yet (iOS `SoonBanner`; "Buy tickets in Publit" in the Tickets tab):
+ * symbol, what is coming and a quiet "Coming soon" tag. Not a button: no ripple, no press.
+ */
+@Composable
+fun SoonBanner(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+    val ink = LocalInk.current
+    Row(modifier.fillMaxWidth().background(ink.surface, RoundedCornerShape(16.dp)).padding(14.dp)
+        .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(36.dp).background(ink.fill, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(20.dp), tint = ink.ink)
+        }
+        Text(title, Modifier.weight(1f), color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(L10n.t("Coming soon"), Modifier.background(ink.fill, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
+            color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
 /** One empty, error and "not found" state for every screen (iOS `EmptyState`): symbol, title, a line, an optional action. */
 @Composable
 fun EmptyState(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, message: String? = null,

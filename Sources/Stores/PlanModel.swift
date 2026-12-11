@@ -1043,12 +1043,36 @@ final class AppState {
     /// One end of a `publit://plan` link as a place: coordinates as they are, a name searched near `near`.
     private func resolve(_ end: DeepLink.PlanEnd, near: LatLon?, kind: String) async -> SavedPlace? {
         if let at = end.at {
-            return SavedPlace(id: "\(kind)|\(at.apiValue)", name: String(format: "%.5f, %.5f", at.lat, at.lon),
+            // Named after its street when the system knows it: "48.20849, 16.37315" says nothing in a route.
+            let name = await Self.streetName(at: at) ?? String(format: "%.5f, %.5f", at.lat, at.lon)
+            return SavedPlace(id: "\(kind)|\(at.apiValue)", name: name,
                               subtitle: nil, lat: at.lat, lon: at.lon, stopId: nil)
         }
         if let m = try? await TransitousClient.shared.geocode(end.text, near: near).first { return SavedPlace(match: m) }
         plan.showError(L10n.f("No place found for “%@”.", end.text))
         return nil
+    }
+
+    /// Street and number at a point, nil when unknown or offline. Asked from the transit server, which gets
+    /// these coordinates with the route search of the same link anyway: a link opens without the person
+    /// choosing the point, so it goes to nobody else (review of #415; Android: `PlanViewModel.addressAt`).
+    nonisolated static func streetName(at point: LatLon) async -> String? {
+        // At most 2.5 s (as on Android): a slow answer must not hold up opening the link.
+        await withTaskGroup(of: String?.self) { group in
+            group.addTask { streetName(in: (try? await TransitousClient.shared.reverseGeocode(at: point)) ?? []) }
+            group.addTask { try? await Task.sleep(nanoseconds: 2_500_000_000); return nil }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
+    /// The nearest address, else the nearest named place that is not a stop (`MapPick.label` on Android).
+    nonisolated static func streetName(in matches: [GeocodeMatch]) -> String? {
+        guard let m = matches.first(where: { $0.type == "ADDRESS" })
+                ?? matches.first(where: { !$0.isStop && !$0.name.isEmpty }) else { return nil }
+        let street = [m.street, m.houseNumber].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+        return street.isEmpty ? (m.name.isEmpty ? nil : m.name) : street
     }
 
     /// Two positions less than about 150 m apart (a phone's fix moves a little between two readings).
