@@ -568,6 +568,51 @@ final class PublitUITests: XCTestCase {
         }
     }
 
+    /// F49 Marketing shots (English): Vienna → Bratislava door to door and the Vienna station map,
+    /// for social posts that must show the current app. Run by design.yml.
+    func testF49MarketingVienna() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launchEnvironment = ["PUBLIT_DEMO": "vienna-bratislava", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
+        app.launch()
+        allowLocation()
+        let row = app.descendants(matching: .any).matching(identifier: "routeRow").firstMatch
+        if row.waitForExistence(timeout: 40) {
+            sleep(3)
+            snap("mk-plan-vie-bts")
+            if openRoute(row, in: app) {
+                sleep(5)
+                snap("mk-route-vie-bts")
+                app.swipeUp()
+                sleep(1)
+                snap("mk-route-vie-bts-2")
+                app.swipeUp()
+                sleep(1)
+                snap("mk-route-vie-bts-3")
+            }
+        } else {
+            snap("mk-plan-vie-bts-noroutes")
+        }
+        app.terminate()
+        for dark in [false, true] {
+            let map = XCUIApplication()
+            map.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                   "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+            map.launchEnvironment = ["PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0",
+                                     "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "9000"]
+            map.launch()
+            allowLocation()
+            let button = map.buttons["Station map"]
+            if button.waitForExistence(timeout: 10) {
+                button.tap()
+                sleep(14)
+                snap("mk-map-vienna\(dark ? "-dark" : "")")
+            }
+            map.terminate()
+        }
+    }
+
     func testF47ReleaseCheckPlanVia() {
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
