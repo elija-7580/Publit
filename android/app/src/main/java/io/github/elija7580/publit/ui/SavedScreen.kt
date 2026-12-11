@@ -92,11 +92,11 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                     val p = s.place(role)
                     val icon = if (role == PlaceRole.HOME) Icons.Filled.Home else Icons.Filled.Work
                     val change = { onSearch(L10n.f("Set %@", role.title)) { picked -> store.set(picked, role) } }
-                    if (p == null) Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else null)) {
+                    if (p == null) Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
                         KeyRow(Icons.Filled.Add, L10n.f("Set %@", role.title), null, onClick = change)
                     } else {
                         var menu by remember { mutableStateOf(false) }
-                        Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else null)) {
+                        Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
                             KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
                             DropdownMenu(menu, { menu = false }) {
                                 DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })

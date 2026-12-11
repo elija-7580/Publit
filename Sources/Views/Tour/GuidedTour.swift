@@ -7,6 +7,11 @@ import UIKit
 /// Places on the screens the guided tour points at. A view marks itself with `.tourTarget(_:)`.
 enum TourTarget: String, Hashable, CaseIterable, Sendable {
     case whereTo, departures, stationMap, planEndpoints, addTicket, homeWork
+    /// The Work row: the "Home and Work" step rings both rows, not only Home (simulator check of #424).
+    case homeWorkEnd
+
+    /// A second element the ring stretches to, when one step is about two rows.
+    var companion: TourTarget? { self == .homeWork ? .homeWorkEnd : nil }
 }
 
 /// One stop of the guided tour: which tab it opens, what it points at and what it says.
@@ -108,6 +113,13 @@ final class TourGuide {
     @ObservationIgnored private var latest: [TourTarget: CGRect] = [:]
 
     var isActive: Bool { index != nil }
+
+    /// Where the ring of `target` goes: the element, stretched over its companion when that is on screen too.
+    func spotFrame(_ target: TourTarget) -> CGRect? {
+        guard let main = frames[target] else { return nil }
+        guard let other = target.companion.flatMap({ frames[$0] }) else { return main }
+        return main.union(other)
+    }
     var step: TourStep? { index.map { steps[$0] } }
 
     func start() {

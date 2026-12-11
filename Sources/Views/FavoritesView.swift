@@ -32,13 +32,13 @@ struct FavoritesView: View {
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }
                         }
                         .accessibilityHint("Plans a route to \(role.title)")
-                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
+                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : role == PlaceRole.allCases.last ? .homeWorkEnd : nil)
                     } else {
                         Button { settingRole = role } label: {
                             PlaceKeyRow(symbol: "plus", title: L10n.f("Set %@", role.title))
                         }
                         .buttonStyle(.pressableRow)
-                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : nil)
+                        .tourTarget(role == PlaceRole.allCases.first ? .homeWork : role == PlaceRole.allCases.last ? .homeWorkEnd : nil)
                     }
                 }
                 // Own shortcuts next to Home and Work (#22): a gym, a school, someone's flat.

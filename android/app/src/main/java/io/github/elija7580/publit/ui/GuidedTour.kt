@@ -83,7 +83,14 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** Places on the screens the guided tour points at (TourTarget on iOS). A composable marks itself with `Modifier.tourTarget`. */
-enum class TourTarget { WHERE_TO, DEPARTURES, STATION_MAP, PLAN_ENDPOINTS, ADD_TICKET, HOME_WORK }
+enum class TourTarget {
+    WHERE_TO, DEPARTURES, STATION_MAP, PLAN_ENDPOINTS, ADD_TICKET, HOME_WORK,
+    /** The Work row: the "Home and Work" step rings both rows (iOS `homeWorkEnd`). */
+    HOME_WORK_END;
+
+    /** A second element the ring stretches to, when one step is about two rows. */
+    val companion: TourTarget? get() = if (this == HOME_WORK) HOME_WORK_END else null
+}
 
 /** One stop of the guided tour (TourStep on iOS). Texts are English keys, as in the iOS catalog. */
 data class TourStep(val id: String, val tab: String?, val kind: Kind, val target: TourTarget?,
@@ -206,7 +213,8 @@ fun TourOverlay(needsLocation: Boolean, onAskLocation: () -> Unit) {
     CompositionLocalProvider(LocalInk provides DarkInk) {
         var origin by remember { mutableStateOf(Offset.Zero) }
         var height by remember { mutableStateOf(0f) }
-        val target = step.target?.let { TourGuide.frames[it] }?.translate(-origin)
+        val target = step.target?.let { t -> TourGuide.frames[t]?.let { main ->
+            t.companion?.let { TourGuide.frames[it] }?.let { other -> Rect(minOf(main.left, other.left), minOf(main.top, other.top), maxOf(main.right, other.right), maxOf(main.bottom, other.bottom)) } ?: main } }?.translate(-origin)
         val compact = TourGuide.exploring && step.target != null
         Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot(); height = it.size.height.toFloat() }.testTag("tour")) {
             if (!compact) Spotlight(target)

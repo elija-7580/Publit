@@ -17,7 +17,7 @@ struct TourOverlay: View {
         if let step = guide.step, let index = guide.index {
             GeometryReader { screen in
                 // Only what shows of the element above the tab bar; nothing while it is out of sight.
-                let target = TourLayout.spot(step.target.flatMap { guide.frames[$0] }, screen: Self.screenRect(screen),
+                let target = TourLayout.spot(step.target.flatMap { guide.spotFrame($0) }, screen: Self.screenRect(screen),
                                              bottom: screen.safeAreaInsets.bottom,
                                              tabBar: TourLayout.tabBar(compact: sizeClass == .compact))
                 let compact = guide.exploring && step.target != nil
