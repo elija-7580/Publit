@@ -737,6 +737,24 @@ final class PublitUITests: XCTestCase {
         while app.buttons["tourNext"].waitForExistence(timeout: 8), shot < 14 {
             sleep(2)
             snap("tour-\(shot)")
+            // What a step points at is in view, clear of the tab bar (feedback on build 162: the nearest
+            // station lay under the tab bar, Plan was scrolled away from From and To).
+            let floor = app.windows.firstMatch.frame.maxY - 80
+            if app.otherElements["tourCard-departures"].exists {
+                let station = app.buttons["nearbyStation"].firstMatch
+                if station.exists {
+                    XCTAssertGreaterThan(station.frame.minY, 0, "the nearest station is on screen")
+                    XCTAssertLessThanOrEqual(station.frame.maxY, floor, "the nearest station is above the tab bar")
+                }
+            }
+            if app.otherElements["tourCard-plan"].exists {
+                let to = app.descendants(matching: .any)["endpoint-to"].firstMatch
+                XCTAssertTrue(to.exists, "Plan shows From and To during its step")
+                if to.exists {
+                    XCTAssertGreaterThan(to.frame.minY, 0, "To is on screen")
+                    XCTAssertLessThanOrEqual(to.frame.maxY, floor, "To is above the tab bar")
+                }
+            }
             app.buttons["tourNext"].tap()
             shot += 1
         }
@@ -961,6 +979,11 @@ final class PublitUITests: XCTestCase {
             XCTAssertLessThan(now.frame.height, 60, "Now button wraps: \(now.frame)")
             XCTAssertGreaterThan(now.frame.width, now.frame.height * 0.8, "Now button squeezed: \(now.frame)")
         }
+        // VoiceOver names the three time keys by what they do, not all "When" (tap test 11 Dec 2026).
+        for key in ["Depart", "Arrive", "Last"] {
+            XCTAssertTrue(app.buttons[key].exists, "the time key \(key) keeps its own name")
+        }
+        XCTAssertFalse(app.buttons["When"].exists, "a time key is called When")
 
         // The routes list has no map toggle any more: open the first route directly.
         XCTAssertTrue(openRoute(routes.firstMatch, in: app), "the first route did not open")

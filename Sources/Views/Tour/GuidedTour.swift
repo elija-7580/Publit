@@ -7,6 +7,11 @@ import UIKit
 /// Places on the screens the guided tour points at. A view marks itself with `.tourTarget(_:)`.
 enum TourTarget: String, Hashable, CaseIterable, Sendable {
     case whereTo, departures, stationMap, planEndpoints, addTicket, homeWork
+    /// The Work row: the "Home and Work" step rings both rows, not only Home (simulator check of #424).
+    case homeWorkEnd
+
+    /// A second element the ring stretches to, when one step is about two rows.
+    var companion: TourTarget? { self == .homeWork ? .homeWorkEnd : nil }
 }
 
 /// One stop of the guided tour: which tab it opens, what it points at and what it says.
@@ -108,6 +113,13 @@ final class TourGuide {
     @ObservationIgnored private var latest: [TourTarget: CGRect] = [:]
 
     var isActive: Bool { index != nil }
+
+    /// Where the ring of `target` goes: the element, stretched over its companion when that is on screen too.
+    func spotFrame(_ target: TourTarget) -> CGRect? {
+        guard let main = frames[target] else { return nil }
+        guard let other = target.companion.flatMap({ frames[$0] }) else { return main }
+        return main.union(other)
+    }
     var step: TourStep? { index.map { steps[$0] } }
 
     func start() {
@@ -148,11 +160,62 @@ final class TourGuide {
                 guard let self, self.index == i else { return }
                 NotificationCenter.default.post(name: Self.remeasure, object: nil)
                 self.findBarKey()
+                self.reveal()
             }
         }
     }
 
     static let remeasure = Notification.Name("TourRemeasure")
+
+    /// The probes of the marked views, to scroll one into view.
+    @ObservationIgnored private var probes: [TourTarget: TourProbeBox] = [:]
+
+    func register(_ probe: TourProbeView, for target: TourTarget) {
+        if probes[target]?.view !== probe {
+            let box = TourProbeBox()
+            box.view = probe
+            probes[target] = box
+        }
+    }
+
+    /// Brings the marked element of this step into view (feedback on build 162: the nearest station lay
+    /// under the tab bar below a long list of shortcuts, with the ring cut off at the screen's edge, and
+    /// Plan was scrolled down, with From and To out of sight and nothing marked). An element in a
+    /// scrolling page is scrolled until it is clear of the bars; one that is not there at all (its row
+    /// was scrolled away and let go) is at the top of its page, so the page goes back to the top.
+    private func reveal() {
+        guard let target = step?.target, Self.barKeys[target] == nil else { return }
+        if let probe = probes[target]?.view, probe.window != nil {
+            probe.reveal()
+        } else if target != .departures {
+            Self.scrollPagesToTop()
+        }
+    }
+
+    /// Every page-sized list on screen back to its top.
+    private static func scrollPagesToTop() {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        for window in windows where window.isKeyWindow {
+            for scroll in pages(in: window) {
+                let top = -scroll.adjustedContentInset.top
+                if scroll.contentOffset.y > top + 1 {
+                    scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: top), animated: true)
+                }
+            }
+        }
+    }
+
+    private static func pages(in view: UIView) -> [UIScrollView] {
+        guard !view.isHidden, view.window != nil else { return [] }
+        var found: [UIScrollView] = []
+        if let scroll = view as? UIScrollView, let window = view.window,
+           scroll.bounds.height > window.bounds.height / 2, scroll.bounds.width > window.bounds.width / 3,
+           scroll.contentSize.height > scroll.bounds.height - scroll.adjustedContentInset.top - scroll.adjustedContentInset.bottom {
+            found.append(scroll)
+        }
+        for sub in view.subviews { found += pages(in: sub) }
+        return found
+    }
 
     /// Keys in the navigation bar that the tour points at, by accessibility identifier.
     static let barKeys: [TourTarget: String] = [.stationMap: "stationMapKey", .addTicket: "addPass"]
@@ -217,12 +280,71 @@ final class TourProbeView: UIView {
 
     func report() {
         guard let target else { return }
+        TourGuide.shared.register(self, for: target)
         TourGuide.shared.report(target, frame: window == nil ? nil : convert(bounds, to: nil))
+    }
+
+    /// Scrolls the page until this view is clear of the bars above and below, if it is not already.
+    func reveal() {
+        var up = superview
+        while let view = up {
+            if let scroll = view as? UIScrollView, scroll.isScrollEnabled,
+               let y = TourLayout.offset(revealing: convert(bounds, to: scroll), offset: scroll.contentOffset.y,
+                                         height: scroll.bounds.height, content: scroll.contentSize.height,
+                                         top: scroll.adjustedContentInset.top, bottom: scroll.adjustedContentInset.bottom) {
+                scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: y), animated: true)
+                return
+            }
+            up = view.superview
+        }
+    }
+}
+
+/// Where the tour's ring goes and how far a page scrolls for it: plain geometry, tested on its own.
+enum TourLayout {
+    /// Room the tab bar takes above the bottom safe area where it sits at the bottom (iPhone, narrow
+    /// windows); on an iPad it is at the top and nothing is kept free.
+    static func tabBar(compact: Bool) -> CGFloat { compact ? 64 : 0 }
+    /// Air around a revealed element.
+    static let margin: CGFloat = 16
+
+    /// The part of `target` to ring: what of it lies on the screen above the tab bar (`bottom` is the
+    /// height of the home indicator's safe area, `tabBar` the bar's own height above it, 0 without one there). Nil when too little of it shows to point at: a ring
+    /// around a sliver at the screen's edge, or around the tab bar it hides under, points at the wrong thing.
+    static func spot(_ target: CGRect?, screen: CGRect, bottom: CGFloat, tabBar: CGFloat) -> CGRect? {
+        guard let target, !target.isEmpty else { return nil }
+        var clear = screen
+        clear.size.height -= bottom + tabBar
+        let shown = target.intersection(clear)
+        guard !shown.isNull, shown.width >= min(target.width, 44) * 0.75,
+              shown.height >= min(target.height, 44) * 0.75 else { return nil }
+        return shown
+    }
+
+    /// The scroll offset that brings `rect` (in the scroll view's content coordinates) clear of the bars,
+    /// nil when it already is or the page cannot scroll. A rect higher than the page shows its top.
+    static func offset(revealing rect: CGRect, offset: CGFloat, height: CGFloat, content: CGFloat,
+                       top: CGFloat, bottom: CGFloat) -> CGFloat? {
+        let lowest = -top
+        let highest = max(lowest, content - height + bottom)
+        guard highest > lowest else { return nil }
+        let visibleTop = offset + top + margin
+        let visibleBottom = offset + height - bottom - margin
+        var y = offset
+        if rect.minY < visibleTop || rect.height > visibleBottom - visibleTop {
+            y = rect.minY - top - margin
+        } else if rect.maxY > visibleBottom {
+            y = rect.maxY - height + bottom + margin
+        } else {
+            return nil
+        }
+        y = min(max(y, lowest), highest)
+        return abs(y - offset) < 1 ? nil : y
     }
 }
 
 @MainActor
-private final class TourProbeBox {
+final class TourProbeBox {
     weak var view: TourProbeView?
 }
 

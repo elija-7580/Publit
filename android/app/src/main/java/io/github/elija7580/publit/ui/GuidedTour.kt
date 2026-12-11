@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -82,7 +83,14 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** Places on the screens the guided tour points at (TourTarget on iOS). A composable marks itself with `Modifier.tourTarget`. */
-enum class TourTarget { WHERE_TO, DEPARTURES, STATION_MAP, PLAN_ENDPOINTS, ADD_TICKET, HOME_WORK }
+enum class TourTarget {
+    WHERE_TO, DEPARTURES, STATION_MAP, PLAN_ENDPOINTS, ADD_TICKET, HOME_WORK,
+    /** The Work row: the "Home and Work" step rings both rows (iOS `homeWorkEnd`). */
+    HOME_WORK_END;
+
+    /** A second element the ring stretches to, when one step is about two rows. */
+    val companion: TourTarget? get() = if (this == HOME_WORK) HOME_WORK_END else null
+}
 
 /** One stop of the guided tour (TourStep on iOS). Texts are English keys, as in the iOS catalog. */
 data class TourStep(val id: String, val tab: String?, val kind: Kind, val target: TourTarget?,
@@ -167,10 +175,28 @@ object TourGuide {
     }
 }
 
-/** Marks this element for the guided tour; null leaves it unmarked. */
+/**
+ * Marks this element for the guided tour; null leaves it unmarked. When its step comes up, the page scrolls
+ * until the whole element is in view (iOS `TourProbeView.reveal`, feedback on build 162: the nearest station
+ * lay below the fold under a long list of shortcuts, Plan was scrolled down with From and To out of sight).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun Modifier.tourTarget(target: TourTarget?): Modifier = if (target == null) this else composed {
+    val requester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val step = TourGuide.index
+    val wanted = TourGuide.step?.target == target
+    LaunchedEffect(step, wanted) {
+        if (!wanted) return@LaunchedEffect
+        // Once the tab has changed and the page has settled, and once more for content that came in late.
+        for (wait in listOf(350L, 550L)) {
+            kotlinx.coroutines.delay(wait)
+            // A step change cancels the scroll: that must end this effect, not be swallowed.
+            try { requester.bringIntoView() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) {}
+        }
+    }
     DisposableEffect(target) { onDispose { TourGuide.report(target, null) } }
-    onGloballyPositioned { c -> TourGuide.report(target, if (c.isAttached) c.boundsInRoot() else null) }
+    bringIntoViewRequester(requester)
+        .onGloballyPositioned { c -> TourGuide.report(target, if (c.isAttached) c.boundsInRoot() else null) }
 }
 
 /**
@@ -187,7 +213,8 @@ fun TourOverlay(needsLocation: Boolean, onAskLocation: () -> Unit) {
     CompositionLocalProvider(LocalInk provides DarkInk) {
         var origin by remember { mutableStateOf(Offset.Zero) }
         var height by remember { mutableStateOf(0f) }
-        val target = step.target?.let { TourGuide.frames[it] }?.translate(-origin)
+        val target = step.target?.let { t -> TourGuide.frames[t]?.let { main ->
+            t.companion?.let { TourGuide.frames[it] }?.let { other -> Rect(minOf(main.left, other.left), minOf(main.top, other.top), maxOf(main.right, other.right), maxOf(main.bottom, other.bottom)) } ?: main } }?.translate(-origin)
         val compact = TourGuide.exploring && step.target != null
         Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot(); height = it.size.height.toFloat() }.testTag("tour")) {
             if (!compact) Spotlight(target)
