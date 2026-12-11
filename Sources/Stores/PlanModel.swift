@@ -791,9 +791,16 @@ final class PlanModel {
             // With a line filter (#323) a page may hold no route with the line: up to `extraPages` more.
             repeat {
                 guard let c = page else { break }
-                let res = try await TransitousClient.shared.plan(from: req.from, to: req.to, time: req.time,
+                let res: PlanResponse
+                do {
+                    res = try await TransitousClient.shared.plan(from: req.from, to: req.to, time: req.time,
                                                                  arriveBy: req.arriveBy, pageCursor: c, maxWalk: req.maxWalk,
                                                                  options: lastOptions, stops: req.stops)
+                } catch where TransitousClient.isBadPageCursor(error) {
+                    // The page link no longer fits (HTTP 400): no further page, keep what was found so far.
+                    page = nil
+                    break
+                }
                 // Another search started meanwhile: these results belong to the old query.
                 guard resultsKey == key, queryKey == key else { return }
                 let known = Set(itineraries.map(\.id))
@@ -808,6 +815,7 @@ final class PlanModel {
                 page = res.nextPageCursor
                 asked += 1
             } while line != nil && fresh.isEmpty && asked <= RouteLineFilter.extraPages
+            guard resultsKey == key, queryKey == key else { return }
             itineraries = Self.timetableOrder(itineraries + fresh, arriveBy: req.arriveBy)
             offerForLearning()
             nextCursor = page
@@ -856,6 +864,8 @@ final class PlanModel {
             offerForLearning()
             earlierCursor = res.previousPageCursor
         } catch {
+            // The page link no longer fits (HTTP 400): no earlier page instead of an error, for this search only.
+            if TransitousClient.isBadPageCursor(error) { if token == myToken { earlierCursor = nil }; return }
             if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
         }
     }

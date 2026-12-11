@@ -24,6 +24,9 @@ struct PublitApp: App {
         Task { @MainActor in AutoRideDetector.shared.resume() }
         // Offline copies older than a week are no use for departures or routes.
         DispatchQueue.global(qos: .utility).async { TransitousClient.shared.cache.prune(olderThan: 7 * 24 * 3600) }
+        // The coverage atlas (Nearby's "no timetable here" note) took ~17 ms on the main thread in the first frame
+        // (Time Profiler, 10.12.2026): read it in the background meanwhile.
+        DispatchQueue.global(qos: .userInitiated).async { _ = CoverageAtlasStore.shared.atlas }
     }
 
     @ViewBuilder
