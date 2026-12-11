@@ -19,11 +19,10 @@ object SupportNudge {
     private const val PREFS = "supportNudge"
 
     /**
-     * Off until the owner decides (review of #415, 11.12.2026): Google Play has rejected apps that ask for
-     * donations with a link to a payment page outside Play (payments policy). The counters keep running,
-     * so the card can appear the moment this is switched on.
+     * On by the owner's decision (Elijá, 11.12.2026), knowing that Google Play has rejected apps that ask for
+     * donations with a link to a payment page outside Play (review of #415). One switch to turn it off again.
      */
-    const val ENABLED = false
+    const val ENABLED = true
 
     fun shouldShow(arrivals: Int, dismissedAt: Instant?, now: Instant): Boolean {
         if (arrivals < ARRIVALS_BEFORE_SHOWING) return false
