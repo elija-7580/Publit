@@ -50,6 +50,7 @@ struct YearReviewView: View {
             }
         }
         .background(Color.ground.ignoresSafeArea())
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("yearReview")
         .task { render() }
     }
@@ -126,6 +127,7 @@ struct YearReviewView: View {
                 StoryStat(value: TravelStatsSections.number(s.meters / 1000), label: L10n.t("Kilometres"))
                 StoryStat(value: review.daysWithTrips.formatted(), label: L10n.t("Days with a trip"))
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 6)
         }
     }

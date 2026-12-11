@@ -91,7 +91,7 @@ struct StoryStat: View {
             Text(verbatim: label).font(.footnote).foregroundStyle(.secondary)
                 .lineLimit(2).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)

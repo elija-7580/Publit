@@ -104,6 +104,7 @@ struct ReleaseStoryView: View {
                 StoryStat(value: "\(story.fixCount)", label: L10n.t("bugs fixed"))
                 StoryStat(value: "\(story.requestedCount)", label: L10n.t("asked by you"))
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .contain)
     }

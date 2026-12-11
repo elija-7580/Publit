@@ -573,7 +573,7 @@ final class PublitUITests: XCTestCase {
         for dark in [false, true] {
             let suffix = dark ? "-dark" : ""
             let app = sample("review", dark: dark)
-            XCTAssertTrue(app.otherElements["yearReview"].waitForExistence(timeout: 10) || app.buttons["storyNext"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["storyNext"].waitForExistence(timeout: 15))
             sleep(2)
             snap("design-review-00\(suffix)")
             for i in 1...11 {
