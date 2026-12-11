@@ -348,6 +348,23 @@ final class TransitousClient: @unchecked Sendable {
 
     static func isTooManyTrips(_ error: APIError) -> Bool { error.message.lowercased().contains("too many trips") }
 
+    /// The server's error text for diagnostics: every quoted value (stop IDs and names, times, cursors) and every
+    /// number removed, so nothing points to a place or a person's search. Only a parameter's name stays.
+    static func diagnosticReason(_ message: String) -> String {
+        var text = message.replacingOccurrences(of: #"parameter "([A-Za-z]+)""#, with: "parameter <$1>", options: .regularExpression)
+        text = text.replacingOccurrences(of: #""[^"]*""#, with: "\"…\"", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"[0-9]+([.:\-][0-9]+)*"#, with: "#", options: .regularExpression)
+        return String(text.prefix(100))
+    }
+
+    /// HTTP 400 "query time … is outside of loaded timetable window" (Transitous keeps about a year).
+    static func isOutsideTimetable(_ message: String) -> Bool { message.lowercased().contains("outside of loaded timetable") }
+
+    /// HTTP 400 "invalid page cursor": the page link no longer fits; the list simply has no further page.
+    static func isBadPageCursor(_ error: Error) -> Bool {
+        (error as? APIError)?.message.lowercased().contains("page cursor") == true
+    }
+
     private func mapTripsOnce(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
         try await get("/api/v6/map/trips", [
             URLQueryItem(name: "min", value: min.apiValue),
@@ -441,11 +458,18 @@ final class TransitousClient: @unchecked Sendable {
         }
         HangLog.shared.note(String(format: "net %@ %d %.1f s", kind, status, Date().timeIntervalSince(started)))
         guard (200..<300).contains(status) else {
-            HangLog.shared.error("request \(kind)", APIError(message: "HTTP \(status)"))
+            let serverError = try? JSONDecoder().decode(ServerError.self, from: data)
+            // The server's reason without places, IDs or times, so a refused request can be told apart in diagnostics.
+            HangLog.shared.error("request \(kind)", APIError(message: "HTTP \(status)"
+                + (serverError.map { ": " + Self.diagnosticReason($0.error) } ?? "")))
             if status >= 500, let value: T = await offlineCopy(key, url: url, policy: policy) { return value }
             // Still too many requests after the retry: say so in words, not as a status code.
             if status == 429 { throw APIError(message: L10n.t("Transitous is busy right now. Try again in a moment.")) }
-            if let err = try? JSONDecoder().decode(ServerError.self, from: data) {
+            if let err = serverError {
+                // A date the server has no timetable for (it keeps about a year): in words, not the server's English.
+                if Self.isOutsideTimetable(err.error) {
+                    throw APIError(message: L10n.t("There is no timetable for this date. Choose a date closer to today."))
+                }
                 throw APIError(message: err.error)
             }
             throw APIError(message: L10n.f("Server error (HTTP %lld).", status))
