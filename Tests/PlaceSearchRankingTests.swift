@@ -13,6 +13,17 @@ final class PlaceSearchRankingTests: XCTestCase {
         PlaceSuggestion(id: title + "|" + subtitle, title: title, subtitle: subtitle, source: .apple, isAddress: address)
     }
 
+    /// A `publit://plan` link's coordinates are named after the nearest address, never after a stop.
+    func testLinkCoordinatesAreNamedAfterTheNearestAddress() throws {
+        let address: [String: Any] = ["type": "ADDRESS", "name": "Stephansplatz 1", "id": "a", "lat": 48.2, "lon": 16.37,
+                                      "areas": [] as [Any], "street": "Stephansplatz", "houseNumber": "1"]
+        let house = try JSONDecoder().decode(GeocodeMatch.self, from: JSONSerialization.data(withJSONObject: address))
+        XCTAssertEqual(AppState.streetName(in: [try match("s", "Stephansplatz U"), house]), "Stephansplatz 1")
+        XCTAssertEqual(AppState.streetName(in: [try match("p", "Stephansdom", type: "PLACE")]), "Stephansdom")
+        XCTAssertNil(AppState.streetName(in: [try match("s", "Stephansplatz U")]))
+        XCTAssertNil(AppState.streetName(in: []))
+    }
+
     func testStopsThatMatchComeFirstThenApple() throws {
         let transit = [try match("s1", "Wien Westbahnhof"), try match("s2", "Westbahnstraße")]
         let apple = [suggestion("Westbahnhof Shopping", "Europaplatz"), suggestion("Westbahnstraße 7", address: true)]
