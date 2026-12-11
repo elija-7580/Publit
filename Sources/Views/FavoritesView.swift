@@ -344,7 +344,7 @@ struct SavedLineRow: View {
 }
 
 /// A saved stop: its name and, at the right, the next two departures from there (line and time, green
-/// when live), so Saved says something before a tap. Loaded once when the row appears.
+/// when live), so Saved says something before a tap. Loaded each time the row appears; the client keeps answers for some seconds, so scrolling back asks nothing new.
 struct SavedStopRow: View {
     let stop: SavedPlace
     @State private var next: [StopTime] = []

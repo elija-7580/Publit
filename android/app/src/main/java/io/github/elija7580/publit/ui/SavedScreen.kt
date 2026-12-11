@@ -310,7 +310,7 @@ private fun PlaceText(icon: ImageVector, p: SavedPlace) {
 
 /**
  * A saved stop (iOS `SavedStopRow`): its name and, at the right, the next two departures from there (line
- * and time, green when live). Loaded once when the row appears.
+ * and time, green when live). Loaded each time the row appears; the client keeps answers for 15 s, so scrolling back asks nothing new.
  */
 @Composable
 private fun SavedStopRow(p: SavedPlace, client: TransitousClient?) {
