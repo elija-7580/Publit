@@ -15,6 +15,20 @@ extension Color {
     static let routeTraveled = Color(Palette.routeTraveled)
 }
 
+/// Above a bar pinned to the bottom (the route's action bar, the live trip bar): what scrolls under it fades
+/// into the ground instead of being cut at a hard edge, and nothing shows in the gap below it (tap test
+/// 11 Dec 2026). Flat, no blur (docs/design §1). One building block for every such bar.
+struct BottomBarFade: View {
+    static let height: CGFloat = 24
+
+    var body: some View {
+        LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The main action: an ink slab with the label in `onInk` (black on light, white on dark).
 struct InkButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled

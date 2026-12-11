@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**337 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
+**338 Views, 11 App Intents, 5 Widgets in 126 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -128,7 +128,7 @@
 - Sichtbare Texte: Circle line · Direction unavailable · Cancelled · +%lld min · Pl. %@ · Next: %@ · Own timetable · Rail replacement bus · now · min · Towards %@ · at %@ · cancelled · live, %lld minutes late · live, on time · timetable time, no live data · platform %@
 
 ## `Sources/Views/Components/Design.swift`
-- Views: `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `SoonBanner`, `PlaceKeyRow`, `WhereToField`
+- Views: `BottomBarFade`, `SignatureDot`, `InkProgress`, `Notice`, `NoticeBackground`, `InlineNotice`, `SoonBanner`, `PlaceKeyRow`, `WhereToField`
 - Sichtbare Texte: Coming soon
 
 ## `Sources/Views/Components/DurationFigure.swift`

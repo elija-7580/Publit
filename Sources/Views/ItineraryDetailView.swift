@@ -167,25 +167,30 @@ struct ItineraryDetailView: View {
                 MapHeroSpace()
             }
 
+            // Data missing along the way: the trip below may not be what really runs. A section of its own,
+            // so the route card under it keeps its gap and its round corners (tap test 11 Dec 2026: the two
+            // cards touched and the route card started square).
+            let coverage = isBikeOrCar ? [] : CoverageGuide.notices(for: itinerary)
+            if !coverage.isEmpty {
+                Section { CoverageBanner(notices: coverage).coverageRow() }
+            }
+
             Section {
-                // Data missing along the way: the trip below may not be what really runs.
-                let coverage = isBikeOrCar ? [] : CoverageGuide.notices(for: itinerary)
-                if !coverage.isEmpty {
-                    CoverageBanner(notices: coverage).coverageRow()
-                }
                 if let statusAt {
                     Clocked(every: 30) { now in
                         StatusBanner(status: statusAt(now), refreshedAt: refreshedAt)
                     }
                 }
-                Clocked(every: 30) { now in LeaveHero(itinerary: itinerary, now: now, framed: false) }
-                    .listRowSeparator(.hidden)
-                // The chain of lines once; where to get on and off is in the steps below (each opens for its stops).
-                // Not for cycling or driving the whole way: one mode, no changes, the card above says it all.
-                if !isBikeOrCar {
-                    RouteSummary(itinerary: itinerary, showsTimes: false)
-                        .listRowSeparator(.hidden, edges: .top)
+                // When to leave and the chain of lines in one row: as two list rows they stood far apart
+                // (tap test 11 Dec 2026). Where to get on and off is in the steps below (each opens for its
+                // stops). Not for cycling or driving the whole way: one mode, no changes, the time says it all.
+                VStack(alignment: .leading, spacing: 12) {
+                    Clocked(every: 30) { now in LeaveHero(itinerary: itinerary, now: now, framed: false) }
+                    if !isBikeOrCar {
+                        RouteSummary(itinerary: itinerary, showsTimes: false)
+                    }
                 }
+                .listRowSeparator(.hidden)
                 // The stops in between asked for ("Add stop"): where the route passes them, and when.
                 ForEach(vias, id: \.stopId) { via in
                     if let window = via.window(in: itinerary) {
