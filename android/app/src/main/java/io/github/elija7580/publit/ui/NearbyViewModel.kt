@@ -231,18 +231,21 @@ class NearbyViewModel(
             for (r in Reach.nearbyRadii) {
                 if (res.stopTimes.isNotEmpty()) break
                 radius = r
-                res = client.departures(here, r, 40, modes)
+                res = client.departures(here, r, 40, modes, overlay = false)
             }
-            lastStopTimes = res.stopTimes
-            val present = ModeGroup.present(res.stopTimes.map { it.mode }).toSet()
-            val filter = _state.value.filter
-            val grouped = withContext(Dispatchers.Default) {
-                StopGrouping.group(StopTime.upcoming(res.stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here)
-            }
-            log.note("nearby loaded: ${grouped.size} stops, ${res.stopTimes.size} departures, radius $radius m")
-            _state.update {
-                it.copy(groups = grouped, farDistance = far(grouped), error = null,
-                    seen = if (filter.isActive) it.seen + present else present)
+            // Shown at once, then once more when slow extra live sources (ÖBB, Wiener Linien …) answered.
+            io.github.elija7580.publit.live.LiveOverlay.applyStopTimesInStages(res.stopTimes) { stopTimes ->
+                lastStopTimes = stopTimes
+                val present = ModeGroup.present(stopTimes.map { it.mode }).toSet()
+                val filter = _state.value.filter
+                val grouped = withContext(Dispatchers.Default) {
+                    StopGrouping.group(StopTime.upcoming(stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here)
+                }
+                log.note("nearby loaded: ${grouped.size} stops, ${stopTimes.size} departures, radius $radius m")
+                _state.update {
+                    it.copy(groups = grouped, farDistance = far(grouped), error = null,
+                        seen = if (filter.isActive) it.seen + present else present)
+                }
             }
             loadedCenter = here; loadedModes = modes; loadedAt = System.currentTimeMillis(); failures = 0
         } catch (e: CancellationException) {

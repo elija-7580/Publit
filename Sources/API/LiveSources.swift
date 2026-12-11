@@ -346,7 +346,12 @@ enum LiveOverlay {
     /// Looks up rides side by side and returns what arrived within `budget`. Late answers
     /// still land in the caches, so the next refresh has them.
     static func lookup(_ rides: [LiveRide], now: Date, budget: TimeInterval) async -> [LiveRide: LiveFix] {
-        guard !rides.isEmpty else { return [:] }
+        await lookupChecked(rides, now: now, budget: budget).fixes
+    }
+
+    /// `complete`: every ride got its answer within the budget (nothing left to wait for).
+    static func lookupChecked(_ rides: [LiveRide], now: Date, budget: TimeInterval) async -> (fixes: [LiveRide: LiveFix], complete: Bool) {
+        guard !rides.isEmpty else { return ([:], true) }
         let box = Collector()
         for r in rides {
             Task.detached(priority: .utility) {
@@ -355,10 +360,13 @@ enum LiveOverlay {
             }
         }
         let deadline = Date().addingTimeInterval(budget)
+        // Answers from the sources' caches come within milliseconds: check often at first.
+        var step: UInt64 = 20_000_000
         while Date() < deadline, await box.count < rides.count, !Task.isCancelled {
-            try? await Task.sleep(nanoseconds: 100_000_000)
+            try? await Task.sleep(nanoseconds: step)
+            step = min(step * 2, 100_000_000)
         }
-        return await box.results
+        return (await box.results, await box.count >= rides.count)
     }
 
     private actor Collector {
@@ -416,6 +424,40 @@ enum LiveOverlay {
     static func apply(_ res: StopTimesResponse, now: Date = Date(), budget: TimeInterval = 2) async -> StopTimesResponse {
         var out = res
         out.stopTimes = await apply(res.stopTimes, now: now, budget: budget)
+        return out
+    }
+
+    /// How long a departure board waits for corrections the sources already know before it is shown.
+    static let quickBudget: TimeInterval = 0.3
+
+    /// A departure board in two steps, so it never waits for a slow extra source (ÖBB, Wiener Linien …
+    /// can take a second or more each): first with the corrections that are there at once (cached ones
+    /// answer within milliseconds), then, only if some rides were still being asked, again within
+    /// `budget` with theirs. Before, the whole board waited up to `budget` on every load in Austria.
+    static func applyInStages(_ res: StopTimesResponse, now: Date = Date(), budget: TimeInterval = 2,
+                              show: @MainActor (StopTimesResponse) async -> Void) async {
+        guard enabled else { await show(res); return }
+        var rides: [LiveRide] = []
+        var seen = Set<LiveRide>()
+        for st in res.stopTimes {
+            let r = ride(st)
+            if wanted(r, now: now), rides.count < 40, seen.insert(r).inserted { rides.append(r) }
+        }
+        guard !rides.isEmpty else { await show(res); return }
+        let first = await lookupChecked(rides, now: now, budget: min(quickBudget, budget))
+        await show(merged(res, first.fixes, now: now))
+        guard !first.complete, !Task.isCancelled else { return }
+        // The same rides again: finished ones come from the sources' caches, running ones join their request.
+        let rest = await lookupChecked(rides, now: now, budget: max(budget - quickBudget, 0.5))
+        guard !Task.isCancelled, rest.fixes.count > first.fixes.count else { return }
+        await show(merged(res, rest.fixes, now: now))
+    }
+
+    private static func merged(_ res: StopTimesResponse, _ fixes: [LiveRide: LiveFix], now: Date) -> StopTimesResponse {
+        guard !fixes.isEmpty else { return res }
+        var out = res
+        out.stopTimes = res.stopTimes.map { st in fixes[ride(st)].map { LiveMerge.merge(st, $0) } ?? st }
+        LiveTripMemory.shared.note(out.stopTimes, now: now)
         return out
     }
 

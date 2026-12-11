@@ -341,7 +341,12 @@ struct PlanView: View {
             while app.plan.isLive, app.plan.to != nil, !Task.isCancelled {
                 try? await Task.sleep(for: Self.refreshInterval)
                 guard !Task.isCancelled else { break }
-                await app.plan.search(current: location.coordinate, locationDenied: location.isDenied, silent: true)
+                // The minute's refresh is an extra (`PlanBudget`): a search the person starts goes first;
+                // a dropped refresh keeps the routes on screen and comes again next minute.
+                let here = location.coordinate, denied = location.isDenied
+                await PlanBudget.$extra.withValue(true) {
+                    await app.plan.search(current: here, locationDenied: denied, silent: true)
+                }
             }
         }
         .onChange(of: location.hasFix) { _, hasFix in

@@ -274,12 +274,45 @@ object LiveOverlay {
 
     /** Rides side by side; what arrived within `budget` ms. Late answers still fill the caches. */
     @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
-    suspend fun lookup(rides: List<LiveRide>, now: Instant, budget: Long): Map<LiveRide, LiveFix> {
-        if (rides.isEmpty()) return emptyMap()
+    suspend fun lookup(rides: List<LiveRide>, now: Instant, budget: Long): Map<LiveRide, LiveFix> = lookupChecked(rides, now, budget).first
+
+    /** Also says whether every ride got its answer within the budget (nothing left to wait for). */
+    suspend fun lookupChecked(rides: List<LiveRide>, now: Instant, budget: Long): Pair<Map<LiveRide, LiveFix>, Boolean> {
+        if (rides.isEmpty()) return emptyMap<LiveRide, LiveFix>() to true
         val results = ConcurrentHashMap<LiveRide, LiveFix>()
         val jobs = rides.map { r -> GlobalScope.async(Dispatchers.IO) { fix(r, now)?.let { results[r] = it } } }
-        withTimeoutOrNull(budget) { jobs.awaitAll() }
-        return HashMap(results)
+        val complete = withTimeoutOrNull(budget) { jobs.awaitAll() } != null
+        return HashMap(results) to complete
+    }
+
+    /** How long a departure board waits for corrections the sources already know (cached ones come at once). */
+    const val QUICK_BUDGET = 300L
+
+    /**
+     * A departure board in two steps, so it never waits for a slow extra source (ÖBB, Wiener Linien … can take a
+     * second or more each): first with the corrections there at once, then, only if some rides were still being
+     * asked, again within `budget` with theirs (iOS LiveOverlay.applyInStages). Before, the whole board waited up
+     * to `budget` on every load in Austria.
+     */
+    suspend fun applyStopTimesInStages(list: List<StopTime>, now: Instant = Instant.now(), budget: Long = 2000,
+                                       show: suspend (List<StopTime>) -> Unit) {
+        if (!enabled) { show(list); return }
+        val rides = LinkedHashSet<LiveRide>()
+        for (st in list) { val r = ride(st); if (rides.size < 40 && wanted(r, now)) rides += r }
+        if (rides.isEmpty()) { show(list); return }
+        val (first, complete) = lookupChecked(rides.toList(), now, minOf(QUICK_BUDGET, budget))
+        show(mergedStopTimes(list, first, now))
+        if (complete) return
+        // The same rides again: finished ones come from the sources' caches, running ones join their request.
+        val (rest, _) = lookupChecked(rides.toList(), now, maxOf(budget - QUICK_BUDGET, 500L))
+        if (rest.size > first.size) show(mergedStopTimes(list, rest, now))
+    }
+
+    private fun mergedStopTimes(list: List<StopTime>, fixes: Map<LiveRide, LiveFix>, now: Instant): List<StopTime> {
+        if (fixes.isEmpty()) return list
+        val out = list.map { st -> fixes[ride(st)]?.let { LiveMerge.merge(st, it) } ?: st }
+        io.github.elija7580.publit.data.LiveTripMemory.shared.noteStopTimes(out, now)
+        return out
     }
 
     suspend fun apply(list: List<Itinerary>, now: Instant = Instant.now(), budget: Long = 4000, maxRides: Int = 24): List<Itinerary> {

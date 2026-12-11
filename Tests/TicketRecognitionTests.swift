@@ -1,4 +1,4 @@
-#if canImport(UIKit) && canImport(Vision)
+#if canImport(UIKit) && canImport(Vision) && DEBUG
 import XCTest
 @testable import Publit
 

@@ -11,6 +11,7 @@ let core = [
     "API/LiveSources.swift",
     "API/LiveSourceAdapters.swift",
     "API/MD5.swift",
+    "API/PlanBudget.swift",
     "App/AppInfo.swift",
     "Models/TransitModels.swift",
     "Models/RouteBuilder.swift",

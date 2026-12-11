@@ -128,6 +128,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.opengl)
+    // Installs the baseline profile (src/main/baseline-prof.txt) on phones without Google Play too.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     // Tickets, read on the device: Tesseract (Apache-2.0) for text, models in src/main/assets/tessdata;
     // ZXing (Apache-2.0) reads and draws codes.

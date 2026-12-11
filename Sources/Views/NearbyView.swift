@@ -441,6 +441,30 @@ struct NearbyView: View {
         return nearest
     }
 
+    /// Groups a loaded board and puts it on screen.
+    private func show(_ stopTimes: [StopTime], radius: Int, around here: LatLon, modes: String) async {
+        let filter = filter
+        let present = Set(ModeGroup.present(in: stopTimes.map(\.mode)))
+        // A full board says what runs here; a filtered one can only add to it.
+        if filter.isActive { seenGroups.formUnion(present) } else { seenGroups = present }
+        lastStopTimes = stopTimes
+        lastCenter = here
+        // The filter may have changed while the request ran: keep to the current one.
+        let current = self.filter
+        let regrouped = await Task.detached(priority: .userInitiated) {
+            OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) }, around: here))
+        }.value
+        guard !Task.isCancelled else { return }
+        HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
+        groups = regrouped
+        farDistance = Self.far(regrouped)
+        loadedCenter = here
+        loadedModes = modes
+        loadedAt = Date()
+        errorMessage = nil
+        if !app.firstBoardReady { app.firstBoardReady = true }
+    }
+
     private func load(force: Bool = false) async {
         guard refreshEnabled, let here = location.coordinate else { return }
         if isLoading, !force { return }
@@ -464,32 +488,20 @@ struct NearbyView: View {
             var radius = 0
             for r in Reach.nearbyRadii where res.stopTimes.isEmpty {
                 radius = r
-                res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40, modes: filter.apiValue)
+                res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40, modes: filter.apiValue, overlay: false)
                 try Task.checkCancellation()
             }
             // Own timetables (#171) within the same radius: scheduled times, marked on their rows.
             let own = await OwnTimetableStore.shared.departures(near: here, radius: Double(radius))
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
-            let stopTimes = res.stopTimes + own
-            let present = Set(ModeGroup.present(in: stopTimes.map(\.mode)))
-            // A full board says what runs here; a filtered one can only add to it.
-            if filter.isActive { seenGroups.formUnion(present) } else { seenGroups = present }
-            lastStopTimes = stopTimes
-            lastCenter = here
-            // The filter may have changed while the request ran: keep to the current one.
-            let current = self.filter
-            let regrouped = await Task.detached(priority: .userInitiated) {
-                OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) }, around: here))
-            }.value
+            // Shown at once, then once more when slow extra live sources (ÖBB, Wiener Linien …) answered.
+            await LiveOverlay.applyInStages(res) { corrected in
+                guard !Task.isCancelled, loadGeneration == generation else { return }
+                await show(corrected.stopTimes + own, radius: radius, around: here, modes: modes)
+            }
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
-            HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
-            groups = regrouped
-            farDistance = Self.far(regrouped)
-            loadedCenter = here
-            loadedModes = modes
-            loadedAt = Date()
             errorMessage = nil
         } catch {
             guard loadGeneration == generation else { return }
@@ -866,18 +878,23 @@ struct StopDeparturesView: View {
         }
         do {
             // More departures for the lines view: every line of a big station should appear.
-            let res = try await TransitousClient.shared.departures(stopId: stopId, count: 60, radius: exact ? nil : Self.stationRadius,
-                                                                  modes: filter.apiValue)
+            let raw = try await TransitousClient.shared.departures(stopId: stopId, count: 60, radius: exact ? nil : Self.stationRadius,
+                                                                  modes: filter.apiValue, overlay: false)
             guard !Task.isCancelled else { return }
-            // The radius catches the station's other platforms, but also a different stop next door:
-            // only platforms of this station (same name or parent) count, so two nearby stops are not fused.
-            let own = exact ? res.stopTimes : Self.sameStation(res.stopTimes, stopId: stopId, name: name)
-            let all = (own + mine).sorted { $0.departureTime < $1.departureTime }
-            departures = StopTime.upcoming(all)
-            if !filter.isActive { available = ModeGroup.present(in: all.map(\.mode)) }
-            alerts = Alert.relevant((res.place?.alertsList ?? []) + res.stopTimes.flatMap { $0.place.alertsList })
-            errorMessage = nil
-            lastUpdated = Date()
+            // Shown at once, then once more when slow extra live sources answered (`LiveOverlay.applyInStages`).
+            await LiveOverlay.applyInStages(raw) { res in
+                guard !Task.isCancelled else { return }
+                // The radius catches the station's other platforms, but also a different stop next door:
+                // only platforms of this station (same name or parent) count, so two nearby stops are not fused.
+                let own = exact ? res.stopTimes : Self.sameStation(res.stopTimes, stopId: stopId, name: name)
+                let all = (own + mine).sorted { $0.departureTime < $1.departureTime }
+                departures = StopTime.upcoming(all)
+                if !filter.isActive { available = ModeGroup.present(in: all.map(\.mode)) }
+                alerts = Alert.relevant((res.place?.alertsList ?? []) + res.stopTimes.flatMap { $0.place.alertsList })
+                errorMessage = nil
+                lastUpdated = Date()
+                loaded = true
+            }
         } catch {
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
                 errorMessage = error.localizedDescription

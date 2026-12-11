@@ -280,7 +280,9 @@ final class TransitousClient: @unchecked Sendable {
     }
 
     /// - Parameter modes: only these modes (`ModeFilter.apiValue`); nil for all.
-    func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil) async throws -> StopTimesResponse {
+    /// - Parameter overlay: false = without the extra live sources; the caller adds them with
+    ///   `LiveOverlay.applyInStages`, so the board shows before slow sources answer.
+    func departures(near center: LatLon, radius: Int, count: Int, modes: String? = nil, overlay: Bool = true) async throws -> StopTimesResponse {
         var q = [
             URLQueryItem(name: "center", value: center.apiValue),
             URLQueryItem(name: "withAlerts", value: "true"),
@@ -293,11 +295,12 @@ final class TransitousClient: @unchecked Sendable {
         // A filtered board has its own slot: "only trams" must not come back as the full board offline.
         let res: StopTimesResponse = try await get("/api/v6/stoptimes", q,
                                                    cache: CachePolicy(maxAge: 20, persist: true, slot: modes.map { "nearby|\($0)" } ?? "nearby"))
-        return await LiveOverlay.apply(res)
+        return overlay ? await LiveOverlay.apply(res) : res
     }
 
     /// Departures at a stop. `radius` (metres) also includes nearby platforms of the same station.
-    func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil) async throws -> StopTimesResponse {
+    /// - Parameter overlay: see `departures(near:)`.
+    func departures(stopId: String, count: Int, radius: Int? = nil, modes: String? = nil, overlay: Bool = true) async throws -> StopTimesResponse {
         var q = [
             URLQueryItem(name: "stopId", value: stopId),
             URLQueryItem(name: "n", value: String(count)),
@@ -307,7 +310,7 @@ final class TransitousClient: @unchecked Sendable {
         if let radius { q.append(URLQueryItem(name: "radius", value: String(radius))) }
         if let modes { q.append(URLQueryItem(name: "mode", value: modes)) }
         let res: StopTimesResponse = try await get("/api/v6/stoptimes", q, cache: .live)
-        return await LiveOverlay.apply(res)
+        return overlay ? await LiveOverlay.apply(res) : res
     }
 
     /// Departures over a time span, e.g. a whole day for a line timetable or the lines around a place.
@@ -333,6 +336,19 @@ final class TransitousClient: @unchecked Sendable {
     /// Vehicles running in a map rectangle between `start` and `end`, stop to stop with their shapes.
     /// Answers are a few hundred KB: asked only for what is on screen, a few minutes ahead.
     func mapTrips(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
+        do {
+            return try await mapTripsOnce(min: min, max: max, zoom: zoom, start: start, end: end)
+        } catch let e as APIError where Self.isTooManyTrips(e) {
+            // A busy area (Vienna in the city view): the server refuses more vehicles than it counts in one answer
+            // ("too many trips", HTTP 422; diagnostics 07. and 10.12.2026, "Live layer unavailable"). Half the time
+            // ahead has about half of them; it is still longer than the map's next refresh.
+            return try await mapTripsOnce(min: min, max: max, zoom: zoom, start: start, end: start.addingTimeInterval(end.timeIntervalSince(start) / 2))
+        }
+    }
+
+    static func isTooManyTrips(_ error: APIError) -> Bool { error.message.lowercased().contains("too many trips") }
+
+    private func mapTripsOnce(min: LatLon, max: LatLon, zoom: Int, start: Date, end: Date) async throws -> [TripSegment] {
         try await get("/api/v6/map/trips", [
             URLQueryItem(name: "min", value: min.apiValue),
             URLQueryItem(name: "max", value: max.apiValue),
@@ -466,12 +482,26 @@ final class TransitousClient: @unchecked Sendable {
     /// the same board), and one retry for a dropped connection or a busy server.
     private func fetch(_ req: URLRequest) async throws -> (Data, Int) {
         let session = req.timeoutInterval > 20 && req.timeoutInterval < 60 ? slowSession : session
-        return try await running.run(req.url?.absoluteString ?? "") {
+        // Route searches and map vehicles: Transitous' allowance per IP (`PlanBudget`).
+        let limited = PlanBudget.isLimited(req.url)
+        let extra = PlanBudget.extra
+        @Sendable func download(extra: Bool) async throws -> (Data, Int) {
             try await Self.withRetry {
-                let (d, response) = try await session.data(for: req)
-                return (d, (response as? HTTPURLResponse)?.statusCode ?? 0)
+                if limited { try await PlanBudget.shared.enter(extra: extra) }
+                do {
+                    let (d, response) = try await session.data(for: req)
+                    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    if limited { await PlanBudget.shared.leave(status: status) }
+                    return (d, status)
+                } catch {
+                    if limited { await PlanBudget.shared.leave(status: nil) }
+                    throw error
+                }
             }
         }
+        // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
+        let key = (req.url?.absoluteString ?? "") + (limited && extra ? "#extra" : "")
+        return try await running.run(key) { try await download(extra: extra) }
     }
 
     /// Transitous first; while it is down the backup first (for `ServerFailover.holdOff`), so not
