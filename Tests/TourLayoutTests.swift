@@ -52,9 +52,16 @@ final class TourLayoutTests: XCTestCase {
     }
 
     func testScrollsUpToAnElementAbove() {
+        // The row at 40 shows just below the top bar: 100 of bar and 16 of air above it.
         let y = TourLayout.offset(revealing: CGRect(x: 0, y: 40, width: 370, height: 120), offset: 600,
                                   height: 874, content: 2000, top: 100, bottom: 98)
-        XCTAssertEqual(y, -100, "not past the top of the page")
+        XCTAssertEqual(y, 40 - 100 - TourLayout.margin)
+    }
+
+    func testNeverScrollsPastTheTopOfThePage() {
+        let y = TourLayout.offset(revealing: CGRect(x: 0, y: 5, width: 370, height: 120), offset: 600,
+                                  height: 874, content: 2000, top: 100, bottom: 98)
+        XCTAssertEqual(y, -100)
     }
 
     func testLeavesAnElementInViewAlone() {
