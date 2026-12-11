@@ -18,6 +18,13 @@ object SupportNudge {
     const val PAGE = "https://publit.eu/unterstuetzen/"
     private const val PREFS = "supportNudge"
 
+    /**
+     * Off until the owner decides (review of #415, 11.12.2026): Google Play has rejected apps that ask for
+     * donations with a link to a payment page outside Play (payments policy). The counters keep running,
+     * so the card can appear the moment this is switched on.
+     */
+    const val ENABLED = false
+
     fun shouldShow(arrivals: Int, dismissedAt: Instant?, now: Instant): Boolean {
         if (arrivals < ARRIVALS_BEFORE_SHOWING) return false
         if (dismissedAt != null && Duration.between(dismissedAt, now).toDays() < DAYS_AFTER_DISMISSAL) return false
@@ -25,6 +32,7 @@ object SupportNudge {
     }
 
     fun shouldShow(ctx: Context, now: Instant = Instant.now()): Boolean {
+        if (!ENABLED) return false
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val dismissed = prefs.getLong("dismissedAt", 0L).takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) }
         return shouldShow(prefs.getInt("arrivals", 0), dismissed, now)

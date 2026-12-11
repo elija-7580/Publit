@@ -597,6 +597,7 @@ So läuft es:
 ## Unterstützen-Hinweis in Gespeichert (2026-12-10, Port von iOS `SupportNudge`)
 
 - [x] `core/SupportNudge.kt` + `SupportNudgeCard` in `SavedScreen.kt`: ab der zehnten Live-Fahrt, die von selbst am Ziel geendet hat (`LiveTrip.kt` zählt neben `ReviewPrompt`), steht am Ende von „Saved“ eine Karte „Support Publit“ mit dem Satz aus dem Unterstützen-Screen; Tipp öffnet publit.eu/unterstuetzen (keine Käufe in der App), „Not now“ blendet sie 180 Tage aus. Kein Dialog, nie während einer Fahrt. Anders als iOS weiß Android nicht, wer schon unterstützt. Test `SupportNudgeTest`. Nicht am Gerät getestet.
+- [ ] Karte ist vorerst **aus** (`SupportNudge.ENABLED = false`, 11.12.2026): Google Play hat Apps wegen Spendenaufrufen mit Link auf eine Zahlungsseite außerhalb von Play abgelehnt (Payments-Richtlinie; Review-Hinweis zu #415). Zähler laufen weiter; einschalten erst nach Elijás Entscheidung.
 
 ## Bewertung erbitten (2026-12-09, Port von iOS `ReviewPrompt`, Marketingstrategie)
 
