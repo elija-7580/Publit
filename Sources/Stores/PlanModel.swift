@@ -1201,6 +1201,17 @@ final class AppState {
                                           lat: 46.6177, lon: 14.3113, stopId: nil))
             plan.to = .place(SavedPlace(id: "demo-villach", name: "Villach Hbf", subtitle: "Kärnten",
                                         lat: 46.6167, lon: 13.8483, stopId: nil))
+        case "vienna-bratislava":
+            // Marketing shots: door to door across the border.
+            plan.from = .place(SavedPlace(id: "demo-karlsplatz", name: "Karlsplatz", subtitle: "Wien",
+                                          lat: 48.2003, lon: 16.3699, stopId: nil))
+            plan.to = .place(SavedPlace(id: "demo-bratislava", name: "Hlavné námestie", subtitle: "Bratislava",
+                                        lat: 48.1435, lon: 17.1088, stopId: nil))
+            // Next weekday morning, so a night run still finds the regular trains.
+            var day = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+            while Calendar.current.isDateInWeekend(day) { day = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day }
+            plan.timeMode = .departAt
+            plan.date = Calendar.current.date(bySettingHour: 8, minute: 30, second: 0, of: day) ?? day
         case "vienna-via":
             // Two stops on the way, one ridden through and one with a stay: how "Add stop" looks.
             plan.from = .place(SavedPlace(id: "demo-wien-hbf", name: "Wien Hbf", subtitle: "Wien",

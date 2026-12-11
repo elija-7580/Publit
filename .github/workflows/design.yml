@@ -8,6 +8,9 @@ on:
       lang:
         description: "Language of the website screenshots (en or de)"
         default: en
+      only:
+        description: "Only these UI tests, comma separated (e.g. testF50MarketingVienna); empty = all design tests"
+        default: ""
   push:
     branches: ["design/**"]
 
@@ -32,6 +35,9 @@ jobs:
         id: sim
         run: tools/ci/sim.sh boot
       - name: Build and screenshot
+        env:
+          SHOT_LANG: ${{ inputs.lang || 'en' }}
+          ONLY_TESTS: ${{ inputs.only }}
         run: |
           mkdir -p ci/screenshots
           set -o pipefail
@@ -41,7 +47,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee ci/build.log | grep -E ": error:|BUILD" || true
           grep -q "TEST BUILD SUCCEEDED" ci/build.log
           tools/ci/sim.sh ready "${{ steps.sim.outputs.udid }}" 48.15000,11.58030
-          export TEST_RUNNER_WEB_SHOT_LANG="${{ inputs.lang || 'en' }}"
+          export TEST_RUNNER_WEB_SHOT_LANG="$SHOT_LANG"
+          if [ -n "$ONLY_TESTS" ]; then
+            # Test names only (letters, digits, commas), so the input can never run as code.
+            [[ "$ONLY_TESTS" =~ ^[A-Za-z0-9_,]+$ ]] || { echo "only: test names separated by commas"; exit 1; }
+            ONLY=""; for t in ${ONLY_TESTS//,/ }; do ONLY="$ONLY -only-testing:PublitUITests/PublitUITests/$t"; done
+            xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
+              -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build $ONLY \
+              -retry-tests-on-failure -test-iterations 2 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
+            tools/ci/sim.sh stop
+            exit 0
+          fi
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             -only-testing:PublitUITests/PublitUITests/testF21DesignScreens \
@@ -50,6 +66,7 @@ jobs:
             -only-testing:PublitUITests/PublitUITests/testF45ReleaseCheckMapLight \
             -only-testing:PublitUITests/PublitUITests/testF46ReleaseCheckMapDark \
             -only-testing:PublitUITests/PublitUITests/testF47ReleaseCheckPlanVia \
+            -only-testing:PublitUITests/PublitUITests/testF50MarketingVienna \
             -only-testing:PublitUITests/PublitUITests/testF22StartScreens \
             -only-testing:PublitUITests/PublitUITests/testF20PastedMapLinkIsAPlace \
             -only-testing:PublitUITests/PublitUITests/testF24WebsiteTripLight \

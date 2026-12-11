@@ -568,6 +568,89 @@ final class PublitUITests: XCTestCase {
         }
     }
 
+    /// F50 Marketing shots (English): Vienna → Bratislava door to door and the Vienna station map,
+    /// for social posts that must show the current app. Run by design.yml.
+    func testF50MarketingVienna() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launchEnvironment = ["PUBLIT_DEMO": "vienna-bratislava", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
+        app.launch()
+        allowLocation()
+        let row = app.descendants(matching: .any).matching(identifier: "routeRow").firstMatch
+        if row.waitForExistence(timeout: 40) {
+            sleep(3)
+            snap("mk-plan-vie-bts")
+            app.swipeUp()
+            sleep(1)
+            snap("mk-plan-vie-bts-more")
+            app.swipeDown()
+            sleep(1)
+            if openRoute(row, in: app) {
+                sleep(5)
+                snap("mk-route-vie-bts")
+                app.swipeUp()
+                sleep(1)
+                snap("mk-route-vie-bts-2")
+                app.swipeUp()
+                sleep(1)
+                snap("mk-route-vie-bts-3")
+            }
+        } else {
+            snap("mk-plan-vie-bts-noroutes")
+        }
+        app.terminate()
+        for dark in [false, true] {
+            let map = XCUIApplication()
+            map.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                   "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+            map.launchEnvironment = ["PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0",
+                                     "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "3500"]
+            map.launch()
+            allowLocation()
+            let button = map.buttons["Station map"]
+            if button.waitForExistence(timeout: 10) {
+                button.tap()
+                sleep(14)
+                snap("mk-map-vienna\(dark ? "-dark" : "")")
+            }
+            map.terminate()
+        }
+        // "Your statistics" with the sample year, in English.
+        let stats = XCUIApplication()
+        stats.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                 "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        stats.launchEnvironment = ["PUBLIT_UI_SAMPLE": "stats", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
+        stats.launch()
+        sleep(3)
+        snap("mk-stats")
+        stats.swipeUp()
+        sleep(1)
+        snap("mk-stats-2")
+        stats.swipeUp()
+        sleep(1)
+        snap("mk-stats-3")
+        stats.terminate()
+        // "Your year in review" with the sample year, in English, every page.
+        let review = XCUIApplication()
+        review.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                                  "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        review.launchEnvironment = ["PUBLIT_UI_SAMPLE": "review", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
+        review.launch()
+        if review.buttons["storyNext"].waitForExistence(timeout: 15) {
+            sleep(2)
+            snap("mk-review-00")
+            for i in 1...11 {
+                let next = review.buttons["storyNext"]
+                guard next.waitForExistence(timeout: 3) else { break }
+                next.tap()
+                sleep(2)
+                snap(String(format: "mk-review-%02d", i))
+            }
+        }
+        review.terminate()
+    }
+
     /// "Your year in review": every page of the story, light and dark.
     func testF49DesignYearReview() {
         for dark in [false, true] {
