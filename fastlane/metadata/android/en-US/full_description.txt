@@ -1,5 +1,6 @@
 One app for local and long-distance transit across Europe. In Vienna you need one app, in Munich another, and a third for the train to Venice. Publit shows departures and connections wherever open timetables exist and guides you until you get off. No ads, no account, no tracking.
 
+• Visiting Europe? Paris, Rome, London, Vienna, Prague and hundreds more cities in one app, in English: from the airport into town and on by train to the next country
 • Departures nearby: line, direction, platform and live times around you
 • All connections on one timeline: see where you change and where it gets tight
 • Smart routing: Publit rates every change. The route that feels shortest comes first
