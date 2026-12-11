@@ -134,7 +134,8 @@ class PlanViewModel(
     suspend fun openLink(link: io.github.elija7580.publit.data.PlanLink): Boolean {
         val here = lastFix ?: withTimeoutOrNull(3_000) { here() }
         suspend fun resolve(end: io.github.elija7580.publit.data.PlanLink.End, near: LatLon?): Endpoint.At? {
-            end.at?.let { return Endpoint.At(LatLon.format(it.lat, 5) + ", " + LatLon.format(it.lon, 5), it) }
+            // Named after its street when known: "48.20849, 16.37315" says nothing in a route.
+            end.at?.let { return Endpoint.At(withTimeoutOrNull(2_500) { addressAt(it) } ?: (LatLon.format(it.lat, 5) + ", " + LatLon.format(it.lon, 5)), it) }
             val m = try { client.geocode(end.text, near, L10n.locale.language.ifEmpty { "en" }).firstOrNull() }
                 catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("link geocode error ${e.javaClass.simpleName}"); null }
             if (m == null) showError(L10n.f("No place found for “%@”.", end.text))

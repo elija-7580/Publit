@@ -1,5 +1,8 @@
 import Foundation
 import Observation
+#if canImport(CoreLocation)
+import CoreLocation
+#endif
 
 enum Endpoint: Hashable, Codable, Sendable {
     case currentLocation
@@ -1033,12 +1036,26 @@ final class AppState {
     /// One end of a `publit://plan` link as a place: coordinates as they are, a name searched near `near`.
     private func resolve(_ end: DeepLink.PlanEnd, near: LatLon?, kind: String) async -> SavedPlace? {
         if let at = end.at {
-            return SavedPlace(id: "\(kind)|\(at.apiValue)", name: String(format: "%.5f, %.5f", at.lat, at.lon),
+            // Named after its street when the system knows it: "48.20849, 16.37315" says nothing in a route.
+            let name = await Self.streetName(at: at) ?? String(format: "%.5f, %.5f", at.lat, at.lon)
+            return SavedPlace(id: "\(kind)|\(at.apiValue)", name: name,
                               subtitle: nil, lat: at.lat, lon: at.lon, stopId: nil)
         }
         if let m = try? await TransitousClient.shared.geocode(end.text, near: near).first { return SavedPlace(match: m) }
         plan.showError(L10n.f("No place found for “%@”.", end.text))
         return nil
+    }
+
+    /// Street and number at a point (as "Choose on map" names its pin), nil when unknown or offline.
+    nonisolated static func streetName(at point: LatLon) async -> String? {
+        #if canImport(CoreLocation)
+        guard let mark = try? await CLGeocoder().reverseGeocodeLocation(
+            CLLocation(latitude: point.lat, longitude: point.lon)).first else { return nil }
+        let street = [mark.thoroughfare, mark.subThoroughfare].compactMap { $0 }.joined(separator: " ")
+        return street.isEmpty ? (mark.name ?? mark.locality) : street
+        #else
+        return nil
+        #endif
     }
 
     /// Two positions less than about 150 m apart (a phone's fix moves a little between two readings).

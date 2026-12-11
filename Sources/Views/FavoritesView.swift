@@ -358,13 +358,15 @@ struct SavedStopRow: View {
                 VStack(alignment: .trailing, spacing: 3) {
                     ForEach(next) { st in
                         HStack(spacing: 6) {
-                            LineBadge(st, compact: true)
+                            LineBadge(st, compact: true).fixedSize()
                             Text(verbatim: Fmt.time(st.departureTime, tz: st.place.tz))
                                 .font(.subheadline.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(st.realTime ? Color.live : .secondary)
                         }
                     }
                 }
+                // The times keep their width, the stop's name gives way: a long line name ("SIM26") never wraps.
+                .fixedSize()
                 .accessibilityElement(children: .combine)
             }
         }

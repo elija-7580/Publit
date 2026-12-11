@@ -586,6 +586,10 @@ So läuft es:
 - `data/TripLive.kt`: eine Fahrt ist live, sobald ein Halt live ist (`arrival/departureTimestampReason` OBSERVED/PREDICTED/PROPAGATED, neu in `Place`); MOTIS' `realTime` schaut nur auf Start und Ziel der Fahrt. Die Abfahrt, aus der die Fahrt geöffnet wurde (auch mit VRR-/EFA-Korrektur aus `LiveOverlay`), gibt Live-Gleis und Verspätung an die folgenden Halte ohne eigene Live-Zeit (nur später). In `TripScreen`, `VehicleTracking`, Fahrzeug der Karte (Plan from this vehicle).
 - `LiveTripMemory`: Korrekturen aus `LiveOverlay` (Tafel, Routen) 20 min je Fahrt; `LiveMap.build(known = …)` verschiebt Fahrzeuge ohne Transitous-Live-Zeit um diese Verspätung (`knownShift`). Keine zusätzlichen Abfragen. Test `TripLiveTest`.
 
+## Plan-Link mit Koordinaten bekommt einen Namen (2026-12-11)
+
+- [x] `PlanViewModel.openLink`: ein Ende aus Koordinaten heißt nach Straße und Hausnummer (`addressAt`, höchstens 2,5 s), sonst wie bisher die Koordinaten. Nicht am Gerät getestet.
+
 ## Gespeicherte Haltestellen mit Abfahrten (2026-12-10, Port von iOS `SavedStopRow`)
 
 - [x] `SavedStopRow` in `SavedScreen.kt` (`SavedScreen` bekommt den `TransitousClient`): rechts in jeder Haltestellen-Zeile die nächsten zwei Abfahrten (Abzeichen + Uhrzeit, grün mit Echtzeit). Nicht am Gerät getestet.
