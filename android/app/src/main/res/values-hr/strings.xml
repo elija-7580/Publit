@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">Polasci</string>
+    <string name="widget_description">Sljedeći polasci na stanici po tvom izboru.</string>
+    <string name="widget_shortcuts">Prečaci</string>
+    <string name="widget_shortcuts_description">Rute do Kuće, Posla ili tvojih mjesta jednim dodirom.</string>
+    <string name="widget_nearby">Polasci u blizini</string>
+    <string name="widget_nearby_description">Polasci na stanicama najbližima tebi. Spremljene stanice idu prve kad si blizu njih.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">Odhodi</string>
+    <string name="widget_description">Naslednji odhodi na postajališču po tvoji izbiri.</string>
+    <string name="widget_shortcuts">Bližnjice</string>
+    <string name="widget_shortcuts_description">Poti do Doma, Službe ali tvojih krajev z enim tapom.</string>
+    <string name="widget_nearby">Odhodi v bližini</string>
+    <string name="widget_nearby_description">Odhodi na postajališčih, ki so ti najbližje. Shranjena postajališča so prva, ko si blizu.</string>
+</resources>

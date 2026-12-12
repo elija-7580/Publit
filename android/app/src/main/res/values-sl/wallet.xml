@@ -1,0 +1,6 @@
+<resources>
+    <string name="wallet_add">Dodaj v Google Wallet</string>
+    <string name="wallet_continue">Nadaljuj</string>
+    <string name="wallet_consent">Naslov, prevoznik, pot, datumi veljavnosti in statična koda vozovnice bodo poslani nastavljeni storitvi za podpisovanje. Google dobi kopijo, ko jo shraniš. Obdrži izvirno vozovnico.</string>
+    <string name="wallet_error">Google Wallet trenutno ni na voljo. Poskusi znova pozneje.</string>
+</resources>

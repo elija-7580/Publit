@@ -1,6 +1,68 @@
 {
  "entries": [
   {
+   "build": 165,
+   "version": "1.3",
+   "date": "2026-12-12",
+   "items": [
+    {
+     "symbol": "globe",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Publit in Croatian, Slovenian and Bulgarian",
+      "de": "Publit auf Kroatisch, Slowenisch und Bulgarisch",
+      "fr": "Publit en croate, slovène et bulgare",
+      "it": "Publit in croato, sloveno e bulgaro",
+      "es": "Publit en croata, esloveno y búlgaro",
+      "pt-PT": "Publit em croata, esloveno e búlgaro",
+      "nl": "Publit in het Kroatisch, Sloveens en Bulgaars",
+      "pl": "Publit po chorwacku, słoweńsku i bułgarsku",
+      "uk": "Publit хорватською, словенською та болгарською",
+      "ro": "Publit în croată, slovenă și bulgară",
+      "cs": "Publit v chorvatštině, slovinštině a bulharštině",
+      "sv": "Publit på kroatiska, slovenska och bulgariska",
+      "el": "Το Publit στα κροατικά, σλοβενικά και βουλγαρικά",
+      "hu": "Publit horvátul, szlovénül és bolgárul",
+      "tr": "Publit artık Hırvatça, Slovence ve Bulgarca",
+      "hr": "Publit na hrvatskom, slovenskom i bugarskom",
+      "sl": "Publit v hrvaščini, slovenščini in bolgarščini",
+      "bg": "Publit на хърватски, словенски и български"
+     },
+     "text": {
+      "en": "The app now also speaks Croatian, Slovenian and Bulgarian; if a word reads oddly, tell us in the wish list.",
+      "de": "Die App gibt es jetzt auch auf Kroatisch, Slowenisch und Bulgarisch; klingt ein Wort seltsam, schreib es uns in die Wunschliste.",
+      "fr": "L'app parle maintenant aussi croate, slovène et bulgare ; si un mot sonne bizarre, dites-le-nous dans la liste de souhaits.",
+      "it": "L'app ora parla anche croato, sloveno e bulgaro; se una parola suona strana, scrivicelo nella lista dei desideri.",
+      "es": "La app ahora también habla croata, esloveno y búlgaro; si una palabra suena rara, dínoslo en la lista de deseos.",
+      "pt-PT": "A app agora também fala croata, esloveno e búlgaro; se uma palavra soar estranha, diz-nos na lista de desejos.",
+      "nl": "De app spreekt nu ook Kroatisch, Sloveens en Bulgaars; klinkt een woord vreemd, laat het ons weten in de wensenlijst.",
+      "pl": "Aplikacja mówi teraz także po chorwacku, słoweńsku i bułgarsku; jeśli jakieś słowo brzmi dziwnie, napisz nam na liście życzeń.",
+      "uk": "Застосунок тепер говорить також хорватською, словенською та болгарською; якщо якесь слово звучить дивно, напишіть нам у списку побажань.",
+      "ro": "Aplicația vorbește acum și croată, slovenă și bulgară; dacă un cuvânt sună ciudat, spune-ne în lista de dorințe.",
+      "cs": "Aplikace teď mluví i chorvatsky, slovinsky a bulharsky; pokud vám nějaké slovo zní divně, napište nám do seznamu přání.",
+      "sv": "Appen finns nu även på kroatiska, slovenska och bulgariska; låter ett ord konstigt, säg till i önskelistan.",
+      "el": "Η εφαρμογή μιλά τώρα και κροατικά, σλοβενικά και βουλγαρικά· αν κάποια λέξη ακούγεται περίεργα, πείτε μας στη λίστα επιθυμιών.",
+      "hu": "Az app mostantól horvátul, szlovénül és bolgárul is beszél; ha egy szó furcsán hangzik, írd meg a kívánságlistán.",
+      "tr": "Uygulama artık Hırvatça, Slovence ve Bulgarca da konuşuyor; bir kelime tuhaf geliyorsa istek listesinde bize yaz.",
+      "hr": "Aplikacija sada govori i hrvatski, slovenski i bugarski; ako ti neka riječ zvuči čudno, javi nam na popisu želja.",
+      "sl": "Aplikacija zdaj govori tudi hrvaško, slovensko in bolgarsko; če se ti kakšna beseda zdi čudna, nam povej na seznamu želja.",
+      "bg": "Приложението вече говори и хърватски, словенски и български; ако някоя дума звучи странно, кажи ни в списъка с желания."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "The app is now also in Croatian, Slovenian and Bulgarian (machine translations, to be checked by native speakers)."
+    ],
+    "de": [
+     "Die App gibt es jetzt auch auf Kroatisch, Slowenisch und Bulgarisch (maschinell übersetzt, Prüfung durch Muttersprachler steht aus)."
+    ]
+   }
+  },
+  {
    "build": 164,
    "version": "1.3",
    "date": "2026-12-12",

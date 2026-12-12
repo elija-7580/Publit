@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">U blizini</string>
+    <string name="refresh">Osvježi</string>
+    <string name="waiting_location">Čekam tvoju lokaciju…</string>
+    <string name="location_off">Lokacija je isključena</string>
+    <string name="no_departures">Nema polazaka u blizini</string>
+    <string name="try_again">Pokušaj ponovno</string>
+    <string name="updated">Ažurirano %1$s</string>
+    <string name="now">sada</string>
+    <string name="min">min</string>
+    <string name="live">Uživo</string>
+    <string name="cancelled">Otkazano</string>
+    <string name="allow_location">Dopusti lokaciju</string>
+    <string name="far_note">Najbliži polasci udaljeni su %1$s, oko %2$d min pješice.</string>
+    <string name="live_trip">Putovanje u tijeku</string>
+    <string name="leave_in">Kreni za</string>
+    <string name="departs_in">Polazi za</string>
+    <string name="get_off_in">Izlazak za</string>
+    <string name="arrive_in">Dolazak za</string>
+    <string name="no_live_trip">Nema putovanja u tijeku. Pokreni ga u Publitu na telefonu.</string>
+    <string name="from_stop">od %1$s</string>
+    <string name="stages">Koraci</string>
+    <string name="map">Karta</string>
+    <string name="phone_link">Pratim putovanje na tvom telefonu</string>
+    <string name="trips_from_phone">Putovanja s tvog telefona</string>
+    <string name="trips_from_phone_note">Preko Bluetootha, bez Googleovih usluga</string>
+    <string name="phone_away">Telefon izvan dosega · stanje od %1$s</string>
+</resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">V bližini</string>
+    <string name="refresh">Osveži</string>
+    <string name="waiting_location">Čakam na tvojo lokacijo …</string>
+    <string name="location_off">Lokacija je izklopljena</string>
+    <string name="no_departures">Ni odhodov v bližini</string>
+    <string name="try_again">Poskusi znova</string>
+    <string name="updated">Posodobljeno %1$s</string>
+    <string name="now">zdaj</string>
+    <string name="min">min</string>
+    <string name="live">V živo</string>
+    <string name="cancelled">Odpovedano</string>
+    <string name="allow_location">Dovoli lokacijo</string>
+    <string name="far_note">Najbližji odhodi so oddaljeni %1$s, približno %2$d min peš.</string>
+    <string name="live_trip">Potovanje na poti</string>
+    <string name="leave_in">Odidi čez</string>
+    <string name="departs_in">Odpelje čez</string>
+    <string name="get_off_in">Izstop čez</string>
+    <string name="arrive_in">Prihod čez</string>
+    <string name="no_live_trip">Ni potovanja na poti. Začni ga v Publitu na telefonu.</string>
+    <string name="from_stop">od %1$s</string>
+    <string name="stages">Koraki</string>
+    <string name="map">Zemljevid</string>
+    <string name="phone_link">Sledim potovanju na tvojem telefonu</string>
+    <string name="trips_from_phone">Potovanja s tvojega telefona</string>
+    <string name="trips_from_phone_note">Prek Bluetootha, brez Googlovih storitev</string>
+    <string name="phone_away">Telefon ni dosegljiv · stanje ob %1$s</string>
+</resources>

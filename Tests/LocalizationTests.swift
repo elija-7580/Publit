@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 
 final class LocalizationTests: XCTestCase {
-    private let languages = Set(["en", "de", "fr", "it", "es", "pt-PT", "nl", "pl", "uk", "ro", "cs", "sv", "el", "hu", "tr"])
+    private let languages = Set(["en", "de", "fr", "it", "es", "pt-PT", "nl", "pl", "uk", "ro", "cs", "sv", "el", "hu", "tr", "hr", "sl", "bg"])
     private var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     }
@@ -74,6 +74,12 @@ final class LocalizationTests: XCTestCase {
                 XCTAssertNotNil(plural["few"])
                 XCTAssertNotNil(plural["other"])
                 if language != "ro" { XCTAssertNotNil(plural["many"]) }
+            }
+            // Croatian: one/few/other, Slovenian adds two, Bulgarian: one/other.
+            for (language, forms) in [("hr", ["one", "few", "other"]), ("sl", ["one", "two", "few", "other"]), ("bg", ["one", "other"])] {
+                let variations = try XCTUnwrap(loc[language]?["variations"] as? [String: Any])
+                let plural = try XCTUnwrap(variations["plural"] as? [String: Any])
+                for form in forms { XCTAssertNotNil(plural[form], "\(key)/\(language)/\(form)") }
             }
         }
     }

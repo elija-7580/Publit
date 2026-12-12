@@ -93,6 +93,24 @@
       "state": "translated",
       "value": "${applicationName} ile sonraki kalkışlar"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Sljedeći polasci u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Naslednji odhodi v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Следващи тръгвания в ${applicationName}"
+     }
     }
    }
   },
@@ -187,6 +205,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile ${stop} durağından sonraki kalkışlar"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Sljedeći polasci na ${stop} u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Naslednji odhodi na ${stop} v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Следващи тръгвания от ${stop} в ${applicationName}"
      }
     }
    }
@@ -283,6 +319,24 @@
       "state": "translated",
       "value": "${applicationName} ile ${stop} kalkışları"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Polasci na ${stop} u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Odhodi na ${stop} v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Тръгвания от ${stop} в ${applicationName}"
+     }
     }
    }
   },
@@ -377,6 +431,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile beni eve götür"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Odvedi me kući s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pelji me domov z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Заведи ме вкъщи с ${applicationName}"
      }
     }
    }
@@ -473,6 +545,24 @@
       "state": "translated",
       "value": "${applicationName} ile eve rota"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta kući u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot domov v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут до вкъщи в ${applicationName}"
+     }
     }
    }
   },
@@ -567,6 +657,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile işe rota"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta na posao u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot v službo v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут до работа в ${applicationName}"
      }
     }
    }
@@ -663,6 +771,24 @@
       "state": "translated",
       "value": "${applicationName} içinde biletimi göster"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Prikaži moju kartu u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pokaži mojo vozovnico v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Покажи билета ми в ${applicationName}"
+     }
     }
    }
   },
@@ -757,6 +883,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} biletimi göster"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Prikaži moju kartu iz ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pokaži mojo vozovnico ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Покажи билета ми от ${applicationName}"
      }
     }
    }
@@ -853,6 +997,24 @@
       "state": "needs_review",
       "value": "${applicationName} ile ${place} rotası"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta do ${place} u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot do ${place} v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут до ${place} в ${applicationName}"
+     }
     }
    }
   },
@@ -947,6 +1109,24 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "${applicationName} ile beni ${place} yerine götür"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Odvedi me do ${place} s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pelji me do ${place} z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Заведи ме до ${place} с ${applicationName}"
      }
     }
    }
@@ -1043,6 +1223,24 @@
       "state": "translated",
       "value": "${applicationName} ile yakınımdaki duraklar"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Stanice blizu mene u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Postajališča blizu mene v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Спирки близо до мен в ${applicationName}"
+     }
     }
    }
   },
@@ -1137,6 +1335,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile yakındaki duraklar"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Stanice u blizini u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Postajališča v bližini v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Спирки наблизо в ${applicationName}"
      }
     }
    }
@@ -1233,6 +1449,24 @@
       "state": "translated",
       "value": "${applicationName} ile eve rota"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta kući s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot domov z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут до вкъщи с ${applicationName}"
+     }
     }
    }
   },
@@ -1327,6 +1561,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile eve git"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta do kuće s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot do doma z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут към вкъщи с ${applicationName}"
      }
     }
    }
@@ -1423,6 +1675,24 @@
       "state": "translated",
       "value": "${applicationName} ile beni eve götür"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Dovedi me kući s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Spravi me domov z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Прибери ме вкъщи с ${applicationName}"
+     }
     }
    }
   },
@@ -1517,6 +1787,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile eve nasıl giderim"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kako ću doći kući s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kako pridem domov z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Как да стигна до вкъщи с ${applicationName}"
      }
     }
    }
@@ -1613,6 +1901,24 @@
       "state": "translated",
       "value": "${applicationName} ile eve yol"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Put kući s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot domov s ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Пътят до вкъщи с ${applicationName}"
+     }
     }
    }
   },
@@ -1707,6 +2013,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ev"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} kući"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} domov"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} вкъщи"
      }
     }
    }
@@ -1803,6 +2127,24 @@
       "state": "translated",
       "value": "${applicationName} ile işe rota"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta na posao s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot v službo z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут до работа с ${applicationName}"
+     }
     }
    }
   },
@@ -1897,6 +2239,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile beni işe götür"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Odvedi me na posao s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pelji me v službo z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Заведи ме на работа с ${applicationName}"
      }
     }
    }
@@ -1993,6 +2353,24 @@
       "state": "translated",
       "value": "${applicationName} ile işe nasıl giderim"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kako ću doći na posao s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kako pridem v službo z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Как да стигна до работа с ${applicationName}"
+     }
     }
    }
   },
@@ -2087,6 +2465,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} iş"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} na posao"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} v službo"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} до работа"
      }
     }
    }
@@ -2183,6 +2579,24 @@
       "state": "translated",
       "value": "${applicationName} ile ${place} rotası"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Ruta do ${place} s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Pot do ${place} z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Маршрут до ${place} с ${applicationName}"
+     }
     }
    }
   },
@@ -2277,6 +2691,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} ile ${place} nasıl giderim"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kako ću doći do ${place} s ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kako pridem do ${place} z ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Как да стигна до ${place} с ${applicationName}"
      }
     }
    }
@@ -2373,6 +2805,24 @@
       "state": "translated",
       "value": "${applicationName} içinde yakınımdaki kalkışlar"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Polasci blizu mene u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Odhodi blizu mene v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Тръгвания близо до мен в ${applicationName}"
+     }
     }
    }
   },
@@ -2468,6 +2918,24 @@
       "state": "translated",
       "value": "${applicationName} içinde yakındaki kalkışlar"
      }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Polasci u blizini u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Odhodi v bližini v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Тръгвания наблизо в ${applicationName}"
+     }
     }
    }
   },
@@ -2562,6 +3030,24 @@
      "stringUnit": {
       "state": "translated",
       "value": "${applicationName} içinde sonraki kalkış ne zaman"
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kada je moj sljedeći polazak u ${applicationName}"
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Kdaj je moj naslednji odhod v ${applicationName}"
+     }
+    },
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Кога е следващото ми тръгване в ${applicationName}"
      }
     }
    }

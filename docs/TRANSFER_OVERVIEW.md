@@ -20,7 +20,7 @@ Time provenance uses MOTIS `arrivalTimestampReason` / `departureTimestampReason`
 
 `TrainDivisionNotice` highlights explicit operator alerts in route details (even with collapsed stops), the boarding/ride guide and a train's stop view. The original heading, description and safe operator URL remain visible; the UI does not extract or invent a splitting station, carriage number, destination allocation or a command to move carriages.
 
-Initial phrase detection covers German, English, French and Italian wording. All seven new UI strings have translations in all 15 existing app languages, in `Transfers.xcstrings`. Phrase detection is conservative and not exhaustive. Active-alert filtering and deduplication reuse existing alert rules. Non-rail vehicles do not receive the train-division card.
+Initial phrase detection covers German, English, French and Italian wording. All seven new UI strings have translations in all app languages (15 at the time, Croatian, Slovenian and Bulgarian added in Build 165), in `Transfers.xcstrings`. Phrase detection is conservative and not exhaustive. Active-alert filtering and deduplication reuse existing alert rules. Non-rail vehicles do not receive the train-division card.
 
 **A missing notice does not establish that a train will not divide.** The feature depends on the operator actually publishing an explicit alert in the data received by Publit. This is not comprehensive train-composition support.
 

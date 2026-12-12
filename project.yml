@@ -6,12 +6,12 @@ options:
     watchOS: "10.0"
   createIntermediateGroups: true
   developmentLanguage: en
-  knownRegions: [en, de, fr, it, es, pt-PT, nl, pl, uk, ro, cs, sv, el, hu, tr]
+  knownRegions: [en, de, fr, it, es, pt-PT, nl, pl, uk, ro, cs, sv, el, hu, tr, hr, sl, bg]
 settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.3"
-    CURRENT_PROJECT_VERSION: "164"
+    CURRENT_PROJECT_VERSION: "165"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
 packages:

@@ -4,6 +4,12 @@
   "NSCalendarsFullAccessUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit чете предстоящите събития с място, за да предлага маршрути до тях, само ако включиш предложенията от календара. Календарът ти остава на твоя iPhone."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -38,6 +44,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit lit les prochains événements qui ont un lieu pour proposer des itinéraires, uniquement si vous activez les suggestions du calendrier. Votre calendrier reste sur votre iPhone."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit čita nadolazeće događaje koji imaju mjesto kako bi predložio rute do njih, samo ako uključiš prijedloge iz kalendara. Tvoj kalendar ostaje na tvom iPhoneu."
      }
     },
     "hu": {
@@ -76,6 +88,12 @@
       "value": "Publit citește evenimentele viitoare care au un loc pentru a sugera rute, doar dacă activați sugestiile din calendar. Calendarul rămâne pe iPhone-ul dvs."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit bere prihajajoče dogodke s krajem, da predlaga poti do njih, samo če vklopiš predloge iz koledarja. Tvoj koledar ostane na tvojem iPhonu."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -99,6 +117,12 @@
   "NSCalendarsWriteOnlyAccessUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit добавя избраните от теб пътувания в календара ти."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -133,6 +157,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit ajoute à votre calendrier les trajets que vous choisissez."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit dodaje putovanja koja odabereš u tvoj kalendar."
      }
     },
     "hu": {
@@ -171,6 +201,12 @@
       "value": "Publit adaugă în calendar călătoriile pe care le alegeți."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit doda potovanja, ki jih izbereš, v tvoj koledar."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -194,6 +230,12 @@
   "NSCameraUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit използва камерата само когато решиш да сканираш хартиен билет. Сканирането остава на твоя iPhone."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -228,6 +270,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit utilise l’appareil photo uniquement lorsque vous choisissez de scanner un billet papier. Le scan reste sur votre iPhone."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit koristi kameru samo kad odlučiš skenirati papirnatu kartu. Sken ostaje na tvom iPhoneu."
      }
     },
     "hu": {
@@ -266,6 +314,12 @@
       "value": "Publit folosește camera doar când alegi să scanezi un bilet pe hârtie. Scanarea rămâne pe iPhone-ul tău."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit uporablja kamero samo, ko se odločiš skenirati papirnato vozovnico. Posnetek ostane na tvojem iPhonu."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -289,6 +343,12 @@
   "NSHealthShareUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit чете скоростта ти на ходене и с велосипед от Apple Health, само ако включиш „Използвай скоростта ми на ходене“ или „Използвай скоростта ми с велосипед“, за да планира ходенето, карането и прекачванията с твоето темпо. Остава на твоя iPhone."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -323,6 +383,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit lit votre vitesse de marche et à vélo dans l’app Santé, uniquement si vous activez « Utiliser ma vitesse de marche » ou « Utiliser ma vitesse à vélo », pour planifier marches, trajets à vélo et correspondances à votre rythme. Elle reste sur votre iPhone."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit čita tvoju brzinu hodanja i vožnje biciklom iz Apple Health, samo ako uključiš „Koristi moju brzinu hodanja” ili „Koristi moju brzinu vožnje biciklom”, kako bi rute planirale hodanje, vožnje biciklom i presjedanja tvojim tempom. Ostaje na tvom iPhoneu."
      }
     },
     "hu": {
@@ -361,6 +427,12 @@
       "value": "Publit citește viteza ta de mers și pe bicicletă din Apple Sănătate, doar dacă activezi „Folosește viteza mea de mers” sau „Folosește viteza mea pe bicicletă”, ca rutele să planifice mersul pe jos, pe bicicletă și schimbările în ritmul tău. Rămâne pe iPhone-ul tău."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit bere tvojo hitrost hoje in kolesarjenja iz Apple Zdravja, samo če vklopiš »Uporabi mojo hitrost hoje« ali »Uporabi mojo hitrost kolesarjenja«, da poti načrtujejo hojo, kolesarjenje in prestope po tvojem tempu. Ostane na tvojem iPhonu."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -384,6 +456,12 @@
   "NSHealthUpdateUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit не записва в Apple Health. Само чете скоростта ти на ходене, ако включиш „Използвай скоростта ми на ходене“."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -418,6 +496,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit n'écrit rien dans Santé. Il lit seulement votre vitesse de marche si vous activez « Utiliser ma vitesse de marche »."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit ne zapisuje u Apple Health. Samo čita tvoju brzinu hodanja, ako uključiš „Koristi moju brzinu hodanja”."
      }
     },
     "hu": {
@@ -456,6 +540,12 @@
       "value": "Publit nu scrie în Sănătate. Citește doar viteza ta de mers, dacă activezi „Folosește viteza mea de mers”."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit ne piše v Apple Zdravje. Samo bere tvojo hitrost hoje, če vklopiš »Uporabi mojo hitrost hoje«."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -479,6 +569,12 @@
   "NSLocationAlwaysAndWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Само ако включиш „Разпознавай курсовете автоматично“: Publit забелязва, когато напуснеш място и тръгнеш с автобус или влак, и при затворен Publit, и предлага да следиш този курс. Използва само посещения и големи премествания, без GPS във фонов режим. Местоположението остава на твоя iPhone."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -513,6 +609,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Seulement si vous activez « Détecter les trajets automatiquement » : Publit remarque quand vous quittez un lieu et partez en bus ou en train, même Publit fermé, et propose de suivre ce trajet. Seuls les visites et les grands déplacements servent, pas de GPS en arrière-plan. La position reste sur votre iPhone."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Samo ako uključiš „Automatski prepoznaj vožnje”: Publit primjećuje kad napustiš mjesto i kreneš autobusom ili vlakom, i kad je Publit zatvoren, te predlaže da pratiš tu vožnju. Koristi samo posjete i veća kretanja, bez GPS-a u pozadini. Lokacija ostaje na tvom iPhoneu."
      }
     },
     "hu": {
@@ -551,6 +653,12 @@
       "value": "Doar dacă activezi „Detectează călătoriile automat”: Publit observă când pleci dintr-un loc și pornești cu autobuzul sau trenul, chiar cu Publit închis, și propune să urmărească acea călătorie. Folosește doar vizite și deplasări mari, fără GPS în fundal. Locația rămâne pe iPhone-ul tău."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Samo če vklopiš »Samodejno prepoznaj vožnje«: Publit opazi, ko zapustiš kraj in se odpelješ z avtobusom ali vlakom, tudi ko je Publit zaprt, in predlaga, da slediš tej vožnji. Uporablja samo obiske in večje premike, brez GPS v ozadju. Lokacija ostane na tvojem iPhonu."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -574,6 +682,12 @@
   "NSLocationWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit използва местоположението ти, за да показва тръгвания наблизо и да планира пътувания оттам, където си. По време на започнато пътуване ти казва и кога да слезеш, дори при заключен екран."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -608,6 +722,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit utilise votre position pour afficher les départs à proximité et planifier des trajets depuis l’endroit où vous êtes. Pendant un trajet démarré, il vous indique aussi quand descendre, même écran verrouillé."
+     }
+    },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit koristi tvoju lokaciju da prikaže polaske u blizini i planira putovanja od mjesta gdje jesi. Tijekom započetog putovanja kaže ti i kada izaći, čak i kad je zaslon zaključan."
      }
     },
     "hu": {
@@ -646,6 +766,12 @@
       "value": "Publit folosește locația dvs. pentru a afișa plecările din apropiere și a planifica rute de unde vă aflați. În timpul unei călătorii pornite îți spune și când să cobori, chiar și cu ecranul blocat."
      }
     },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit uporablja tvojo lokacijo, da prikaže odhode v bližini in načrtuje potovanja od tam, kjer si. Med začetim potovanjem ti pove tudi, kdaj izstopiti, tudi pri zaklenjenem zaslonu."
+     }
+    },
     "sv": {
      "stringUnit": {
       "state": "translated",
@@ -669,6 +795,12 @@
   "NSMotionUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "bg": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit чете скоростта ти на ходене от брояча на крачки, ако включиш „Използвай скоростта ми на ходене“, брои спирките на курса ти, когато няма GPS (под земята), и забелязва, че си тръгнал с автобус или влак, ако включиш „Разпознавай курсовете автоматично“. Остава на твоя iPhone."
+     }
+    },
     "cs": {
      "stringUnit": {
       "state": "translated",
@@ -705,6 +837,12 @@
       "value": "Publit lit votre vitesse de marche depuis le podomètre si vous activez « Utiliser ma vitesse de marche », compte les arrêts de votre trajet sans GPS (en souterrain) et remarque que vous êtes parti en bus ou en train si vous activez « Détecter les trajets automatiquement ». Tout reste sur votre iPhone."
      }
     },
+    "hr": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit čita tvoju brzinu hodanja iz brojača koraka ako uključiš „Koristi moju brzinu hodanja”, broji stanice tvoje vožnje kad nema GPS-a (pod zemljom) i primjećuje da si krenuo autobusom ili vlakom ako uključiš „Automatski prepoznaj vožnje”. Ostaje na tvom iPhoneu."
+     }
+    },
     "hu": {
      "stringUnit": {
       "state": "translated",
@@ -739,6 +877,12 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit citește viteza ta de mers din pedometru dacă activezi „Folosește viteza mea de mers”, numără stațiile călătoriei când nu există GPS (în subteran) și observă că ai pornit cu autobuzul sau trenul dacă activezi „Detectează călătoriile automat”. Totul rămâne pe iPhone-ul tău."
+     }
+    },
+    "sl": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit bere tvojo hitrost hoje iz števca korakov, če vklopiš »Uporabi mojo hitrost hoje«, šteje postanke tvoje vožnje, ko ni GPS (pod zemljo), in opazi, da si se odpeljal z avtobusom ali vlakom, če vklopiš »Samodejno prepoznaj vožnje«. Ostane na tvojem iPhonu."
      }
     },
     "sv": {

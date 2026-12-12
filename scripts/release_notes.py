@@ -14,7 +14,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILE = ROOT / "Sources/Shared/ReleaseNotes.json"
 OUT = ROOT / "docs/RELEASE_NOTES.md"
-LANGUAGES = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk"]
+LANGUAGES = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk", "hr", "sl", "bg"]
+# App languages added later: required from this build on (older entries fall back to English in the app).
+LANGUAGES_SINCE = {"hr": 165, "sl": 165, "bg": 165}
 STORE_LIMIT = 4000  # App Store "What's New" field
 
 
@@ -32,7 +34,7 @@ def check(entries):
             problems.append(f"build {e['build']}: more than three items")
         for item in e["items"]:
             for key in ("title", "text"):
-                missing = [l for l in LANGUAGES if not item[key].get(l)]
+                missing = [l for l in LANGUAGES if not item[key].get(l) and e["build"] >= LANGUAGES_SINCE.get(l, 0)]
                 if missing:
                     problems.append(f"build {e['build']} {key} '{item[key].get('en')}': missing {', '.join(missing)}")
         notes = e.get("notes")

@@ -1,0 +1,22 @@
+O singură aplicație pentru transportul local și pe distanțe lungi în toată Europa. În București ai nevoie de o aplicație, la Viena de alta, iar pentru trenul spre Budapesta de a treia. Publit arată plecările și legăturile oriunde există orare deschise și te ghidează până cobori. Fără reclame, fără cont, fără urmărire.
+
+• Plecări în apropiere: linie, direcție, peron și timpi în timp real în jurul tău
+• Toate legăturile pe o singură axă de timp: vezi unde schimbi și unde timpul e scurt
+• Planificare inteligentă: Publit evaluează fiecare schimbare, ruta care pare cea mai scurtă apare prima
+• Fiecare pas al rutei în culorile liniilor, cu peroane, stații și întârzieri
+• Călătoria live: linia ta, minutele până la destinație și unde cobori, și pe ecranul de blocare
+• Legătură nouă de aici: ai pierdut o schimbare? O atingere găsește drumul de unde ești
+• Memento de coborâre cu puțin înainte de stația ta
+• Hartă cu stații, linii, plecări și ieșiri
+• Bilete într-un singur loc: din PDF, fotografie sau captură de ecran, citite pe telefon, nimic nu se încarcă
+• Wear OS: plecări în apropiere la încheietură
+• Widget cu următoarele plecări
+• Temă luminoasă și întunecată, în română și încă 17 limbi
+
+București (STB, Metrorex), Cluj-Napoca și trenurile CFR au timpi în timp real; Timișoara și Brașov deocamdată doar orarul. Orarele vin de la serviciul deschis Transitous (GTFS și GTFS-Realtime ale operatorilor), hărțile de la OpenFreeMap. Date hartă © contribuitorii OpenStreetMap. Harta de acoperire de pe publit.eu arată cât de bine este acoperit orașul tău.
+
+Publit este un proiect al comunității din Viena: propune și votează funcții pe publit.eu/wuensche. Toate funcțiile rămân gratuite.
+
+Politica de confidențialitate: https://publit.eu/privacy/
+Cod sursă (AGPL-3.0-only): https://github.com/elija-7580/Publit
+Asistență: support@publit.eu
