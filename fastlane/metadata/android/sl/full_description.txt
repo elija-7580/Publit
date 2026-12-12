@@ -1,0 +1,22 @@
+Ena aplikacija za mestni in medkrajevni promet po vsej Evropi. V Ljubljani potrebujete eno aplikacijo, na Dunaju drugo, za vlak do Zagreba tretjo. Publit pokaže odhode in povezave povsod, kjer obstajajo odprti vozni redi, in vas vodi, dokler ne izstopite. Brez oglasov, brez računa, brez sledenja.
+
+• Odhodi v bližini: linija, smer, peron in časi v živo okoli vas
+• Vse povezave na eni časovnici: vidite, kje prestopite in kje je tesno
+• Pametno načrtovanje: Publit oceni vsak prestop, pot, ki se zdi najkrajša, je prva
+• Vsak korak poti v barvah linij, s peroni, postajališči in zamudami
+• Vožnja v živo: vaša linija, minute do cilja in kje izstopite, tudi na zaklenjenem zaslonu
+• Nova povezava od tu: ste zamudili prestop? En dotik najde pot od tam, kjer ste
+• Opomnik za izstop tik pred vašo postajo
+• Zemljevid s postajami, linijami, odhodi in izhodi
+• Vozovnice na enem mestu: iz PDF-ja, fotografije ali posnetka zaslona, prebrane na telefonu, nič se ne naloži
+• Wear OS: odhodi v bližini na zapestju
+• Pripomoček z naslednjimi odhodi
+• Svetla in temna tema; vmesnik v angleščini in še 14 jezikih
+
+Ljubljana (LPP) ima čase v živo skoraj povsod, Maribor, Kranj in Celje delno. Vozni redi prihajajo iz odprte storitve Transitous (GTFS in GTFS-Realtime prevoznikov), zemljevidi iz OpenFreeMap. Podatki zemljevida © sodelavci OpenStreetMap. Zemljevid pokritosti na publit.eu pokaže, kako dobro je pokrito vaše mesto.
+
+Publit je projekt skupnosti z Dunaja: predlagajte funkcije in glasujte na publit.eu/wuensche. Vse funkcije ostanejo brezplačne.
+
+Politika zasebnosti: https://publit.eu/privacy/
+Izvorna koda (AGPL-3.0-only): https://github.com/elija-7580/Publit
+Podpora: support@publit.eu

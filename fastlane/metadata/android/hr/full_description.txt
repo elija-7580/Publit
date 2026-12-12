@@ -1,0 +1,22 @@
+Jedna aplikacija za gradski i međugradski prijevoz u cijeloj Europi. U Zagrebu vam treba jedna aplikacija, u Beču druga, a za vlak do Münchena treća. Publit pokazuje polaske i veze svugdje gdje postoje otvoreni vozni redovi i vodi vas dok ne izađete. Bez oglasa, bez računa, bez praćenja.
+
+• Polasci u blizini: linija, smjer, peron i vremena uživo oko vas
+• Sve veze na jednoj vremenskoj crti: vidite gdje presjedate i gdje je tijesno
+• Pametno planiranje: Publit ocjenjuje svako presjedanje, a ruta koja se čini najkraćom dolazi prva
+• Svaki korak rute u bojama linija, s peronima, stanicama i kašnjenjima
+• Vožnja uživo: vaša linija, minute do cilja i gdje izlazite, i na zaključanom zaslonu
+• Nova veza odavde: propustili ste presjedanje? Jedan dodir pronalazi put od mjesta gdje jeste
+• Podsjetnik za izlazak malo prije vaše stanice
+• Karta sa stanicama, linijama, polascima i izlazima
+• Karte na jednom mjestu: iz PDF-a, fotografije ili snimke zaslona, čitaju se na telefonu, ništa se ne šalje
+• Wear OS: polasci u blizini na zapešću
+• Widget sa sljedećim polascima
+• Svijetla i tamna tema; sučelje na engleskom i još 14 jezika
+
+Zagreb (ZET) i vlakovi HŽ-a imaju vremena uživo; u Rijeci, Splitu i drugim gradovima za sada uglavnom vozni red. Vozni redovi dolaze iz otvorenog servisa Transitous (GTFS i GTFS-Realtime prijevoznika), karte iz OpenFreeMapa. Podaci karte © OpenStreetMap suradnici. Karta pokrivenosti na publit.eu pokazuje koliko je dobro pokriven vaš grad.
+
+Publit je projekt zajednice iz Beča: predložite i glasajte za funkcije na publit.eu/wuensche. Sve funkcije ostaju besplatne.
+
+Pravila privatnosti: https://publit.eu/privacy/
+Izvorni kod (AGPL-3.0-only): https://github.com/elija-7580/Publit
+Podrška: support@publit.eu
