@@ -11,7 +11,7 @@ Jedna aplikacija za gradski i međugradski prijevoz u cijeloj Europi. U Zagrebu 
 • Karte na jednom mjestu: iz PDF-a, fotografije ili snimke zaslona, čitaju se na telefonu, ništa se ne šalje
 • Wear OS: polasci u blizini na zapešću
 • Widget sa sljedećim polascima
-• Svijetla i tamna tema; sučelje na engleskom i još 14 jezika
+• Svijetla i tamna tema; sučelje na hrvatskom i još 17 jezika
 
 Zagreb (ZET) i vlakovi HŽ-a imaju vremena uživo; u Rijeci, Splitu i drugim gradovima za sada uglavnom vozni red. Vozni redovi dolaze iz otvorenog servisa Transitous (GTFS i GTFS-Realtime prijevoznika), karte iz OpenFreeMapa. Podaci karte © OpenStreetMap suradnici. Karta pokrivenosti na publit.eu pokazuje koliko je dobro pokriven vaš grad.
 

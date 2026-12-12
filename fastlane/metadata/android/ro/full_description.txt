@@ -11,7 +11,7 @@ O singură aplicație pentru transportul local și pe distanțe lungi în toată
 • Bilete într-un singur loc: din PDF, fotografie sau captură de ecran, citite pe telefon, nimic nu se încarcă
 • Wear OS: plecări în apropiere la încheietură
 • Widget cu următoarele plecări
-• Temă luminoasă și întunecată, în română și încă 14 limbi
+• Temă luminoasă și întunecată, în română și încă 17 limbi
 
 București (STB, Metrorex), Cluj-Napoca și trenurile CFR au timpi în timp real; Timișoara și Brașov deocamdată doar orarul. Orarele vin de la serviciul deschis Transitous (GTFS și GTFS-Realtime ale operatorilor), hărțile de la OpenFreeMap. Date hartă © contribuitorii OpenStreetMap. Harta de acoperire de pe publit.eu arată cât de bine este acoperit orașul tău.
 

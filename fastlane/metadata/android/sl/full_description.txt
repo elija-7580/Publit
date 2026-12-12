@@ -11,7 +11,7 @@ Ena aplikacija za mestni in medkrajevni promet po vsej Evropi. V Ljubljani potre
 • Vozovnice na enem mestu: iz PDF-ja, fotografije ali posnetka zaslona, prebrane na telefonu, nič se ne naloži
 • Wear OS: odhodi v bližini na zapestju
 • Pripomoček z naslednjimi odhodi
-• Svetla in temna tema; vmesnik v angleščini in še 14 jezikih
+• Svetla in temna tema; vmesnik v slovenščini in še 17 jezikih
 
 Ljubljana (LPP) ima čase v živo skoraj povsod, Maribor, Kranj in Celje delno. Vozni redi prihajajo iz odprte storitve Transitous (GTFS in GTFS-Realtime prevoznikov), zemljevidi iz OpenFreeMap. Podatki zemljevida © sodelavci OpenStreetMap. Zemljevid pokritosti na publit.eu pokaže, kako dobro je pokrito vaše mesto.
 
