@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 164) – 2026-12-12
+
+### Deutsch
+
+- U1 bis U6 in Wien zeigen wieder ihre Linienfarben.
+
+### English
+
+- Vienna's U1 to U6 show their own line colours again.
+
 ## Publit 1.3 (build 163) – 2026-12-12
 
 ### Deutsch

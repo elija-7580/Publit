@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 164,
+   "version": "1.3",
+   "date": "2026-12-12",
+   "items": [
+    {
+     "symbol": "paintpalette",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Vienna's metro colours are back",
+      "de": "Wiener U-Bahn wieder in ihren Farben",
+      "fr": "Le métro de Vienne retrouve ses couleurs",
+      "it": "La metro di Vienna ritrova i suoi colori",
+      "es": "El metro de Viena recupera sus colores",
+      "pt-PT": "O metro de Viena volta a ter as suas cores",
+      "nl": "De Weense metro heeft zijn kleuren terug",
+      "pl": "Metro w Wiedniu znów w swoich kolorach",
+      "uk": "Віденське метро знову у своїх кольорах",
+      "ro": "Metroul din Viena are din nou culorile lui",
+      "cs": "Vídeňské metro má zpět své barvy",
+      "sv": "Wiens tunnelbana har fått tillbaka sina färger",
+      "el": "Το μετρό της Βιέννης ξανά στα χρώματά του",
+      "hu": "A bécsi metró újra a saját színeiben",
+      "tr": "Viyana metrosu yeniden kendi renklerinde"
+     },
+     "text": {
+      "en": "The U1 to U6 show their own line colours again after the timetable data stopped including them.",
+      "de": "U1 bis U6 zeigen wieder ihre Linienfarben, nachdem die Fahrplandaten sie nicht mehr mitgeliefert haben.",
+      "fr": "Les lignes U1 à U6 retrouvent leurs couleurs, que les données horaires ne fournissaient plus.",
+      "it": "Le linee da U1 a U6 mostrano di nuovo i loro colori, che i dati degli orari non includevano più.",
+      "es": "Las líneas U1 a U6 vuelven a mostrar sus colores, que los datos de horarios habían dejado de incluir.",
+      "pt-PT": "As linhas U1 a U6 voltam a mostrar as suas cores, que os dados de horários deixaram de incluir.",
+      "nl": "De U1 tot en met U6 tonen weer hun eigen lijnkleuren, nadat de dienstregelingsdata ze niet meer meeleverden.",
+      "pl": "Linie U1–U6 znów mają swoje kolory, których zabrakło w danych rozkładowych.",
+      "uk": "Лінії U1–U6 знову мають свої кольори, яких не стало в даних розкладу.",
+      "ro": "Liniile U1–U6 își arată din nou culorile, care lipseau din datele de orar.",
+      "cs": "Linky U1 až U6 mají znovu své barvy, které z jízdních řádů zmizely.",
+      "sv": "U1 till U6 visar sina linjefärger igen, efter att tidtabellsdatan slutat innehålla dem.",
+      "el": "Οι γραμμές U1 έως U6 δείχνουν ξανά τα χρώματά τους, που έλειπαν από τα δεδομένα δρομολογίων.",
+      "hu": "Az U1–U6 vonalak újra a saját színükben látszanak, miután a menetrendi adatokból kimaradtak.",
+      "tr": "U1–U6 hatları, tarife verilerinden çıkan renklerine yeniden kavuştu."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Vienna's U1 to U6 show their own line colours again."
+    ],
+    "de": [
+     "U1 bis U6 in Wien zeigen wieder ihre Linienfarben."
+    ]
+   }
+  },
+  {
    "build": 163,
    "version": "1.3",
    "date": "2026-12-12",
