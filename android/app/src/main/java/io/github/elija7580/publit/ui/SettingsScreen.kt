@@ -314,7 +314,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var hiddenLinesRaw by remember { mutableStateOf(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null)) }
                     val hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(hiddenLinesRaw)
                     Group(L10n.t("Hidden lines"), footer = if (hiddenLines.isEmpty()) emptyList() else listOf(L10n.t("Hidden from Nearby only. Stop boards and routes still use them."))) {
-                        if (hiddenLines.isEmpty()) Text(L10n.t("No hidden lines. Hide a line from the menu in Nearby (touch and hold)."), fontSize = 13.sp, color = LocalInk.current.muted, modifier = Modifier.padding(16.dp))
+                        if (hiddenLines.isEmpty()) Text(L10n.t("No hidden lines. Hide a line from a stop's menu in Nearby."), fontSize = 13.sp, color = LocalInk.current.muted, modifier = Modifier.padding(16.dp))
                         hiddenLines.forEachIndexed { i, line ->
                             if (i > 0) Line()
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
