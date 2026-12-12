@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Link
@@ -156,6 +157,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "lock" to { Icons.Filled.Lock },
     "forward" to { Icons.Filled.SkipNext },
     "textformat" to { Icons.Filled.TextFields },
+    "eye" to { Icons.Filled.VisibilityOff },
 )
 
 /** True when [symbol] (or a shorter form of it) has its own icon; otherwise [releaseNoteIcon] shows a light bulb. */
