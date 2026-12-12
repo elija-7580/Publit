@@ -4,6 +4,12 @@
     "Check the destination of your train section. Carriage allocation is not available in Publit.": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Провери дестинацията на твоята част от влака. Разпределението на вагоните не е налично в Publit."
+          }
+        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -38,6 +44,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifiez la destination de votre partie du train. L’affectation des voitures n’est pas disponible dans Publit."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Provjeri odredište svog dijela vlaka. Raspored vagona nije dostupan u Publitu."
           }
         },
         "hu": {
@@ -76,6 +88,12 @@
             "value": "Verifică destinația secțiunii tale de tren. Repartizarea vagoanelor nu este disponibilă în Publit."
           }
         },
+        "sl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preveri cilj svojega dela vlaka. Razporeditev vagonov v Publitu ni na voljo."
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
@@ -99,6 +117,12 @@
     "From platform %@": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "От перон %@"
+          }
+        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -133,6 +157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Depuis la voie %@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "S perona %@"
           }
         },
         "hu": {
@@ -171,6 +201,12 @@
             "value": "De la peronul %@"
           }
         },
+        "sl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "S perona %@"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
@@ -194,6 +230,12 @@
     "Operator notice: train division": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Съобщение на превозвача: разделяне на влака"
+          }
+        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -228,6 +270,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Information de l’exploitant : division du train"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obavijest prijevoznika: razdvajanje vlaka"
           }
         },
         "hu": {
@@ -266,6 +314,12 @@
             "value": "Anunț al operatorului: divizarea trenului"
           }
         },
+        "sl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obvestilo prevoznika: delitev vlaka"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
@@ -289,6 +343,12 @@
     "Station change": {
       "extractionState": "manual",
       "localizations": {
+        "bg": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Смяна на гарата"
+          }
+        },
         "cs": {
           "stringUnit": {
             "state": "translated",
@@ -325,6 +385,12 @@
             "value": "Changement de gare"
           }
         },
+        "hr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Promjena stanice"
+          }
+        },
         "hu": {
           "stringUnit": {
             "state": "translated",
@@ -359,6 +425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schimbare de stație"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprememba postaje"
           }
         },
         "sv": {

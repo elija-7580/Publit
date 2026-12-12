@@ -3,7 +3,7 @@
 
 Usage: add_strings.py <Localizable.xcstrings> <strings.json>
 
-strings.json is {"English text": {"en": "...", "de": "...", ... all 15 languages}}. The script checks that every
+strings.json is {"English text": {"en": "...", "de": "...", ... all 18 languages}}. The script checks that every
 language is there and that placeholders (%@, %lld, %1$@ ...) match the English text. Translations that differ from the
 English text are stored as "needs_review" (machine drafts, see docs/localization.md); an identical text (a product
 name such as "Apple Watch") is "translated". Existing keys are replaced. The file keeps its compact, sorted format.
@@ -14,7 +14,7 @@ import json
 import re
 import sys
 
-LANGS = {"en", "de", "fr", "it", "es", "pt-PT", "nl", "pl", "uk", "ro", "cs", "sv", "el", "hu", "tr"}
+LANGS = {"en", "de", "fr", "it", "es", "pt-PT", "nl", "pl", "uk", "ro", "cs", "sv", "el", "hu", "tr", "hr", "sl", "bg"}
 
 
 def tokens(text):
