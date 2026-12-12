@@ -43,6 +43,11 @@ class TrainBrandTest {
         for ((line, hex) in mapOf("U1" to "E3000F", "U2" to "A862A4", "U3" to "EF7C00", "U4" to "319F49", "U6" to "9D6830")) {
             assertEquals(line, hex, Ride(mode = "SUBWAY", routeShortName = line, brandAgency = "Wiener Linien GmbH & Co KG", brandTripId = trip).lineColors.background)
         }
+        val wl = "Wiener Linien GmbH & Co KG"
+        assertEquals("C00808", Ride(mode = "TRAM", routeShortName = "D", brandAgency = wl, brandTripId = trip).lineColors.background)
+        assertEquals("0A295D", Ride(mode = "BUS", routeShortName = "13A", brandAgency = wl, brandTripId = trip).lineColors.background)
+        assertEquals(ModeStyle.defaultHex("BUS"), Ride(mode = "BUS", routeShortName = "N25", brandAgency = wl, brandTripId = trip).lineColors.background)
+        assertEquals("0A295D", Ride(mode = "TRAM", routeShortName = "BB", brandAgency = "Wiener Lokalbahnen GmbH", brandTripId = trip).lineColors.background)
         assertEquals("0065AE", Ride(mode = "SUBWAY", routeColor = "0065ae", routeShortName = "U6", brandTripId = trip).lineColors.background)
         assertEquals(ModeStyle.defaultHex("SUBWAY"), Ride(mode = "SUBWAY", routeShortName = "U1", brandTripId = "20261212_10:12_de-DELFI_1").lineColors.background)
     }

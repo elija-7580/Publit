@@ -36,6 +36,12 @@ final class TrainBrandTests: XCTestCase {
         for (line, hex) in expected {
             XCTAssertEqual(Ride(mode: "SUBWAY", routeShortName: line, brandAgency: "Wiener Linien GmbH & Co KG", brandTripId: trip).lineColors.background, hex, line)
         }
+        let wl = "Wiener Linien GmbH & Co KG"
+        XCTAssertEqual(Ride(mode: "TRAM", routeShortName: "D", brandAgency: wl, brandTripId: trip).lineColors.background, "C00808")
+        XCTAssertEqual(Ride(mode: "BUS", routeShortName: "13A", brandAgency: wl, brandTripId: trip).lineColors.background, "0A295D")
+        XCTAssertEqual(Ride(mode: "BUS", routeShortName: "N25", brandAgency: wl, brandTripId: trip).lineColors.background, ModeStyle.defaultHex("BUS"))
+        XCTAssertEqual(Ride(mode: "TRAM", routeShortName: "BB", brandAgency: "Wiener Lokalbahnen GmbH", brandTripId: trip).lineColors.background, "0A295D")
+        XCTAssertEqual(Ride(mode: "TRAM", routeShortName: "1", brandAgency: "Linz Linien GmbH", brandTripId: trip).lineColors.background, ModeStyle.defaultHex("TRAM"))
         // A feed colour still wins, and a U-Bahn elsewhere keeps the usual fallback.
         XCTAssertEqual(Ride(mode: "SUBWAY", routeColor: "0065ae", routeShortName: "U6", brandTripId: trip).lineColors.background, "0065AE")
         XCTAssertEqual(Ride(mode: "SUBWAY", routeShortName: "U1", brandTripId: "20261212_10:12_de-DELFI_1").lineColors.background, ModeStyle.defaultHex("SUBWAY"))
