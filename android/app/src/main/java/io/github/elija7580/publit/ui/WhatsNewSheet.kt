@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Bolt
@@ -115,6 +116,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "line.3.horizontal.decrease" to { Icons.Filled.FilterList },
     "car" to { Icons.Filled.DirectionsCar },
     "map" to { Icons.Filled.Map },
+    "globe" to { Icons.Filled.Public },
     "paintpalette" to { Icons.Filled.Palette },
     "rectangle.stack" to { Icons.Filled.ViewCarousel },
     "bookmark" to { Icons.Filled.Bookmark },
