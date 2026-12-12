@@ -148,13 +148,20 @@ object PlatformWord {
     fun fit(text: String, mode: String?): String =
         if (!isRail(mode)) text else swap(text, io.github.elija7580.publit.core.L10n.t("Platform"), io.github.elija7580.publit.core.L10n.t("Platform (train)"))
 
+    /**
+     * A catalog text with arguments: the word is swapped in the text itself, before line, stop and direction
+     * names are filled in, so a train towards "Steigerwald" keeps its name (iOS `PlatformWord.f`).
+     */
+    fun f(mode: String?, key: String, vararg args: Any): String = io.github.elija7580.publit.core.L10n.filled(fit(io.github.elija7580.publit.core.L10n.t(key), mode), *args)
+
+    /** Only for texts without names in them (catalog texts before their arguments are filled in). */
     fun swap(text: String, general: String, rail: String): String =
         if (general == rail || general.isEmpty() || rail.isEmpty() || rail == "Platform (train)") text else text.replace(general, rail)
 
     /** "Platform 5" ("Gleis 5", "Steig 5"). */
-    fun long(track: String, mode: String?): String = fit(io.github.elija7580.publit.core.L10n.f("Platform %@", track), mode)
+    fun long(track: String, mode: String?): String = f(mode, "Platform %@", track)
     /** "Pl. 5". */
-    fun short(track: String, mode: String?): String = fit(io.github.elija7580.publit.core.L10n.f("Pl. %@", track), mode)
+    fun short(track: String, mode: String?): String = f(mode, "Pl. %@", track)
 }
 
 /** A headsign is the vehicle's advertised direction, not the passenger's stop. */

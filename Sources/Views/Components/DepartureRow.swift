@@ -161,7 +161,7 @@ struct DepartureRow: View {
             parts.append(stopTime.delayMinutes > 0 ? L10n.f("live, %lld minutes late", stopTime.delayMinutes) : L10n.t("live, on time"))
         }
         else { parts.append(L10n.t("timetable time, no live data")) }
-        if let track = stopTime.place.track, !track.isEmpty { parts.append(PlatformWord.fit(L10n.f("platform %@", track), mode: stopTime.mode)) }
+        if let track = stopTime.place.track, !track.isEmpty { parts.append(PlatformWord.f("platform %@", track, mode: stopTime.mode)) }
         return parts.joined(separator: ", ")
     }
 }

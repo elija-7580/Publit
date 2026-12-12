@@ -177,6 +177,9 @@ final class WishBoardTests: XCTestCase {
         let bus1 = stop.departures[1]
         var raw = NearbyPrefs.addingLine(bus1, to: "")
         raw = NearbyPrefs.addingLine(bus1, to: raw)   // twice is once
+        // Only a place rounded to about 1 km is kept (the list can sync with iCloud).
+        XCTAssertEqual(NearbyPrefs.hiddenLines(raw).first?.lat, NearbyPrefs.coarse(bus1.place.lat))
+        XCTAssertEqual(NearbyPrefs.coarse(51.96234), 51.96)
         let lines = NearbyPrefs.hiddenLines(raw)
         XCTAssertEqual(lines.map(\.id), ["bus|1"])
         XCTAssertEqual(NearbyPrefs.visible(stop.departures, lines: lines).compactMap(\.routeShortName), ["0", "2"])

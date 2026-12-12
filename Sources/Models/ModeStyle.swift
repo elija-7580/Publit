@@ -250,15 +250,22 @@ enum PlatformWord {
         return swap(text, general: L10n.t("Platform"), rail: L10n.t("Platform (train)"))
     }
 
+    /// A catalog text with arguments: the word is swapped in the text itself, before line, stop and
+    /// direction names are filled in, so a train towards "Steigerwald" keeps its name.
+    static func f(_ key: String, _ args: Any..., mode: String?) -> String {
+        L10n.filled(fit(L10n.t(key), mode: mode), args)
+    }
+
+    /// Only for texts without names in them (catalog texts before their arguments are filled in).
     static func swap(_ text: String, general: String, rail: String) -> String {
         guard general != rail, !general.isEmpty, !rail.isEmpty, rail != "Platform (train)" else { return text }
         return text.replacingOccurrences(of: general, with: rail)
     }
 
     /// "Platform 5" ("Gleis 5", "Steig 5").
-    static func long(_ track: String, mode: String?) -> String { fit(L10n.f("Platform %@", track), mode: mode) }
+    static func long(_ track: String, mode: String?) -> String { f("Platform %@", track, mode: mode) }
     /// "Pl. 5".
-    static func short(_ track: String, mode: String?) -> String { fit(L10n.f("Pl. %@", track), mode: mode) }
+    static func short(_ track: String, mode: String?) -> String { f("Pl. %@", track, mode: mode) }
 }
 
 /// A headsign describes the vehicle's actual advertised direction, not the passenger's alighting stop.

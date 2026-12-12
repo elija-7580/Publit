@@ -78,7 +78,7 @@ struct TransferCard: View {
     @ViewBuilder
     private func platformChange(_ stop: Place, mode: String?) -> some View {
         if TransitLabels.clean(stop.track) != nil, let change = stop.platformChange {
-            Label(PlatformWord.fit(L10n.f("Platform changed (was %@)", change.scheduled), mode: mode), systemImage: "exclamationmark.triangle.fill")
+            Label(PlatformWord.f("Platform changed (was %@)", change.scheduled, mode: mode), systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
         }
     }

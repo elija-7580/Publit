@@ -528,7 +528,7 @@ private fun PlatformLine(p: Place, big: Boolean, mode: String? = null) {
     Text(io.github.elija7580.publit.data.PlatformWord.long(track, mode), fontWeight = FontWeight.Bold, fontSize = if (big) 20.sp else 14.sp,
         color = if (change != null) ink.delay else ink.ink,
         modifier = Modifier.background(if (change != null) ink.delay.copy(alpha = 0.15f) else ink.fill, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
-    change?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.fit(L10n.f("Platform changed (was %@)", c.second), mode), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+    change?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.f(mode, "Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
 }
 
 /** A compass row: which way to go, north up (HeadingRow without a compass on iOS). */
@@ -579,7 +579,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
                 LineBadge(n); Text(departure(n, now), fontSize = 15.sp)
                 TransitLabels.clean(n.from.track)?.let { t -> Text("· " + io.github.elija7580.publit.data.PlatformWord.long(t, n.mode), fontSize = 15.sp, color = if (platformChange(n.from) != null) ink.delay else ink.muted, fontWeight = if (platformChange(n.from) != null) FontWeight.Bold else FontWeight.Normal) }
             }
-            platformChange(n.from)?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.fit(L10n.f("Platform changed (was %@)", c.second), n.mode), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+            platformChange(n.from)?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.f(n.mode, "Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             val spare = n.startTime.epochSecond - now.epochSecond - walkSeconds
             if (spare < 60 && n.startTime > now) Text(L10n.t("Walk faster to make it."), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             // No second start needed: walk, wait and ride are one trip (tester feedback, 2 Dec 2026; iOS build 132).

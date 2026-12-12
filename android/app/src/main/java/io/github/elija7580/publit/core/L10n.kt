@@ -46,4 +46,8 @@ object L10n {
         }
         return try { String.format(locale, format, *args) } catch (e: Exception) { format }
     }
+
+    /** Fills an already looked-up catalog text (`PlatformWord.f` changes a word in it first). */
+    fun filled(format: String, vararg args: Any): String =
+        try { String.format(locale, format, *args) } catch (e: Exception) { format }
 }

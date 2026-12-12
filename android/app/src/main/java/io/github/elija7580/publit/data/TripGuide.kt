@@ -172,7 +172,7 @@ object TripGuide {
             val l = it.legs[i]
             val nowT = TransitLabels.clean(l.from.track); val planned = TransitLabels.clean(l.from.scheduledTrack)
             if (l.startTime > now && nowT != null && planned != null && TransitLabels.identity(nowT) != TransitLabels.identity(planned))
-                return GuideCue(GuideCue.Kind.PLATFORM, "pl|$i|$nowT", PlatformWord.fit(L10n.f("Platform change: %@ now leaves from platform %@.", l.lineName, nowT), l.mode))
+                return GuideCue(GuideCue.Kind.PLATFORM, "pl|$i|$nowT", PlatformWord.f(l.mode, "Platform change: %@ now leaves from platform %@.", l.lineName, nowT))
         }
         // "U6 is 5 min late." in front of the stage's words, for the ride waited or walked to (Publit#300).
         fun withDelay(cue: GuideCue): GuideCue {
@@ -187,7 +187,7 @@ object TripGuide {
             GuideStep.Kind.WAIT -> {
                 val d = leg.shownDirection; val t = TransitLabels.clean(leg.from.track)
                 withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", when {
-                    d != null && t != null -> PlatformWord.fit(L10n.f("Take %@ towards %@ from platform %@", leg.lineName, d, t), leg.mode)
+                    d != null && t != null -> PlatformWord.f(leg.mode, "Take %@ towards %@ from platform %@", leg.lineName, d, t)
                     d != null -> L10n.f("Take %@ towards %@", leg.lineName, d)
                     else -> L10n.f("Take %@", leg.lineName)
                 }))

@@ -17,6 +17,11 @@ enum L10n {
         format(t(key), args)
     }
 
+    /// Fills an already looked-up catalog text (`PlatformWord.f` changes a word in it first).
+    static func filled(_ text: String, _ args: [Any]) -> String {
+        format(text, args)
+    }
+
     private static func format(_ format: String, _ args: [Any]) -> String {
         #if canImport(Darwin)
         // Goes through NSString formatting so plural variations in the catalog apply.

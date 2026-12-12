@@ -1222,7 +1222,7 @@ private struct PlatformChangeLabel: View {
     let change: PlatformChange
     var mode: String? = nil
     var body: some View {
-        Label(PlatformWord.fit(L10n.f("Platform changed (was %@)", change.scheduled), mode: mode), systemImage: "exclamationmark.triangle.fill")
+        Label(PlatformWord.f("Platform changed (was %@)", change.scheduled, mode: mode), systemImage: "exclamationmark.triangle.fill")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Color.delay)
     }

@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 import Foundation
 
-/// What Nearby leaves out or folds away, kept on the device only:
+/// What Nearby leaves out or folds away, kept on the device (and in the user's own iCloud when
+/// settings sync is on; a hidden line only keeps its place rounded to about 1 km):
 /// stops hidden for good (wish #38), kinds of transport shown less (wish #39) and lines hidden
 /// for good (tester feedback 12.12.2026: a citizens' bus that fills the board at home).
 /// Routes never use any of it: Plan and "Where to now?" still find every stop and bus.
@@ -97,9 +98,13 @@ enum NearbyPrefs {
     static func addingLine(_ st: StopTime, to raw: String) -> String {
         var list = hiddenLines(raw)
         guard let key = lineKey(st), !isHidden(st, lines: list) else { return raw }
-        list.append(HiddenLine(id: key, name: st.lineName, lat: st.place.lat, lon: st.place.lon))
+        // Rounded to about 1 km: enough for the 30 km reach, and the list (synced with iCloud when
+        // that is on) does not hold the exact place where the line was hidden, often near home.
+        list.append(HiddenLine(id: key, name: st.lineName, lat: coarse(st.place.lat), lon: coarse(st.place.lon)))
         return encode(list)
     }
+
+    static func coarse(_ degrees: Double) -> Double { (degrees * 100).rounded() / 100 }
 
     static func removingLine(_ line: HiddenLine, from raw: String) -> String {
         encode(hiddenLines(raw).filter { $0 != line })

@@ -40,9 +40,9 @@ struct TripStatus: Equatable, Sendable {
                 line = L10n.f("%@ from %@", leg.lineName, leg.from.name)
             }
             if let change = leg.from.platformChange {
-                return PlatformWord.fit(L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", change.now), time), mode: leg.mode)
+                return PlatformWord.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", change.now), time, mode: leg.mode)
             }
-            if let t = leg.from.track, !t.isEmpty { return PlatformWord.fit(L10n.f("%@, Pl. %@ at %@", line, t, time), mode: leg.mode) }
+            if let t = leg.from.track, !t.isEmpty { return PlatformWord.f("%@, Pl. %@ at %@", line, t, time, mode: leg.mode) }
             return L10n.f("%@ at %@", line, time)
         }
         if it.isCancelled {

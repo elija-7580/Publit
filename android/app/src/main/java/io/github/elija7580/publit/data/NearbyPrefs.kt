@@ -53,8 +53,11 @@ object NearbyPrefs {
         val list = hiddenLines(raw)
         val key = lineKey(st) ?: return raw.orEmpty()
         if (isHidden(st, list)) return raw.orEmpty()
-        return encodeLines(list + HiddenLine(key, st.lineName, st.place.lat, st.place.lon))
+        // Rounded to about 1 km: enough for the 30 km reach, without keeping the exact place (often near home).
+        return encodeLines(list + HiddenLine(key, st.lineName, coarse(st.place.lat), coarse(st.place.lon)))
     }
+
+    fun coarse(degrees: Double): Double = Math.round(degrees * 100) / 100.0
 
     fun removingLine(line: HiddenLine, raw: String?): String = encodeLines(hiddenLines(raw).filter { it != line })
 
