@@ -26,7 +26,9 @@ final class WhatsNewTests: XCTestCase {
 
 /// `ReleaseNotes.json` (#138): one file for the update screen, Android, the watch and the store text.
 final class ReleaseNotesFileTests: XCTestCase {
-    static let languages = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk"]
+    static let languages = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk", "hr", "sl", "bg"]
+    /// App languages added later are required from this build on (as in scripts/release_notes.py).
+    static let languagesSince = ["hr": 165, "sl": 165, "bg": 165]
 
     func testFileIsValidAndEveryItemHasEveryLanguage() {
         let notes = ReleaseNotes.load()
@@ -34,7 +36,7 @@ final class ReleaseNotesFileTests: XCTestCase {
         for entry in notes.entries {
             for item in entry.items {
                 XCTAssertFalse(item.symbol.isEmpty)
-                for language in Self.languages {
+                for language in Self.languages where entry.build >= Self.languagesSince[language, default: 0] {
                     XCTAssertFalse((item.title[language] ?? "").isEmpty, "build \(entry.build) title: \(language) missing")
                     XCTAssertFalse((item.text[language] ?? "").isEmpty, "build \(entry.build) text: \(language) missing")
                 }

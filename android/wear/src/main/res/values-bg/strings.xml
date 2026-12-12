@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">Наблизо</string>
+    <string name="refresh">Опресни</string>
+    <string name="waiting_location">Изчаквам местоположението ти…</string>
+    <string name="location_off">Местоположението е изключено</string>
+    <string name="no_departures">Няма тръгвания наблизо</string>
+    <string name="try_again">Опитай отново</string>
+    <string name="updated">Обновено %1$s</string>
+    <string name="now">сега</string>
+    <string name="min">мин</string>
+    <string name="live">На живо</string>
+    <string name="cancelled">Отменено</string>
+    <string name="allow_location">Разреши местоположение</string>
+    <string name="far_note">Най-близките тръгвания са на %1$s, около %2$d мин пеша.</string>
+    <string name="live_trip">Пътуване в ход</string>
+    <string name="leave_in">Тръгни след</string>
+    <string name="departs_in">Тръгва след</string>
+    <string name="get_off_in">Слизане след</string>
+    <string name="arrive_in">Пристигане след</string>
+    <string name="no_live_trip">Няма пътуване в ход. Започни такова в Publit на телефона.</string>
+    <string name="from_stop">от %1$s</string>
+    <string name="stages">Стъпки</string>
+    <string name="map">Карта</string>
+    <string name="phone_link">Следя пътуването на телефона ти</string>
+    <string name="trips_from_phone">Пътувания от телефона ти</string>
+    <string name="trips_from_phone_note">През Bluetooth, без услугите на Google</string>
+    <string name="phone_away">Телефонът е извън обхват · към %1$s</string>
+</resources>
