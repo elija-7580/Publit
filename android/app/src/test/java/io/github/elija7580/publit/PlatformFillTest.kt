@@ -72,7 +72,7 @@ class PlatformFillTest {
     @Test fun darkLineColoursStandOutInDarkMode() {
         val c = io.github.elija7580.publit.data.LineColors
         for (hex in listOf("00458A", "004B9B", "A9001E", "006400", "003399")) {
-            val drawn = c.RGB.parse(c.strokeHex(hex, true))!!
+            val drawn = io.github.elija7580.publit.data.LineColors.RGB.parse(c.strokeHex(hex, true))!!
             assertTrue(hex, c.contrast(drawn, c.darkSurface) >= c.MINIMUM_DARK_STROKE_CONTRAST)
             assertEquals(hex, c.strokeHex(hex, false))
         }
