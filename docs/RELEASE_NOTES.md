@@ -2,6 +2,26 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 163) – 2026-12-12
+
+### Deutsch
+
+- Kürzere Haltestellennamen: innerhalb einer Stadt steht der Stadtname nicht mehr vor jedem Halt.
+- Verspätete Züge: Die Live-Fahrt bleibt bei dir im Zug, statt zum Fußweg zu springen.
+- Mehr Gleise für Züge in Deutschland (VRR, VRN) und „Gleis“ für Züge, „Steig“ für Bus und Straßenbahn.
+- Linie in der Nähe ausblenden (Abfahrt gedrückt halten, auf Android im Haltestellen-Menü); Einstellungen → Stationen → Ausgeblendete Linien holt sie zurück.
+- Besserer Kontrast der Linienfarben im Dunkelmodus.
+- Die Linie in der Fahrtübersicht läuft ohne Lücken durch, und die Tour zeigt das richtige Element.
+
+### English
+
+- Shorter stop names: inside one city, the city name no longer stands in front of every stop.
+- Late trains: the live trip stays with you on board instead of jumping ahead to the walk.
+- More platforms for trains in Germany (VRR, VRN), and “Gleis” for trains, “Steig” for bus and tram in German.
+- Hide a line in Nearby (touch and hold a departure; on Android in the stop menu); Settings → Stations → Hidden lines shows it again.
+- Better contrast for line colours in dark mode.
+- The line in the trip overview runs through without gaps, and the guided tour brings each element into view.
+
 ## Publit 1.3 (build 162) – 2026-12-11
 
 ### Deutsch

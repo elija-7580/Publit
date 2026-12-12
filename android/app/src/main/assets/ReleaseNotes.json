@@ -1,6 +1,154 @@
 {
  "entries": [
   {
+   "build": 163,
+   "version": "1.3",
+   "date": "2026-12-12",
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Late trains and platforms",
+      "de": "Verspätete Züge und Gleise",
+      "fr": "Trains en retard et voies",
+      "it": "Treni in ritardo e binari",
+      "es": "Trenes con retraso y vías",
+      "pt-PT": "Comboios atrasados e linhas",
+      "nl": "Vertraagde treinen en sporen",
+      "pl": "Opóźnione pociągi i perony",
+      "uk": "Запізнілі поїзди та колії",
+      "ro": "Trenuri întârziate și linii",
+      "cs": "Zpožděné vlaky a koleje",
+      "sv": "Försenade tåg och spår",
+      "el": "Καθυστερημένα τρένα και αποβάθρες",
+      "hu": "Késő vonatok és vágányok",
+      "tr": "Geciken trenler ve peronlar"
+     },
+     "text": {
+      "en": "If your train runs late, the live trip now stays with you on board, and more trains in Germany show their platform.",
+      "de": "Hat dein Zug Verspätung, bleibt die Live-Fahrt jetzt bei dir im Zug, und mehr Züge in Deutschland zeigen ihr Gleis.",
+      "fr": "Si votre train est en retard, le trajet en direct reste désormais avec vous à bord, et plus de trains en Allemagne affichent leur voie.",
+      "it": "Se il tuo treno è in ritardo, il viaggio live ora resta con te a bordo, e più treni in Germania mostrano il binario.",
+      "es": "Si tu tren va con retraso, el viaje en directo ahora se queda contigo a bordo, y más trenes en Alemania muestran su vía.",
+      "pt-PT": "Se o teu comboio se atrasar, a viagem ao vivo fica agora contigo a bordo, e mais comboios na Alemanha mostram a linha.",
+      "nl": "Is je trein te laat, dan blijft de live-rit nu bij je in de trein, en meer treinen in Duitsland tonen hun spoor.",
+      "pl": "Gdy pociąg się spóźnia, podróż na żywo zostaje teraz z tobą w pociągu, a więcej pociągów w Niemczech pokazuje peron.",
+      "uk": "Якщо твій поїзд запізнюється, поїздка наживо тепер лишається з тобою в поїзді, а більше поїздів у Німеччині показують колію.",
+      "ro": "Dacă trenul tău întârzie, călătoria live rămâne acum cu tine în tren, iar mai multe trenuri din Germania își arată linia.",
+      "cs": "Když má tvůj vlak zpoždění, živá jízda teď zůstane s tebou ve vlaku a víc vlaků v Německu ukazuje kolej.",
+      "sv": "Om ditt tåg är försenat stannar liveresan nu kvar med dig ombord, och fler tåg i Tyskland visar sitt spår.",
+      "el": "Αν το τρένο σου καθυστερεί, το ζωντανό ταξίδι μένει πλέον μαζί σου στο τρένο, και περισσότερα τρένα στη Γερμανία δείχνουν την αποβάθρα τους.",
+      "hu": "Ha késik a vonatod, az élő út most veled marad a vonaton, és több németországi vonat mutatja a vágányát.",
+      "tr": "Trenin gecikirse canlı yolculuk artık seninle trende kalır ve Almanya’da daha fazla tren peronunu gösterir."
+     }
+    },
+    {
+     "symbol": "eye.slash",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Hide a line",
+      "de": "Linie ausblenden",
+      "fr": "Masquer une ligne",
+      "it": "Nascondi una linea",
+      "es": "Ocultar una línea",
+      "pt-PT": "Ocultar uma linha",
+      "nl": "Lijn verbergen",
+      "pl": "Ukryj linię",
+      "uk": "Сховати лінію",
+      "ro": "Ascunde o linie",
+      "cs": "Skrýt linku",
+      "sv": "Dölj en linje",
+      "el": "Απόκρυψη γραμμής",
+      "hu": "Vonal elrejtése",
+      "tr": "Bir hattı gizle"
+     },
+     "text": {
+      "en": "Hide a line you never take from Nearby; Settings shows it again.",
+      "de": "Blende in der Nähe eine Linie aus, die du nie nimmst; in den Einstellungen holst du sie zurück.",
+      "fr": "Masquez à proximité une ligne que vous ne prenez jamais ; les réglages la réaffichent.",
+      "it": "Nascondi nei dintorni una linea che non prendi mai; le impostazioni la mostrano di nuovo.",
+      "es": "Oculta en Cerca una línea que nunca tomas; los ajustes la vuelven a mostrar.",
+      "pt-PT": "Oculta em Perto uma linha que nunca apanhas; as definições voltam a mostrá-la.",
+      "nl": "Verberg in de buurt een lijn die je nooit neemt; in de instellingen haal je hem terug.",
+      "pl": "Ukryj w pobliżu linię, którą nigdy nie jeździsz; ustawienia pokażą ją ponownie.",
+      "uk": "Сховай поруч лінію, якою ніколи не їздиш; у налаштуваннях її можна повернути.",
+      "ro": "Ascunde în apropiere o linie pe care n-o iei niciodată; setările o afișează din nou.",
+      "cs": "Skryj v okolí linku, kterou nikdy nejezdíš; v nastavení ji vrátíš.",
+      "sv": "Dölj en linje i närheten som du aldrig tar; i inställningarna visar du den igen.",
+      "el": "Κρύψε κοντά σου μια γραμμή που δεν παίρνεις ποτέ· οι ρυθμίσεις την εμφανίζουν ξανά.",
+      "hu": "Rejts el a közelben egy vonalat, amelyre sosem szállsz fel; a beállításokban visszahozhatod.",
+      "tr": "Yakında hiç binmediğin bir hattı gizle; ayarlar onu yeniden gösterir."
+     }
+    },
+    {
+     "symbol": "textformat.size.smaller",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Shorter stop names",
+      "de": "Kürzere Haltestellennamen",
+      "fr": "Noms d’arrêts plus courts",
+      "it": "Nomi delle fermate più brevi",
+      "es": "Nombres de paradas más cortos",
+      "pt-PT": "Nomes de paragens mais curtos",
+      "nl": "Kortere haltenamen",
+      "pl": "Krótsze nazwy przystanków",
+      "uk": "Коротші назви зупинок",
+      "ro": "Nume de stații mai scurte",
+      "cs": "Kratší názvy zastávek",
+      "sv": "Kortare hållplatsnamn",
+      "el": "Συντομότερα ονόματα στάσεων",
+      "hu": "Rövidebb megállónevek",
+      "tr": "Daha kısa durak adları"
+     },
+     "text": {
+      "en": "If a trip stays in one city, its name no longer appears in front of every stop, so “Wien Kagran” becomes “Kagran”.",
+      "de": "Bleibt eine Fahrt in einer Stadt, steht ihr Name nicht mehr vor jedem Halt, aus „Wien Kagran“ wird „Kagran“.",
+      "fr": "Si un trajet reste dans une ville, son nom n’apparaît plus devant chaque arrêt : « Wien Kagran » devient « Kagran ».",
+      "it": "Se un viaggio resta in una città, il suo nome non compare più davanti a ogni fermata: “Wien Kagran” diventa “Kagran”.",
+      "es": "Si un viaje no sale de una ciudad, su nombre ya no aparece delante de cada parada: «Wien Kagran» pasa a ser «Kagran».",
+      "pt-PT": "Se uma viagem fica numa cidade, o seu nome deixa de aparecer antes de cada paragem: “Wien Kagran” passa a “Kagran”.",
+      "nl": "Blijft een rit in één stad, dan staat de stadsnaam niet meer voor elke halte: „Wien Kagran” wordt „Kagran”.",
+      "pl": "Jeśli podróż odbywa się w jednym mieście, jego nazwa nie stoi już przed każdym przystankiem: „Wien Kagran” to teraz „Kagran”.",
+      "uk": "Якщо поїздка не виходить за межі міста, його назва більше не стоїть перед кожною зупинкою: «Wien Kagran» стає «Kagran».",
+      "ro": "Dacă o călătorie rămâne într-un oraș, numele lui nu mai apare înaintea fiecărei stații: „Wien Kagran” devine „Kagran”.",
+      "cs": "Když jízda zůstává v jednom městě, jeho název už nestojí před každou zastávkou: z „Wien Kagran“ je „Kagran“.",
+      "sv": "Om en resa stannar i en stad står stadens namn inte längre före varje hållplats: ”Wien Kagran” blir ”Kagran”.",
+      "el": "Αν μια διαδρομή μένει σε μία πόλη, το όνομά της δεν εμφανίζεται πια μπροστά από κάθε στάση: το «Wien Kagran» γίνεται «Kagran».",
+      "hu": "Ha egy út egy városon belül marad, a város neve már nem áll minden megálló előtt: „Wien Kagran” helyett „Kagran”.",
+      "tr": "Bir yolculuk tek bir şehirde kalıyorsa, şehrin adı artık her durağın önünde yazmaz: “Wien Kagran” “Kagran” olur."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Shorter stop names: inside one city, the city name no longer stands in front of every stop.",
+     "Late trains: the live trip stays with you on board instead of jumping ahead to the walk.",
+     "More platforms for trains in Germany (VRR, VRN), and “Gleis” for trains, “Steig” for bus and tram in German.",
+     "Hide a line in Nearby (touch and hold a departure; on Android in the stop menu); Settings → Stations → Hidden lines shows it again.",
+     "Better contrast for line colours in dark mode.",
+     "The line in the trip overview runs through without gaps, and the guided tour brings each element into view."
+    ],
+    "de": [
+     "Kürzere Haltestellennamen: innerhalb einer Stadt steht der Stadtname nicht mehr vor jedem Halt.",
+     "Verspätete Züge: Die Live-Fahrt bleibt bei dir im Zug, statt zum Fußweg zu springen.",
+     "Mehr Gleise für Züge in Deutschland (VRR, VRN) und „Gleis“ für Züge, „Steig“ für Bus und Straßenbahn.",
+     "Linie in der Nähe ausblenden (Abfahrt gedrückt halten, auf Android im Haltestellen-Menü); Einstellungen → Stationen → Ausgeblendete Linien holt sie zurück.",
+     "Besserer Kontrast der Linienfarben im Dunkelmodus.",
+     "Die Linie in der Fahrtübersicht läuft ohne Lücken durch, und die Tour zeigt das richtige Element."
+    ]
+   }
+  },
+  {
    "build": 162,
    "version": "1.3",
    "date": "2026-12-11",

@@ -270,6 +270,7 @@ struct ItineraryDetailView: View {
             Section("Steps") {
                 // Where to ride and which way out of each station (`exitsChanged` redraws it).
                 let advice: [Int: ExitAdvice] = exitsChanged >= 0 && !isBikeOrCar ? ExitAdvice.all(itinerary.legs) : [:]
+                let city = CityPrefix.common(in: itinerary)
                 ForEach(Array(itinerary.legs.enumerated()), id: \.offset) { index, leg in
                     if let transfer = TransferInfo(before: index, in: itinerary) {
                         TransferCard(info: transfer)
@@ -281,6 +282,7 @@ struct ItineraryDetailView: View {
                                    onChangeAt: canChange(leg) ? { changePoint = LegIndex(id: index) } : nil,
                                    exitAdvice: advice[index], exitWalk: exitWalk(after: index),
                                    onCorrectPart: { ExitAdvice.correctAndReport(index, in: itinerary.legs, to: $0) },
+                                   cityPrefix: city,
                                    isOnMap: wideMap != nil && mapFocus == index,
                                    onShowOnMap: { showOnMap(index) },
                                    onSkip: canChange(leg) ? { skipRide(index) } : nil,
@@ -979,6 +981,8 @@ struct TimelineLegRow: View {
     var exitWalk: Leg? = nil
     /// "Not right?" under the part of the train to board.
     var onCorrectPart: ((ExitAdvice.Part?) -> Void)? = nil
+    /// The town every stop of the trip starts with, left out of the names (`CityPrefix`).
+    var cityPrefix: String? = nil
     /// This step is the one the map shows (iPad, where the map is beside the list).
     var isOnMap = false
     /// Shows this step on the map, framed and highlighted (#221); nil where there is no map.
@@ -1066,8 +1070,8 @@ struct TimelineLegRow: View {
                     VStack(alignment: .leading, spacing: 8) {
                         DirectionLabel(direction: leg.shownDirection, circular: leg.isCircular)
                         VehicleKindLine(leg: leg)
-                        stop(L10n.f("Board at %@", leg.from.name), track: leg.from.track, time: nil, delay: leg.delayMinutes)
-                        stop(L10n.f("Get off at %@", leg.to.name), track: leg.to.track, time: leg.endTime,
+                        stop(L10n.f("Board at %@", CityPrefix.short(leg.from.name, prefix: cityPrefix)), track: leg.from.track, time: nil, delay: leg.delayMinutes)
+                        stop(L10n.f("Get off at %@", CityPrefix.short(leg.to.name, prefix: cityPrefix)), track: leg.to.track, time: leg.endTime,
                              delay: Int((leg.endTime.timeIntervalSince(leg.scheduledEndTime) / 60).rounded()))
                         if !expanded, !leg.serviceAlerts.isEmpty || leg.isReplacementBus {
                             Label("Service changes on this route", systemImage: "exclamationmark.triangle")
@@ -1105,7 +1109,7 @@ struct TimelineLegRow: View {
                                 Text(verbatim: (p.departure ?? p.arrival).map { Fmt.time($0, tz: p.tz ?? leg.from.tz) } ?? "")
                                     .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                                     .frame(minWidth: 40, alignment: .leading)
-                                Text(verbatim: p.name).font(.footnote).lineLimit(1)
+                                Text(verbatim: CityPrefix.short(p.name, prefix: cityPrefix)).font(.footnote).lineLimit(1)
                                     .strikethrough(p.cancelled == true)
                             }
                         }

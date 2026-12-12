@@ -46,6 +46,8 @@ struct TripLineDiagram: View {
 
     @ViewBuilder
     private func transitRows(_ leg: Leg, index i: Int, liveStep: GuideStep?) -> some View {
+        // "Wien Kagran" → "Kagran" where the whole trip stays in one town (`CityPrefix`).
+        let city = CityPrefix.common(in: itinerary)
         let wait = steps.firstIndex { $0.kind == .wait && $0.legIndex == i }
         let ride = steps.firstIndex { $0.kind == .ride && $0.legIndex == i }
         let waitingHere = liveStep?.kind == .wait && liveStep?.legIndex == i
@@ -75,7 +77,7 @@ struct TripLineDiagram: View {
                    top: i == 0 ? .none : .dots, bottom: .line(done: doneAfter || ridingThis),
                    node: waitingHere ? .you : .station, color: color, done: doneBefore, fill: boardFill,
                    action: { if let wait { onShow(wait) } }) {
-            stationText(leg.from.name, platform: leg.from.track, changed: leg.from.platformChange != nil, mode: leg.mode)
+            stationText(CityPrefix.short(leg.from.name, prefix: city), platform: leg.from.track, changed: leg.from.platformChange != nil, mode: leg.mode)
         }
         .listRowBackground(boardFill)
         // The ride: line, direction, stops folded or open.
@@ -112,7 +114,7 @@ struct TripLineDiagram: View {
                            top: .line(done: mark == .past || mark == .here), bottom: .line(done: mark == .past),
                            node: mark == .here || mark == .next ? .you : .stop, color: color, done: mark == .past, small: true,
                            fill: rideFill) {
-                    Text(verbatim: stops[s].name).font(.footnote.weight(mark == .here || mark == .next ? .bold : .regular))
+                    Text(verbatim: CityPrefix.short(stops[s].name, prefix: city)).font(.footnote.weight(mark == .here || mark == .next ? .bold : .regular))
                         .strikethrough(stops[s].cancelled == true).lineLimit(1)
                 }
                 .listRowBackground(rideFill)
@@ -123,7 +125,7 @@ struct TripLineDiagram: View {
                    top: .line(done: doneAfter), bottom: i == itinerary.legs.count - 1 ? .none : .dots,
                    node: .station, color: color, done: doneAfter, fill: rideFill, action: { if let ride { onShow(ride) } }) {
             VStack(alignment: .leading, spacing: 4) {
-                stationText(leg.to.name, platform: leg.to.track, changed: leg.to.platformChange != nil, mode: leg.mode)
+                stationText(CityPrefix.short(leg.to.name, prefix: city), platform: leg.to.track, changed: leg.to.platformChange != nil, mode: leg.mode)
                 if let advice = ExitAdvice.forRide(i, in: itinerary.legs), advice.short != nil {
                     ExitAdviceLine(advice: advice).font(.footnote)
                 }
