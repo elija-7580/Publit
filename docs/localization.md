@@ -3,7 +3,13 @@
 English is the source language. The app, departures widget and Live Activity
 share `Sources/Shared/Localizable.xcstrings`. Supported languages: English,
 German, French, Italian, Spanish, European Portuguese (`pt-PT`), Dutch, Polish,
-Ukrainian, Romanian, Czech, Swedish, Greek, Hungarian and Turkish.
+Ukrainian, Romanian, Czech, Swedish, Greek, Hungarian, Turkish, Croatian (`hr`),
+Slovenian (`sl`) and Bulgarian (`bg`). Croatian, Slovenian and Bulgarian came in Build 165
+(Dec 2026, for the campaign in Slovenia, Croatia and Bulgaria): every string, including Siri
+phrases, permission texts and the Android-only strings, is a machine draft (`needs_review`).
+The App Store has no Bulgarian storefront language; the app itself shows Bulgarian on
+devices set to it. Siri does not support these three languages, so their Siri phrases are
+only there to keep the catalogs complete.
 
 Siri invocation phrases are in `Sources/App/AppShortcuts.xcstrings`.
 Privacy permission descriptions are in `Sources/App/InfoPlist.xcstrings`.
@@ -16,7 +22,8 @@ all drafts as reviewed merely because they compile.
 
 Integer plurals for changes, stops and spoken delay descriptions are explicit,
 including one/few/many/other in Polish, Ukrainian and Czech, and one/few/other
-in Romanian. Romanian has no CLDR `many` category.
+in Romanian and Croatian, one/two/few/other in Slovenian and one/other in
+Bulgarian. Romanian and Croatian have no CLDR `many` category.
 
 `LocalizationTests` checks language coverage, placeholder preservation and
 plural variants. UI test F08 captures German Plan, Settings, Nearby and Saved
@@ -26,6 +33,6 @@ with accessibility text sizes.
 English keys in model code go through `L10n`; SwiftUI literals are localized
 by the shared catalog. Dynamic route/stop names must stay verbatim.
 
-New strings: put the English text and the 14 translations in a JSON file and add them with
+New strings: put the English text and the 17 translations in a JSON file and add them with
 `python3 tools/l10n/add_strings.py Sources/Shared/Localizable.xcstrings strings.json`. The script checks the
 languages and the placeholders and stores translations as `needs_review` (drafts, see above).

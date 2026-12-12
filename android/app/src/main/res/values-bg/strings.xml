@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">Тръгвания</string>
+    <string name="widget_description">Следващи тръгвания от спирка по твой избор.</string>
+    <string name="widget_shortcuts">Преки пътища</string>
+    <string name="widget_shortcuts_description">Маршрути до Вкъщи, Работа или твоите места с едно докосване.</string>
+    <string name="widget_nearby">Тръгвания наблизо</string>
+    <string name="widget_nearby_description">Тръгвания от най-близките до теб спирки. Запазените спирки са първи, когато си близо до тях.</string>
+</resources>

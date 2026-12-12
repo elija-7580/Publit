@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 165) – 2026-12-12
+
+### Deutsch
+
+- Die App gibt es jetzt auch auf Kroatisch, Slowenisch und Bulgarisch (maschinell übersetzt, Prüfung durch Muttersprachler steht aus).
+
+### English
+
+- The app is now also in Croatian, Slovenian and Bulgarian (machine translations, to be checked by native speakers).
+
 ## Publit 1.3 (build 164) – 2026-12-12
 
 ### Deutsch
