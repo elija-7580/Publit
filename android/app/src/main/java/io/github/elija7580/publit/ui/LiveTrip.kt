@@ -654,14 +654,15 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
             if (leg.delayMinutes > 0) Text(L10n.f("+%lld min", leg.delayMinutes), color = ink.delay, fontWeight = FontWeight.SemiBold)
             else if (leg.realTime) Text(L10n.t("On time"), color = ink.live, fontWeight = FontWeight.SemiBold)
         }
-        Text(leg.from.name, fontSize = 15.sp)
+        val city = CityPrefix.common(it)
+        Text(CityPrefix.short(leg.from.name, city), fontSize = 15.sp)
         PlatformLine(leg.from, big = true, mode = leg.mode)
         if ((leg.mode == "BUS" || leg.mode == "COACH") && (leg.routeShortName ?: "").uppercase().let { n -> n.startsWith("SEV") || n.startsWith("EV") || n.contains("ERSATZ") }) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold)
         if (leg.cancelled == true) Text(L10n.t("This trip is cancelled."), color = ink.danger, fontWeight = FontWeight.SemiBold)
         CrowdingLine(leg)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
-        Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", leg.to.name)).joinToString(" · "), color = ink.muted, fontSize = 14.sp)
+        Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", CityPrefix.short(leg.to.name, city))).joinToString(" · "), color = ink.muted, fontSize = 14.sp)
     }
 }
 
@@ -1078,6 +1079,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
     var unfolded by remember { mutableStateOf(setOf<Int>()) }
     var folded by remember { mutableStateOf(setOf<Int>()) }
     val liveStep = steps.getOrNull(live)
+    val city = remember(it) { CityPrefix.common(it) }
     fun stepOf(kind: GuideStep.Kind, leg: Int) = steps.indexOfFirst { s -> s.kind == kind && s.legIndex == leg }.takeIf { i -> i >= 0 }
     fun delayOf(t: Instant, s: Instant?) = s?.let { ((t.epochSecond - it.epochSecond) / 60.0).roundToInt() } ?: 0
     Column {
@@ -1101,7 +1103,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                 DiagramRow(Fmt.time(leg.startTime, leg.from.tz), delayOf(leg.startTime, leg.scheduledStartTime), if (i == 0) Rail.NONE else Rail.DOTS,
                     if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, if (waitingHere) RailNode.YOU else RailNode.STATION, color, doneBefore,
                     // A ride shown above is one block from the station you get on at to the one you get off at.
-                    selected = wait == shown || (ride != null && ride == shown), onClick = { wait?.let(onShow) }) { StationLine(leg.from.name, leg.from.track, leg.mode) }
+                    selected = wait == shown || (ride != null && ride == shown), onClick = { wait?.let(onShow) }) { StationLine(CityPrefix.short(leg.from.name, city), leg.from.track, leg.mode) }
                 DiagramRow(null, top = if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, bottom = if (doneAfter) Rail.DONE else Rail.LINE,
                     node = RailNode.NONE, color = color, done = doneAfter, selected = ride == shown,
                     onClick = { if (ridingThis) folded = if (i in folded) folded - i else folded + i else unfolded = if (i in unfolded) unfolded - i else unfolded + i }) {
@@ -1120,14 +1122,14 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                     DiagramRow((stops[s].arrival ?: stops[s].departure)?.let { t -> Fmt.time(t, stops[s].tz) }, top = if (mark == StopMark.PAST || mark == StopMark.HERE) Rail.DONE else Rail.LINE,
                         bottom = if (mark == StopMark.PAST) Rail.DONE else Rail.LINE, node = if (mark == StopMark.HERE || mark == StopMark.NEXT) RailNode.YOU else RailNode.STOP,
                         color = color, done = mark == StopMark.PAST, selected = ride == shown, small = true) {
-                        Text(stops[s].name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        Text(CityPrefix.short(stops[s].name, city), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             fontWeight = if (mark == StopMark.HERE || mark == StopMark.NEXT) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
                 DiagramRow(Fmt.time(leg.endTime, leg.to.tz), delayOf(leg.endTime, leg.scheduledEndTime), if (doneAfter) Rail.DONE else Rail.LINE,
                     if (i == it.legs.lastIndex) Rail.NONE else Rail.DOTS, RailNode.STATION, color, doneAfter, selected = ride == shown, onClick = { ride?.let(onShow) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        StationLine(leg.to.name, leg.to.track, leg.mode)
+                        StationLine(CityPrefix.short(leg.to.name, city), leg.to.track, leg.mode)
                         key(exitsLoaded) { ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
                     }
                 }

@@ -24,6 +24,7 @@ let core = [
     "Models/DisruptionMap.swift",
     "Models/Fares.swift",
     "Models/ModeStyle.swift",
+    "Models/CityPrefix.swift",
     "Models/TransferRisk.swift",
     "Models/SmartRouting.swift",
     "Models/RoadTraffic.swift",

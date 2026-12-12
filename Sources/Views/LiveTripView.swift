@@ -482,8 +482,9 @@ struct LiveTripView: View {
     @ViewBuilder
     private func waitSection(_ leg: Leg, index legIndex: Int, in it: Itinerary) -> some View {
         let warnings = TransferRisk.warnings(for: it).filter { $0.stopName == leg.from.name }
+        let city = CityPrefix.common(in: it)
         let rideSummary: String = [Fmt.stops(max(leg.allStops.count - 1, 1)), Fmt.duration(seconds: leg.duration),
-                                   L10n.f("Get off at %@", leg.to.name)].joined(separator: " · ")
+                                   L10n.f("Get off at %@", CityPrefix.short(leg.to.name, prefix: city))].joined(separator: " · ")
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -499,7 +500,7 @@ struct LiveTripView: View {
                         Text("On time").font(.subheadline.weight(.semibold)).foregroundStyle(Color.live)
                     }
                 }
-                Text(verbatim: leg.from.name).font(.subheadline)
+                Text(verbatim: CityPrefix.short(leg.from.name, prefix: city)).font(.subheadline)
                 if let change = leg.from.platformChange {
                     Text(PlatformWord.long(change.now, mode: leg.mode)).font(.title3.weight(.bold))
                         .padding(.horizontal, 10).padding(.vertical, 4)

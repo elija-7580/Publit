@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Sensors
@@ -154,6 +155,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "exclamationmark.triangle" to { Icons.Filled.Warning },
     "lock" to { Icons.Filled.Lock },
     "forward" to { Icons.Filled.SkipNext },
+    "textformat" to { Icons.Filled.TextFields },
 )
 
 /** True when [symbol] (or a shorter form of it) has its own icon; otherwise [releaseNoteIcon] shows a light bulb. */

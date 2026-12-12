@@ -1,6 +1,62 @@
 {
  "entries": [
   {
+   "build": 163,
+   "version": "1.3",
+   "date": "2026-12-12",
+   "items": [
+    {
+     "symbol": "textformat.size.smaller",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Shorter stop names",
+      "de": "Kürzere Haltestellennamen",
+      "fr": "Noms d’arrêts plus courts",
+      "it": "Nomi delle fermate più brevi",
+      "es": "Nombres de paradas más cortos",
+      "pt-PT": "Nomes de paragens mais curtos",
+      "nl": "Kortere haltenamen",
+      "pl": "Krótsze nazwy przystanków",
+      "uk": "Коротші назви зупинок",
+      "ro": "Nume de stații mai scurte",
+      "cs": "Kratší názvy zastávek",
+      "sv": "Kortare hållplatsnamn",
+      "el": "Συντομότερα ονόματα στάσεων",
+      "hu": "Rövidebb megállónevek",
+      "tr": "Daha kısa durak adları"
+     },
+     "text": {
+      "en": "If a trip stays in one city, its name no longer appears in front of every stop, so “Wien Kagran” becomes “Kagran”.",
+      "de": "Bleibt eine Fahrt in einer Stadt, steht ihr Name nicht mehr vor jedem Halt, aus „Wien Kagran“ wird „Kagran“.",
+      "fr": "Si un trajet reste dans une ville, son nom n’apparaît plus devant chaque arrêt : « Wien Kagran » devient « Kagran ».",
+      "it": "Se un viaggio resta in una città, il suo nome non compare più davanti a ogni fermata: “Wien Kagran” diventa “Kagran”.",
+      "es": "Si un viaje no sale de una ciudad, su nombre ya no aparece delante de cada parada: «Wien Kagran» pasa a ser «Kagran».",
+      "pt-PT": "Se uma viagem fica numa cidade, o seu nome deixa de aparecer antes de cada paragem: “Wien Kagran” passa a “Kagran”.",
+      "nl": "Blijft een rit in één stad, dan staat de stadsnaam niet meer voor elke halte: „Wien Kagran” wordt „Kagran”.",
+      "pl": "Jeśli podróż odbywa się w jednym mieście, jego nazwa nie stoi już przed każdym przystankiem: „Wien Kagran” to teraz „Kagran”.",
+      "uk": "Якщо поїздка не виходить за межі міста, його назва більше не стоїть перед кожною зупинкою: «Wien Kagran» стає «Kagran».",
+      "ro": "Dacă o călătorie rămâne într-un oraș, numele lui nu mai apare înaintea fiecărei stații: „Wien Kagran” devine „Kagran”.",
+      "cs": "Když jízda zůstává v jednom městě, jeho název už nestojí před každou zastávkou: z „Wien Kagran“ je „Kagran“.",
+      "sv": "Om en resa stannar i en stad står stadens namn inte längre före varje hållplats: ”Wien Kagran” blir ”Kagran”.",
+      "el": "Αν μια διαδρομή μένει σε μία πόλη, το όνομά της δεν εμφανίζεται πια μπροστά από κάθε στάση: το «Wien Kagran» γίνεται «Kagran».",
+      "hu": "Ha egy út egy városon belül marad, a város neve már nem áll minden megálló előtt: „Wien Kagran” helyett „Kagran”.",
+      "tr": "Bir yolculuk tek bir şehirde kalıyorsa, şehrin adı artık her durağın önünde yazmaz: “Wien Kagran” “Kagran” olur."
+     }
+    }
+   ],
+   "notes": {
+    "en": [
+     "Shorter stop names: inside one city, the city name no longer stands in front of every stop."
+    ],
+    "de": [
+     "Kürzere Haltestellennamen: innerhalb einer Stadt steht der Stadtname nicht mehr vor jedem Halt."
+    ]
+   }
+  },
+  {
    "build": 162,
    "version": "1.3",
    "date": "2026-12-11",

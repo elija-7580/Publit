@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 163) – 2026-12-12
+
+### Deutsch
+
+- Kürzere Haltestellennamen: innerhalb einer Stadt steht der Stadtname nicht mehr vor jedem Halt.
+
+### English
+
+- Shorter stop names: inside one city, the city name no longer stands in front of every stop.
+
 ## Publit 1.3 (build 162) – 2026-12-11
 
 ### Deutsch
