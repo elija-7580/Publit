@@ -148,7 +148,7 @@ object TripNotifications {
         val title = listOfNotNull(leg?.takeIf { live }?.lineName, s.headline).joinToString(" · ")
         // On board with location: the next stop and stops to go, from where the phone really is (iOS #69).
         val detail = (if (live && riding) GetOffAlerts.rideNote(trip.id) else null) ?: s.detail
-        val line2 = listOfNotNull(platform?.let { p -> (if (changed) "⚠ " else "") + L10n.f("Pl. %@", p) }, detail.ifEmpty { null }).joinToString(" · ")
+        val line2 = listOfNotNull(platform?.let { p -> (if (changed) "⚠ " else "") + io.github.elija7580.publit.data.PlatformWord.short(p, departing?.mode) }, detail.ifEmpty { null }).joinToString(" · ")
         // The stages, done ones ticked: "✓ Walk to Karlsplatz", "▶ U1 → Leopoldau 14:05–14:19", …
         val steps = io.github.elija7580.publit.data.TripGuide.steps(it)
         val current = io.github.elija7580.publit.data.TripGuide.timeIndex(steps, it, now)
@@ -157,7 +157,7 @@ object TripNotifications {
             val mark = if (i < current) "✓" else if (i == current) "▶" else "·"
             val what = when (st.kind) {
                 io.github.elija7580.publit.data.GuideStep.Kind.WALK -> io.github.elija7580.publit.data.ModeStyle.goTo(legs.drop(st.legIndex + 1).firstOrNull { x -> x.isTransit }?.from?.name ?: trip.toName, l.mode)
-                io.github.elija7580.publit.data.GuideStep.Kind.WAIT -> l.lineName + " · " + l.from.name + (io.github.elija7580.publit.data.TransitLabels.clean(l.from.track)?.let { t -> " · " + L10n.f("Pl. %@", t) } ?: "")
+                io.github.elija7580.publit.data.GuideStep.Kind.WAIT -> l.lineName + " · " + l.from.name + (io.github.elija7580.publit.data.TransitLabels.clean(l.from.track)?.let { t -> " · " + io.github.elija7580.publit.data.PlatformWord.short(t, l.mode) } ?: "")
                 io.github.elija7580.publit.data.GuideStep.Kind.RIDE -> L10n.f("Get off at %@", l.to.name)
                 io.github.elija7580.publit.data.GuideStep.Kind.ARRIVE -> L10n.f("Arrive at %@", trip.toName)
             }
@@ -225,7 +225,7 @@ object TripNotifications {
                 payload.put("lineLeg", legs.indexOf(l))
                 if (!riding) payload.put("boardAt", l.from.name)
             }
-            platform?.let { p -> payload.put("platform", L10n.f("Pl. %@", p)).put("platformChanged", changed) }
+            platform?.let { p -> payload.put("platform", io.github.elija7580.publit.data.PlatformWord.short(p, departing?.mode)).put("platformChanged", changed) }
             then?.let { t -> payload.put("then", t) }
             io.github.elija7580.publit.watch.WatchLink.send(ctx, payload.toString())
         }

@@ -171,6 +171,24 @@ final class WishBoardTests: XCTestCase {
         XCTAssertEqual(NearbyPrefs.visible([a, b], hidden: NearbyPrefs.hidden(raw)).count, 2)
     }
 
+    /// Tester feedback 12.12.2026: a citizens' bus fills the board at home.
+    func testHiddenLineLeavesNearbyOnlyAroundWhereItWasHidden() throws {
+        let stop = try group("a", "Hauptplatz", lat: 48.0, modes: ["BUS", "BUS", "REGIONAL_RAIL"])   // lines "0", "1" (bus), "2" (train)
+        let bus1 = stop.departures[1]
+        var raw = NearbyPrefs.addingLine(bus1, to: "")
+        raw = NearbyPrefs.addingLine(bus1, to: raw)   // twice is once
+        let lines = NearbyPrefs.hiddenLines(raw)
+        XCTAssertEqual(lines.map(\.id), ["bus|1"])
+        XCTAssertEqual(NearbyPrefs.visible(stop.departures, lines: lines).compactMap(\.routeShortName), ["0", "2"])
+        // A train "1" is another line; so is the bus "1" of a city 100 km away.
+        let train1 = try group("t", "Bahnhof", lat: 48.0, modes: ["BUS", "REGIONAL_RAIL"]).departures[1]
+        XCTAssertFalse(NearbyPrefs.isHidden(train1, lines: lines))
+        let far = try group("f", "Markt", lat: 49.0, modes: ["BUS", "BUS"]).departures[1]
+        XCTAssertFalse(NearbyPrefs.isHidden(far, lines: lines))
+        raw = NearbyPrefs.removingLine(lines[0], from: raw)
+        XCTAssertEqual(NearbyPrefs.visible(stop.departures, lines: NearbyPrefs.hiddenLines(raw)).count, 3)
+    }
+
     func testBusStopsFoldBelowButMixedStopsStay() throws {
         let bus = try group("a", "Hauptplatz", lat: 48.0, modes: ["BUS", "BUS"])
         let rail = try group("b", "Stadtbahn", lat: 48.01, modes: ["TRAM"])

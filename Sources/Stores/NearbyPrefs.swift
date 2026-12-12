@@ -3,11 +3,25 @@
 import Foundation
 
 /// What Nearby leaves out or folds away, kept on the device only:
-/// stops hidden for good (wish #38) and kinds of transport shown less (wish #39).
+/// stops hidden for good (wish #38), kinds of transport shown less (wish #39) and lines hidden
+/// for good (tester feedback 12.12.2026: a citizens' bus that fills the board at home).
 /// Routes never use any of it: Plan and "Where to now?" still find every stop and bus.
 enum NearbyPrefs {
     static let hiddenKey = "nearbyHiddenStops"
     static let lessKey = "nearbyLessModes"
+    static let hiddenLinesKey = "nearbyHiddenLines"
+    /// A hidden line stays hidden this far from where it was hidden: the "1" of another city is another line.
+    static let lineReach: Double = 30_000
+
+    /// A line taken out of Nearby: its name and kind of transport, and where it was hidden.
+    struct HiddenLine: Codable, Hashable, Identifiable, Sendable {
+        let id: String
+        let name: String
+        let lat: Double
+        let lon: Double
+
+        var coordinate: LatLon { LatLon(lat: lat, lon: lon) }
+    }
 
     /// A stop taken out of Nearby, with enough to list it in Settings and to find it again.
     struct HiddenStop: Codable, Hashable, Identifiable, Sendable {
@@ -58,6 +72,47 @@ enum NearbyPrefs {
 
     static func encode(_ less: Set<ModeGroup>) -> String {
         ModeGroup.allCases.filter(less.contains).map(\.rawValue).joined(separator: ",")
+    }
+
+    // MARK: Hidden lines
+
+    /// "bus|bb1": the kind of transport and the line's name without case, spaces and punctuation.
+    /// Nil for a departure without a line name (nothing to tell it from the others by).
+    static func lineKey(_ st: StopTime) -> String? {
+        guard let name = TransitLabels.clean(st.routeShortName) ?? TransitLabels.clean(st.displayName) else { return nil }
+        let plain = String(name.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(Character.init))
+        return plain.isEmpty ? nil : "\(ModeGroup.of(st.mode).rawValue)|\(plain)"
+    }
+
+    static func hiddenLines(_ raw: String) -> [HiddenLine] {
+        guard let data = raw.data(using: .utf8), let list = try? JSONDecoder().decode([HiddenLine].self, from: data) else { return [] }
+        return list
+    }
+
+    static func encode(_ list: [HiddenLine]) -> String {
+        guard let data = try? JSONEncoder().encode(list) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func addingLine(_ st: StopTime, to raw: String) -> String {
+        var list = hiddenLines(raw)
+        guard let key = lineKey(st), !isHidden(st, lines: list) else { return raw }
+        list.append(HiddenLine(id: key, name: st.lineName, lat: st.place.lat, lon: st.place.lon))
+        return encode(list)
+    }
+
+    static func removingLine(_ line: HiddenLine, from raw: String) -> String {
+        encode(hiddenLines(raw).filter { $0 != line })
+    }
+
+    static func isHidden(_ st: StopTime, lines: [HiddenLine]) -> Bool {
+        guard !lines.isEmpty, let key = lineKey(st) else { return false }
+        return lines.contains { $0.id == key && $0.coordinate.distance(to: st.place.coordinate) <= lineReach }
+    }
+
+    /// The board without the hidden lines.
+    static func visible(_ stopTimes: [StopTime], lines: [HiddenLine]) -> [StopTime] {
+        lines.isEmpty ? stopTimes : stopTimes.filter { !isHidden($0, lines: lines) }
     }
 
     // MARK: Applying them

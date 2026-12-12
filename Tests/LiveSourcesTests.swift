@@ -320,6 +320,41 @@ final class LiveSourcesTests: XCTestCase {
         XCTAssertEqual(LiveMatch.best(for: ride, in: deps)?.expected, deps[0].expected)
     }
 
+    /// Köln Hbf 12.12.2026: 3 of 30 trains reached Transitous with a platform, VRR's monitor had all of them.
+    func testTrainWithLiveTimeButNoPlatformAsksVRRForThePlatformOnly() throws {
+        let cologne = "de-DELFI_de:05315:11201"
+        func ride(mode: String, live: Bool, track: String?) -> LiveRide {
+            LiveRide(point: LatLon(lat: 50.94, lon: 6.96), stopId: cologne, stopName: "Köln Hbf", lines: ["RE7"], headsign: nil,
+                     scheduled: date(10), mode: mode, tz: "Europe/Berlin", live: live,
+                     noTrack: LiveRide.needsTrack(mode: mode, track: track))
+        }
+        XCTAssertTrue(EFASource.vrr.asks(ride(mode: "REGIONAL_RAIL", live: true, track: nil), now: date(0)), "live, but no platform")
+        XCTAssertFalse(EFASource.vrr.asks(ride(mode: "REGIONAL_RAIL", live: true, track: "9"), now: date(0)), "nothing to add")
+        XCTAssertFalse(EFASource.vrr.asks(ride(mode: "BUS", live: true, track: nil), now: date(0)), "bus stops have no posted platform")
+        XCTAssertTrue(EFASource.vrr.asks(ride(mode: "BUS", live: false, track: nil), now: date(0)), "as before: no live time")
+        XCTAssertFalse(HafasSource.vbb.asks(LiveRide(point: LatLon(lat: 52.5, lon: 13.4), stopId: nil, stopName: "", lines: ["S1"],
+                                                     headsign: nil, scheduled: date(10), mode: "SUBURBAN", live: true, noTrack: true),
+                                            now: date(0)), "sources that do not fill platforms are asked as before")
+
+        // The platform fills the gap and leaves Transitous' own live time alone.
+        let liveLeg = try leg("REGIONAL_RAIL", start: 12, end: 40, name: "RE7", realTime: true)
+        let filled = LiveMerge.merge(liveLeg, LiveFix(departure: date(20), track: "9 D-G", source: "VRR"))
+        XCTAssertEqual(filled.from.track, "9 D-G")
+        XCTAssertEqual(filled.startTime, liveLeg.startTime)
+        XCTAssertNil(filled.liveSource)
+        XCTAssertNil(filled.from.platformChange)
+        // VRR tells today's platform from the planned one: the change shows as one.
+        let moved = LiveMerge.merge(liveLeg, LiveFix(track: "7 D-G", plannedTrack: "9 D-G", source: "VRR"))
+        XCTAssertEqual(moved.from.platformChange, PlatformChange(scheduled: "9 D-G", now: "7 D-G"))
+        // In German a train leaves from a "Gleis", a bus from a "Steig": only the rail word is swapped in.
+        XCTAssertEqual(PlatformWord.swap("Steig 5", general: "Steig", rail: "Gleis"), "Gleis 5")
+        XCTAssertEqual(PlatformWord.swap("Steigwechsel: RE7 fährt jetzt von Steig 5.", general: "Steig", rail: "Gleis"),
+                       "Gleiswechsel: RE7 fährt jetzt von Gleis 5.")
+        XCTAssertEqual(PlatformWord.swap("Binario 5", general: "Binario", rail: "Binario"), "Binario 5")
+        XCTAssertTrue(PlatformWord.isRail("SUBWAY") && PlatformWord.isRail("REGIONAL_FAST_RAIL"))
+        XCTAssertFalse(PlatformWord.isRail("BUS") || PlatformWord.isRail("TRAM") || PlatformWord.isRail(nil))
+    }
+
     func testMD5AndHafasChecksum() {
         XCTAssertEqual(MD5.hex(Data()), "d41d8cd98f00b204e9800998ecf8427e")
         XCTAssertEqual(MD5.hex(Data("The quick brown fox jumps over the lazy dog".utf8)), "9e107d9d372bb6826bd81d3542a419d6")

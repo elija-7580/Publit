@@ -25,6 +25,49 @@ object NearbyPrefs {
         }
     }
 
+    const val HIDDEN_LINES_KEY = "nearbyHiddenLines"
+    /** A hidden line stays hidden this far from where it was hidden: the "1" of another city is another line. */
+    const val LINE_REACH = 30_000.0
+
+    /** A line taken out of Nearby (tester feedback 12.12.2026: a citizens' bus that fills the board at home). */
+    @Serializable
+    data class HiddenLine(val id: String, val name: String, val lat: Double, val lon: Double) {
+        val coordinate: LatLon get() = LatLon(lat, lon)
+    }
+
+    private val lineListSerializer = ListSerializer(HiddenLine.serializer())
+
+    /** "bus|bb1": the kind of transport and the line's name without case, spaces and punctuation; null without a name. */
+    fun lineKey(st: StopTime): String? {
+        val name = TransitLabels.clean(st.routeShortName) ?: TransitLabels.clean(st.displayName) ?: return null
+        val plain = name.lowercase().filter { it.isLetterOrDigit() }
+        return if (plain.isEmpty()) null else ModeGroup.of(st.mode).raw + "|" + plain
+    }
+
+    fun hiddenLines(raw: String?): List<HiddenLine> =
+        if (raw.isNullOrBlank()) emptyList() else runCatching { json.decodeFromString(lineListSerializer, raw) }.getOrDefault(emptyList())
+
+    fun encodeLines(list: List<HiddenLine>): String = json.encodeToString(lineListSerializer, list)
+
+    fun addingLine(st: StopTime, raw: String?): String {
+        val list = hiddenLines(raw)
+        val key = lineKey(st) ?: return raw.orEmpty()
+        if (isHidden(st, list)) return raw.orEmpty()
+        return encodeLines(list + HiddenLine(key, st.lineName, st.place.lat, st.place.lon))
+    }
+
+    fun removingLine(line: HiddenLine, raw: String?): String = encodeLines(hiddenLines(raw).filter { it != line })
+
+    fun isHidden(st: StopTime, lines: List<HiddenLine>): Boolean {
+        if (lines.isEmpty()) return false
+        val key = lineKey(st) ?: return false
+        return lines.any { it.id == key && it.coordinate.distanceTo(st.place.coordinate) <= LINE_REACH }
+    }
+
+    /** The board without the hidden lines. */
+    fun visibleTimes(stopTimes: List<StopTime>, lines: List<HiddenLine>): List<StopTime> =
+        if (lines.isEmpty()) stopTimes else stopTimes.filter { !isHidden(it, lines) }
+
     private val json = Json { ignoreUnknownKeys = true }
     private val listSerializer = ListSerializer(HiddenStop.serializer())
 

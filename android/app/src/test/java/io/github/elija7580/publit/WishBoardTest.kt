@@ -136,6 +136,22 @@ class WishBoardTest {
         return StopGroup(id, name, LatLon(lat, 16.0), listOf(id), times, null)
     }
 
+    /** Tester feedback 12.12.2026: a citizens' bus fills the board at home. */
+    @Test fun hiddenLineLeavesNearbyOnlyAroundWhereItWasHidden() {
+        val stop = group("a", "Hauptplatz", 48.0, listOf("BUS", "BUS", "REGIONAL_RAIL")) // lines "0", "1" (bus), "2" (train)
+        val bus1 = stop.departures[1]
+        var raw = NearbyPrefs.addingLine(bus1, null)
+        raw = NearbyPrefs.addingLine(bus1, raw) // twice is once
+        val lines = NearbyPrefs.hiddenLines(raw)
+        assertEquals(listOf("bus|1"), lines.map { it.id })
+        assertEquals(listOf("0", "2"), NearbyPrefs.visibleTimes(stop.departures, lines).map { it.routeShortName })
+        // A train "1" is another line; so is the bus "1" of a city 100 km away.
+        assertTrue(!NearbyPrefs.isHidden(group("t", "Bahnhof", 48.0, listOf("BUS", "REGIONAL_RAIL")).departures[1], lines))
+        assertTrue(!NearbyPrefs.isHidden(group("f", "Markt", 49.0, listOf("BUS", "BUS")).departures[1], lines))
+        raw = NearbyPrefs.removingLine(lines[0], raw)
+        assertEquals(3, NearbyPrefs.visibleTimes(stop.departures, NearbyPrefs.hiddenLines(raw)).size)
+    }
+
     @Test fun hiddenStopsLeaveNearbyAndComeBack() {
         val a = group("a", "Hauptplatz", 48.0, listOf("BUS"))
         val b = group("b", "Bahnhof", 48.01, listOf("REGIONAL_RAIL"))

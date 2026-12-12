@@ -401,12 +401,12 @@ struct LiveTripView: View {
                         LineBadge(next, compact: true)
                         Text(Self.departure(next, now: now)).font(.subheadline)
                         if let change = next.from.platformChange {
-                            Text(verbatim: "· " + L10n.f("Platform %@", change.now)).font(.subheadline.weight(.bold)).foregroundStyle(Color.delay)
+                            Text(verbatim: "· " + PlatformWord.long(change.now, mode: next.mode)).font(.subheadline.weight(.bold)).foregroundStyle(Color.delay)
                         } else if let track = TransitLabels.clean(next.from.track) {
-                            Text(verbatim: "· " + L10n.f("Platform %@", track)).font(.subheadline).foregroundStyle(.secondary)
+                            Text(verbatim: "· " + PlatformWord.long(track, mode: next.mode)).font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
-                    if let change = next.from.platformChange { PlatformChangeLabel(change: change) }
+                    if let change = next.from.platformChange { PlatformChangeLabel(change: change, mode: next.mode) }
                     if spare < 60 && next.startTime > now {
                         Label("Walk faster to make it.", systemImage: "hare.fill")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Color.delay)
@@ -501,13 +501,13 @@ struct LiveTripView: View {
                 }
                 Text(verbatim: leg.from.name).font(.subheadline)
                 if let change = leg.from.platformChange {
-                    Text(L10n.f("Platform %@", change.now)).font(.title3.weight(.bold))
+                    Text(PlatformWord.long(change.now, mode: leg.mode)).font(.title3.weight(.bold))
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .foregroundStyle(Color.delay)
                         .background(Color.delay.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-                    PlatformChangeLabel(change: change)
+                    PlatformChangeLabel(change: change, mode: leg.mode)
                 } else if let track = TransitLabels.clean(leg.from.track) {
-                    Text(L10n.f("Platform %@", track)).font(.title3.weight(.bold))
+                    Text(PlatformWord.long(track, mode: leg.mode)).font(.title3.weight(.bold))
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 8))
                 }
@@ -1220,8 +1220,9 @@ private struct HeadingRow: View {
 /// "Platform changed (was 3)".
 private struct PlatformChangeLabel: View {
     let change: PlatformChange
+    var mode: String? = nil
     var body: some View {
-        Label(L10n.f("Platform changed (was %@)", change.scheduled), systemImage: "exclamationmark.triangle.fill")
+        Label(PlatformWord.fit(L10n.f("Platform changed (was %@)", change.scheduled), mode: mode), systemImage: "exclamationmark.triangle.fill")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Color.delay)
     }
@@ -1528,7 +1529,7 @@ private struct TilePager: View {
             } else if let next {
                 Text(verbatim: Fmt.time(next.startTime, tz: next.from.tz)).foregroundStyle(.secondary)
                 if let track = next.from.platformChange?.now ?? TransitLabels.clean(next.from.track) {
-                    Text(verbatim: L10n.f("Platform %@", track))
+                    Text(verbatim: PlatformWord.long(track, mode: next.mode))
                         .fontWeight(.bold)
                         .foregroundStyle(next.from.platformChange != nil ? Color.delay : Color.ink)
                 }
@@ -1541,8 +1542,8 @@ private struct TilePager: View {
 
     /// "Pl. 2 → Pl. 3", or just the platform to go to.
     static func platforms(_ c: TransferInfo) -> String? {
-        let from = TransitLabels.clean(c.fromTrack).map { L10n.f("Pl. %@", $0) }
-        let to = TransitLabels.clean(c.toTrack).map { L10n.f("Pl. %@", $0) }
+        let from = TransitLabels.clean(c.fromTrack).map { PlatformWord.short($0, mode: c.fromMode) }
+        let to = TransitLabels.clean(c.toTrack).map { PlatformWord.short($0, mode: c.toMode) }
         switch (from, to) {
         case let (f?, t?): return "\(f) → \(t)"
         case let (nil, t?): return "→ \(t)"

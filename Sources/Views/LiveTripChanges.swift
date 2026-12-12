@@ -28,8 +28,8 @@ enum LiveChanges {
     /// "Pl. 2 → Pl. 3 · R 1990 · Safe change · Front of the train · Exit B2", the facts after the stop's name.
     static func detail(_ info: TransferInfo, chance: SmartRouting.Change?, exit: ExitAdvice?) -> String {
         var parts: [String] = []
-        let from = TransitLabels.clean(info.fromTrack).map { L10n.f("Pl. %@", $0) }
-        let to = TransitLabels.clean(info.toTrack).map { L10n.f("Pl. %@", $0) }
+        let from = TransitLabels.clean(info.fromTrack).map { PlatformWord.short($0, mode: info.fromMode) }
+        let to = TransitLabels.clean(info.toTrack).map { PlatformWord.short($0, mode: info.toMode) }
         switch (from, to) {
         case let (f?, t?): parts.append("\(f) → \(t)")
         case let (nil, t?): parts.append("→ \(t)")

@@ -24,11 +24,11 @@ struct TransferCard: View {
                 Label(L10n.transfer("Station change") + " · " + info.departureStop.name, systemImage: "figure.walk")
                     .font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
             }
-            Text(verbatim: "\(endpoint(info.arrivalTime, stop: info.arrivalStop))  →  \(endpoint(info.departureTime, stop: info.departureStop))")
+            Text(verbatim: "\(endpoint(info.arrivalTime, stop: info.arrivalStop, mode: info.fromMode))  →  \(endpoint(info.departureTime, stop: info.departureStop, mode: info.toMode))")
                 .font(.subheadline.weight(.medium).monospacedDigit())
                 .fixedSize(horizontal: false, vertical: true)
-            platformChange(info.arrivalStop)
-            platformChange(info.departureStop)
+            platformChange(info.arrivalStop, mode: info.fromMode)
+            platformChange(info.departureStop, mode: info.toMode)
             Text(verbatim: details).font(.footnote).foregroundStyle(.secondary)
             if info.isCancelled {
                 Label("Connection cancelled", systemImage: "xmark.circle.fill")
@@ -59,10 +59,10 @@ struct TransferCard: View {
     }
 
     /// "5:43 · Platform E2"; only the time when the platform is unknown.
-    private func endpoint(_ time: Date, stop: Place) -> String {
+    private func endpoint(_ time: Date, stop: Place, mode: String?) -> String {
         let t = Fmt.time(time, tz: stop.tz)
         guard let track = TransitLabels.clean(stop.track) else { return t }
-        return "\(t) · \(L10n.f("Platform %@", track))"
+        return "\(t) · \(PlatformWord.long(track, mode: mode))"
     }
 
     /// "700 → REX 2807 · 3 min walk · Live" (Live only when both ends are live).
@@ -76,9 +76,9 @@ struct TransferCard: View {
     }
 
     @ViewBuilder
-    private func platformChange(_ stop: Place) -> some View {
+    private func platformChange(_ stop: Place, mode: String?) -> some View {
         if TransitLabels.clean(stop.track) != nil, let change = stop.platformChange {
-            Label(L10n.f("Platform changed (was %@)", change.scheduled), systemImage: "exclamationmark.triangle.fill")
+            Label(PlatformWord.fit(L10n.f("Platform changed (was %@)", change.scheduled), mode: mode), systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
         }
     }

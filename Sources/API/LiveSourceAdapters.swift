@@ -641,6 +641,8 @@ struct EFASource: LiveSource {
     let name: String
     let horizon: TimeInterval = 2 * 3600
     let onlyWithoutLive = true
+    /// The departure monitor has every train's platform ("9 D-G"), also where Transitous has none.
+    let fillsTracks = true
     let endpoint: URL
     /// DHID prefixes the server has live data for ("de:05" = North Rhine-Westphalia).
     let regions: [String]
@@ -709,6 +711,8 @@ struct EFASource: LiveSource {
             let expected = monitored ? J.str(e["departureTimeEstimated"]).flatMap { iso.date(from: $0) } : nil
             let props = J.dict(J.dict(e["location"])["properties"])
             let track = J.str(props["platformName"]) ?? J.str(props["platform"])
+            // Only beside today's platform name: "9 D-G" planned, "7 D-G" today.
+            let planned = J.str(props["platformName"]) != nil ? J.str(props["plannedPlatformName"]) : nil
             let alerts: [Alert] = J.list(e["infos"]).map { J.dict($0) }.compactMap { info in
                 let head = J.plain(J.str(info["title"]) ?? J.str(info["subtitle"]) ?? "")
                 let text = J.plain(J.str(info["content"]) ?? "")
@@ -718,7 +722,7 @@ struct EFASource: LiveSource {
                              severityLevel: prio == "veryhigh" || prio == "high" ? "SEVERE" : "WARNING")
             }
             return LiveDeparture(lines: lines, destination: J.str(J.dict(t["destination"])["name"]), scheduled: scheduled,
-                                 expected: expected, cancelled: cancelled, track: track, alerts: alerts)
+                                 expected: expected, cancelled: cancelled, track: track, plannedTrack: planned, alerts: alerts)
         }
     }
 }

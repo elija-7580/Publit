@@ -40,6 +40,15 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 | 10 | Tickets, widget, Wear OS | Tickets/*, DroidWidget.kt, Android/wear | done: tickets as passes (on-device recognition with ML Kit + the full TicketTextParser, ZXing redraw, wallet, detail at full brightness, editor with field assignment, archive, trip tickets), widget (Glance), Wear OS (module `wear/`; the trip under way from the phone over Bluetooth LE (`watch/WatchLink` → `wear/PhoneLinkService`, Publit#242; before Publit#226 via the Data Layer item `/live-trip`): live screen `LiveTripActivity` with labelled countdown, vehicle, progress and stages, map `LiveMapActivity` (MapLibre, OpenFreeMap dark, legs in line colours, walks dotted, stops, own position; opens on the leg under way), an ongoing activity on the watch face, opens by itself when a trip starts and once each time the app comes to the front), operator logos (Wikidata/Wikimedia Commons, website icon fallback), Google Wallet export via services/google-wallet-signer (hidden until the repo variable WALLET_SIGNER_URL is set) |
 | 11 | Switch app ID to `io.github.elija7580.publit`, release signing, remove Skip port | – | app ID switched, Skip Gradle project and its workflow removed; open: Play upload key as CI secret (owner), then remove `Sources/` |
 
+## Tester-Feedback Kai (2026-12-12, iOS im selben PR)
+- [x] Noch im verspäteten Fahrzeug: `data/TripGuide.kt` `stillAboard` (bis 30 min nach geplanter Ankunft, Standort auf dem Linienweg, > 300 m von Ein-/Ausstieg), Test `RidePositionTest.stillOnBoardAfterTheArrivalTime`.
+- [x] Fehlende Gleise aus offenen EFA-Quellen (VRR, VRN): `live/LiveSources.kt` `LiveRide.noTrack`, `LiveSource.fillsTracks`, `plannedTrack`; `live/LiveSourceAdapters.kt` liest `plannedPlatformName`. Test `PlatformFillTest`.
+- [x] Unplausible Straßenrouten (Auto 1 min): `data/TransitousClient.kt` `plausibleStreetRoute`, eine Nachfrage ohne Cache.
+- [x] Linie in „In der Nähe“ ausblenden: `data/NearbyPrefs.kt` (`HiddenLine`, `HIDDEN_LINES_KEY`), `ui/NearbyViewModel.kt`, Menü ⋮ der Haltestelle in `ui/PublitApp.kt` (bis zu 6 Linien), „Hidden lines“ in `ui/SettingsScreen.kt`. Test `WishBoardTest`.
+- [x] „Gleis“ statt „Steig“ bei Zügen: `data/ModeStyle.kt` `PlatformWord`, verwendet in `ui/Components.kt`, `ui/LiveTrip.kt`, `ui/PlanScreen.kt`, `ui/TripActions.kt`, `notify/TripNotifications.kt`, `data/TripGuide.kt`.
+- [x] Dunkelmodus: `data/LineColors.kt` `MINIMUM_DARK_STROKE_CONTRAST` 2,3.
+- Nicht am Gerät getestet; nur Unit-Tests und CI-Build. Abweichung von iOS: Ausblenden über das Haltestellen-Menü statt langes Drücken auf die Abfahrtszeile.
+
 ## Einheitliche UI nach dem UI-Audit (2026-12-10, Thread „Ganze App auf einheitliche UI prüfen“)
 
 Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle Hauptscreens, hell/dunkel, en mit 12-h-Uhr und de). Angeglichen an docs/design und iOS:

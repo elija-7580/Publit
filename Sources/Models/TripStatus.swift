@@ -40,9 +40,9 @@ struct TripStatus: Equatable, Sendable {
                 line = L10n.f("%@ from %@", leg.lineName, leg.from.name)
             }
             if let change = leg.from.platformChange {
-                return L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", change.now), time)
+                return PlatformWord.fit(L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", change.now), time), mode: leg.mode)
             }
-            if let t = leg.from.track, !t.isEmpty { return L10n.f("%@, Pl. %@ at %@", line, t, time) }
+            if let t = leg.from.track, !t.isEmpty { return PlatformWord.fit(L10n.f("%@, Pl. %@ at %@", line, t, time), mode: leg.mode) }
             return L10n.f("%@ at %@", line, time)
         }
         if it.isCancelled {
@@ -114,7 +114,7 @@ enum CalendarText {
             var s = "\(Fmt.time(leg.startTime, tz: leg.from.tz)) \(leg.lineName)"
             if let h = leg.headsign, !h.isEmpty { s += " → \(h)" }
             s += ", \(leg.from.name)"
-            if let t = leg.from.track, !t.isEmpty { s += " (" + L10n.f("Pl. %@", t) + ")" }
+            if let t = leg.from.track, !t.isEmpty { s += " (" + PlatformWord.short(t, mode: leg.mode) + ")" }
             s += " – \(leg.to.name) \(Fmt.time(leg.endTime, tz: leg.to.tz))"
             out.append(s)
         }

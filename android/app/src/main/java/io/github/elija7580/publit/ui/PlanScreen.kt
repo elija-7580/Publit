@@ -553,7 +553,7 @@ private fun RouteFacts(it: Itinerary) {
 
 /** "Unter-Meisling Ort · Pl. 3": the stop where the first ride starts, with its platform (iOS RouteFacts.stop). */
 internal fun routeFactsStop(leg: io.github.elija7580.publit.data.Leg): String =
-    listOfNotNull(leg.from.name, io.github.elija7580.publit.data.TransitLabels.clean(leg.from.track)?.let { t -> L10n.f("Pl. %@", t) }).joinToString(" · ")
+    listOfNotNull(leg.from.name, io.github.elija7580.publit.data.TransitLabels.clean(leg.from.track)?.let { t -> io.github.elija7580.publit.data.PlatformWord.short(t, leg.mode) }).joinToString(" · ")
 
 @Composable
 private fun LegBadge(leg: Leg) = LineBadge(leg, compact = true)
@@ -1066,7 +1066,7 @@ private fun TransferCard(it: Itinerary, index: Int) {
     val walk = (p + 1 until index).sumOf { j -> it.legs[j].duration }
     val spare = (leg.startTime.epochSecond - arriving.endTime.epochSecond).toInt() - walk
     val ink = LocalInk.current
-    fun end(t: Instant, tz: String?, track: String?) = Fmt.time(t, tz) + (track?.takeIf { s -> s.isNotBlank() }?.let { s -> " · " + L10n.f("Platform %@", s) } ?: "")
+    fun end(t: Instant, tz: String?, track: String?, mode: String?) = Fmt.time(t, tz) + (track?.takeIf { s -> s.isNotBlank() }?.let { s -> " · " + io.github.elija7580.publit.data.PlatformWord.long(s, mode) } ?: "")
     val changesStation = arriving.to.stationId != leg.from.stationId && arriving.to.name != leg.from.name
     Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1084,7 +1084,7 @@ private fun TransferCard(it: Itinerary, index: Int) {
         if (changesStation) Text(L10n.t("Station change") + " · " + leg.from.name, color = ink.delay, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         // Where to board the arriving train so the next one is close (front, middle, back), with "Not right?".
         BoardingHint(it.legs, p)
-        Text(end(arriving.endTime, arriving.to.tz, arriving.to.track) + "  →  " + end(leg.startTime, leg.from.tz, leg.from.track),
+        Text(end(arriving.endTime, arriving.to.tz, arriving.to.track, arriving.mode) + "  →  " + end(leg.startTime, leg.from.tz, leg.from.track, leg.mode),
             fontSize = 14.sp, fontWeight = FontWeight.Medium)
         Text(listOfNotNull(arriving.lineName + " → " + leg.lineName, if (walk > 0) L10n.f("%@ walk", Fmt.duration(maxOf(60, walk))) else null).joinToString(" · "),
             color = ink.muted, fontSize = 12.sp)
@@ -1104,11 +1104,11 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
             Text(leg.shownDirection?.let { L10n.t("Towards") + " " + it } ?: "", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2,
                 modifier = Modifier.weight(1f))
         }
-        StopLine(leg.startTime, leg.from.tz, leg.from.name, leg.from.track, leg.delayMinutes, leg.realTime)
+        StopLine(leg.startTime, leg.from.tz, leg.from.name, leg.from.track, leg.delayMinutes, leg.realTime, leg.mode)
         val n = leg.intermediateStops?.size ?: 0
         Text(Fmt.duration(leg.duration) + if (n > 0) " · " + (if (n == 1) L10n.t("1 stop") else L10n.f("%lld stops", n)) else "",
             color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = TimelineTime.width + 8.dp))
-        StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime)
+        StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime, leg.mode)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
         CrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
@@ -1127,7 +1127,7 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
 }
 
 @Composable
-private fun StopLine(time: Instant, tz: String?, name: String, track: String?, delay: Int, live: Boolean) {
+private fun StopLine(time: Instant, tz: String?, name: String, track: String?, delay: Int, live: Boolean, mode: String? = null) {
     val ink = LocalInk.current
     Row(verticalAlignment = Alignment.Top) {
         Column(Modifier.width(TimelineTime.width + 8.dp)) {
@@ -1137,7 +1137,7 @@ private fun StopLine(time: Instant, tz: String?, name: String, track: String?, d
         }
         Column {
             Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            track?.takeIf { it.isNotBlank() }?.let { Text(L10n.f("Platform %@", it), color = ink.muted, fontSize = 12.sp) }
+            track?.takeIf { it.isNotBlank() }?.let { Text(io.github.elija7580.publit.data.PlatformWord.long(it, mode), color = ink.muted, fontSize = 12.sp) }
         }
     }
 }

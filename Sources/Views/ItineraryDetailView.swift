@@ -810,7 +810,7 @@ struct LegRow: View {
                 VehicleKindLine(leg: leg)
                 if leg.isReplacementBus { Label("Rail replacement bus", systemImage: "bus.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Color.delay) }
                 stopLine(label: "Board here", time: leg.startTime, delay: leg.delayMinutes,
-                         name: leg.from.name, track: leg.from.track, tz: leg.from.tz)
+                         name: leg.from.name, track: leg.from.track, tz: leg.from.tz, mode: leg.mode)
                 HStack(spacing: 6) {
                     if let stops = leg.intermediateStops { Text(Fmt.stops(stops.count)); Text(verbatim: "·") }
                     Text(leg.realTime && !Connectivity.shared.isOffline ? [L10n.t("Live"), leg.liveSource].compactMap { $0 }.joined(separator: " · ") : L10n.t("Timetable"))
@@ -818,7 +818,7 @@ struct LegRow: View {
                 .font(.footnote).foregroundStyle(.secondary)
                 stopLine(label: "Get off here", time: leg.endTime,
                          delay: Int((leg.endTime.timeIntervalSince(leg.scheduledEndTime) / 60).rounded()),
-                         name: leg.to.name, track: leg.to.track, tz: leg.to.tz)
+                         name: leg.to.name, track: leg.to.track, tz: leg.to.tz, mode: leg.mode)
                 if leg.cancelled == true {
                     Text("This trip is cancelled.").font(.footnote.weight(.semibold)).foregroundStyle(Color.danger)
                 }
@@ -866,7 +866,7 @@ struct LegRow: View {
     }
 
     private func stopLine(label: LocalizedStringKey, time: Date, delay: Int, name: String,
-                          track: String?, tz: String?) -> some View {
+                          track: String?, tz: String?, mode: String? = nil) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(Fmt.time(time, tz: tz)).font(.subheadline.weight(.semibold).monospacedDigit())
@@ -877,7 +877,7 @@ struct LegRow: View {
                 Text(label).font(.footnote).foregroundStyle(.secondary)
                 Text(verbatim: name).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                 if let track = TransitLabels.clean(track) {
-                    Text(L10n.f("Platform %@", track)).font(.footnote).foregroundStyle(.secondary)
+                    Text(PlatformWord.long(track, mode: mode)).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1191,7 +1191,7 @@ struct TimelineLegRow: View {
                     }
                     if delay > 0 { Text(L10n.f("+%lld min", delay)).font(.footnote).foregroundStyle(Color.delay) }
                     if let platform {
-                        Text(L10n.f("Platform %@", platform)).font(.footnote).foregroundStyle(.secondary)
+                        Text(PlatformWord.long(platform, mode: leg.mode)).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }

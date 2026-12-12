@@ -41,4 +41,15 @@ class RidePositionTest {
         assertFalse(TripGuide.ridePosition(leg, t0.plusSeconds(150), null).fromGps)
         assertFalse(TripGuide.ridePosition(leg, t0.plusSeconds(3600), LatLon(48.0, 16.0225)).fromGps)
     }
+
+    /** A train held outside the station without live times: the clock is past the arrival, the fix is not (12.12.2026). */
+    @Test fun stillOnBoardAfterTheArrivalTime() {
+        val late = t0.plusSeconds(420)
+        assertTrue(TripGuide.stillAboard(leg, late, LatLon(48.0, 16.0225)))
+        assertTrue(TripGuide.ridePosition(leg, late, LatLon(48.0, 16.0225)).fromGps)
+        assertFalse("at the stop to get off at", TripGuide.stillAboard(leg, late, LatLon(48.0, 16.045)))
+        assertFalse("away from the line", TripGuide.stillAboard(leg, late, LatLon(48.01, 16.0225)))
+        assertFalse("during the ride the clock is right", TripGuide.stillAboard(leg, t0.plusSeconds(150), LatLon(48.0, 16.0225)))
+        assertFalse("half an hour later", TripGuide.stillAboard(leg, t0.plusSeconds(360 + 1900), LatLon(48.0, 16.0225)))
+    }
 }

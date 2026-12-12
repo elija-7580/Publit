@@ -236,9 +236,23 @@ final class TransitousClient: @unchecked Sendable {
     /// (`transitModes` empty), so the server only routes on the streets. Street routes do not
     /// follow the timetable: they are reused for a quarter of an hour.
     func streetRoutes(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, mode: String) async throws -> [Itinerary] {
-        let res: PlanResponse = try await get("/api/v6/plan", Self.streetQuery(from: from, to: to, time: time, arriveBy: arriveBy, mode: mode),
-                                              cache: CachePolicy(maxAge: 900, persist: true))
-        return res.direct
+        let query = Self.streetQuery(from: from, to: to, time: time, arriveBy: arriveBy, mode: mode)
+        var res: PlanResponse = try await get("/api/v6/plan", query, cache: CachePolicy(maxAge: 900, persist: true))
+        // An answer that cannot be true (tester feedback 12.12.2026: 1 min by car for a 15 min drive, right
+        // again half an hour later) is asked once more past the cache, and never shown.
+        if res.direct.contains(where: { !Self.plausibleStreetRoute($0, from: from, to: to, mode: mode) }) {
+            res = try await get("/api/v6/plan", query, cache: .noStore)
+        }
+        return res.direct.filter { Self.plausibleStreetRoute($0, from: from, to: to, mode: mode) }
+    }
+
+    /// No street route is faster door to door than this in a straight line (m/s): 160 km/h by car,
+    /// 54 km/h by bike, 14 km/h on foot. Under a kilometre anything goes (rounding, a start snapped to the road).
+    static func plausibleStreetRoute(_ it: Itinerary, from: LatLon, to: LatLon, mode: String) -> Bool {
+        let metres = from.distance(to: to)
+        guard metres > 1_000 else { return true }
+        let top: Double = mode == "CAR" ? 45 : mode == "BIKE" ? 15 : 4
+        return Double(it.duration) >= metres / top
     }
 
     static func streetQuery(from: LatLon, to: LatLon, time: Date?, arriveBy: Bool, mode: String,

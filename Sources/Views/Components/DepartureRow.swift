@@ -84,7 +84,7 @@ struct DepartureRow: View {
     static func detailText(_ st: StopTime) -> String {
         var parts: [String] = []
         if let detail = st.serviceDetail { parts.append(detail) }
-        if let track = TransitLabels.clean(st.place.track) { parts.append(L10n.f("Pl. %@", track)) }
+        if let track = TransitLabels.clean(st.place.track) { parts.append(PlatformWord.short(track, mode: st.mode)) }
         // Wish #54 (#344): like other apps, a late departure keeps its timetable time and the delay follows it ("11:22 · +2 min").
         let late = st.delayMinutes > 0 && !st.isCancelled
         parts.append(Fmt.time(late ? (st.scheduledDepartureTime ?? st.departureTime) : st.departureTime, tz: st.place.tz))
@@ -161,7 +161,7 @@ struct DepartureRow: View {
             parts.append(stopTime.delayMinutes > 0 ? L10n.f("live, %lld minutes late", stopTime.delayMinutes) : L10n.t("live, on time"))
         }
         else { parts.append(L10n.t("timetable time, no live data")) }
-        if let track = stopTime.place.track, !track.isEmpty { parts.append(L10n.f("platform %@", track)) }
+        if let track = stopTime.place.track, !track.isEmpty { parts.append(PlatformWord.fit(L10n.f("platform %@", track), mode: stopTime.mode)) }
         return parts.joined(separator: ", ")
     }
 }

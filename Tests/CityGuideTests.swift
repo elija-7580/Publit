@@ -156,6 +156,15 @@ final class LineContrastTests: XCTestCase {
         XCTAssertEqual(LineColors.strokeHex("2D2B29", dark: false), "2D2B29")
     }
 
+    /// Tester feedback 12.12.2026: dark blues, reds and greens were nearly gone on a dark map or card.
+    func testDarkLineColoursStandOutInDarkMode() {
+        for hex in ["00458A", "004B9B", "A9001E", "006400", "003399"] {
+            let drawn = LineColors.RGB(hex: LineColors.strokeHex(hex, dark: true))!
+            XCTAssertGreaterThanOrEqual(LineColors.contrast(drawn, LineColors.darkSurface), LineColors.minimumDarkStrokeContrast, hex)
+            XCTAssertEqual(LineColors.strokeHex(hex, dark: false), hex, "light mode keeps it")
+        }
+    }
+
     func testOrdinaryColoursStayExact() {
         for hex in ["0065AE", "E3000F", "008D4F", "#9E2064"] {
             XCTAssertFalse(LineColors.blendsIn(hex, dark: true), hex)

@@ -118,7 +118,7 @@ fun shownClockTime(st: StopTime): Instant =
 fun departureDetailText(st: StopTime): String {
     val parts = mutableListOf<String>()
     st.serviceDetail?.let { parts += it }
-    st.place.track?.trim()?.takeIf { it.isNotEmpty() }?.let { parts += L10n.f("Pl. %@", it) }
+    st.place.track?.trim()?.takeIf { it.isNotEmpty() }?.let { parts += io.github.elija7580.publit.data.PlatformWord.short(it, st.mode) }
     parts += Fmt.time(shownClockTime(st), st.place.tz)
     return parts.joinToString(" · ")
 }

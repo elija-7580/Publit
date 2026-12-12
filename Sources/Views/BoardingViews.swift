@@ -30,7 +30,7 @@ struct BoardingLine: View {
     static func text(leg: Leg, walkSeconds: Int) -> String {
         let walks = walkSeconds >= walkWorthSaying
         var parts = [walks ? L10n.f("Walk to %@", leg.from.name) : L10n.f("Board at %@", leg.from.name)]
-        if let track = TransitLabels.clean(leg.from.track) { parts.append(L10n.f("Pl. %@", track)) }
+        if let track = TransitLabels.clean(leg.from.track) { parts.append(PlatformWord.short(track, mode: leg.mode)) }
         if walks { parts.append(Fmt.duration(seconds: walkSeconds)) }
         return parts.joined(separator: " · ")
     }
@@ -100,7 +100,7 @@ struct RouteFacts: View {
     /// "Unter-Meisling Ort · Pl. 3": the stop where the first ride starts, with its platform.
     static func stop(_ leg: Leg) -> String {
         var parts = [leg.from.name]
-        if let track = TransitLabels.clean(leg.from.track) { parts.append(L10n.f("Pl. %@", track)) }
+        if let track = TransitLabels.clean(leg.from.track) { parts.append(PlatformWord.short(track, mode: leg.mode)) }
         return parts.joined(separator: " · ")
     }
 }
@@ -146,12 +146,12 @@ struct BoardingSteps: View {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(legs.enumerated()), id: \.offset) { _, leg in
                     row(time: leg.startTime, tz: leg.from.tz, badge: leg,
-                        title: L10n.f("Board at %@", leg.from.name), track: leg.from.track,
+                        title: L10n.f("Board at %@", leg.from.name), track: leg.from.track, mode: leg.mode,
                         detail: leg.shownDirection.map { L10n.f("→ %@", $0) })
                 }
                 if let last = legs.last {
                     row(time: last.endTime, tz: last.to.tz, badge: nil,
-                        title: L10n.f("Get off at %@", last.to.name), track: last.to.track, detail: nil)
+                        title: L10n.f("Get off at %@", last.to.name), track: last.to.track, mode: last.mode, detail: nil)
                 }
             }
             .padding(.vertical, 2)
@@ -159,7 +159,7 @@ struct BoardingSteps: View {
         }
     }
 
-    private func row(time: Date, tz: String?, badge: Leg?, title: String, track: String?, detail: String?) -> some View {
+    private func row(time: Date, tz: String?, badge: Leg?, title: String, track: String?, mode: String? = nil, detail: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(Fmt.time(time, tz: tz))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
@@ -178,7 +178,7 @@ struct BoardingSteps: View {
                     Text(verbatim: title).font(.subheadline.weight(.medium)).lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let t = TransitLabels.clean(track) {
-                        Text(verbatim: "· " + L10n.f("Pl. %@", t)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(verbatim: "· " + PlatformWord.short(t, mode: mode)).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 if let detail {

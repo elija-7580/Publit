@@ -34,19 +34,35 @@ data class LiveRide(
     val scheduled: Instant, val mode: String, val tz: String? = null, val live: Boolean = false,
     /** Transitous' trip ID, for sources that look a ride up by its trip. */
     val tripId: String? = null,
-)
+    /**
+     * A train (any rail, metro) Transitous has no platform for. In Germany many reach it with live times but
+     * without one (Köln Hbf 12.12.2026: 3 of 30 trains had a platform, VRR had all of them).
+     */
+    val noTrack: Boolean = false,
+) {
+    companion object {
+        /** Modes whose platform matters and is posted at the station. */
+        fun needsTrack(mode: String, track: String?): Boolean =
+            track.isNullOrBlank() && io.github.elija7580.publit.data.PlatformWord.isRail(mode)
+    }
+}
 
 /** A departure as an extra source reports it. */
 data class LiveDeparture(
     val lines: List<String>, val destination: String? = null, val scheduled: Instant? = null, val expected: Instant? = null,
     val cancelled: Boolean = false, val track: String? = null, val alerts: List<Alert> = emptyList(),
+    /** The platform by the timetable, when the source tells it apart from today's (`track`). */
+    val plannedTrack: String? = null,
 )
 
 /** What a source knows about one ride. */
 data class LiveFix(
     val departure: Instant? = null, val arrival: Instant? = null, val cancelled: Boolean = false,
-    val track: String? = null, val alerts: List<Alert> = emptyList(), val source: String,
-) { val hasTimes get() = departure != null || cancelled }
+    val track: String? = null, val alerts: List<Alert> = emptyList(), val source: String, val plannedTrack: String? = null,
+) {
+    val hasTimes get() = departure != null || cancelled
+    val hasTrack get() = !track.isNullOrEmpty()
+}
 
 interface LiveSource {
     val name: String
@@ -56,7 +72,12 @@ interface LiveSource {
     val onlyWithoutLive: Boolean get() = false
     fun covers(ride: LiveRide): Boolean
     suspend fun fix(ride: LiveRide, now: Instant): LiveFix?
-    fun asks(ride: LiveRide, now: Instant) = !(onlyWithoutLive && ride.live) && ride.scheduled < now.plusSeconds(horizon) && covers(ride)
+    /** Also asked for a train with a live time but no platform from Transitous (`LiveRide.noTrack`). */
+    val fillsTracks: Boolean get() = false
+    fun asks(ride: LiveRide, now: Instant): Boolean {
+        val nothingToAdd = onlyWithoutLive && ride.live && !(fillsTracks && ride.noTrack)
+        return !nothingToAdd && ride.scheduled < now.plusSeconds(horizon) && covers(ride)
+    }
 }
 
 class GeoBox(val minLat: Double, val maxLat: Double, val minLon: Double, val maxLon: Double) {
@@ -164,7 +185,7 @@ object LiveMatch {
     /** A delay a board can mean, in minutes: within a day either way. */
     fun delayMinutes(n: Int?): Int? = n?.takeIf { it in -1440..1440 }
 
-    fun fix(d: LiveDeparture, source: String) = LiveFix(departure = d.expected, cancelled = d.cancelled, track = d.track, alerts = d.alerts, source = source)
+    fun fix(d: LiveDeparture, source: String) = LiveFix(departure = d.expected, cancelled = d.cancelled, track = d.track, alerts = d.alerts, source = source, plannedTrack = d.plannedTrack)
 }
 
 object LiveMerge {
@@ -193,7 +214,12 @@ object LiveMerge {
                     }, realTime = true, liveSource = fix.source)
             }
             if (fix.cancelled) l = l.copy(cancelled = true, liveSource = fix.source)
-            fix.track?.takeIf { it.isNotEmpty() }?.let { l = l.copy(from = l.from.copy(track = it)) }
+            if (fix.hasTimes) fix.track?.takeIf { it.isNotEmpty() }?.let { l = l.copy(from = l.from.copy(track = it)) }
+        }
+        // A platform where Transitous has none, also beside its own live time.
+        // With the planned one beside it, a change of platform shows as one.
+        if (l.from.track.isNullOrBlank()) fix.track?.takeIf { it.isNotEmpty() }?.let {
+            l = l.copy(from = l.from.copy(track = it, scheduledTrack = l.from.scheduledTrack?.takeIf { s -> s.isNotBlank() } ?: fix.plannedTrack?.takeIf { p -> p.isNotBlank() }))
         }
         return l.copy(alerts = adding(fix.alerts, leg.alerts))
     }
@@ -236,7 +262,10 @@ object LiveMerge {
                 s = s.copy(place = s.place.copy(departure = dep, arrival = arr), realTime = true, liveSource = fix.source)
             }
             if (fix.cancelled) s = s.copy(cancelled = true, liveSource = fix.source)
-            fix.track?.takeIf { it.isNotEmpty() }?.let { s = s.copy(place = s.place.copy(track = it)) }
+            if (fix.hasTimes) fix.track?.takeIf { it.isNotEmpty() }?.let { s = s.copy(place = s.place.copy(track = it)) }
+        }
+        if (s.place.track.isNullOrBlank()) fix.track?.takeIf { it.isNotEmpty() }?.let {
+            s = s.copy(place = s.place.copy(track = it, scheduledTrack = s.place.scheduledTrack?.takeIf { t -> t.isNotBlank() } ?: fix.plannedTrack?.takeIf { p -> p.isNotBlank() }))
         }
         return s.copy(place = s.place.copy(alerts = adding(fix.alerts, st.place.alerts)))
     }
@@ -250,10 +279,12 @@ object LiveOverlay {
     val sourceNames get() = sources.map { it.name }
 
     fun ride(leg: Leg) = LiveRide(leg.from.coordinate, leg.from.stopId, leg.from.name, listOfNotNull(leg.routeShortName, leg.displayName).filter { it.isNotEmpty() },
-        leg.headsign, leg.scheduledStartTime ?: leg.startTime, leg.mode, leg.from.tz, leg.realTime, leg.tripId)
+        leg.headsign, leg.scheduledStartTime ?: leg.startTime, leg.mode, leg.from.tz, leg.realTime, leg.tripId,
+        LiveRide.needsTrack(leg.mode, leg.from.track))
 
     fun ride(st: StopTime) = LiveRide(st.place.coordinate, st.place.stopId, st.place.name, listOfNotNull(st.routeShortName, st.displayName).filter { it.isNotEmpty() },
-        st.headsign, st.scheduledDepartureTime ?: st.departureTime, st.mode, st.place.tz, st.realTime, st.tripId)
+        st.headsign, st.scheduledDepartureTime ?: st.departureTime, st.mode, st.place.tz, st.realTime, st.tripId,
+        LiveRide.needsTrack(st.mode, st.place.track))
 
     fun wanted(r: LiveRide, now: Instant) = r.scheduled > now.minusSeconds(30 * 60) && sources.any { it.asks(r, now) }
 
@@ -265,7 +296,8 @@ object LiveOverlay {
             if (!src.asks(r, now)) continue
             val f = runCatching { src.fix(r, now) }.getOrNull() ?: continue
             alerts += f.alerts
-            if (result == null && f.hasTimes) result = f
+            // For a train without a platform, the platform alone is news too.
+            if (result == null && (f.hasTimes || (r.noTrack && f.hasTrack))) result = f
             if (result != null) break
         }
         if (result == null && alerts.isNotEmpty()) result = LiveFix(source = "")

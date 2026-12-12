@@ -30,6 +30,7 @@ struct SettingsView: View {
     @AppStorage(TabBar.ticketsKey) private var ticketsTab = true
     @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
+    @AppStorage(NearbyPrefs.hiddenLinesKey) private var nearbyHiddenLines = ""
     @Environment(FavoritesStore.self) private var favorites
     @State private var icloud = ICloudSync.shared
     @AppStorage(WatchSettings.ticketsKey) private var watchTickets = true
@@ -482,6 +483,28 @@ struct SettingsView: View {
         } footer: {
             if !hidden.isEmpty {
                 Text(L10n.t("Hidden from Nearby only. Search, the map and routes still use them."))
+            }
+        }
+        let hiddenLines = NearbyPrefs.hiddenLines(nearbyHiddenLines)
+        Section {
+            if hiddenLines.isEmpty {
+                Text(L10n.t("No hidden lines. Hide a line from the menu in Nearby (touch and hold)."))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(hiddenLines) { line in
+                HStack {
+                    Text(verbatim: line.name)
+                    Spacer()
+                    Button(L10n.t("Show again")) { nearbyHiddenLines = NearbyPrefs.removingLine(line, from: nearbyHiddenLines) }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("showLineAgain")
+                }
+            }
+        } header: {
+            Text(L10n.t("Hidden lines"))
+        } footer: {
+            if !hiddenLines.isEmpty {
+                Text(L10n.t("Hidden from Nearby only. Stop boards and routes still use them."))
             }
         }
     }

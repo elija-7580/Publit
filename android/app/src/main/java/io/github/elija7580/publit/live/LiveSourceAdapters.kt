@@ -474,6 +474,8 @@ object SearchChSource : LiveSource {
 class EFASource(override val name: String, private val endpoint: String, private val regions: List<String>) : LiveSource {
     override val horizon = 2 * 3600L
     override val onlyWithoutLive = true
+    /** The departure monitor has every train's platform ("9 D-G"), also where Transitous has none. */
+    override val fillsTracks = true
 
     companion object {
         private const val TZ = "Europe/Berlin"
@@ -511,7 +513,9 @@ class EFASource(override val name: String, private val endpoint: String, private
                     else alertWith(head, text, if ((J.str(info, "priority") ?: "").lowercase() in listOf("veryhigh", "high")) "SEVERE" else "WARNING")
                 }
                 LiveDeparture(lines, J.str(t?.optJSONObject("destination"), "name"), scheduled, if (monitored) iso(J.str(e, "departureTimeEstimated")) else null,
-                    cancelled, J.str(props, "platformName") ?: J.str(props, "platform"), alerts)
+                    cancelled, J.str(props, "platformName") ?: J.str(props, "platform"), alerts,
+                    // Only beside today's platform name: "9 D-G" planned, "7 D-G" today.
+                    plannedTrack = if (J.str(props, "platformName") != null) J.str(props, "plannedPlatformName") else null)
             }
         }
         return LiveMatch.best(ride, deps)?.let { LiveMatch.fix(it, name) }

@@ -54,11 +54,36 @@ object TripGuide {
         return maxOf(steps.size - 1, 0)
     }
 
+    /** How long after its (live) arrival a ride can still be the stage you are in. */
+    const val ABOARD_LIMIT_SECONDS = 30 * 60L
+    /** Closer than this to the stop where you get on or off, a fix says nothing about being on board. */
+    const val ABOARD_METRES = 300.0
+
+    /**
+     * Still riding although the clock says the ride is over (TripGuide.stillAboard on iOS; tester feedback
+     * 12.12.2026: a train held outside the station, no live times; the guide went on to the walk while he sat
+     * in it): your fix lies on the ride's line, between the stop you got on at and the one you get off at.
+     */
+    fun stillAboard(leg: Leg, now: Instant, location: LatLon): Boolean {
+        if (!leg.isTransit || now < leg.endTime || now > leg.endTime.plusSeconds(ABOARD_LIMIT_SECONDS)) return false
+        if (location.distanceTo(leg.to.coordinate) <= ABOARD_METRES || location.distanceTo(leg.from.coordinate) <= ABOARD_METRES) return false
+        val stops = leg.allStops
+        val gps = TripProgress.located(location, stops, leg.legGeometry?.mapPoints.orEmpty(), 100.0) ?: return false
+        val value = gps.stopValue(stops.size)
+        return value > 0 && value < (stops.size - 1).toDouble()
+    }
+
     /** The stage now. A fix moves it on when the stop is reached early, and back while the stop is still far away. */
     fun current(steps: List<GuideStep>, it: Itinerary, now: Instant, location: LatLon?): Int {
         val k = timeIndex(steps, it, now)
         val loc = location ?: return k
         val s = steps.getOrNull(k) ?: return k
+        // The stage right after a ride (walk, wait or arrival) does not begin while you are still in the vehicle.
+        if (s.kind != GuideStep.Kind.RIDE) {
+            val r = (k - 1 downTo 0).firstOrNull { steps[it].kind == GuideStep.Kind.RIDE }
+            val leg = r?.let { i -> it.legs.getOrNull(steps[i].legIndex) }
+            if (r != null && k - r <= 2 && leg != null && stillAboard(leg, now, loc)) return r
+        }
         if (s.kind == GuideStep.Kind.WALK && k + 1 < steps.size) {
             val next = steps[k + 1]
             val target = if (next.kind == GuideStep.Kind.WAIT) it.legs[next.legIndex].from.coordinate else it.legs[s.legIndex].to.coordinate
@@ -86,8 +111,11 @@ object TripGuide {
     fun ridePosition(leg: Leg, now: Instant, location: LatLon?): RidePosition {
         val stops = leg.allStops
         val byTime = TripProgress.at(now, stops)
-        if (location == null || now < leg.startTime.minusSeconds(60) || now > leg.endTime.plusSeconds(600)) return RidePosition(byTime, false)
+        if (location == null || now < leg.startTime.minusSeconds(60) || now > leg.endTime.plusSeconds(ABOARD_LIMIT_SECONDS)) return RidePosition(byTime, false)
         val gps = TripProgress.located(location, stops, leg.legGeometry?.mapPoints.orEmpty()) ?: return RidePosition(byTime, false)
+        // Late without live times: the clock is past the last stop, you are not.
+        if (stillAboard(leg, now, location)) return RidePosition(gps, true)
+        if (now > leg.endTime.plusSeconds(600)) return RidePosition(byTime, false)
         if (kotlin.math.abs(gps.stopValue(stops.size) - byTime.stopValue(stops.size)) > 3) return RidePosition(byTime, false)
         return RidePosition(gps, true)
     }
@@ -144,7 +172,7 @@ object TripGuide {
             val l = it.legs[i]
             val nowT = TransitLabels.clean(l.from.track); val planned = TransitLabels.clean(l.from.scheduledTrack)
             if (l.startTime > now && nowT != null && planned != null && TransitLabels.identity(nowT) != TransitLabels.identity(planned))
-                return GuideCue(GuideCue.Kind.PLATFORM, "pl|$i|$nowT", L10n.f("Platform change: %@ now leaves from platform %@.", l.lineName, nowT))
+                return GuideCue(GuideCue.Kind.PLATFORM, "pl|$i|$nowT", PlatformWord.fit(L10n.f("Platform change: %@ now leaves from platform %@.", l.lineName, nowT), l.mode))
         }
         // "U6 is 5 min late." in front of the stage's words, for the ride waited or walked to (Publit#300).
         fun withDelay(cue: GuideCue): GuideCue {
@@ -159,7 +187,7 @@ object TripGuide {
             GuideStep.Kind.WAIT -> {
                 val d = leg.shownDirection; val t = TransitLabels.clean(leg.from.track)
                 withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", when {
-                    d != null && t != null -> L10n.f("Take %@ towards %@ from platform %@", leg.lineName, d, t)
+                    d != null && t != null -> PlatformWord.fit(L10n.f("Take %@ towards %@ from platform %@", leg.lineName, d, t), leg.mode)
                     d != null -> L10n.f("Take %@ towards %@", leg.lineName, d)
                     else -> L10n.f("Take %@", leg.lineName)
                 }))

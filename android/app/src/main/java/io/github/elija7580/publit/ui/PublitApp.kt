@@ -637,6 +637,12 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                                     onClick = { menu = false; vm.setLess(state.less + kind) })
                             }
                             androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.t("Hide this stop")) }, onClick = { menu = false; vm.hide(group) })
+                            // A line that only fills the board (a citizens' bus at home): gone from Nearby around here.
+                            group.departures.filter { io.github.elija7580.publit.data.NearbyPrefs.lineKey(it) != null }
+                                .distinctBy { io.github.elija7580.publit.data.NearbyPrefs.lineKey(it) }.take(6).forEach { st ->
+                                    androidx.compose.material3.DropdownMenuItem(text = { Text(L10n.f("Hide line %@ in Nearby", st.lineName)) },
+                                        onClick = { menu = false; vm.hideLine(st) })
+                                }
                         }
                     }
                     // The arrow plans a route there from here, now.

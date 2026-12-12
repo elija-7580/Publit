@@ -27,6 +27,8 @@ struct NearbyView: View {
     /// Stops hidden for good (wish #38) and kinds shown less (wish #39), see `NearbyPrefs`.
     @AppStorage(NearbyPrefs.hiddenKey) private var storedHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var storedLess = ""
+    /// Lines hidden for good (tester feedback 12.12.2026), see `NearbyPrefs.HiddenLine`.
+    @AppStorage(NearbyPrefs.hiddenLinesKey) private var storedHiddenLines = ""
     @State private var lessOpen = false
     private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
     private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
@@ -119,6 +121,12 @@ struct NearbyView: View {
         .onChange(of: storedModes) {
             // Show the matching part of the current board at once, then ask the server for more.
             if let c = lastCenter { regroup(lastStopTimes, around: c) }
+        }
+        .onChange(of: storedHiddenLines) {
+            // A line hidden (or shown again): the board without it at once, then a fresh one,
+            // which looks further when nothing else leaves nearby.
+            if let c = lastCenter { regroup(lastStopTimes, around: c) }
+            Task { await load(force: true) }
         }
         .onAppear { isVisible = true; CalendarSuggestions.shared.refresh(here: location.coordinate) }
         .onDisappear { isVisible = false }
@@ -309,6 +317,16 @@ struct NearbyView: View {
                         DepartureRow(stopTime: st)
                     }
                     .linkIndicatorHidden()
+                    .contextMenu {
+                        // Gone from Nearby for good; Settings → Stations brings it back.
+                        if NearbyPrefs.lineKey(st) != nil {
+                            Button(role: .destructive) {
+                                withAnimation { storedHiddenLines = NearbyPrefs.addingLine(st, to: storedHiddenLines) }
+                            } label: {
+                                Label(L10n.f("Hide line %@ in Nearby", st.lineName), systemImage: "eye.slash")
+                            }
+                        }
+                    }
                 }
             }
             NavigationLink {
@@ -424,14 +442,16 @@ struct NearbyView: View {
         guard here.distance(to: last.center) < 400 else { return }
         let filter = filter
         seenGroups = Set(ModeGroup.present(in: last.response.stopTimes.map(\.mode)))
-        groups = StopGrouping.group(StopTime.upcoming(last.response.stopTimes).filter { filter.allows($0.mode) }, around: here)
+        let lines = NearbyPrefs.hiddenLines(storedHiddenLines)
+        groups = StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(last.response.stopTimes), lines: lines).filter { filter.allows($0.mode) }, around: here)
         farDistance = Self.far(groups)
         if !groups.isEmpty { app.firstBoardReady = true }
     }
 
     private func regroup(_ stopTimes: [StopTime], around here: LatLon) {
         let filter = filter
-        groups = OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { filter.allows($0.mode) }, around: here))
+        let lines = NearbyPrefs.hiddenLines(storedHiddenLines)
+        groups = OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { filter.allows($0.mode) }, around: here))
         farDistance = Self.far(groups)
     }
 
@@ -451,8 +471,9 @@ struct NearbyView: View {
         lastCenter = here
         // The filter may have changed while the request ran: keep to the current one.
         let current = self.filter
+        let lines = NearbyPrefs.hiddenLines(storedHiddenLines)
         let regrouped = await Task.detached(priority: .userInitiated) {
-            OwnTimetables.networkFirst(StopGrouping.group(StopTime.upcoming(stopTimes).filter { current.allows($0.mode) }, around: here))
+            OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here))
         }.value
         guard !Task.isCancelled else { return }
         HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
@@ -486,7 +507,9 @@ struct NearbyView: View {
             // listed with its walking time instead of an empty "no departures".
             var res = StopTimesResponse(stopTimes: [], place: nil, nextPageCursor: nil)
             var radius = 0
-            for r in Reach.nearbyRadii where res.stopTimes.isEmpty {
+            // Hidden lines do not count: where only a hidden bus leaves nearby, the board looks further.
+            let hiddenLines = NearbyPrefs.hiddenLines(storedHiddenLines)
+            for r in Reach.nearbyRadii where NearbyPrefs.visible(res.stopTimes, lines: hiddenLines).isEmpty {
                 radius = r
                 res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40, modes: filter.apiValue, overlay: false)
                 try Task.checkCancellation()
@@ -929,8 +952,8 @@ struct LineAtStopRow: View {
                         // Which way it goes: the next stop (and platform) under a destination you may not know.
                         if let next = dir.departures.lazy.compactMap(\.nextStopName).first {
                             Text(verbatim: [L10n.f("Next: %@", next),
-                                            dir.departures.first.flatMap { TransitLabels.clean($0.place.track) }
-                                                .map { L10n.f("Platform %@", $0) }]
+                                            dir.departures.first.flatMap { st in TransitLabels.clean(st.place.track)
+                                                .map { PlatformWord.long($0, mode: st.mode) } }]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                         }

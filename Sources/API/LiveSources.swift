@@ -27,6 +27,14 @@ struct LiveRide: Sendable, Hashable {
     var live = false
     /// Transitous' trip ID, for sources that can look a ride up by its trip.
     var tripId: String? = nil
+    /// A train (any rail, metro) Transitous has no platform for. In Germany many reach it with live
+    /// times but without one (Köln Hbf 12.12.2026: 3 of 30 trains had a platform, VRR had all of them).
+    var noTrack = false
+
+    /// Modes whose platform matters and is posted at the station.
+    static func needsTrack(mode: String, track: String?) -> Bool {
+        TransitLabels.clean(track) == nil && PlatformWord.isRail(mode)
+    }
 }
 
 /// A departure as an extra source reports it.
@@ -39,6 +47,8 @@ struct LiveDeparture: Sendable, Hashable {
     var expected: Date? = nil
     var cancelled = false
     var track: String? = nil
+    /// The platform by the timetable, when the source tells it apart from today's (`track`).
+    var plannedTrack: String? = nil
     var alerts: [Alert] = []
 }
 
@@ -48,10 +58,12 @@ struct LiveFix: Sendable, Hashable {
     var arrival: Date? = nil
     var cancelled = false
     var track: String? = nil
+    var plannedTrack: String? = nil
     var alerts: [Alert] = []
     var source: String
 
     var hasTimes: Bool { departure != nil || cancelled }
+    var hasTrack: Bool { !(track ?? "").isEmpty }
 }
 
 protocol LiveSource: Sendable {
@@ -63,14 +75,18 @@ protocol LiveSource: Sendable {
     func fix(for ride: LiveRide, now: Date) async throws -> LiveFix?
     /// Only asked for rides without a live time from Transitous (it adds no alerts worth a request).
     var onlyWithoutLive: Bool { get }
+    /// Also asked for a train with a live time but no platform from Transitous (`LiveRide.noTrack`).
+    var fillsTracks: Bool { get }
 }
 
 extension LiveSource {
     var onlyWithoutLive: Bool { false }
+    var fillsTracks: Bool { false }
 
     /// Covers the ride and is worth asking about it now.
     func asks(_ ride: LiveRide, now: Date) -> Bool {
-        !(onlyWithoutLive && ride.live) && ride.scheduled < now.addingTimeInterval(horizon) && covers(ride)
+        let nothingToAdd = onlyWithoutLive && ride.live && !(fillsTracks && ride.noTrack)
+        return !nothingToAdd && ride.scheduled < now.addingTimeInterval(horizon) && covers(ride)
     }
 }
 
@@ -185,7 +201,7 @@ enum LiveMatch {
     }
 
     static func fix(_ d: LiveDeparture, source: String) -> LiveFix {
-        LiveFix(departure: d.expected, cancelled: d.cancelled, track: d.track, alerts: d.alerts, source: source)
+        LiveFix(departure: d.expected, cancelled: d.cancelled, track: d.track, plannedTrack: d.plannedTrack, alerts: d.alerts, source: source)
     }
 }
 
@@ -219,7 +235,13 @@ enum LiveMerge {
                 l.cancelled = true
                 l.liveSource = fix.source
             }
-            if let t = fix.track, !t.isEmpty { l.from.track = t }
+            if fix.hasTimes, let t = fix.track, !t.isEmpty { l.from.track = t }
+        }
+        // A platform where Transitous has none, also beside its own live time.
+        if TransitLabels.clean(l.from.track) == nil, let t = fix.track, !t.isEmpty {
+            l.from.track = t
+            // With the planned one beside it, a change of platform shows as one ("Platform changed (was 7)").
+            if TransitLabels.clean(l.from.scheduledTrack) == nil, let p = TransitLabels.clean(fix.plannedTrack) { l.from.scheduledTrack = p }
         }
         l.alerts = adding(fix.alerts, to: leg.alerts)
         return l
@@ -288,7 +310,11 @@ enum LiveMerge {
                 s.liveSource = fix.source
             }
             if fix.cancelled { s.cancelled = true; s.liveSource = fix.source }
-            if let t = fix.track, !t.isEmpty { s.place.track = t }
+            if fix.hasTimes, let t = fix.track, !t.isEmpty { s.place.track = t }
+        }
+        if TransitLabels.clean(s.place.track) == nil, let t = fix.track, !t.isEmpty {
+            s.place.track = t
+            if TransitLabels.clean(s.place.scheduledTrack) == nil, let p = TransitLabels.clean(fix.plannedTrack) { s.place.scheduledTrack = p }
         }
         s.place.alerts = adding(fix.alerts, to: st.place.alerts)
         return s
@@ -312,14 +338,14 @@ enum LiveOverlay {
         LiveRide(point: leg.from.coordinate, stopId: leg.from.stopId, stopName: leg.from.name,
                  lines: [leg.routeShortName, leg.displayName].compactMap { $0 }.filter { !$0.isEmpty },
                  headsign: leg.headsign, scheduled: leg.scheduledStartTime, mode: leg.mode, tz: leg.from.tz, live: leg.realTime,
-                 tripId: leg.tripId)
+                 tripId: leg.tripId, noTrack: LiveRide.needsTrack(mode: leg.mode, track: leg.from.track))
     }
 
     static func ride(_ st: StopTime) -> LiveRide {
         LiveRide(point: st.place.coordinate, stopId: st.place.stopId, stopName: st.place.name,
                  lines: [st.routeShortName, st.displayName].compactMap { $0 }.filter { !$0.isEmpty },
                  headsign: st.headsign, scheduled: st.scheduledDepartureTime ?? st.departureTime, mode: st.mode, tz: st.place.tz,
-                 live: st.realTime, tripId: st.tripId)
+                 live: st.realTime, tripId: st.tripId, noTrack: LiveRide.needsTrack(mode: st.mode, track: st.place.track))
     }
 
     static func wanted(_ ride: LiveRide, now: Date) -> Bool {
@@ -335,7 +361,8 @@ enum LiveOverlay {
         for source in sources where source.asks(ride, now: now) {
             guard let f = try? await source.fix(for: ride, now: now) else { continue }
             alerts += f.alerts
-            if result == nil, f.hasTimes { result = f }
+            // Times from the first source that has them; for a train without a platform, the platform alone is news too.
+            if result == nil, f.hasTimes || (ride.noTrack && f.hasTrack) { result = f }
             if result != nil { break }
         }
         if result == nil, !alerts.isEmpty { result = LiveFix(source: "") }

@@ -134,6 +134,29 @@ object ModeStyle {
 /** What a mode looks like as an icon; the UI turns it into a Material icon (`modeIcon`). */
 enum class ModeSymbol { WALK, BIKE, CAR, BUS, TRAM, SUBWAY, SUBURBAN, FERRY, AIRPLANE, CABLE_CAR, TRAIN, OTHER }
 
+/**
+ * The word for where a vehicle leaves from (iOS `PlatformWord`, tester feedback 12.12.2026: "Steig → Gleis?").
+ * In German a train, S-Bahn or U-Bahn leaves from a "Gleis", a bus or tram from a "Steig". The catalog's texts use
+ * the general word ("Platform", German "Steig"); for a ride on rails it is swapped for the rail word
+ * ("Platform (train)", German "Gleis"). Where a language has one word for both, nothing changes.
+ */
+object PlatformWord {
+    fun isRail(mode: String?): Boolean =
+        mode != null && ("RAIL" in mode || mode in setOf("SUBURBAN", "SUBWAY", "METRO", "LONG_DISTANCE"))
+
+    /** A finished text about a platform, in the words of the ride's kind. */
+    fun fit(text: String, mode: String?): String =
+        if (!isRail(mode)) text else swap(text, io.github.elija7580.publit.core.L10n.t("Platform"), io.github.elija7580.publit.core.L10n.t("Platform (train)"))
+
+    fun swap(text: String, general: String, rail: String): String =
+        if (general == rail || general.isEmpty() || rail.isEmpty() || rail == "Platform (train)") text else text.replace(general, rail)
+
+    /** "Platform 5" ("Gleis 5", "Steig 5"). */
+    fun long(track: String, mode: String?): String = fit(io.github.elija7580.publit.core.L10n.f("Platform %@", track), mode)
+    /** "Pl. 5". */
+    fun short(track: String, mode: String?): String = fit(io.github.elija7580.publit.core.L10n.f("Pl. %@", track), mode)
+}
+
 /** A headsign is the vehicle's advertised direction, not the passenger's stop. */
 object TransitLabels {
     fun clean(value: String?): String? = value?.trim()?.takeIf { it.isNotEmpty() }

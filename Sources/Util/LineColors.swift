@@ -75,12 +75,19 @@ enum LineColors {
         return contrast(c, dark ? darkSurface : lightSurface) < minimumSurfaceContrast
     }
 
+    /// A thin line on a dark ground needs more than a badge's edge (tester feedback 12.12.2026: "some
+    /// routes can hardly be seen in the dark theme"): dark blues, reds and greens between 1.8:1 and
+    /// 2.3:1 (#00458A, #A9001E, #006400) were left as they were and nearly gone on a dark map or
+    /// card. Ordinary line colours from 2.3:1 up (#9E2064, U-Bahn blue #0065AE) stay exact.
+    static let minimumDarkStrokeContrast = 2.3
+
     /// For lines, bars and dots drawn without a badge: the operator's colour, lifted towards
     /// white (dark mode) or black (light mode) only as far as needed to stand out. Badges keep the
     /// exact colour and get an edge instead (`blendsIn`).
     static func strokeHex(_ hex: String, dark: Bool) -> String {
         guard let c = RGB(hex: hex) else { return normalized(hex) }
         let surface = dark ? darkSurface : lightSurface
+        let minimumSurfaceContrast = dark ? minimumDarkStrokeContrast : Self.minimumSurfaceContrast
         guard contrast(c, surface) < minimumSurfaceContrast else { return normalized(hex) }
         let target = dark ? white : black
         for step in 1...20 {
