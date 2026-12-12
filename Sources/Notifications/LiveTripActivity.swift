@@ -63,7 +63,7 @@ enum LiveTripActivity {
             state.detail = state.detail.isEmpty ? short : short + " · " + state.detail
         }
         if let departing, s.phase != .cancelled, s.phase != .arrived {
-            state.platform = TransitLabels.clean(departing.from.track).map { L10n.f("Pl. %@", $0) }
+            state.platform = TransitLabels.clean(departing.from.track).map { PlatformWord.short($0, mode: departing.mode) }
             state.platformChanged = departing.from.platformChange != nil ? true : nil
             if riding {
                 state.then = L10n.f("Then: %@", L10n.f("%@ at %@", departing.lineName, Fmt.time(departing.startTime, tz: departing.from.tz)))

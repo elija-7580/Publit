@@ -102,6 +102,9 @@ struct TransferInfo: Equatable, Sendable {
     let toLevel: Double?
     let walkSeconds: Int
     let spareSeconds: Int
+    /// Kinds of the two rides, for the platform's word ("Gleis" or "Steig", `PlatformWord`).
+    var fromMode: String? = nil
+    var toMode: String? = nil
 
     /// The change before the transit leg at `legIndex`; nil when no vehicle comes before it.
     init?(before legIndex: Int, in it: Itinerary) {
@@ -111,6 +114,8 @@ struct TransferInfo: Equatable, Sendable {
         let walks = it.legs[(p + 1)..<legIndex].filter { !$0.isTransit }
         fromLine = arriving.lineName
         toLine = departing.lineName
+        fromMode = arriving.mode
+        toMode = departing.mode
         fromService = arriving.serviceDetail
         toService = departing.serviceDetail
         fromDirection = arriving.shownDirection
@@ -142,9 +147,13 @@ struct TransferInfo: Equatable, Sendable {
     /// "From platform 1 to platform 7"; nil when neither is known.
     var platforms: String? {
         switch (fromTrack, toTrack) {
-        case let (a?, b?) where !changesStation && TransitLabels.identity(a) == TransitLabels.identity(b): return L10n.f("Same platform %@", b)
-        case let (a?, b?): return L10n.f("From platform %@ to platform %@", a, b)
-        case let (nil, b?): return L10n.f("To platform %@", b)
+        case let (a?, b?) where !changesStation && TransitLabels.identity(a) == TransitLabels.identity(b):
+            return PlatformWord.f("Same platform %@", b, mode: toMode)
+        // From a bus bay to a train's track: two words in German, so only swapped when both rides are of one kind.
+        case let (a?, b?):
+            return PlatformWord.f("From platform %@ to platform %@", a, b,
+                                    mode: PlatformWord.isRail(fromMode) == PlatformWord.isRail(toMode) ? toMode : nil)
+        case let (nil, b?): return PlatformWord.f("To platform %@", b, mode: toMode)
         case let (a?, nil): return L10n.transfer("From platform %@", a)
         default: return nil
         }
@@ -221,7 +230,8 @@ enum GuideCues {
         let leg = it.legs[step.legIndex]
         if let i = platformLeg(step, it), it.legs[i].startTime > now, let change = it.legs[i].from.platformChange {
             return GuideCue(kind: .platform, key: "pl|\(i)|\(change.now)",
-                            text: L10n.f("Platform change: %@ now leaves from platform %@.", it.legs[i].lineName, change.now))
+                            text: PlatformWord.f("Platform change: %@ now leaves from platform %@.", it.legs[i].lineName, change.now,
+                                                   mode: it.legs[i].mode))
         }
         switch step.kind {
         case .walk:
@@ -238,7 +248,7 @@ enum GuideCues {
             let line = leg.lineName
             let text: String
             switch (leg.shownDirection, TransitLabels.clean(leg.from.track)) {
-            case let (d?, t?): text = L10n.f("Take %@ towards %@ from platform %@", line, d, t)
+            case let (d?, t?): text = PlatformWord.f("Take %@ towards %@ from platform %@", line, d, t, mode: leg.mode)
             case let (d?, nil): text = L10n.f("Take %@ towards %@", line, d)
             default: text = L10n.f("Take %@", line)
             }

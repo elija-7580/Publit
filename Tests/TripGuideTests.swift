@@ -33,6 +33,39 @@ final class TripGuideTests: XCTestCase {
                          transfers: 1, legs: legs)
     }
 
+    /// Tester feedback 12.12.2026: the train stood outside the station (no live times), and the guide
+    /// went on to the walk while he was still in it.
+    func testRideStaysTheStageWhileYouAreStillOnBoardAfterItsArrivalTime() throws {
+        let it = try trip()
+        let steps = TripGuide.steps(it)
+        let ride = try XCTUnwrap(steps.firstIndex { $0.kind == .ride && $0.legIndex == 1 })
+        let onTheLine = LatLon(lat: 48, lon: 11.022)
+        XCTAssertEqual(TripGuide.timeIndex(steps, it, at: at(21)), ride + 1, "by the clock the ride is over")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: onTheLine), ride, "between B and C: still riding")
+        XCTAssertTrue(TripGuide.ridePosition(it.legs[1], at: at(21), location: onTheLine).fromGPS)
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: LatLon(lat: 48, lon: 11.040)), ride + 1, "at the stop: got off")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: LatLon(lat: 48.01, lon: 11.022)), ride + 1, "away from the line")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: nil), ride + 1, "no fix: the clock")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(55), location: onTheLine), TripGuide.timeIndex(steps, it, at: at(55)),
+                       "half an hour later the fix no longer holds the ride")
+        XCTAssertFalse(TripGuide.stillAboard(it.legs[1], at: at(15), location: onTheLine), "during the ride the clock is right anyway")
+    }
+
+    /// Tester feedback 12.12.2026: a section by car showed 1 min for a drive of 15 min.
+    func testStreetRouteFasterThanAnyCarIsNotShown() throws {
+        let from = LatLon(lat: 51.9607, lon: 7.6261), to = LatLon(lat: 51.906, lon: 7.659)   // 6.5 km apart
+        func route(_ seconds: Int) throws -> Itinerary {
+            let l = try leg("CAR", ("A", 7.6261), ("B", 7.659), start: 0, end: seconds / 60)
+            return Itinerary(id: "c", duration: seconds, startTime: l.startTime, endTime: l.endTime, transfers: 0, legs: [l])
+        }
+        XCTAssertFalse(TransitousClient.plausibleStreetRoute(try route(60), from: from, to: to, mode: "CAR"))
+        XCTAssertTrue(TransitousClient.plausibleStreetRoute(try route(683), from: from, to: to, mode: "CAR"))
+        XCTAssertFalse(TransitousClient.plausibleStreetRoute(try route(300), from: from, to: to, mode: "BIKE"))
+        XCTAssertTrue(TransitousClient.plausibleStreetRoute(try route(1500), from: from, to: to, mode: "BIKE"))
+        XCTAssertTrue(TransitousClient.plausibleStreetRoute(try route(30), from: from, to: LatLon(lat: 51.9612, lon: 7.63), mode: "CAR"),
+                      "a short hop may take half a minute")
+    }
+
     /// Treporti: 81 min on foot to the pier at the destination, then the ferry to Burano and back.
     func testRouteThatPassesTheDestinationIsADetour() throws {
         let legs = [try leg("WALK", ("Cavallino", 11.000), ("Treporti", 11.068), start: 0, end: 81),

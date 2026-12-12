@@ -210,7 +210,7 @@ private fun openCalendar(ctx: Context, trip: SavedTrip) {
             append(Fmt.time(leg.startTime, leg.from.tz)).append(' ').append(leg.lineName)
             leg.headsign?.takeIf { it.isNotEmpty() }?.let { append(" → ").append(it) }
             append(", ").append(leg.from.name)
-            leg.from.track?.takeIf { it.isNotEmpty() }?.let { append(" (").append(L10n.f("Pl. %@", it)).append(")") }
+            leg.from.track?.takeIf { it.isNotEmpty() }?.let { append(" (").append(io.github.elija7580.publit.data.PlatformWord.short(it, leg.mode)).append(")") }
             append(" – ").append(leg.to.name).append(' ').append(Fmt.time(leg.endTime, leg.to.tz))
         }
     }

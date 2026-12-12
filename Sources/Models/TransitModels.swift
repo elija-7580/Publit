@@ -92,7 +92,7 @@ struct Place: Codable, Hashable, Sendable {
     let scheduledArrival: Date?
     let scheduledDeparture: Date?
     var track: String?
-    let scheduledTrack: String?
+    var scheduledTrack: String?
     var cancelled: Bool?
     var alerts: [Alert]?
     /// MOTIS event-level time source. Optional for older feeds and saved trips.

@@ -134,6 +134,36 @@ object ModeStyle {
 /** What a mode looks like as an icon; the UI turns it into a Material icon (`modeIcon`). */
 enum class ModeSymbol { WALK, BIKE, CAR, BUS, TRAM, SUBWAY, SUBURBAN, FERRY, AIRPLANE, CABLE_CAR, TRAIN, OTHER }
 
+/**
+ * The word for where a vehicle leaves from (iOS `PlatformWord`, tester feedback 12.12.2026: "Steig → Gleis?").
+ * In German a train, S-Bahn or U-Bahn leaves from a "Gleis", a bus or tram from a "Steig". The catalog's texts use
+ * the general word ("Platform", German "Steig"); for a ride on rails it is swapped for the rail word
+ * ("Platform (train)", German "Gleis"). Where a language has one word for both, nothing changes.
+ */
+object PlatformWord {
+    fun isRail(mode: String?): Boolean =
+        mode != null && ("RAIL" in mode || mode in setOf("SUBURBAN", "SUBWAY", "METRO", "LONG_DISTANCE"))
+
+    /** A finished text about a platform, in the words of the ride's kind. */
+    fun fit(text: String, mode: String?): String =
+        if (!isRail(mode)) text else swap(text, io.github.elija7580.publit.core.L10n.t("Platform"), io.github.elija7580.publit.core.L10n.t("Platform (train)"))
+
+    /**
+     * A catalog text with arguments: the word is swapped in the text itself, before line, stop and direction
+     * names are filled in, so a train towards "Steigerwald" keeps its name (iOS `PlatformWord.f`).
+     */
+    fun f(mode: String?, key: String, vararg args: Any): String = io.github.elija7580.publit.core.L10n.filled(fit(io.github.elija7580.publit.core.L10n.t(key), mode), *args)
+
+    /** Only for texts without names in them (catalog texts before their arguments are filled in). */
+    fun swap(text: String, general: String, rail: String): String =
+        if (general == rail || general.isEmpty() || rail.isEmpty() || rail == "Platform (train)") text else text.replace(general, rail)
+
+    /** "Platform 5" ("Gleis 5", "Steig 5"). */
+    fun long(track: String, mode: String?): String = f(mode, "Platform %@", track)
+    /** "Pl. 5". */
+    fun short(track: String, mode: String?): String = f(mode, "Pl. %@", track)
+}
+
 /** A headsign is the vehicle's advertised direction, not the passenger's stop. */
 object TransitLabels {
     fun clean(value: String?): String? = value?.trim()?.takeIf { it.isNotEmpty() }

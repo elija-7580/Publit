@@ -15,8 +15,9 @@ enum TripChangeAlert {
             let id: String
             switch change {
             case .platform(let i, let line, let c):
-                content.title = L10n.t("Platform changed")
-                content.body = L10n.f("%@ now leaves from platform %@ (instead of %@).", line, c.now, c.scheduled)
+                let mode = new.legs.indices.contains(i) ? new.legs[i].mode : nil
+                content.title = PlatformWord.fit(L10n.t("Platform changed"), mode: mode)
+                content.body = PlatformWord.f("%@ now leaves from platform %@ (instead of %@).", line, c.now, c.scheduled, mode: mode)
                 id = "change|\(tripId)|\(i)|pl|\(c.now)"
             case .cancelled(let i, let line, let stop):
                 content.title = L10n.t("Connection cancelled")

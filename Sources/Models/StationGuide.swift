@@ -184,8 +184,8 @@ struct ChangeGuide: Sendable {
 
     /// "Platform 3 → Platform 7" (or the stop names where there are no platforms).
     var headline: String {
-        let from = TransitLabels.clean(arriving.to.track).map { L10n.f("Platform %@", $0) } ?? arriving.to.name
-        let to = TransitLabels.clean(departing.from.track).map { L10n.f("Platform %@", $0) } ?? departing.from.name
+        let from = TransitLabels.clean(arriving.to.track).map { PlatformWord.long($0, mode: arriving.mode) } ?? arriving.to.name
+        let to = TransitLabels.clean(departing.from.track).map { PlatformWord.long($0, mode: departing.mode) } ?? departing.from.name
         return "\(from) → \(to)"
     }
 }

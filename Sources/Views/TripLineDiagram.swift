@@ -75,7 +75,7 @@ struct TripLineDiagram: View {
                    top: i == 0 ? .none : .dots, bottom: .line(done: doneAfter || ridingThis),
                    node: waitingHere ? .you : .station, color: color, done: doneBefore, fill: boardFill,
                    action: { if let wait { onShow(wait) } }) {
-            stationText(leg.from.name, platform: leg.from.track, changed: leg.from.platformChange != nil)
+            stationText(leg.from.name, platform: leg.from.track, changed: leg.from.platformChange != nil, mode: leg.mode)
         }
         .listRowBackground(boardFill)
         // The ride: line, direction, stops folded or open.
@@ -123,7 +123,7 @@ struct TripLineDiagram: View {
                    top: .line(done: doneAfter), bottom: i == itinerary.legs.count - 1 ? .none : .dots,
                    node: .station, color: color, done: doneAfter, fill: rideFill, action: { if let ride { onShow(ride) } }) {
             VStack(alignment: .leading, spacing: 4) {
-                stationText(leg.to.name, platform: leg.to.track, changed: leg.to.platformChange != nil)
+                stationText(leg.to.name, platform: leg.to.track, changed: leg.to.platformChange != nil, mode: leg.mode)
                 if let advice = ExitAdvice.forRide(i, in: itinerary.legs), advice.short != nil {
                     ExitAdviceLine(advice: advice).font(.footnote)
                 }
@@ -169,12 +169,12 @@ struct TripLineDiagram: View {
         .listRowBackground(fill(step))
     }
 
-    private func stationText(_ name: String, platform: String?, changed: Bool) -> some View {
+    private func stationText(_ name: String, platform: String?, changed: Bool, mode: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(verbatim: name).font(.subheadline.weight(.semibold)).lineLimit(2)
             Spacer(minLength: 4)
             if let track = TransitLabels.clean(platform) {
-                Text(verbatim: L10n.f("Pl. %@", track))
+                Text(verbatim: PlatformWord.short(track, mode: mode))
                     .font(.footnote.weight(changed ? .bold : .regular))
                     .foregroundStyle(changed ? Color.delay : Color.secondary)
                     .fixedSize()

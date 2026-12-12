@@ -480,7 +480,7 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
                                 next != null -> {
                                     Text(Fmt.time(next.startTime, next.from.tz), color = ink.muted, fontSize = 13.sp, maxLines = 1)
                                     LiveGlance.platform(GuideStep(GuideStep.Kind.WAIT, tile.legIndex), it)?.let { p ->
-                                        Text(L10n.f("Platform %@", p.text), color = if (p.changed) ink.delay else ink.ink, fontSize = 13.sp,
+                                        Text(io.github.elija7580.publit.data.PlatformWord.long(p.text, next.mode), color = if (p.changed) ink.delay else ink.ink, fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold, maxLines = 1)
                                     }
                                 }
@@ -521,14 +521,14 @@ private fun platformChange(p: Place): Pair<String, String>? {
 }
 
 @Composable
-private fun PlatformLine(p: Place, big: Boolean) {
+private fun PlatformLine(p: Place, big: Boolean, mode: String? = null) {
     val ink = LocalInk.current
     val change = platformChange(p)
     val track = change?.first ?: TransitLabels.clean(p.track) ?: return
-    Text(L10n.f("Platform %@", track), fontWeight = FontWeight.Bold, fontSize = if (big) 20.sp else 14.sp,
+    Text(io.github.elija7580.publit.data.PlatformWord.long(track, mode), fontWeight = FontWeight.Bold, fontSize = if (big) 20.sp else 14.sp,
         color = if (change != null) ink.delay else ink.ink,
         modifier = Modifier.background(if (change != null) ink.delay.copy(alpha = 0.15f) else ink.fill, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
-    change?.let { c -> Text(L10n.f("Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+    change?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.f(mode, "Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
 }
 
 /** A compass row: which way to go, north up (HeadingRow without a compass on iOS). */
@@ -577,9 +577,9 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
         next?.let { n ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 LineBadge(n); Text(departure(n, now), fontSize = 15.sp)
-                TransitLabels.clean(n.from.track)?.let { t -> Text("· " + L10n.f("Platform %@", t), fontSize = 15.sp, color = if (platformChange(n.from) != null) ink.delay else ink.muted, fontWeight = if (platformChange(n.from) != null) FontWeight.Bold else FontWeight.Normal) }
+                TransitLabels.clean(n.from.track)?.let { t -> Text("· " + io.github.elija7580.publit.data.PlatformWord.long(t, n.mode), fontSize = 15.sp, color = if (platformChange(n.from) != null) ink.delay else ink.muted, fontWeight = if (platformChange(n.from) != null) FontWeight.Bold else FontWeight.Normal) }
             }
-            platformChange(n.from)?.let { c -> Text(L10n.f("Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+            platformChange(n.from)?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.f(n.mode, "Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             val spare = n.startTime.epochSecond - now.epochSecond - walkSeconds
             if (spare < 60 && n.startTime > now) Text(L10n.t("Walk faster to make it."), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             // No second start needed: walk, wait and ride are one trip (tester feedback, 2 Dec 2026; iOS build 132).
@@ -655,7 +655,7 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
             else if (leg.realTime) Text(L10n.t("On time"), color = ink.live, fontWeight = FontWeight.SemiBold)
         }
         Text(leg.from.name, fontSize = 15.sp)
-        PlatformLine(leg.from, big = true)
+        PlatformLine(leg.from, big = true, mode = leg.mode)
         if ((leg.mode == "BUS" || leg.mode == "COACH") && (leg.routeShortName ?: "").uppercase().let { n -> n.startsWith("SEV") || n.startsWith("EV") || n.contains("ERSATZ") }) Text(L10n.t("Rail replacement bus"), color = ink.delay, fontWeight = FontWeight.SemiBold)
         if (leg.cancelled == true) Text(L10n.t("This trip is cancelled."), color = ink.danger, fontWeight = FontWeight.SemiBold)
         CrowdingLine(leg)
@@ -1101,7 +1101,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                 DiagramRow(Fmt.time(leg.startTime, leg.from.tz), delayOf(leg.startTime, leg.scheduledStartTime), if (i == 0) Rail.NONE else Rail.DOTS,
                     if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, if (waitingHere) RailNode.YOU else RailNode.STATION, color, doneBefore,
                     // A ride shown above is one block from the station you get on at to the one you get off at.
-                    selected = wait == shown || (ride != null && ride == shown), onClick = { wait?.let(onShow) }) { StationLine(leg.from.name, leg.from.track) }
+                    selected = wait == shown || (ride != null && ride == shown), onClick = { wait?.let(onShow) }) { StationLine(leg.from.name, leg.from.track, leg.mode) }
                 DiagramRow(null, top = if (doneAfter || ridingThis) Rail.DONE else Rail.LINE, bottom = if (doneAfter) Rail.DONE else Rail.LINE,
                     node = RailNode.NONE, color = color, done = doneAfter, selected = ride == shown,
                     onClick = { if (ridingThis) folded = if (i in folded) folded - i else folded + i else unfolded = if (i in unfolded) unfolded - i else unfolded + i }) {
@@ -1127,7 +1127,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                 DiagramRow(Fmt.time(leg.endTime, leg.to.tz), delayOf(leg.endTime, leg.scheduledEndTime), if (doneAfter) Rail.DONE else Rail.LINE,
                     if (i == it.legs.lastIndex) Rail.NONE else Rail.DOTS, RailNode.STATION, color, doneAfter, selected = ride == shown, onClick = { ride?.let(onShow) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        StationLine(leg.to.name, leg.to.track)
+                        StationLine(leg.to.name, leg.to.track, leg.mode)
                         key(exitsLoaded) { ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
                     }
                 }
@@ -1158,10 +1158,10 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
 }
 
 @Composable
-private fun StationLine(name: String, track: String?) {
+private fun StationLine(name: String, track: String?, mode: String? = null) {
     val ink = LocalInk.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        TransitLabels.clean(track)?.let { t -> Spacer(Modifier.width(6.dp)); Text(L10n.f("Pl. %@", t), color = ink.muted, fontSize = 13.sp) }
+        TransitLabels.clean(track)?.let { t -> Spacer(Modifier.width(6.dp)); Text(io.github.elija7580.publit.data.PlatformWord.short(t, mode), color = ink.muted, fontSize = 13.sp) }
     }
 }

@@ -65,10 +65,18 @@ object LineColors {
         return contrast(c, if (dark) darkSurface else lightSurface) < MINIMUM_SURFACE_CONTRAST
     }
 
+    /**
+     * A thin line on a dark ground needs more than a badge's edge (tester feedback 12.12.2026: "some routes can
+     * hardly be seen in the dark theme"): dark blues, reds and greens between 1.8:1 and 2.3:1 were left as they
+     * were. Ordinary line colours from 2.3:1 up (#9E2064, U-Bahn blue #0065AE) stay exact (iOS LineColors).
+     */
+    const val MINIMUM_DARK_STROKE_CONTRAST = 2.3
+
     /** Line colour on a map or route line: too pale (or too dark) colours are moved towards black (white). */
     fun strokeHex(hex: String, dark: Boolean): String {
         val c = RGB.parse(hex) ?: return normalized(hex)
         val surface = if (dark) darkSurface else lightSurface
+        @Suppress("LocalVariableName") val MINIMUM_SURFACE_CONTRAST = if (dark) MINIMUM_DARK_STROKE_CONTRAST else this.MINIMUM_SURFACE_CONTRAST
         if (contrast(c, surface) >= MINIMUM_SURFACE_CONTRAST) return normalized(hex)
         val target = if (dark) RGB(1.0, 1.0, 1.0) else RGB(0.0, 0.0, 0.0)
         for (step in 1..20) {

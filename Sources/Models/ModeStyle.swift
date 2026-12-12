@@ -233,6 +233,41 @@ enum ModeStyle {
     }
 }
 
+/// The word for where a vehicle leaves from (tester feedback 12.12.2026: "Steig → Gleis?"). Some
+/// languages have two: in German a train, S-Bahn or U-Bahn leaves from a "Gleis", a bus or tram from a
+/// "Steig". The catalog's texts use the general word ("Platform", German "Steig"); for a ride on
+/// rails it is swapped for the rail word ("Platform (train)", German "Gleis"). Where a language
+/// has one word for both, the two entries are the same and nothing changes.
+enum PlatformWord {
+    static func isRail(_ mode: String?) -> Bool {
+        guard let mode else { return false }
+        return mode.contains("RAIL") || ["SUBURBAN", "SUBWAY", "METRO", "LONG_DISTANCE"].contains(mode)
+    }
+
+    /// A finished text about a platform, in the words of the ride's kind.
+    static func fit(_ text: String, mode: String?) -> String {
+        guard isRail(mode) else { return text }
+        return swap(text, general: L10n.t("Platform"), rail: L10n.t("Platform (train)"))
+    }
+
+    /// A catalog text with arguments: the word is swapped in the text itself, before line, stop and
+    /// direction names are filled in, so a train towards "Steigerwald" keeps its name.
+    static func f(_ key: String, _ args: Any..., mode: String?) -> String {
+        L10n.filled(fit(L10n.t(key), mode: mode), args)
+    }
+
+    /// Only for texts without names in them (catalog texts before their arguments are filled in).
+    static func swap(_ text: String, general: String, rail: String) -> String {
+        guard general != rail, !general.isEmpty, !rail.isEmpty, rail != "Platform (train)" else { return text }
+        return text.replacingOccurrences(of: general, with: rail)
+    }
+
+    /// "Platform 5" ("Gleis 5", "Steig 5").
+    static func long(_ track: String, mode: String?) -> String { f("Platform %@", track, mode: mode) }
+    /// "Pl. 5".
+    static func short(_ track: String, mode: String?) -> String { f("Pl. %@", track, mode: mode) }
+}
+
 /// A headsign describes the vehicle's actual advertised direction, not the passenger's alighting stop.
 enum TransitLabels {
     /// The Austrian rail feed puts the train number in `route_short_name` ("R 6046", "REX 2248"),

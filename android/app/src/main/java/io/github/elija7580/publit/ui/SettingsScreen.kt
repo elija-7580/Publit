@@ -310,6 +310,23 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         }
                     }
                     Spacer(Modifier.height(12.dp))
+                    // Lines hidden for good (tester feedback 12.12.2026), on this device only.
+                    var hiddenLinesRaw by remember { mutableStateOf(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null)) }
+                    val hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(hiddenLinesRaw)
+                    Group(L10n.t("Hidden lines"), footer = if (hiddenLines.isEmpty()) emptyList() else listOf(L10n.t("Hidden from Nearby only. Stop boards and routes still use them."))) {
+                        if (hiddenLines.isEmpty()) Text(L10n.t("No hidden lines. Hide a line from a stop's menu in Nearby."), fontSize = 13.sp, color = LocalInk.current.muted, modifier = Modifier.padding(16.dp))
+                        hiddenLines.forEachIndexed { i, line ->
+                            if (i > 0) Line()
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(line.name, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                                androidx.compose.material3.TextButton(onClick = {
+                                    val next = io.github.elija7580.publit.data.NearbyPrefs.removingLine(line, hiddenLinesRaw)
+                                    hiddenLinesRaw = next; prefs.edit().putString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, next).apply()
+                                }) { Text(L10n.t("Show again")) }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
                     Group(L10n.t("Map")) {
                         Text(L10n.t("Open directions in"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp))
                         BevelSegmented(dirApp, io.github.elija7580.publit.DirectionsApp.choices.map { (k, t) -> k to t }, Modifier.padding(16.dp)) { k ->

@@ -129,8 +129,24 @@ class TransitousClient(
         time?.let { q += "time" to it.toString() }
         // "Use my cycling speed": the bike comparison at your own pace.
         if (mode == "BIKE") SmartRouting.ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
-        val body = get("/api/v6/plan", q, 900)
-        return off { json.decodeFromString(PlanResponse.serializer(), body).direct }
+        var direct = off { json.decodeFromString(PlanResponse.serializer(), get("/api/v6/plan", q, 900)).direct }
+        // An answer that cannot be true (tester feedback 12.12.2026: 1 min by car for a 15 min drive, right
+        // again half an hour later) is asked once more past the cache, and never shown.
+        if (direct.any { !plausibleStreetRoute(it.duration, from, to, mode) }) {
+            direct = off { json.decodeFromString(PlanResponse.serializer(), get("/api/v6/plan", q, 0)).direct }
+        }
+        return direct.filter { plausibleStreetRoute(it.duration, from, to, mode) }
+    }
+
+    /**
+     * No street route is faster door to door than this in a straight line (m/s): 160 km/h by car, 54 km/h by
+     * bike, 14 km/h on foot. Under a kilometre anything goes (rounding, a start snapped to the road).
+     */
+    fun plausibleStreetRoute(durationSeconds: Int, from: LatLon, to: LatLon, mode: String): Boolean {
+        val metres = from.distanceTo(to)
+        if (metres <= 1_000) return true
+        val top = when (mode) { "CAR" -> 45.0; "BIKE" -> 15.0; else -> 4.0 }
+        return durationSeconds >= metres / top
     }
 
     /** Stops in a box, for the station map. */

@@ -65,7 +65,7 @@ struct RideDeparture: Equatable, Sendable {
         let walks = walk >= minimumWalkSeconds
         let way = accessLeg(before: itinerary)?.goTo(leg.from.name) ?? L10n.f("Walk to %@", leg.from.name)
         var parts = [walks ? way : L10n.f("Board at %@", leg.from.name)]
-        if let track = TransitLabels.clean(leg.from.track) { parts.append(L10n.f("platform %@", track)) }
+        if let track = TransitLabels.clean(leg.from.track) { parts.append(PlatformWord.f("platform %@", track, mode: leg.mode)) }
         if walks { parts.append(Fmt.duration(seconds: walk)) }
         if let departure = make(itinerary, live: live) { parts.append(departure.spoken) }
         return parts.joined(separator: ", ")

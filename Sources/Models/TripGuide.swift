@@ -54,10 +54,33 @@ enum TripGuide {
         return false
     }
 
+    /// How long after its (live) arrival a ride can still be the stage you are in.
+    static let aboardLimit: TimeInterval = 30 * 60
+    /// Closer than this to the stop where you get on or off, a fix says nothing about being on board.
+    static let aboardMetres: Double = 300
+
+    /// Still riding although the clock says the ride is over (tester feedback 12.12.2026: a train
+    /// held outside the station, no live times; the guide went on to the walk while he sat in it):
+    /// your fix lies on the ride's line, between the stop you got on at and the one you get off at.
+    static func stillAboard(_ leg: Leg, at now: Date, location: LatLon) -> Bool {
+        guard leg.isTransit, now >= leg.endTime, now <= leg.endTime.addingTimeInterval(aboardLimit),
+              location.distance(to: leg.to.coordinate) > aboardMetres,
+              location.distance(to: leg.from.coordinate) > aboardMetres else { return false }
+        let stops = leg.allStops
+        guard let gps = TripProgress.located(location, stops: stops, path: leg.legGeometry.coordinates, maxOffset: 100) else { return false }
+        let value = gps.stopValue(count: stops.count)
+        return value > 0 && value < Double(stops.count - 1)
+    }
+
     static func current(_ steps: [GuideStep], _ it: Itinerary, at now: Date, location: LatLon?) -> Int {
         let k = timeIndex(steps, it, at: now)
         guard let loc = location, steps.indices.contains(k) else { return k }
         let s = steps[k]
+        // The stage right after a ride (walk, wait or arrival) does not begin while you are still in the vehicle.
+        if s.kind != .ride, let r = steps[..<k].lastIndex(where: { $0.kind == .ride }), k - r <= 2,
+           it.legs.indices.contains(steps[r].legIndex), stillAboard(it.legs[steps[r].legIndex], at: now, location: loc) {
+            return r
+        }
         if s.kind == .walk, k + 1 < steps.count {
             let next = steps[k + 1]
             let target = next.kind == .wait ? it.legs[next.legIndex].from.coordinate : it.legs[s.legIndex].to.coordinate
@@ -74,10 +97,13 @@ enum TripGuide {
     static func ridePosition(_ leg: Leg, at now: Date, location: LatLon?) -> (progress: TripProgress, fromGPS: Bool) {
         let stops = leg.allStops
         let byTime = TripProgress.at(now, stops: stops)
-        guard let location, now >= leg.startTime.addingTimeInterval(-60), now <= leg.endTime.addingTimeInterval(10 * 60),
+        guard let location, now >= leg.startTime.addingTimeInterval(-60), now <= leg.endTime.addingTimeInterval(aboardLimit),
               let gps = TripProgress.located(location, stops: stops, path: leg.legGeometry.coordinates) else {
             return (byTime, false)
         }
+        // Late without live times: the clock is past the last stop, you are not.
+        if stillAboard(leg, at: now, location: location) { return (gps, true) }
+        guard now <= leg.endTime.addingTimeInterval(10 * 60) else { return (byTime, false) }
         guard abs(gps.stopValue(count: stops.count) - byTime.stopValue(count: stops.count)) <= 3 else { return (byTime, false) }
         return (gps, true)
     }

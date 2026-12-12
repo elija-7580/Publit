@@ -45,6 +45,8 @@ data class NearbyState(
     /** Stops hidden for good (wish #38) and kinds shown less (wish #39), see `NearbyPrefs`. */
     val hidden: List<io.github.elija7580.publit.data.NearbyPrefs.HiddenStop> = emptyList(),
     val less: Set<ModeGroup> = emptySet(),
+    /** Lines hidden for good (tester feedback 12.12.2026), see `NearbyPrefs.HiddenLine`. */
+    val hiddenLines: List<io.github.elija7580.publit.data.NearbyPrefs.HiddenLine> = emptyList(),
     val lessOpen: Boolean = false,
 ) {
     /** The board as shown: hidden stops left out, stops of kinds shown less apart (folded below). */
@@ -67,7 +69,8 @@ class NearbyViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(NearbyState(filter = ModeFilter.fromStorage(prefs?.getString("nearbyModes", "") ?: ""),
         hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null)),
-        less = io.github.elija7580.publit.data.NearbyPrefs.less(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null))))
+        less = io.github.elija7580.publit.data.NearbyPrefs.less(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null)),
+        hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null))))
     val state: StateFlow<NearbyState> = _state.asStateFlow()
 
     private var tracking: Job? = null
@@ -170,6 +173,16 @@ class NearbyViewModel(
         _state.update { it.copy(hidden = P.hidden(raw)) }
     }
 
+    /** The line leaves Nearby for good (around here); Settings → Nearby brings it back. The board then looks again, further if need be. */
+    fun hideLine(st: StopTime) {
+        val P = io.github.elija7580.publit.data.NearbyPrefs
+        val raw = P.addingLine(st, prefs?.getString(P.HIDDEN_LINES_KEY, null))
+        prefs?.edit()?.putString(P.HIDDEN_LINES_KEY, raw)?.apply()
+        _state.update { it.copy(hiddenLines = P.hiddenLines(raw)) }
+        regroup()
+        viewModelScope.launch { load(force = true) }
+    }
+
     /** Wish #39: kinds of transport shown less (folded below the others). */
     fun setLess(less: Set<ModeGroup>) {
         val P = io.github.elija7580.publit.data.NearbyPrefs
@@ -182,7 +195,10 @@ class NearbyViewModel(
     /** Settings may have changed the hidden stops or the kinds shown less. */
     fun reloadPrefs() {
         val P = io.github.elija7580.publit.data.NearbyPrefs
-        _state.update { it.copy(hidden = P.hidden(prefs?.getString(P.HIDDEN_KEY, null)), less = P.less(prefs?.getString(P.LESS_KEY, null))) }
+        val lines = P.hiddenLines(prefs?.getString(P.HIDDEN_LINES_KEY, null))
+        val changed = lines != _state.value.hiddenLines
+        _state.update { it.copy(hidden = P.hidden(prefs?.getString(P.HIDDEN_KEY, null)), less = P.less(prefs?.getString(P.LESS_KEY, null)), hiddenLines = lines) }
+        if (changed) { regroup(); viewModelScope.launch { load(force = true) } }
     }
 
     private suspend fun showLastBoard() {
@@ -198,7 +214,8 @@ class NearbyViewModel(
 
     private fun regroup(around: LatLon? = _state.value.fix?.coordinate) {
         val filter = _state.value.filter
-        val grouped = StopGrouping.group(StopTime.upcoming(lastStopTimes).filter { filter.allows(it.mode) }, around)
+        val lines = _state.value.hiddenLines
+        val grouped = StopGrouping.group(io.github.elija7580.publit.data.NearbyPrefs.visibleTimes(StopTime.upcoming(lastStopTimes), lines).filter { filter.allows(it.mode) }, around)
         _state.update { it.copy(groups = grouped, farDistance = far(grouped)) }
     }
 
@@ -228,8 +245,10 @@ class NearbyViewModel(
         try {
             var res = io.github.elija7580.publit.data.StopTimesResponse()
             var radius = 0
+            // Hidden lines do not count: where only a hidden bus leaves nearby, the board looks further.
+            val hiddenLines = _state.value.hiddenLines
             for (r in Reach.nearbyRadii) {
-                if (res.stopTimes.isNotEmpty()) break
+                if (io.github.elija7580.publit.data.NearbyPrefs.visibleTimes(res.stopTimes, hiddenLines).isNotEmpty()) break
                 radius = r
                 res = client.departures(here, r, 40, modes, overlay = false)
             }
@@ -239,7 +258,7 @@ class NearbyViewModel(
                 val present = ModeGroup.present(stopTimes.map { it.mode }).toSet()
                 val filter = _state.value.filter
                 val grouped = withContext(Dispatchers.Default) {
-                    StopGrouping.group(StopTime.upcoming(stopTimes, Instant.now()).filter { filter.allows(it.mode) }, here)
+                    StopGrouping.group(io.github.elija7580.publit.data.NearbyPrefs.visibleTimes(StopTime.upcoming(stopTimes, Instant.now()), hiddenLines).filter { filter.allows(it.mode) }, here)
                 }
                 log.note("nearby loaded: ${grouped.size} stops, ${stopTimes.size} departures, radius $radius m")
                 _state.update {
