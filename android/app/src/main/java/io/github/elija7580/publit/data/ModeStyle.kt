@@ -344,8 +344,34 @@ object TrainBrand {
         return "oebb" in w || "obb" in w || ("osterreichische" in w && "bundesbahnen" in w)
     }
 
+    /**
+     * Vienna U-Bahn, as on the Wiener Linien network map (iOS `TrainBrand.viennaUBahn`). The Austrian feed
+     * carried these until the 2027 timetable; since 12.12.2026 it has no line colours at all.
+     */
+    val VIENNA_U_BAHN = mapOf("U1" to "E3000F", "U2" to "A862A4", "U3" to "EF7C00", "U4" to "319F49", "U5" to "008F95", "U6" to "9D6830")
+
+    /**
+     * Wiener Linien tram red and bus blue, and the Badner Bahn (Wiener Lokalbahnen), from the route colours in
+     * Wiener Linien's own open timetable (wienerlinien.at/ogd_realtime, CC BY 4.0, read 12.12.2026). Night buses
+     * ("N25") have no colour there and keep the usual fallback (iOS `TrainBrand.viennaNetwork`).
+     */
+    const val VIENNA_TRAM = "C00808"
+    const val VIENNA_BUS = "0A295D"
+
+    fun viennaNetwork(mode: String, line: String, agency: String?): String? {
+        val a = (agency ?: "").lowercase()
+        if ("wiener linien" in a) {
+            if (mode == "TRAM") return VIENNA_TRAM
+            if (mode == "BUS" && !line.uppercase().startsWith("N")) return VIENNA_BUS
+        }
+        if ("wiener lokalbahnen" in a && mode == "TRAM") return VIENNA_BUS
+        return null
+    }
+
     /** Null: no brand colour known, the usual fallback by train tier or mode applies. */
     fun hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?): String? {
+        if (mode == "SUBWAY") return if (country(routeId, tripId) == "at") VIENNA_U_BAHN[line.uppercase().replace(" ", "")] else null
+        viennaNetwork(mode, line, agency)?.let { return it }
         if (mode !in trainModes) return null
         val country = country(routeId, tripId)
         val compact = line.uppercase().replace(" ", "")

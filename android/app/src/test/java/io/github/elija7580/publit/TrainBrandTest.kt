@@ -37,6 +37,21 @@ class TrainBrandTest {
         assertEquals("17707F", Ride(mode = "REGIONAL_RAIL", routeShortName = "REX 2514").lineColors.background)
     }
 
+    /** 12.12.2026: the Austrian feed for the 2027 timetable has no line colours; every U-Bahn line was purple. */
+    @Test fun viennaUBahnKeepsItsColoursWithoutFeedColours() {
+        val trip = "20261212_14:56_at-PTA-Eastern-Region-Flex-2026_426.T2.21-U1-j26-10.12.R"
+        for ((line, hex) in mapOf("U1" to "E3000F", "U2" to "A862A4", "U3" to "EF7C00", "U4" to "319F49", "U6" to "9D6830")) {
+            assertEquals(line, hex, Ride(mode = "SUBWAY", routeShortName = line, brandAgency = "Wiener Linien GmbH & Co KG", brandTripId = trip).lineColors.background)
+        }
+        val wl = "Wiener Linien GmbH & Co KG"
+        assertEquals("C00808", Ride(mode = "TRAM", routeShortName = "D", brandAgency = wl, brandTripId = trip).lineColors.background)
+        assertEquals("0A295D", Ride(mode = "BUS", routeShortName = "13A", brandAgency = wl, brandTripId = trip).lineColors.background)
+        assertEquals(ModeStyle.defaultHex("BUS"), Ride(mode = "BUS", routeShortName = "N25", brandAgency = wl, brandTripId = trip).lineColors.background)
+        assertEquals("0A295D", Ride(mode = "TRAM", routeShortName = "BB", brandAgency = "Wiener Lokalbahnen GmbH", brandTripId = trip).lineColors.background)
+        assertEquals("0065AE", Ride(mode = "SUBWAY", routeColor = "0065ae", routeShortName = "U6", brandTripId = trip).lineColors.background)
+        assertEquals(ModeStyle.defaultHex("SUBWAY"), Ride(mode = "SUBWAY", routeShortName = "U1", brandTripId = "20261212_10:12_de-DELFI_1").lineColors.background)
+    }
+
     @Test fun feedColourAlwaysWinsAndOthersUnchanged() {
         assertEquals("E3000F", Ride(routeColor = "e3000f", routeShortName = "S3").lineColors.background)
         val german = Ride(routeShortName = "S1", brandAgency = "DB Regio AG", brandTripId = "20261205_10:12_de-DELFI_123")
