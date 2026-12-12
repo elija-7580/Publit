@@ -344,13 +344,13 @@ object TrainBrand {
         return "oebb" in w || "obb" in w || ("osterreichische" in w && "bundesbahnen" in w)
     }
 
-    /** Null: no brand colour known, the usual fallback by train tier or mode applies. */
     /**
      * Vienna U-Bahn, as on the Wiener Linien network map (iOS `TrainBrand.viennaUBahn`). The Austrian feed
      * carried these until the 2027 timetable; since 12.12.2026 it has no line colours at all.
      */
     val VIENNA_U_BAHN = mapOf("U1" to "E3000F", "U2" to "A862A4", "U3" to "EF7C00", "U4" to "319F49", "U5" to "008F95", "U6" to "9D6830")
 
+    /** Null: no brand colour known, the usual fallback by train tier or mode applies. */
     fun hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?): String? {
         if (mode == "SUBWAY") return if (country(routeId, tripId) == "at") VIENNA_U_BAHN[line.uppercase().replace(" ", "")] else null
         if (mode !in trainModes) return null
