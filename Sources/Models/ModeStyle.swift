@@ -464,8 +464,19 @@ enum TrainBrand {
         return w.contains("oebb") || w.contains("obb") || (w.contains("osterreichische") && w.contains("bundesbahnen"))
     }
 
+    /// Vienna U-Bahn, as on the Wiener Linien network map. The Austrian feed carried these until the
+    /// 2027 timetable (U1 `e3000f`, U4 `319f49`); since 12.12.2026 it has no line colours at all and
+    /// every U-Bahn line came out in the fallback purple.
+    static let viennaUBahn: [String: String] = [
+        "U1": "E3000F", "U2": "A862A4", "U3": "EF7C00", "U4": "319F49", "U5": "008F95", "U6": "9D6830",
+    ]
+
     /// Nil: no brand colour known, the usual fallback by train tier or mode applies.
     static func hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?) -> String? {
+        if mode == "SUBWAY" {
+            guard country(routeId: routeId, tripId: tripId) == "at" else { return nil }
+            return viennaUBahn[line.uppercased().replacingOccurrences(of: " ", with: "")]
+        }
         guard VehicleKind.railModes.contains(mode) || mode == "RAIL" || mode == "SUBURBAN" || mode == "METRO" else { return nil }
         let country = country(routeId: routeId, tripId: tripId)
         let compact = line.uppercased().replacingOccurrences(of: " ", with: "")

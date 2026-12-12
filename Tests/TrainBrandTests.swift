@@ -29,6 +29,18 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertEqual(Ride(mode: "REGIONAL_RAIL", routeShortName: "REX 2514").lineColors.background, "17707F")
     }
 
+    /// 12.12.2026: the Austrian feed for the 2027 timetable has no line colours; every U-Bahn line was purple.
+    func testViennaUBahnKeepsItsColoursWithoutFeedColours() {
+        let trip = "20261212_14:56_at-PTA-Eastern-Region-Flex-2026_426.T2.21-U1-j26-10.12.R"
+        let expected = ["U1": "E3000F", "U2": "A862A4", "U3": "EF7C00", "U4": "319F49", "U6": "9D6830"]
+        for (line, hex) in expected {
+            XCTAssertEqual(Ride(mode: "SUBWAY", routeShortName: line, brandAgency: "Wiener Linien GmbH & Co KG", brandTripId: trip).lineColors.background, hex, line)
+        }
+        // A feed colour still wins, and a U-Bahn elsewhere keeps the usual fallback.
+        XCTAssertEqual(Ride(mode: "SUBWAY", routeColor: "0065ae", routeShortName: "U6", brandTripId: trip).lineColors.background, "0065AE")
+        XCTAssertEqual(Ride(mode: "SUBWAY", routeShortName: "U1", brandTripId: "20261212_10:12_de-DELFI_1").lineColors.background, ModeStyle.defaultHex("SUBWAY"))
+    }
+
     func testFeedColourAlwaysWinsAndOthersUnchanged() {
         XCTAssertEqual(Ride(routeColor: "e3000f", routeShortName: "S3").lineColors.background, "E3000F")
         let german = Ride(routeShortName: "S1", brandAgency: "DB Regio AG", brandTripId: "20261205_10:12_de-DELFI_123")
