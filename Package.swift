@@ -68,6 +68,7 @@ let core = [
     "Models/WatchSync.swift",
     "Models/WatchComplication.swift",
     "Models/Coverage.swift",
+    "Models/PublitNotices.swift",
     "Models/AreaPlan.swift",
     "Models/LastConnection.swift",
     "Models/CoverageAtlasData.swift",

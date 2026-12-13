@@ -1,6 +1,68 @@
 {
  "entries": [
   {
+   "build": 167,
+   "version": "1.3",
+   "date": "2026-12-13",
+   "notes": {
+    "en": [
+     "Nearby: notes from Publit (such as the timetable change) show once at the top, from a file on publit.eu, without push messages or tracking."
+    ],
+    "de": [
+     "In der Nähe: Hinweise von Publit (etwa zum Fahrplanwechsel) stehen einmal oben, aus einer Datei auf publit.eu, ohne Push-Nachrichten und ohne Tracking."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "bell",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Notes from Publit",
+      "de": "Hinweise von Publit",
+      "fr": "Infos de Publit",
+      "it": "Avvisi da Publit",
+      "es": "Avisos de Publit",
+      "pt-PT": "Avisos da Publit",
+      "nl": "Berichten van Publit",
+      "pl": "Komunikaty od Publit",
+      "uk": "Повідомлення від Publit",
+      "ro": "Anunțuri de la Publit",
+      "cs": "Oznámení od Publitu",
+      "sv": "Meddelanden från Publit",
+      "el": "Ανακοινώσεις από το Publit",
+      "hu": "Közlemények a Publittól",
+      "tr": "Publit'ten duyurular",
+      "hr": "Obavijesti od Publita",
+      "sl": "Obvestila Publita",
+      "bg": "Съобщения от Publit"
+     },
+     "text": {
+      "en": "Important news such as a timetable change shows once at the top of Nearby, without push messages or tracking.",
+      "de": "Wichtiges wie ein Fahrplanwechsel steht einmal oben in „In der Nähe“, ohne Push-Nachrichten und ohne Tracking.",
+      "fr": "Les informations importantes, comme un changement d'horaire, s'affichent une fois en haut de « À proximité », sans notifications push ni suivi.",
+      "it": "Le novità importanti, come un cambio d'orario, compaiono una volta in cima a «Nelle vicinanze», senza notifiche push né tracciamento.",
+      "es": "Las novedades importantes, como un cambio de horarios, aparecen una vez arriba en «Cerca», sin notificaciones push ni rastreo.",
+      "pt-PT": "Novidades importantes, como uma mudança de horários, aparecem uma vez no topo de «Perto», sem notificações push nem rastreio.",
+      "nl": "Belangrijk nieuws, zoals een nieuwe dienstregeling, staat één keer bovenaan bij ‘In de buurt’, zonder pushberichten of tracking.",
+      "pl": "Ważne informacje, np. o zmianie rozkładu, pojawiają się raz na górze ekranu „W pobliżu”, bez powiadomień push i bez śledzenia.",
+      "uk": "Важливі новини, як-от зміна розкладу, один раз з’являються вгорі розділу «Поруч», без push-сповіщень і стеження.",
+      "ro": "Veștile importante, de exemplu o schimbare de orar, apar o dată sus în „În apropiere”, fără notificări push și fără urmărire.",
+      "cs": "Důležité novinky, třeba změna jízdního řádu, se jednou zobrazí nahoře v části „V okolí“, bez push oznámení a bez sledování.",
+      "sv": "Viktiga nyheter, som en ny tidtabell, visas en gång överst i ”I närheten”, utan pushnotiser och utan spårning.",
+      "el": "Σημαντικά νέα, όπως μια αλλαγή δρομολογίων, εμφανίζονται μία φορά στην κορυφή του «Κοντά», χωρίς ειδοποιήσεις push και χωρίς παρακολούθηση.",
+      "hu": "A fontos hírek, például a menetrendváltás, egyszer megjelennek a „Közelben” tetején, push-értesítés és követés nélkül.",
+      "tr": "Tarife değişikliği gibi önemli haberler, push bildirimi ve takip olmadan, “Yakında” ekranının üstünde bir kez görünür.",
+      "hr": "Važne vijesti, poput promjene voznog reda, jednom se pojave na vrhu „U blizini”, bez push obavijesti i bez praćenja.",
+      "sl": "Pomembne novice, na primer sprememba voznega reda, se enkrat prikažejo na vrhu »V bližini«, brez potisnih obvestil in brez sledenja.",
+      "bg": "Важни новини, например смяна на разписанието, се показват веднъж най-горе в „Наблизо“, без push известия и без проследяване."
+     }
+    }
+   ]
+  },
+  {
    "build": 166,
    "version": "1.3",
    "date": "2026-12-13",

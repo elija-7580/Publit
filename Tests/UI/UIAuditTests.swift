@@ -39,7 +39,7 @@ final class UIAuditTests: XCTestCase {
 
     private func launch(_ env: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-tourDone", "YES",
                                "-AppleLanguages", "(\(lang))", "-AppleLocale", de ? "de_AT" : "en_US"]
         var env = env

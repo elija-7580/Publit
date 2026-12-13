@@ -409,6 +409,8 @@ struct RootView: View {
             }
             // Where open timetable data is missing changes every week; get the newest map of it.
             Task.detached(priority: .utility) { await CoverageAtlasStore.shared.refreshIfNeeded() }
+            // Notices from Publit to everyone (one small public file, at most every three hours).
+            Task { await PublitNoticeStore.shared.refreshIfNeeded() }
             for trip in await LiveTripActivity.resume({ trips.trip($0) }) {
                 LiveTripActivity.start(trip, hasTicket: !passes.passes(forTrip: trip.id, at: trip.startTime).isEmpty)
             }

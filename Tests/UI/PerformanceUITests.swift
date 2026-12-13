@@ -27,7 +27,7 @@ final class PerformanceUITests: XCTestCase {
     private func app(_ env: [String: String] = [:]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment = env
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         return app
     }
