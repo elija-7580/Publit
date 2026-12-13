@@ -48,6 +48,8 @@ data class NearbyState(
     /** Lines hidden for good (tester feedback 12.12.2026), see `NearbyPrefs.HiddenLine`. */
     val hiddenLines: List<io.github.elija7580.publit.data.NearbyPrefs.HiddenLine> = emptyList(),
     val lessOpen: Boolean = false,
+    /** Stops folded to their name (wish 74). */
+    val folded: Set<String> = emptySet(),
 ) {
     /** The board as shown: hidden stops left out, stops of kinds shown less apart (folded below). */
     val shown: Pair<List<StopGroup>, List<StopGroup>>
@@ -70,7 +72,8 @@ class NearbyViewModel(
     private val _state = MutableStateFlow(NearbyState(filter = ModeFilter.fromStorage(prefs?.getString("nearbyModes", "") ?: ""),
         hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null)),
         less = io.github.elija7580.publit.data.NearbyPrefs.less(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null)),
-        hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null))))
+        hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null)),
+        folded = io.github.elija7580.publit.data.NearbyPrefs.folded(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.FOLDED_KEY, null))))
     val state: StateFlow<NearbyState> = _state.asStateFlow()
 
     private var tracking: Job? = null
@@ -191,6 +194,14 @@ class NearbyViewModel(
     }
 
     fun toggleLessOpen() = _state.update { it.copy(lessOpen = !it.lessOpen) }
+
+    /** Wish 74: the stop folded to its name, or open again. */
+    fun toggleFold(group: StopGroup) {
+        val P = io.github.elija7580.publit.data.NearbyPrefs
+        val raw = P.togglingFold(group.id, prefs?.getString(P.FOLDED_KEY, null))
+        prefs?.edit()?.putString(P.FOLDED_KEY, raw)?.apply()
+        _state.update { it.copy(folded = P.folded(raw)) }
+    }
 
     /** Settings may have changed the hidden stops or the kinds shown less. */
     fun reloadPrefs() {

@@ -50,6 +50,8 @@ struct WatchNearbyView: View {
                             .foregroundStyle(Color.delay)
                             .listRowBackground(Color.clear)
                     }
+                    // Wish 74: "Wiesbaden Kirchgasse" reads "Kirchgasse" where every stop around is in Wiesbaden.
+                    let town = CityPrefix.dominant(model.groups.map(\.name))
                     ForEach(model.groups) { group in
                         Section {
                             ForEach(group.departures.prefix(WatchNearbyModel.perStop)) { st in
@@ -59,7 +61,7 @@ struct WatchNearbyView: View {
                             }
                         } header: {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(verbatim: group.name).lineLimit(2)
+                                Text(verbatim: CityPrefix.short(group.name, prefix: town)).lineLimit(2)
                                 Spacer(minLength: 4)
                                 if let d = group.distance { Text(Fmt.distance(meters: d)).monospacedDigit() }
                             }

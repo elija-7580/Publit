@@ -636,3 +636,8 @@ So läuft es:
 - [x] `Modifier.tourTarget`: kommt der Schritt eines markierten Elements, scrollt die Seite es ganz ins Bild (`BringIntoViewRequester`, wie iOS `TourProbeView.reveal`).
 - [ ] Ein Element, das in einer Lazy-Liste noch nicht zusammengesetzt ist (weit weg gescrollt), wird so nicht erreicht; auf Android nicht nachgestellt.
 - [x] `BevelSegmented` ist eine `selectableGroup` für TalkBack (iOS: Gruppe „When“, Tasten behalten ihre Namen).
+
+## Haltestellen einklappen, Stadt weglassen, Fahrt wischen (2026-12-13, Wunsch 74 und 70 / Publit#426, Port von iOS Build 166)
+- Nearby: Pfeil neben dem Stationsnamen klappt die Karte auf den Namen zusammen (`NearbyPrefs.FOLDED_KEY`, `NearbyViewModel.toggleFold`), gemerkt je Station (letzte 200).
+- Nearby: `CityPrefix.dominant` lässt die Stadt weg, die die meisten Stationen ringsum teilen („Wiesbaden Kirchgasse“ → „Kirchgasse“), `StationHeader(title =)`.
+- Routendetail: `LegSwipe` (Material3 `SwipeToDismissBox`) auf Fahrt-Karten: nach links „Next one“ (`SkipRide`), nach rechts „Go on another way“; die Karte springt zurück. Nicht auf einem Gerät getestet.

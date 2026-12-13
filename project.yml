@@ -11,7 +11,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.3"
-    CURRENT_PROJECT_VERSION: "165"
+    CURRENT_PROJECT_VERSION: "166"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
 packages:
@@ -257,6 +257,7 @@ targets:
       - Sources/Models/TransitExtras.swift
       - Sources/Models/Reach.swift
       - Sources/Models/CircularLine.swift
+      - Sources/Models/CityPrefix.swift
       - Sources/Stores/StopGrouping.swift
       # What the iPhone sends (saved trips and places, tickets), the rules for the live trip, and the coverage warnings.
       - Sources/Models/SavedTrip.swift

@@ -617,7 +617,10 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         Text(L10n.t("Couldn't refresh. Times may be out of date."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
     }
     val (main, folded) = state.shown
+    // Wish 74: "Wiesbaden Kirchgasse", "Wiesbaden Webergasse" … read as "Kirchgasse", "Webergasse".
+    val town = io.github.elija7580.publit.data.CityPrefix.dominant(state.groups.map { it.name })
     val stopCard: @Composable (io.github.elija7580.publit.data.StopGroup, Boolean) -> Unit = { group, nearest ->
+        val isFolded = group.id in state.folded
         val ink = LocalInk.current
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
@@ -625,7 +628,12 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                     // Wishes #38 and #39: hide the stop, or show a kind of transport less (⋮ or touch and hold).
                     var menu by remember { mutableStateOf(false) }
                     Column(Modifier.weight(1f).combinedClickable(onLongClick = { menu = true }, onClick = { onOpenStop(group) })) {
-                        StationHeader(group, nearest = nearest)
+                        StationHeader(group, nearest = nearest, title = io.github.elija7580.publit.data.CityPrefix.short(group.name, town))
+                    }
+                    // Wish 74: a stop folded to its name; its departures open again with a tap.
+                    androidx.compose.material3.IconButton(onClick = { vm.toggleFold(group) }) {
+                        androidx.compose.material3.Icon(if (isFolded) androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight else androidx.compose.material.icons.Icons.Filled.ExpandMore,
+                            L10n.t(if (isFolded) "Show departures" else "Fold stop"), tint = ink.muted)
                     }
                     Box {
                         androidx.compose.material3.IconButton(onClick = { menu = true }) {
@@ -651,13 +659,15 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                             Modifier.background(ink.fill, androidx.compose.foundation.shape.CircleShape).padding(8.dp))
                     }
                 }
-                group.departures.take(5).forEachIndexed { i, st ->
+                if (!isFolded) {
+                    group.departures.take(5).forEachIndexed { i, st ->
+                        HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                        DepartureRow(st, now) { onOpenTrip(st, group) }
+                    }
                     HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    DepartureRow(st, now) { onOpenTrip(st, group) }
+                    Text(L10n.t("All departures"), fontWeight = FontWeight.Medium, fontSize = 15.sp,
+                        modifier = Modifier.fillMaxWidth().clickable { onOpenStop(group) }.padding(16.dp))
                 }
-                HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                Text(L10n.t("All departures"), fontWeight = FontWeight.Medium, fontSize = 15.sp,
-                    modifier = Modifier.fillMaxWidth().clickable { onOpenStop(group) }.padding(16.dp))
             }
         }
     }

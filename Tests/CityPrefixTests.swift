@@ -38,4 +38,16 @@ final class CityPrefixTests: XCTestCase {
         XCTAssertEqual(CityPrefix.common(["St. Pölten Hbf", "St. Pölten Spratzern"]), "St. Pölten")
         XCTAssertNil(CityPrefix.common(["Bad Vöslau Bahnhof", "Bad Ischl Bahnhof"]))
     }
+
+    func testDominantTownAroundYou() {
+        // Wish 74: Wiesbaden, every stop on the board started with the town.
+        let names = ["Wiesbaden Kirchgasse", "Wiesbaden Webergasse", "Wiesbaden Kurhaus/Theater", "Mainz-Kastel Bahnhof"]
+        let p = CityPrefix.dominant(names)
+        XCTAssertEqual(p, "Wiesbaden")
+        XCTAssertEqual(CityPrefix.short("Wiesbaden Kurhaus/Theater", prefix: p), "Kurhaus/Theater")
+        XCTAssertEqual(CityPrefix.short("Mainz-Kastel Bahnhof", prefix: p), "Mainz-Kastel Bahnhof")
+        XCTAssertNil(CityPrefix.dominant(["Wien Hbf", "Linz Hbf", "Graz Hbf"]))
+        XCTAssertNil(CityPrefix.dominant(["Wien Kagran", "Linz Hbf", "Graz Hbf", "Wien Meidling"]))
+        XCTAssertNil(CityPrefix.dominant(["Karlsplatz"]))
+    }
 }

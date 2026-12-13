@@ -1,6 +1,117 @@
 {
  "entries": [
   {
+   "build": 166,
+   "version": "1.3",
+   "date": "2026-12-13",
+   "notes": {
+    "en": [
+     "Nearby: fold a stop to its name with the arrow next to it; inside one city the city name no longer stands in front of every stop (also on Apple Watch).",
+     "Route: swipe a ride left for the next one, or right to go on another way (Android too)."
+    ],
+    "de": [
+     "In der Nähe: Haltestelle mit dem Pfeil daneben auf ihren Namen einklappen; innerhalb einer Stadt steht der Stadtname nicht mehr vor jeder Haltestelle (auch auf der Apple Watch).",
+     "Verbindung: Fahrt nach links wischen für die nächste, nach rechts, um anders weiterzufahren (auch auf Android)."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "chevron.up",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Fold stops, shorter names",
+      "de": "Haltestellen einklappen, kürzere Namen",
+      "fr": "Réduire les arrêts, noms plus courts",
+      "it": "Comprimi le fermate, nomi più corti",
+      "es": "Contrae paradas, nombres más cortos",
+      "pt-PT": "Recolhe paragens, nomes mais curtos",
+      "nl": "Haltes inklappen, kortere namen",
+      "pl": "Zwijaj przystanki, krótsze nazwy",
+      "uk": "Згортайте зупинки, коротші назви",
+      "ro": "Restrânge stațiile, nume mai scurte",
+      "cs": "Sbalte zastávky, kratší názvy",
+      "sv": "Fäll ihop hållplatser, kortare namn",
+      "el": "Σύμπτυξη στάσεων, πιο σύντομα ονόματα",
+      "hu": "Összecsukható megállók, rövidebb nevek",
+      "tr": "Durakları daralt, daha kısa adlar",
+      "hr": "Sažmi stanice, kraći nazivi",
+      "sl": "Strni postajališča, krajša imena",
+      "bg": "Свиване на спирки, по-кратки имена"
+     },
+     "text": {
+      "en": "In Nearby, the arrow next to a stop folds it to its name, and the city no longer stands in front of every stop.",
+      "de": "In der Nähe klappt der Pfeil neben einer Haltestelle sie auf ihren Namen zusammen, und die Stadt steht nicht mehr vor jeder Haltestelle.",
+      "fr": "À proximité, la flèche à côté d'un arrêt le réduit à son nom, et la ville ne précède plus chaque arrêt.",
+      "it": "In Vicino, la freccia accanto a una fermata la riduce al nome, e la città non compare più davanti a ogni fermata.",
+      "es": "En Cerca, la flecha junto a una parada la reduce a su nombre, y la ciudad ya no aparece delante de cada parada.",
+      "pt-PT": "Em Perto, a seta ao lado de uma paragem recolhe-a ao nome, e a cidade já não aparece antes de cada paragem.",
+      "nl": "In de buurt klapt de pijl naast een halte die in tot zijn naam, en de stad staat niet meer voor elke halte.",
+      "pl": "W pobliżu strzałka obok przystanku zwija go do nazwy, a miasto nie stoi już przed każdym przystankiem.",
+      "uk": "Поруч стрілка біля зупинки згортає її до назви, а місто більше не стоїть перед кожною зупинкою.",
+      "ro": "În Aproape, săgeata de lângă o stație o restrânge la nume, iar orașul nu mai apare înaintea fiecărei stații.",
+      "cs": "V okolí šipka u zastávky sbalí zastávku na název a město už nestojí před každou zastávkou.",
+      "sv": "I Nära fäller pilen bredvid en hållplats ihop den till namnet, och staden står inte längre före varje hållplats.",
+      "el": "Στο Κοντά, το βέλος δίπλα σε μια στάση τη συμπτύσσει στο όνομά της, και η πόλη δεν μπαίνει πια μπροστά σε κάθε στάση.",
+      "hu": "A Közelben a megálló melletti nyíl a nevére csukja össze, és a város neve már nem áll minden megálló előtt.",
+      "tr": "Yakında bölümünde durağın yanındaki ok onu adına daraltır ve şehir adı artık her durağın önünde yazmaz.",
+      "hr": "U Blizini strelica pokraj stanice sažima je na naziv, a grad više ne stoji ispred svake stanice.",
+      "sl": "V Bližini puščica ob postajališču to strne na ime, mesto pa ne stoji več pred vsakim postajališčem.",
+      "bg": "В Наблизо стрелката до спирка я свива до името ѝ, а градът вече не стои пред всяка спирка."
+     }
+    },
+    {
+     "symbol": "arrow.triangle.branch",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Swipe a ride aside",
+      "de": "Fahrt zur Seite wischen",
+      "fr": "Balayer un trajet",
+      "it": "Scorri una corsa",
+      "es": "Desliza un trayecto",
+      "pt-PT": "Desliza uma viagem",
+      "nl": "Veeg een rit opzij",
+      "pl": "Przesuń przejazd",
+      "uk": "Змахніть поїздку",
+      "ro": "Glisează o cursă",
+      "cs": "Odsuňte jízdu",
+      "sv": "Svep undan en resa",
+      "el": "Σύρετε μια διαδρομή",
+      "hu": "Húzd félre a járatot",
+      "tr": "Yolculuğu kaydır",
+      "hr": "Povuci vožnju u stranu",
+      "sl": "Podrsaj vožnjo vstran",
+      "bg": "Плъзнете пътуване"
+     },
+     "text": {
+      "en": "In a route, swipe a ride left for the next one, or right to go on another way.",
+      "de": "Wisch in einer Verbindung eine Fahrt nach links für die nächste oder nach rechts, um anders weiterzufahren.",
+      "fr": "Dans un itinéraire, balayez un trajet vers la gauche pour le suivant, ou vers la droite pour continuer autrement.",
+      "it": "In un percorso, scorri una corsa a sinistra per la successiva o a destra per proseguire in un altro modo.",
+      "es": "En una ruta, desliza un trayecto a la izquierda para el siguiente o a la derecha para seguir de otra forma.",
+      "pt-PT": "Num percurso, desliza uma viagem para a esquerda para a seguinte ou para a direita para seguir de outra forma.",
+      "nl": "Veeg in een route een rit naar links voor de volgende, of naar rechts om anders verder te reizen.",
+      "pl": "W trasie przesuń przejazd w lewo, by wziąć następny, albo w prawo, by jechać dalej inaczej.",
+      "uk": "У маршруті змахніть поїздку вліво, щоб узяти наступну, або вправо, щоб їхати далі інакше.",
+      "ro": "Într-un traseu, glisează o cursă la stânga pentru următoarea sau la dreapta pentru a continua altfel.",
+      "cs": "V trase odsuňte jízdu doleva pro další spoj, nebo doprava, abyste pokračovali jinak.",
+      "sv": "I en resa sveper du en tur åt vänster för nästa, eller åt höger för att fortsätta på annat sätt.",
+      "el": "Σε μια διαδρομή, σύρετε ένα σκέλος αριστερά για το επόμενο ή δεξιά για να συνεχίσετε αλλιώς.",
+      "hu": "Egy útvonalon húzd balra a járatot a következőért, vagy jobbra, hogy másképp folytasd.",
+      "tr": "Bir rotada yolculuğu sola kaydırarak sonrakini al, sağa kaydırarak başka yoldan devam et.",
+      "hr": "U ruti povuci vožnju ulijevo za sljedeću ili udesno da nastaviš drugim putem.",
+      "sl": "V poti podrsaj vožnjo v levo za naslednjo ali v desno, da nadaljuješ drugače.",
+      "bg": "В маршрут плъзнете пътуване наляво за следващото или надясно, за да продължите по друг начин."
+     }
+    }
+   ]
+  },
+  {
    "build": 165,
    "version": "1.3",
    "date": "2026-12-12",

@@ -294,6 +294,15 @@ struct ItineraryDetailView: View {
                                 .tint(Color.inkAction)
                         }
                     }
+                    // Wish 70 (#426): swiped the other way, the ways on from this ride replace it.
+                    .swipeActions(edge: .leading) {
+                        if canChange(leg) {
+                            Button { changedLeg = LegIndex(id: index) } label: {
+                                Label(L10n.t("Go on another way"), systemImage: "arrow.triangle.branch")
+                            }
+                            .tint(Color.ink)
+                        }
+                    }
                 }
                 TimelineEndRow(time: itinerary.endTime, tz: itinerary.legs.last?.to.tz, name: resolvedTo)
             }

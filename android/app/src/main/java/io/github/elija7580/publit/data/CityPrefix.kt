@@ -30,6 +30,32 @@ object CityPrefix {
         return best
     }
 
+    /**
+     * The town most stops around you share (wish 74, Wiesbaden: every stop on the board started "Wiesbaden …"
+     * and the part that tells them apart came last; iOS CityPrefix.dominant). At least two stops and more than
+     * half of them must start with it; stops in another town keep their full names.
+     */
+    fun dominant(names: List<String>): String? {
+        val all = names.filter { it.isNotEmpty() }.distinct()
+        if (all.size < 2) return null
+        common(all)?.let { return it }
+        var best: String? = null
+        var bestCount = 0
+        val tried = HashSet<String>()
+        for (name in all) {
+            val words = name.split(" ").filter { it.isNotEmpty() }
+            for (count in 1..minOf(2, maxOf(1, words.size - 1))) {
+                val prefix = words.take(count).joinToString(" ").removeSuffix(",")
+                if (prefix.length < 3 || prefix.endsWith(".") || prefix.lowercase() in leadWords || !tried.add(prefix)) continue
+                val n = all.count { starts(it, prefix) }
+                if (n >= 2 && n * 2 > all.size && (n > bestCount || (n == bestCount && prefix.length > (best?.length ?: 0)))) {
+                    best = prefix; bestCount = n
+                }
+            }
+        }
+        return best
+    }
+
     /** The stops of a trip's rides (walks start and end at addresses, which do not count). */
     fun common(it: Itinerary): String? = common(it.legs.filter { l -> l.isTransit }.flatMap { l -> l.allStops.map { p -> p.name } })
 

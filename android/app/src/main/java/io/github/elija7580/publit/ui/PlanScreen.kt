@@ -612,7 +612,10 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         } else items(it.legs.size) { i ->
             val leg = it.legs[i]
             TransferCard(it, i)
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+            // Wish 70 (Publit#426): swipe a ride left for the next one, right for another way on.
+            LegSwipe(onNext = if (leg.isTransit) onChange?.let { f -> { f(LegChange(i, false, skip = true)) } } else null,
+                onOther = if (leg.isTransit) onChange?.let { f -> { f(LegChange(i, false)) } } else null) {
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                 if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
                     onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
@@ -620,6 +623,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
                     Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + shownPlaceName(leg.to.name), color = ink.muted, fontSize = 14.sp)
                 }
+            }
             }
         }
         // The way back in one tap (Plan, iOS "Return trip"): start and destination swapped, from the arrival on.
@@ -1091,6 +1095,42 @@ private fun TransferCard(it: Itinerary, index: Int) {
         if (arriving.cancelled == true || leg.cancelled == true) Text(L10n.t("Connection cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         else if (spare < 0) Text(L10n.f("Change at %@ no longer works", arriving.to.name), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
+}
+
+/**
+ * A ride swiped aside (wish 70, Publit#426; iOS swipe actions on the route's steps): to the left the next
+ * departure replaces it, to the right the ways on from its stop open. The card springs back either way.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, content: @Composable () -> Unit) {
+    val outer = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+    if (onNext == null && onOther == null) { Box(outer) { content() }; return }
+    val ink = LocalInk.current
+    var last by remember { mutableStateOf(0L) }
+    // The state keeps its first callback: read the current actions through these.
+    val next by androidx.compose.runtime.rememberUpdatedState(onNext)
+    val other by androidx.compose.runtime.rememberUpdatedState(onOther)
+    val state = androidx.compose.material3.rememberSwipeToDismissBoxState(confirmValueChange = { v ->
+        val now = System.currentTimeMillis()
+        if (now - last > 800) {
+            when (v) {
+                androidx.compose.material3.SwipeToDismissBoxValue.EndToStart -> { last = now; next?.invoke() }
+                androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd -> { last = now; other?.invoke() }
+                else -> {}
+            }
+        }
+        false
+    })
+    androidx.compose.material3.SwipeToDismissBox(state, modifier = outer,
+        enableDismissFromStartToEnd = onOther != null, enableDismissFromEndToStart = onNext != null,
+        backgroundContent = {
+            val toEnd = state.dismissDirection == androidx.compose.material3.SwipeToDismissBoxValue.StartToEnd
+            Row(Modifier.fillMaxSize().background(ink.fill, RoundedCornerShape(14.dp)).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (toEnd) Arrangement.Start else Arrangement.End) {
+                Text(L10n.t(if (toEnd) "Go on another way" else "Next one"), fontWeight = FontWeight.SemiBold, color = ink.ink)
+            }
+        }) { content() }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
