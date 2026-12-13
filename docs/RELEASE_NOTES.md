@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 166) – 2026-12-13
+
+### Deutsch
+
+- In der Nähe: Haltestelle mit dem Pfeil daneben auf ihren Namen einklappen; innerhalb einer Stadt steht der Stadtname nicht mehr vor jeder Haltestelle (auch auf der Apple Watch).
+- Verbindung: Fahrt nach links wischen für die nächste, nach rechts, um anders weiterzufahren (auch auf Android).
+
+### English
+
+- Nearby: fold a stop to its name with the arrow next to it; inside one city the city name no longer stands in front of every stop (also on Apple Watch).
+- Route: swipe a ride left for the next one, or right to go on another way (Android too).
+
 ## Publit 1.3 (build 165) – 2026-12-12
 
 ### Deutsch

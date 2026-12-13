@@ -189,11 +189,12 @@ fun DepartureRow(st: StopTime, now: Instant, onClick: (() -> Unit)? = null) {
 }
 
 @Composable
-fun StationHeader(group: StopGroup, nearest: Boolean) {
+fun StationHeader(group: StopGroup, nearest: Boolean, title: String? = null) {
     val ink = LocalInk.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(group.name, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f), maxLines = 2)
+            // The name as shown, e.g. without the town every stop around shares (wish 74).
+            Text(title ?: group.name, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f), maxLines = 2)
             group.distance?.let { d ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     if (nearest) Box(Modifier.size(7.dp).clip(CircleShape).background(Signature))

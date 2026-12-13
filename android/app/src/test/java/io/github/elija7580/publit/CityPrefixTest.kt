@@ -33,4 +33,15 @@ class CityPrefixTest {
         assertEquals("St. Pölten", CityPrefix.common(listOf("St. Pölten Hbf", "St. Pölten Spratzern")))
         assertNull(CityPrefix.common(listOf("Bad Vöslau Bahnhof", "Bad Ischl Bahnhof")))
     }
+
+    @Test fun dominantTownAroundYou() {
+        val names = listOf("Wiesbaden Kirchgasse", "Wiesbaden Webergasse", "Wiesbaden Kurhaus/Theater", "Mainz-Kastel Bahnhof")
+        val p = CityPrefix.dominant(names)
+        assertEquals("Wiesbaden", p)
+        assertEquals("Kurhaus/Theater", CityPrefix.short("Wiesbaden Kurhaus/Theater", p))
+        assertEquals("Mainz-Kastel Bahnhof", CityPrefix.short("Mainz-Kastel Bahnhof", p))
+        assertNull(CityPrefix.dominant(listOf("Wien Hbf", "Linz Hbf", "Graz Hbf")))
+        assertNull(CityPrefix.dominant(listOf("Wien Kagran", "Linz Hbf", "Graz Hbf", "Wien Meidling")))
+        assertNull(CityPrefix.dominant(listOf("Karlsplatz")))
+    }
 }

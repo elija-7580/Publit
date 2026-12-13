@@ -31,6 +31,31 @@ enum CityPrefix {
         return best
     }
 
+    /// The town most stops around you share (wish 74, Wiesbaden: every stop on the board started
+    /// "Wiesbaden …" and the part that tells them apart came last). At least two stops and more than half
+    /// of them must start with it; stops in another town keep their full names.
+    static func dominant(_ names: [String]) -> String? {
+        let names = Array(Set(names.filter { !$0.isEmpty }))
+        guard names.count >= 2 else { return nil }
+        if let all = common(names) { return all }
+        var best: (prefix: String, count: Int)?
+        var tried = Set<String>()
+        for name in names {
+            let words = name.split(separator: " ").map(String.init)
+            for count in 1...min(2, max(1, words.count - 1)) {
+                var prefix = words.prefix(count).joined(separator: " ")
+                if prefix.hasSuffix(",") { prefix.removeLast() }
+                guard prefix.count >= 3, !prefix.hasSuffix("."), !leadWords.contains(prefix.lowercased()),
+                      tried.insert(prefix).inserted else { continue }
+                let n = names.filter { starts($0, with: prefix) }.count
+                if n >= 2, n * 2 > names.count, n > (best?.count ?? 0) || (n == best?.count && prefix.count > best!.prefix.count) {
+                    best = (prefix, n)
+                }
+            }
+        }
+        return best?.prefix
+    }
+
     /// The stops of a trip's rides (walks start and end at addresses, which do not count).
     static func common(in itinerary: Itinerary) -> String? {
         common(itinerary.legs.filter(\.isTransit).flatMap { $0.allStops.map(\.name) })

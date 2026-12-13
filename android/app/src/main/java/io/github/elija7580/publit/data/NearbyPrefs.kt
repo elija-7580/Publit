@@ -26,6 +26,17 @@ object NearbyPrefs {
     }
 
     const val HIDDEN_LINES_KEY = "nearbyHiddenLines"
+    /** Stops folded to their name (wish 74): the card stays, its departures open with a tap (iOS NearbyPrefs.foldedKey). */
+    const val FOLDED_KEY = "nearbyFoldedStops"
+
+    fun folded(raw: String?): Set<String> = raw.orEmpty().split("\n").filter { it.isNotEmpty() }.toSet()
+
+    /** Folds the stop, or opens it again; the last 200 stay remembered. */
+    fun togglingFold(id: String, raw: String?): String {
+        val list = raw.orEmpty().split("\n").filter { it.isNotEmpty() }.toMutableList()
+        if (!list.remove(id)) list.add(id)
+        return list.takeLast(200).joinToString("\n")
+    }
     /** A hidden line stays hidden this far from where it was hidden: the "1" of another city is another line. */
     const val LINE_REACH = 30_000.0
 

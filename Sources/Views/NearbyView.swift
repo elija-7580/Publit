@@ -29,6 +29,7 @@ struct NearbyView: View {
     @AppStorage(NearbyPrefs.lessKey) private var storedLess = ""
     /// Lines hidden for good (tester feedback 12.12.2026), see `NearbyPrefs.HiddenLine`.
     @AppStorage(NearbyPrefs.hiddenLinesKey) private var storedHiddenLines = ""
+    @AppStorage(NearbyPrefs.foldedKey) private var storedFolded = ""
     @State private var lessOpen = false
     private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
     private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
@@ -209,8 +210,11 @@ struct NearbyView: View {
             }
 
             let shown = shownStops
+            // Wish 74: "Wiesbaden Kirchgasse", "Wiesbaden Webergasse" … read as "Kirchgasse", "Webergasse".
+            let town = CityPrefix.dominant(groups.map(\.name))
+            let folded = NearbyPrefs.folded(storedFolded)
             ForEach(shown.main) { group in
-                stopCard(group, nearest: group.id == shown.main.first?.id)
+                stopCard(group, nearest: group.id == shown.main.first?.id, town: town, folded: folded.contains(group.id))
             }
             // Wish #39: stops served only by kinds shown less, folded into one row below the others.
             if !shown.folded.isEmpty {
@@ -235,7 +239,7 @@ struct NearbyView: View {
                 }
                 .inkCard()
                 if lessOpen {
-                    ForEach(shown.folded) { group in stopCard(group, nearest: false) }
+                    ForEach(shown.folded) { group in stopCard(group, nearest: false, town: town, folded: folded.contains(group.id)) }
                 }
             }
             // Another stop's departures, without the detour via the station map (#337). Under the board:
@@ -256,16 +260,29 @@ struct NearbyView: View {
 
     /// One stop's card: its name and distance, the next departures, "All departures".
     @ViewBuilder
-    private func stopCard(_ group: StopGroup, nearest: Bool) -> some View {
+    private func stopCard(_ group: StopGroup, nearest: Bool, town: String? = nil, folded: Bool = false) -> some View {
         Section {
             // Ink & Dot: the station heads its own card instead of a grey header above it.
             // Tap the station for its page; the arrow plans a route there from here, now.
             HStack(spacing: 12) {
                 Button { openedStop = StopTarget(group) } label: {
-                    StopGroupHeader(group: group, nearest: nearest)
+                    StopGroupHeader(group: group, nearest: nearest, title: CityPrefix.short(group.name, prefix: town))
                         .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("nearbyStation")
+                // Wish 74: a stop folded to its name; its departures open again with a tap.
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) { storedFolded = NearbyPrefs.togglingFold(group.id, in: storedFolded) }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(folded ? -90 : 0))
+                        .frame(width: 32, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text(folded ? "Show departures" : "Fold stop"))
+                .accessibilityIdentifier("nearbyFold")
                 Button { go(.place(StopTarget(group).place)) } label: {
                     Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
                         .font(.body.weight(.semibold))
@@ -287,6 +304,11 @@ struct NearbyView: View {
                 Button { openedStop = StopTarget(group) } label: {
                     Label("All departures", systemImage: "list.bullet")
                 }
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) { storedFolded = NearbyPrefs.togglingFold(group.id, in: storedFolded) }
+                } label: {
+                    Label(folded ? "Show departures" : "Fold stop", systemImage: folded ? "chevron.down" : "chevron.up")
+                }
                 // Wish #39: a kind of transport less prominent, not off.
                 ForEach(NearbyPrefs.kinds(at: group).filter { !lessKinds.contains($0) && $0 != .other }) { kind in
                     Button {
@@ -305,6 +327,7 @@ struct NearbyView: View {
             .listRowSeparator(.hidden, edges: .bottom)
             // The station sits right on its first departure, without an empty band between.
             .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 16))
+            if !folded {
             ForEach(group.departures.prefix(5)) { st in
                 if st.ownTimetable != nil {
                     // An own timetable has no trip page (the server does not know the trip).
@@ -333,6 +356,7 @@ struct NearbyView: View {
                 StopDeparturesView(stopId: group.id, name: group.name, coordinate: group.coordinate, exact: group.isPole)
             } label: {
                 Text("All departures").font(.subheadline.weight(.medium))
+            }
             }
         }
         .inkCard()
@@ -574,11 +598,13 @@ struct StopGroupHeader: View {
     let group: StopGroup
     /// The closest stop gets the logo's dot by its distance: "you are this close".
     var nearest = false
+    /// The name as shown, e.g. without the town every stop around shares (wish 74).
+    var title: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(group.name).font(.title3.weight(.bold))
+                Text(verbatim: title ?? group.name).font(.title3.weight(.bold))
                 Spacer()
                 if let d = group.distance {
                     HStack(spacing: 5) {

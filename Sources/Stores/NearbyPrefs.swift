@@ -11,6 +11,8 @@ enum NearbyPrefs {
     static let hiddenKey = "nearbyHiddenStops"
     static let lessKey = "nearbyLessModes"
     static let hiddenLinesKey = "nearbyHiddenLines"
+    /// Stops folded to their name (wish 74): the card stays, its departures open with a tap.
+    static let foldedKey = "nearbyFoldedStops"
     /// A hidden line stays hidden this far from where it was hidden: the "1" of another city is another line.
     static let lineReach: Double = 30_000
 
@@ -45,6 +47,15 @@ enum NearbyPrefs {
     }
 
     // MARK: Stored values
+
+    static func folded(_ raw: String) -> Set<String> { Set(raw.split(separator: "\n").map(String.init)) }
+
+    /// Folds the stop, or opens it again; the last 200 stay remembered.
+    static func togglingFold(_ id: String, in raw: String) -> String {
+        var list = raw.split(separator: "\n").map(String.init)
+        if let i = list.firstIndex(of: id) { list.remove(at: i) } else { list.append(id) }
+        return list.suffix(200).joined(separator: "\n")
+    }
 
     static func hidden(_ raw: String) -> [HiddenStop] {
         guard let data = raw.data(using: .utf8), let list = try? JSONDecoder().decode([HiddenStop].self, from: data) else { return [] }
