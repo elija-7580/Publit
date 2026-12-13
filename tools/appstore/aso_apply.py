@@ -6,6 +6,8 @@
 ASO=promo  only the promotional text of the live version (allowed at any time, no review needed).
 ASO=next   name and subtitle (editable app info) plus keywords, description and promotional text of the
            version being prepared; missing store languages are created. Goes live with that version.
+           ASO_VERSION_ID (optional) picks that version; the App Store release workflow passes the version it
+           prepares, so every store release carries aso.json (tools/appstore/release_submit.py).
 Nothing is submitted for review here. env: KEY_ID, ISSUER_ID, P8, ASO. Appends to report.txt.
 """
 import json, os, sys
@@ -40,7 +42,8 @@ try:
             if loc in cfg:
                 upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", live["id"], {loc: l["id"]}, loc, {"promotionalText": cfg[loc]["promo"]})
     else:
-        nxt = next((v for v in versions if state(v["attributes"]) in EDITABLE), None)
+        vid = os.environ.get("ASO_VERSION_ID")
+        nxt = next((v for v in versions if (v["id"] == vid if vid else state(v["attributes"]) in EDITABLE)), None)
         if not nxt:
             raise SystemExit("no version in preparation: create the next version first (App Store release workflow)")
         cu.log("next version", nxt["attributes"]["versionString"])

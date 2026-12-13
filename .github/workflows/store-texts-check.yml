@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Store texts check
+
+# Checks docs/appstore/campaigns/aso.json (lengths, keywords that repeat name or subtitle, words
+# shared by de-DE and en-GB, trademarks) with tools/appstore/aso_check.py. No App Store access.
+on:
+  pull_request:
+    paths: ["docs/appstore/campaigns/aso.json", "tools/appstore/aso_check.py"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/appstore/aso_check.py
