@@ -5,7 +5,8 @@
 
 Reads MARKETING_VERSION and CURRENT_PROJECT_VERSION from project.yml. Finds (or creates) the iOS
 App Store version with that version string, waits until the build with that number is processed,
-attaches it, writes "What's New" for every store language (German for de-*, else English, from
+attaches it, applies the store texts of docs/appstore/campaigns/aso.json (name, subtitle, keywords,
+description, promo; tools/appstore/aso_apply.py), writes "What's New" for every store language (German for de-*, else English, from
 scripts/release_notes.py --store) and, only with SUBMIT=1, adds the version to a review submission
 and submits it. Without SUBMIT it only reports what it would do. Release after approval stays as
 set in App Store Connect.
@@ -63,6 +64,20 @@ def store_text(language):
                           check=True, capture_output=True, text=True).stdout.strip()
 
 
+def apply_store_texts(vid):
+    """Name, subtitle, keywords, description and promo from docs/appstore/campaigns/aso.json for this
+    version (tools/appstore/aso_apply.py), so the store texts never lag behind a release. A failing
+    check or upload is reported but does not stop the release."""
+    check = subprocess.run(["python3", "tools/appstore/aso_check.py"], capture_output=True, text=True)
+    if check.returncode != 0:
+        log("store texts NOT applied, aso.json check failed:", check.stdout.strip().replace("\n", " | "))
+        return
+    r = subprocess.run(["python3", "tools/appstore/aso_apply.py"], capture_output=True, text=True,
+                       env={**os.environ, "ASO": "next", "ASO_VERSION_ID": vid})
+    for line in (r.stdout + r.stderr).splitlines():
+        log("store texts:", line)
+
+
 def main():
     version, build = project_value("MARKETING_VERSION"), project_value("CURRENT_PROJECT_VERSION")
     log("release", version, "build", build, "submit" if SUBMIT else "dry run")
@@ -117,6 +132,8 @@ def main():
         log("export compliance: no non-exempt encryption", r.status_code)
     r = call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": bid}})
     log("attached build", build, r.status_code)
+
+    apply_store_texts(vid)
 
     texts = {"de": store_text("de"), "en": store_text("en")}
     locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50").json().get("data", [])
