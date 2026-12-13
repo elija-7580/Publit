@@ -59,7 +59,7 @@ final class PublitUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment = env
         // Settings for this launch only (argument domain, not saved): "-key value".
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             + defaults.sorted { $0.key < $1.key }.flatMap { ["-\($0.key)", $0.value] }
         app.launch()
         return app
@@ -190,7 +190,7 @@ final class PublitUITests: XCTestCase {
     /// F08 German localization: navigation, route planning and long Settings footers.
     func testF08GermanLayout() {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
         app.launchEnvironment = ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Planen"].waitForExistence(timeout: 10))
@@ -220,7 +220,7 @@ final class PublitUITests: XCTestCase {
 
     private func sample(_ kind: String, dark: Bool = false, large: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
         app.launchEnvironment = ["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": large ? "1" : "0"]
         app.launch()
         return app
@@ -282,7 +282,7 @@ final class PublitUITests: XCTestCase {
         for dark in [false, true] {
             let suffix = dark ? "-dark" : ""
             let app = XCUIApplication()
-            app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+            app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
             app.launchEnvironment = ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0"]
             app.launch()
             allowLocation()
@@ -319,7 +319,7 @@ final class PublitUITests: XCTestCase {
         let o = landscape ? "-landscape" : ""
         XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
         app.launchEnvironment = ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"]
         app.launch()
         allowLocation()
@@ -348,7 +348,7 @@ final class PublitUITests: XCTestCase {
 
     private func website(_ env: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(\(webLang))", "-AppleLocale", webLang == "de" ? "de_AT" : "en_GB"]
         app.launchEnvironment = env
         app.launch()
@@ -436,7 +436,7 @@ final class PublitUITests: XCTestCase {
             for attempt in 0..<4 where !done {
                 if attempt > 0 { sleep(30) }
                 let app = XCUIApplication()
-                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                        "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
                 app.launchEnvironment = ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
                 app.launch()
@@ -459,7 +459,7 @@ final class PublitUITests: XCTestCase {
     // does not cost the others. Run by appstore-shots.yml with a time allowance per test.
     private func appStoreApp(_ lang: String, _ env: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "de" ? "de_AT" : "en_GB"]
         app.launchEnvironment = env
         app.launch()
@@ -534,7 +534,7 @@ final class PublitUITests: XCTestCase {
         do {
             for meters in [12000, 25000, 60000] {
                 let app = XCUIApplication()
-                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+                app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                        "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
                 app.launchEnvironment = ["PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0",
                                          "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "\(meters)"]
@@ -572,7 +572,7 @@ final class PublitUITests: XCTestCase {
     /// for social posts that must show the current app. Run by design.yml.
     func testF50MarketingVienna() {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launchEnvironment = ["PUBLIT_DEMO": "vienna-bratislava", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
         app.launch()
@@ -602,7 +602,7 @@ final class PublitUITests: XCTestCase {
         app.terminate()
         for dark in [false, true] {
             let map = XCUIApplication()
-            map.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+            map.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                    "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
             map.launchEnvironment = ["PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": dark ? "1" : "0",
                                      "PUBLIT_MAP_CENTER": "48.2050,16.3700", "PUBLIT_MAP_METERS": "3500"]
@@ -618,7 +618,7 @@ final class PublitUITests: XCTestCase {
         }
         // "Your statistics" with the sample year, in English.
         let stats = XCUIApplication()
-        stats.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        stats.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                  "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         stats.launchEnvironment = ["PUBLIT_UI_SAMPLE": "stats", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
         stats.launch()
@@ -636,7 +636,7 @@ final class PublitUITests: XCTestCase {
     /// Marketing: "Your year in review" with the sample year, in English, every page (light).
     func testF51MarketingYearReview() {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launchEnvironment = ["PUBLIT_UI_SAMPLE": "review", "PUBLIT_UI_DARK": "0", "PUBLIT_UI_LARGE": "0"]
         app.launch()
@@ -674,7 +674,7 @@ final class PublitUITests: XCTestCase {
 
     func testF47ReleaseCheckPlanVia() {
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "999999",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
                                "-AppleLanguages", "(de)", "-AppleLocale", "de_AT"]
         app.launchEnvironment = ["PUBLIT_DEMO": "vienna-via", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
         app.launch()
@@ -713,7 +713,7 @@ final class PublitUITests: XCTestCase {
     func testF32GuidedTour() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.1372, longitude: 11.5755))
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "NO", "-tourDone", "NO", "-wishesHintShown", "YES",
+        app.launchArguments = ["-onboardingDone", "NO", "-tourDone", "NO", "-wishesHintShown", "YES", "-publitNoticesOff", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launch()
         XCTAssertTrue(app.buttons["onboardingNext"].waitForExistence(timeout: 20), "onboarding on the first start")
@@ -771,7 +771,7 @@ final class PublitUITests: XCTestCase {
     func testF30WhatsNewStory() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.1372, longitude: 11.5755))
         let app = XCUIApplication()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-whatsNewBuild", "65",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "65",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launch()
         allowLocation()
@@ -793,7 +793,7 @@ final class PublitUITests: XCTestCase {
         sleep(2)
         XCTAssertFalse(app.buttons["storyDone"].exists, "Continue closes the story")
         app.terminate()
-        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES",
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
         app.launch()
         sleep(4)

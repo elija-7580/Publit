@@ -555,6 +555,10 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
                         onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit) = with(scope) {
+    // A notice from Publit to everyone (publit.eu/hinweise), until it is closed or expires (Compose state: updates by itself).
+    io.github.elija7580.publit.data.PublitNoticeStore.current()?.let { n ->
+        item("publitNotice") { PublitNoticeCard(n, onDismiss = { io.github.elija7580.publit.data.PublitNoticeStore.dismiss(n.id) }) }
+    }
     io.github.elija7580.publit.data.CoverageGuide.notice(state.fix?.coordinate)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
     if (onWhereTo != null || nextTrip != null || appointment != null || pinned.isNotEmpty()) item("go") {
         val ink = LocalInk.current

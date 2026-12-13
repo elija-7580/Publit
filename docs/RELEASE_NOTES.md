@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 167) – 2026-12-13
+
+### Deutsch
+
+- In der Nähe: Hinweise von Publit (etwa zum Fahrplanwechsel) stehen einmal oben, aus einer Datei auf publit.eu, ohne Push-Nachrichten und ohne Tracking.
+
+### English
+
+- Nearby: notes from Publit (such as the timetable change) show once at the top, from a file on publit.eu, without push messages or tracking.
+
 ## Publit 1.3 (build 166) – 2026-12-13
 
 ### Deutsch

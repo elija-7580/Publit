@@ -52,11 +52,17 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
         Thread { runCatching { client.pruneDisk() } }.start()
+        // Notices from Publit to everyone: the cached file now, a fresh one at most every three hours.
+        io.github.elija7580.publit.data.PublitNoticeStore.init(this)
+        Thread { runCatching { io.github.elija7580.publit.data.PublitNoticeStore.refreshIfNeeded() } }.start()
         // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
         io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
         // Back in the app: what other phones saved meanwhile (only with sync on, at most once a minute).
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
-            override fun onStart(owner: androidx.lifecycle.LifecycleOwner) = io.github.elija7580.publit.data.AccountStore.syncIfDue()
+            override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
+                io.github.elija7580.publit.data.AccountStore.syncIfDue()
+                Thread { runCatching { io.github.elija7580.publit.data.PublitNoticeStore.refreshIfNeeded() } }.start()
+            }
         })
         kotlinx.coroutines.MainScope().launch {
             kotlinx.coroutines.flow.combine(favorites.state.map { it.items to it.connections }.distinctUntilChanged(),

@@ -9,6 +9,7 @@ struct NearbyView: View {
     /// The live bar is showing the trip already: no second card for it.
     @Environment(\.liveBarInset) private var liveBarInset
     @State private var isVisible = false
+    @State private var notices = PublitNoticeStore.shared
     @State private var searching = false
     @State private var openedStop: StopTarget?
     @State private var showMap = false
@@ -165,6 +166,13 @@ struct NearbyView: View {
             goSection(search: true)
             activeTripSection
             OfflineNote()
+            // A notice from Publit to everyone (publit.eu/hinweise), until it is closed or expires.
+            if let notice = notices.current() {
+                PublitNoticeCard(notice: notice) {
+                    withAnimation(.snappy(duration: 0.25)) { notices.dismiss(notice.id) }
+                }
+                .coverageRow()
+            }
             // Where you are, data is missing: the board below may be only a part of what runs.
             if !location.isDenied, let notice = CoverageGuide.notice(at: location.coordinate) {
                 CoverageBanner(notices: [notice]).coverageRow()

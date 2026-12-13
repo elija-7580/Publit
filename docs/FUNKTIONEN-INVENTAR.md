@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**346 Views, 11 App Intents, 5 Widgets in 128 Dateien.**
+**347 Views, 11 App Intents, 5 Widgets in 129 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -170,6 +170,10 @@
 ## `Sources/Views/Components/PlanQuickFilters.swift`
 - Views: `PlanQuickFilterChips`
 - Sichtbare Texte: Line %@ · Only routes with this line · Filters · Line, e.g. 4 or U3 · Show routes · Show all routes · Cancel · Plan lists only routes that ride this line. · Remove
+
+## `Sources/Views/Components/PublitNoticeCard.swift`
+- Views: `PublitNoticeCard`
+- Sichtbare Texte: Dismiss
 
 ## `Sources/Views/Components/RideBasisLine.swift`
 - Views: `RideBasisLine`
