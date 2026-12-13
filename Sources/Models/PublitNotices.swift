@@ -89,6 +89,7 @@ final class PublitNoticeStore {
     private static let dismissedKey = "publitNoticesDismissed"
     private static let checkedKey = "publitNoticesChecked"
     private static let offKey = "publitNoticesOff"
+    private var lastTry: Date?
 
     init(defaults: UserDefaults = .standard,
          cacheDirectory: URL? = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first) {
@@ -119,11 +120,14 @@ final class PublitNoticeStore {
 
     func refreshIfNeeded(session: URLSession = .shared, now: Date = Date()) async {
         if let last = defaults.object(forKey: Self.checkedKey) as? Date, now.timeIntervalSince(last) < 3 * 3600 { return }
-        defaults.set(now, forKey: Self.checkedKey)
+        // A failed try (often offline at launch) only waits five minutes, so a short notice is not missed.
+        if let lastTry, now.timeIntervalSince(lastTry) < 300 { return }
+        lastTry = now
         var request = URLRequest(url: PublitNotices.remoteURL, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 20)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         guard let (data, response) = try? await session.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return }
+              (response as? HTTPURLResponse)?.statusCode == 200, PublitNotices.decode(data) != nil else { return }
         install(data)
+        defaults.set(now, forKey: Self.checkedKey)
     }
 }

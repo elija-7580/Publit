@@ -87,6 +87,7 @@ object PublitNoticeStore {
     var feed by mutableStateOf<PublitNotices.Feed?>(null); private set
     var dismissed by mutableStateOf<Set<String>>(emptySet()); private set
     private var off = false
+    @Volatile private var lastTry = 0L
     private var prefs: android.content.SharedPreferences? = null
     private var cacheFile: java.io.File? = null
 
@@ -118,13 +119,16 @@ object PublitNoticeStore {
     fun refreshIfNeeded(nowMs: Long = System.currentTimeMillis()) {
         val p = prefs ?: return
         if (nowMs - p.getLong(CHECKED, 0) < 3 * 3_600_000L) return
-        p.edit().putLong(CHECKED, nowMs).apply()
+        // A failed try (often offline at launch) only waits five minutes, so a short notice is not missed.
+        synchronized(this) { if (nowMs - lastTry < 5 * 60_000L) return; lastTry = nowMs }
         runCatching {
             val c = java.net.URL(PublitNotices.REMOTE).openConnection() as java.net.HttpURLConnection
             c.connectTimeout = 15_000; c.readTimeout = 20_000; c.setRequestProperty("Accept", "application/json")
             try {
                 if (c.responseCode == 200) {
                     val text = c.inputStream.bufferedReader().readText()
+                    if (PublitNotices.parse(text) == null) return@runCatching
+                    p.edit().putLong(CHECKED, nowMs).apply()
                     android.os.Handler(android.os.Looper.getMainLooper()).post { install(text) }
                 }
             } finally { c.disconnect() }
