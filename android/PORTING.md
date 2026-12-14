@@ -49,6 +49,11 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 - [x] Dunkelmodus: `data/LineColors.kt` `MINIMUM_DARK_STROKE_CONTRAST` 2,3.
 - Nicht am Gerät getestet; nur Unit-Tests und CI-Build. Abweichung von iOS: Ausblenden über das Haltestellen-Menü statt langes Drücken auf die Abfahrtszeile.
 
+## Ticket purchase beta
+
+- `RideBetaEntry` and `RideBetaSheet` mirror the iOS wallet preview and the single-bus test checkout. Debug builds enable the entry. A separate internal build can opt in with `-Ppublit.ticketBeta=true`. The normal release keeps its placeholder. The sample is local and never issues a ticket.
+- In the route planner, testing requires a matching service and a server accepting test payments. Check both the no-offer state and return from the browser on a device before distribution.
+
 ## Einheitliche UI nach dem UI-Audit (2026-12-10, Thread „Ganze App auf einheitliche UI prüfen“)
 
 Audit-Screenshots: Workflow `android-ui-audit.yml` (`screenshots/audit.py`, alle Hauptscreens, hell/dunkel, en mit 12-h-Uhr und de). Angeglichen an docs/design und iOS:

@@ -28,6 +28,10 @@ def value(loc):
 
 def main(src, out):
     catalog = json.load(open(src, encoding='utf-8'))
+    beta = os.path.join(os.path.dirname(src), '..', 'Account', 'TicketBeta.xcstrings')
+    if os.path.isfile(beta):
+        with open(beta, encoding='utf-8') as f:
+            catalog['strings'].update(json.load(f)['strings'])
     per_lang = {}
     for key, entry in catalog['strings'].items():
         for lang, loc in entry.get('localizations', {}).items():

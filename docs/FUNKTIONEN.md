@@ -1,6 +1,6 @@
 # Publit iOS – Funktionen und Screens (vollständige Übersicht)
 
-> Stand: Version 1.3 (Build 167). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
+> Stand: Version 1.3 (Build 167, mit Ticket-Beta). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
 > **Pflege:** Jede Änderung an `Sources/`, `Watch/`, `Widgets/` oder `Share/` muss diese Datei im selben Commit/PR mitändern (siehe Abschnitt „Aktualisierung“ ganz unten). Die maschinell erzeugte Liste aller Views steht in [`FUNKTIONEN-INVENTAR.md`](FUNKTIONEN-INVENTAR.md) und wird von der CI automatisch aktualisiert.
 
 ## Inhalt
@@ -371,7 +371,8 @@ Erscheint für die gestartete Fahrt (egal wie weit voraus sie losfährt, auch an
 
 ### Wallet (`PassWalletView`, `PassCards`)
 - Tickets gruppiert: **gültig jetzt, kommend, ohne Datum, abgelaufen** (eingeklappt). „No current tickets“ / „No tickets yet“.
-- Leerzustand „No tickets yet“ (UI-Feinschliff 10.12.2026): darunter nur „PDF, image or Wallet pass“ und die Tinten-Taste „Add ticket“ mit Plus (der lange Erklärsatz „Add a ticket from a PDF … ticket inspections.“ ist weg). Unter dem Leerzustand und am Ende der Ticketliste hält `SoonBanner` den Platz für den Ticketkauf: Wagen-Symbol, „Buy tickets in Publit“, Marke „Coming soon“; mit einer Fahrt in der Live-Leiste bleibt er über der Leiste (`clearOfLiveBar`); kein Knopf, es passiert nichts beim Tippen (Entscheidung Elijá 10.12.2026: der Ticketkauf kommt später in diesen Tab). Android gleich.
+- Leerzustand „No tickets yet“ (UI-Feinschliff 10.12.2026): darunter nur „PDF, image or Wallet pass“ und die Tinten-Taste „Add ticket“ mit Plus (der lange Erklärsatz „Add a ticket from a PDF … ticket inspections.“ ist weg). In der regulären Version unter dem Leerzustand und am Ende der Ticketliste hält `SoonBanner` den Platz für den Ticketkauf: Wagen-Symbol, „Buy tickets in Publit“, Marke „Coming soon“; mit einer Fahrt in der Live-Leiste bleibt er über der Leiste (`clearOfLiveBar`); kein Knopf, es passiert nichts beim Tippen (Entscheidung Elijá 10.12.2026: der Ticketkauf kommt später in diesen Tab). Android gleich.
+- **Ticketkauf in der Beta** (`RideBetaEntry`, `RideBetaSheet`): In Entwicklung und TestFlight ersetzt „Kauf ausprobieren“ den Platzhalter. Das lokale Beispiel mit drei Abfahrtszeiten erzeugt keine Buchung und keinen QR-Code. Bei einer einzelnen Busfahrt im Routenplaner kann man ein Testangebot anfordern. Bei passender Fahrt zeigt das Blatt Betreiber, Abfahrt und Preis. Nur angemeldet und mit aktivierter Testzahlung ist ein Testkauf möglich. Das Testticket im Konto berechtigt zu keiner Fahrt.
 - Pass-Karte (`PassCardView`): Betreiber + Logo, Titel, Gültigkeits-Badge („Valid now“, „From …“, „Expired“), Strecke (From/Via/To), Details (Typ, Passagier, Klasse, Preis), Perforation, **Code** (QR, Aztec, PDF417, Data Matrix, Code 128 …).
 - Tippen auf Code → **Vollbild auf Weiß, Helligkeit 100 %** (`FullScreenCodeView`, `BrightnessBoost`), zurück beim Verlassen.
 - Kontextmenü: „Move to archive“ / „Move back to tickets“.
@@ -701,7 +702,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `WatchDepartureTripView` | Ganze Fahrt hinter einer Abfahrt einer Haltestelle auf der Watch (§21) |
 | `TicketRoutePlanView` | Ticket-Detail → „Plan around this ticket“ (§14) |
 | `DesignSampleView`, `PassSampleView` | nur DEBUG-Demos (§26) |
-| `AccountView`, `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet` | Publit-Konto: Anmelden, Konto-Seite, Sync, Tickets, Kaufen aus dem Routendetail (§14) |
+| `RideBetaEntry`, `RideBetaSheet`, `AccountView`, `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet` | Publit-Konto: Anmelden, Konto-Seite, Sync, Tickets, Kaufen aus dem Routendetail (§14) |
 | `OwnTimetablesView`, `OwnFeedRow` | Einstellungen → Data → „Own timetables“: eigene GTFS-Fahrpläne hinzufügen, Liste mit Umfang und Gültigkeit, löschen (§16c, #171) |
 
 ## 27. Aktualisierung dieser Datei

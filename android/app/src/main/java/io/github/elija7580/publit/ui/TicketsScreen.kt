@@ -160,7 +160,10 @@ fun PassWalletScreen(store: PassStore, onOpen: (String) -> Unit, onAdd: () -> Un
                 }
             }
             // Buying tickets will live here; until then its place is held (as iOS, 10 Dec 2026).
-            item("soon") { SoonBanner(L10n.t("Buy tickets in Publit"), Icons.Filled.ShoppingCart, Modifier.padding(horizontal = 12.dp)) }
+            item("purchase") {
+                if (io.github.elija7580.publit.data.AccountStore.ticketBeta) RideBetaEntry()
+                else SoonBanner(L10n.t("Buy tickets in Publit"), Icons.Filled.ShoppingCart, Modifier.padding(horizontal = 12.dp))
+            }
         }
     }
 }
