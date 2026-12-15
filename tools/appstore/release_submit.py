@@ -140,6 +140,9 @@ def main():
         r = call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
                                                                    "attributes": {"releaseType": rt}}})
         log("release type", rt, r.status_code)
+        if r.status_code >= 300:
+            log("STOP: could not set the release type - not submitting")
+            return
     else:
         log("would set release type", rt)
 
