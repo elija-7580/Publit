@@ -89,7 +89,7 @@
 
 ## `Sources/Views/AboardView.swift`
 - Views: `AboardView`
-- Sichtbare Texte: Waiting for your location… · No vehicles near you right now. · Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest. · I'm already on board · Done · Next stop: %@ · %@ away · %lld min late · This ride has ended.
+- Sichtbare Texte: Waiting for your location… · No vehicles near you right now. · Pick the one you are sitting in: the lines passing where you are, the likeliest first. · I'm already on board · Done · Next stop: %@ · Here at %@ by the timetable · %lld min late · This ride has ended.
 
 ## `Sources/Views/AreaPlanViews.swift`
 - Views: `AreaRadiusButton`, `AreaRadiusSheet`, `AreaMeetingRow`

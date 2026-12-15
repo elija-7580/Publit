@@ -83,6 +83,9 @@ class NearbyViewModel(
     private var loadedAt = 0L
     private var loadedModes: String? = null
 
+    /** Fresh fixes while collected, for pages over Nearby that need one ("I'm already on board"). */
+    val fixes get() = location.fixes
+
     /** Call when the screen appears/disappears or the permission changes. */
     fun setActive(active: Boolean) {
         log.note("nearby active=$active")
