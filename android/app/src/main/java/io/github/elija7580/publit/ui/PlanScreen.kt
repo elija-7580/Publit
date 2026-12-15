@@ -579,6 +579,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
     // Overview at the top, then the steps, then tickets and fares; the actions are the bar pinned to the bottom
     // (iOS route screen, layout A), so they never sit between the overview and the steps.
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+    // Exit numbers of the stations the trip leaves on foot ("Take exit B2"); rows redraw when they arrive.
+    LaunchedEffect(it.routeKey) { io.github.elija7580.publit.data.StationExits.load(it) }
     LazyColumn(Modifier.weight(1f).statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -627,6 +629,12 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + shownPlaceName(leg.to.name), color = ink.muted, fontSize = 14.sp)
                 }
             }
+            }
+            // Which way out of the station, with "Choose exit" (iOS ExitAdviceRow under the ride).
+            if (io.github.elija7580.publit.data.StationExits.leavesStation(it.legs, i)) {
+                Surface(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { StationExitRow(leg) }
+                }
             }
         }
         // The way back in one tap (Plan, iOS "Return trip"): start and destination swapped, from the arrival on.

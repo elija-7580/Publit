@@ -18,8 +18,8 @@ struct StationEntrance: Codable, Equatable, Sendable {
 
 /// The best exit for walks out of a station, so you do not have to look for a station map:
 /// "Take exit B2", and the door on the live map. Metro stations and railway stations alike;
-/// OpenStreetMap has the entrances with their number or name. Asked from Overpass once per station,
-/// kept for the session.
+/// OpenStreetMap has the entrances with their number or name. Read from Publit's monthly file of Europe's
+/// exits (`tileBase`), elsewhere asked from Overpass, once per station, and kept on disk.
 final class StationExits: @unchecked Sendable {
     /// The app's instance keeps what it found on disk (`cacheFile`), so exits show at once, underground
     /// without signal, and when Overpass is busy.
@@ -214,7 +214,7 @@ final class StationExits: @unchecked Sendable {
 
     func removeAll() {
         lock.lock()
-        areas = [:]; walks = [:]; failed = [:]; fetchedAt = [:]
+        areas = [:]; walks = [:]; failed = [:]; fetchedAt = [:]; tiles = [:]
         lock.unlock()
         if let cacheFile { try? FileManager.default.removeItem(at: cacheFile) }
     }
@@ -263,8 +263,6 @@ final class StationExits: @unchecked Sendable {
     /// Posted when the user picks an exit: routes and live trips show the new one.
     static let preferenceChanged = Notification.Name("StationExits.preferenceChanged")
 
-    // MARK: Overpass
-
     static func query(around p: LatLon) -> String {
         let at = "\(Int(radius)),\(p.lat),\(p.lon)"
         return "[out:json][timeout:10];"
@@ -272,10 +270,63 @@ final class StationExits: @unchecked Sendable {
             + "node(around:\(at))[\"public_transport\"=\"entrance\"];);out;"
     }
 
-    /// Each server once, then the main one again after a short wait: it is often only busy for a moment
-    /// (429, 504), and the other public servers are down for days at times (seen 04.12.2026: both answered
-    /// "200" with an error page), so a single busy answer used to mean no exit numbers at all.
+    // MARK: Publit's own file
+
+    /// Exits of Europe, made once a month from OpenStreetMap (publit-site `tools/exits.py`, ODbL):
+    /// `<tile>.json` per 0.25° tile, doors near the edge also in the neighbour tile. Asked first; Overpass only
+    /// where no file exists (outside Europe) or it cannot be loaded. Only the tile (about 25 km) is sent.
+    static let tileBase = URL(string: "https://publit.eu/exits/v1/")!
+
+    static func tileKey(_ p: LatLon) -> String {
+        "\(Int((p.lat * 4).rounded(.down)))_\(Int((p.lon * 4).rounded(.down)))"
+    }
+
+    /// Tiles loaded this session (several stations share one).
+    private var tiles: [String: [StationEntrance]] = [:]
+
+    private struct TileFile: Decodable {
+        struct Door: Decodable {
+            let id: Int64
+            let lat: Double
+            let lon: Double
+            let ref: String?
+            let name: String?
+        }
+        let entrances: [Door]
+    }
+
+    /// The doors of a tile file, with their signs cleaned like Overpass answers.
+    static func parseTile(_ data: Data) throws -> [StationEntrance] {
+        try JSONDecoder().decode(TileFile.self, from: data).entrances.compactMap { d in
+            let point = LatLon(lat: d.lat, lon: d.lon)
+            guard point.isValidCoordinate else { return nil }
+            return StationEntrance(id: d.id, ref: d.ref.flatMap(Self.clean), name: d.name.flatMap(Self.cleanName), coordinate: point)
+        }
+    }
+
+    /// Entrances within `radius` from Publit's file; nil when there is none for this place or it cannot be loaded.
+    private func fromTile(around p: LatLon) async -> [StationEntrance]? {
+        let key = Self.tileKey(p)
+        var all = lock.withLock { tiles[key] }
+        if all == nil {
+            var req = URLRequest(url: Self.tileBase.appendingPathComponent(key + ".json"))
+            req.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
+            guard let (data, response) = try? await session.data(for: req),
+                  (response as? HTTPURLResponse)?.statusCode == 200,
+                  let doors = try? Self.parseTile(data) else { return nil }
+            lock.withLock { tiles[key] = doors }
+            all = doors
+        }
+        return all?.filter { $0.coordinate.distance(to: p) <= Self.radius }
+    }
+
+    // MARK: Overpass (outside Europe, or when publit.eu cannot be reached)
+
+    /// Publit's file first. Then each Overpass server once, then the main one again after a short wait: it is
+    /// often only busy for a moment (429, 504), and the other public servers are down for days at times (seen
+    /// 04.12.2026 and still 15.12.2026: both answered "200" with an error page).
     private func request(around p: LatLon) async throws -> [StationEntrance] {
+        if let found = await fromTile(around: p) { return found }
         var last: Error = URLError(.badServerResponse)
         for url in Self.endpoints {
             do { return try await request(url, around: p) } catch { last = error }

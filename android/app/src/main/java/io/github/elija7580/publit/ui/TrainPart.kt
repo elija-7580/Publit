@@ -36,6 +36,8 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ExitAdvice
 import io.github.elija7580.publit.data.ExitAdviceCorrections
 import io.github.elija7580.publit.data.Leg
+import io.github.elija7580.publit.data.StationExits
+import io.github.elija7580.publit.data.WalkRoute
 import io.github.elija7580.publit.data.WishesClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -92,6 +94,47 @@ fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
                         leadingIcon = if (p == part) { { Icon(Icons.Filled.Check, null) } } else null)
                 }
                 if (advice.partSaved) DropdownMenuItem(text = { Text(L10n.t("Use Publit's suggestion")) }, onClick = { pick(null) })
+            }
+        }
+    }
+}
+
+/**
+ * "Take exit B2" under a walk out of a station, with "Choose exit"/"Change exit" (ExitAdviceRow on iOS): all
+ * signed exits of the station, "Choose automatically"; the pick is remembered on the device for this station and
+ * destination and used for the walk, the live trip and the boarding hint.
+ */
+@Composable
+fun StationExitRow(walk: Leg) {
+    val ink = LocalInk.current
+    val version by StationExits.version.collectAsState()
+    val choices = remember(walk, version) { StationExits.choices(walk) }
+    val door = remember(walk, version) { WalkRoute(walk).maneuvers.firstOrNull { it.exitRef != null }?.exitRef }
+    val saved = remember(walk, version) { StationExits.preferred(walk)?.label?.takeIf { it == door } != null }
+    if (door == null && choices.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(door?.let { L10n.f("Take exit %@", it) } ?: L10n.t("Choose exit"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                if (saved) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(L10n.t("Your exit"), color = ink.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.background(ink.fill, RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
+                }
+            }
+        }
+        if (choices.isNotEmpty()) Box {
+            TextButton(onClick = { open = true }) { Text(L10n.t(if (door == null) "Choose exit" else "Change exit"), fontSize = 12.sp) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                Text(L10n.t("Publit remembers this exit for this station and destination."),
+                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
+                DropdownMenuItem(text = { Text(L10n.t("Choose automatically")) }, onClick = { open = false; StationExits.setPreferred(null, walk) })
+                choices.forEach { e ->
+                    DropdownMenuItem(text = { Text(L10n.f("Exit %@", e.label ?: "")) },
+                        onClick = { open = false; StationExits.setPreferred(e, walk) },
+                        leadingIcon = if (saved && e.label == door) { { Icon(Icons.Filled.Check, null) } } else null)
+                }
             }
         }
     }

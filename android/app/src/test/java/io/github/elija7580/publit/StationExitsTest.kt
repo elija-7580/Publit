@@ -37,4 +37,25 @@ class StationExitsTest {
         assertEquals("3", StationExits.pick(listOf(south, north), walk, null, null, emptySet())?.ref)
         assertNull(StationExits.pick(listOf(StationEntrance(4, "9", LatLon(48.0, 11.003))), walk, null, null, emptySet()))
     }
+
+    @Test fun exitNamesAsOnTheSign() {
+        assertEquals("Graben", StationExits.cleanName("Stephansplatz, Ausgang Graben"))
+        assertEquals("3", StationExits.cleanName("Karlsplatz - Ausgang 3"))
+        assertEquals("Nord", StationExits.cleanName("Ausgang Nord"))
+        assertEquals("Mayor", StationExits.cleanName("Mayor"))
+        assertNull(StationExits.cleanName("A very long description of where this door is"))
+    }
+
+    @Test fun signedDoorsShowTheirNameWhenTheyHaveNoNumber() {
+        val named = StationEntrance(5, null, LatLon(48.0005, 11.0), name = "Graben")
+        assertEquals("Graben", named.label)
+        val plain = StationEntrance(6, null, LatLon(48.0005, 11.0))
+        // Equally near: the signed door wins.
+        assertEquals("Graben", StationExits.pick(listOf(plain, named), path, LatLon(48.0005, 11.0), 55.0, emptySet())?.label)
+    }
+
+    @Test fun tilesOfPublitsExitFile() {
+        assertEquals("192_65", StationExits.tileKey(LatLon(48.2085, 16.3721)))
+        assertEquals("161_-15", StationExits.tileKey(LatLon(40.4169, -3.7035)))
+    }
 }

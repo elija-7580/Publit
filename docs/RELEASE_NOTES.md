@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 170) – 2026-12-15
+
+### Deutsch
+
+- Stationsausgänge kommen zuerst aus Publits eigener monatlicher Kopie von OpenStreetMap (öffentliche Overpass-Server nur noch als Reserve); Android zeigt Ausgänge mit Namen und nach Zugfahrten, mit „Ausgang wählen“.
+
+### English
+
+- Station exits come from Publit's own monthly copy of OpenStreetMap first (public Overpass servers only as a fallback); Android shows named exits and exits after train rides, with “Choose exit”.
+
 ## Publit 1.3 (build 169) – 2026-12-15
 
 ### Deutsch

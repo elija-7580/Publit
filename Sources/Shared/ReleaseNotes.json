@@ -1,6 +1,114 @@
 {
  "entries": [
   {
+   "build": 170,
+   "version": "1.3",
+   "date": "2026-12-15",
+   "notes": {
+    "en": [
+     "Station exits come from Publit's own monthly copy of OpenStreetMap first (public Overpass servers only as a fallback); Android shows named exits and exits after train rides, with “Choose exit”."
+    ],
+    "de": [
+     "Stationsausgänge kommen zuerst aus Publits eigener monatlicher Kopie von OpenStreetMap (öffentliche Overpass-Server nur noch als Reserve); Android zeigt Ausgänge mit Namen und nach Zugfahrten, mit „Ausgang wählen“."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "door.left.hand.open",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Exit numbers you can count on",
+      "de": "Ausgangsnummern, auf die du dich verlassen kannst",
+      "fr": "Des numéros de sortie fiables",
+      "it": "Numeri delle uscite affidabili",
+      "es": "Números de salida fiables",
+      "pt-PT": "Números de saída fiáveis",
+      "nl": "Uitgangnummers waarop je kunt rekenen",
+      "pl": "Numery wyjść, na których możesz polegać",
+      "uk": "Номери виходів, на які можна покластися",
+      "ro": "Numere de ieșire pe care te poți baza",
+      "cs": "Čísla východů, na která se můžeš spolehnout",
+      "sv": "Utgångsnummer du kan lita på",
+      "el": "Αριθμοί εξόδων που μπορείς να εμπιστευτείς",
+      "hu": "Kijáratszámok, amelyekre számíthatsz",
+      "tr": "Güvenebileceğin çıkış numaraları",
+      "hr": "Brojevi izlaza na koje se možeš osloniti",
+      "sl": "Številke izhodov, na katere se lahko zaneseš",
+      "bg": "Номера на изходите, на които можеш да разчиташ"
+     },
+     "text": {
+      "en": "Publit now keeps its own copy of the exits of Europe's stations, so “Take exit B2” shows even when the public map servers are down.",
+      "de": "Publit hat jetzt eine eigene Kopie der Ausgänge von Europas Stationen, daher steht „Ausgang B2“ auch, wenn die öffentlichen Kartenserver ausfallen.",
+      "fr": "Publit garde désormais sa propre copie des sorties des stations d'Europe : « Sortie B2 » s'affiche même quand les serveurs de cartes publics sont en panne.",
+      "it": "Publit ora ha una propria copia delle uscite delle stazioni d'Europa, così «Uscita B2» compare anche quando i server pubblici delle mappe non funzionano.",
+      "es": "Publit ahora tiene su propia copia de las salidas de las estaciones de Europa, así que «Salida B2» aparece aunque fallen los servidores públicos de mapas.",
+      "pt-PT": "O Publit tem agora a sua própria cópia das saídas das estações da Europa, por isso «Saída B2» aparece mesmo quando os servidores públicos de mapas falham.",
+      "nl": "Publit heeft nu een eigen kopie van de uitgangen van Europese stations, dus „Uitgang B2” verschijnt ook als de openbare kaartservers uitvallen.",
+      "pl": "Publit ma teraz własną kopię wyjść ze stacji w Europie, więc „Wyjście B2” pokazuje się nawet wtedy, gdy publiczne serwery map nie działają.",
+      "uk": "Publit тепер має власну копію виходів зі станцій Європи, тож «Вихід B2» з’являється, навіть коли публічні сервери карт не працюють.",
+      "ro": "Publit are acum propria copie a ieșirilor din stațiile Europei, așa că „Ieșirea B2” apare chiar și când serverele publice de hărți nu merg.",
+      "cs": "Publit má teď vlastní kopii východů ze stanic v Evropě, takže „Východ B2“ se ukáže, i když veřejné mapové servery nefungují.",
+      "sv": "Publit har nu en egen kopia av utgångarna på Europas stationer, så ”Utgång B2” visas även när de offentliga kartservrarna ligger nere.",
+      "el": "Το Publit έχει πλέον δικό του αντίγραφο των εξόδων των σταθμών της Ευρώπης, έτσι το «Έξοδος B2» εμφανίζεται ακόμη κι όταν οι δημόσιοι διακομιστές χαρτών είναι εκτός λειτουργίας.",
+      "hu": "A Publitnak mostantól saját másolata van Európa állomásainak kijáratairól, így a „B2 kijárat” akkor is megjelenik, ha a nyilvános térképszerverek nem működnek.",
+      "tr": "Publit artık Avrupa'daki istasyonların çıkışlarının kendi kopyasını tutuyor, böylece “B2 çıkışı” herkese açık harita sunucuları çökse bile görünüyor.",
+      "hr": "Publit sada ima vlastitu kopiju izlaza europskih stanica, pa se „Izlaz B2” prikazuje i kad javni poslužitelji karata ne rade.",
+      "sl": "Publit ima zdaj lastno kopijo izhodov evropskih postaj, zato se »Izhod B2« prikaže tudi, ko javni strežniki zemljevidov ne delujejo.",
+      "bg": "Publit вече пази собствено копие на изходите на гарите и станциите в Европа, така че „Изход B2“ се показва дори когато публичните сървъри с карти не работят."
+     }
+    },
+    {
+     "symbol": "arrow.triangle.branch",
+     "platforms": [
+      "android"
+     ],
+     "title": {
+      "en": "Choose your exit on Android",
+      "de": "Ausgang wählen auf Android",
+      "fr": "Choisir sa sortie sur Android",
+      "it": "Scegli l'uscita su Android",
+      "es": "Elige tu salida en Android",
+      "pt-PT": "Escolhe a tua saída no Android",
+      "nl": "Kies je uitgang op Android",
+      "pl": "Wybierz wyjście na Androidzie",
+      "uk": "Обирай вихід на Android",
+      "ro": "Alege ieșirea pe Android",
+      "cs": "Vyber si východ na Androidu",
+      "sv": "Välj utgång på Android",
+      "el": "Διάλεξε έξοδο στο Android",
+      "hu": "Válassz kijáratot Androidon",
+      "tr": "Android'de çıkışını seç",
+      "hr": "Odaberi izlaz na Androidu",
+      "sl": "Izberi izhod na Androidu",
+      "bg": "Избери изход в Android"
+     },
+     "text": {
+      "en": "Exits with a name and exits of train stations now show too, and you can pick your own exit, which Publit remembers for that trip.",
+      "de": "Jetzt erscheinen auch Ausgänge mit Namen und Ausgänge von Bahnhöfen, und du kannst deinen eigenen Ausgang wählen, den Publit für diesen Weg merkt.",
+      "fr": "Les sorties avec un nom et celles des gares s'affichent aussi, et tu peux choisir ta sortie, que Publit retient pour ce trajet.",
+      "it": "Ora compaiono anche le uscite con un nome e quelle delle stazioni ferroviarie, e puoi scegliere la tua uscita, che Publit ricorda per quel percorso.",
+      "es": "Ahora también aparecen las salidas con nombre y las de las estaciones de tren, y puedes elegir tu salida, que Publit recuerda para ese trayecto.",
+      "pt-PT": "Agora aparecem também as saídas com nome e as das estações de comboio, e podes escolher a tua saída, que o Publit memoriza para esse percurso.",
+      "nl": "Nu verschijnen ook uitgangen met een naam en uitgangen van treinstations, en je kunt je eigen uitgang kiezen, die Publit voor die rit onthoudt.",
+      "pl": "Teraz widać też wyjścia z nazwą i wyjścia z dworców kolejowych, a do tego możesz wybrać własne wyjście, które Publit zapamięta dla tej trasy.",
+      "uk": "Тепер показуються й виходи з назвою та виходи залізничних вокзалів, і ти можеш обрати свій вихід, який Publit запам’ятає для цього маршруту.",
+      "ro": "Acum apar și ieșirile cu nume și cele ale gărilor, iar tu poți alege propria ieșire, pe care Publit o reține pentru acel traseu.",
+      "cs": "Teď se ukazují i východy s názvem a východy z nádraží a můžeš si vybrat vlastní východ, který si Publit pro tu cestu zapamatuje.",
+      "sv": "Nu visas även utgångar med namn och utgångar på tågstationer, och du kan välja din egen utgång, som Publit kommer ihåg för den resan.",
+      "el": "Τώρα εμφανίζονται και έξοδοι με όνομα και έξοδοι σιδηροδρομικών σταθμών, και μπορείς να διαλέξεις τη δική σου έξοδο, που το Publit θυμάται για εκείνη τη διαδρομή.",
+      "hu": "Mostantól a névvel jelölt kijáratok és a vasútállomások kijáratai is megjelennek, és kiválaszthatod a saját kijáratodat, amelyet a Publit megjegyez az adott útra.",
+      "tr": "Artık adı olan çıkışlar ve tren istasyonlarının çıkışları da görünüyor; kendi çıkışını seçebilirsin, Publit onu o yolculuk için hatırlar.",
+      "hr": "Sada se prikazuju i izlazi s imenom i izlazi željezničkih kolodvora, a možeš odabrati i svoj izlaz koji Publit pamti za taj put.",
+      "sl": "Zdaj se prikažejo tudi izhodi z imenom in izhodi železniških postaj, ti pa lahko izbereš svoj izhod, ki si ga Publit zapomni za to pot.",
+      "bg": "Вече се показват и изходи с име, и изходи на гарите, а можеш да избереш и свой изход, който Publit запомня за този маршрут."
+     }
+    }
+   ]
+  },
+  {
    "build": 169,
    "version": "1.3",
    "date": "2026-12-15",
