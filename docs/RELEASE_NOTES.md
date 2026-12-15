@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 168) – 2026-12-15
+
+### Deutsch
+
+- „Ich sitze schon drin“ findet das Fahrzeug, in dem du sitzt, über die Linien, die hier vorbeifahren, auch verspätet, mit frischem Standort.
+
+### English
+
+- “I'm already on board” finds the vehicle you sit in by the lines passing where you are, also when it runs late, with a fresh location.
+
 ## Publit 1.3 (build 167) – 2026-12-13
 
 ### Deutsch

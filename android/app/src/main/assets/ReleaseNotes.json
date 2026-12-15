@@ -1,6 +1,68 @@
 {
  "entries": [
   {
+   "build": 168,
+   "version": "1.3",
+   "date": "2026-12-15",
+   "notes": {
+    "en": [
+     "“I'm already on board” finds the vehicle you sit in by the lines passing where you are, also when it runs late, with a fresh location."
+    ],
+    "de": [
+     "„Ich sitze schon drin“ findet das Fahrzeug, in dem du sitzt, über die Linien, die hier vorbeifahren, auch verspätet, mit frischem Standort."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "tram.fill",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "“I'm already on board” works",
+      "de": "„Ich sitze schon drin“ funktioniert",
+      "fr": "« Je suis déjà à bord » fonctionne",
+      "it": "«Sono già a bordo» funziona",
+      "es": "«Ya voy a bordo» funciona",
+      "pt-PT": "«Já estou a bordo» funciona",
+      "nl": "‘Ik zit er al in’ werkt",
+      "pl": "„Już jadę” działa",
+      "uk": "«Я вже в транспорті» працює",
+      "ro": "„Sunt deja în vehicul” funcționează",
+      "cs": "„Už sedím uvnitř“ funguje",
+      "sv": "”Jag sitter redan på” fungerar",
+      "el": "Το «Είμαι ήδη μέσα» λειτουργεί",
+      "hu": "„Már a járművön ülök” működik",
+      "tr": "“Zaten araçtayım” çalışıyor",
+      "hr": "„Već sam u vozilu” radi",
+      "sl": "»Sem že na vozilu« deluje",
+      "bg": "„Вече съм вътре“ работи"
+     },
+     "text": {
+      "en": "It now finds the train, tram or bus you sit in even when it runs late, by the lines passing where you are.",
+      "de": "Es findet Zug, Tram oder Bus, in dem du sitzt, jetzt auch mit Verspätung, über die Linien, die hier vorbeifahren.",
+      "fr": "Il trouve désormais le train, le tram ou le bus où tu es assis, même en retard, grâce aux lignes qui passent là où tu es.",
+      "it": "Ora trova il treno, il tram o l'autobus su cui sei anche se è in ritardo, dalle linee che passano dove ti trovi.",
+      "es": "Ahora encuentra el tren, tranvía o autobús en el que vas aunque lleve retraso, por las líneas que pasan por donde estás.",
+      "pt-PT": "Agora encontra o comboio, elétrico ou autocarro em que vais mesmo com atraso, pelas linhas que passam onde estás.",
+      "nl": "Het vindt nu de trein, tram of bus waarin je zit, ook met vertraging, via de lijnen die langs je plek rijden.",
+      "pl": "Teraz znajduje pociąg, tramwaj lub autobus, którym jedziesz, także z opóźnieniem, po liniach przejeżdżających tam, gdzie jesteś.",
+      "uk": "Тепер знаходить потяг, трамвай чи автобус, у якому ти їдеш, навіть із запізненням, за лініями, що проходять поруч.",
+      "ro": "Acum găsește trenul, tramvaiul sau autobuzul în care ești chiar dacă întârzie, după liniile care trec pe unde ești.",
+      "cs": "Teď najde vlak, tramvaj nebo autobus, ve kterém sedíš, i se zpožděním, podle linek, které projíždějí tam, kde jsi.",
+      "sv": "Nu hittar den tåget, spårvagnen eller bussen du sitter i även när den är sen, via linjerna som passerar där du är.",
+      "el": "Τώρα βρίσκει το τρένο, το τραμ ή το λεωφορείο όπου κάθεσαι ακόμη και με καθυστέρηση, από τις γραμμές που περνούν από εκεί που είσαι.",
+      "hu": "Most már késés esetén is megtalálja a vonatot, villamost vagy buszt, amelyen ülsz, az ott elhaladó járatok alapján.",
+      "tr": "Artık gecikse bile bindiğin treni, tramvayı ya da otobüsü, bulunduğun yerden geçen hatlara bakarak buluyor.",
+      "hr": "Sada pronalazi vlak, tramvaj ili autobus u kojem sjediš i kad kasni, prema linijama koje prolaze ondje gdje jesi.",
+      "sl": "Zdaj najde vlak, tramvaj ali avtobus, v katerem sediš, tudi z zamudo, po linijah, ki peljejo mimo, kjer si.",
+      "bg": "Вече намира влака, трамвая или автобуса, в който седиш, дори със закъснение, по линиите, които минават оттам, където си."
+     }
+    }
+   ]
+  },
+  {
    "build": 167,
    "version": "1.3",
    "date": "2026-12-13",

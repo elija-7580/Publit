@@ -337,7 +337,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
                 composable("aboard") {
                     // "I'm already on board": pick the vehicle nearby, then Plan from this vehicle replaces this page.
-                    AboardScreen(client, vm.state.value.fix?.coordinate, onBack = { nav.popBackStack() }) { ride, lineName ->
+                    AboardScreen(client, vm.state.value.fix, vm.fixes, onBack = { nav.popBackStack() }) { ride, lineName ->
                         onBoard = ride to lineName
                         nav.navigate("onboard") { popUpTo("aboard") { inclusive = true } }
                     }
