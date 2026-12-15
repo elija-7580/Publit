@@ -137,6 +137,10 @@ def run(dev, a, cfg, lang, theme, day):
     if w.tap(text=t("Tickets", lang), wait=3):
         w.shot("tickets")
         w.swipe(); w.shot("tickets-2")
+        w.swipe(False)
+        if w.tap(text=t("Add ticket", lang), wait=3) or w.tap(desc=t("Add ticket", lang), wait=3):
+            w.shot("ticket-add")
+            w.back()
     if w.tap(text=t("Saved", lang), wait=3):
         w.shot("saved")
         w.swipe(); w.shot("saved-2")

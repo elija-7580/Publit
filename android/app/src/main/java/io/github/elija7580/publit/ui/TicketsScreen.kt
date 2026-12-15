@@ -49,6 +49,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
@@ -513,12 +515,12 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
             Text(L10n.t("Add ticket"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         val pg = pages
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 busy -> Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     LogoLoader(L10n.t("Reading ticket…"))
                 }
-                pg != null -> {
+                pg != null -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(L10n.t("Which page is the ticket?"), fontWeight = FontWeight.SemiBold)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items((0 until pg.second).toList()) { i ->
@@ -533,27 +535,48 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
                     }
                 }
                 else -> {
-                    ImportOption(Icons.Filled.Description, L10n.t("PDF, image or Wallet pass")) {
-                        file.launch(arrayOf("application/pdf", "image/*", "application/vnd.apple.pkpass", "application/vnd-com.apple.pkpass", "application/zip", "application/octet-stream"))
+                    // Three ways in, under a small ticket; the privacy line with a lock under the card (PassImportView on iOS).
+                    TicketArt(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
+                    InkCard {
+                        ImportOption(Icons.Filled.Image, L10n.t("Photo or screenshot")) { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                        HorizontalDivider(Modifier.padding(start = 56.dp), color = ink.hairline)
+                        ImportOption(Icons.Filled.Description, L10n.t("PDF, image or Wallet pass")) {
+                            file.launch(arrayOf("application/pdf", "image/*", "application/vnd.apple.pkpass", "application/vnd-com.apple.pkpass", "application/zip", "application/octet-stream"))
+                        }
+                        if (TicketVision.canScanPaper) {
+                            HorizontalDivider(Modifier.padding(start = 56.dp), color = ink.hairline)
+                            ImportOption(Icons.Filled.DocumentScanner, L10n.t("Scan a paper ticket")) {
+                                val activity = ctx as? Activity ?: return@ImportOption
+                                TicketVision.startPaperScan(activity, { scanner.launch(androidx.activity.result.IntentSenderRequest.Builder(it).build()) }) { e -> error = e }
+                            }
+                        }
                     }
-                    ImportOption(Icons.Filled.Image, L10n.t("Photo or screenshot")) { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                    if (TicketVision.canScanPaper) ImportOption(Icons.Filled.DocumentScanner, L10n.t("Scan a paper ticket")) {
-                        val activity = ctx as? Activity ?: return@ImportOption
-                        TicketVision.startPaperScan(activity, { scanner.launch(androidx.activity.result.IntentSenderRequest.Builder(it).build()) }) { e -> error = e }
+                    error?.let { Text(it, color = ink.danger, modifier = Modifier.padding(horizontal = 28.dp)) }
+                    Row(Modifier.padding(horizontal = 28.dp), verticalAlignment = Alignment.Top) {
+                        Icon(Icons.Filled.Lock, null, Modifier.padding(top = 2.dp).size(13.dp), tint = ink.muted)
+                        Spacer(Modifier.width(6.dp))
+                        Text(L10n.t("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.").replace("iPhone", "Android"),
+                            color = ink.muted, fontSize = 13.sp)
                     }
-                    error?.let { Text(it, color = ink.danger) }
-                    Text(L10n.t("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.").replace("iPhone", "Android"),
-                        color = ink.muted, fontSize = 13.sp)
                 }
             }
         }
     }
 }
 
+/** One way to add a ticket: symbol in a soft tile, the name, a chevron (like the Settings rows). */
 @Composable
 private fun ImportOption(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(14.dp), color = LocalInk.current.surface, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, null); Spacer(Modifier.width(12.dp)); Text(title, fontSize = 16.sp) }
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().pressClick(source, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(ink.fill), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(16.dp), tint = ink.ink)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(title, fontSize = 16.sp, color = ink.ink, modifier = Modifier.weight(1f))
+        Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
 
