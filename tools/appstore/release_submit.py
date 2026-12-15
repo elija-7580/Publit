@@ -8,8 +8,8 @@ App Store version with that version string, waits until the build with that numb
 attaches it, applies the store texts of docs/appstore/campaigns/aso.json (name, subtitle, keywords,
 description, promo; tools/appstore/aso_apply.py), writes "What's New" for every store language (German for de-*, else English, from
 scripts/release_notes.py --store) and, only with SUBMIT=1, adds the version to a review submission
-and submits it. Without SUBMIT it only reports what it would do. Release after approval stays as
-set in App Store Connect.
+and submits it. Without SUBMIT it only reports what it would do. The version goes live right after
+Apple's approval (RELEASE_TYPE, default AFTER_APPROVAL; MANUAL to hold it).
 
 env: KEY_ID, ISSUER_ID, P8 (App Store Connect API key), SUBMIT (optional "1"),
      WAIT_MINUTES (optional, how long to wait for build processing, default 45). Writes report.txt.
@@ -132,6 +132,19 @@ def main():
         log("export compliance: no non-exempt encryption", r.status_code)
     r = call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": bid}})
     log("attached build", build, r.status_code)
+    # Go live as soon as Apple approves: 1.3 sat approved but unreleased for a week because the
+    # version was on manual release (15 Dec 2026). RELEASE_TYPE=MANUAL keeps the old behaviour.
+    # Only on a real submit, so a prepare-only run leaves App Store Connect's setting alone.
+    rt = os.environ.get("RELEASE_TYPE") or "AFTER_APPROVAL"
+    if SUBMIT:
+        r = call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
+                                                                   "attributes": {"releaseType": rt}}})
+        log("release type", rt, r.status_code)
+        if r.status_code >= 300:
+            log("STOP: could not set the release type - not submitting")
+            return
+    else:
+        log("would set release type", rt)
 
     apply_store_texts(vid)
 

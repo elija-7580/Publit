@@ -1,0 +1,16 @@
+Egy app a helyi és távolsági közlekedéshez egész Európában. Bécsben kell egy app, Münchenben egy másik, a velencei vonathoz pedig egy harmadik. A Publit mindenhol mutatja az indulásokat és kapcsolatokat, ahol nyílt menetrend van, és elkísér a leszállásig. Reklám, fiók és követés nélkül.
+
+• Indulások a közelben: vonal, irány, vágány és élő időpontok körülötted
+• Minden kapcsolat egy idővonalon: hol szállsz át és hol szoros
+• Okos útvonaltervezés: a Publit értékel minden átszállást, a legrövidebbnek érzett út van felül
+• Minden lépés a vonalak színeiben, vágányokkal, megállókkal és késésekkel
+• Élő utazás: a vonalad, a percek a célig és hol szállj le, a zárolási képernyőn is
+• Lekésett átszállás? Egy koppintás megtalálja az utat onnan, ahol vagy
+• Emlékeztető röviddel a megállód előtt
+• Térkép állomásokkal, vonalakkal, indulásokkal és kijáratokkal
+• Jegyek egy helyen: PDF-ből, fotóból vagy képernyőképből, a telefonon olvasva, semmi nem kerül feltöltésre
+• Wear OS, widget, világos és sötét mód, 18 nyelv
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap

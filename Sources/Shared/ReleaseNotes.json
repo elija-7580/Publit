@@ -109,6 +109,68 @@
    ]
   },
   {
+   "build": 169,
+   "version": "1.3",
+   "date": "2026-12-15",
+   "notes": {
+    "en": [
+     "The update screen for 1.3 shows the news up to this build: statistics, changes, hidden lines, swiping rides, notes from Publit."
+    ],
+    "de": [
+     "Der Update-Bildschirm für 1.3 zeigt das Neue bis zu diesem Build: Statistik, Umstiege, ausgeblendete Linien, Fahrten wischen, Hinweise von Publit."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "sparkles",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Everything new in 1.3",
+      "de": "Alles Neue in 1.3",
+      "fr": "Toutes les nouveautés de 1.3",
+      "it": "Tutte le novità di 1.3",
+      "es": "Todo lo nuevo de 1.3",
+      "pt-PT": "Todas as novidades da 1.3",
+      "nl": "Alles nieuw in 1.3",
+      "pl": "Wszystkie nowości w 1.3",
+      "uk": "Усе нове в 1.3",
+      "ro": "Toate noutățile din 1.3",
+      "cs": "Všechny novinky v 1.3",
+      "sv": "Allt nytt i 1.3",
+      "el": "Όλα τα νέα στην 1.3",
+      "hu": "Minden újdonság az 1.3-ban",
+      "tr": "1.3'teki tüm yenilikler",
+      "hr": "Sve novo u 1.3",
+      "sl": "Vse novo v 1.3",
+      "bg": "Всичко ново в 1.3"
+     },
+     "text": {
+      "en": "The update screen now shows your statistics, changes that work, hidden lines and the other news since 1.2.",
+      "de": "Der Update-Bildschirm zeigt jetzt deine Statistik, Umstiege, die klappen, ausgeblendete Linien und alles Neue seit 1.2.",
+      "fr": "L'écran de mise à jour montre maintenant vos statistiques, les correspondances fiables, les lignes masquées et toutes les nouveautés depuis 1.2.",
+      "it": "La schermata di aggiornamento ora mostra le tue statistiche, i cambi affidabili, le linee nascoste e tutte le novità dalla 1.2.",
+      "es": "La pantalla de novedades muestra ahora tus estadísticas, transbordos fiables, líneas ocultas y todo lo nuevo desde 1.2.",
+      "pt-PT": "O ecrã de novidades mostra agora as tuas estatísticas, transbordos fiáveis, linhas escondidas e tudo o que há de novo desde a 1.2.",
+      "nl": "Het updatescherm toont nu je statistieken, overstappen die lukken, verborgen lijnen en al het nieuws sinds 1.2.",
+      "pl": "Ekran aktualizacji pokazuje teraz twoje statystyki, pewne przesiadki, ukryte linie i wszystkie nowości od 1.2.",
+      "uk": "Екран оновлення тепер показує твою статистику, надійні пересадки, приховані лінії й усе нове з 1.2.",
+      "ro": "Ecranul de actualizare arată acum statisticile tale, schimbările care reușesc, liniile ascunse și toate noutățile de la 1.2.",
+      "cs": "Obrazovka aktualizace teď ukazuje tvou statistiku, přestupy, které vyjdou, skryté linky a všechny novinky od 1.2.",
+      "sv": "Uppdateringsskärmen visar nu din statistik, byten som fungerar, dolda linjer och allt nytt sedan 1.2.",
+      "el": "Η οθόνη ενημέρωσης δείχνει τώρα τα στατιστικά σου, μετεπιβιβάσεις που πετυχαίνουν, κρυφές γραμμές και όλα τα νέα από την 1.2.",
+      "hu": "A frissítési képernyő most mutatja a statisztikádat, a sikeres átszállásokat, a rejtett vonalakat és minden újdonságot az 1.2 óta.",
+      "tr": "Güncelleme ekranı artık istatistiklerini, tutan aktarmaları, gizli hatları ve 1.2'den beri tüm yenilikleri gösteriyor.",
+      "hr": "Zaslon ažuriranja sada prikazuje tvoju statistiku, presjedanja koja uspiju, skrivene linije i sve novo od 1.2.",
+      "sl": "Zaslon posodobitve zdaj kaže tvojo statistiko, prestope, ki uspejo, skrite linije in vse novo od 1.2.",
+      "bg": "Екранът за обновяване вече показва статистиката ти, работещи прекачвания, скрити линии и всичко ново от 1.2."
+     }
+    }
+   ]
+  },
+  {
    "build": 168,
    "version": "1.3",
    "date": "2026-12-15",

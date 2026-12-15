@@ -7,11 +7,25 @@ name: App Store release
 # docs/appstore/campaigns/aso.json (name, subtitle, keywords) and writes "What's New"
 # (scripts/release_notes.py --store). With "submit" it sends the version to App Review
 # (tools/appstore/release_submit.py). Run by hand after the TestFlight workflow; Elija decides on submit.
+# The version goes live right after approval unless hold_after_approval is set. release_approved only
+# releases a version that waits in Pending Developer Release (tools/appstore/release_approved.py).
 on:
   workflow_dispatch:
     inputs:
       submit:
         description: "Submit the version for App Review (otherwise only prepare and report)"
+        type: boolean
+        default: false
+      release_approved:
+        description: "Only put a version that Apple approved (Pending Developer Release) on the App Store - only with Elija's OK"
+        type: boolean
+        default: false
+      withdraw_approved:
+        description: "Take an approved, unreleased version back (Developer Rejected) to resubmit it with a newer build - only with Elija's OK"
+        type: boolean
+        default: false
+      hold_after_approval:
+        description: "Keep the version on manual release after approval (default: it goes live as soon as Apple approves)"
         type: boolean
         default: false
 
@@ -26,8 +40,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q pillow pyjwt cryptography requests
-      - name: Prepare (and submit) the App Store version
+      - name: Release the approved version
+        if: ${{ inputs.release_approved }}
         env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          RELEASE: "1"
+        run: python3 tools/appstore/release_approved.py
+      - name: Withdraw the approved version
+        if: ${{ inputs.withdraw_approved }}
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          WITHDRAW: "1"
+        run: python3 tools/appstore/release_approved.py; cat report.txt
+      - name: Prepare (and submit) the App Store version
+        if: ${{ !inputs.release_approved && !inputs.withdraw_approved }}
+        env:
+          RELEASE_TYPE: ${{ inputs.hold_after_approval && 'MANUAL' || 'AFTER_APPROVAL' }}
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
