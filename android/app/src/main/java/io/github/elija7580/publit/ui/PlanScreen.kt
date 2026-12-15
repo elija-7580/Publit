@@ -474,11 +474,14 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             // "Via Linz Hbf": the stops in between the route was asked to pass (iOS ItineraryRow.viaLine).
             // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
             via?.let { v -> Text("◉ " + v, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass).
-            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth().background(ink.muted.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(14.dp), tint = ink.muted)
-                Spacer(Modifier.width(6.dp))
+            // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass): a plain line,
+            // the tint only in a small round plate behind the symbol (tester feedback Dec 2026).
+            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(22.dp).background(ink.muted.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(12.dp), tint = ink.muted)
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(wait.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
