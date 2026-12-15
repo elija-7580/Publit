@@ -1,0 +1,16 @@
+Jedna aplikace pro MHD i dálkovou dopravu po celé Evropě. Ve Vídni potřebuješ jednu aplikaci, v Mnichově druhou a na vlak do Benátek třetí. Publit ukazuje odjezdy a spojení všude, kde existují otevřené jízdní řády, a provede tě až k výstupu. Bez reklam, bez účtu, bez sledování.
+
+• Odjezdy poblíž: linka, směr, nástupiště a živé časy kolem tebe
+• Všechna spojení na jedné časové ose: kde přestupuješ a kde je to těsné
+• Chytré trasy: Publit hodnotí každý přestup, trasa, která působí nejkratší, je nahoře
+• Každý krok v barvách linek, s nástupišti, zastávkami a zpožděním
+• Jízda živě: tvoje linka, minuty do cíle a kde vystoupit, i na zamčené obrazovce
+• Ujel přestup? Jedno klepnutí najde cestu odtud, kde jsi
+• Připomínka krátce před tvou zastávkou
+• Mapa se stanicemi, linkami, odjezdy a východy
+• Jízdenky na jednom místě: z PDF, fotky nebo snímku obrazovky, čtené v telefonu, nic se nenahrává
+• Wear OS, widget, světlý a tmavý režim, 18 jazyků
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap

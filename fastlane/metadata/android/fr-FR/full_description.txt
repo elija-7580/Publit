@@ -1,0 +1,16 @@
+Une app pour les transports locaux et grandes lignes dans toute l'Europe. À Vienne il vous faut une app, à Munich une autre, et une troisième pour le train vers Venise. Publit affiche départs et trajets partout où des horaires ouverts existent et vous accompagne jusqu'à la descente. Sans publicité, sans compte, sans pistage.
+
+• Départs à proximité : ligne, direction, quai et horaires en temps réel autour de vous
+• Tous les trajets sur une ligne du temps : où vous changez et où ça devient serré
+• Itinéraire intelligent : Publit évalue chaque correspondance, le trajet qui paraît le plus court arrive en premier
+• Chaque étape aux couleurs des lignes, avec quais, arrêts et retards
+• Trajet en direct : votre ligne, les minutes jusqu'à l'arrivée et où descendre, aussi sur l'écran verrouillé
+• Correspondance manquée ? Un toucher trouve le chemin depuis là où vous êtes
+• Rappel juste avant votre arrêt
+• Carte avec stations, lignes, départs et sorties
+• Billets au même endroit : depuis un PDF, une photo ou une capture, lus sur le téléphone, rien n'est envoyé
+• Wear OS, widget, mode clair et sombre, 18 langues
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap

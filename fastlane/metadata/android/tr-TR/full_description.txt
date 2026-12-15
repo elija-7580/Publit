@@ -1,0 +1,16 @@
+Tüm Avrupa'da şehir içi ve şehirlerarası ulaşım için tek uygulama. Viyana'da bir uygulama, Münih'te başka bir uygulama, Venedik treni için de üçüncü bir uygulama gerekir. Publit, açık tarifelerin olduğu her yerde kalkışları ve bağlantıları gösterir ve inene kadar sana eşlik eder. Reklam yok, hesap yok, izleme yok.
+
+• Yakındaki kalkışlar: hat, yön, peron ve canlı saatler
+• Tüm bağlantılar tek zaman çizelgesinde: nerede aktarma yaptığın ve nerede sıkıştığı
+• Akıllı rota: Publit her aktarmayı değerlendirir, en kısa hissettiren rota en üstte
+• Her adım hatların renklerinde, peron, durak ve gecikmelerle
+• Canlı yolculuk: hattın, hedefe kalan dakikalar ve nerede ineceğin, kilit ekranında da
+• Aktarmayı mı kaçırdın? Tek dokunuş bulunduğun yerden yolu bulur
+• Durağından kısa süre önce hatırlatma
+• İstasyonlar, hatlar, kalkışlar ve çıkışlarla harita
+• Biletler tek yerde: PDF, fotoğraf veya ekran görüntüsünden, telefonda okunur, hiçbir şey yüklenmez
+• Wear OS, widget, açık ve koyu tema, 18 dil
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap

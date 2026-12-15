@@ -1,0 +1,16 @@
+Eén app voor stads- en langeafstandsvervoer in heel Europa. In Wenen heb je één app nodig, in München een andere en voor de trein naar Venetië een derde. Publit toont vertrektijden en verbindingen overal waar open dienstregelingen bestaan en begeleidt je tot je uitstapt. Geen advertenties, geen account, geen tracking.
+
+• Vertrektijden dichtbij: lijn, richting, perron en live tijden om je heen
+• Alle verbindingen op één tijdlijn: waar je overstapt en waar het krap wordt
+• Slimme routes: Publit beoordeelt elke overstap, de route die het kortst voelt staat bovenaan
+• Elke stap in de kleuren van de lijnen, met perrons, haltes en vertragingen
+• Live rit: je lijn, de minuten tot je bestemming en waar je uitstapt, ook op het vergrendelscherm
+• Overstap gemist? Eén tik vindt de weg vanaf waar je bent
+• Herinnering vlak voor je halte
+• Kaart met stations, lijnen, vertrektijden en uitgangen
+• Tickets op één plek: uit pdf, foto of screenshot, gelezen op je telefoon, er wordt niets geüpload
+• Wear OS, widget, licht en donker, 18 talen
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap
