@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +60,8 @@ class WearActivity : ComponentActivity() {
     private var openingLive = false
     /** Bluetooth allowed for the trip from the phone (Publit#242). */
     private var linkAllowed by mutableStateOf(false)
+    /** Bumped on each retry so the failure line refreshes even when the failure stays the same. */
+    private var diagTick by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,8 +105,13 @@ class WearActivity : ComponentActivity() {
                         }
                         item { Text(stringResource(R.string.nearby), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
                         if (busy) item { CircularProgressIndicator(modifier = Modifier.size(26.dp)) }
-                        if (groups.isEmpty() && !busy) {
+                        if (groups.isEmpty()) {
                             item { Text(stringResource(status), textAlign = TextAlign.Center, modifier = Modifier.padding(8.dp)) }
+                            if (!busy && (status == R.string.location_off || status == R.string.try_again)) item {
+                                key(diagTick) {
+                                    Text(diagnostics(), fontSize = 8.sp, color = Color.Gray, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 4.dp))
+                                }
+                            }
                         }
                         val far = groups.minOfOrNull { it.distance }
                         if (far != null && far >= 1500) item {
@@ -148,17 +156,45 @@ class WearActivity : ComponentActivity() {
 
     private fun hasLocation() = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** Why locating failed: shown small under "Location is off" / "Try again" (e.g. the watch's Location switch is off). */
+    private fun diagnostics(): String {
+        val manager = getSystemService(LocationManager::class.java)
+        fun provider(name: String) = runCatching { manager.isProviderEnabled(name) }.getOrDefault(false)
+        val enabled = runCatching { LocationManagerCompat.isLocationEnabled(manager) }.getOrNull()
+        val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val reason = when {
+            !fine && !coarse -> "permission"
+            locationOff() -> "global location off"
+            else -> "no fix"
+        }
+        return "reason=$reason fine=$fine coarse=$coarse enabled=$enabled gps=${provider(LocationManager.GPS_PROVIDER)} " +
+            "fused=${provider(if (android.os.Build.VERSION.SDK_INT >= 31) LocationManager.FUSED_PROVIDER else "fused")} " +
+            "net=${provider(LocationManager.NETWORK_PROVIDER)}"
+    }
+
+    /** The watch's global Location switch is off (separate from the app permission). */
+    private fun locationOff(): Boolean {
+        val manager = getSystemService(LocationManager::class.java)
+        fun provider(name: String) = runCatching { manager.isProviderEnabled(name) }.getOrDefault(false)
+        val fused = if (android.os.Build.VERSION.SDK_INT >= 31) LocationManager.FUSED_PROVIDER else "fused"
+        if (provider(LocationManager.GPS_PROVIDER) || provider(LocationManager.NETWORK_PROVIDER) || provider(fused)) return false
+        return runCatching { !LocationManagerCompat.isLocationEnabled(manager) }.getOrDefault(false)
+    }
+
     private fun refresh(force: Boolean = true) {
         if (job?.isActive == true) return
+        diagTick++
         val last = updated
         if (!force && groups.isNotEmpty() && last != null && Instant.now().epochSecond - last.epochSecond < FRESH_SECONDS) return
         job = lifecycleScope.launch {
-            if (!hasLocation()) { status = R.string.location_off; return@launch }
+            if (!hasLocation() || locationOff()) { status = R.string.location_off; return@launch }
             busy = true
             try {
                 status = R.string.waiting_location
                 val here = locate()
-                if (here == null) { status = R.string.location_off; return@launch }
+                // Permission and the location switch are on; no fix in time is not "Location is off".
+                if (here == null) { status = R.string.try_again; return@launch }
                 val result = withContext(Dispatchers.IO) {
                     var stops = emptyList<Departure>()
                     for (radius in listOf(500, 1500, 5000)) {
@@ -179,12 +215,25 @@ class WearActivity : ComponentActivity() {
     }
 
     /**
-     * Where you are: Google's fused provider first (on a watch connected to the phone over Bluetooth it takes the
-     * phone's position), then the watch's own providers. Without a fresh fix in time, a position up to half an
-     * hour old is better than nothing for a list of stops nearby.
+     * Where you are: Google's fused provider (on a watch connected to the phone over Bluetooth it takes the
+     * phone's position) and the watch's own providers at the same time, so a slow fused request does not delay
+     * the GPS fix and vice versa. Without a fresh fix in time, a position up to half an hour old is better than
+     * nothing for a list of stops nearby.
      */
-    private suspend fun locate(): Location? =
-        fused() ?: own() ?: lastKnown(1_800_000_000_000L)
+    private suspend fun locate(): Location? = coroutineScope {
+        val first = CompletableDeferred<Location?>()
+        var pending = 2
+        fun done(location: Location?) {
+            if (location != null) first.complete(location)
+            else if (--pending == 0) first.complete(null)
+        }
+        val fusedJob = launch { done(fused()) }
+        val ownJob = launch { done(own()) }
+        val fresh = withTimeoutOrNull(FRESH_TIMEOUT_MS) { first.await() }
+        fusedJob.cancel()
+        ownJob.cancel()
+        fresh ?: lastKnown(1_800_000_000_000L)
+    }
 
     @Suppress("MissingPermission")
     private suspend fun fused(): Location? = runCatching {
@@ -193,7 +242,7 @@ class WearActivity : ComponentActivity() {
         if (last != null && ageNanos(last) < 300_000_000_000L) return@runCatching last
         val token = CancellationTokenSource()
         try {
-            withTimeoutOrNull(10_000) { client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, token.token).await() }
+            withTimeoutOrNull(FRESH_TIMEOUT_MS) { client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, token.token).await() }
         } finally { token.cancel() }
     }.getOrNull()
 
@@ -202,29 +251,46 @@ class WearActivity : ComponentActivity() {
     @Suppress("MissingPermission")
     private fun lastKnown(maxAgeNanos: Long): Location? {
         val manager = getSystemService(LocationManager::class.java)
-        return runCatching { manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) } }.getOrDefault(emptyList())
-            .filter { ageNanos(it) < maxAgeNanos }.maxByOrNull { it.elapsedRealtimeNanos }
+        // Per provider: with only coarse permission, reading GPS throws a SecurityException and must not
+        // discard the cached position of the other providers.
+        return runCatching { manager.allProviders }.getOrDefault(emptyList())
+            .mapNotNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
+            .filter { it.latitude.isFinite() && it.longitude.isFinite() && ageNanos(it) in 0 until maxAgeNanos }
+            .maxByOrNull { it.elapsedRealtimeNanos }
     }
 
     @Suppress("MissingPermission")
-    private suspend fun own(): Location? = withTimeoutOrNull(15_000) {
+    private suspend fun own(): Location? = withTimeoutOrNull(FRESH_TIMEOUT_MS) {
         val manager = getSystemService(LocationManager::class.java)
-        // With "approximate" only, GPS is off limits (SecurityException); the network provider still answers.
+        // With "approximate" only, GPS is off limits (SecurityException). Wear OS has no network provider of
+        // its own; the fused provider is the one that still answers (from the watch's sensors or the phone).
         val precise = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-            .filter { (precise || it != LocationManager.GPS_PROVIDER) && runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
-        val cached = providers.mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.elapsedRealtimeNanos }
-        if (cached != null && (android.os.SystemClock.elapsedRealtimeNanos() - cached.elapsedRealtimeNanos) < 300_000_000_000L) return@withTimeoutOrNull cached
+        val providers = buildList {
+            if (precise) add(LocationManager.GPS_PROVIDER)
+            add(LocationManager.NETWORK_PROVIDER)
+            if (android.os.Build.VERSION.SDK_INT >= 31) add(LocationManager.FUSED_PROVIDER)
+        }.filter { provider -> runCatching { manager.isProviderEnabled(provider) }.getOrDefault(false) }
+        val cached = providers.mapNotNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
+            .filter { it.latitude.isFinite() && it.longitude.isFinite() }
+            .maxByOrNull { it.elapsedRealtimeNanos }
+        if (cached != null && ageNanos(cached) in 0 until 300_000_000_000L) return@withTimeoutOrNull cached
         if (providers.isEmpty()) return@withTimeoutOrNull null
-        suspendCancellableCoroutine { cont ->
+        suspendCancellableCoroutine<Location?> { cont ->
             val listener = object : LocationListener {
                 override fun onLocationChanged(location: Location) {
-                    manager.removeUpdates(this)
+                    runCatching { manager.removeUpdates(this) }
                     if (cont.isActive) cont.resume(location)
                 }
             }
-            cont.invokeOnCancellation { manager.removeUpdates(listener) }
-            for (provider in providers) manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
+            cont.invokeOnCancellation { runCatching { manager.removeUpdates(listener) } }
+            var registered = 0
+            for (provider in providers) {
+                if (runCatching { manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper()) }.isSuccess) registered++
+            }
+            if (registered == 0) {
+                runCatching { manager.removeUpdates(listener) }
+                if (cont.isActive) cont.resume(null)
+            }
         }
     }
 }
@@ -239,6 +305,8 @@ private var lastGroups: List<StopGroup> = emptyList()
 private var lastUpdated: Instant? = null
 /** Coming back to the app within this time shows the last result without loading again. */
 private const val FRESH_SECONDS = 60L
+/** Time for a fresh position from fused and the watch's own providers together. */
+private const val FRESH_TIMEOUT_MS = 20_000L
 private val street = setOf("BUS", "COACH", "TRAM", "TROLLEYBUS", "CABLE_CAR")
 
 private fun fetch(here: Location, radius: Int): List<Departure> {
