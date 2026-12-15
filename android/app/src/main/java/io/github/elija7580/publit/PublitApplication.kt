@@ -43,7 +43,10 @@ class PublitApplication : Application() {
         io.github.elija7580.publit.data.CrowdingStore.init(this)
         io.github.elija7580.publit.data.TripLearning.file = java.io.File(filesDir, "trip-learning.json")
         // Exit numbers found once stay on disk: there at once, underground without signal, with Overpass busy.
-        io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v1.json")
+        // v2: with exit names and doors without a sign (v1 kept numbered ones only).
+        java.io.File(cacheDir, "station-exits-v1.json").delete()
+        io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v2.json")
+        io.github.elija7580.publit.data.StationExits.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
         client = if (BuildConfig.DEMO_API.isNotEmpty()) TransitousClient(base = BuildConfig.DEMO_API, cacheDir = null)

@@ -14,7 +14,9 @@ import kotlin.math.cos
  */
 data class ExitAdvice(val part: Part? = null, val door: String? = null, val forChange: Boolean = false,
                       /** The user corrected the part ("Not right?") for this station, line and direction. */
-                      val partSaved: Boolean = false) {
+                      val partSaved: Boolean = false,
+                      /** The exit is the one the user picked for this station and destination ("Your exit"). */
+                      val doorSaved: Boolean = false) {
     enum class Part(val key: String) { FRONT("front"), MIDDLE("middle"), BACK("back");
         companion object { fun of(key: String?) = entries.firstOrNull { it.key == key } } }
 
@@ -56,20 +58,23 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
             val ride = legs.getOrNull(index)?.takeIf(::applies) ?: return null
             var door: String? = null
             var forChange = false
+            var doorSaved = false
             var target: LatLon? = null
             val walk = legs.getOrNull(index + 1)
             if (walk != null && !walk.isTransit) {
                 val route = WalkRoute(walk)
                 val exitManeuver = route.maneuvers.firstOrNull { it.exitRef != null }
-                if (StationExits.leavesUnderground(legs, index + 1)) door = exitManeuver?.exitRef
-                else forChange = legs.getOrNull(index + 2)?.isTransit == true
+                if (StationExits.leavesStation(legs, index + 1)) {
+                    door = exitManeuver?.exitRef
+                    doorSaved = door != null && StationExits.preferred(walk)?.label == door
+                } else forChange = legs.getOrNull(index + 2)?.isTransit == true
                 target = leavesPlatform(route) ?: exitManeuver?.coordinate
                 if (target == null && forChange) target = legs[index + 2].from.coordinate
             } else if (walk != null && walk.isTransit) {
                 forChange = true
                 target = walk.from.coordinate
             }
-            var advice = ExitAdvice(target?.let { part(ride, it) }, door, forChange)
+            var advice = ExitAdvice(target?.let { part(ride, it) }, door, forChange, doorSaved = doorSaved)
             if (corrected) correctionKey(index, legs)?.let(ExitAdviceCorrections::get)?.let { advice = advice.copy(part = it, partSaved = true) }
             return if (advice.isEmpty) null else advice
         }
@@ -88,7 +93,7 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
         private fun changesAfter(index: Int, legs: List<Leg>): Boolean {
             val next = legs.getOrNull(index + 1) ?: return false
             if (next.isTransit) return true
-            return legs.getOrNull(index + 2)?.isTransit == true && !StationExits.leavesUnderground(legs, index + 1)
+            return legs.getOrNull(index + 2)?.isTransit == true && !StationExits.leavesStation(legs, index + 1)
         }
 
         /** What a correction is remembered for (ExitAdvice.correctionKey on iOS): the station (about 100 m), the line,

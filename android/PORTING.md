@@ -642,3 +642,8 @@ So läuft es:
 - Nearby: Pfeil neben dem Stationsnamen klappt die Karte auf den Namen zusammen (`NearbyPrefs.FOLDED_KEY`, `NearbyViewModel.toggleFold`), gemerkt je Station (letzte 200).
 - Nearby: `CityPrefix.dominant` lässt die Stadt weg, die die meisten Stationen ringsum teilen („Wiesbaden Kirchgasse“ → „Kirchgasse“), `StationHeader(title =)`.
 - Routendetail: `LegSwipe` (Material3 `SwipeToDismissBox`) auf Fahrt-Karten: nach links „Next one“ (`SkipRide`), nach rechts „Go on another way“; die Karte springt zurück. Nicht auf einem Gerät getestet.
+
+## Stationsausgänge wie iOS (Dez. 2026, Build 170)
+
+- [x] `StationExits` wie iOS: Ausgänge mit Nummer **oder Namen** (`cleanName`, „Stephansplatz, Ausgang Graben“ → „Graben“), auch Türen ohne Schild; nach Metro-, S-Bahn- und Zugfahrten (`leavesStation`, vorher nur `SUBWAY`); beschilderte Türen gewinnen bei Gleichstand. Quelle zuerst Publits Datei `publit.eu/exits/v1/<Kachel>.json` (publit-site `tools/exits.py`, monatlich aus OSM), Overpass nur als Reserve. Cache `station-exits-v2.json` (v1 wird gelöscht).
+- [x] Eigener Ausgang: im Routendetail unter dem Fußweg aus der Station „Take exit …“ mit „Choose exit“/„Change exit“ (`StationExitRow`, `ui/TrainPart.kt`): alle beschilderten Ausgänge, „Choose automatically“, gemerkt je Station und Ziel (Prefs `preferredStationExits`, wie iOS), Markierung „Your exit“; gilt für Gehanweisungen, Live-Fahrt und Zugteil-Hinweis (`ExitAdvice.doorSaved`). Offen: Tür-Markierung auf der Karte der Live-Fahrt (iOS `ExitMark`).
