@@ -52,7 +52,9 @@ try:
         if info:
             have = {l["attributes"]["locale"]: l["id"] for l in cu.call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50").json().get("data", [])}
             for loc, t in cfg.items():
-                upsert("appInfoLocalizations", "appInfo", "appInfos", info["id"], have, loc, {"name": t["name"], "subtitle": t["subtitle"]})
+                upsert("appInfoLocalizations", "appInfo", "appInfos", info["id"], have, loc, {"name": t["name"], "subtitle": t["subtitle"],
+                                                                                         # New languages need it, or App Review refuses the version.
+                                                                                         "privacyPolicyUrl": "https://publit.eu/privacy/"})
         else:
             cu.log("no editable app info: name and subtitle unchanged")
         vl = cu.call("GET", f"/v1/appStoreVersions/{nxt['id']}/appStoreVersionLocalizations?limit=50").json().get("data", [])
