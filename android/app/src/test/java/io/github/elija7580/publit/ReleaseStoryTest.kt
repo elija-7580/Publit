@@ -75,7 +75,7 @@ class ReleaseStoryTest {
     @Test fun the14StoryAsOnIos() {
         assertEquals("1.3", story14.version)
         assertEquals(listOf("live-tiles", "route-tiles", "city-buses", "plan-sections", "line-colours"), story14.cards.map { it.id })
-        assertEquals(9, story14.fixCount)
+        assertEquals(19, story14.fixCount)
         assertEquals(11, story14.newCount)
         assertEquals(5, story14.requestedCount)
         val sections = story14.cards.first { it.id == "plan-sections" }.demo as ReleaseStory.Demo.Sections

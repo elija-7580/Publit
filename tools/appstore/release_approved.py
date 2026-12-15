@@ -3,8 +3,10 @@
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 """Release an App Store version that Apple approved and that waits for the developer
 (state PENDING_DEVELOPER_RELEASE). Without RELEASE=1 it only reports. Only with Elija's OK.
+With WITHDRAW=1 it does the opposite: it takes the approved version back (Developer Rejected), so a newer
+build and new store texts can go in under the same version number (release_submit.py then attaches them).
 
-env: KEY_ID, ISSUER_ID, P8 (App Store Connect API key), RELEASE (optional "1"). Writes report.txt.
+env: KEY_ID, ISSUER_ID, P8 (App Store Connect API key), RELEASE or WITHDRAW (optional "1"). Writes report.txt.
 """
 import os
 import time
@@ -44,6 +46,16 @@ def main():
         return
     v = waiting[0]
     name = v["attributes"]["versionString"]
+    if os.environ.get("WITHDRAW") == "1":
+        sub = rs.call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionSubmission").json().get("data")
+        if sub:
+            r = rs.call("DELETE", f"/v1/appStoreVersionSubmissions/{sub['id']}")
+            rs.log("withdraw", name, r.status_code, "" if r.status_code < 300 else "ERROR")
+        else:
+            rs.log("ERROR: no submission found for", name, "- withdraw it in App Store Connect (Cancel this release)")
+        after = rs.call("GET", f"/v1/appStoreVersions/{v['id']}").json().get("data", {}).get("attributes", {})
+        rs.log("state now", after.get("appStoreState"))
+        return
     if os.environ.get("RELEASE") != "1":
         rs.log("approved and waiting:", name, "- run with release to put it on the App Store")
         return
