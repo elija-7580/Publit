@@ -24,8 +24,10 @@ def main():
     mode = os.environ.get("NOMINATE", "")
     cfg = json.load(open(PATH))["nominations"]
     app = rs.call("GET", f"/v1/apps?filter[bundleId]={BUNDLE}").json()["data"][0]["id"]
-    have = {n["attributes"]["name"]: n for n in
-            rs.call("GET", "/v1/nominations?filter[state]=DRAFT,SUBMITTED&limit=200").json().get("data", [])}
+    have = {}
+    for state in ("DRAFT", "SUBMITTED"):  # the API takes one state per request
+        for n in rs.call("GET", f"/v1/nominations?filter[state]={state}&limit=200").json().get("data", []):
+            have[n["attributes"]["name"]] = n
     for n in have.values():
         rs.log("existing:", n["attributes"].get("name"), n["attributes"].get("state"))
     for n in cfg:
