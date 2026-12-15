@@ -190,8 +190,10 @@ object StationExits {
         return (0 until list.length()).mapNotNull { i ->
             val e = list.optJSONObject(i) ?: return@mapNotNull null
             if (!e.has("lat") || !e.has("lon") || !e.has("id")) return@mapNotNull null
-            StationEntrance(e.getLong("id"), e.optString("ref").let(::clean), LatLon(e.getDouble("lat"), e.getDouble("lon")),
-                e.optString("name").let(::cleanName))
+            // optString gives "null" for an explicit JSON null: that is no sign.
+            fun text(k: String) = if (e.isNull(k)) null else e.optString(k)
+            StationEntrance(e.getLong("id"), text("ref")?.let(::clean), LatLon(e.getDouble("lat"), e.getDouble("lon")),
+                text("name")?.let(::cleanName))
         }
     }
 
