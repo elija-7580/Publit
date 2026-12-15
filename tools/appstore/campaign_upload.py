@@ -37,7 +37,14 @@ def tok():
 
 
 def call(m, p, b=None):
-    r = requests.request(m, API + p, json=b, headers={"Authorization": "Bearer " + tok()}, timeout=60)
+    for attempt in range(3):  # App Store Connect sometimes answers very slowly
+        try:
+            r = requests.request(m, API + p, json=b, headers={"Authorization": "Bearer " + tok()}, timeout=120)
+            break
+        except requests.exceptions.Timeout:
+            if attempt == 2 or m == "POST":
+                raise
+            time.sleep(15)
     if r.status_code >= 300: log("!!", m, p, r.status_code, r.text[:3000])
     return r
 
