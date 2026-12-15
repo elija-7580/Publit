@@ -1,0 +1,16 @@
+Jedna aplikacja do komunikacji miejskiej i dalekobieżnej w całej Europie. W Wiedniu potrzebujesz jednej aplikacji, w Monachium drugiej, a na pociąg do Wenecji trzeciej. Publit pokazuje odjazdy i połączenia wszędzie tam, gdzie są otwarte rozkłady, i prowadzi cię aż do wysiadania. Bez reklam, bez konta, bez śledzenia.
+
+• Odjazdy w pobliżu: linia, kierunek, peron i czasy na żywo wokół ciebie
+• Wszystkie połączenia na jednej osi czasu: gdzie się przesiadasz i gdzie robi się ciasno
+• Inteligentne trasy: Publit ocenia każdą przesiadkę, trasa, która wydaje się najkrótsza, jest na górze
+• Każdy krok w kolorach linii, z peronami, przystankami i opóźnieniami
+• Podróż na żywo: twoja linia, minuty do celu i gdzie wysiąść, także na ekranie blokady
+• Przesiadka uciekła? Jedno dotknięcie znajduje drogę z miejsca, w którym jesteś
+• Przypomnienie tuż przed twoim przystankiem
+• Mapa ze stacjami, liniami, odjazdami i wyjściami
+• Bilety w jednym miejscu: z PDF, zdjęcia lub zrzutu ekranu, czytane na telefonie, nic nie jest wysyłane
+• Wear OS, widżet, jasny i ciemny motyw, 18 języków
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap

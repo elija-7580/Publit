@@ -1,0 +1,16 @@
+Una app para transporte local y de larga distancia en toda Europa. En Viena necesitas una app, en Múnich otra y una tercera para el tren a Venecia. Publit muestra salidas y conexiones allí donde hay horarios abiertos y te acompaña hasta que te bajas. Sin anuncios, sin cuenta, sin rastreo.
+
+• Salidas cercanas: línea, dirección, andén y horarios en tiempo real a tu alrededor
+• Todas las conexiones en una línea de tiempo: dónde cambias y dónde va justo
+• Rutas inteligentes: Publit valora cada transbordo, la ruta que parece más corta va primero
+• Cada paso en los colores de las líneas, con andenes, paradas y retrasos
+• Viaje en directo: tu línea, los minutos hasta el destino y dónde bajar, también en la pantalla de bloqueo
+• ¿Perdiste un transbordo? Un toque encuentra el camino desde donde estás
+• Aviso poco antes de tu parada
+• Mapa con estaciones, líneas, salidas y accesos
+• Billetes en un sitio: desde PDF, foto o captura, leídos en el móvil, nada se sube
+• Wear OS, widget, modo claro y oscuro, 18 idiomas
+
+https://publit.eu · support@publit.eu
+Open source (AGPL-3.0): https://github.com/elija-7580/Publit
+Transitous · OpenFreeMap · © OpenStreetMap

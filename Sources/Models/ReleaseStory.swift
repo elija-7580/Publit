@@ -111,11 +111,12 @@ struct ReleaseStory: Sendable, Identifiable {
     static let all: [ReleaseStory] = [
         ReleaseStory(
             // Covers all TestFlight builds of 1.3 (the stable release, Elijá 06.12.2026); App Store users come from 1.2 (build 126).
+            // Refreshed for the store release with build 169 (Elijá 15.12.2026): statistics, changes, hidden lines and more under "Also new".
             // At most five cards (concept "Update-Screen"); the rest is listed under "Also new".
-            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 155,
+            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 169,
             headline: "Everything at a glance.",
-            thanks: "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
-            fixCount: 9,
+            thanks: "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+            fixCount: 19,
             cards: [
                 Card(id: "live-tiles", symbol: "rectangle.stack", credit: .testers,
                      title: "Your trip in tiles.",
@@ -142,19 +143,19 @@ struct ReleaseStory: Sendable, Identifiable {
                      demo: .lineColours, target: .nearby),
             ],
             fixes: [
+                "Routes no longer load forever now and then.",
+                "Late trains: the live trip stays with you on board.",
+                "Vienna's metro lines show their own colours again.",
                 "Line colours on the map match the badges again.",
                 "A saved trip without rides no longer closes the app.",
-                "A damaged timetable or pass file no longer closes the app.",
-                "No stray straight lines across the city when zooming out.",
-                "Route options no longer hide behind each other.",
             ],
             alsoNew: [
-                "The map sits on top of stops, rides and lines, and opens full screen.",
-                "Buttons, lists and loading look the same everywhere.",
-                "Sign in on publit.eu, also with your authenticator app or a passkey (beta).",
-                "Saved trips show their line with all stops.",
-                "Stops on the way with their times.",
-                "Smoother animations when screens change.",
+                "Your statistics and your year in review, computed on your device.",
+                "Changes that work: at least two minutes, checked with the real walk.",
+                "Hide a line you never take.",
+                "Swipe a ride for the next one or another way.",
+                "“I'm already on board” finds your vehicle, also when it runs late.",
+                "Notes from Publit, such as a timetable change, at the top of Nearby.",
             ]),
         ReleaseStory(
             // Only what is new since the last TestFlight builds (feedback on build 118: "not everything in
