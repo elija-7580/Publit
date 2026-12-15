@@ -52,9 +52,10 @@ try:
         if info:
             have = {l["attributes"]["locale"]: l["id"] for l in cu.call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50").json().get("data", [])}
             for loc, t in cfg.items():
-                upsert("appInfoLocalizations", "appInfo", "appInfos", info["id"], have, loc, {"name": t["name"], "subtitle": t["subtitle"],
-                                                                                         # New languages need it, or App Review refuses the version.
-                                                                                         "privacyPolicyUrl": "https://publit.eu/privacy/"})
+                attrs = {"name": t["name"], "subtitle": t["subtitle"]}
+                if loc not in have:  # a new language needs it, or App Review refuses the version
+                    attrs["privacyPolicyUrl"] = "https://publit.eu/privacy/"
+                upsert("appInfoLocalizations", "appInfo", "appInfos", info["id"], have, loc, attrs)
         else:
             cu.log("no editable app info: name and subtitle unchanged")
         vl = cu.call("GET", f"/v1/appStoreVersions/{nxt['id']}/appStoreVersionLocalizations?limit=50").json().get("data", [])
@@ -65,7 +66,9 @@ try:
         links = {k: base.get(k) or d for k, d in (("supportUrl", "https://github.com/elija-7580/Publit/issues"),
                                                    ("marketingUrl", "https://publit.eu/"))}
         for loc, t in cfg.items():
-            attrs = {"keywords": t["keywords"], "description": t["description"], "promotionalText": t["promo"], **links}
+            attrs = {"keywords": t["keywords"], "description": t["description"], "promotionalText": t["promo"]}
+            if loc not in have:  # existing languages keep their own links
+                attrs.update(links)
             if loc not in have and (news.get("en-GB") or news.get("en-US")):
                 attrs["whatsNew"] = news.get("en-GB") or news.get("en-US")
             upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", nxt["id"], have, loc, attrs)
