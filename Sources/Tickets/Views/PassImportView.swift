@@ -117,7 +117,8 @@ struct PassImportView: View {
             Section {
                 TicketArt()
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                    // Room for the drawing's shadow: the row clips what lies outside it.
+                    .padding(.vertical, 16)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             }
