@@ -63,18 +63,24 @@ def main():
         return
     h = {"Authorization": "Bearer " + token()}
     edit = requests.post(f"{API}/edits", headers=h, json={}, timeout=60).json()["id"]
-    for loc, body, _ in items:
-        r = requests.put(f"{API}/edits/{edit}/listings/{loc}", headers=h, json=body, timeout=60)
-        log("listing", loc, r.status_code, "" if r.ok else "ERROR " + r.text[:400])
-    r = requests.post(f"{API}/edits/{edit}:validate", headers=h, timeout=60)
-    log("validate", r.status_code, "" if r.ok else "ERROR " + r.text[:600])
-    if os.environ.get("APPLY") == "1" and r.ok:
-        r = requests.post(f"{API}/edits/{edit}:commit", headers=h, timeout=60)
-        log("COMMITTED" if r.ok else "commit ERROR", r.status_code, "" if r.ok else r.text[:600])
-    else:
-        requests.delete(f"{API}/edits/{edit}", headers=h, timeout=60)
-        log("check only, edit discarded")
-
+    committed = False
+    try:
+        all_ok = True
+        for loc, body, _ in items:
+            r = requests.put(f"{API}/edits/{edit}/listings/{loc}", headers=h, json=body, timeout=60)
+            all_ok &= r.ok
+            log("listing", loc, r.status_code, "" if r.ok else "ERROR " + r.text[:400])
+        r = requests.post(f"{API}/edits/{edit}:validate", headers=h, timeout=60)
+        log("validate", r.status_code, "" if r.ok else "ERROR " + r.text[:600])
+        # Commit only when every language went in: never a partial set on the live page.
+        if os.environ.get("APPLY") == "1" and r.ok and all_ok:
+            r = requests.post(f"{API}/edits/{edit}:commit", headers=h, timeout=60)
+            committed = r.ok
+            log("COMMITTED" if r.ok else "commit ERROR", r.status_code, "" if r.ok else r.text[:600])
+    finally:
+        if not committed:
+            requests.delete(f"{API}/edits/{edit}", headers=h, timeout=60)
+            log("edit discarded, nothing published")
 
 if __name__ == "__main__":
     try:

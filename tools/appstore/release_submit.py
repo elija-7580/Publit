@@ -134,10 +134,14 @@ def main():
     log("attached build", build, r.status_code)
     # Go live as soon as Apple approves: 1.3 sat approved but unreleased for a week because the
     # version was on manual release (15 Dec 2026). RELEASE_TYPE=MANUAL keeps the old behaviour.
+    # Only on a real submit, so a prepare-only run leaves App Store Connect's setting alone.
     rt = os.environ.get("RELEASE_TYPE") or "AFTER_APPROVAL"
-    r = call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
-                                                               "attributes": {"releaseType": rt}}})
-    log("release type", rt, r.status_code)
+    if SUBMIT:
+        r = call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
+                                                                   "attributes": {"releaseType": rt}}})
+        log("release type", rt, r.status_code)
+    else:
+        log("would set release type", rt)
 
     apply_store_texts(vid)
 
