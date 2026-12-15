@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -382,5 +383,58 @@ fun InkChip(text: String, selected: Boolean = false, onMap: Boolean = false,
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = fg)
         Text(text, color = fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/**
+ * A small drawing of a paper ticket (main part, perforation, stub with a code) at the top of "Add ticket"
+ * (iOS `TicketArt`). Decoration only.
+ */
+@Composable
+fun TicketArt(modifier: Modifier = Modifier, width: androidx.compose.ui.unit.Dp = 220.dp) {
+    val ink = LocalInk.current
+    val height = width * 0.42f
+    val stubShare = 0.3f
+    Box(modifier.size(width, height)) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val split = size.width * (1 - stubShare)
+            val notch = 9.dp.toPx()
+            val corner = 16.dp.toPx()
+            val outline = androidx.compose.ui.graphics.Path().apply {
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height,
+                    androidx.compose.ui.geometry.CornerRadius(corner)))
+            }
+            val notches = androidx.compose.ui.graphics.Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset(split, 0f), notch))
+                addOval(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset(split, size.height), notch))
+            }
+            val ticket = androidx.compose.ui.graphics.Path().apply {
+                op(outline, notches, androidx.compose.ui.graphics.PathOperation.Difference)
+            }
+            drawPath(ticket, ink.surface)
+            drawPath(ticket, ink.hairline, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            // Main part: operator with the yellow dot, the route, a detail line.
+            val left = 18.dp.toPx()
+            val gap = 9.dp.toPx()
+            val thin = 7.dp.toPx()
+            val bold = 9.dp.toPx()
+            val dot = 9.dp.toPx()
+            val top = (size.height - (dot + bold + thin + 2 * gap)) / 2
+            drawCircle(Signature, dot / 2, androidx.compose.ui.geometry.Offset(left + dot / 2, top + dot / 2))
+            fun bar(x: Float, y: Float, w: Float, h: Float, c: Color) = drawRoundRect(c,
+                androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(w, h),
+                androidx.compose.ui.geometry.CornerRadius(h / 2))
+            bar(left + dot + 6.dp.toPx(), top + (dot - thin) / 2, split * 0.34f, thin, ink.fill)
+            bar(left, top + dot + gap, split * 0.62f, bold, ink.ink)
+            bar(left, top + dot + gap + bold + gap, split * 0.44f, thin, ink.fill)
+            // Perforation between main part and stub.
+            drawLine(ink.muted.copy(alpha = 0.45f), androidx.compose.ui.geometry.Offset(split, 12.dp.toPx()),
+                androidx.compose.ui.geometry.Offset(split, size.height - 12.dp.toPx()), strokeWidth = 1.5.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx())))
+        }
+        Box(Modifier.align(Alignment.CenterEnd).width(width * stubShare).height(height), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.QrCode2, null, Modifier.size(height * 0.46f), tint = ink.ink)
+        }
     }
 }
