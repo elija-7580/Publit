@@ -880,7 +880,9 @@ struct ItineraryRow: View {
             if let shaky {
                 return (shaky.isEstimate ? L10n.f("Change at %@ may be tight", shaky.stopName)
                             : L10n.f("Change at %@: %lld %% chance", shaky.stopName, shaky.percent),
-                        shaky.level == .risky ? Color.danger : Color.delay)
+                        // Orange: a change that may not work is a warning. Red stays for what is
+                        // broken (missed, cancelled), docs/design §1.4 (tester feedback Dec 2026).
+                        Color.delay)
             }
             if itinerary.transitLegs.contains(where: { !$0.serviceAlerts.isEmpty || $0.isReplacementBus }) {
                 return (L10n.t("Service changes on this route"), Color.delay)

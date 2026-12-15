@@ -11,7 +11,7 @@ reference for every screen; the code names below are the iOS implementation
 1. **Flat content.** Opaque cards on a light warm grey ground (dark: near black), large continuous radius (22), hairlines instead of shadows, no blur.
 2. **Matte floating layer.** What floats (live bar, map chips, map controls, capsules) is an opaque white surface with a hairline. Over a map it gets the one soft shadow of the design (`mapShadow`); nowhere else.
 3. **Ink, not colour.** The interface is black / white / grey. The primary action is ink (black; white in dark mode). Selected chips and segments are ink or a raised white key.
-4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. Green / orange / red only for on time / late / cancelled. Blue only for the way still ahead on a map (`routeAhead`).
+4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. Green / orange / red only for on time / late / cancelled: a change that *may* not work is orange, red only once it is missed or cancelled. Notes in a row are plain text with the tint only in a small round plate behind the symbol (`RouteNoteLine`), never a tinted banner per row. Blue only for the way still ahead on a map (`routeAhead`).
 5. **The dot is the signature.** The yellow dot of the logo (#FFC531) appears only where it means "you" or "live": your position, the trip in progress, the current tab. Never as a fill or a background. One dot detail per screen.
 6. **The stroke comes from the logo.** Route lines and progress bars use the thick round-capped stroke; stops are rings; walks are rows of dots.
 7. **Numbers first.** Minutes and times are large, bold and tabular; units small and grey (`DurationFigure`).
@@ -132,6 +132,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A place held for something that is not there yet ("Coming soon") | `SoonBanner` | `SoonBanner` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
+| The one note under a route in a result list (tight change, longer wait) | `RouteNoteLine` | wait line in `PlanScreen` route card |
 | A bar pinned to the bottom of a screen (kept above the live trip bar) | `.clearOfLiveBar()` | — (Scaffold `bottomBar` pads the content) |
 | Fade above a bar pinned to the bottom (content fades into the ground, nothing shows below the live bar) | `BottomBarFade` | — |
 | A notice from Publit to everyone (publit.eu/hinweise: symbol plate, title, text, link capsule, close key; closed once, gone) | `PublitNoticeCard` | `PublitNoticeCard` |

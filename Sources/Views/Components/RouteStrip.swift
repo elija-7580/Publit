@@ -155,22 +155,25 @@ struct RouteTimeStrip: View {
     }
 }
 
-/// The one note under a route ("Change at Bolzano may be tight"): a soft tinted line that reads as
-/// advice, not as an error banner.
+/// The one note under a route ("Change at Bolzano may be tight"): a plain line with the colour only
+/// in a small round plate behind the symbol, so it reads as advice and leaves the line colours the
+/// loudest thing in the row (tester feedback Dec 2026: a filled pink banner per route was too much).
 struct RouteNoteLine: View {
     let text: String
     let tint: Color
     var symbol = "exclamationmark.triangle.fill"
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: symbol).foregroundStyle(tint).imageScale(.small)
+        HStack(alignment: .center, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(tint)
+                .frame(width: 22, height: 22)
+                .background(tint.opacity(0.14), in: Circle())
             Text(verbatim: text).foregroundStyle(Color.ink).lineLimit(2)
         }
         .font(.footnote.weight(.medium))
-        .padding(.horizontal, 10).padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("routeNote")
     }
