@@ -19,7 +19,8 @@ enum ChangeRiskNotifier {
                 guard let p = ChangeWatch.onFoot(c, here: here, now: now, speed: pace, table: table) else { return c }
                 return SmartRouting.Change(stopName: c.stopName, incoming: c.incoming, outgoing: c.outgoing, outgoingIndex: c.outgoingIndex,
                                            walkSeconds: c.walkSeconds, spareMinutes: c.spareMinutes, chance: min(c.chance, p),
-                                           source: c.source, walk: c.walk)
+                                           source: c.source, walk: c.walk, trafficMinutes: c.trafficMinutes,
+                                           onFoot: p < ChangeWatch.threshold)
             }
         }
         for c in ChangeWatch.due(changes, warned: ChangeWatch.warned, now: now) {

@@ -45,6 +45,47 @@ object SearchBias {
         return to + extra.filter { seen.add(key(it)) }
     }
 
+    /** Lowercased words without accents; "Straße", "Strasse" and "Str." all become "str" (`SearchBias.words` on iOS). */
+    fun words(s: String): List<String> =
+        java.text.Normalizer.normalize(s.lowercase(Locale.ROOT).replace("ß", "ss"), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .split(Regex("[^\\p{L}\\p{N}]+"))
+            .map { if (it.endsWith("strasse")) it.dropLast(4) else it }
+            .filter { it.length >= 3 }
+
+    private fun carries(words: List<String>, m: GeocodeMatch): Boolean {
+        val hay = words(m.name + " " + (m.street ?: "")).joinToString(" ")
+        return words.all { hay.contains(it) }
+    }
+
+    /** No stop near the anchor carries every word of the query: the geocoder ranks a bare word ("Campus")
+     *  by name alone and lists stops across Europe before "Universität Campus, Saarbrücken" (wish #75,
+     *  Publit#453). Worth asking again with the town's name. */
+    fun needsTownSearch(text: String, results: List<GeocodeMatch>, near: LatLon?): Boolean {
+        if (near == null || !near.isValid || text.contains(",")) return false
+        val words = words(text)
+        if (words.isEmpty()) return false
+        return results.none { it.isStop && !isFar(it, near) && carries(words, it) }
+    }
+
+    /** The town at the anchor (the default area of what lies there), null when the query names it already. */
+    fun town(places: List<GeocodeMatch>, notIn: String): String? {
+        val name = places.firstNotNullOfOrNull { m -> m.areas.firstOrNull { it.default == true }?.name } ?: return null
+        val town = words(name)
+        val asked = words(notIn)
+        if (town.isEmpty() || town.all { t -> asked.any { it.contains(t) } }) return null
+        return name
+    }
+
+    /** From the search with the town's name: the stops near the anchor that carry every word of what was
+     *  typed, first; the rest of the list after them, each place once. */
+    fun addingTownStops(found: List<GeocodeMatch>, to: List<GeocodeMatch>, query: String, near: LatLon?): List<GeocodeMatch> {
+        val words = words(query)
+        val local = found.filter { it.isStop && !isFar(it, near) && carries(words, it) }
+        val seen = local.mapTo(HashSet()) { key(it) }
+        return local + to.filter { seen.add(key(it)) }
+    }
+
     /** Everything near the anchor in the router's order, then the other towns in the router's order.
      *  Unchanged without an anchor. */
     fun nearFirst(list: List<GeocodeMatch>, near: LatLon?): List<GeocodeMatch> {

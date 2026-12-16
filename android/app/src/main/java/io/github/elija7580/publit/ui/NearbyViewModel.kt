@@ -155,7 +155,7 @@ class NearbyViewModel(
             delay(300)
             try {
                 val language = io.github.elija7580.publit.core.L10n.locale.language.ifEmpty { "en" }
-                _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.geocode(text.trim(), _state.value.fix?.coordinate, language))
+                _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.withTownStops(client.geocode(text.trim(), _state.value.fix?.coordinate, language), text.trim(), _state.value.fix?.coordinate, language))
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("stop search error ${e.javaClass.simpleName}") }
         }
     }

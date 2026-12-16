@@ -109,10 +109,26 @@ final class TripLearningTests: XCTestCase {
 
     // MARK: Change alerts
 
-    private func change(_ chance: Double, source: SmartRouting.Change.Source = .history(observations: 100), cancelled: Bool = false) throws -> SmartRouting.Change {
+    /// `late`: minutes the feeder is behind its timetable (live).
+    private func change(_ chance: Double, source: SmartRouting.Change.Source = .history(observations: 100), cancelled: Bool = false,
+                        late: Double = 2, onFoot: Bool = false) throws -> SmartRouting.Change {
         let it = try trip(cancelled: cancelled)
-        return SmartRouting.Change(stopName: "B", incoming: it.legs[0], outgoing: it.legs[2], outgoingIndex: 2, walkSeconds: 120,
-                                   spareMinutes: 3, chance: chance, source: source)
+        var feeder = it.legs[0]
+        feeder.endTime = feeder.scheduledEndTime.addingTimeInterval(late * 60)
+        return SmartRouting.Change(stopName: "B", incoming: feeder, outgoing: it.legs[2], outgoingIndex: 2, walkSeconds: 120,
+                                   spareMinutes: 3 - late, chance: chance, source: source, onFoot: onFoot)
+    }
+
+    /// Wish #77: a short change that runs to plan is not pushed as "at risk"; a live delay or being
+    /// too far away on the walk is.
+    func testNoAlertForATightChangeThatIsOnTime() throws {
+        let now = at(5)
+        XCTAssertTrue(ChangeWatch.due([try change(0.6, late: 0)], warned: [:], now: now).isEmpty)
+        XCTAssertTrue(ChangeWatch.due([try change(0.6, late: 0.5)], warned: [:], now: now).isEmpty, "half a minute is noise")
+        XCTAssertEqual(ChangeWatch.due([try change(0.6, late: 1)], warned: [:], now: now).count, 1)
+        XCTAssertEqual(ChangeWatch.due([try change(0.6, late: 0, onFoot: true)], warned: [:], now: now).count, 1)
+        XCTAssertEqual(ChangeWatch.due([try change(0.01, cancelled: true, late: 0)], warned: [:], now: now).count, 1)
+        XCTAssertTrue(ChangeWatch.due([try change(0.8, late: 3)], warned: [:], now: now).isEmpty, "late but still likely")
     }
 
     func testAlertThresholdCancellationAndThroughRun() throws {

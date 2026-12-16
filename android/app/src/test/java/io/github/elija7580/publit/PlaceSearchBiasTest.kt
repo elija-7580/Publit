@@ -34,6 +34,26 @@ class PlaceSearchBiasTest {
         return firstFar < 0 || !far.subList(firstFar, far.size).contains(false)
     }
 
+    // A bare word finds the stop round the corner (wish #75, Publit#453)
+
+    /** "Campus" in Saarbrücken listed stops in France and the Netherlands. Asked again with the town's name,
+     *  "Universität Campus, Saarbrücken" comes first. Real answers recorded on 16 Dec 2026, same files as on iOS. */
+    @Test fun bareWordIsAskedAgainWithTheTown() {
+        val here = LatLon(49.24, 6.99)
+        val first: List<GeocodeMatch> = geocode("geocode_saarbruecken_campus")
+        assertTrue(SearchBias.needsTownSearch("Campus", first, here))
+        assertFalse(SearchBias.needsTownSearch("Campus", first, null))
+        assertFalse(SearchBias.needsTownSearch("Campus, Nancy", first, here))
+        assertEquals("Saarbrücken", SearchBias.town(geocode("reverse_geocode_saarbruecken"), "Campus"))
+        assertNull(SearchBias.town(geocode("reverse_geocode_saarbruecken"), "Campus Saarbrucken"))
+        val all: List<GeocodeMatch> = SearchBias.addingTownStops(geocode("geocode_saarbruecken_campus_town"), first, "Campus", here)
+        assertEquals("Universität Campus, Saarbrücken", all.first().name)
+        assertFalse(all.take(3).any { it.name == "Saarbrücken Hbf" })
+        assertFalse(SearchBias.needsTownSearch("Campus", all, here))
+        assertEquals("Universität Campus, Saarbrücken", SearchBias.nearFirst(all, here).first().name)
+        assertEquals(listOf("friedrichstr", "bhf"), SearchBias.words("S+U Friedrichstraße Bhf"))
+    }
+
     // Order with recorded answers
 
     @Test fun torstrListsBerlinBeforeOtherTowns() {

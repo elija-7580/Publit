@@ -166,9 +166,23 @@ class ChangeChanceTest {
 
     // Alerts
 
-    private fun ch(chance: Double, src: SmartRouting.Change.Source = SmartRouting.Change.Source.History(100), cancelled: Boolean = false): SmartRouting.Change {
+    /** `late`: seconds the feeder is behind its timetable (live). */
+    private fun ch(chance: Double, src: SmartRouting.Change.Source = SmartRouting.Change.Source.History(100), cancelled: Boolean = false,
+                   late: Long = 120, onFoot: Boolean = false): SmartRouting.Change {
         val it = trip(cancelled)
-        return SmartRouting.Change("B", it.legs[0], it.legs[2], 2, 120, 3.0, chance, src)
+        val feeder = it.legs[0].copy(endTime = it.legs[0].endTime.plusSeconds(late))
+        return SmartRouting.Change("B", feeder, it.legs[2], 2, 120, 3.0 - late / 60.0, chance, src, onFoot = onFoot)
+    }
+
+    /** Wish #77: a short change that runs to plan is not pushed as "at risk"; a live delay or being too far away on the walk is. */
+    @Test fun noAlertForATightChangeThatIsOnTime() {
+        val now = at(5.0)
+        assertTrue(ChangeWatch.due(listOf(ch(0.6, late = 0)), emptyMap(), now).isEmpty())
+        assertTrue(ChangeWatch.due(listOf(ch(0.6, late = 30)), emptyMap(), now).isEmpty())
+        assertEquals(1, ChangeWatch.due(listOf(ch(0.6, late = 60)), emptyMap(), now).size)
+        assertEquals(1, ChangeWatch.due(listOf(ch(0.6, late = 0, onFoot = true)), emptyMap(), now).size)
+        assertEquals(1, ChangeWatch.due(listOf(ch(0.01, cancelled = true, late = 0)), emptyMap(), now).size)
+        assertTrue(ChangeWatch.due(listOf(ch(0.8, late = 180)), emptyMap(), now).isEmpty())
     }
 
     @Test fun alertLogic() {

@@ -70,6 +70,17 @@ class TransitousClient(
         return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
     }
 
+    /** `found` with the stops round the corner on top when a bare word ("Campus") brought none of them:
+     *  asked again with the town's name (wish #75, Publit#453). The extra answers may fail. */
+    suspend fun withTownStops(found: List<GeocodeMatch>, text: String, near: LatLon?, language: String): List<GeocodeMatch> {
+        if (near == null || !SearchBias.needsTownSearch(text, found, near)) return found
+        return try {
+            val here = reverseGeocode(LatLon(Math.round(near.lat * 100) / 100.0, Math.round(near.lon * 100) / 100.0), language)
+            val town = SearchBias.town(here, text) ?: return found
+            SearchBias.addingTownStops(geocode("$text $town", near, language, "STOP"), found, text, near)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { found }
+    }
+
     /** What lies at a point (ChooseOnMapView on iOS): nearest addresses and places first. */
     suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> {
         val body = get("/api/v1/reverse-geocode",

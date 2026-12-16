@@ -1,6 +1,111 @@
 {
  "entries": [
   {
+   "build": 172,
+   "version": "1.3",
+   "date": "2026-12-16",
+   "notes": {
+    "en": [
+     "Stop search finds the stop in your town from any word of its name (wish #75).",
+     "“Change at risk” no longer warns about short changes that are on time (wish #77).",
+     "Routes planned in sections keep updating after a timetable update."
+    ],
+    "de": [
+     "Die Haltestellensuche findet die Haltestelle in deinem Ort über jedes Wort ihres Namens (Wunsch #75).",
+     "„Umstieg gefährdet“ warnt nicht mehr bei kurzen Umstiegen, die pünktlich laufen (Wunsch #77).",
+     "In Abschnitten geplante Routen aktualisieren sich auch nach einem Fahrplan-Update weiter."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "magnifyingglass",
+     "title": {
+      "en": "Find your stop from any word",
+      "de": "Haltestelle über jedes Wort finden",
+      "fr": "Trouvez votre arrêt avec n’importe quel mot",
+      "it": "Trova la fermata con qualsiasi parola",
+      "es": "Encuentra tu parada con cualquier palabra",
+      "pt-PT": "Encontre a paragem com qualquer palavra",
+      "nl": "Vind je halte met elk woord",
+      "pl": "Znajdź przystanek po dowolnym słowie",
+      "uk": "Знайдіть зупинку за будь-яким словом",
+      "ro": "Găsește stația după orice cuvânt",
+      "cs": "Najděte zastávku podle libovolného slova",
+      "sv": "Hitta hållplatsen med vilket ord som helst",
+      "el": "Βρείτε τη στάση με οποιαδήποτε λέξη",
+      "hu": "Megálló keresése bármelyik szóval",
+      "tr": "Durağınızı herhangi bir kelimeyle bulun",
+      "hr": "Pronađi stanicu po bilo kojoj riječi",
+      "sl": "Najdi postajo s katero koli besedo",
+      "bg": "Намерете спирката с която и да е дума"
+     },
+     "text": {
+      "en": "Type one word of a stop’s name, such as “Campus”, and the stop in your town comes first instead of stops elsewhere in Europe.",
+      "de": "Tippe ein Wort aus dem Namen einer Haltestelle, etwa „Campus“: Die Haltestelle in deinem Ort steht oben, nicht mehr Haltestellen irgendwo in Europa.",
+      "fr": "Saisissez un mot du nom d’un arrêt, par exemple « Campus » : l’arrêt de votre ville apparaît en premier, et non des arrêts ailleurs en Europe.",
+      "it": "Scrivi una parola del nome di una fermata, ad esempio «Campus»: la fermata della tua città compare per prima, non quelle altrove in Europa.",
+      "es": "Escribe una palabra del nombre de una parada, como «Campus»: la parada de tu ciudad aparece primero, no las de otros lugares de Europa.",
+      "pt-PT": "Escreva uma palavra do nome de uma paragem, como «Campus»: a paragem da sua cidade aparece primeiro, e não paragens noutros pontos da Europa.",
+      "nl": "Typ één woord uit de naam van een halte, zoals „Campus”: de halte in jouw plaats staat bovenaan, niet haltes elders in Europa.",
+      "pl": "Wpisz jedno słowo z nazwy przystanku, na przykład „Campus”: przystanek w Twojej miejscowości jest pierwszy, a nie przystanki w innych częściach Europy.",
+      "uk": "Введіть одне слово з назви зупинки, наприклад «Campus»: зупинка у вашому місті буде першою, а не зупинки деінде в Європі.",
+      "ro": "Scrie un cuvânt din numele unei stații, de exemplu „Campus”: stația din orașul tău apare prima, nu stații din alte părți ale Europei.",
+      "cs": "Napište jedno slovo z názvu zastávky, třeba „Campus“: zastávka ve vašem městě je první, ne zastávky jinde v Evropě.",
+      "sv": "Skriv ett ord ur hållplatsens namn, till exempel ”Campus”: hållplatsen på din ort kommer först, inte hållplatser på andra håll i Europa.",
+      "el": "Γράψτε μία λέξη από το όνομα μιας στάσης, για παράδειγμα «Campus»: η στάση στην πόλη σας εμφανίζεται πρώτη και όχι στάσεις αλλού στην Ευρώπη.",
+      "hu": "Írd be a megálló nevének egy szavát, például „Campus”: a saját településed megállója áll elöl, nem Európa más részein lévő megállók.",
+      "tr": "Bir durağın adından tek bir kelime yazın, örneğin “Campus”: Avrupa’nın başka yerlerindeki duraklar değil, bulunduğunuz şehirdeki durak en üstte çıkar.",
+      "hr": "Upiši jednu riječ iz naziva stanice, na primjer „Campus”: stanica u tvom mjestu je prva, a ne stanice drugdje u Europi.",
+      "sl": "Vpiši eno besedo iz imena postaje, na primer »Campus«: postaja v tvojem kraju je prva, ne postaje drugod po Evropi.",
+      "bg": "Въведете една дума от името на спирка, например „Campus“: спирката във вашия град е първа, а не спирки другаде в Европа."
+     }
+    },
+    {
+     "symbol": "bell.badge",
+     "title": {
+      "en": "Change alerts only when something happens",
+      "de": "Umstiegs-Warnung nur, wenn etwas passiert",
+      "fr": "Alertes de correspondance seulement s’il se passe quelque chose",
+      "it": "Avvisi di cambio solo quando succede qualcosa",
+      "es": "Avisos de transbordo solo cuando pasa algo",
+      "pt-PT": "Alertas de transbordo só quando algo acontece",
+      "nl": "Overstapwaarschuwing alleen als er iets gebeurt",
+      "pl": "Alerty o przesiadce tylko wtedy, gdy coś się dzieje",
+      "uk": "Сповіщення про пересадку лише тоді, коли щось сталося",
+      "ro": "Alerte de schimbare doar când se întâmplă ceva",
+      "cs": "Upozornění na přestup jen když se něco děje",
+      "sv": "Bytesvarningar bara när något händer",
+      "el": "Ειδοποιήσεις μετεπιβίβασης μόνο όταν συμβεί κάτι",
+      "hu": "Átszállási figyelmeztetés csak akkor, ha történik valami",
+      "tr": "Aktarma uyarıları yalnızca bir şey olduğunda",
+      "hr": "Upozorenja o presjedanju samo kad se nešto dogodi",
+      "sl": "Opozorila o prestopu samo, ko se kaj zgodi",
+      "bg": "Известия за прекачване само когато нещо се случи"
+     },
+     "text": {
+      "en": "A short change that is running on time no longer triggers “Change at risk”; you are warned when a delay really eats into it or the connection is cancelled.",
+      "de": "Ein kurzer Umstieg, der pünktlich läuft, löst kein „Umstieg gefährdet“ mehr aus; gewarnt wird, wenn eine Verspätung ihn wirklich knapp macht oder der Anschluss ausfällt.",
+      "fr": "Une correspondance courte mais à l’heure ne déclenche plus « Correspondance menacée » ; vous êtes averti quand un retard la réduit vraiment ou que la correspondance est supprimée.",
+      "it": "Un cambio breve ma in orario non fa più scattare «Cambio a rischio»; ricevi l’avviso quando un ritardo lo accorcia davvero o la coincidenza è soppressa.",
+      "es": "Un transbordo corto que va a su hora ya no activa «Transbordo en riesgo»; se te avisa cuando un retraso lo acorta de verdad o se cancela el enlace.",
+      "pt-PT": "Um transbordo curto que está a horas já não dispara «Transbordo em risco»; é avisado quando um atraso o encurta de facto ou a ligação é suprimida.",
+      "nl": "Een korte overstap die op tijd rijdt geeft geen „Overstap in gevaar” meer; je krijgt een waarschuwing als een vertraging hem echt krap maakt of de aansluiting uitvalt.",
+      "pl": "Krótka przesiadka, która przebiega punktualnie, nie wywołuje już alertu „Przesiadka zagrożona”; ostrzeżenie pojawia się, gdy opóźnienie naprawdę ją skraca lub połączenie jest odwołane.",
+      "uk": "Коротка пересадка, що йде за розкладом, більше не викликає «Пересадка під загрозою»; попередження надходить, коли затримка справді її скорочує або рейс скасовано.",
+      "ro": "O schimbare scurtă care este la timp nu mai declanșează „Schimbare în pericol”; ești avertizat când o întârziere chiar o scurtează sau legătura este anulată.",
+      "cs": "Krátký přestup, který jede včas, už nespustí „Přestup v ohrožení“; upozornění přijde, když ho zpoždění opravdu zkrátí nebo je přípoj zrušen.",
+      "sv": "Ett kort byte som går i tid ger inte längre ”Byte i fara”; du varnas när en försening verkligen krymper det eller anslutningen ställs in.",
+      "el": "Μια σύντομη μετεπιβίβαση που είναι στην ώρα της δεν προκαλεί πια «Μετεπιβίβαση σε κίνδυνο»· ειδοποιείστε όταν μια καθυστέρηση τη μειώνει πραγματικά ή η ανταπόκριση ακυρωθεί.",
+      "hu": "A rövid, de időben lévő átszállás már nem vált ki „Veszélyben az átszállás” értesítést; akkor figyelmeztetünk, ha egy késés tényleg megrövidíti, vagy a csatlakozás kimarad.",
+      "tr": "Zamanında ilerleyen kısa bir aktarma artık “Aktarma risk altında” uyarısı vermez; bir gecikme süreyi gerçekten kısalttığında veya bağlantı iptal edildiğinde uyarılırsınız.",
+      "hr": "Kratko presjedanje koje ide na vrijeme više ne javlja „Presjedanje ugroženo”; upozorenje stiže kad ga kašnjenje stvarno skrati ili je veza otkazana.",
+      "sl": "Kratek prestop, ki poteka po voznem redu, ne sproži več opozorila »Prestop ogrožen«; opozorimo te, ko ga zamuda res skrajša ali je povezava odpovedana.",
+      "bg": "Кратко прекачване, което върви по разписание, вече не задейства „Прекачването е под риск“; получавате предупреждение, когато закъснение наистина го скъси или връзката е отменена."
+     }
+    }
+   ]
+  },
+  {
    "build": 171,
    "version": "1.3",
    "date": "2026-12-16",

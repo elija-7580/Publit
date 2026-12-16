@@ -647,3 +647,9 @@ So läuft es:
 
 - [x] `StationExits` wie iOS: Ausgänge mit Nummer **oder Namen** (`cleanName`, „Stephansplatz, Ausgang Graben“ → „Graben“), auch Türen ohne Schild; nach Metro-, S-Bahn- und Zugfahrten (`leavesStation`, vorher nur `SUBWAY`); beschilderte Türen gewinnen bei Gleichstand. Quelle zuerst Publits Datei `publit.eu/exits/v1/<Kachel>.json` (publit-site `tools/exits.py`, monatlich aus OSM), Overpass nur als Reserve. Cache `station-exits-v2.json` (v1 wird gelöscht).
 - [x] Eigener Ausgang: im Routendetail unter dem Fußweg aus der Station „Take exit …“ mit „Choose exit“/„Change exit“ (`StationExitRow`, `ui/TrainPart.kt`): alle beschilderten Ausgänge, „Choose automatically“, gemerkt je Station und Ziel (Prefs `preferredStationExits`, wie iOS), Markierung „Your exit“; gilt für Gehanweisungen, Live-Fahrt und Zugteil-Hinweis (`ExitAdvice.doorSaved`). Offen: Tür-Markierung auf der Karte der Live-Fahrt (iOS `ExitMark`).
+
+## Wünsche 75 und 77 (Dez. 2026, Build 172, Android 1.3.13)
+
+- [x] Haltestellensuche über jedes Wort (Wunsch #75, Publit#453): `SearchBias.needsTownSearch` / `town` / `addingTownStops`, `TransitousClient.withTownStops` (zweite Suche mit dem Ortsnamen, wenn keine Haltestelle in der Nähe alle Wörter trägt); in Planen und in der Suche in „In der Nähe“. Tests `PlaceSearchBiasTest` mit den iOS-Fixtures.
+- [x] Umstiegs-Warnung nur, wenn seit der Planung etwas passiert ist (Wunsch #77): `ChangeWatch.gotWorse` (≥ 60 s live verloren oder zu Fuß zu weit weg), `Change.onFoot`. Test `ChangeChanceTest.noAlertForATightChangeThatIsOnTime`.
+- iOS-only in diesem Build: #437 (in Abschnitten geplante Route nach Fahrplan-Update), Android hat kein `builtFrom`.
