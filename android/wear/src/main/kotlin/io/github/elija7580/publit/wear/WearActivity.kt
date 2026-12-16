@@ -107,7 +107,7 @@ class WearActivity : ComponentActivity() {
                         if (busy) item { CircularProgressIndicator(modifier = Modifier.size(26.dp)) }
                         if (groups.isEmpty()) {
                             item { Text(stringResource(status), textAlign = TextAlign.Center, modifier = Modifier.padding(8.dp)) }
-                            if (!busy && (status == R.string.location_off || status == R.string.try_again)) item {
+                            if (debuggable && !busy && (status == R.string.location_off || status == R.string.try_again)) item {
                                 key(diagTick) {
                                     Text(diagnostics(), fontSize = 8.sp, color = Color.Gray, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 4.dp))
                                 }
@@ -156,7 +156,10 @@ class WearActivity : ComponentActivity() {
 
     private fun hasLocation() = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    /** Why locating failed: shown small under "Location is off" / "Try again" (e.g. the watch's Location switch is off). */
+    /** Test builds only: the raw reason line is for whoever debugs a watch, not for passengers. */
+    private val debuggable by lazy { applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 }
+
+    /** Why locating failed: shown small under "Location is off" / "Try again" in debug builds (e.g. the watch's Location switch is off). */
     private fun diagnostics(): String {
         val manager = getSystemService(LocationManager::class.java)
         fun provider(name: String) = runCatching { manager.isProviderEnabled(name) }.getOrDefault(false)
