@@ -48,6 +48,9 @@ struct TripView: View {
     @State private var getOffArrival: Date?
     /// What was said after following this departure on the lock screen (wish #76), or ending that.
     @State private var followNote: String?
+    /// The saved ride made by "Follow on lock screen" on this screen. Only that one is removed again when
+    /// following stops; a ride saved before (e.g. from "Plan from this vehicle") stays saved.
+    @State private var createdFollowId: String?
 
     private var leg: Leg? { trip?.legs.first(where: \.isTransit) }
     private var savedLine: SavedLine {
@@ -224,7 +227,8 @@ struct TripView: View {
         if let followed = followedTrip {
             trips.setFollowLive(followed.id, false)
             await LiveTripActivity.end(followed.id)
-            if trips.activeTripId != followed.id { trips.remove(followed.id) }
+            if followed.id == createdFollowId, trips.activeTripId != followed.id { trips.remove(followed.id) }
+            createdFollowId = nil
             followNote = L10n.t("No longer on the lock screen.")
         } else {
             let getOff = getOffStop.flatMap { name in stops.indices.first { $0 > boardIndex && stops[$0].name == name } }
@@ -232,7 +236,9 @@ struct TripView: View {
                 followNote = L10n.t("This departure has already left.")
                 return
             }
+            let existed = trips.saved(ride) != nil
             let saved = trips.ensureSaved(ride, from: first.from.name, to: first.to.name)
+            createdFollowId = existed ? nil : saved.id
             trips.setFollowLive(saved.id, true)
             switch LiveTripActivity.start(saved, hasTicket: false) {
             case .started: followNote = L10n.t("Follow it on the lock screen and in the Dynamic Island.")
