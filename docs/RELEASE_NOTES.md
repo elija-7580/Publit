@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 171) – 2026-12-16
+
+### Deutsch
+
+- Jede Abfahrt auf dem Sperrbildschirm und in der Dynamic Island verfolgen, ohne Route zu planen (Wunsch #76).
+
+### English
+
+- Follow any departure on the lock screen and in the Dynamic Island, without planning a route (wish #76).
+
 ## Publit 1.3 (build 170) – 2026-12-15
 
 ### Deutsch

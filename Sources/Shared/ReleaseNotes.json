@@ -1,6 +1,67 @@
 {
  "entries": [
   {
+   "build": 171,
+   "version": "1.3",
+   "date": "2026-12-16",
+   "notes": {
+    "en": [
+     "Follow any departure on the lock screen and in the Dynamic Island, without planning a route (wish #76)."
+    ],
+    "de": [
+     "Jede Abfahrt auf dem Sperrbildschirm und in der Dynamic Island verfolgen, ohne Route zu planen (Wunsch #76)."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "lock.iphone",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Any departure in the Dynamic Island",
+      "de": "Jede Abfahrt in der Dynamic Island",
+      "fr": "N'importe quel départ dans la Dynamic Island",
+      "it": "Qualsiasi partenza nella Dynamic Island",
+      "es": "Cualquier salida en la Dynamic Island",
+      "pt-PT": "Qualquer partida na Dynamic Island",
+      "nl": "Elk vertrek in het Dynamic Island",
+      "pl": "Każdy odjazd w Dynamic Island",
+      "uk": "Будь-який рейс у Dynamic Island",
+      "ro": "Orice plecare în Dynamic Island",
+      "cs": "Jakýkoli odjezd v Dynamic Island",
+      "sv": "Vilken avgång som helst i Dynamic Island",
+      "el": "Κάθε αναχώρηση στο Dynamic Island",
+      "hu": "Bármely indulás a Dynamic Islandben",
+      "tr": "Her kalkış Dynamic Island’da",
+      "hr": "Svaki polazak u Dynamic Islandu",
+      "sl": "Vsak odhod v Dynamic Islandu",
+      "bg": "Всяко заминаване в Dynamic Island"
+     },
+     "text": {
+      "en": "Tap a departure and choose “Follow on lock screen” to see its countdown, platform and delay on the lock screen and in the Dynamic Island, no route needed.",
+      "de": "Tippe auf eine Abfahrt und wähle „Auf dem Sperrbildschirm verfolgen“: Countdown, Gleis und Verspätung stehen auf dem Sperrbildschirm und in der Dynamic Island, ganz ohne Route.",
+      "fr": "Touchez un départ et choisissez « Suivre sur l’écran verrouillé » pour voir le compte à rebours, le quai et le retard sur l’écran verrouillé et dans la Dynamic Island, sans itinéraire.",
+      "it": "Tocca una partenza e scegli «Segui sulla schermata di blocco» per vedere conto alla rovescia, binario e ritardo sulla schermata di blocco e nella Dynamic Island, senza percorso.",
+      "es": "Toca una salida y elige «Seguir en la pantalla de bloqueo» para ver la cuenta atrás, el andén y el retraso en la pantalla de bloqueo y en la Dynamic Island, sin ruta.",
+      "pt-PT": "Toque numa partida e escolha «Acompanhar no ecrã bloqueado» para ver a contagem decrescente, a plataforma e o atraso no ecrã bloqueado e na Dynamic Island, sem percurso.",
+      "nl": "Tik op een vertrek en kies „Volgen op het toegangsscherm” om aftelling, perron en vertraging op het toegangsscherm en in het Dynamic Island te zien, zonder route.",
+      "pl": "Stuknij odjazd i wybierz „Śledź na ekranie blokady”, aby widzieć odliczanie, peron i opóźnienie na ekranie blokady i w Dynamic Island, bez planowania trasy.",
+      "uk": "Торкніться рейсу й виберіть «Стежити на заблокованому екрані», щоб бачити відлік, платформу й затримку на заблокованому екрані та в Dynamic Island без маршруту.",
+      "ro": "Atinge o plecare și alege „Urmărește pe ecranul de blocare” ca să vezi numărătoarea inversă, peronul și întârzierea pe ecranul de blocare și în Dynamic Island, fără rută.",
+      "cs": "Klepněte na odjezd a zvolte „Sledovat na zamčené obrazovce“: odpočet, nástupiště a zpoždění uvidíte na zamčené obrazovce a v Dynamic Island, bez trasy.",
+      "sv": "Tryck på en avgång och välj ”Följ på låsskärmen” för att se nedräkning, spår och försening på låsskärmen och i Dynamic Island, utan rutt.",
+      "el": "Πατήστε μια αναχώρηση και επιλέξτε «Παρακολούθηση στην οθόνη κλειδώματος» για αντίστροφη μέτρηση, αποβάθρα και καθυστέρηση στην οθόνη κλειδώματος και στο Dynamic Island, χωρίς διαδρομή.",
+      "hu": "Koppints egy indulásra, és válaszd a „Követés a zárolási képernyőn” lehetőséget: a visszaszámlálás, a vágány és a késés a zárolási képernyőn és a Dynamic Islandben látszik, útvonal nélkül.",
+      "tr": "Bir kalkışa dokunup “Kilit ekranında takip et”i seç: geri sayım, peron ve gecikme kilit ekranında ve Dynamic Island’da görünür, rota gerekmez.",
+      "hr": "Dodirni polazak i odaberi „Prati na zaključanom zaslonu”: odbrojavanje, peron i kašnjenje vidiš na zaključanom zaslonu i u Dynamic Islandu, bez rute.",
+      "sl": "Tapni odhod in izberi »Sledi na zaklenjenem zaslonu«: odštevanje, peron in zamuda so na zaklenjenem zaslonu in v Dynamic Islandu, brez poti.",
+      "bg": "Докосни заминаване и избери „Следи на заключения екран“: обратното броене, перонът и закъснението се виждат на заключения екран и в Dynamic Island, без маршрут."
+     }
+    }
+   ]
+  },
+  {
    "build": 170,
    "version": "1.3",
    "date": "2026-12-15",
