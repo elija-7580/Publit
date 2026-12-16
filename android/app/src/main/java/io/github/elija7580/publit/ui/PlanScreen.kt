@@ -1,5 +1,9 @@
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.runtime.rememberCoroutineScope
@@ -978,6 +982,19 @@ fun OptionGroup(title: String?, footer: String?, content: @Composable () -> Unit
     }
 }
 
+/** A setting's switch with its symbol in front, like the rows of the settings start page (UI audit Dec 2026:
+ *  the pages behind it had bare text rows; iOS `Toggle(_:systemImage:isOn:)`). */
+@Composable
+fun SwitchRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(20.dp), tint = ink.ink)
+        Spacer(Modifier.width(14.dp))
+        Text(title, Modifier.weight(1f))
+        InkSwitch(on, onChange, enabled = enabled)
+    }
+}
+
 @Composable
 fun SwitchRow(title: String, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1009,7 +1026,7 @@ private fun WalkingSpeedRows(p: android.content.SharedPreferences) {
         on = granted.isNotEmpty(); p.edit().putBoolean(S.OWN_SPEED, on).apply(); trigger++
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    SwitchRow(L10n.t("Use my walking speed"), on) { v ->
+    SwitchRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DirectionsWalk, L10n.t("Use my walking speed"), on) { v ->
         if (!v) { on = false; p.edit().putBoolean(S.OWN_SPEED, false).apply() }
         else scope.launch { if (W.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_SPEED, true).apply(); trigger++ } else ask.launch(W.permissions) }
     }
@@ -1042,7 +1059,7 @@ private fun CyclingSpeedRows(p: android.content.SharedPreferences) {
         on = granted.containsAll(C.permissions); p.edit().putBoolean(S.OWN_CYCLING_SPEED, on).apply(); trigger++
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    SwitchRow(L10n.t("Use my cycling speed"), on) { v ->
+    SwitchRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DirectionsBike, L10n.t("Use my cycling speed"), on) { v ->
         if (!v) { on = false; p.edit().putBoolean(S.OWN_CYCLING_SPEED, false).apply() }
         else scope.launch { if (C.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_CYCLING_SPEED, true).apply(); trigger++ } else ask.launch(C.permissions) }
     }
@@ -1066,7 +1083,7 @@ fun SmartRoutingSettings() {
     OptionGroup(L10n.t("Smart routing"), L10n.t(if (enabled)
         "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows how likely it works and what to take if you miss it. Your choices tune this on your iPhone only."
         else "Routes are listed by departure, as the planner returns them.").replace("iPhone", "Android")) {
-        SwitchRow(L10n.t("Smart routing"), enabled) { enabled = it; p.edit().putBoolean(S.ENABLED, it).apply() }
+        SwitchRow(androidx.compose.material.icons.Icons.Filled.AutoAwesome, L10n.t("Smart routing"), enabled) { enabled = it; p.edit().putBoolean(S.ENABLED, it).apply() }
         if (enabled) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                 Row { Text(L10n.t("Faster"), fontSize = 13.sp); Spacer(Modifier.weight(1f)); Text(L10n.t("Fewer changes"), fontSize = 13.sp) }
@@ -1079,16 +1096,16 @@ fun SmartRoutingSettings() {
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { m -> extra = m; p.edit().putInt(S.EXTRA_TRANSFER, m).apply() }
             WalkingSpeedRows(p)
             CyclingSpeedRows(p)
-            SwitchRow(L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
-            SwitchRow(L10n.t("Learn from my choices"), learn) { learn = it; p.edit().putBoolean(S.LEARN, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Terrain, L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Psychology, L10n.t("Learn from my choices"), learn) { learn = it; p.edit().putBoolean(S.LEARN, it).apply() }
             var learnTrips by remember { mutableStateOf(p.getBoolean(S.LEARN_TRIPS, false)) }
             var learned by remember { mutableStateOf(io.github.elija7580.publit.data.TripLearning.observations().size) }
-            SwitchRow(L10n.t("Learn from my trips"), learnTrips) { learnTrips = it; p.edit().putBoolean(S.LEARN_TRIPS, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Timeline, L10n.t("Learn from my trips"), learnTrips) { learnTrips = it; p.edit().putBoolean(S.LEARN_TRIPS, it).apply() }
             Text((if (learned > 0) L10n.f("Learned from %lld changes. Stays on this iPhone.", learned)
                 else L10n.t("How long your changes take, from your started trips. Stays on this iPhone.")).replace("iPhone", "Android"),
                 color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
             var alerts by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, true)) }
-            SwitchRow(L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Notifications, L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
             TextButton({ S.resetLearning(); learned = 0; minutes = S.DEFAULT_TRANSFER_MINUTES.toFloat() }, Modifier.padding(horizontal = 4.dp)) { Text(L10n.t("Reset learned preferences")) }
         }
     }

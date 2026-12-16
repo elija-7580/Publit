@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.Event
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -201,7 +202,7 @@ fun CalendarSettingsSection() {
     OptionGroup(L10n.t("Calendar"),
         if (blocked) L10n.t("Calendar access is off for Publit. Turn it on in the Settings app.")
         else L10n.t("Publit suggests routes to upcoming events that have a place, so you arrive on time. Your calendar is read on this device only.")) {
-        SwitchRow(L10n.t("Suggest appointments as destinations"), on) { want ->
+        SwitchRow(androidx.compose.material.icons.Icons.Filled.Event, L10n.t("Suggest appointments as destinations"), on) { want ->
             if (!want) { CalendarSuggestions.setEnabled(ctx, false); on = false }
             else if (CalendarSuggestions.hasPermission(ctx)) { CalendarSuggestions.setEnabled(ctx, true); on = true }
             else { prefs.edit().putBoolean(CalendarTrips.ENABLED_KEY, true).apply(); ask.launch(Manifest.permission.READ_CALENDAR) }

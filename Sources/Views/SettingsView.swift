@@ -307,14 +307,14 @@ struct SettingsView: View {
     @ViewBuilder
     private var generalSections: some View {
         Section {
-            Picker(L10n.t("Start screen"), selection: $startTab) {
+            Picker(L10n.t("Start screen"), systemImage: "house", selection: $startTab) {
                 Text("Nearby").tag(StartTab.nearby.rawValue)
                 Text("Plan").tag(StartTab.plan.rawValue)
                 Text("A saved stop").tag(StartTab.stop.rawValue)
             }
             .accessibilityIdentifier("startTab")
             if startTab == StartTab.stop.rawValue, !savedStops.isEmpty {
-                Picker(L10n.t("Stop"), selection: $startStop) {
+                Picker(L10n.t("Stop"), systemImage: "mappin.and.ellipse", selection: $startStop) {
                     ForEach(savedStops) { Text(verbatim: $0.name).tag($0.id) }
                 }
                 .accessibilityIdentifier("startStop")
@@ -335,7 +335,7 @@ struct SettingsView: View {
         // Wish #44: people without tickets in Publit leave the Tickets tab out.
         if Features.passes || Features.tickets {
             Section {
-                Toggle(L10n.t("Tickets tab"), isOn: $ticketsTab)
+                Toggle(L10n.t("Tickets tab"), systemImage: "ticket", isOn: $ticketsTab)
                     .accessibilityIdentifier("ticketsTabToggle")
             } header: {
                 Text(L10n.t("Tab bar"))
@@ -348,17 +348,17 @@ struct SettingsView: View {
     @ViewBuilder
     private var travelSections: some View {
         Section {
-            Picker(L10n.t("Get-off alert"), selection: $getOffAlert) {
+            Picker(L10n.t("Get-off alert"), systemImage: "bell.badge", selection: $getOffAlert) {
                 ForEach(GetOffAlert.allCases) { a in Text(verbatim: a.title).tag(a.rawValue) }
             }
             .accessibilityIdentifier("settingGetOffAlert")
-            Toggle(L10n.t("Wrong vehicle and missed stop"), isOn: $rideCheck)
+            Toggle(L10n.t("Wrong vehicle and missed stop"), systemImage: "exclamationmark.triangle", isOn: $rideCheck)
                 .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
                 .accessibilityIdentifier("settingRideCheck")
-            Toggle(L10n.t("Estimate the position underground"), isOn: $estimateUnderground)
+            Toggle(L10n.t("Estimate the position underground"), systemImage: "location.slash", isOn: $estimateUnderground)
                 .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
                 .accessibilityIdentifier("settingEstimateUnderground")
-            Toggle(L10n.t("Live Activity: stops instead of time"), isOn: $liveActivityStops)
+            Toggle(L10n.t("Live Activity: stops instead of time"), systemImage: "list.number", isOn: $liveActivityStops)
                 .disabled(getOffAlert == GetOffAlert.timeOnly.rawValue)
                 .accessibilityIdentifier("settingLiveActivityStops")
         } header: {
@@ -373,7 +373,7 @@ struct SettingsView: View {
         RideDetectionSettingsSection()
         Section(L10n.t("Travel preferences")) {
             RouteOptionsButton()
-            Toggle(L10n.t("Show connection timelines"), isOn: $routeTimelines)
+            Toggle(L10n.t("Show connection timelines"), systemImage: "chart.bar.xaxis", isOn: $routeTimelines)
             NavigationLink { ConnectionGuideView() } label: { Label(L10n.t("How to read connections"), systemImage: "questionmark.circle") }
         }
         SmartRoutingSettingsSection()
@@ -383,33 +383,33 @@ struct SettingsView: View {
     @ViewBuilder
     private var mapSections: some View {
         Section {
-            Toggle(L10n.t("Map"), isOn: $nearbyMap)
+            Toggle(L10n.t("Map"), systemImage: "map", isOn: $nearbyMap)
                 .accessibilityIdentifier("settingNearbyMap")
         } header: {
             Text(L10n.t("Nearby"))
         }
         Section {
-            Picker(L10n.t("Map provider"), selection: $mapProvider) {
+            Picker(L10n.t("Map provider"), systemImage: "globe", selection: $mapProvider) {
                 ForEach(MapProvider.available) { Text($0.title).tag($0.rawValue) }
             }
             .accessibilityIdentifier("mapProvider")
-            Picker(L10n.t("Map style"), selection: $mapBase) {
+            Picker(L10n.t("Map style"), systemImage: "paintbrush", selection: $mapBase) {
                 ForEach(MapBase.allCases) { Text($0.title).tag($0.rawValue) }
             }
-            Toggle(L10n.t("Points of interest"), isOn: $mapPOI)
-            Toggle(L10n.t("Lines"), isOn: $mapLines)
-            Toggle(L10n.t("Vehicles"), isOn: $mapVehicles)
-            Toggle(L10n.t("Vehicles as icons"), isOn: $mapVehicleIcons)
+            Toggle(L10n.t("Points of interest"), systemImage: "mappin", isOn: $mapPOI)
+            Toggle(L10n.t("Lines"), systemImage: "point.topleft.down.to.point.bottomright.curvepath", isOn: $mapLines)
+            Toggle(L10n.t("Vehicles"), systemImage: "tram", isOn: $mapVehicles)
+            Toggle(L10n.t("Vehicles as icons"), systemImage: "bus", isOn: $mapVehicleIcons)
                 .disabled(!mapVehicles)
                 .accessibilityIdentifier("settingVehicleIcons")
-            Toggle(L10n.t("Lines when zoomed out"), isOn: $mapOverviewLines)
+            Toggle(L10n.t("Lines when zoomed out"), systemImage: "arrow.up.left.and.arrow.down.right", isOn: $mapOverviewLines)
                 .disabled(!mapLines)
                 .accessibilityIdentifier("settingOverviewLines")
-            Toggle(L10n.t("Vehicles when zoomed out"), isOn: $mapOverviewVehicles)
+            Toggle(L10n.t("Vehicles when zoomed out"), systemImage: "arrow.down.right.and.arrow.up.left", isOn: $mapOverviewVehicles)
                 .disabled(!mapVehicles)
                 .accessibilityIdentifier("settingOverviewVehicles")
-            Toggle(L10n.t("Bikes and scooters"), isOn: $mapSharing)
-            Picker(L10n.t("Open directions in"), selection: $directionsApp) {
+            Toggle(L10n.t("Bikes and scooters"), systemImage: "bicycle", isOn: $mapSharing)
+            Picker(L10n.t("Open directions in"), systemImage: "arrow.triangle.turn.up.right.diamond", selection: $directionsApp) {
                 ForEach(DirectionsApp.allCases) { Text($0.title).tag($0.rawValue) }
             }
             .accessibilityIdentifier("directionsApp")
@@ -508,7 +508,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var searchSections: some View {
         Section {
-            Picker(L10n.t("Place search"), selection: $searchProvider) {
+            Picker(L10n.t("Place search"), systemImage: "magnifyingglass", selection: $searchProvider) {
                 ForEach(SearchProvider.allCases) { Text($0.title).tag($0.rawValue) }
             }
             .accessibilityIdentifier("searchProvider")
@@ -561,7 +561,7 @@ struct SettingsView: View {
         }
         if Features.passes {
             Section {
-                Toggle(L10n.t("Tickets on Apple Watch"), isOn: $watchTickets)
+                Toggle(L10n.t("Tickets on Apple Watch"), systemImage: "applewatch", isOn: $watchTickets)
                     .accessibilityIdentifier("watchTicketsToggle")
                     .onChange(of: watchTickets) { WatchSyncHub.shared.settingsChanged() }
             } header: {
@@ -686,9 +686,9 @@ struct SettingsView: View {
             .accessibilityElement(children: .combine)
         }
         Section {
-            Link("Source code and feedback", destination: AppInfo.repositoryURL)
-            Link("Privacy policy", destination: AppInfo.privacyURL)
-            LabeledContent("Version", value: "\(AppInfo.version) (\(AppInfo.build))").accessibilityIdentifier("installedBuild")
+            Link(destination: AppInfo.repositoryURL) { Label("Source code and feedback", systemImage: "chevron.left.forwardslash.chevron.right") }
+            Link(destination: AppInfo.privacyURL) { Label("Privacy policy", systemImage: "hand.raised") }
+            LabeledContent { Text(verbatim: "\(AppInfo.version) (\(AppInfo.build))") } label: { Label("Version", systemImage: "info.circle") }.accessibilityIdentifier("installedBuild")
         } footer: {
             // Licence changed from MIT to AGPL-3.0 (see LICENSING.md). The catalog key keeps the
             // old wording so all translations stay; only the licence name is swapped at runtime.

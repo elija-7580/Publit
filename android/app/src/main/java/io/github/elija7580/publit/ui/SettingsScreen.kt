@@ -1,5 +1,10 @@
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Warning
 import android.content.Intent
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
@@ -202,7 +207,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     var ticketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
                     Group(L10n.t("Tab bar"), listOf(L10n.t("Without the tab, your tickets are in Settings → Tickets."))) {
-                        SwitchRow(L10n.t("Tickets tab"), ticketsTab) { ticketsTab = it; prefs.edit().putBoolean(TAB_TICKETS_KEY, it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.ConfirmationNumber, L10n.t("Tickets tab"), ticketsTab) { ticketsTab = it; prefs.edit().putBoolean(TAB_TICKETS_KEY, it).apply() }
                         if (!ticketsTab) {
                             Line()
                             LinkRow(L10n.t("Tickets")) { onTickets() }
@@ -238,12 +243,12 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             }
                             // Wrong vehicle or past the stop (RideWatch, Publit#273): from the same location, so off with "By the clock only".
                             Line()
-                            SwitchRow(L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
+                            SwitchRow(androidx.compose.material.icons.Icons.Filled.Warning, L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
                                 rideCheck = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, it).apply()
                             }
                             // Wish #65: stops to go instead of the countdown in the live notification.
                             Line()
-                            SwitchRow(L10n.t("Live notification: stops instead of time"), stopsInLive, enabled = getOff.usesLocation) {
+                            SwitchRow(androidx.compose.material.icons.Icons.Filled.FormatListNumbered, L10n.t("Live notification: stops instead of time"), stopsInLive, enabled = getOff.usesLocation) {
                                 stopsInLive = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, it).apply()
                             }
                         }
@@ -255,7 +260,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", true)) }
                     var guide by remember { mutableStateOf(false) }
                     Group(L10n.t("Travel preferences")) {
-                        SwitchRow(L10n.t("Show connection timelines"), timelines) { timelines = it; prefs.edit().putBoolean("showTimelines", it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.BarChart, L10n.t("Show connection timelines"), timelines) { timelines = it; prefs.edit().putBoolean("showTimelines", it).apply() }
                         Line()
                         LinkRow(L10n.t("How to read connections")) { guide = true }
                     }
@@ -267,14 +272,14 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var dirApp by remember { mutableStateOf(io.github.elija7580.publit.DirectionsApp.current(context)) }
                     var nearbyMap by remember { mutableStateOf(prefs.getBoolean(NEARBY_MAP_KEY, true)) }
                     Group(L10n.t("Nearby")) {
-                        SwitchRow(L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
                     }
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
                     var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
                     val widgetScope = androidx.compose.runtime.rememberCoroutineScope()
                     Spacer(Modifier.height(12.dp))
                     Group(L10n.t("Departures nearby")) {
-                        SwitchRow(L10n.t("Both directions together"), byStation) {
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.SwapHoriz, L10n.t("Both directions together"), byStation) {
                             byStation = it; prefs.edit().putBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, it).apply()
                             widgetScope.launch { runCatching { io.github.elija7580.publit.widget.NearbyWidget.refreshAll(context) } }
                         }
@@ -343,7 +348,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
                         OptionGroup(null, null) {
-                            SwitchRow(L10n.t("Disruptions on saved lines"), alerts) { on ->
+                            SwitchRow(androidx.compose.material.icons.Icons.Filled.Feedback, L10n.t("Disruptions on saved lines"), alerts) { on ->
                                 if (on && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                 else { alerts = on; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, on) }
                             }
@@ -378,7 +383,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         LinkRow(L10n.t("Map data © OpenStreetMap contributors")) { open("https://www.openstreetmap.org/copyright") }
                         Line()
                         var extra by remember { mutableStateOf(prefs.getBoolean("extraLiveSources", true)) }
-                        SwitchRow(L10n.t("Live data from more operators"), extra) {
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Sensors, L10n.t("Live data from more operators"), extra) {
                             extra = it; prefs.edit().putBoolean("extraLiveSources", it).apply(); io.github.elija7580.publit.live.LiveOverlay.enabled = it
                         }
                         Line()

@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.Watch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -38,7 +39,7 @@ fun WatchLinkSettings() {
         if (denied) L10n.t("Allow “Nearby devices” for Publit in Android settings so your watch can connect.") else null,
     ).joinToString("\n\n")
     OptionGroup(L10n.t("Wear OS watch"), footer) {
-        SwitchRow(L10n.t("Show trips on my watch"), on) { want ->
+        SwitchRow(androidx.compose.material.icons.Icons.Filled.Watch, L10n.t("Show trips on my watch"), on) { want ->
             if (want && !WatchLink.hasPermissions(context)) ask.launch(WatchLink.permissions().toTypedArray()) else apply(want)
         }
     }

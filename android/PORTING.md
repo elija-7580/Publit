@@ -666,5 +666,6 @@ So läuft es:
 - [x] Routendetails wie iOS „Steps“: alle Schritte in einer Karte auf einem Strich, Zeiten links (`ui/RouteSteps.kt`: `StepRow`, `StepMark`, `StepRail`); Fahrt mit „Board at …“/„Get off at …“, Umstieg und Ausgang als Zeilen auf dem Strich; `StopLine` entfernt. „Choose exit“ steht nur noch einmal.
 - Nur kompiliert und Unit-Tests; Aussehen über `android-ui-audit.yml` prüfen (Szenen 11–14 route).
 - [x] Schriftskala wie iOS: 12/14/16 sp → 13/15/17 sp (191 Stellen in `ui/`), Material-Typografie in `ui/Theme.kt` passend (bodyLarge 17, bodyMedium/labelLarge 15, bodySmall 13). 10/11 sp bleiben für Abzeichen. Auf Abschneidungen prüfen.
-- Offen: Einstellungszeilen mit Symbol; Routenoptionen „Reset“/„Done“ als Tasten.
+- [x] Einstellungs-Unterseiten: Schalter mit Symbol (`SwitchRow(icon, …)`), 17 Zeilen; Link-, Auswahl- und „Show less in Nearby“-Zeilen noch ohne.
+- Offen: Routenoptionen „Reset“/„Done“ als Tasten.
 
