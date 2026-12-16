@@ -611,26 +611,55 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                 TripLineDiagram(it, steps, live, null, lineDestination,
                     rideLeg?.let { j -> io.github.elija7580.publit.data.TripProgress.at(now, it.legs[j].allStops) }, exits) { }
             }
-        } else items(it.legs.size) { i ->
-            val leg = it.legs[i]
-            TransferCard(it, i)
-            // Wish 70 (Publit#426): swipe a ride left for the next one, right for another way on.
-            LegSwipe(onNext = if (leg.isTransit) onChange?.let { f -> { f(LegChange(i, false, skip = true)) } } else null,
-                onOther = if (leg.isTransit) onChange?.let { f -> { f(LegChange(i, false)) } } else null) {
-            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
-                    onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
-                    Spacer(Modifier.width(8.dp))
-                    val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
-                    Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + shownPlaceName(leg.to.name), color = ink.muted, fontSize = 14.sp)
-                }
-            }
-            }
-            // Which way out of the station, with "Choose exit" (iOS ExitAdviceRow under the ride).
-            if (io.github.elija7580.publit.data.StationExits.leavesStation(it.legs, i)) {
-                Surface(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { StationExitRow(leg) }
+        } else item("steps") {
+            // All steps in one card on one stroke, times on the left (iOS route screen "Steps").
+            Column {
+                Text(L10n.t("Steps"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                    Column(Modifier.padding(top = 16.dp)) {
+                        var above: StepRail? = null
+                        it.legs.forEachIndexed { i, leg ->
+                            if (hasTransfer(it, i)) {
+                                StepRow(null, false, StepMark.NONE, above, StepRail.foot) { TransferCard(it, i) }
+                                above = StepRail.foot
+                            }
+                            val rail = if (leg.isTransit) StepRail(hexColor(leg.lineColors.background)) else StepRail.foot
+                            val time = Fmt.time(leg.startTime, leg.from.tz)
+                            if (leg.isTransit) {
+                                // Wish 70 (Publit#426): swipe a ride left for the next one, right for another way on.
+                                val railAbove = above
+                                LegSwipe(onNext = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } },
+                                    onOther = onChange?.let { f -> { f(LegChange(i, false)) } }, inset = 0.dp) {
+                                    Box(Modifier.background(ink.surface)) {
+                                        StepRow(time, leg.delayMinutes > 0, StepMark.RING, railAbove, rail) {
+                                            TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
+                                                onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } })
+                                        }
+                                    }
+                                }
+                            } else StepRow(time, false, StepMark.RING, above, rail) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(16.dp), tint = ink.muted)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(L10n.t("Walk"), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                    Text(Fmt.duration(leg.duration), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                }
+                                leg.distance?.let { d -> Text(Fmt.distance(d), color = ink.muted, fontSize = 13.sp) }
+                            }
+                            above = rail
+                            // Which way out of the station, with "Choose exit" (iOS ExitAdviceRow under the ride).
+                            if (io.github.elija7580.publit.data.StationExits.leavesStation(it.legs, i)) {
+                                StepRow(null, false, StepMark.NONE, above, StepRail.foot) { StationExitRow(leg) }
+                                above = StepRail.foot
+                            }
+                        }
+                        it.legs.lastOrNull()?.let { last ->
+                            StepRow(Fmt.time(it.endTime, last.to.tz), false, StepMark.DOT, above, null) {
+                                Text(shownPlaceName(last.to.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1070,6 +1099,11 @@ fun SmartRoutingSettings() {
  * are in the legs around it.  "⇄ Change at Krems Bahnhof [6 min to spare] / 5:43 · Platform E2 → 5:52 · Platform 2 / 700 → REX 2807 · 3 min walk"
  */
 @Composable
+private fun hasTransfer(it: Itinerary, index: Int): Boolean =
+    it.legs[index].isTransit && (index - 1 downTo 0).any { j -> it.legs[j].isTransit }
+
+/** A change as a step on the route's stroke: where, how much time to spare, from which platform to which. */
+@Composable
 private fun TransferCard(it: Itinerary, index: Int) {
     val leg = it.legs[index]
     if (!leg.isTransit) return
@@ -1080,7 +1114,7 @@ private fun TransferCard(it: Itinerary, index: Int) {
     val ink = LocalInk.current
     fun end(t: Instant, tz: String?, track: String?, mode: String?) = Fmt.time(t, tz) + (track?.takeIf { s -> s.isNotBlank() }?.let { s -> " · " + io.github.elija7580.publit.data.PlatformWord.long(s, mode) } ?: "")
     val changesStation = arriving.to.stationId != leg.from.stationId && arriving.to.name != leg.from.name
-    Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.SwapHoriz, null, Modifier.size(18.dp), tint = ink.ink)
             Spacer(Modifier.width(6.dp))
@@ -1111,8 +1145,8 @@ private fun TransferCard(it: Itinerary, index: Int) {
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, content: @Composable () -> Unit) {
-    val outer = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, inset: androidx.compose.ui.unit.Dp = 12.dp, content: @Composable () -> Unit) {
+    val outer = Modifier.fillMaxWidth().padding(horizontal = inset)
     if (onNext == null && onOther == null) { Box(outer) { content() }; return }
     val ink = LocalInk.current
     var last by remember { mutableStateOf(0L) }
@@ -1145,18 +1179,30 @@ private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, content: @Co
 @Composable
 private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null) {
     val ink = LocalInk.current
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Line and run number, the ride's length on the right (numbers first, docs/design §1.7).
         Row(verticalAlignment = Alignment.CenterVertically) {
             LegBadge(leg)
-            Spacer(Modifier.width(8.dp))
-            Text(leg.shownDirection?.let { L10n.t("Towards") + " " + it } ?: "", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2,
-                modifier = Modifier.weight(1f))
+            leg.tripShortName?.takeIf { n -> n.isNotBlank() && n != leg.lineName }?.let { n ->
+                Spacer(Modifier.width(8.dp)); Text(n, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(Fmt.duration(leg.duration), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        StopLine(leg.startTime, leg.from.tz, leg.from.name, leg.from.track, leg.delayMinutes, leg.realTime, leg.mode)
+        leg.shownDirection?.let { d ->
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted, fontWeight = FontWeight.Normal)); append(L10n.t("Towards") + " "); pop()
+                append(d)
+            }, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
+        }
+        fun platform(track: String?) = track?.takeIf { t -> t.isNotBlank() }?.let { t -> io.github.elija7580.publit.data.PlatformWord.long(t, leg.mode) }
+        Text(L10n.f("Board at %@", leg.from.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+        val boardFacts = listOfNotNull(if (leg.delayMinutes > 0) L10n.f("+%lld min", leg.delayMinutes) else null, platform(leg.from.track))
+        if (boardFacts.isNotEmpty()) Text(boardFacts.joinToString(" · "), color = if (leg.delayMinutes > 0) ink.delay else ink.muted, fontSize = 13.sp)
         val n = leg.intermediateStops?.size ?: 0
-        Text(Fmt.duration(leg.duration) + if (n > 0) " · " + (if (n == 1) L10n.t("1 stop") else L10n.f("%lld stops", n)) else "",
-            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = TimelineTime.width + 8.dp))
-        StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime, leg.mode)
+        if (n > 0) Text(if (n == 1) L10n.t("1 stop") else L10n.f("%lld stops", n), color = ink.muted, fontSize = 13.sp)
+        Text(L10n.f("Get off at %@", leg.to.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+        Text(listOfNotNull(Fmt.time(leg.endTime, leg.to.tz), platform(leg.to.track)).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
         CrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
@@ -1170,22 +1216,6 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
             }
             // Wish #47 (Publit#324): a ride you won't catch; the legs before it stay, the next way from its stop opens.
             if (onSkip != null) InkChip(L10n.t("Take the next one")) { onSkip() }
-        }
-    }
-}
-
-@Composable
-private fun StopLine(time: Instant, tz: String?, name: String, track: String?, delay: Int, live: Boolean, mode: String? = null) {
-    val ink = LocalInk.current
-    Row(verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(TimelineTime.width + 8.dp)) {
-            Text(Fmt.time(time, tz), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (delay > 0) ink.delay else ink.ink,
-                maxLines = 1, softWrap = false)
-            if (delay > 0) Text(L10n.f("+%lld min", delay), color = ink.delay, fontSize = 12.sp, maxLines = 1)
-        }
-        Column {
-            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            track?.takeIf { it.isNotBlank() }?.let { Text(io.github.elija7580.publit.data.PlatformWord.long(it, mode), color = ink.muted, fontSize = 12.sp) }
         }
     }
 }

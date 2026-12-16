@@ -116,6 +116,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
 | Disruptions on a route, ride or line map (red dashed closed stretch, warning sign at a stop) | `DisruptionMarks` (`DisruptionMap`) | `DisruptionMarks` (`DisruptionMap`) |
 | Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` (`action:` makes the whole row the button) | `DiagramRow` |
+| Steps of a route in one card (time left, one stroke: ride in line colour, on foot dotted; change and exit as rows on the stroke) | `TimelineLegRow` + `TimelineEndRow` | `StepRow` (`RouteSteps.kt`) |
 | A line with a symbol in a card ("Not right?", "Reminder set", ride summary, ride actions) | `.labelStyle(.cardRow)` / `.cardRowInfo` (`CardRowLabelStyle`) | — |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |

@@ -114,9 +114,10 @@ fun StationExitRow(walk: Leg) {
     if (door == null && choices.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        // Without a known exit only the key says "Choose exit" (UI audit Dec 2026: the row said it twice).
+        if (door != null) Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(door?.let { L10n.f("Take exit %@", it) } ?: L10n.t("Choose exit"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(L10n.f("Take exit %@", door), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 if (saved) {
                     Spacer(Modifier.width(6.dp))
                     Text(L10n.t("Your exit"), color = ink.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
@@ -125,7 +126,7 @@ fun StationExitRow(walk: Leg) {
             }
         }
         if (choices.isNotEmpty()) Box {
-            TextButton(onClick = { open = true }) { Text(L10n.t(if (door == null) "Choose exit" else "Change exit"), fontSize = 12.sp) }
+            InkChip(L10n.t(if (door == null) "Choose exit" else "Change exit")) { open = true }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 Text(L10n.t("Publit remembers this exit for this station and destination."),
                     color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
