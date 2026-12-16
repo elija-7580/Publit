@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Bolt
@@ -146,6 +147,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "calendar" to { Icons.Filled.Event },
     "moon" to { Icons.Filled.NightsStay },
     "bell" to { Icons.Filled.NotificationsActive },
+    "magnifyingglass" to { Icons.Filled.Search },
     "figure.walk" to { Icons.AutoMirrored.Filled.DirectionsWalk },
     "bolt" to { Icons.Filled.Bolt },
     "door" to { Icons.Filled.MeetingRoom },
