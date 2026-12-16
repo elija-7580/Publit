@@ -1,6 +1,109 @@
 {
  "entries": [
   {
+   "build": 173,
+   "version": "1.3",
+   "date": "2026-12-16",
+   "notes": {
+    "en": [
+     "A trip started hours ahead no longer says “You seem to be off the route” before its first walk is due.",
+     "The trip overview tile of a live trip shows every ride: line names stay whole, rides that do not fit are counted (“+2”)."
+    ],
+    "de": [
+     "Eine Stunden vorher gestartete Fahrt meldet nicht mehr „abseits der Route“, bevor der erste Fußweg dran ist.",
+     "Die Übersichts-Kachel der Live-Fahrt zeigt jede Fahrt: Liniennamen bleiben ganz, was nicht passt, wird gezählt („+2“)."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "figure.walk",
+     "title": {
+      "en": "No “off the route” before you leave",
+      "de": "Kein „abseits der Route“ vor dem Losgehen",
+      "fr": "Plus de « hors itinéraire » avant le départ",
+      "it": "Niente «fuori percorso» prima di partire",
+      "es": "Sin «fuera de la ruta» antes de salir",
+      "pt-PT": "Sem «fora da rota» antes de sair",
+      "nl": "Geen ‘van de route af’ voor vertrek",
+      "pl": "Bez „poza trasą” przed wyjściem",
+      "uk": "Без «поза маршрутом» до виходу",
+      "ro": "Fără „în afara traseului” înainte de plecare",
+      "cs": "Žádné „mimo trasu“ před odchodem",
+      "sv": "Inget ”utanför rutten” innan du går",
+      "el": "Χωρίς «εκτός διαδρομής» πριν ξεκινήσετε",
+      "hu": "Nincs „letértél az útvonalról” indulás előtt",
+      "tr": "Yola çıkmadan “rotanın dışındasınız” yok",
+      "hr": "Bez „izvan rute” prije polaska",
+      "sl": "Brez »zunaj poti« pred odhodom",
+      "bg": "Без „извън маршрута“ преди тръгване"
+     },
+     "text": {
+      "en": "A trip you start hours ahead no longer warns that you are off the route while its first walk is not yet due.",
+      "de": "Eine Fahrt, die du Stunden vorher startest, warnt nicht mehr vor „abseits der Route“, solange der erste Fußweg noch nicht dran ist.",
+      "fr": "Un trajet lancé des heures à l’avance ne vous signale plus hors itinéraire tant que la première marche n’a pas commencé.",
+      "it": "Un viaggio avviato ore prima non ti segnala più fuori percorso finché il primo tratto a piedi non è iniziato.",
+      "es": "Un viaje iniciado horas antes ya no avisa de que estás fuera de la ruta mientras no toque el primer tramo a pie.",
+      "pt-PT": "Uma viagem iniciada horas antes já não avisa que está fora da rota enquanto o primeiro percurso a pé não começar.",
+      "nl": "Een reis die je uren vooraf start, meldt niet meer dat je van de route af bent zolang het eerste stuk lopen nog niet begonnen is.",
+      "pl": "Podróż uruchomiona na kilka godzin wcześniej nie ostrzega już, że jesteś poza trasą, zanim zacznie się pierwszy odcinek pieszy.",
+      "uk": "Поїздка, запущена за кілька годин наперед, більше не попереджає, що ви поза маршрутом, доки не настав час першого пішого відрізка.",
+      "ro": "O călătorie pornită cu ore înainte nu te mai avertizează că ești în afara traseului cât timp primul drum pe jos nu a început.",
+      "cs": "Cesta spuštěná hodiny předem už nehlásí, že jste mimo trasu, dokud nezačal první pěší úsek.",
+      "sv": "En resa du startar flera timmar i förväg varnar inte längre för att du är utanför rutten innan den första promenaden ska börja.",
+      "el": "Ένα ταξίδι που ξεκινάτε ώρες νωρίτερα δεν προειδοποιεί πια ότι είστε εκτός διαδρομής πριν έρθει η ώρα για το πρώτο περπάτημα.",
+      "hu": "Az órákkal korábban elindított utazás már nem jelzi, hogy letértél az útvonalról, amíg az első gyaloglás ideje el nem jön.",
+      "tr": "Saatler önce başlattığınız bir yolculuk, ilk yürüyüşün vakti gelmeden rotanın dışında olduğunuzu söylemez.",
+      "hr": "Putovanje pokrenuto satima unaprijed više ne upozorava da ste izvan rute dok prvo pješačenje još nije na redu.",
+      "sl": "Potovanje, ki ga začnete več ur vnaprej, ne opozarja več, da ste zunaj poti, dokler prva hoja še ni na vrsti.",
+      "bg": "Пътуване, стартирано часове по-рано, вече не предупреждава, че сте извън маршрута, преди да е дошло време за първото ходене."
+     }
+    },
+    {
+     "symbol": "tram",
+     "title": {
+      "en": "Long trips show every line",
+      "de": "Lange Fahrten zeigen jede Linie",
+      "fr": "Les longs trajets affichent chaque ligne",
+      "it": "I viaggi lunghi mostrano ogni linea",
+      "es": "Los viajes largos muestran todas las líneas",
+      "pt-PT": "As viagens longas mostram todas as linhas",
+      "nl": "Lange reizen tonen elke lijn",
+      "pl": "Długie podróże pokazują każdą linię",
+      "uk": "Довгі поїздки показують кожну лінію",
+      "ro": "Călătoriile lungi arată fiecare linie",
+      "cs": "Dlouhé cesty ukazují každou linku",
+      "sv": "Långa resor visar varje linje",
+      "el": "Τα μεγάλα ταξίδια δείχνουν κάθε γραμμή",
+      "hu": "A hosszú utak minden vonalat mutatnak",
+      "tr": "Uzun yolculuklar her hattı gösterir",
+      "hr": "Duga putovanja prikazuju svaku liniju",
+      "sl": "Dolga potovanja prikažejo vsako linijo",
+      "bg": "Дългите пътувания показват всяка линия"
+     },
+     "text": {
+      "en": "The trip overview tile of a live trip keeps line names whole and counts the rides that do not fit instead of cutting them off.",
+      "de": "Die Übersichts-Kachel der Live-Fahrt zeigt Liniennamen ganz und zählt Fahrten, die nicht mehr passen, statt sie abzuschneiden.",
+      "fr": "La tuile d’aperçu du trajet en direct garde les noms de ligne entiers et compte les trajets qui ne tiennent pas au lieu de les couper.",
+      "it": "Il riquadro di riepilogo del viaggio in diretta mostra i nomi delle linee per intero e conta le corse che non entrano invece di tagliarle.",
+      "es": "La tarjeta de resumen del viaje en directo muestra los nombres de línea completos y cuenta los trayectos que no caben en vez de cortarlos.",
+      "pt-PT": "O cartão de resumo da viagem em direto mostra os nomes das linhas por inteiro e conta os percursos que não cabem em vez de os cortar.",
+      "nl": "De overzichtstegel van een live reis toont lijnnamen volledig en telt de ritten die niet passen in plaats van ze af te kappen.",
+      "pl": "Kafelek przeglądu podróży na żywo pokazuje pełne nazwy linii i liczy przejazdy, które się nie mieszczą, zamiast je ucinać.",
+      "uk": "Плитка огляду поїздки наживо показує назви ліній повністю й рахує поїздки, що не вмістилися, замість обрізати їх.",
+      "ro": "Cardul de prezentare al călătoriei live arată numele liniilor întregi și numără cursele care nu încap, în loc să le taie.",
+      "cs": "Dlaždice s přehledem živé cesty ukazuje celé názvy linek a jízdy, které se nevejdou, spočítá, místo aby je ořízla.",
+      "sv": "Översiktsrutan för en liveresa visar linjenamnen hela och räknar de turer som inte får plats i stället för att kapa dem.",
+      "el": "Το πλακίδιο επισκόπησης του ζωντανού ταξιδιού δείχνει ολόκληρα τα ονόματα των γραμμών και μετρά τις διαδρομές που δεν χωρούν αντί να τις κόβει.",
+      "hu": "Az élő utazás áttekintő csempéje teljes vonalneveket mutat, és megszámolja a ki nem férő járatokat, ahelyett hogy levágná őket.",
+      "tr": "Canlı yolculuğun genel bakış kutusu hat adlarını tam gösterir ve sığmayan yolculukları kesmek yerine sayar.",
+      "hr": "Pločica s pregledom putovanja uživo prikazuje cijele nazive linija i broji vožnje koje ne stanu umjesto da ih odreže.",
+      "sl": "Ploščica s pregledom potovanja v živo prikaže cela imena linij in prešteje vožnje, ki ne gredo vanjo, namesto da jih odreže.",
+      "bg": "Плочката с преглед на пътуването на живо показва целите имена на линиите и брои пътуванията, които не се побират, вместо да ги отрязва."
+     }
+    }
+   ]
+  },
+  {
    "build": 172,
    "version": "1.3",
    "date": "2026-12-16",

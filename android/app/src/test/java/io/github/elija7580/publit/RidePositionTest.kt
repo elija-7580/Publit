@@ -52,4 +52,17 @@ class RidePositionTest {
         assertFalse("during the ride the clock is right", TripGuide.stillAboard(leg, t0.plusSeconds(150), LatLon(48.0, 16.0225)))
         assertFalse("half an hour later", TripGuide.stillAboard(leg, t0.plusSeconds(360 + 1900), LatLon(48.0, 16.0225)))
     }
+
+    /** 16.12.2026: a trip started an hour and a half before its first bus said "You seem to be off the route". */
+    @Test fun notOffTheRouteBeforeTheWalkIsDue() {
+        val home = Place(name = "Home", lat = 48.0, lon = 15.996, departure = t0.minusSeconds(300))
+        val walk = Leg(mode = "WALK", from = home, to = stops.first(), duration = 300, startTime = t0.minusSeconds(300), endTime = t0)
+        val trip = io.github.elija7580.publit.data.Itinerary(duration = 660, startTime = walk.startTime, endTime = leg.endTime, legs = listOf(walk, leg))
+        val step = TripGuide.steps(trip).first()
+        assertEquals(io.github.elija7580.publit.data.GuideStep.Kind.WALK, step.kind)
+        val elsewhere = LatLon(48.01, 15.998)
+        assertEquals(TripGuide.Check.FINE, TripGuide.check(step, trip, walk.startTime.minusSeconds(5400), elsewhere, 10.0))
+        assertEquals(TripGuide.Check.OFF_ROUTE, TripGuide.check(step, trip, walk.startTime.plusSeconds(60), elsewhere, 10.0))
+        assertEquals(TripGuide.Check.FINE, TripGuide.check(step, trip, walk.startTime.plusSeconds(60), LatLon(48.0, 15.998), 10.0))
+    }
 }

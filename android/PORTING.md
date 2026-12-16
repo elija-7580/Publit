@@ -653,3 +653,8 @@ So läuft es:
 - [x] Haltestellensuche über jedes Wort (Wunsch #75, Publit#453): `SearchBias.needsTownSearch` / `town` / `addingTownStops`, `TransitousClient.withTownStops` (zweite Suche mit dem Ortsnamen, wenn keine Haltestelle in der Nähe alle Wörter trägt); in Planen und in der Suche in „In der Nähe“. Tests `PlaceSearchBiasTest` mit den iOS-Fixtures.
 - [x] Umstiegs-Warnung nur, wenn seit der Planung etwas passiert ist (Wunsch #77): `ChangeWatch.gotWorse` (≥ 60 s live verloren oder zu Fuß zu weit weg), `Change.onFoot`. Test `ChangeChanceTest.noAlertForATightChangeThatIsOnTime`.
 - iOS-only in diesem Build: #437 (in Abschnitten geplante Route nach Fahrplan-Update), Android hat kein `builtFrom`.
+
+## Live-Fahrt bei langer Reise (Dez. 2026, Build 173, Android 1.3.14)
+
+- [x] `TripGuide.check`: „You seem to be off the route.“ erst ab der Startzeit des Fußwegs (eine Stunden vorher gestartete Fahrt warnte sofort). Test `RidePositionTest.notOffTheRouteBeforeTheWalkIsDue`.
+- [x] Kachel „Trip overview“ nutzt `RouteLineChips` (jetzt `internal`) statt höchstens fünf `LineBadge`: alle Fahrten, Rest als „+n“.

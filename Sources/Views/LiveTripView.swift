@@ -1433,15 +1433,11 @@ private struct TilePager: View {
                             .font(.subheadline).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
                     }
                     // The lines in order: the trip at a glance, as a picture rather than words.
-                    HStack(spacing: 4) {
-                        ForEach(Array(itinerary.transitLegs.prefix(5).enumerated()), id: \.offset) { n, leg in
-                            if n > 0 {
-                                Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
-                            }
-                            LineBadge(leg, compact: true)
-                        }
-                    }
-                    .lineLimit(1)
+                    // Every ride, never a name cut in the middle: short rides shrink to their symbol, then "+2"
+                    // (a trip with six rides showed "I C'" and lost the last one, 16.12.2026).
+                    RouteLineChips(itinerary: itinerary)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(RouteLineChips.spoken(itinerary))
                 }
                 Spacer(minLength: 0)
             }
