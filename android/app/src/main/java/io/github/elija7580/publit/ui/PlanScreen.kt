@@ -378,7 +378,7 @@ private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, o
     val resolving by vm.resolvingVia.collectAsStateWithLifecycle()
     val missing by vm.viaMissing.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth().padding(start = 30.dp, end = 12.dp, bottom = 10.dp, top = 2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.vias.size < io.github.elija7580.publit.data.PlanVia.MAX) {
                 Surface(onClick = onAdd, enabled = !resolving, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
                     modifier = Modifier.heightIn(min = 34.dp)) {
@@ -390,9 +390,12 @@ private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, o
                 }
             }
             // Both keys from the left (Dec 2026, as iOS): with two stops the other one stood alone on the right.
-            TextButton(onClick = onSections) {
+            // The same soft capsule as "Add stop" (UI audit Dec 2026: one was a key, the other bare text).
+            Surface(onClick = onSections, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                modifier = Modifier.heightIn(min = 34.dp)) {
                 Text(if (state.vias.isEmpty()) L10n.t("Plan in sections") else L10n.t("Plan each part separately"),
-                    color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
         missing?.let { Text(it, color = ink.muted, fontSize = 13.sp) }

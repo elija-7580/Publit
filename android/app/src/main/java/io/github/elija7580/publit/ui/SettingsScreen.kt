@@ -189,7 +189,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             }
             if (page == SettingsCategory.GENERAL) {
                 item {
-                    Group(L10n.t("General")) {
+                    Group(null) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(L10n.t("Start screen"), fontSize = 16.sp)
                             BevelSegmented(startTab, listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan"))) { k ->
@@ -342,7 +342,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         alerts = ok; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, ok)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Notifications"), null) {
+                        OptionGroup(null, null) {
                             SwitchRow(L10n.t("Disruptions on saved lines"), alerts) { on ->
                                 if (on && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                 else { alerts = on; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, on) }
@@ -371,7 +371,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             }
             if (page == SettingsCategory.DATA) {
                 item {
-                    Group(L10n.t("Data"), footer = listOf(
+                    Group(null, footer = listOf(
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
                         LinkRow(L10n.t("Routing and timetables: Transitous and its data sources")) { open("https://transitous.org/sources/") }
                         Line()
@@ -415,7 +415,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             if (page == SettingsCategory.DIAGNOSTICS) {
                 item {
                     var crashes by remember { mutableStateOf(if (io.github.elija7580.publit.CrashLog(context).peek() != null) 1 else 0) }
-                    Group(L10n.t("Diagnostics"), footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."))) {
+                    Group(null, footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."))) {
                         Text(L10n.f("Crashes: %lld", crashes), modifier = Modifier.padding(16.dp))
                         Line()
                         LinkRow(L10n.t("Share diagnostics")) { io.github.elija7580.publit.DataExport.shareDiagnostics(context) }
@@ -441,7 +441,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 }
                 // Publit is a community project: what comes next is voted on, so this comes first.
                 item {
-                    Group(L10n.t("About"), footer = listOf(
+                    Group(null, footer = listOf(
                         // Licence changed from MIT to AGPL-3.0 (LICENSING.md); the catalog key keeps the old text, as on iOS.
                         L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.").replace("MIT", "AGPL-3.0"),
                         "Publit ${BuildConfigInfo.version}")) {

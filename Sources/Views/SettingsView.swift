@@ -319,8 +319,6 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("startStop")
             }
-        } header: {
-            Text(L10n.t("General"))
         } footer: {
             if startTab == StartTab.stop.rawValue {
                 if savedStops.isEmpty {
@@ -435,8 +433,6 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settingByPlatform")
             Toggle(isOn: $changeGuide) { Label(L10n.t("Change guide"), systemImage: "figure.walk.motion") }
                 .accessibilityIdentifier("settingChangeGuide")
-        } header: {
-            Text(L10n.t("Stations"))
         }
         Section {
             Toggle(isOn: $stationPhotos) {
@@ -521,8 +517,6 @@ struct SettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
-        } header: {
-            Text(L10n.t("Search"))
         } footer: {
             Text(L10n.t(searchProvider == SearchProvider.google.rawValue
                         ? "Shops, restaurants and sights come from Google; stops still come from Transitous. What you type and your approximate location go to Google."
@@ -571,7 +565,8 @@ struct SettingsView: View {
                     .accessibilityIdentifier("watchTicketsToggle")
                     .onChange(of: watchTickets) { WatchSyncHub.shared.settingsChanged() }
             } header: {
-                Text(L10n.t("Apple Watch"))
+                // Without the tickets feature the page itself is called "Apple Watch".
+                if Features.tickets { Text(L10n.t("Apple Watch")) }
             }
         }
     }
@@ -586,8 +581,6 @@ struct SettingsView: View {
                 Label("Disruptions on saved lines", systemImage: "exclamationmark.bubble")
             }
             .accessibilityIdentifier("lineAlertsToggle")
-        } header: {
-            Text("Notifications")
         }
     }
 
@@ -633,8 +626,6 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("exportData")
             }
-        } header: {
-            Text("Data")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Where Transitous has no live times, Publit also asks ÖBB, Wiener Linien, search.ch (Switzerland), regional networks in Germany (VRR, VBB, RMV, VBN, NAH.SH, VRN), ACTV (Venice), SL (Stockholm) and TfL (London, Powered by TfL Open Data) about delays, cancellations and disruptions. They only get the stop, line and time of a ride.")
@@ -674,8 +665,6 @@ struct SettingsView: View {
                     Label("Delete diagnostics", systemImage: "trash")
                 }
             }
-        } header: {
-            Text("Diagnostics")
         } footer: {
             Text("Publit notes freezes of 2 seconds or more, crashes, unexpected exits and failed requests (only their kind), each with the screens opened just before. Places, stops and tickets are not recorded, and nothing leaves this device unless you share it.")
         }
@@ -700,8 +689,6 @@ struct SettingsView: View {
             Link("Source code and feedback", destination: AppInfo.repositoryURL)
             Link("Privacy policy", destination: AppInfo.privacyURL)
             LabeledContent("Version", value: "\(AppInfo.version) (\(AppInfo.build))").accessibilityIdentifier("installedBuild")
-        } header: {
-            Text("About")
         } footer: {
             // Licence changed from MIT to AGPL-3.0 (see LICENSING.md). The catalog key keeps the
             // old wording so all translations stay; only the licence name is swapped at runtime.

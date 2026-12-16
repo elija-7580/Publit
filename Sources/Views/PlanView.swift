@@ -432,48 +432,48 @@ struct PlanView: View {
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
+    @ViewBuilder
+    private func addStopKey(_ plan: PlanModel) -> some View {
+        if plan.canAddVia {
+            Button { picking = .via(nil) } label: {
+                HStack(spacing: 6) {
+                    if resolvingVia { ProgressView().controlSize(.small) } else {
+                        Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                    }
+                    Text("Add stop").lineLimit(1).fixedSize()
+                }
+                .font(.subheadline.weight(.semibold))
+                .cardChipLook()
+            }
+            .disabled(resolvingVia)
+            .accessibilityIdentifier("viaAdd")
+        }
+    }
+
+    private func sectionsKey(_ plan: PlanModel) -> some View {
+        Button { planningSections = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                    .font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
+                    .lineLimit(1).fixedSize()
+            }
+            .font(.subheadline.weight(.semibold))
+            .cardChipLook()
+        }
+        .accessibilityIdentifier("planInSections")
+    }
+
     /// Under the card's places: "Add stop" (while the server takes more) and "Plan in sections", which
     /// takes the places as they are, each part its own way to travel.
     @ViewBuilder
     private func addStopRow(_ plan: PlanModel) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                if plan.canAddVia {
-                    Button { picking = .via(nil) } label: {
-                        HStack(spacing: 6) {
-                            if resolvingVia { ProgressView().controlSize(.small) } else {
-                                Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                            }
-                            // One line: in German ("Halt hinzufügen") the capsule broke in two (UI audit Dec 2026).
-                            Text("Add stop").lineLimit(1).fixedSize()
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .cardChipLook()
-                    }
-                    .disabled(resolvingVia)
-                    .layoutPriority(1)
-                    .accessibilityIdentifier("viaAdd")
-                }
-                Button { planningSections = true } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                        // Never cut off ("In Abschnitten pl…" next to the one-line "Halt hinzufügen", UI pass
-                        // Dec 2026): on one line where it fits, otherwise on two.
-                        let title = plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately")
-                        ViewThatFits(in: .horizontal) {
-                            Text(verbatim: title).lineLimit(1).fixedSize()
-                            Text(verbatim: title).lineLimit(2).multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .cardChipLook()
-                }
-                .accessibilityIdentifier("planInSections")
-                // Both keys from the left (Dec 2026): with two stops (no more "Add stop") the other one stood
-                // alone on the right, under an empty gap.
-                Spacer(minLength: 0)
+            // Side by side where both fit on one line each; otherwise one under the other. Squeezed into
+            // one row, "In Abschnitten planen" was cut to "In Abschnitt…" (UI audit Dec 2026, German).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { addStopKey(plan); sectionsKey(plan); Spacer(minLength: 0) }
+                VStack(alignment: .leading, spacing: 8) { addStopKey(plan); sectionsKey(plan) }
             }
             .buttonStyle(.borderless)
             if let viaMissing {
