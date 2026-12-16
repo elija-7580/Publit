@@ -451,17 +451,17 @@ private fun CrashDialog(report: String?) {
     val clipboard = LocalClipboardManager.current
     AlertDialog(
         onDismissRequest = { shown = false },
-        title = { Text("Publit ist abgestürzt") },
+        title = { Text(L10n.t("Publit crashed")) },
         text = {
             Column {
-                Text("Kopiere den Bericht und schick ihn dem Entwickler.", fontSize = 14.sp)
+                Text(L10n.t("Copy the report and send it to the developer."), fontSize = 14.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(report.take(1200), fontSize = 10.sp, lineHeight = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     modifier = Modifier.height(220.dp).verticalScroll(rememberScrollState()))
             }
         },
-        confirmButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(report)); shown = false }) { Text("Kopieren") } },
-        dismissButton = { TextButton(onClick = { shown = false }) { Text("Schließen") } },
+        confirmButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(report)); shown = false }) { Text(L10n.t("Copy")) } },
+        dismissButton = { TextButton(onClick = { shown = false }) { Text(L10n.t("Close")) } },
     )
 }
 
@@ -712,7 +712,7 @@ private fun Status(state: NearbyState, onShowAll: () -> Unit, onSettings: () -> 
                 LogoLoader()
                 Text(L10n.t("Waiting for your location…"), color = ink.muted)
                 if (state.locatingSeconds >= 15) {
-                    Text("Das dauert ungewöhnlich lange. Gehe ans Fenster oder nach draußen und prüfe, dass der Standort auf „Genau“ steht.",
+                    Text(L10n.t("This is taking unusually long. Go to a window or outside and check that location is set to “Precise”."),
                         color = ink.muted, textAlign = TextAlign.Center, fontSize = 13.sp)
                     TextButton(onClick = onSettings) { Text(L10n.t("Settings")) }
                 }
@@ -825,7 +825,7 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(6.dp).background(if (cancelled) ink.danger else ink.live, androidx.compose.foundation.shape.CircleShape))
                             Spacer(Modifier.width(5.dp))
-                            Text(L10n.t("Live trip").uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink.onInk.copy(alpha = 0.7f))
+                            Text(L10n.t("Live trip"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink.onInk.copy(alpha = 0.7f))
                             if (leg != null && leg.startTime <= now.plusSeconds(1800)) { Spacer(Modifier.width(6.dp)); LineBadge(leg) }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {

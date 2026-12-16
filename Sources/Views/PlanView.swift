@@ -384,16 +384,10 @@ struct PlanView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityValue(Text(verbatim: via.place.name))
                 .accessibilityIdentifier("viaStation")
-                Button { withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) } } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 28, height: 28)
-                        .background(Color.inkFill, in: Circle())
-                        .frame(width: 36, height: 40)
-                        .contentShape(Rectangle())
+                CloseKey(label: L10n.t("Remove via")) {
+                    withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) }
                 }
-                .accessibilityLabel(Text("Remove via"))
+                .frame(width: 36, height: 40)
                 .accessibilityIdentifier("viaRemove")
             }
             Menu {
@@ -722,7 +716,7 @@ struct PlanView: View {
             HStack(spacing: 6) {
                 if let region {
                     Text(verbatim: region.title)
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(.secondary)
                         .lineLimit(1)
                         .accessibilityIdentifier("resultsRegion")
                     if !its.isEmpty, plan.updatedAt != nil {

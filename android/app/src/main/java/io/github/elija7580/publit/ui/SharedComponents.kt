@@ -220,6 +220,32 @@ fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = tr
     }
 }
 
+/**
+ * The primary action with its own content (a spinner while it works, two texts, a trailing arrow): the same key
+ * as [InkButton] with a text, so no screen builds a Material button of its own.
+ */
+@Composable
+fun InkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+              content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source, content = content)
+}
+
+/** The secondary action with its own content (see the [InkButton] with content). Replaces Material's outlined button. */
+@Composable
+fun SoftButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+               content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
+        elevation = null, interactionSource = source, content = content)
+}
+
 /** The secondary action next to an ink one or alone (iOS `.buttonStyle(.soft)`): a soft well with an ink label. */
 @Composable
 fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true,

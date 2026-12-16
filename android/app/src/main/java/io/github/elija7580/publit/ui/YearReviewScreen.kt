@@ -127,8 +127,7 @@ fun YearReviewScreen(review: YearReview, onClose: () -> Unit) {
                     onBack = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                     onNext = { if (last) onClose() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
                     if (pages[pager.currentPage] == YearReview.Page.SHARE) {
-                        Button({ scope.launch { sharePicture(context, picture, year) } }, Modifier.weight(1f).height(50.dp).testTag("yearReviewShare"),
-                            shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)) {
+                        SoftButton({ scope.launch { sharePicture(context, picture, year) } }, Modifier.weight(1f).height(50.dp).testTag("yearReviewShare")) {
                             Icon(Icons.Filled.Share, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(L10n.t("Share"), fontWeight = FontWeight.SemiBold, maxLines = 1)

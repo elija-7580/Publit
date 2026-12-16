@@ -456,7 +456,7 @@ private struct StopTimeRow: View {
                         .lineLimit(1)
                     // Wish #69: where the vehicle waits, arrival and departure apart.
                     if let dwell = StopDwell.line(stop) {
-                        Text(verbatim: dwell).font(.caption).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                        Text(verbatim: dwell).font(.footnote).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
                     }
                 }
                 Spacer(minLength: 4)

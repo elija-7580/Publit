@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**348 Views, 11 App Intents, 5 Widgets in 130 Dateien.**
+**349 Views, 11 App Intents, 5 Widgets in 131 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -118,6 +118,9 @@
 ## `Sources/Views/CompareRoutesMapView.swift`
 - Views: `CompareRoutesMapView`
 - Sichtbare Texte: Done · Show route
+
+## `Sources/Views/Components/CloseKey.swift`
+- Views: `CloseKey`
 
 ## `Sources/Views/Components/CoverageBanner.swift`
 - Views: `CoverageBanner`, `CoverageMapNote`, `CoverageMark`

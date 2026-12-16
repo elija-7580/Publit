@@ -581,8 +581,7 @@ fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
                     Text(L10n.t("Continue"), fontWeight = FontWeight.SemiBold)
                 }
             } else {
-                Button(onClick = onSkip, Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)) { Text(L10n.t("Skip"), fontWeight = FontWeight.SemiBold) }
+                SoftButton(L10n.t("Skip"), Modifier.weight(1f).height(50.dp), onClick = onSkip)
                 Button(onClick = onTour, Modifier.weight(1f).height(50.dp).testTag("onboardingTour"), shape = RoundedCornerShape(14.dp), colors = yellow) {
                     Text(L10n.t("Show me around"), fontWeight = FontWeight.SemiBold)
                 }

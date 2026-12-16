@@ -192,7 +192,7 @@ struct RouteOptionsButton: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Route options").foregroundStyle(.primary)
                     Text(verbatim: options.summary ?? L10n.t("All modes"))
-                        .font(.caption).foregroundStyle(options.isDefault ? Color.secondary : Color.ink)
+                        .font(.footnote).foregroundStyle(options.isDefault ? Color.secondary : Color.ink)
                         .lineLimit(2)
                 }
                 Spacer()

@@ -79,7 +79,7 @@ struct AboardView: View {
             Spacer()
             if opening == c.id { ProgressView() }
             else if c.vehicle.delayMinutes >= 1 {
-                Text(L10n.f("%lld min late", c.vehicle.delayMinutes)).font(.caption.weight(.semibold)).foregroundStyle(Color.delay)
+                Text(L10n.f("%lld min late", c.vehicle.delayMinutes)).font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
             }
         }
         .contentShape(Rectangle())

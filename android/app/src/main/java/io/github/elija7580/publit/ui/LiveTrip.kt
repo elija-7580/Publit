@@ -722,9 +722,7 @@ private fun ArriveStage(it: Itinerary, destination: String, now: Instant, here: 
     }
     val away = here?.distanceTo(last.to.coordinate)
     if (here != null && away != null && away > 15 && away < 3000) HeadingRow(PathGeometry.bearing(here, last.to.coordinate), L10n.f("Destination in %@", Fmt.distance(away)))
-    if (arrived) Button(onClick = onEnd, Modifier.fillMaxWidth().padding(16.dp).height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-        Text(L10n.t("End trip"), fontWeight = FontWeight.SemiBold)
-    }
+    if (arrived) InkButton(L10n.t("End trip"), Modifier.fillMaxWidth().padding(16.dp).height(50.dp), onClick = onEnd)
 }
 
 /**
@@ -887,8 +885,8 @@ private fun RunSwitchCard(store: TripStore, trip: SavedTrip, info: io.github.eli
         Text(info.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.live, modifier = Modifier.padding(horizontal = 16.dp))
         Text(info.message, color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { io.github.elija7580.publit.notify.RunSwitchWatch.undo(ctx, store, trip.id) }, modifier = Modifier.weight(1f)) {
-                Text(L10n.t("Back to the planned connection"), color = ink.ink)
+            SoftButton(L10n.t("Back to the planned connection"), Modifier.weight(1f)) {
+                io.github.elija7580.publit.notify.RunSwitchWatch.undo(ctx, store, trip.id)
             }
             TextButton(onClick = { io.github.elija7580.publit.notify.RunSwitchWatch.dismiss(trip.id) }) { Text(L10n.t("OK"), color = ink.ink) }
         }
@@ -912,10 +910,11 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
         Text(notice.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.ink, modifier = Modifier.padding(horizontal = 28.dp))
         AlternativesCard(client, store, trip, notice.message, here)
         if (notice.verdict.isMismatch) {
-            OutlinedButton(onClick = { io.github.elija7580.publit.notify.RideWatch.confirm(ctx, trip.id) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("I'm on this vehicle"), color = ink.ink) }
+            SoftButton(L10n.t("I'm on this vehicle"), Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                io.github.elija7580.publit.notify.RideWatch.confirm(ctx, trip.id)
+            }
         } else {
-            if (onPlanFromVehicle != null) OutlinedButton(enabled = !loading, onClick = {
+            if (onPlanFromVehicle != null) SoftButton(enabled = !loading, onClick = {
                 val known = io.github.elija7580.publit.notify.RideWatch.vehicle(notice.rideKey)
                 val tripId = trip.itinerary.legs.getOrNull(notice.legIndex)?.tripId
                 if (known != null) onPlanFromVehicle(known, notice.lineName)
@@ -927,7 +926,7 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
                     failed = vehicle == null
                     if (vehicle != null) onPlanFromVehicle(vehicle, notice.lineName)
                 }
-            }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("Plan from this vehicle"), color = ink.ink) }
+            }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("Plan from this vehicle"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
             if (failed) Text(L10n.t("The vehicle's trip could not be loaded."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp))
             TextButton(onClick = { io.github.elija7580.publit.notify.RideWatch.dismiss(trip.id) }, modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(L10n.t("Dismiss"), color = ink.ink)

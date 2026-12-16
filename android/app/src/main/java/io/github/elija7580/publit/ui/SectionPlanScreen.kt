@@ -280,8 +280,7 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
             enter = if (reduceMotion) EnterTransition.None else slideInVertically { it } + fadeIn(),
             exit = if (reduceMotion) ExitTransition.None else slideOutVertically { it } + fadeOut()) {
             val shown = lastRoute[0] ?: return@AnimatedVisibility
-            Button(onClick = { onOpen(shown) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
-                shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
+            InkButton(onClick = { onOpen(shown) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp)) {
                 Text(Fmt.time(shown.startTime, shown.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(shown.endTime, shown.legs.lastOrNull()?.to?.tz),
                     fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 Text(L10n.t("Show route"), fontWeight = FontWeight.SemiBold)

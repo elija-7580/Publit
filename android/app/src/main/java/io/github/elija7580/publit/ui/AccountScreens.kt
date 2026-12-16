@@ -245,14 +245,11 @@ fun SignInForm(modifier: Modifier = Modifier) {
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Button({ signIn(false) }, Modifier.fillMaxWidth().height(48.dp), enabled = !busy,
-            shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-            if (busy && !inBrowser) CircularProgressIndicator(Modifier.size(18.dp), color = ink.onInk, strokeWidth = 2.dp)
-            else Text(L10n.t("Sign in on publit.eu"), fontWeight = FontWeight.SemiBold)
+        InkButton({ signIn(false) }, Modifier.fillMaxWidth(), enabled = !busy) {
+            if (busy && !inBrowser) CircularProgressIndicator(Modifier.size(18.dp), color = ink.muted, strokeWidth = 2.dp)
+            else Text(L10n.t("Sign in on publit.eu"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         }
-        OutlinedButton({ signIn(true) }, Modifier.fillMaxWidth().height(48.dp), enabled = !busy, shape = RoundedCornerShape(12.dp)) {
-            Text(L10n.t("Create account"), color = ink.ink)
-        }
+        SoftButton(L10n.t("Create account"), Modifier.fillMaxWidth(), enabled = !busy) { signIn(true) }
         if (inBrowser) TextButton({ AccountStore.cancelBrowser() }) { Text(L10n.t("Cancel")) }
         Text(L10n.t("You sign in on publit.eu: with e-mail, Google, Apple, a passkey or the code from your authenticator app. Then you come straight back here."),
             color = ink.muted, fontSize = 13.sp)
@@ -362,12 +359,12 @@ fun AccountTicketScreen(id: String, onBack: () -> Unit) {
                                 Icon(Icons.Filled.PhoneAndroid, null, Modifier.size(40.dp), tint = ink.muted)
                                 Text(L10n.t("This ticket is shown on another phone or in the browser. Bring it here to show it on this phone; the other copy then stops counting."),
                                     color = ink.muted, fontSize = 14.sp, textAlign = TextAlign.Center)
-                                Button({
+                                InkButton({
                                     moving = true; problem = null
                                     scope.launch { try { AccountStore.moveHere(t) } catch (e: Exception) { problem = e.message } finally { moving = false } }
-                                }, enabled = !moving, colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                                    Text(L10n.t("Show on this phone"))
-                                    if (moving) { Spacer(Modifier.width(8.dp)); CircularProgressIndicator(Modifier.size(16.dp), color = ink.onInk, strokeWidth = 2.dp) }
+                                }, enabled = !moving) {
+                                    Text(L10n.t("Show on this phone"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                                    if (moving) { Spacer(Modifier.width(8.dp)); CircularProgressIndicator(Modifier.size(16.dp), color = ink.muted, strokeWidth = 2.dp) }
                                 }
                             } else {
                                 val text = remember(t, now) { AccountStore.code(t, now) }
@@ -430,11 +427,8 @@ fun PublitTicketBuyCard(it: Itinerary, onOpenTicket: (String) -> Unit = {}) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(L10n.t("Tickets from Publit"), fontWeight = FontWeight.SemiBold)
             Text(offers.joinToString(", ") { o -> "${o.name.text} (${o.operator})" }, color = ink.muted, fontSize = 14.sp)
-            Button({ open = true }, Modifier.fillMaxWidth().height(46.dp), shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Icon(Icons.Filled.ConfirmationNumber, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                Text(total?.let { p -> L10n.f("Buy ticket · %@", TicketMoney.text(p)) } ?: L10n.t("Buy ticket"), fontWeight = FontWeight.SemiBold)
-            }
+            InkButton(total?.let { p -> L10n.f("Buy ticket · %@", TicketMoney.text(p)) } ?: L10n.t("Buy ticket"),
+                Modifier.fillMaxWidth(), icon = Icons.Filled.ConfirmationNumber) { open = true }
         }
     }
     if (open) BuyTicketSheet(offers, it, onOpenTicket) { open = false }
@@ -553,11 +547,10 @@ fun BuyTicketSheet(offers: List<TicketOffer>, itinerary: Itinerary, onOpenTicket
                 Caption(L10n.t("The name is printed on the ticket and checked against an ID."))
             }
             block {
-                Button({ buy() }, Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(50.dp),
-                    enabled = !busy && holderOK && products.size >= offers.map { it.productId }.toSet().size,
-                    shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                    Text(L10n.f("Pay %@", TicketMoney.text(sum, offers.firstOrNull()?.price?.currency ?: "EUR")), fontWeight = FontWeight.SemiBold)
-                    if (busy) { Spacer(Modifier.width(8.dp)); CircularProgressIndicator(Modifier.size(16.dp), color = ink.onInk, strokeWidth = 2.dp) }
+                InkButton({ buy() }, Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(50.dp),
+                    enabled = !busy && holderOK && products.size >= offers.map { it.productId }.toSet().size) {
+                    Text(L10n.f("Pay %@", TicketMoney.text(sum, offers.firstOrNull()?.price?.currency ?: "EUR")), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    if (busy) { Spacer(Modifier.width(8.dp)); CircularProgressIndicator(Modifier.size(16.dp), color = ink.muted, strokeWidth = 2.dp) }
                 }
                 if (inBrowser) TextButton({ AccountStore.cancelBrowser() }, Modifier.padding(horizontal = 12.dp)) { Text(L10n.t("Cancel")) }
                 Caption(L10n.t("You pay on Stripe's secure page (card, Google Pay). The ticket is bound to this phone and shows a live code."))

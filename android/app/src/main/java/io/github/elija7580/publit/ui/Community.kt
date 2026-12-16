@@ -136,15 +136,16 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                         OutlinedTextField(details, { details = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("Details (optional)")) }, minLines = 2, maxLines = 6)
                         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), placeholder = { Text(L10n.t("Your e-mail (optional)")) }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
-                        Button({
+                        InkButton({
                             sending = true
                             scope.launch {
                                 try { client.suggest(title, details, email); title = ""; details = ""; email = ""; message = L10n.t("Thanks! Your wish is in.") to false; load() }
                                 catch (e: WishesClient.Error) { message = text(e.failure) to true }
                                 sending = false
                             }
-                        }, Modifier.fillMaxWidth(), enabled = !sending && title.trim().length >= WishesClient.MIN_TITLE,
-                            colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) { Text(L10n.t("Send wish")) }
+                        }, Modifier.fillMaxWidth(), enabled = !sending && title.trim().length >= WishesClient.MIN_TITLE) {
+                            Text(L10n.t("Send wish"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        }
                         message?.let { (m, err) -> Text(m, color = if (err) ink.delay else ink.muted, fontSize = 14.sp) }
                     }
                 }

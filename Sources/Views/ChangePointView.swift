@@ -40,7 +40,7 @@ struct ChangePointView: View {
                                     .foregroundStyle(Color.ink).lineLimit(2)
                                 Spacer(minLength: 4)
                                 if planned {
-                                    Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                    Text("Planned").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                                 }
                             }
                             .contentShape(Rectangle())

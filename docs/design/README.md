@@ -121,7 +121,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Departure row | `DepartureRow` | `DepartureRow` |
 | Line badge | `LineBadge` | `LineBadge` (`compact` in route steps) |
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
-| Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
+| Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` (with a text, or with own content for a spinner or two texts; never Material's `Button` or `OutlinedButton` in a screen) |
 | Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
 | Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |
 | Switch in a setting (live green when on, grey knob in a soft well when off) | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
@@ -140,6 +140,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Offline / old times | `OfflineNote` | `OfflineNote` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| Close or remove key (x on a soft round well, or only the x in the corner of a card or bar; 44-pt touch area, press feel) | `CloseKey` (`.round` / `.bare`) | — |
 | Save / favourite key that confirms (symbol swap, one swell, a tap) | `.confirmPulse(isOn)` | `ConfirmIcon` |
 | Press feel of any key (shrink + spring while held) | built into the button styles; `.buttonStyle(.pressable)` / `.pressFeel(_:)` | built into the keys; `Modifier.pressFeel(source)` + `pressClick(source)` |
 | A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
@@ -207,9 +208,14 @@ Small and quiet: motion confirms or explains, never decorates. Every rule below 
 - Times as the clock shows them, durations in minutes, platforms as "Platform 3".
 - Data honesty: live only when it is live ("Live · ÖBB"), "Timetable" otherwise; "All information without guarantee" under routes and in Settings → Data.
 
+- Typographic marks in every language: the apostrophe is ’ (not '), quotes are the language's own („…“, “…”, «…»), three dots are … (Dec 2026).
+- No text in the code: every sentence goes through the catalog, on Android too (`L10n.t`).
+
 ## 7. Accessibility
 - Every control has a label; symbols-only controls (map controls, chips) get `accessibilityLabel`.
 - Combined rows read as one sentence; decorative strokes are hidden.
+- Whatever reacts to a tap is a button (`Button`, on Android `clickable` with a role), never a bare tap gesture: so it has the press feel, and VoiceOver, Switch Control and a keyboard reach it. Cards and map pins included (Dec 2026).
+- Touch targets ≥ 44 pt also where the drawn key is smaller (`CloseKey`, platform pins): the touch area reaches past the drawing without moving the layout.
 - Dynamic Type up to accessibility sizes: rows switch to stacked layouts by text size, not `ViewThatFits`.
 - Contrast ≥ 4.5 : 1 for text, ≥ 3 : 1 for controls, in light and dark.
 

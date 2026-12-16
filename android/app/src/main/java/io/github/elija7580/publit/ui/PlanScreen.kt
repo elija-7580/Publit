@@ -228,14 +228,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
         if (state.to != null) item("search") {
-            Button(onClick = vm::plan, enabled = !state.loading,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Icon(Icons.Filled.Search, null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(L10n.t("Search routes"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            }
+            InkButton(L10n.t("Search routes"), Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp),
+                enabled = !state.loading, icon = Icons.Filled.Search, onClick = vm::plan)
         }
         if (pinned.isNotEmpty()) item("pinned") {
             Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
