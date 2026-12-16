@@ -376,6 +376,7 @@ private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.
 
 /** Under the card's places (iOS PlanView.addStopRow): "Add stop" while the server takes more, and "Plan in sections"
  *  ("Plan each part separately" once there are stops), which takes the places as they are. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, onSections: () -> Unit) {
     val ink = LocalInk.current
