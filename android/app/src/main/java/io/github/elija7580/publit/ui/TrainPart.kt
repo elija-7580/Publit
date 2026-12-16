@@ -82,13 +82,13 @@ fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
                         modifier = Modifier.background(ink.fill, RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
                 }
             }
-            advice.reason?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
+            advice.reason?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
         }
         Box {
-            TextButton(onClick = { open = true }) { Text(L10n.t("Not right?"), fontSize = 12.sp) }
+            TextButton(onClick = { open = true }) { Text(L10n.t("Not right?"), fontSize = 13.sp) }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 Text(L10n.t("Publit remembers this here and sends it anonymously, so the hint gets better."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
                 listOf(ExitAdvice.Part.FRONT, ExitAdvice.Part.MIDDLE, ExitAdvice.Part.BACK).forEach { p ->
                     DropdownMenuItem(text = { Text(ExitAdvice(p).partText ?: "") }, onClick = { pick(p) },
                         leadingIcon = if (p == part) { { Icon(Icons.Filled.Check, null) } } else null)
@@ -129,7 +129,7 @@ fun StationExitRow(walk: Leg) {
             InkChip(L10n.t(if (door == null) "Choose exit" else "Change exit")) { open = true }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 Text(L10n.t("Publit remembers this exit for this station and destination."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
                 DropdownMenuItem(text = { Text(L10n.t("Choose automatically")) }, onClick = { open = false; StationExits.setPreferred(null, walk) })
                 choices.forEach { e ->
                     DropdownMenuItem(text = { Text(L10n.f("Exit %@", e.label ?: "")) },

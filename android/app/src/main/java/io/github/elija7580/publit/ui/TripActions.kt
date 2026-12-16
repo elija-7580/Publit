@@ -141,7 +141,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             // Starting on foot: the button says so and opens the walk turn by turn (iOS #66).
                             Icon(if (walking) Icons.AutoMirrored.Filled.DirectionsWalk else Icons.Filled.PlayArrow, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(L10n.t(if (walking) "Start" else "Start trip"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                            Text(L10n.t(if (walking) "Start" else "Start trip"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
@@ -195,7 +195,7 @@ fun TicketLinksCard(it: Itinerary) {
                 }
             }
             if (links.any { l -> l.isPartner }) Text(L10n.t("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you."),
-                color = ink.muted, fontSize = 12.sp)
+                color = ink.muted, fontSize = 13.sp)
         }
     }
 }

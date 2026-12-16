@@ -1,5 +1,6 @@
 package io.github.elija7580.publit.ui
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -35,6 +36,12 @@ fun PublitTheme(content: @Composable () -> Unit) {
         surfaceContainerHigh = ink.surface, secondaryContainer = ink.fill, onSecondaryContainer = ink.ink,
     )
     CompositionLocalProvider(LocalInk provides ink) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        // One type scale with iOS (docs/design §1.9): 13 / 15 / 17 sp instead of Material's 12 / 14 / 16, so text
+        // without an explicit size (rows, keys, fields) matches the sizes set by hand.
+        val base = androidx.compose.material3.Typography()
+        fun androidx.compose.ui.text.TextStyle.at(size: Int) = copy(fontSize = size.sp, lineHeight = (size * 1.35f).sp)
+        val type = base.copy(bodyLarge = base.bodyLarge.at(17), bodyMedium = base.bodyMedium.at(15), bodySmall = base.bodySmall.at(13),
+            labelLarge = base.labelLarge.at(15), labelMedium = base.labelMedium.at(13), titleMedium = base.titleMedium.at(17))
+        MaterialTheme(colorScheme = scheme, typography = type, content = content)
     }
 }

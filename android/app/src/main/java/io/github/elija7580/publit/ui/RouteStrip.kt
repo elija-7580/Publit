@@ -98,11 +98,11 @@ private fun ChipRow(it: Itinerary, row: RouteChips.Row) {
                 is RouteChips.Piece.Ride -> RideChip(it.legs[piece.legIndex], piece.symbolOnly)
                 is RouteChips.Piece.Walk -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = ink.muted)
-                    Text("${piece.minutes}", color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    Text("${piece.minutes}", color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
             }
         }
-        if (row.more > 0) Text(L10n.f("+%lld", row.more.toLong()), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+        if (row.more > 0) Text(L10n.f("+%lld", row.more.toLong()), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
             modifier = Modifier.background(ink.fill, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
     }
 }
@@ -169,7 +169,7 @@ fun MoreRoutesButton(earlier: Boolean, title: String, detail: String?, onClick: 
             }
             Box(Modifier.size(10.dp))
             Column {
-                Text(title, color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(title, color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 detail?.let { d -> Text(d, color = ink.muted, fontSize = 13.sp) }
             }
         }

@@ -454,7 +454,7 @@ private fun CrashDialog(report: String?) {
         title = { Text(L10n.t("Publit crashed")) },
         text = {
             Column {
-                Text(L10n.t("Copy the report and send it to the developer."), fontSize = 14.sp)
+                Text(L10n.t("Copy the report and send it to the developer."), fontSize = 15.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(report.take(1200), fontSize = 10.sp, lineHeight = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     modifier = Modifier.height(220.dp).verticalScroll(rememberScrollState()))
@@ -575,7 +575,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(L10n.f("Next trip: %@", t.toName), fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text(io.github.elija7580.publit.data.TripStatus.at(java.time.Instant.now(), t.itinerary).headline, color = ink.muted, fontSize = 14.sp)
+                            Text(io.github.elija7580.publit.data.TripStatus.at(java.time.Instant.now(), t.itinerary).headline, color = ink.muted, fontSize = 15.sp)
                         }
                     }
                 }
@@ -588,7 +588,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         Column(Modifier.weight(1f)) {
                             Text(L10n.f("Next appointment: %@", a.displayTitle), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text(io.github.elija7580.publit.data.CalendarTrips.nearbyDetail(io.github.elija7580.publit.core.Fmt.time(a.start), a.placeName),
-                                color = ink.muted, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -600,7 +600,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         Spacer(Modifier.width(12.dp))
                         Text(p.keyTitle, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         Spacer(Modifier.weight(1f))
-                        if (p.role != null) Text(p.name, color = ink.muted, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(start = 12.dp))
+                        if (p.role != null) Text(p.name, color = ink.muted, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
@@ -614,7 +614,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
     }
     state.farDistance?.let { d -> if (state.groups.isNotEmpty()) item("far") {
         val ink = LocalInk.current
-        Text(Reach.farNote(d), color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Text(Reach.farNote(d), color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp))
     } }
     if (state.groups.isNotEmpty() && state.error != null) item("stale") {
         val ink = LocalInk.current
@@ -689,7 +689,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                             fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     }
                     HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
-                    Text(L10n.t("Show normally"), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { vm.setLess(emptySet()) }.padding(16.dp))
+                    Text(L10n.t("Show normally"), fontSize = 15.sp, modifier = Modifier.fillMaxWidth().clickable { vm.setLess(emptySet()) }.padding(16.dp))
                 }
             }
         }
@@ -830,9 +830,9 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(status.headline, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink.onInk, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                            if (status.delayMinutes > 0) Text(" +${status.delayMinutes}", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = ink.delay)
+                            if (status.delayMinutes > 0) Text(" +${status.delayMinutes}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ink.delay)
                         }
-                        Text(status.detail.ifEmpty { trip.toName }, fontSize = 12.sp, color = ink.onInk.copy(alpha = 0.7f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(status.detail.ifEmpty { trip.toName }, fontSize = 13.sp, color = ink.onInk.copy(alpha = 0.7f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     val mins = ((status.nextEvent.epochSecond - now.epochSecond + 59) / 60)
                     if (!arrived && !cancelled && mins >= 0) {
@@ -858,9 +858,9 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
                     androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(status.headline, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                            if (status.delayMinutes > 0) Text(" +${status.delayMinutes}", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = ink.delay)
+                            if (status.delayMinutes > 0) Text(" +${status.delayMinutes}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ink.delay)
                         }
-                        Text(status.detail.ifEmpty { trip.toName }, fontSize = 12.sp, color = ink.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(status.detail.ifEmpty { trip.toName }, fontSize = 13.sp, color = ink.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         androidx.compose.material3.LinearProgressIndicator(progress = { progress }, color = tint, trackColor = ink.fill,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(4.dp))
                     }

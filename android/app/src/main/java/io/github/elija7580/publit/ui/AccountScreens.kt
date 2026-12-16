@@ -102,7 +102,7 @@ private fun Header(text: String) =
 @Composable
 private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, color: Color = LocalInk.current.ink, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = color, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text(title, color = color, fontSize = 16.sp)
+        Icon(icon, null, tint = color, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text(title, color = color, fontSize = 17.sp)
     }
 }
 
@@ -144,7 +144,7 @@ fun AccountSettingsRow(onClick: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.user?.shownName?.ifEmpty { null } ?: L10n.t("Publit account"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(s.user?.shownName?.ifEmpty { null } ?: L10n.t("Publit account"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(6.dp))
                     BetaBadge()
                 }
@@ -182,7 +182,7 @@ fun AccountScreen(onBack: () -> Unit) {
                     Card {
                         Column(Modifier.padding(16.dp)) {
                             Text(s.user?.shownName.orEmpty(), fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                            s.user?.email?.takeIf { it != s.user?.shownName }?.let { Text(it, color = ink.muted, fontSize = 14.sp) }
+                            s.user?.email?.takeIf { it != s.user?.shownName }?.let { Text(it, color = ink.muted, fontSize = 15.sp) }
                         }
                     }
                 }
@@ -247,7 +247,7 @@ fun SignInForm(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         InkButton({ signIn(false) }, Modifier.fillMaxWidth(), enabled = !busy) {
             if (busy && !inBrowser) CircularProgressIndicator(Modifier.size(18.dp), color = ink.muted, strokeWidth = 2.dp)
-            else Text(L10n.t("Sign in on publit.eu"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            else Text(L10n.t("Sign in on publit.eu"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         SoftButton(L10n.t("Create account"), Modifier.fillMaxWidth(), enabled = !busy) { signIn(true) }
         if (inBrowser) TextButton({ AccountStore.cancelBrowser() }) { Text(L10n.t("Cancel")) }
@@ -270,7 +270,7 @@ fun AccountSyncSection() {
             Row(Modifier.fillMaxWidth().clickable { scope.launch { AccountStore.setSync(!s.syncOn) } }.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Sync, null, Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
-                Text(L10n.t("Keep saved places and routes in my account"), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Text(L10n.t("Keep saved places and routes in my account"), fontSize = 17.sp, modifier = Modifier.weight(1f))
                 InkSwitch(s.syncOn, { on -> scope.launch { AccountStore.setSync(on) } })
             }
             if (s.syncOn) {
@@ -295,7 +295,7 @@ fun AccountTicketRow(t: AccountTicket, onClick: () -> Unit) {
         Icon(Icons.Filled.ConfirmationNumber, null, tint = if (t.isCurrent()) Signature else ink.muted)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(t.name.text, fontSize = 16.sp)
+            Text(t.name.text, fontSize = 17.sp)
             Text("${t.operator} · ${validity(t)}", color = ink.muted, fontSize = 13.sp)
             if (t.isRevoked) Text(L10n.t("Refunded, no longer valid"), color = ink.danger, fontSize = 13.sp)
         }
@@ -318,7 +318,7 @@ fun AccountTicketsCard(onOpen: (String) -> Unit) {
         Text(L10n.t("My Publit tickets"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         Card {
             if (current.isEmpty()) Text(L10n.t("No valid ticket right now. You buy tickets at a connection in the route planner."), color = ink.muted,
-                fontSize = 14.sp, modifier = Modifier.padding(16.dp))
+                fontSize = 15.sp, modifier = Modifier.padding(16.dp))
             current.forEachIndexed { i, e -> if (i > 0) Hairline(); AccountTicketRow(e.ticket) { onOpen(e.ticket.id) } }
             if (past.isNotEmpty()) {
                 Hairline()
@@ -358,12 +358,12 @@ fun AccountTicketScreen(id: String, onBack: () -> Unit) {
                             if (t.live == true && !AccountStore.isOnThisPhone(t)) {
                                 Icon(Icons.Filled.PhoneAndroid, null, Modifier.size(40.dp), tint = ink.muted)
                                 Text(L10n.t("This ticket is shown on another phone or in the browser. Bring it here to show it on this phone; the other copy then stops counting."),
-                                    color = ink.muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+                                    color = ink.muted, fontSize = 15.sp, textAlign = TextAlign.Center)
                                 InkButton({
                                     moving = true; problem = null
                                     scope.launch { try { AccountStore.moveHere(t) } catch (e: Exception) { problem = e.message } finally { moving = false } }
                                 }, enabled = !moving) {
-                                    Text(L10n.t("Show on this phone"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                                    Text(L10n.t("Show on this phone"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                                     if (moving) { Spacer(Modifier.width(8.dp)); CircularProgressIndicator(Modifier.size(16.dp), color = ink.muted, strokeWidth = 2.dp) }
                                 }
                             } else {
@@ -376,18 +376,18 @@ fun AccountTicketScreen(id: String, onBack: () -> Unit) {
                                         modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp)
                                             .semantics { contentDescription = L10n.t("Ticket code") })
                                 }
-                                if (t.live == true) Text(L10n.t("Live code, renewed every 10 seconds"), color = ink.muted, fontSize = 12.sp)
+                                if (t.live == true) Text(L10n.t("Live code, renewed every 10 seconds"), color = ink.muted, fontSize = 13.sp)
                             }
                         }
                         Text(t.name.text, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, textAlign = TextAlign.Center)
                         Text(t.operator, color = ink.muted)
-                        Text(validity(t), fontSize = 14.sp)
-                        if (t.isRevoked) Text(L10n.t("Refunded, no longer valid"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(validity(t), fontSize = 15.sp)
+                        if (t.isRevoked) Text(L10n.t("Refunded, no longer valid"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     }
                 }
             }
             t.description?.text?.takeIf { it.isNotBlank() }?.let { d ->
-                block { Header(L10n.t("Valid for")); Card { Text(d, fontSize = 14.sp, modifier = Modifier.padding(16.dp)) } }
+                block { Header(L10n.t("Valid for")); Card { Text(d, fontSize = 15.sp, modifier = Modifier.padding(16.dp)) } }
             }
             block {
                 Card {
@@ -426,7 +426,7 @@ fun PublitTicketBuyCard(it: Itinerary, onOpenTicket: (String) -> Unit = {}) {
     Card {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(L10n.t("Tickets from Publit"), fontWeight = FontWeight.SemiBold)
-            Text(offers.joinToString(", ") { o -> "${o.name.text} (${o.operator})" }, color = ink.muted, fontSize = 14.sp)
+            Text(offers.joinToString(", ") { o -> "${o.name.text} (${o.operator})" }, color = ink.muted, fontSize = 15.sp)
             InkButton(total?.let { p -> L10n.f("Buy ticket · %@", TicketMoney.text(p)) } ?: L10n.t("Buy ticket"),
                 Modifier.fillMaxWidth(), icon = Icons.Filled.ConfirmationNumber) { open = true }
         }
@@ -512,7 +512,7 @@ fun BuyTicketSheet(offers: List<TicketOffer>, itinerary: Itinerary, onOpenTicket
                         if (i > 0) Hairline()
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Row { Text(o.name.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)); Text(TicketMoney.text(o.price)) }
-                            Text(o.operator, color = ink.muted, fontSize = 14.sp)
+                            Text(o.operator, color = ink.muted, fontSize = 15.sp)
                             val from = o.od?.from?.name; val to = o.od?.to?.name
                             if (from != null && to != null) Text("$from → $to", color = ink.muted, fontSize = 13.sp)
                             products[o.productId]?.description?.text?.takeIf { it.isNotBlank() }?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
@@ -549,7 +549,7 @@ fun BuyTicketSheet(offers: List<TicketOffer>, itinerary: Itinerary, onOpenTicket
             block {
                 InkButton({ buy() }, Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(50.dp),
                     enabled = !busy && holderOK && products.size >= offers.map { it.productId }.toSet().size) {
-                    Text(L10n.f("Pay %@", TicketMoney.text(sum, offers.firstOrNull()?.price?.currency ?: "EUR")), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(L10n.f("Pay %@", TicketMoney.text(sum, offers.firstOrNull()?.price?.currency ?: "EUR")), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                     if (busy) { Spacer(Modifier.width(8.dp)); CircularProgressIndicator(Modifier.size(16.dp), color = ink.muted, strokeWidth = 2.dp) }
                 }
                 if (inBrowser) TextButton({ AccountStore.cancelBrowser() }, Modifier.padding(horizontal = 12.dp)) { Text(L10n.t("Cancel")) }

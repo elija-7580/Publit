@@ -143,7 +143,7 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 }
                 if (past.isNotEmpty() || ts.lostTime.isNotEmpty() || ts.travelLog.isNotEmpty()) {
                     if (upcoming.isNotEmpty()) Divider()
-                    Text(L10n.t("Your statistics"), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
+                    Text(L10n.t("Your statistics"), fontSize = 17.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
                 }
             }
         }
@@ -157,8 +157,8 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                         Icon(Icons.Filled.Route, null, Modifier.size(20.dp), tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(c.fromName, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("→ " + c.toName, color = ink.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.fromName, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("→ " + c.toName, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -184,7 +184,7 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Filled.Star, null, tint = ink.muted, modifier = Modifier.size(32.dp))
                 Text(L10n.t("Nothing else saved yet"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                Text(L10n.t("Save stops from their departure board, lines from a trip, or add places with +."), color = ink.muted, fontSize = 14.sp)
+                Text(L10n.t("Save stops from their departure board, lines from a trip, or add places with +."), color = ink.muted, fontSize = 15.sp)
             }
         }
         if (s.stops.isNotEmpty()) item("stops") {
@@ -238,7 +238,7 @@ private fun SupportNudgeCard(open: () -> Unit, dismiss: () -> Unit) {
                 Icon(Icons.Filled.Favorite, null, Modifier.size(18.dp), tint = LightInk.ink)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(L10n.t("Support Publit"), color = ink.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(L10n.t("Support Publit"), color = ink.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(L10n.t("Publit has no ads and no tracking. Your support pays for servers and keeps development going."),
                     color = ink.muted, fontSize = 13.sp)
             }
@@ -246,7 +246,7 @@ private fun SupportNudgeCard(open: () -> Unit, dismiss: () -> Unit) {
         Divider()
         Box(Modifier.fillMaxWidth().pressFeel(hideSource, 0.985f).pressClick(hideSource, onClick = dismiss).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center) {
-            Text(L10n.t("Not now"), color = ink.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(L10n.t("Not now"), color = ink.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -269,9 +269,9 @@ private fun KeyRow(icon: ImageVector, title: String, detail: String?, onClick: (
     Row(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLong).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
-        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         Spacer(Modifier.weight(1f))
-        detail?.let { Text(it, color = ink.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp)) }
+        detail?.let { Text(it, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp)) }
     }
 }
 
@@ -303,7 +303,7 @@ private fun PlaceText(icon: ImageVector, p: SavedPlace) {
     Icon(icon, null, Modifier.size(20.dp), tint = ink.muted)
     Spacer(Modifier.width(12.dp))
     Column {
-        Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(p.name, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         p.subtitle?.takeIf { it.isNotEmpty() }?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1) }
     }
 }
@@ -326,14 +326,14 @@ private fun SavedStopRow(p: SavedPlace, client: TransitousClient?) {
         Icon(modeIcon("BUS"), null, Modifier.size(20.dp), tint = ink.muted)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             p.subtitle?.takeIf { it.isNotEmpty() }?.let { Text(it, color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         if (next.isNotEmpty()) Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             next.forEach { st ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     LineBadge(st, compact = true)
-                    Text(io.github.elija7580.publit.core.Fmt.time(st.departureTime, st.place.tz), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    Text(io.github.elija7580.publit.core.Fmt.time(st.departureTime, st.place.tz), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                         color = if (st.realTime) ink.live else ink.muted)
                 }
             }

@@ -79,7 +79,7 @@ fun CommunityCard(onWishes: () -> Unit, onSupport: () -> Unit, modifier: Modifie
                 Spacer(Modifier.width(8.dp))
                 Text(L10n.t("Publit is a community project"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
             }
-            Text(L10n.t("Vote for what comes next, or suggest your own idea. No account needed."), color = ink.muted, fontSize = 14.sp)
+            Text(L10n.t("Vote for what comes next, or suggest your own idea. No account needed."), color = ink.muted, fontSize = 15.sp)
             InkButton(L10n.t("Suggest features and vote"), Modifier.fillMaxWidth(), icon = Icons.Filled.Lightbulb, onClick = onWishes)
             SoftButton(L10n.t("Support Publit"), Modifier.fillMaxWidth(), icon = Icons.Filled.FavoriteBorder, onClick = onSupport)
         }
@@ -144,9 +144,9 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                                 sending = false
                             }
                         }, Modifier.fillMaxWidth(), enabled = !sending && title.trim().length >= WishesClient.MIN_TITLE) {
-                            Text(L10n.t("Send wish"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                            Text(L10n.t("Send wish"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                         }
-                        message?.let { (m, err) -> Text(m, color = if (err) ink.delay else ink.muted, fontSize = 14.sp) }
+                        message?.let { (m, err) -> Text(m, color = if (err) ink.delay else ink.muted, fontSize = 15.sp) }
                     }
                 }
                 Text(L10n.t("Check the list first: if your idea is there, vote for it instead."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
@@ -185,11 +185,11 @@ fun WishesScreen(prefs: SharedPreferences, onBack: () -> Unit) {
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(w.title, fontWeight = FontWeight.SemiBold)
-                                if (w.body.isNotBlank()) Text(w.body, color = ink.muted, fontSize = 14.sp, maxLines = 4)
+                                if (w.body.isNotBlank()) Text(w.body, color = ink.muted, fontSize = 15.sp, maxLines = 4)
                                 when (w.status) {
                                     Wish.Status.PLANNED -> L10n.t("Planned"); Wish.Status.PROGRESS -> L10n.t("In progress")
                                     Wish.Status.DONE -> L10n.t("Done"); else -> null
-                                }?.let { Text(it, color = ink.live, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                                }?.let { Text(it, color = ink.live, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                             }
                         }
                     }
@@ -237,7 +237,7 @@ fun SupportScreen(onBack: () -> Unit) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Favorite, null, Modifier.size(36.dp), tint = Signature)
                         Text(L10n.t("Support Publit"), fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                        Text(L10n.t("Publit has no ads and no tracking. Your support pays for servers and keeps development going."), color = ink.muted, fontSize = 14.sp)
+                        Text(L10n.t("Publit has no ads and no tracking. Your support pays for servers and keeps development going."), color = ink.muted, fontSize = 15.sp)
                         if (state.thanked || state.activeMonthly != null) {
                             val active = state.monthly.firstOrNull { it.id == state.activeMonthly }
                             Text(active?.let { L10n.f("Thank you! You support Publit with %@ a month.", it.price) } ?: L10n.t("Thank you for supporting Publit!"),

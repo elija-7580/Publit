@@ -78,7 +78,7 @@ internal fun AppointmentRow(a: CalendarAppointment, resolving: Boolean, onClick:
         Column(Modifier.width(58.dp).background(ink.fill, RoundedCornerShape(10.dp)).padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(day(a.start).uppercase(), color = ink.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(Fmt.time(a.start), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(Fmt.time(a.start), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -146,7 +146,7 @@ fun CalendarPlanSection(vm: PlanViewModel, saved: List<SavedPlace>) {
                     Column {
                         Text(L10n.t("Your appointments as destinations"), fontWeight = FontWeight.SemiBold)
                         Text(L10n.t("Publit suggests routes to upcoming events that have a place, so you arrive on time. Your calendar is read on this device only."),
-                            color = ink.muted, fontSize = 14.sp)
+                            color = ink.muted, fontSize = 15.sp)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -178,9 +178,9 @@ fun AppointmentBanner(state: PlanState) {
             Text("${a.displayTitle} · ${Fmt.time(a.start)}", fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (best != null) {
                 Text(L10n.f("Leave by %@ to arrive %lld min early", Fmt.time(best.startTime, best.legs.firstOrNull()?.from?.tz),
-                    CalendarTrips.ARRIVE_EARLY_SECONDS / 60), color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    CalendarTrips.ARRIVE_EARLY_SECONDS / 60), color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             } else if (state.routes.isNotEmpty()) {
-                Text(L10n.f("No connection arrives before %@", Fmt.time(a.start)), color = ink.delay, fontSize = 14.sp)
+                Text(L10n.f("No connection arrives before %@", Fmt.time(a.start)), color = ink.delay, fontSize = 15.sp)
             }
         }
     }

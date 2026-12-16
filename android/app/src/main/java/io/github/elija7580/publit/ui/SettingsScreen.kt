@@ -191,7 +191,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     Group(null) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(L10n.t("Start screen"), fontSize = 16.sp)
+                            Text(L10n.t("Start screen"), fontSize = 17.sp)
                             BevelSegmented(startTab, listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan"))) { k ->
                                 startTab = k; prefs.edit().putString(START_TAB_KEY, k).apply()
                             }
@@ -400,7 +400,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                                 "Carris Metropolitana" to ("Lisbon area" to "Live times of buses around Lisbon"),
                                 "TfL" to ("London" to "Line status and disruptions (Powered by TfL Open Data)"),
                             ).forEach { (n, d) ->
-                                Column { Text(n + " · " + L10n.t(d.first), fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text(L10n.t(d.second), color = ink.muted, fontSize = 13.sp) }
+                                Column { Text(n + " · " + L10n.t(d.first), fontWeight = FontWeight.SemiBold, fontSize = 15.sp); Text(L10n.t(d.second), color = ink.muted, fontSize = 13.sp) }
                             }
                             Text(L10n.t("The extra operators only get the stop, line and time of a ride, never your location or account."), color = ink.muted, fontSize = 13.sp)
                         }
@@ -434,7 +434,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             Spacer(Modifier.width(14.dp))
                             Column {
                                 Text("Publit", fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                                Text(L10n.t("Public transport, without the noise."), color = ink.muted, fontSize = 14.sp)
+                                Text(L10n.t("Public transport, without the noise."), color = ink.muted, fontSize = 15.sp)
                             }
                         }
                     }
@@ -464,7 +464,7 @@ private fun CommunityRow(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             Icon(icon, null, Modifier.size(16.dp), tint = Signature)
         }
         Spacer(Modifier.width(12.dp))
-        Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
@@ -478,7 +478,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
             Icon(c.icon, null, Modifier.size(16.dp), tint = ink.ink)
         }
         Spacer(Modifier.width(12.dp))
-        Text(c.title, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(c.title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
@@ -512,7 +512,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
 
 @Composable
 private fun LinkRow(title: String, onClick: () -> Unit) =
-    Text(title, color = LocalInk.current.ink, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
+    Text(title, color = LocalInk.current.ink, fontSize = 17.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
 
 @Composable
 private fun Group(title: String?, footer: List<String> = emptyList(), content: @Composable () -> Unit) {
@@ -555,7 +555,7 @@ fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
                     }
                 }
             } else {
-                Text(L10n.t("Tour"), color = Color(0xFF121212), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text(L10n.t("Tour"), color = Color(0xFF121212), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(Signature).padding(horizontal = 11.dp, vertical = 5.dp))
                 Text(L10n.t("A quick tour"), color = ink.ink, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp)
                 Text(L10n.t("One minute, right in the app: Publit points at the important places and you try them out. Skip it any time."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)

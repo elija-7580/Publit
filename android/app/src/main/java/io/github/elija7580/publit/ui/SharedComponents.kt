@@ -81,12 +81,12 @@ fun AlertsCard(alerts: List<io.github.elija7580.publit.data.Alert>) {
     InkCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             io.github.elija7580.publit.data.Alerts.folded(alerts, showsAll).forEach {
-                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             if (io.github.elija7580.publit.data.Alerts.needsFolding(alerts)) {
                 TextButton(onClick = { showsAll = !showsAll }) {
                     Text(if (showsAll) L10n.t("Show fewer alerts") else L10n.f("Show all alerts (%lld)", alerts.size),
-                        fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
             }
         }
@@ -216,7 +216,7 @@ fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = tr
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2)
     }
 }
 
@@ -257,7 +257,7 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
         elevation = null, interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2)
     }
 }
 

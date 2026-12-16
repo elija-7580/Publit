@@ -107,7 +107,7 @@ private fun RouteChip(r: Itinerary, isPicked: Boolean, onPick: () -> Unit) {
         modifier = Modifier.semantics { selected = isPicked }) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(Fmt.time(r.startTime, r.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(r.endTime, r.legs.lastOrNull()?.to?.tz),
-                fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+                fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1)
             // Walking the whole way is "Walk", not "Direct" (that is a ride without a change), as on the route cards.
             Text(Fmt.duration(r.duration) + " · " + (if (r.isDirect) L10n.t("Walk") else if (r.transfers == 0) L10n.t("Direct")
                 else if (r.transfers == 1) L10n.t("1 change") else L10n.f("%lld changes", r.transfers)),

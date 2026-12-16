@@ -109,12 +109,12 @@ fun OnBoardPlanScreen(client: TransitousClient, plan: PlanViewModel, trips: Trip
                             Icon(Icons.Filled.Tram, null, Modifier.size(22.dp), tint = lineStroke(trip, ink.dark))
                             Spacer(Modifier.size(10.dp))
                             Column {
-                                Text(L10n.f("On board %@", lineName), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                                if (pos == null) Text(L10n.t("This ride has ended."), color = ink.muted, fontSize = 14.sp) else {
+                                Text(L10n.f("On board %@", lineName), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                                if (pos == null) Text(L10n.t("This ride has ended."), color = ink.muted, fontSize = 15.sp) else {
                                     val next = trip.allStops[pos.next]
                                     val min = maxOf(0L, Math.round((pos.at.epochSecond - now.epochSecond) / 60.0))
                                     Text(if (min == 0L) L10n.f("Now at %@", next.name) else L10n.f("Next stop: %@, in %lld min", next.name, min.toInt()),
-                                        color = ink.muted, fontSize = 14.sp)
+                                        color = ink.muted, fontSize = 15.sp)
                                 }
                             }
                         }
@@ -130,7 +130,7 @@ fun OnBoardPlanScreen(client: TransitousClient, plan: PlanViewModel, trips: Trip
             }
             item("note") {
                 Text(L10n.t("Routes start with this ride: stay on, or change at a stop still ahead. Idea: BudapestGO (BKK Budapest)."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp))
             }
             if (destination != null) {
                 if (loading && routes.isEmpty()) item("loading") {

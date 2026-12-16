@@ -214,7 +214,7 @@ internal fun StoryKeys(first: Boolean, last: Boolean, next: String, onBack: () -
 @Composable
 internal fun StoryChip(text: String, highlighted: Boolean) {
     val ink = LocalInk.current
-    Text(text, color = if (highlighted) OnSignature else ink.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+    Text(text, color = if (highlighted) OnSignature else ink.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.background(if (highlighted) Signature else ink.fill, CircleShape).padding(horizontal = 11.dp, vertical = 5.dp))
 }
 

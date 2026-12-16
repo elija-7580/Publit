@@ -58,7 +58,7 @@ fun CrowdingLine(leg: Leg) {
                 null, tint = color, modifier = Modifier.size(16.dp))
             Text(crowdingLine(i), color = color, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         }
-        Text(crowdingCaption(i), color = ink.muted, fontSize = 12.sp)
+        Text(crowdingCaption(i), color = ink.muted, fontSize = 13.sp)
     }
 }
 

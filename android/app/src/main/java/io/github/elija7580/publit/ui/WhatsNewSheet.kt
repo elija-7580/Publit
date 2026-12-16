@@ -264,8 +264,8 @@ private fun NoteRow(item: ReleaseNotes.Item, languages: List<String>) {
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(ReleaseNotes.localized(item.title, languages), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            Text(ReleaseNotes.localized(item.text, languages), color = ink.muted, fontSize = 14.sp)
+            Text(ReleaseNotes.localized(item.title, languages), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(ReleaseNotes.localized(item.text, languages), color = ink.muted, fontSize = 15.sp)
         }
     }
 }
