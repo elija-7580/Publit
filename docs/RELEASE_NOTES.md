@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 172) – 2026-12-16
+
+### Deutsch
+
+- Die Haltestellensuche findet die Haltestelle in deinem Ort über jedes Wort ihres Namens (Wunsch #75).
+- „Umstieg gefährdet“ warnt nicht mehr bei kurzen Umstiegen, die pünktlich laufen (Wunsch #77).
+- In Abschnitten geplante Routen aktualisieren sich auch nach einem Fahrplan-Update weiter.
+
+### English
+
+- Stop search finds the stop in your town from any word of its name (wish #75).
+- “Change at risk” no longer warns about short changes that are on time (wish #77).
+- Routes planned in sections keep updating after a timetable update.
+
 ## Publit 1.3 (build 171) – 2026-12-16
 
 ### Deutsch

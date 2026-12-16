@@ -3,7 +3,9 @@ import Foundation
 /// Watches the changes of a started or remembered trip and decides when to warn (notification in
 /// `ChangeRiskNotifier`). Recomputed on the device whenever live data or the user's position moves;
 /// no server push. At most one warning per change, a second one only if it gets clearly worse
-/// (or the connection is cancelled). None for through-runs.
+/// (or the connection is cancelled). None for through-runs, and none for a change that is short
+/// but still on time (wish #77: a 3-minute change across the platform was pushed as "at risk"
+/// right after the trip started; the route list already says how tight it is).
 enum ChangeWatch {
     static let enabledKey = "smartChangeAlerts"
     static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
@@ -12,6 +14,20 @@ enum ChangeWatch {
     /// A second warning only after the chance fell this much more.
     static let worse = 0.15
     private static let warnedKey = "changeWatchWarned"
+    /// The change counts as worse than planned once live times took this many seconds from it.
+    static let lostEnough = 60.0
+
+    /// Seconds the change lost against the timetable: the feeder arrives later or the connection leaves earlier.
+    static func lostSeconds(_ c: SmartRouting.Change) -> Double {
+        c.outgoing.scheduledStartTime.timeIntervalSince(c.incoming.scheduledEndTime)
+            - c.outgoing.startTime.timeIntervalSince(c.incoming.endTime)
+    }
+
+    /// Something happened since planning: a live delay ate into the change, or the user is on the
+    /// walk and too far away. A tight change that runs to plan is no news.
+    static func gotWorse(_ c: SmartRouting.Change) -> Bool {
+        c.onFoot || lostSeconds(c) >= lostEnough
+    }
 
     static func key(_ c: SmartRouting.Change) -> String {
         // Time first: sorting the keys sorts by time (old ones are dropped first).
@@ -27,7 +43,7 @@ enum ChangeWatch {
         changes.filter { c in
             guard c.source != .throughRun, c.outgoing.startTime > now else { return false }
             let cancelled = isCancelled(c)
-            guard cancelled || c.chance < threshold else { return false }
+            guard cancelled || (c.chance < threshold && gotWorse(c)) else { return false }
             guard let last = warned[key(c)] else { return true }
             return c.chance <= last - worse
         }

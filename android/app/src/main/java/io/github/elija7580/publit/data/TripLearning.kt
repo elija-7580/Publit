@@ -159,7 +159,8 @@ object TripLearning {
     }
 }
 
-/** When to warn about a change (port of iOS `ChangeWatch.swift`): once per change, again only when clearly worse. */
+/** When to warn about a change (port of iOS `ChangeWatch.swift`): once per change, again only when clearly worse.
+ *  Never for a change that is short but still on time (wish #77): the route list already says how tight it is. */
 object ChangeWatch {
     const val ENABLED = "smartChangeAlerts"
     const val THRESHOLD = 0.7
@@ -173,9 +174,20 @@ object ChangeWatch {
 
     fun isCancelled(c: SmartRouting.Change) = c.outgoing.cancelled == true || c.outgoing.from.cancelled == true || c.incoming.cancelled == true
 
+    /** The change counts as worse than planned once live times took this many seconds from it. */
+    const val LOST_ENOUGH = 60L
+
+    /** Seconds the change lost against the timetable: the feeder arrives later or the connection leaves earlier. */
+    fun lostSeconds(c: SmartRouting.Change): Long =
+        ((c.outgoing.scheduledStartTime ?: c.outgoing.startTime).epochSecond - c.incoming.scheduledEnd.epochSecond) -
+            (c.outgoing.startTime.epochSecond - c.incoming.endTime.epochSecond)
+
+    /** Something happened since planning: a live delay ate into the change, or the user is on the walk and too far away. */
+    fun gotWorse(c: SmartRouting.Change) = c.onFoot || lostSeconds(c) >= LOST_ENOUGH
+
     fun due(changes: List<SmartRouting.Change>, warned: Map<String, Double>, now: Instant) = changes.filter { c ->
         if (c.source == SmartRouting.Change.Source.ThroughRun || c.outgoing.startTime <= now) return@filter false
-        if (!isCancelled(c) && c.chance >= THRESHOLD) return@filter false
+        if (!isCancelled(c) && (c.chance >= THRESHOLD || !gotWorse(c))) return@filter false
         val last = warned[key(c)] ?: return@filter true
         c.chance <= last - WORSE
     }
