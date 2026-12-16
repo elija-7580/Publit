@@ -136,6 +136,8 @@ object TripGuide {
         val leg = it.legs.getOrNull(step.legIndex) ?: return Check.FINE
         return when (step.kind) {
             GuideStep.Kind.WALK -> {
+                // Not before the walk is due (a trip started hours ahead): where you are until then is your business.
+                if (now < leg.startTime) return Check.FINE
                 // Away from the walking path (or the straight line where the server sent none).
                 val path = leg.mapPath.ifEmpty { return Check.FINE }
                 val off = path.zipWithNext().minOfOrNull { (a, b) -> distanceToSegment(loc, a, b) } ?: loc.distanceTo(path[0])

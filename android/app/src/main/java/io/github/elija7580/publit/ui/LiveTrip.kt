@@ -432,12 +432,8 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
                     Text(Fmt.time(f.startTime, f.from.tz) + " – " + Fmt.time(l.endTime, l.to.tz) + " · " + Fmt.duration(it.duration),
                         color = ink.muted, fontSize = 14.sp, maxLines = 1)
                     // The lines in order: the trip at a glance, as a picture rather than words.
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        it.transitLegs.take(5).forEachIndexed { n, l2 ->
-                            if (n > 0) Text("›", color = ink.muted, fontSize = 13.sp)
-                            LineBadge(l2)
-                        }
-                    }
+                    // Every ride, never a name cut in the middle: short rides shrink to their symbol, then "+2".
+                    RouteLineChips(it)
                 }
             } else {
                 val isNow = live in tile.steps

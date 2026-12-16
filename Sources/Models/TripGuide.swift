@@ -128,7 +128,9 @@ enum TripGuide {
         let leg = it.legs[step.legIndex]
         switch step.kind {
         case .walk:
-            guard let walk, let pos = walk.position(of: location) else { return .fine }
+            // Not before the walk is due (a trip started hours ahead, 16.12.2026: "You seem to be off
+            // the route" an hour and a half before the first bus): where you are until then is your business.
+            guard now >= leg.startTime, let walk, let pos = walk.position(of: location) else { return .fine }
             return WalkRoute.isOffRoute(pos, accuracy: accuracy) ? .offRoute : .fine
         case .ride:
             guard now > leg.startTime.addingTimeInterval(120),

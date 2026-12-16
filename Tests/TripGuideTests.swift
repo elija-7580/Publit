@@ -186,6 +186,20 @@ final class TripGuideTests: XCTestCase {
         XCTAssertEqual(TripGuide.check(ride, it, at: at(14), location: LatLon(lat: 48, lon: 11.028), accuracy: 10, walk: nil), .fine)
     }
 
+    /// 16.12.2026: a trip started an hour and a half before its first bus said "You seem to be off the route".
+    func testNotOffTheRouteBeforeTheWalkIsDue() throws {
+        let it = try trip(), steps = TripGuide.steps(it)
+        XCTAssertEqual(steps[0].kind, .walk)
+        let walk = WalkRoute(leg: it.legs[0])
+        let elsewhere = LatLon(lat: 48.01, lon: 11.002)
+        XCTAssertEqual(TripGuide.timeIndex(steps, it, at: at(-90)), 0, "the first walk is the stage long before the trip")
+        XCTAssertEqual(TripGuide.check(steps[0], it, at: at(-90), location: elsewhere, accuracy: 10, walk: walk), .fine)
+        XCTAssertEqual(TripGuide.check(steps[0], it, at: at(-1), location: elsewhere, accuracy: 10, walk: walk), .fine)
+        XCTAssertEqual(TripGuide.check(steps[0], it, at: at(1), location: elsewhere, accuracy: 10, walk: walk), .offRoute,
+                       "once the walk is due, being away from it counts")
+        XCTAssertEqual(TripGuide.check(steps[0], it, at: at(1), location: LatLon(lat: 48, lon: 11.002), accuracy: 10, walk: walk), .fine)
+    }
+
     func testTurnKinds() {
         XCTAssertEqual(WalkRoute.turnKind(90), .right)
         XCTAssertEqual(WalkRoute.turnKind(-90), .left)

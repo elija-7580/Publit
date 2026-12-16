@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 173) – 2026-12-16
+
+### Deutsch
+
+- Eine Stunden vorher gestartete Fahrt meldet nicht mehr „abseits der Route“, bevor der erste Fußweg dran ist.
+- Die Übersichts-Kachel der Live-Fahrt zeigt jede Fahrt: Liniennamen bleiben ganz, was nicht passt, wird gezählt („+2“).
+
+### English
+
+- A trip started hours ahead no longer says “You seem to be off the route” before its first walk is due.
+- The trip overview tile of a live trip shows every ride: line names stay whole, rides that do not fit are counted (“+2”).
+
 ## Publit 1.3 (build 172) – 2026-12-16
 
 ### Deutsch

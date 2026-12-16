@@ -72,7 +72,7 @@ fun RouteStrip(it: Itinerary, showsTime: Boolean) {
 
 /** The first variant of [RouteChips.variants] that fits on one line; the last one if none does. */
 @Composable
-private fun RouteLineChips(it: Itinerary) {
+internal fun RouteLineChips(it: Itinerary) {
     val rows = RouteChips.variants(it)
     if (rows.isEmpty()) return
     SubcomposeLayout(Modifier.fillMaxWidth().clipToBounds()) { constraints ->
