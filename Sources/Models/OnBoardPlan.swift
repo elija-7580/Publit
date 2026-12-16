@@ -145,6 +145,27 @@ enum OnBoardPlan {
         return kept
     }
 
+    // MARK: Follow a departure (wish #76)
+
+    /// A departure from a board, followed on the lock screen and in the Dynamic Island like a planned trip
+    /// (wish #76, as the app Catch does): the ride of `trip` from stop `board` (where the board was opened)
+    /// to `getOff` (the stop of a get-off reminder, when one is set after `board`), else to the end of the
+    /// line, as a route of one leg. Its ID is a ride ID, so its live times come from the vehicle's trip.
+    /// Nil once the vehicle has left `board`, or without a trip ID.
+    static func follow(_ trip: Leg, board: Int, getOff: Int? = nil, now: Date) -> Itinerary? {
+        let stops = trip.allStops
+        guard let tripId = trip.tripId, stops.indices.contains(board) else { return nil }
+        let end = getOff.flatMap { $0 > board && $0 < stops.count ? $0 : nil } ?? stops.count - 1
+        guard let leg = ride(trip, from: board, to: end), leg.startTime > now else { return nil }
+        return Itinerary(id: rideId(tripId: tripId, from: board, to: end), duration: leg.duration,
+                         startTime: leg.startTime, endTime: leg.endTime, transfers: 0, legs: [leg])
+    }
+
+    /// Whether a saved trip is a followed departure of the vehicle trip `tripId`.
+    static func isRide(_ savedId: String, of tripId: String) -> Bool {
+        parseRide(savedId)?.tripId == tripId
+    }
+
     // MARK: Live times of the ride
 
     static func rideId(tripId: String, from: Int, to: Int) -> String { "\(ridePrefix)\(from):\(to):\(tripId)" }

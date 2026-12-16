@@ -24,6 +24,7 @@ struct TripView: View {
 
     @Environment(FavoritesStore.self) private var favorites
     @Environment(AppState.self) private var app
+    @Environment(TripStore.self) private var trips
     @Environment(\.scenePhase) private var scenePhase
     @State private var isVisible = false
     @State private var trip: Itinerary?
@@ -45,6 +46,11 @@ struct TripView: View {
     @State private var getOffStop: String?
     @State private var getOffNote: String?
     @State private var getOffArrival: Date?
+    /// What was said after following this departure on the lock screen (wish #76), or ending that.
+    @State private var followNote: String?
+    /// The saved ride made by "Follow on lock screen" on this screen. Only that one is removed again when
+    /// following stops; a ride saved before (e.g. from "Plan from this vehicle") stays saved.
+    @State private var createdFollowId: String?
 
     private var leg: Leg? { trip?.legs.first(where: \.isTransit) }
     private var savedLine: SavedLine {
@@ -70,6 +76,19 @@ struct TripView: View {
                         Label("Track vehicle", systemImage: "scope")
                     }
                     .accessibilityIdentifier("trackVehicle")
+                    // Wish #76 (as in the app Catch): the departure's countdown on the lock screen and in the
+                    // Dynamic Island, without planning a route first.
+                    if followedTrip != nil || canFollow(leg) {
+                        Button { Task { await toggleFollow(leg) } } label: {
+                            Label(followedTrip != nil ? L10n.t("Stop following") : L10n.t("Follow on lock screen"),
+                                  systemImage: followedTrip != nil ? "lock.slash" : "lock.iphone")
+                        }
+                        .accessibilityIdentifier("followDeparture")
+                    }
+                    if let followNote {
+                        Text(followNote).font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("followNote")
+                    }
                     // On board: plan from this vehicle, the ride so far counts (idea: BudapestGO, BKK).
                     if progress != .finished {
                         Button { showsOnBoard = true } label: {
@@ -185,6 +204,50 @@ struct TripView: View {
                 try? await Task.sleep(for: Energy.duration(30))
             }
         }
+    }
+
+    /// Where the departure was opened: the stop of this board on the vehicle's trip, else its first stop.
+    private var boardIndex: Int { focusStops.min() ?? 0 }
+
+    /// This departure, followed on the lock screen from here (a saved ride of this vehicle that wants a Live Activity).
+    private var followedTrip: SavedTrip? {
+        trips.trips.first {
+            $0.followLive == true && OnBoardPlan.isRide($0.itinerary.id, of: stopTime.tripId)
+                && $0.endTime.addingTimeInterval(LiveTripActivity.afterArrival) > now
+        }
+    }
+
+    private func canFollow(_ leg: Leg) -> Bool {
+        OnBoardPlan.follow(leg, board: boardIndex, now: now) != nil
+    }
+
+    /// Follows the departure like a planned trip (Live Activity with countdown, platform, delay and the ride),
+    /// up to the stop of a get-off reminder set here, else to the end of the line. Tapped again, it ends.
+    private func toggleFollow(_ leg: Leg) async {
+        if let followed = followedTrip {
+            trips.setFollowLive(followed.id, false)
+            await LiveTripActivity.end(followed.id)
+            if followed.id == createdFollowId, trips.activeTripId != followed.id { trips.remove(followed.id) }
+            createdFollowId = nil
+            followNote = L10n.t("No longer on the lock screen.")
+        } else {
+            let getOff = getOffStop.flatMap { name in stops.indices.first { $0 > boardIndex && stops[$0].name == name } }
+            guard let ride = OnBoardPlan.follow(leg, board: boardIndex, getOff: getOff, now: .now), let first = ride.legs.first else {
+                followNote = L10n.t("This departure has already left.")
+                return
+            }
+            let existed = trips.saved(ride) != nil
+            let saved = trips.ensureSaved(ride, from: first.from.name, to: first.to.name)
+            createdFollowId = existed ? nil : saved.id
+            trips.setFollowLive(saved.id, true)
+            switch LiveTripActivity.start(saved, hasTicket: false) {
+            case .started: followNote = L10n.t("Follow it on the lock screen and in the Dynamic Island.")
+            case .tooEarly: followNote = L10n.t("Live updates on the lock screen start 8 hours before.")
+            case .unavailable: followNote = L10n.t("Turn on Live Activities for Publit in Settings to follow it on the lock screen.")
+            case .failed(let message): followNote = message
+            }
+        }
+        AccessibilityNotification.Announcement(followNote ?? "").post()
     }
 
     /// A stop still ahead, after the one you board at.
