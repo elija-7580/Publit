@@ -116,10 +116,10 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             LineBadge(line); Spacer(Modifier.width(8.dp))
-                            Text(L10n.f("At %@", line.stopName), color = ink.muted, fontSize = 14.sp)
+                            Text(L10n.f("At %@", line.stopName), color = ink.muted, fontSize = 15.sp)
                         }
                         if (directions.size > 1) {
-                            Text(L10n.t("Direction"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(L10n.t("Direction"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             directions.take(4).forEach { d ->
                                 FilterChip(selected = d.id == direction?.id, onClick = { directionKey = d.id }, label = { Text("→ " + d.headsign, maxLines = 1) })
                             }
@@ -155,7 +155,7 @@ fun LineDetailScreen(client: TransitousClient, favorites: FavoritesStore, line: 
                             }
                         }
                         Text(L10n.t("Tap a stop for its timetable.") + " " + L10n.t("Vehicle positions are estimated from live departure times."),
-                            color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
+                            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
                     }
                 }
                 error != null && departures.isEmpty() -> item { Text(error!!, color = ink.muted, modifier = Modifier.padding(28.dp)) }
@@ -258,7 +258,7 @@ fun LineTimetableScreen(client: TransitousClient, line: SavedLine, stop: Place, 
                             }
                         }
                     }
-                    Text(L10n.t("Scheduled times. Live delays are on the departure board."), color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
+                    Text(L10n.t("Scheduled times. Live delays are on the departure board."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
                 }
             }
         }

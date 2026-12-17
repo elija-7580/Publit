@@ -194,7 +194,7 @@ private fun LiveGlanceDemo(demo: ReleaseStory.Demo.LiveGlance, active: Boolean, 
         }
         Column(Modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(demo.line, color = ink.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text(demo.line, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.background(ink.surface, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(demo.stop, color = ink.muted, fontSize = 15.sp, maxLines = 1)
@@ -229,7 +229,7 @@ private fun BoardingDemo(active: Boolean, reduceMotion: Boolean) {
                     Text(L10n.t(if (corrected) "Board at the back" else "Board at the front"), color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     if (corrected) {
                         Spacer(Modifier.size(6.dp))
-                        Text(L10n.t("Your choice"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        Text(L10n.t("Your choice"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.background(ink.fill, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
@@ -293,7 +293,7 @@ private fun DrawScope.polyline(points: List<Offset>, color: Color, width: Dp, al
 /** A line badge in the line's own colour, as in lists and departures. */
 @Composable
 private fun StoryLineBadge(name: String, color: Color) {
-    Text(name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+    Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
         modifier = Modifier.background(color, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
 }
 
@@ -384,7 +384,7 @@ private fun LiveTileCard(t: LiveTile, modifier: Modifier, reduceMotion: Boolean)
                 Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = OnSignature)
             }
             Spacer(Modifier.size(8.dp))
-            Text(t.kind, color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(t.kind, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         Text(t.title, color = ink.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.weight(1f))
@@ -560,7 +560,7 @@ private fun SectionsDemo(demo: ReleaseStory.Demo.Sections, active: Boolean, redu
                     }
                     Spacer(Modifier.size(12.dp))
                     demo.rides.getOrNull(i - 1)?.let { ride ->
-                        Text(ride, color = ink.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        Text(ride, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                             modifier = Modifier.background(ink.fill, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
                     }
                 }
@@ -588,7 +588,7 @@ private fun SectionsDemo(demo: ReleaseStory.Demo.Sections, active: Boolean, redu
                 if (i == stops.lastIndex && demo.arriveBy != null) {
                     Icon(Icons.Filled.SportsScore, null, Modifier.size(14.dp), tint = ink.muted)
                     Spacer(Modifier.size(4.dp))
-                    Text(L10n.t("Be there by") + " " + demo.arriveBy, color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(L10n.t("Be there by") + " " + demo.arriveBy, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

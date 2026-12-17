@@ -185,7 +185,7 @@ struct RouteTilesDemo: View {
                     PlanOptionTile(symbol: options[i].symbol, title: options[i].title,
                                    value: options[i].value, active: chosen.contains(i))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel(options[i].title)
                 .accessibilityAddTraits(chosen.contains(i) ? .isSelected : [])
             }
@@ -320,7 +320,7 @@ struct CityBusesDemo: View {
                 .padding(.horizontal, 11).padding(.vertical, 7)
                 .background(on ? Color.ink : Color.inkFill, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 

@@ -11,7 +11,7 @@ reference for every screen; the code names below are the iOS implementation
 1. **Flat content.** Opaque cards on a light warm grey ground (dark: near black), large continuous radius (22), hairlines instead of shadows, no blur.
 2. **Matte floating layer.** What floats (live bar, map chips, map controls, capsules) is an opaque white surface with a hairline. Over a map it gets the one soft shadow of the design (`mapShadow`); nowhere else.
 3. **Ink, not colour.** The interface is black / white / grey. The primary action is ink (black; white in dark mode). Selected chips and segments are ink or a raised white key.
-4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. Green / orange / red only for on time / late / cancelled. Blue only for the way still ahead on a map (`routeAhead`).
+4. **Colour means something.** Line colours (badges, route tracks) are the main colour on screen. Green / orange / red only for on time / late / cancelled: a change that *may* not work is orange, red only once it is missed or cancelled. Notes in a row are plain text with the tint only in a small round plate behind the symbol (`RouteNoteLine`), never a tinted banner per row. Blue only for the way still ahead on a map (`routeAhead`).
 5. **The dot is the signature.** The yellow dot of the logo (#FFC531) appears only where it means "you" or "live": your position, the trip in progress, the current tab. Never as a fill or a background. One dot detail per screen.
 6. **The stroke comes from the logo.** Route lines and progress bars use the thick round-capped stroke; stops are rings; walks are rows of dots.
 7. **Numbers first.** Minutes and times are large, bold and tabular; units small and grey (`DurationFigure`).
@@ -116,12 +116,13 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
 | Disruptions on a route, ride or line map (red dashed closed stretch, warning sign at a stop) | `DisruptionMarks` (`DisruptionMap`) | `DisruptionMarks` (`DisruptionMap`) |
 | Stops of a ride on a line (time, rail, rings, yellow dot) | `DiagramRow` (`action:` makes the whole row the button) | `DiagramRow` |
+| Steps of a route in one card (time left, one stroke: ride in line colour, on foot dotted; change and exit as rows on the stroke) | `TimelineLegRow` + `TimelineEndRow` | `StepRow` (`RouteSteps.kt`) |
 | A line with a symbol in a card ("Not right?", "Reminder set", ride summary, ride actions) | `.labelStyle(.cardRow)` / `.cardRowInfo` (`CardRowLabelStyle`) | — |
 | A list section as a card | `inkCard()` / `List` + `inkList()` | `InkCard` |
 | Departure row | `DepartureRow` | `DepartureRow` |
 | Line badge | `LineBadge` | `LineBadge` (`compact` in route steps) |
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
-| Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` |
+| Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` (with a text, or with own content for a spinner or two texts; never Material's `Button` or `OutlinedButton` in a screen) |
 | Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
 | Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |
 | Switch in a setting (live green when on, grey knob in a soft well when off) | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
@@ -132,6 +133,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A place held for something that is not there yet ("Coming soon") | `SoonBanner` | `SoonBanner` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
+| The one note under a route in a result list (tight change, longer wait) | `RouteNoteLine` | wait line in `PlanScreen` route card |
 | A bar pinned to the bottom of a screen (kept above the live trip bar) | `.clearOfLiveBar()` | — (Scaffold `bottomBar` pads the content) |
 | Fade above a bar pinned to the bottom (content fades into the ground, nothing shows below the live bar) | `BottomBarFade` | — |
 | A notice from Publit to everyone (publit.eu/hinweise: symbol plate, title, text, link capsule, close key; closed once, gone) | `PublitNoticeCard` | `PublitNoticeCard` |
@@ -139,10 +141,12 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Offline / old times | `OfflineNote` | `OfflineNote` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
+| Close or remove key (x on a soft round well, or only the x in the corner of a card or bar; 44-pt touch area, press feel) | `CloseKey` (`.round` / `.bare`) | — |
 | Save / favourite key that confirms (symbol swap, one swell, a tap) | `.confirmPulse(isOn)` | `ConfirmIcon` |
 | Press feel of any key (shrink + spring while held) | built into the button styles; `.buttonStyle(.pressable)` / `.pressFeel(_:)` | built into the keys; `Modifier.pressFeel(source)` + `pressClick(source)` |
 | A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
 | Charts of numbers (bars over time, on-time ring, share bar, weekday × time heat map): ink for amounts, green / orange / red only for on time / late | Swift Charts as in `TravelStatsSections`; `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` | Canvas pieces in `TravelStatsCard`: `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` |
+| Drawing of a paper ticket (main part, perforation, stub with a code) at the top of "Add ticket" | `TicketArt` (`TicketStubShape`) | `TicketArt` |
 | A story (full screen, one dash per page, yellow dot + title, close; back / middle key / ink next; swipe, nothing moves by itself; chip and big headline per page): "What's new", "Your year in review" | `StoryHeader` + `StoryFooter`, `StoryChip`, `StoryStat` | `StoryHeader` + `StoryKeys`, `StoryChip`, `StoryStat` |
 
 ## 4. Screens
@@ -205,9 +209,14 @@ Small and quiet: motion confirms or explains, never decorates. Every rule below 
 - Times as the clock shows them, durations in minutes, platforms as "Platform 3".
 - Data honesty: live only when it is live ("Live · ÖBB"), "Timetable" otherwise; "All information without guarantee" under routes and in Settings → Data.
 
+- Typographic marks in every language: the apostrophe is ’ (not '), quotes are the language's own („…“, “…”, «…»), three dots are … (Dec 2026).
+- No text in the code: every sentence goes through the catalog, on Android too (`L10n.t`).
+
 ## 7. Accessibility
 - Every control has a label; symbols-only controls (map controls, chips) get `accessibilityLabel`.
 - Combined rows read as one sentence; decorative strokes are hidden.
+- Whatever reacts to a tap is a button (`Button`, on Android `clickable` with a role), never a bare tap gesture: so it has the press feel, and VoiceOver, Switch Control and a keyboard reach it. Cards and map pins included (Dec 2026).
+- Touch targets ≥ 44 pt also where the drawn key is smaller (`CloseKey`, platform pins): the touch area reaches past the drawing without moving the layout.
 - Dynamic Type up to accessibility sizes: rows switch to stacked layouts by text size, not `ViewThatFits`.
 - Contrast ≥ 4.5 : 1 for text, ≥ 3 : 1 for controls, in light and dark.
 

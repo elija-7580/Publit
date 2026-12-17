@@ -165,8 +165,23 @@ enum RouteBuilder {
             // The server's ID changes with every delay update: the next refresh asks with the new one.
             updated.append(RoutePart(itineraryId: source.id, firstLeg: part.firstLeg, legCount: part.legCount))
         }
-        guard legs.map(identity) == route.legs.map(identity) else { return nil }
-        return make(legs: legs, parts: updated)
+        guard legs.count == route.legs.count, zip(legs, route.legs).allSatisfy(sameRide) else { return nil }
+        // The route keeps its ID, also when a timetable update renamed its trips (#437).
+        return make(legs: legs, parts: updated, id: route.id)
+    }
+
+    /// The same leg as before the refresh. The exact identity first; else the same ride under a new
+    /// trip ID: after a timetable update the server finds every ride again (same line, stops and
+    /// times) but its feed gave the trips new IDs, and a route built from sections then showed
+    /// "No connection" for good (#437). A walk may come back renamed ("START") or a minute off.
+    static func sameRide(_ fresh: Leg, _ old: Leg) -> Bool {
+        if identity(fresh) == identity(old) { return true }
+        guard fresh.mode == old.mode else { return false }
+        let moved = abs(fresh.scheduledStartTime.timeIntervalSince(old.scheduledStartTime))
+        guard fresh.isTransit else { return moved <= 90 }
+        func samePlace(_ a: Place, _ b: Place) -> Bool { a.stationId == b.stationId || a.name == b.name }
+        return moved <= 60 && fresh.lineName == old.lineName
+            && samePlace(fresh.from, old.from) && samePlace(fresh.to, old.to)
     }
 
     /// A built route from a link (#145): its parts, each cut out of the planned route fetched by
@@ -271,12 +286,12 @@ enum RouteBuilder {
         return out
     }
 
-    private static func make(legs: [Leg], parts: [RoutePart]) -> Itinerary? {
+    private static func make(legs: [Leg], parts: [RoutePart], id: String? = nil) -> Itinerary? {
         guard let first = legs.first, let last = legs.last else { return nil }
         let rides = legs.filter(\.isTransit)
         // The same vehicle running on under another line is no change.
         let changes = rides.count - 1 - rides.dropFirst().filter { $0.interlineWithPreviousLeg == true }.count
-        var route = Itinerary(id: "built|" + legs.map(identity).joined(separator: "|"),
+        var route = Itinerary(id: id ?? "built|" + legs.map(identity).joined(separator: "|"),
                               duration: Int(last.endTime.timeIntervalSince(first.startTime)),
                               startTime: first.startTime, endTime: last.endTime,
                               transfers: max(0, changes), legs: legs)

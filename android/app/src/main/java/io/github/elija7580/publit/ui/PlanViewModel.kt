@@ -324,7 +324,8 @@ class PlanViewModel(
                         }
                     }
                     val found = client.geocode(text.trim(), near, language)
-                    bias.nearFirst(bias.adding(short?.await() ?: emptyList(), found), near)
+                    // A bare word ("Campus"): the stops in your town that carry it, first (wish #75).
+                    bias.nearFirst(client.withTownStops(bias.adding(short?.await() ?: emptyList(), found), text.trim(), near, language), near)
                 }
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("geocode error ${e.javaClass.simpleName}") }
         }

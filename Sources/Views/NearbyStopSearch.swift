@@ -8,6 +8,9 @@ import SwiftUI
 /// so it sits under "Location is off"; with location on it closes the board ("another stop").
 /// A place that is not a stop opens the departures of the stop closest to it.
 struct NearbyStopSearch: View {
+    /// Lines around you (from the Nearby board): a typed line name lists them first (#428).
+    var lines: [LineRef] = []
+    var onOpenLine: ((LineRef) -> Void)? = nil
     let onOpen: (StopTarget) -> Void
     @Environment(LocationManager.self) private var location
     @Environment(FavoritesStore.self) private var favorites
@@ -28,7 +31,7 @@ struct NearbyStopSearch: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
-                TextField("Search stop or place", text: $query)
+                TextField(onOpenLine == nil ? "Search stop or place" : "Search stop, place or line", text: $query)
                     .focused($focused)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
@@ -52,10 +55,21 @@ struct NearbyStopSearch: View {
             .frame(minHeight: 44)
             .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .listRowSeparator(.hidden)
+            let lineHits = typed && onOpenLine != nil ? LineCatalog.byName(query, in: lines) : []
+            // #428: a line near you by its name, with its route and stops on the map (the line page).
+            ForEach(lineHits) { line in
+                Button { onOpenLine?(line) } label: {
+                    LineRefRow(line: line, subtitle: L10n.f("At %@", line.stopName))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressableRow)
+                .accessibilityIdentifier("nearbyLineHit")
+            }
             if typed {
                 if let message = search.errorMessage {
                     Text(verbatim: message).font(.footnote).foregroundStyle(.secondary)
-                } else if hits.isEmpty && !search.isSearching && search.searched == PlaceSearchModel.key(query, .all) {
+                } else if hits.isEmpty && lineHits.isEmpty && !search.isSearching && search.searched == PlaceSearchModel.key(query, .all) {
                     Text("No matches.").font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(hits) { hit in

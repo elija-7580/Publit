@@ -2,6 +2,86 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 174) – 2026-12-17
+
+### Deutsch
+
+- Tasten der Live-Fahrt, Gleis-Pins und Schließen-Tasten geben unter dem Finger nach und sind leichter zu treffen.
+- Android: Die Schritte einer Route stehen auf einer Linie mit den Zeiten links; Schriftgrößen wie am iPhone; Einstellungszeilen mit Symbolen.
+- Einstellungsseiten wiederholen ihren Titel nicht mehr; „In Abschnitten planen“ wird nicht mehr abgeschnitten.
+
+### English
+
+- Keys on the live trip, platform pins and close keys give way under the finger and are easier to hit.
+- Android: a route’s steps stand on one line with the times on the left; text sizes as on iPhone; settings rows with symbols.
+- Settings pages no longer repeat their title; “Plan in sections” is no longer cut off.
+
+## Publit 1.3 (build 173) – 2026-12-16
+
+### Deutsch
+
+- Eine Stunden vorher gestartete Fahrt meldet nicht mehr „abseits der Route“, bevor der erste Fußweg dran ist.
+- Die Übersichts-Kachel der Live-Fahrt zeigt jede Fahrt: Liniennamen bleiben ganz, was nicht passt, wird gezählt („+2“).
+
+### English
+
+- A trip started hours ahead no longer says “You seem to be off the route” before its first walk is due.
+- The trip overview tile of a live trip shows every ride: line names stay whole, rides that do not fit are counted (“+2”).
+
+## Publit 1.3 (build 172) – 2026-12-16
+
+### Deutsch
+
+- Die Haltestellensuche findet die Haltestelle in deinem Ort über jedes Wort ihres Namens (Wunsch #75).
+- „Umstieg gefährdet“ warnt nicht mehr bei kurzen Umstiegen, die pünktlich laufen (Wunsch #77).
+- In Abschnitten geplante Routen aktualisieren sich auch nach einem Fahrplan-Update weiter.
+
+### English
+
+- Stop search finds the stop in your town from any word of its name (wish #75).
+- “Change at risk” no longer warns about short changes that are on time (wish #77).
+- Routes planned in sections keep updating after a timetable update.
+
+## Publit 1.3 (build 171) – 2026-12-16
+
+### Deutsch
+
+- Jede Abfahrt auf dem Sperrbildschirm und in der Dynamic Island verfolgen, ohne Route zu planen (Wunsch #76).
+
+### English
+
+- Follow any departure on the lock screen and in the Dynamic Island, without planning a route (wish #76).
+
+## Publit 1.3 (build 170) – 2026-12-15
+
+### Deutsch
+
+- Stationsausgänge kommen zuerst aus Publits eigener monatlicher Kopie von OpenStreetMap (öffentliche Overpass-Server nur noch als Reserve); Android zeigt Ausgänge mit Namen und nach Zugfahrten, mit „Ausgang wählen“.
+
+### English
+
+- Station exits come from Publit's own monthly copy of OpenStreetMap first (public Overpass servers only as a fallback); Android shows named exits and exits after train rides, with “Choose exit”.
+
+## Publit 1.3 (build 169) – 2026-12-15
+
+### Deutsch
+
+- Der Update-Bildschirm für 1.3 zeigt das Neue bis zu diesem Build: Statistik, Umstiege, ausgeblendete Linien, Fahrten wischen, Hinweise von Publit.
+
+### English
+
+- The update screen for 1.3 shows the news up to this build: statistics, changes, hidden lines, swiping rides, notes from Publit.
+
+## Publit 1.3 (build 168) – 2026-12-15
+
+### Deutsch
+
+- „Ich sitze schon drin“ findet das Fahrzeug, in dem du sitzt, über die Linien, die hier vorbeifahren, auch verspätet, mit frischem Standort.
+
+### English
+
+- “I'm already on board” finds the vehicle you sit in by the lines passing where you are, also when it runs late, with a fresh location.
+
 ## Publit 1.3 (build 167) – 2026-12-13
 
 ### Deutsch

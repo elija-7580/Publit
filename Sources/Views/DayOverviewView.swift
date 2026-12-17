@@ -54,7 +54,7 @@ struct DayOverviewView: View {
                     VStack(spacing: 0) {
                         Text("Whole day").font(.headline)
                         Text(verbatim: "\(app.plan.from.title) → \(app.plan.to?.title ?? "")")
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
             }

@@ -1,6 +1,8 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.BorderStroke
@@ -198,29 +200,42 @@ fun StationHeader(group: StopGroup, nearest: Boolean, title: String? = null) {
             group.distance?.let { d ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     if (nearest) Box(Modifier.size(7.dp).clip(CircleShape).background(Signature))
-                    Text(Fmt.distance(d), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                    Text(Fmt.distance(d), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                     if (d >= Reach.WALK_HINT_DISTANCE) {
                         Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = ink.muted)
-                        Text(L10n.f("%lld min", Reach.walkMinutes(d)), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                        Text(L10n.f("%lld min", Reach.walkMinutes(d)), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                     }
                 }
             }
         }
         if (group.isPole && group.directions.isNotEmpty()) {
-            Text("→ " + group.directions.joinToString(" · "), color = ink.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("→ " + group.directions.joinToString(" · "), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onMap: Boolean = false, onToggle: (ModeGroup) -> Unit) {
+fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onMap: Boolean = false,
+              soonestFirst: Boolean? = null, onSoonest: () -> Unit = {}, onToggle: (ModeGroup) -> Unit) {
     androidx.compose.foundation.lazy.LazyRow(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = if (onMap) 6.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         items(available.size) { i ->
             val g = available[i]
             InkChip(g.title, selected = active && g in selected, onMap = onMap, icon = symbolIcon(g.symbol)) { onToggle(g) }
+        }
+        // Nearby (#430): "Next departure first", set apart by a hairline so it does not read as one more mode.
+        if (soonestFirst != null) item("soonest") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.Box(Modifier.padding(end = 8.dp)
+                    .size(width = 1.dp, height = 20.dp)
+                    .background(LocalInk.current.muted.copy(alpha = 0.3f)))
+                InkChip(L10n.t("Next departure first"), selected = soonestFirst, onMap = onMap,
+                    icon = Icons.Filled.Schedule,
+                    modifier = Modifier.testTag("nearbySoonestChip")) { onSoonest() }
+            }
         }
     }
 }

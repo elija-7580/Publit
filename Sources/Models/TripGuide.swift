@@ -72,6 +72,36 @@ enum TripGuide {
         return value > 0 && value < Double(stops.count - 1)
     }
 
+    /// The stage now, with the ride you said you are still in (#431, "Still on board"). The hold keeps that
+    /// ride on screen up to `aboardLimit` after its arrival, until you are at its last stop or say you got off.
+    static func current(_ steps: [GuideStep], _ it: Itinerary, at now: Date, location: LatLon?, heldLeg: Int?) -> Int {
+        let k = current(steps, it, at: now, location: location)
+        guard let heldLeg, let r = steps.firstIndex(where: { $0.kind == .ride && $0.legIndex == heldLeg }), k > r,
+              it.legs.indices.contains(heldLeg) else { return k }
+        let leg = it.legs[heldLeg]
+        guard now <= leg.endTime.addingTimeInterval(aboardLimit) else { return k }
+        if let location, location.distance(to: leg.to.coordinate) < 80 { return k }
+        return r
+    }
+
+    /// The hold is spent once the trip has gone past the held ride anyway (at its last stop by your fix, or run out):
+    /// the screen then lets it go for good, so walking away from the stop later cannot pull the ride back.
+    static func holdOver(_ steps: [GuideStep], live: Int, heldLeg: Int?) -> Bool {
+        guard let heldLeg, let r = steps.firstIndex(where: { $0.kind == .ride && $0.legIndex == heldLeg }) else { return false }
+        return live > r
+    }
+
+    /// The ride you can say you are still in (#431): the stage right after a ride is on by the clock,
+    /// and that ride arrived at most `aboardLimit` ago. Its step index, else nil.
+    static func holdable(_ steps: [GuideStep], _ it: Itinerary, live k: Int, at now: Date) -> Int? {
+        guard steps.indices.contains(k), steps[k].kind != .ride,
+              let r = steps[..<k].lastIndex(where: { $0.kind == .ride }), k - r <= 2,
+              it.legs.indices.contains(steps[r].legIndex) else { return nil }
+        let leg = it.legs[steps[r].legIndex]
+        guard now >= leg.endTime, now <= leg.endTime.addingTimeInterval(aboardLimit) else { return nil }
+        return r
+    }
+
     static func current(_ steps: [GuideStep], _ it: Itinerary, at now: Date, location: LatLon?) -> Int {
         let k = timeIndex(steps, it, at: now)
         guard let loc = location, steps.indices.contains(k) else { return k }
@@ -128,7 +158,9 @@ enum TripGuide {
         let leg = it.legs[step.legIndex]
         switch step.kind {
         case .walk:
-            guard let walk, let pos = walk.position(of: location) else { return .fine }
+            // Not before the walk is due (a trip started hours ahead, 16.12.2026: "You seem to be off
+            // the route" an hour and a half before the first bus): where you are until then is your business.
+            guard now >= leg.startTime, let walk, let pos = walk.position(of: location) else { return .fine }
             return WalkRoute.isOffRoute(pos, accuracy: accuracy) ? .offRoute : .fine
         case .ride:
             guard now > leg.startTime.addingTimeInterval(120),
@@ -141,5 +173,29 @@ enum TripGuide {
         case .wait, .arrive:
             return .fine
         }
+    }
+}
+
+/// "Still on board" by hand (#431): the ride of a started trip you said you are still in, kept on the
+/// device per trip (no location needed: a tunnel, location off, a train held outside the station).
+enum AboardHold {
+    static let key = "aboardHolds"
+
+    static func leg(for tripId: String, defaults: UserDefaults = .standard) -> Int? {
+        (defaults.dictionary(forKey: key) as? [String: Int])?[tripId]
+    }
+
+    static func hold(_ tripId: String, legIndex: Int, defaults: UserDefaults = .standard) {
+        var all = (defaults.dictionary(forKey: key) as? [String: Int]) ?? [:]
+        // A handful of trips at most; older holds have long run out.
+        if all.count > 20 { all = [:] }
+        all[tripId] = legIndex
+        defaults.set(all, forKey: key)
+    }
+
+    static func release(_ tripId: String, defaults: UserDefaults = .standard) {
+        var all = (defaults.dictionary(forKey: key) as? [String: Int]) ?? [:]
+        all[tripId] = nil
+        defaults.set(all, forKey: key)
     }
 }

@@ -50,10 +50,20 @@ data class NearbyState(
     val lessOpen: Boolean = false,
     /** Stops folded to their name (wish 74). */
     val folded: Set<String> = emptySet(),
+    /** #430: stops ordered by their next departure instead of by distance. */
+    val soonestFirst: Boolean = false,
 ) {
     /** The board as shown: hidden stops left out, stops of kinds shown less apart (folded below). */
     val shown: Pair<List<StopGroup>, List<StopGroup>>
-        get() = io.github.elija7580.publit.data.NearbyPrefs.split(io.github.elija7580.publit.data.NearbyPrefs.visible(groups, hidden), less)
+        get() {
+            val P = io.github.elija7580.publit.data.NearbyPrefs
+            val visible = P.visible(groups, hidden)
+            return P.split(if (soonestFirst) P.bySoonest(visible, Instant.now()) else visible, less)
+        }
+
+    /** The closest stop on the board, which gets the logo's dot also when the order is by departure. */
+    fun nearestId(stops: List<StopGroup>): String? =
+        if (soonestFirst) stops.minByOrNull { it.distance ?: Double.MAX_VALUE }?.id else stops.firstOrNull()?.id
 
     val available: List<ModeGroup> get() = ModeGroup.entries.filter { it in seen || it in filter.included }
 }
@@ -73,7 +83,8 @@ class NearbyViewModel(
         hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null)),
         less = io.github.elija7580.publit.data.NearbyPrefs.less(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null)),
         hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null)),
-        folded = io.github.elija7580.publit.data.NearbyPrefs.folded(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.FOLDED_KEY, null))))
+        folded = io.github.elija7580.publit.data.NearbyPrefs.folded(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.FOLDED_KEY, null)),
+        soonestFirst = prefs?.getBoolean(io.github.elija7580.publit.data.NearbyPrefs.SOONEST_KEY, false) ?: false))
     val state: StateFlow<NearbyState> = _state.asStateFlow()
 
     private var tracking: Job? = null
@@ -82,6 +93,9 @@ class NearbyViewModel(
     private var loadedCenter: LatLon? = null
     private var loadedAt = 0L
     private var loadedModes: String? = null
+
+    /** Fresh fixes while collected, for pages over Nearby that need one ("I'm already on board"). */
+    val fixes get() = location.fixes
 
     /** Call when the screen appears/disappears or the permission changes. */
     fun setActive(active: Boolean) {
@@ -139,6 +153,13 @@ class NearbyViewModel(
 
     fun refresh() { viewModelScope.launch { load(force = true) } }
 
+    /** #430: "Next departure first" on or off, kept on the device. */
+    fun toggleSoonestFirst() {
+        val on = !_state.value.soonestFirst
+        prefs?.edit()?.putBoolean(io.github.elija7580.publit.data.NearbyPrefs.SOONEST_KEY, on)?.apply()
+        _state.update { it.copy(soonestFirst = on) }
+    }
+
     // Departures of any stop, searched right on Nearby (wish #52, Publit#337, iOS NearbyStopSearch).
     private val _stopHits = MutableStateFlow<List<io.github.elija7580.publit.data.GeocodeMatch>>(emptyList())
     val stopHits: StateFlow<List<io.github.elija7580.publit.data.GeocodeMatch>> = _stopHits.asStateFlow()
@@ -152,7 +173,7 @@ class NearbyViewModel(
             delay(300)
             try {
                 val language = io.github.elija7580.publit.core.L10n.locale.language.ifEmpty { "en" }
-                _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.geocode(text.trim(), _state.value.fix?.coordinate, language))
+                _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.withTownStops(client.geocode(text.trim(), _state.value.fix?.coordinate, language), text.trim(), _state.value.fix?.coordinate, language))
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("stop search error ${e.javaClass.simpleName}") }
         }
     }

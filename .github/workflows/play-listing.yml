@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Play store listing
+
+# Writes title, short and full description of every language in fastlane/metadata/android/ to Google
+# Play (tools/play_listing.py). Without "apply" it only validates them with Google and discards the edit;
+# on a pull request it checks the lengths only. "apply" makes them live - only with Elija's OK.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Publish the listings on Google Play (otherwise validate only)"
+        type: boolean
+        default: false
+  pull_request:
+    paths: ["fastlane/metadata/android/**", "tools/play_listing.py"]
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q pyjwt cryptography requests
+      - name: Listings
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ github.event_name == 'workflow_dispatch' && secrets.PLAY_SERVICE_ACCOUNT_JSON || '' }}
+          APPLY: ${{ inputs.apply && '1' || '' }}
+        run: python3 tools/play_listing.py
+      - name: Report
+        if: always()
+        run: |
+          cat report.txt >> "$GITHUB_STEP_SUMMARY" || true
+          grep -q "STOP\|ERROR" report.txt && exit 1 || exit 0

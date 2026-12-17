@@ -17,6 +17,16 @@ struct PassImportView: View {
     @State private var choosingPhoto = false
     @State private var scanning = false
     @State private var readingTask: Task<Void, Never>?
+    /// The choice fits in a shorter sheet; reading and checking the ticket use the full height.
+    @State private var detent: PresentationDetent
+
+    init(tripId: String? = nil, sharedURL: URL? = nil) {
+        self.tripId = tripId
+        self.sharedURL = sharedURL
+        _detent = State(initialValue: sharedURL == nil ? Self.chooseDetent : .large)
+    }
+
+    private static let chooseDetent = PresentationDetent.fraction(0.6)
 
     enum Stage {
         case choose
@@ -53,6 +63,10 @@ struct PassImportView: View {
             }
         }
         .environment(\.liveBarInset, 0)
+        .presentationDetents([Self.chooseDetent, .large], selection: $detent)
+        .onChange(of: isChoosing) { _, choosing in
+            detent = choosing ? Self.chooseDetent : .large
+        }
         .onDisappear {
             if !scanning && !choosingFile && !choosingPhoto { readingTask?.cancel() }
         }
@@ -92,30 +106,61 @@ struct PassImportView: View {
         return true
     }
 
+    private var isChoosing: Bool {
+        if case .choose = stage { return true }
+        return false
+    }
+
+    /// Three ways in, under a small ticket; the privacy line with a lock under the card.
     private var chooser: some View {
         List {
             Section {
-                Button { choosingPhoto = true } label: {
-                    Label(L10n.t("Photo or screenshot"), systemImage: "photo.on.rectangle")
-                }
-                .accessibilityIdentifier("importPhoto")
-                Button { choosingFile = true } label: {
-                    Label(L10n.t("PDF, image or Wallet pass"), systemImage: "doc")
-                }
-                .accessibilityIdentifier("importFile")
+                TicketArt()
+                    .frame(maxWidth: .infinity)
+                    // Room for the drawing's shadow: the row clips what lies outside it.
+                    .padding(.vertical, 16)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
+            Section {
+                option(L10n.t("Photo or screenshot"), symbol: "photo.on.rectangle", id: "importPhoto") { choosingPhoto = true }
+                option(L10n.t("PDF, image or Wallet pass"), symbol: "doc", id: "importFile") { choosingFile = true }
                 if VNDocumentCameraViewController.isSupported {
-                    Button { scanning = true } label: {
-                        Label(L10n.t("Scan a paper ticket"), systemImage: "doc.viewfinder")
-                    }
+                    option(L10n.t("Scan a paper ticket"), symbol: "doc.viewfinder", id: "importScan") { scanning = true }
                 }
             } footer: {
-                Text("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.")
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "lock.fill").imageScale(.small).accessibilityHidden(true)
+                    Text("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.")
+                }
+                .padding(.top, 4)
             }
         }
         .inkList()
         .navigationTitle(L10n.t("Add ticket"))
         .screenTrail("Pass import")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// One way to add a ticket: symbol in a soft tile, the name, a chevron (like the Settings rows).
+    private func option(_ title: String, symbol: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                    .frame(width: 28, height: 28)
+                    .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityHidden(true)
+                Text(verbatim: title).foregroundStyle(Color.ink)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+        }
+        .accessibilityIdentifier(id)
     }
 
     private func open(_ url: URL) async {

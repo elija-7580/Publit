@@ -140,4 +140,33 @@ final class OnBoardPlanTests: XCTestCase {
         XCTAssertEqual(fresh.legs.count, 1)
         XCTAssertEqual(fresh.legs[0].to.name, "S4")
     }
+
+    // MARK: Follow a departure (wish #76)
+
+    func testFollowedDepartureRunsToTheEndOfTheLine() throws {
+        let it = try XCTUnwrap(OnBoardPlan.follow(try tram(), board: 1, now: time(1)))
+        XCTAssertEqual(it.id, "ride:1:5:T1")
+        XCTAssertEqual(it.legs.count, 1)
+        XCTAssertEqual(it.legs[0].from.name, "S1")
+        XCTAssertEqual(it.legs[0].to.name, "S5")
+        XCTAssertEqual(it.startTime, time(2))
+        XCTAssertEqual(it.endTime, time(10))
+        XCTAssertTrue(OnBoardPlan.isRide(it.id, of: "T1"))
+        XCTAssertFalse(OnBoardPlan.isRide(it.id, of: "T2"))
+    }
+
+    func testFollowedDepartureEndsAtTheGetOffStop() throws {
+        let it = try XCTUnwrap(OnBoardPlan.follow(try tram(), board: 1, getOff: 3, now: time(1)))
+        XCTAssertEqual(it.legs[0].to.name, "S3")
+        XCTAssertEqual(it.endTime, time(6))
+        // A get-off stop before the board (or out of range) is ignored.
+        XCTAssertEqual(OnBoardPlan.follow(try tram(), board: 2, getOff: 1, now: time(1))?.legs[0].to.name, "S5")
+        XCTAssertEqual(OnBoardPlan.follow(try tram(), board: 2, getOff: 9, now: time(1))?.legs[0].to.name, "S5")
+    }
+
+    func testDepartureThatHasLeftCannotBeFollowed() throws {
+        XCTAssertNil(OnBoardPlan.follow(try tram(), board: 1, now: time(2)))
+        XCTAssertNil(OnBoardPlan.follow(try tram(), board: 5, now: time(0)))
+        XCTAssertNil(OnBoardPlan.follow(try tram(), board: 7, now: time(0)))
+    }
 }

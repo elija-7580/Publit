@@ -136,7 +136,7 @@ struct LegChoiceRow: View {
                 }
                 Spacer(minLength: 8)
                 if current {
-                    Text("Your route").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Your route").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                 }
             }
             if rides.isEmpty {

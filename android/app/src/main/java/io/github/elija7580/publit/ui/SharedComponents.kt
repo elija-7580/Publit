@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -80,12 +81,12 @@ fun AlertsCard(alerts: List<io.github.elija7580.publit.data.Alert>) {
     InkCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             io.github.elija7580.publit.data.Alerts.folded(alerts, showsAll).forEach {
-                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             if (io.github.elija7580.publit.data.Alerts.needsFolding(alerts)) {
                 TextButton(onClick = { showsAll = !showsAll }) {
                     Text(if (showsAll) L10n.t("Show fewer alerts") else L10n.f("Show all alerts (%lld)", alerts.size),
-                        fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
             }
         }
@@ -215,8 +216,34 @@ fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = tr
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2)
     }
+}
+
+/**
+ * The primary action with its own content (a spinner while it works, two texts, a trailing arrow): the same key
+ * as [InkButton] with a text, so no screen builds a Material button of its own.
+ */
+@Composable
+fun InkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+              content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source, content = content)
+}
+
+/** The secondary action with its own content (see the [InkButton] with content). Replaces Material's outlined button. */
+@Composable
+fun SoftButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+               content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
+        elevation = null, interactionSource = source, content = content)
 }
 
 /** The secondary action next to an ink one or alone (iOS `.buttonStyle(.soft)`): a soft well with an ink label. */
@@ -230,7 +257,7 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
         elevation = null, interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2)
     }
 }
 
@@ -382,5 +409,58 @@ fun InkChip(text: String, selected: Boolean = false, onMap: Boolean = false,
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = fg)
         Text(text, color = fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/**
+ * A small drawing of a paper ticket (main part, perforation, stub with a code) at the top of "Add ticket"
+ * (iOS `TicketArt`). Decoration only.
+ */
+@Composable
+fun TicketArt(modifier: Modifier = Modifier, width: androidx.compose.ui.unit.Dp = 220.dp) {
+    val ink = LocalInk.current
+    val height = width * 0.42f
+    val stubShare = 0.3f
+    Box(modifier.size(width, height)) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val split = size.width * (1 - stubShare)
+            val notch = 9.dp.toPx()
+            val corner = 16.dp.toPx()
+            val outline = androidx.compose.ui.graphics.Path().apply {
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height,
+                    androidx.compose.ui.geometry.CornerRadius(corner)))
+            }
+            val notches = androidx.compose.ui.graphics.Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset(split, 0f), notch))
+                addOval(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset(split, size.height), notch))
+            }
+            val ticket = androidx.compose.ui.graphics.Path().apply {
+                op(outline, notches, androidx.compose.ui.graphics.PathOperation.Difference)
+            }
+            drawPath(ticket, ink.surface)
+            drawPath(ticket, ink.hairline, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            // Main part: operator with the yellow dot, the route, a detail line.
+            val left = 18.dp.toPx()
+            val gap = 9.dp.toPx()
+            val thin = 7.dp.toPx()
+            val bold = 9.dp.toPx()
+            val dot = 9.dp.toPx()
+            val top = (size.height - (dot + bold + thin + 2 * gap)) / 2
+            drawCircle(Signature, dot / 2, androidx.compose.ui.geometry.Offset(left + dot / 2, top + dot / 2))
+            fun bar(x: Float, y: Float, w: Float, h: Float, c: Color) = drawRoundRect(c,
+                androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(w, h),
+                androidx.compose.ui.geometry.CornerRadius(h / 2))
+            bar(left + dot + 6.dp.toPx(), top + (dot - thin) / 2, split * 0.34f, thin, ink.fill)
+            bar(left, top + dot + gap, split * 0.62f, bold, ink.ink)
+            bar(left, top + dot + gap + bold + gap, split * 0.44f, thin, ink.fill)
+            // Perforation between main part and stub.
+            drawLine(ink.muted.copy(alpha = 0.45f), androidx.compose.ui.geometry.Offset(split, 12.dp.toPx()),
+                androidx.compose.ui.geometry.Offset(split, size.height - 12.dp.toPx()), strokeWidth = 1.5.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx())))
+        }
+        Box(Modifier.align(Alignment.CenterEnd).width(width * stubShare).height(height), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.QrCode2, null, Modifier.size(height * 0.46f), tint = ink.ink)
+        }
     }
 }

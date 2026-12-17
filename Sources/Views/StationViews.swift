@@ -24,8 +24,13 @@ struct StopMap: View {
             if groups.count > 1 {
                 ForEach(groups) { g in
                     Annotation("", coordinate: g.coordinate.clCoordinate, anchor: .center) {
-                        PlatformPin(group: g, selected: selected == g.id)
-                            .onTapGesture { select(g) }
+                        Button { select(g) } label: {
+                            PlatformPin(group: g, selected: selected == g.id)
+                                // A small pin, a 44-pt touch area around it.
+                                .padding(8).contentShape(Rectangle()).padding(-8)
+                        }
+                        .buttonStyle(.pressable(scale: 0.92))
+                        .accessibilityAddTraits(selected == g.id ? .isSelected : [])
                     }
                 }
             } else {
@@ -264,7 +269,7 @@ struct ChangeGuideCard: View {
                     Image(systemName: m.symbol).font(.subheadline.weight(.semibold)).frame(width: 24)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(m.instruction(destination: guide.departing.from.name)).font(.subheadline)
-                        if let note = m.exitNote { Text(note).font(.caption.weight(.semibold)) }
+                        if let note = m.exitNote { Text(note).font(.footnote.weight(.semibold)) }
                     }
                 }
                 .accessibilityElement(children: .combine)

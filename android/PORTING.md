@@ -148,6 +148,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - Nearby: runde Tram-Taste in `WhereToRow` neben der Such-Taste (`onAboard`), auch im Karten-Layout; eine Taste statt einer Zeile, damit die Abfahrten nicht nach unten rutschen (Screenshot-Szene „nearby“). Anlass: Beta-Tester fand „Vom Fahrzeug aus planen“ nicht.
 - Texte aus dem iOS-Katalog (`upstream/IOS_COMMIT` = Head von Publit#326). What's new: Build 138 in `assets/ReleaseNotes.json`. Test `AboardTest` (Fälle aus `AboardTests.swift`). `versionName` unverändert. Nicht am Gerät getestet.
 - [x] Fix 09.12.2026 (verspäteter Zug bei Wien nicht angeboten): wie iOS `Aboard.lateSuspects`/`TripLive.withExtraSources`. Fahrzeuge ohne Transitous-Echtzeit, die laut Fahrplan in den letzten 30 min an dir vorbeikamen, werden bei den Zusatzquellen nachgefragt (`LiveOverlay.lookup`, Verspätung in `LiveTripMemory`, `LiveMap.build(known)`); Fahrt öffnen (`AboardScreen`), Aktualisieren der Fahrt (`TransitousClient.refresh`) und „Plan from this vehicle“ in der Live-Fahrt nutzen `TripLive.withExtraSources`. Tests in `AboardTest`.
+- [x] Neu 15.12.2026 (Build 168, „geht nicht wirklich“): `Aboard.candidates` sucht Fahrten, deren Weg nahe vorbeiführt und die laut Fahrplan gerade fällig sind (30 min vorher bis 4 min nachher), statt Fahrzeug-Positionen im 400-m-Kreis; `AboardScreen` holt einen frischen Fix (`NearbyViewModel.fixes`), gewählte verspätete Fahrt ohne Quelle bekommt die Differenz als Verspätung (`Aboard.estimated`). Ohne Richtungsfilter (Fix hat keine Fahrtrichtung).
 
 ## Optionale E-Mail bei Wünschen (2026-12-04, iOS Publit#333, Server publit-site#103)
 - [x] `WishesScreen` (`ui/Community.kt`): Feld „Your e-mail (optional)“ (E-Mail-Tastatur, ohne Autokorrektur), Hinweis „Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.“ und Link „Privacy policy“ (publit.eu/privacy/#wishes-email). `WishesClient.suggest(…, email)`, `isValidEmail` (gleiche Regeln wie iOS), Fehler `EMAIL` („This e-mail address does not look right …“, auch aus Server-Antwort 422 `email`).
@@ -646,3 +647,30 @@ So läuft es:
 - Nearby: Pfeil neben dem Stationsnamen klappt die Karte auf den Namen zusammen (`NearbyPrefs.FOLDED_KEY`, `NearbyViewModel.toggleFold`), gemerkt je Station (letzte 200).
 - Nearby: `CityPrefix.dominant` lässt die Stadt weg, die die meisten Stationen ringsum teilen („Wiesbaden Kirchgasse“ → „Kirchgasse“), `StationHeader(title =)`.
 - Routendetail: `LegSwipe` (Material3 `SwipeToDismissBox`) auf Fahrt-Karten: nach links „Next one“ (`SkipRide`), nach rechts „Go on another way“; die Karte springt zurück. Nicht auf einem Gerät getestet.
+
+## Stationsausgänge wie iOS (Dez. 2026, Build 170)
+
+- [x] `StationExits` wie iOS: Ausgänge mit Nummer **oder Namen** (`cleanName`, „Stephansplatz, Ausgang Graben“ → „Graben“), auch Türen ohne Schild; nach Metro-, S-Bahn- und Zugfahrten (`leavesStation`, vorher nur `SUBWAY`); beschilderte Türen gewinnen bei Gleichstand. Quelle zuerst Publits Datei `publit.eu/exits/v1/<Kachel>.json` (publit-site `tools/exits.py`, monatlich aus OSM), Overpass nur als Reserve. Cache `station-exits-v2.json` (v1 wird gelöscht).
+- [x] Eigener Ausgang: im Routendetail unter dem Fußweg aus der Station „Take exit …“ mit „Choose exit“/„Change exit“ (`StationExitRow`, `ui/TrainPart.kt`): alle beschilderten Ausgänge, „Choose automatically“, gemerkt je Station und Ziel (Prefs `preferredStationExits`, wie iOS), Markierung „Your exit“; gilt für Gehanweisungen, Live-Fahrt und Zugteil-Hinweis (`ExitAdvice.doorSaved`). Offen: Tür-Markierung auf der Karte der Live-Fahrt (iOS `ExitMark`).
+
+## Wünsche 75 und 77 (Dez. 2026, Build 172, Android 1.3.13)
+
+- [x] Haltestellensuche über jedes Wort (Wunsch #75, Publit#453): `SearchBias.needsTownSearch` / `town` / `addingTownStops`, `TransitousClient.withTownStops` (zweite Suche mit dem Ortsnamen, wenn keine Haltestelle in der Nähe alle Wörter trägt); in Planen und in der Suche in „In der Nähe“. Tests `PlaceSearchBiasTest` mit den iOS-Fixtures.
+- [x] Umstiegs-Warnung nur, wenn seit der Planung etwas passiert ist (Wunsch #77): `ChangeWatch.gotWorse` (≥ 60 s live verloren oder zu Fuß zu weit weg), `Change.onFoot`. Test `ChangeChanceTest.noAlertForATightChangeThatIsOnTime`.
+- iOS-only in diesem Build: #437 (in Abschnitten geplante Route nach Fahrplan-Update), Android hat kein `builtFrom`.
+
+## Live-Fahrt bei langer Reise (Dez. 2026, Build 173, Android 1.3.14)
+
+- [x] `TripGuide.check`: „You seem to be off the route.“ erst ab der Startzeit des Fußwegs (eine Stunden vorher gestartete Fahrt warnte sofort). Test `RidePositionTest.notOffTheRouteBeforeTheWalkIsDue`.
+- [x] Kachel „Trip overview“ nutzt `RouteLineChips` (jetzt `internal`) statt höchstens fünf `LineBadge`: alle Fahrten, Rest als „+n“.
+
+## UI-Politur nach Regelwerken (16./17.12.2026, Thread „Publit-UI gründlich polieren“, Publit PR #464)
+
+- [x] `InkButton`/`SoftButton` mit Inhalts-Slot; rohe Material-`Button`/`OutlinedButton` in acht Screens ersetzt. Absturz- und Standort-Hinweis über den Katalog statt fest deutsch.
+- [x] Einstellungs-Unterseiten ohne Abschnittstitel, der nur den Seitentitel wiederholt. Plan: „In Abschnitten planen“ als Kapsel wie „Halt hinzufügen“ (`FlowRow`).
+- [x] Routendetails wie iOS „Steps“: alle Schritte in einer Karte auf einem Strich, Zeiten links (`ui/RouteSteps.kt`: `StepRow`, `StepMark`, `StepRail`); Fahrt mit „Board at …“/„Get off at …“, Umstieg und Ausgang als Zeilen auf dem Strich; `StopLine` entfernt. „Choose exit“ steht nur noch einmal.
+- Nur kompiliert und Unit-Tests; Aussehen über `android-ui-audit.yml` prüfen (Szenen 11–14 route).
+- [x] Schriftskala wie iOS: 12/14/16 sp → 13/15/17 sp (191 Stellen in `ui/`), Material-Typografie in `ui/Theme.kt` passend (bodyLarge 17, bodyMedium/labelLarge 15, bodySmall 13). 10/11 sp bleiben für Abzeichen. Auf Abschneidungen prüfen.
+- [x] Einstellungs-Unterseiten: Schalter mit Symbol (`SwitchRow(icon, …)`), 17 Zeilen; Link-, Auswahl- und „Show less in Nearby“-Zeilen noch ohne.
+- Offen: Routenoptionen „Reset“/„Done“ als Tasten.
+

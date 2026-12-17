@@ -51,14 +51,9 @@ struct PublitNoticeCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(alignment: .topTrailing) {
-            Button(action: onDismiss) {
-                Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(Text("Dismiss"))
-            .accessibilityIdentifier("publitNoticeDismiss")
+            CloseKey(label: L10n.t("Dismiss"), look: .bare, action: onDismiss)
+                .padding(8)
+                .accessibilityIdentifier("publitNoticeDismiss")
         }
         .accessibilityIdentifier("publitNotice")
     }

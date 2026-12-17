@@ -384,16 +384,10 @@ struct PlanView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityValue(Text(verbatim: via.place.name))
                 .accessibilityIdentifier("viaStation")
-                Button { withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) } } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 28, height: 28)
-                        .background(Color.inkFill, in: Circle())
-                        .frame(width: 36, height: 40)
-                        .contentShape(Rectangle())
+                CloseKey(label: L10n.t("Remove via")) {
+                    withAnimation(.snappy(duration: 0.25)) { app.plan.removeVia(at: index) }
                 }
-                .accessibilityLabel(Text("Remove via"))
+                .frame(width: 36, height: 40)
                 .accessibilityIdentifier("viaRemove")
             }
             Menu {
@@ -438,48 +432,48 @@ struct PlanView: View {
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
+    @ViewBuilder
+    private func addStopKey(_ plan: PlanModel) -> some View {
+        if plan.canAddVia {
+            Button { picking = .via(nil) } label: {
+                HStack(spacing: 6) {
+                    if resolvingVia { ProgressView().controlSize(.small) } else {
+                        Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                    }
+                    Text("Add stop").lineLimit(1).fixedSize()
+                }
+                .font(.subheadline.weight(.semibold))
+                .cardChipLook()
+            }
+            .disabled(resolvingVia)
+            .accessibilityIdentifier("viaAdd")
+        }
+    }
+
+    private func sectionsKey(_ plan: PlanModel) -> some View {
+        Button { planningSections = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                    .font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
+                    .lineLimit(1).fixedSize()
+            }
+            .font(.subheadline.weight(.semibold))
+            .cardChipLook()
+        }
+        .accessibilityIdentifier("planInSections")
+    }
+
     /// Under the card's places: "Add stop" (while the server takes more) and "Plan in sections", which
     /// takes the places as they are, each part its own way to travel.
     @ViewBuilder
     private func addStopRow(_ plan: PlanModel) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                if plan.canAddVia {
-                    Button { picking = .via(nil) } label: {
-                        HStack(spacing: 6) {
-                            if resolvingVia { ProgressView().controlSize(.small) } else {
-                                Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                            }
-                            // One line: in German ("Halt hinzufügen") the capsule broke in two (UI audit Dec 2026).
-                            Text("Add stop").lineLimit(1).fixedSize()
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .cardChipLook()
-                    }
-                    .disabled(resolvingVia)
-                    .layoutPriority(1)
-                    .accessibilityIdentifier("viaAdd")
-                }
-                Button { planningSections = true } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                            .font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                        // Never cut off ("In Abschnitten pl…" next to the one-line "Halt hinzufügen", UI pass
-                        // Dec 2026): on one line where it fits, otherwise on two.
-                        let title = plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately")
-                        ViewThatFits(in: .horizontal) {
-                            Text(verbatim: title).lineLimit(1).fixedSize()
-                            Text(verbatim: title).lineLimit(2).multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .cardChipLook()
-                }
-                .accessibilityIdentifier("planInSections")
-                // Both keys from the left (Dec 2026): with two stops (no more "Add stop") the other one stood
-                // alone on the right, under an empty gap.
-                Spacer(minLength: 0)
+            // Side by side where both fit on one line each; otherwise one under the other. Squeezed into
+            // one row, "In Abschnitten planen" was cut to "In Abschnitt…" (UI audit Dec 2026, German).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { addStopKey(plan); sectionsKey(plan); Spacer(minLength: 0) }
+                VStack(alignment: .leading, spacing: 8) { addStopKey(plan); sectionsKey(plan) }
             }
             .buttonStyle(.borderless)
             if let viaMissing {
@@ -722,7 +716,7 @@ struct PlanView: View {
             HStack(spacing: 6) {
                 if let region {
                     Text(verbatim: region.title)
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(.secondary)
                         .lineLimit(1)
                         .accessibilityIdentifier("resultsRegion")
                     if !its.isEmpty, plan.updatedAt != nil {
@@ -880,7 +874,9 @@ struct ItineraryRow: View {
             if let shaky {
                 return (shaky.isEstimate ? L10n.f("Change at %@ may be tight", shaky.stopName)
                             : L10n.f("Change at %@: %lld %% chance", shaky.stopName, shaky.percent),
-                        shaky.level == .risky ? Color.danger : Color.delay)
+                        // Orange: a change that may not work is a warning. Red stays for what is
+                        // broken (missed, cancelled), docs/design §1.4 (tester feedback Dec 2026).
+                        Color.delay)
             }
             if itinerary.transitLegs.contains(where: { !$0.serviceAlerts.isEmpty || $0.isReplacementBus }) {
                 return (L10n.t("Service changes on this route"), Color.delay)

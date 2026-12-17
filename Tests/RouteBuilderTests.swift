@@ -109,6 +109,31 @@ final class RouteBuilderTests: XCTestCase {
         XCTAssertEqual(built.transfers, 1)
     }
 
+    /// #437: overnight the feed gave every trip a new ID. The refresh still returns the same rides,
+    /// so the route keeps updating; another line or another time is still refused.
+    func testRefreshSurvivesNewTripIdsAfterATimetableUpdate() throws {
+        let a = try planned()
+        let b = route("B", [try leg("SUBWAY", 2, 4, start: 25, end: 33)])
+        let built = try XCTUnwrap(RouteBuilder.splice(a, at: 2, with: b))
+        var walk = try leg("WALK", 0, 1, start: 1, end: 5)
+        walk.from = try TransitousClient.makeDecoder().decode(Place.self, from: Data(#"{"name":"START","lat":48,"lon":16}"#.utf8))
+        let newA = route("A2", [walk, try leg("BUS", 1, 2, start: 6, end: 16, delay: 2, trip: "new-bus"),
+                                try leg("TRAM", 2, 3, start: 20, end: 30, trip: "new-tram"), try leg("WALK", 3, 4, start: 30, end: 34)])
+        let newB = route("B2", [try leg("SUBWAY", 2, 4, start: 25, end: 33, trip: "new-subway")])
+        let fresh = try XCTUnwrap(RouteBuilder.refreshed(built, with: ["A": newA, "B": newB]))
+        XCTAssertEqual(fresh.id, built.id)
+        XCTAssertEqual(fresh.legs.compactMap(\.tripId), ["new-bus", "new-subway"])
+        XCTAssertEqual(fresh.legs[1].endTime, time(18))
+        // Refreshing again with the new IDs works as before.
+        XCTAssertNotNil(RouteBuilder.refreshed(fresh, with: ["A2": newA, "B2": newB]))
+        // Another departure of the line is not the same ride.
+        let later = route("B3", [try leg("SUBWAY", 2, 4, start: 30, end: 38, trip: "later")])
+        XCTAssertNil(RouteBuilder.refreshed(built, with: ["A": newA, "B": later]))
+        // Another vehicle between the same stops neither.
+        let other = route("B4", [try leg("BUS", 2, 4, start: 25, end: 33, trip: "bus")])
+        XCTAssertNil(RouteBuilder.refreshed(built, with: ["A": newA, "B": other]))
+    }
+
     func testLiveTimesAreRefreshedPartByPart() throws {
         let a = try planned()
         let b = route("B", [try leg("SUBWAY", 2, 4, start: 25, end: 33)])

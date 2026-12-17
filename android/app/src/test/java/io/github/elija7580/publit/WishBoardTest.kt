@@ -136,6 +136,17 @@ class WishBoardTest {
         return StopGroup(id, name, LatLon(lat, 16.0), listOf(id), times, null)
     }
 
+    /** #430: late in the evening the stop where something still leaves comes first, not the closest one. */
+    @Test fun nextDepartureFirstOrdersByWhatYouCanStillCatch() {
+        val far = group("a", "Kirche", 48.0, listOf("BUS")).copy(distance = 1200.0)
+        val here = group("b", "Hauptplatz", 48.01, listOf("BUS", "BUS")).copy(distance = 30.0)
+        val close = group("c", "Schule", 48.02, listOf("BUS", "BUS", "TRAM")).copy(distance = 100.0)
+        val closer = group("d", "Post", 48.03, listOf("BUS")).copy(distance = 10.0)
+        assertEquals(time(2), NearbyPrefs.nextCatchable(close, time(0)))
+        assertNull(NearbyPrefs.nextCatchable(far, time(0)))
+        assertEquals(listOf("d", "b", "c", "a"), NearbyPrefs.bySoonest(listOf(far, here, close, closer), time(0)).map { it.id })
+    }
+
     /** Tester feedback 12.12.2026: a citizens' bus fills the board at home. */
     @Test fun hiddenLineLeavesNearbyOnlyAroundWhereItWasHidden() {
         val stop = group("a", "Hauptplatz", 48.0, listOf("BUS", "BUS", "REGIONAL_RAIL")) // lines "0", "1" (bus), "2" (train)

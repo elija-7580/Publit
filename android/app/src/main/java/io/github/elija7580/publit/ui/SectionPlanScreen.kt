@@ -261,7 +261,7 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
                                 modifier = Modifier.padding(start = 30.dp, top = 6.dp, bottom = 8.dp).heightIn(min = 34.dp)) {
                                 Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
-                                    Text(" " + L10n.t("Add a stop in between"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(" " + L10n.t("Add a stop in between"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -280,8 +280,7 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
             enter = if (reduceMotion) EnterTransition.None else slideInVertically { it } + fadeIn(),
             exit = if (reduceMotion) ExitTransition.None else slideOutVertically { it } + fadeOut()) {
             val shown = lastRoute[0] ?: return@AnimatedVisibility
-            Button(onClick = { onOpen(shown) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp),
-                shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
+            InkButton(onClick = { onOpen(shown) }, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 52.dp)) {
                 Text(Fmt.time(shown.startTime, shown.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(shown.endTime, shown.legs.lastOrNull()?.to?.tz),
                     fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 Text(L10n.t("Show route"), fontWeight = FontWeight.SemiBold)
@@ -411,10 +410,10 @@ private fun JourneyCard(model: SectionPlanModel) {
             model.lateStops.forEach { i -> SectionWarn(L10n.f("Too late at %@", model.stops.getOrNull(i)?.place?.title ?: "")) }
             model.missedSections.forEach { i -> SectionWarn(L10n.f("Section %lld: the kept connection can no longer be reached.", i + 1)) }
         }
-        !model.isComplete -> Text(L10n.t("Choose a place for each stop."), color = ink.muted, fontSize = 14.sp)
+        !model.isComplete -> Text(L10n.t("Choose a place for each stop."), color = ink.muted, fontSize = 15.sp)
         model.isLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(color = ink.ink, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-            Text("  " + L10n.t("Plan in sections"), color = ink.muted, fontSize = 14.sp)
+            Text("  " + L10n.t("Plan in sections"), color = ink.muted, fontSize = 15.sp)
         }
         model.missedSections.isNotEmpty() -> SectionWarn(L10n.f("Section %lld: the kept connection can no longer be reached.", model.missedSections.first() + 1))
         else -> model.sections.indexOfFirst { it.state == SectionState.FAILED || it.state == SectionState.EMPTY }.takeIf { it >= 0 }?.let { i ->

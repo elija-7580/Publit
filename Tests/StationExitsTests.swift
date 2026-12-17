@@ -152,6 +152,52 @@ final class StationExitsTests: XCTestCase {
         XCTAssertFalse(arrived, "nothing new arrives: it was all on disk")
         XCTAssertEqual(later.entrances(for: leg)?.first?.label, "B2")
     }
+
+    /// Exits come from Publit's own monthly file (publit.eu/exits/v1/<tile>.json) first; Overpass is not asked.
+    func testExitsFromPublitsOwnFile() async throws {
+        let it = try munich()
+        let leg = it.legs[4]
+        let at = leg.from.coordinate
+        XCTAssertEqual(StationExits.tileKey(LatLon(lat: 48.2085, lon: 16.3721)), "192_65")
+        XCTAssertEqual(StationExits.tileKey(LatLon(lat: 40.4169, lon: -3.7035)), "161_-15")
+        TileProtocol.body = """
+        {"v":1,"date":"2026-12-15","license":"ODbL-1.0","entrances":[
+        {"id":31,"lat":\(at.lat + 0.0005),"lon":\(at.lon),"ref":"B2","name":"Ausgang Nord"},
+        {"id":32,"lat":\(at.lat),"lon":\(at.lon + 0.0005),"name":"Stephansplatz, Ausgang Graben"},
+        {"id":33,"lat":\(at.lat + 0.02),"lon":\(at.lon),"ref":"Z"}]}
+        """
+        TileProtocol.asked = []
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [TileProtocol.self]
+        let exits = StationExits(session: URLSession(configuration: cfg))
+        let arrived = await exits.load(it)
+        XCTAssertTrue(arrived)
+        let found = try XCTUnwrap(exits.entrances(for: leg))
+        XCTAssertEqual(found.map(\.label), ["B2", "Graben"], "the far door is another station's")
+        XCTAssertEqual(TileProtocol.asked.first?.host, "publit.eu")
+        XCTAssertEqual(TileProtocol.asked.first?.lastPathComponent, StationExits.tileKey(at) + ".json")
+        XCTAssertFalse(TileProtocol.asked.contains { $0.host?.contains("overpass") == true })
+    }
+}
+
+/// Serves `body` for publit.eu, fails everything else.
+private final class TileProtocol: URLProtocol {
+    static var body = ""
+    static var asked: [URL] = []
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard let url = request.url else { return }
+        Self.asked.append(url)
+        guard url.host == "publit.eu" else {
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)); return
+        }
+        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(Self.body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }
 
 private final class FailingProtocol: URLProtocol {

@@ -31,7 +31,7 @@ object ChangeRiskNotifier {
             val pace = speed ?: SmartRouting.prefs?.getFloat(SmartRouting.MEASURED_SPEED, 0f)?.toDouble()?.takeIf { it > 0.3 } ?: 1.3
             changes = changes.map { c ->
                 val table = DelayHistoryStore.table(DelayHistory.country(c.outgoing.routeId))
-                ChangeWatch.onFoot(c, here, now, pace, table)?.let { p -> c.copy(chance = minOf(c.chance, p)) } ?: c
+                ChangeWatch.onFoot(c, here, now, pace, table)?.let { p -> c.copy(chance = minOf(c.chance, p), onFoot = p < ChangeWatch.THRESHOLD) } ?: c
             }
         }
         for (c in ChangeWatch.due(changes, ChangeWatch.warned(), now)) {

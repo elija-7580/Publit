@@ -24,8 +24,10 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Sensors
@@ -125,6 +127,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "location.north.line" to { Icons.Filled.Navigation },
     "scope" to { Icons.Filled.GpsFixed },
     "hand.draw" to { Icons.Filled.PanTool },
+    "hand.tap" to { Icons.Filled.TouchApp },
     "list.bullet.rectangle" to { Icons.AutoMirrored.Filled.ListAlt },
     "square.on.square" to { Icons.Filled.ContentCopy },
     "square.grid.2x2" to { Icons.Filled.Widgets },
@@ -146,6 +149,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "calendar" to { Icons.Filled.Event },
     "moon" to { Icons.Filled.NightsStay },
     "bell" to { Icons.Filled.NotificationsActive },
+    "magnifyingglass" to { Icons.Filled.Search },
     "figure.walk" to { Icons.AutoMirrored.Filled.DirectionsWalk },
     "bolt" to { Icons.Filled.Bolt },
     "door" to { Icons.Filled.MeetingRoom },
@@ -262,8 +266,8 @@ private fun NoteRow(item: ReleaseNotes.Item, languages: List<String>) {
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(ReleaseNotes.localized(item.title, languages), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            Text(ReleaseNotes.localized(item.text, languages), color = ink.muted, fontSize = 14.sp)
+            Text(ReleaseNotes.localized(item.title, languages), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(ReleaseNotes.localized(item.text, languages), color = ink.muted, fontSize = 15.sp)
         }
     }
 }

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 import SwiftUI
 
-/// "I'm already on board" from Nearby: the vehicles around you, nearest first. Tap yours and you are
+/// "I'm already on board" from Nearby: the runs passing where you are, likeliest first (`Aboard`). Tap yours and you are
 /// straight at "Where to?" of "Plan from this vehicle", without finding its stop and departure first
 /// (beta tester feedback, 02.12.2026; the vehicle list is the live map's, idea of the whole: BudapestGO).
 struct AboardView: View {
@@ -45,7 +45,7 @@ struct AboardView: View {
                                 .accessibilityIdentifier("aboardVehicle")
                         }
                     } footer: {
-                        Text("Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest.")
+                        Text("Pick the one you are sitting in: the lines passing where you are, the likeliest first.")
                     }
                 }
                 .inkList()
@@ -54,7 +54,13 @@ struct AboardView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
                 }
-                .task(id: location.coordinate == nil) { await load() }
+                // GPS as precise as it gets while this is open: the runs are told apart by where on
+                // the tracks you are.
+                .task(id: location.hasFix) {
+                    location.setPrecise(true)
+                    await load()
+                }
+                .onDisappear { location.setPrecise(false) }
                 .refreshable { await load() }
                 .screenTrail("Aboard")
             }
@@ -67,13 +73,13 @@ struct AboardView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: L10n.f("Next stop: %@", c.vehicle.nextStop))
                     .font(.subheadline.weight(.semibold))
-                Text(verbatim: L10n.f("%@ away", Fmt.distance(meters: c.meters)))
+                Text(verbatim: L10n.f("Here at %@ by the timetable", Fmt.time(c.scheduledHere)))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
             if opening == c.id { ProgressView() }
             else if c.vehicle.delayMinutes >= 1 {
-                Text(L10n.f("%lld min late", c.vehicle.delayMinutes)).font(.caption.weight(.semibold)).foregroundStyle(Color.delay)
+                Text(L10n.f("%lld min late", c.vehicle.delayMinutes)).font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
             }
         }
         .contentShape(Rectangle())
@@ -81,9 +87,11 @@ struct AboardView: View {
     }
 
     private func load() async {
-        guard let here = location.coordinate else { return }
+        // A fix from a few minutes ago is kilometres back in a train (the system's last one can be
+        // five minutes old): wait for a fresh one.
+        guard let here = await location.freshCoordinate(maxAge: 20, wait: 8) else { return }
         do {
-            candidates = try await Aboard.load(here: here)
+            candidates = try await Aboard.load(here: here, accuracy: location.accuracy, course: course)
             errorMessage = nil
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
@@ -92,12 +100,20 @@ struct AboardView: View {
         loaded = true
     }
 
+    /// Your direction of travel, when the phone is moving and knows it well: leaves out the other direction.
+    private var course: Double? {
+        guard let l = location.location, l.speed >= 3, l.course >= 0, l.courseAccuracy >= 0, l.courseAccuracy <= 45 else { return nil }
+        return l.course
+    }
+
     private func open(_ c: Aboard.Candidate) async {
         opening = c.id
         defer { opening = nil }
         do {
             // Late without live times from Transitous (Austria): the extra sources' delay, so the ride
             // counts from where the vehicle really is.
+            // Late with no source knowing it: you sitting in it says how late it is.
+            if let k = Aboard.estimated(c) { LiveTripMemory.shared.note(k, tripId: c.id) }
             let fetched = try await TransitousClient.shared.trip(id: c.vehicle.id)
             let trip = await TripLive.withExtraSources(fetched)
             guard let leg = trip.legs.first(where: \.isTransit),

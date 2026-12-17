@@ -45,34 +45,52 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
-import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.Aboard
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.TransitousClient
+import io.github.elija7580.publit.data.LiveTripMemory
 import io.github.elija7580.publit.data.TripLive
+import io.github.elija7580.publit.location.Fix
+import io.github.elija7580.publit.location.LocationRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 
 /**
- * "I'm already on board" from Nearby (AboardView on iOS, Publit#326): the vehicles around you, nearest first.
+ * "I'm already on board" from Nearby (AboardView on iOS, Publit#326): the runs passing where you are, likeliest first
+ * (`Aboard`).
  * Tap yours and "Plan from this vehicle" opens straight at "Where to?", without finding its stop and departure
  * first (beta tester feedback, 02.12.2026).
  */
 @Composable
-fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, onPick: (Leg, String) -> Unit) {
+fun AboardScreen(client: TransitousClient, last: Fix?, fixes: Flow<Fix>, onBack: () -> Unit, onPick: (Leg, String) -> Unit) {
     val ink = LocalInk.current
     val scope = rememberCoroutineScope()
     var candidates by remember { mutableStateOf(emptyList<Aboard.Candidate>()) }
     var loaded by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var opening by remember { mutableStateOf<String?>(null) }
+    var here by remember { mutableStateOf(last) }
 
-    LaunchedEffect(here == null) {
-        val at = here ?: return@LaunchedEffect
+    LaunchedEffect(Unit) {
+        // Nearby's last fix can be minutes old (or the system's last known one, older still): kilometres back in a
+        // train. A fresh one first, up to a few seconds; Nearby's own updates stop while this page is open.
+        val fresh = withTimeoutOrNull(8_000) {
+            fixes.onEach { here = it }.first { LocationRepository.ageSeconds(it) < 20 && it.accuracy <= 150 }
+        }
+        val at = (fresh ?: here)?.takeIf { LocationRepository.ageSeconds(it) < 120 } ?: run {
+            if (here == null) return@LaunchedEffect
+            error = L10n.t("Waiting for your location…")
+            loaded = true
+            return@LaunchedEffect
+        }
         try {
-            candidates = Aboard.load(client, at)
+            candidates = Aboard.load(client, at.coordinate, at.accuracy.toDouble())
             error = null
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             error = e.message ?: e.javaClass.simpleName
@@ -109,6 +127,8 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                                     try {
                                         // Late without live times from Transitous (Austria): the extra sources' delay,
                                         // so the ride counts from where the vehicle really is (09.12.2026).
+                                        // Late with no source knowing it: you sitting in it says how late it is.
+                                        Aboard.estimated(c)?.let { LiveTripMemory.shared.note(it, c.id) }
                                         val ride = OnBoardPlan.vehicleRide(TripLive.withExtraSources(client.trip(c.id)), Instant.now())
                                         if (ride == null) error = L10n.t("This ride has ended.") else onPick(ride, c.vehicle.name)
                                     } catch (e: CancellationException) { throw e } catch (e: Exception) {
@@ -120,7 +140,7 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(L10n.f("Next stop: %@", c.vehicle.nextStop), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1)
-                                    Text(L10n.f("%@ away", Fmt.distance(c.meters)), color = ink.muted, fontSize = 13.sp)
+                                    Text(L10n.f("Here at %@ by the timetable", Fmt.time(c.scheduledHere)), color = ink.muted, fontSize = 13.sp)
                                 }
                                 if (opening == c.id) CircularProgressIndicator(Modifier.size(20.dp), color = ink.ink, strokeWidth = 2.dp)
                                 else if (c.vehicle.delayMinutes >= 1) Text(L10n.f("%lld min late", c.vehicle.delayMinutes), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -130,8 +150,8 @@ fun AboardScreen(client: TransitousClient, here: LatLon?, onBack: () -> Unit, on
                 }
             }
             item("note") {
-                Text(L10n.t("Pick the one you are sitting in. Positions are estimated, so yours may not be the nearest."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp))
+                Text(L10n.t("Pick the one you are sitting in: the lines passing where you are, the likeliest first."),
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp))
             }
         }
     }

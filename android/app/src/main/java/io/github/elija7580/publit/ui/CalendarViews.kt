@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.Event
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -78,7 +79,7 @@ internal fun AppointmentRow(a: CalendarAppointment, resolving: Boolean, onClick:
         Column(Modifier.width(58.dp).background(ink.fill, RoundedCornerShape(10.dp)).padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(day(a.start).uppercase(), color = ink.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(Fmt.time(a.start), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(Fmt.time(a.start), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -146,7 +147,7 @@ fun CalendarPlanSection(vm: PlanViewModel, saved: List<SavedPlace>) {
                     Column {
                         Text(L10n.t("Your appointments as destinations"), fontWeight = FontWeight.SemiBold)
                         Text(L10n.t("Publit suggests routes to upcoming events that have a place, so you arrive on time. Your calendar is read on this device only."),
-                            color = ink.muted, fontSize = 14.sp)
+                            color = ink.muted, fontSize = 15.sp)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -178,9 +179,9 @@ fun AppointmentBanner(state: PlanState) {
             Text("${a.displayTitle} · ${Fmt.time(a.start)}", fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (best != null) {
                 Text(L10n.f("Leave by %@ to arrive %lld min early", Fmt.time(best.startTime, best.legs.firstOrNull()?.from?.tz),
-                    CalendarTrips.ARRIVE_EARLY_SECONDS / 60), color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    CalendarTrips.ARRIVE_EARLY_SECONDS / 60), color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             } else if (state.routes.isNotEmpty()) {
-                Text(L10n.f("No connection arrives before %@", Fmt.time(a.start)), color = ink.delay, fontSize = 14.sp)
+                Text(L10n.f("No connection arrives before %@", Fmt.time(a.start)), color = ink.delay, fontSize = 15.sp)
             }
         }
     }
@@ -201,7 +202,7 @@ fun CalendarSettingsSection() {
     OptionGroup(L10n.t("Calendar"),
         if (blocked) L10n.t("Calendar access is off for Publit. Turn it on in the Settings app.")
         else L10n.t("Publit suggests routes to upcoming events that have a place, so you arrive on time. Your calendar is read on this device only.")) {
-        SwitchRow(L10n.t("Suggest appointments as destinations"), on) { want ->
+        SwitchRow(androidx.compose.material.icons.Icons.Filled.Event, L10n.t("Suggest appointments as destinations"), on) { want ->
             if (!want) { CalendarSuggestions.setEnabled(ctx, false); on = false }
             else if (CalendarSuggestions.hasPermission(ctx)) { CalendarSuggestions.setEnabled(ctx, true); on = true }
             else { prefs.edit().putBoolean(CalendarTrips.ENABLED_KEY, true).apply(); ask.launch(Manifest.permission.READ_CALENDAR) }

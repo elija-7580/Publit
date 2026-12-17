@@ -49,6 +49,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
@@ -251,7 +253,7 @@ private fun ValidityBadge(v: TicketPass.Validity, fg: Color) {
         TicketPass.Validity.Unknown -> return
     }
     Row(Modifier.background(fg.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(13.dp), tint = fg); Spacer(Modifier.width(4.dp)); Text(text, color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Icon(icon, null, Modifier.size(13.dp), tint = fg); Spacer(Modifier.width(4.dp)); Text(text, color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -272,7 +274,7 @@ fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: 
     val fg = hexColor(p.style.foreground); val label = hexColor(p.style.label)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
-            code == null -> Text(if (p.document != null) L10n.t("No code found. Show the original instead.") else L10n.t("No code"), color = fg, fontSize = 14.sp)
+            code == null -> Text(if (p.document != null) L10n.t("No code found. Show the original instead.") else L10n.t("No code"), color = fg, fontSize = 15.sp)
             bmp != null -> Box(Modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(12.dp).then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
                 Image(bmp!!.asImageBitmap(), L10n.f("%@ code", code.format.title),
                     Modifier.fillMaxWidth(if (code.format.isSquare) 0.75f else 1f).heightIn(max = if (big) 600.dp else 260.dp), contentScale = ContentScale.Fit,
@@ -280,7 +282,7 @@ fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: 
             }
             else -> CircularProgressIndicator(color = fg)
         }
-        code?.message?.takeIf { code.format.isLinear }?.let { Text(it, color = label, fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
+        code?.message?.takeIf { code.format.isLinear }?.let { Text(it, color = label, fontSize = 13.sp, fontFamily = FontFamily.Monospace) }
     }
 }
 
@@ -516,12 +518,12 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
             Text(L10n.t("Add ticket"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
         val pg = pages
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 busy -> Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     LogoLoader(L10n.t("Reading ticket…"))
                 }
-                pg != null -> {
+                pg != null -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(L10n.t("Which page is the ticket?"), fontWeight = FontWeight.SemiBold)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items((0 until pg.second).toList()) { i ->
@@ -536,27 +538,48 @@ fun PassImportScreen(store: PassStore, tripId: String?, onBack: () -> Unit, onRe
                     }
                 }
                 else -> {
-                    ImportOption(Icons.Filled.Description, L10n.t("PDF, image or Wallet pass")) {
-                        file.launch(arrayOf("application/pdf", "image/*", "application/vnd.apple.pkpass", "application/vnd-com.apple.pkpass", "application/zip", "application/octet-stream"))
+                    // Three ways in, under a small ticket; the privacy line with a lock under the card (PassImportView on iOS).
+                    TicketArt(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
+                    InkCard {
+                        ImportOption(Icons.Filled.Image, L10n.t("Photo or screenshot")) { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                        HorizontalDivider(Modifier.padding(start = 56.dp), color = ink.hairline)
+                        ImportOption(Icons.Filled.Description, L10n.t("PDF, image or Wallet pass")) {
+                            file.launch(arrayOf("application/pdf", "image/*", "application/vnd.apple.pkpass", "application/vnd-com.apple.pkpass", "application/zip", "application/octet-stream"))
+                        }
+                        if (TicketVision.canScanPaper) {
+                            HorizontalDivider(Modifier.padding(start = 56.dp), color = ink.hairline)
+                            ImportOption(Icons.Filled.DocumentScanner, L10n.t("Scan a paper ticket")) {
+                                val activity = ctx as? Activity ?: return@ImportOption
+                                TicketVision.startPaperScan(activity, { scanner.launch(androidx.activity.result.IntentSenderRequest.Builder(it).build()) }) { e -> error = e }
+                            }
+                        }
                     }
-                    ImportOption(Icons.Filled.Image, L10n.t("Photo or screenshot")) { photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                    if (TicketVision.canScanPaper) ImportOption(Icons.Filled.DocumentScanner, L10n.t("Scan a paper ticket")) {
-                        val activity = ctx as? Activity ?: return@ImportOption
-                        TicketVision.startPaperScan(activity, { scanner.launch(androidx.activity.result.IntentSenderRequest.Builder(it).build()) }) { e -> error = e }
+                    error?.let { Text(it, color = ink.danger, modifier = Modifier.padding(horizontal = 28.dp)) }
+                    Row(Modifier.padding(horizontal = 28.dp), verticalAlignment = Alignment.Top) {
+                        Icon(Icons.Filled.Lock, null, Modifier.padding(top = 2.dp).size(13.dp), tint = ink.muted)
+                        Spacer(Modifier.width(6.dp))
+                        Text(L10n.t("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.").replace("iPhone", "Android"),
+                            color = ink.muted, fontSize = 13.sp)
                     }
-                    error?.let { Text(it, color = ink.danger) }
-                    Text(L10n.t("Publit reads the ticket on your iPhone. Nothing is uploaded. Codes that change every few seconds only work in the operator's app.").replace("iPhone", "Android"),
-                        color = ink.muted, fontSize = 13.sp)
                 }
             }
         }
     }
 }
 
+/** One way to add a ticket: symbol in a soft tile, the name, a chevron (like the Settings rows). */
 @Composable
 private fun ImportOption(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(14.dp), color = LocalInk.current.surface, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, null); Spacer(Modifier.width(12.dp)); Text(title, fontSize = 16.sp) }
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().pressClick(source, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(ink.fill), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(16.dp), tint = ink.ink)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(title, fontSize = 17.sp, color = ink.ink, modifier = Modifier.weight(1f))
+        Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
 
@@ -620,7 +643,7 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                     lines.take(40).forEach { line ->
                         var menu by remember { mutableStateOf(false) }
                         Box {
-                            Text(line, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().clickable { menu = true }.padding(horizontal = 16.dp, vertical = 8.dp))
+                            Text(line, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().clickable { menu = true }.padding(horizontal = 16.dp, vertical = 8.dp))
                             DropdownMenu(menu, { menu = false }) {
                                 TicketField.entries.forEach { f -> DropdownMenuItem({ Text(f.title) }, {
                                     menu = false
@@ -704,10 +727,10 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                     val c = p.barcode
                     Text(if (c == null) (if (p.document != null) L10n.t("No code found on this page. Publit shows the original instead.") else L10n.t("No code"))
                         else c.format.title + if (!c.format.canRedraw) " · " + L10n.t("This code is shown exactly as on the original ticket.") else "",
-                        fontSize = 14.sp, modifier = Modifier.padding(16.dp))
+                        fontSize = 15.sp, modifier = Modifier.padding(16.dp))
                     val codes = initial.scan?.barcodes.orEmpty()
                     if (codes.size > 1) codes.forEach { b ->
-                        Text(b.format.title + " · " + (b.message?.take(24) ?: "…"), fontSize = 14.sp, fontWeight = if (b == c) FontWeight.Bold else FontWeight.Normal,
+                        Text(b.format.title + " · " + (b.message?.take(24) ?: "…"), fontSize = 15.sp, fontWeight = if (b == c) FontWeight.Bold else FontWeight.Normal,
                             modifier = Modifier.fillMaxWidth().clickable { p = p.copy(barcode = b) }.padding(horizontal = 16.dp, vertical = 8.dp))
                     }
                     if (c != null) TextButton({ p = p.copy(barcode = null) }) { Text(L10n.t("Remove code"), color = ink.danger) }
@@ -753,7 +776,7 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
     val list = remember(all, tripId, at) { store.forTrip(tripId, at) }
     Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(L10n.t("Tickets"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp))
-        if (list.isEmpty()) Text(L10n.t("No ticket for this trip"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(start = 16.dp))
+        if (list.isEmpty()) Text(L10n.t("No ticket for this trip"), color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp))
         // The default ticket when it is valid for this trip, else the trip's own, else one with a code (QuickTicketToolbar on iOS).
         val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
         var defaultId by remember { mutableStateOf(prefs.getString("defaultPassId", "") ?: "") }
@@ -766,7 +789,7 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
             if (list.size > 1) Row(Modifier.fillMaxWidth().clickable { defaultId = p.id; prefs.edit().putString("defaultPassId", p.id).apply() }.padding(horizontal = 16.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = p.id == chosen?.id, onClick = { defaultId = p.id; prefs.edit().putString("defaultPassId", p.id).apply() })
-                Text(L10n.t("Default ticket"), fontSize = 14.sp, color = ink.muted)
+                Text(L10n.t("Default ticket"), fontSize = 15.sp, color = ink.muted)
             }
         }
         Surface(onClick = onAdd, shape = RoundedCornerShape(14.dp), color = ink.surface, modifier = Modifier.fillMaxWidth()) {

@@ -73,12 +73,10 @@ struct LiveTripBar: View {
             .accessibilityIdentifier("liveTripBar")
             if started {
                 // Ends the trip, not only the bar: reminders, Live Activity and watch stop with it.
-                Button { hiddenId = trip.id; Task { await TripSession.stop(trip, in: trips) } } label: {
-                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Color.onInk.opacity(0.7))
-                        .frame(width: 28, height: 32).contentShape(Rectangle())
+                CloseKey(label: L10n.t("End trip"), look: .bare, tint: Color.onInk.opacity(0.7)) {
+                    hiddenId = trip.id
+                    Task { await TripSession.stop(trip, in: trips) }
                 }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(Text("End trip"))
                 .accessibilityIdentifier("liveTripBarEnd")
             } else {
                 if status.phase != .arrived && status.phase != .cancelled {
@@ -92,12 +90,7 @@ struct LiveTripBar: View {
                     .accessibilityLabel(Text("Start trip"))
                     .accessibilityIdentifier("liveTripBarStart")
                 }
-                Button { hiddenId = trip.id } label: {
-                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                        .frame(width: 28, height: 32).contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(Text("Hide"))
+                CloseKey(label: L10n.t("Hide"), look: .bare) { hiddenId = trip.id }
             }
         }
         .padding(.horizontal, 12).padding(.vertical, started ? 10 : 8)
@@ -158,7 +151,7 @@ struct LiveTripBar: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
                     Circle().fill(status.phase == .cancelled ? Color.danger : Color.live).frame(width: 6, height: 6)
-                    Text("Live trip").font(.caption2.weight(.bold)).textCase(.uppercase)
+                    Text("Live trip").font(.caption2.weight(.bold))
                         .foregroundStyle(Color.onInk.opacity(0.7))
                     if let leg, status.phase == .riding || status.phase == .transfer {
                         LineBadge(leg, compact: true)

@@ -7,6 +7,7 @@
 - keywords: comma-separated without spaces around commas, no empty entries, no duplicates
 - no keyword repeats a word of the name or subtitle (Apple indexes those already, a repeat wastes room)
 - de-DE and en-GB share no word: the German and Austrian stores index both, so a shared word is wasted
+- en-AU keywords add to en-GB (UK store), es-MX keywords to en-US (US store): no repeats there either
 - no trademarked words Apple may reject in keywords (guideline 2.3.7)
 Exit code 1 on any problem.
 """
@@ -15,6 +16,9 @@ import json, re, sys
 PATH = "docs/appstore/campaigns/aso.json"
 # Locales that the same storefront indexes together (Germany and Austria: German + English (UK)).
 CROSS = [("de-DE", "en-GB")]
+# Extra locales a storefront indexes next to its own (UK: en-AU, US: es-MX). Their shown texts copy the main
+# locale, so only their keyword field must not repeat a word of the main locale.
+CROSS_KEYWORDS = [("en-GB", "en-AU"), ("en-US", "es-MX")]
 TRADEMARKS = {"interrail", "eurail", "nightjet", "öbb", "obb", "db", "sbb", "flixbus", "omio", "trainline", "moovit"}
 
 
@@ -50,6 +54,12 @@ def check(cfg):
             shared = (wa & wb) - {"publit"}
             if shared:
                 problems.append(f"{a} and {b} share words (both indexed in the same stores): {sorted(shared)}")
+    for a, b in CROSS_KEYWORDS:
+        if a in cfg and b in cfg:
+            wa = words(cfg[a]["keywords"]) | words(cfg[a]["name"]) | words(cfg[a]["subtitle"])
+            shared = words(cfg[b]["keywords"]) & wa
+            if shared:
+                problems.append(f"{b} keywords repeat words of {a} (indexed in the same store): {sorted(shared)}")
     return problems
 
 

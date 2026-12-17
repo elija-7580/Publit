@@ -349,7 +349,9 @@ object SmartRouting {
     }
 
     data class Change(val stopName: String, val incoming: Leg, val outgoing: Leg, val outgoingIndex: Int, val walkSeconds: Int,
-                      val spareMinutes: Double, val chance: Double, val source: Source = Source.Estimate, val walk: TransferWalk? = null) {
+                      val spareMinutes: Double, val chance: Double, val source: Source = Source.Estimate, val walk: TransferWalk? = null,
+                      /** The chance was lowered by where the user is on the walk between the vehicles (`ChangeWatch.onFoot`). */
+                      val onFoot: Boolean = false) {
         enum class Level { SAFE, LIKELY, RISKY }
         /** Measured delays (with how many observations), the old rule of thumb, or the same vehicle going on. */
         sealed class Source { data class History(val observations: Int) : Source(); data object Estimate : Source(); data object ThroughRun : Source() }

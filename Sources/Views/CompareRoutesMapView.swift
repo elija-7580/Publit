@@ -62,7 +62,9 @@ struct CompareRoutesMapView: View {
             }
         }
         .padding(.vertical, 12)
-        .background(.bar)
+        // Flat and opaque like every bar (docs/design §1: no blur), a hairline on top.
+        .background(Color.surface.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Color.ink.opacity(0.09)).frame(height: 1) }
     }
 
     private func chip(_ it: Itinerary) -> some View {
@@ -77,7 +79,7 @@ struct CompareRoutesMapView: View {
                     Text(verbatim: "·")
                     Text(verbatim: Fmt.changes(it.transfers))
                 }
-                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
             }
             .fixedSize()
             .padding(.horizontal, 12)

@@ -65,8 +65,8 @@ const val NEARBY_MAP_KEY = "nearbyMap"
 fun WhereToRow(onClick: () -> Unit, onAboard: (() -> Unit)? = null) {
     val ink = LocalInk.current
     Row(Modifier.fillMaxWidth().tourTarget(TourTarget.WHERE_TO).clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(L10n.t("To"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(56.dp))
-        Text(L10n.t("Where to now?"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = ink.muted, modifier = Modifier.weight(1f))
+        Text(L10n.t("To"), color = ink.muted, fontSize = 15.sp, modifier = Modifier.width(56.dp))
+        Text(L10n.t("Where to now?"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.muted, modifier = Modifier.weight(1f))
         // "I'm already on board": pick the vehicle you sit in and plan on from it (AboardView on iOS, Publit#326).
         // A key in this row, so the board below keeps its height.
         onAboard?.let { go ->

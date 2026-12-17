@@ -216,6 +216,14 @@ final class PlaceSearchModel {
             throw error
         }
         if let short { r = SearchBias.adding(await short.value, to: r) }
+        // A bare word that many stops in Europe carry ("Campus"): ask again with your town's name,
+        // so the stop round the corner is found from any word of its name (wish #75, #453).
+        if scope != .addresses, scope != .places, SearchBias.needsTownSearch(text, results: r, near: near), let near,
+           let here = try? await TransitousClient.shared.reverseGeocode(at: LatLon(lat: (near.lat * 100).rounded() / 100, lon: (near.lon * 100).rounded() / 100)),
+           let town = SearchBias.town(of: here, notIn: text),
+           let local = try? await TransitousClient.shared.geocode(text + " " + town, near: near, type: "STOP") {
+            r = SearchBias.addingTownStops(local, to: r, query: text, near: near)
+        }
         if near != nil, SearchBias.needsWiderSearch(text, results: r),
            let wide = try? await TransitousClient.shared.geocode(text, near: nil, type: type) {
             r = SearchBias.merge(r, wide.filter { !SearchBias.needsWiderSearch(text, results: [$0]) })

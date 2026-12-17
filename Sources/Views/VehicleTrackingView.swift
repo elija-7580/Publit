@@ -138,7 +138,7 @@ struct VehicleTrackingView: View {
                 if upcoming.isEmpty {
                     if case .finished = progress { Text(L10n.f("Arrived at %@", stops.last?.name ?? "")).font(.subheadline) }
                 } else {
-                    Text("Next stops").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Next stops").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     ForEach(Array(upcoming.prefix(4).enumerated()), id: \.offset) { _, stop in
                         HStack {
                             Text(verbatim: stop.name)

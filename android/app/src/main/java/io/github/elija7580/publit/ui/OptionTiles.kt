@@ -108,7 +108,7 @@ fun <T> OptionChoiceRow(values: List<T>, selection: T, title: (T) -> String, tag
                 modifier = Modifier.heightIn(min = 40.dp).semantics { selected = on; role = Role.RadioButton }
                     .let { m -> tag(v)?.let { m.testTag(it) } ?: m }) {
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-                    Text(title(v), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(title(v), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

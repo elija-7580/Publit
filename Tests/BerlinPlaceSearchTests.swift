@@ -26,6 +26,35 @@ final class BerlinPlaceSearchTests: XCTestCase {
         XCTAssertFalse(far[firstFar...].contains(false), "a hit in Berlin after one in another town", file: file, line: line)
     }
 
+    // MARK: A bare word finds the stop round the corner (wish #75, #453)
+
+    /// "Campus" in Saarbrücken listed stops in France and the Netherlands; "Universität Campus,
+    /// Saarbrücken" was not among 100 answers. Asked again with the town's name it comes first.
+    /// Real answers recorded on 2026-12-16 (geocode biased to Saarbrücken, and what lies there).
+    func testBareWordIsAskedAgainWithTheTownAndTheLocalStopComesFirst() throws {
+        let here = LatLon(lat: 49.24, lon: 6.99)
+        let first = try geocode("geocode_saarbruecken_campus")
+        XCTAssertTrue(SearchBias.needsTownSearch("Campus", results: first, near: here))
+        XCTAssertFalse(SearchBias.needsTownSearch("Campus", results: first, near: nil))
+        XCTAssertFalse(SearchBias.needsTownSearch("Campus, Nancy", results: first, near: here), "the town is named")
+        let town = try XCTUnwrap(SearchBias.town(of: try geocode("reverse_geocode_saarbruecken"), notIn: "Campus"))
+        XCTAssertEqual(town, "Saarbrücken")
+        XCTAssertNil(SearchBias.town(of: try geocode("reverse_geocode_saarbruecken"), notIn: "Campus Saarbrucken"))
+
+        let local = try geocode("geocode_saarbruecken_campus_town")
+        let all = SearchBias.addingTownStops(local, to: first, query: "Campus", near: here)
+        XCTAssertEqual(all.first?.name, "Universität Campus, Saarbrücken")
+        // Only stops that carry the word: "Saarbrücken Hbf" matched the town's name, not what was typed.
+        XCTAssertFalse(all.prefix(3).contains { $0.name == "Saarbrücken Hbf" })
+        XCTAssertEqual(Set(all.map(\.id)).count, all.count)
+        XCTAssertFalse(SearchBias.needsTownSearch("Campus", results: all, near: here))
+
+        for scope in [PlaceSearchScope.all, .stops] {
+            let hits = PlaceSearchRanking.order(transit: all, suggestions: [], query: "Campus", scope: scope, near: here)
+            XCTAssertEqual(hits.first?.match?.name, "Universität Campus, Saarbrücken")
+        }
+    }
+
     // MARK: Ranking with recorded answers
 
     func testTorstrListsBerlinBeforeStopsInOtherTowns() throws {

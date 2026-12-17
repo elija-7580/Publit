@@ -226,6 +226,8 @@ enum SmartRouting {
         var walk: TransferWalk? = nil
         /// Minutes the bus before the change may lose in road traffic (`RoadTraffic`), counted in `chance`; an estimate.
         var trafficMinutes: Int? = nil
+        /// The chance was lowered by where the user is on the walk between the vehicles (`ChangeWatch.onFoot`).
+        var onFoot = false
 
         enum Level: Sendable { case safe, likely, risky }
         /// Where the number comes from: measured delays (with how many observations), the old rule of

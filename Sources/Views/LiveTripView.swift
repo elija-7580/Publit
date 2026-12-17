@@ -62,7 +62,8 @@ struct LiveTripView: View {
         let steps = TripGuide.steps(it)
         // Reading the fix here redraws on every fix: wanted on this screen (every few metres while walking).
         let here = fix
-        let live = TripGuide.current(steps, it, at: now, location: here)
+        // #431: a ride you said you are still in stays the stage (no fix needed).
+        let live = TripGuide.current(steps, it, at: now, location: here, heldLeg: AboardHold.leg(for: trip.id))
         let index = picked.flatMap { id in steps.firstIndex { $0.id == id } } ?? live
         let step = steps[index]
         let leg = it.legs[step.legIndex]
@@ -266,6 +267,40 @@ struct LiveTripView: View {
         .onChange(of: live) { _, _ in
             // The trip moved on: a stage picked earlier is over or now current.
             if let picked, let i = steps.firstIndex(where: { $0.id == picked }), i <= live { self.picked = nil }
+            // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
+            if TripGuide.holdOver(steps, live: live, heldLeg: AboardHold.leg(for: trip.id)) { AboardHold.release(trip.id) }
+        }
+    }
+
+    /// #431: the vehicle is late, there are no live times and no fix (tunnel, location off), so the trip moved on to
+    /// the walk while you are still sitting in it. "Still on board" keeps the ride on screen; "Got off" lets it go.
+    @ViewBuilder
+    private func stillOnBoardSection(it: Itinerary, steps: [GuideStep], live: Int) -> some View {
+        if let held = AboardHold.leg(for: trip.id), steps[live].kind == .ride, steps[live].legIndex == held,
+           it.legs.indices.contains(held), now >= it.legs[held].endTime {
+            Section {
+                Button {
+                    AboardHold.release(trip.id)
+                    withAnimation(.snappy) { now = Date() }
+                } label: {
+                    Label(L10n.t("Got off"), systemImage: "figure.walk")
+                }
+                .accessibilityIdentifier("guideGotOff")
+            } footer: {
+                Text(L10n.t("Kept on this ride because you are still on board."))
+            }
+        } else if let r = TripGuide.holdable(steps, it, live: live, at: now) {
+            Section {
+                Button {
+                    AboardHold.hold(trip.id, legIndex: steps[r].legIndex)
+                    withAnimation(.snappy) { now = Date() }
+                } label: {
+                    Label(L10n.t("Still on board"), systemImage: "tram")
+                }
+                .accessibilityIdentifier("guideStillOnBoard")
+            } footer: {
+                Text(L10n.t("Late and the trip moved on? Keep the ride on screen until you get off."))
+            }
         }
     }
 
@@ -304,6 +339,8 @@ struct LiveTripView: View {
                         .accessibilityIdentifier("guideFasterWay")
                 }
             }
+
+            if !overview, index == live { stillOnBoardSection(it: it, steps: steps, live: live) }
 
             if !overview {
                 // Only the stage in front: the others are the cards above and the route details.
@@ -1421,7 +1458,7 @@ private struct TilePager: View {
 
     private var overviewCard: some View {
         let first = itinerary.legs.first, last = itinerary.legs.last
-        return frame(selected: shown == nil) {
+        return frame(selected: shown == nil, action: { if shown != nil { onShow(nil) } }) {
             HStack(spacing: 12) {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.title3.weight(.semibold))
@@ -1433,20 +1470,15 @@ private struct TilePager: View {
                             .font(.subheadline).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
                     }
                     // The lines in order: the trip at a glance, as a picture rather than words.
-                    HStack(spacing: 4) {
-                        ForEach(Array(itinerary.transitLegs.prefix(5).enumerated()), id: \.offset) { n, leg in
-                            if n > 0 {
-                                Image(systemName: "chevron.forward").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
-                            }
-                            LineBadge(leg, compact: true)
-                        }
-                    }
-                    .lineLimit(1)
+                    // Every ride, never a name cut in the middle: short rides shrink to their symbol, then "+2"
+                    // (a trip with six rides showed "I C'" and lost the last one, 16.12.2026).
+                    RouteLineChips(itinerary: itinerary)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(RouteLineChips.spoken(itinerary))
                 }
                 Spacer(minLength: 0)
             }
         }
-        .onTapGesture { if shown != nil { onShow(nil) } }
     }
 
     @ViewBuilder
@@ -1454,14 +1486,13 @@ private struct TilePager: View {
         let tile = tiles[t]
         let isNow = tile.steps.contains(live)
         let done = tile.steps.allSatisfy { $0 < live }
-        frame(selected: shownTile == t) {
+        frame(selected: shownTile == t, action: { if shownTile != t { onShow(tile.step(live: live)) } }) {
             switch tile.kind {
             case .ride: rideTile(tile, isNow: isNow)
             case .start, .change, .arrive: stepTile(tile, isNow: isNow)
             }
         }
         .opacity(done ? 0.55 : 1)
-        .onTapGesture { if shownTile != t { onShow(tile.step(live: live)) } }
     }
 
     /// The ride: line and direction, where you are among its stops, where you get off and when.
@@ -1579,17 +1610,21 @@ private struct TilePager: View {
         }
     }
 
-    private func frame<C: View>(selected: Bool, @ViewBuilder _ content: () -> C) -> some View {
-        content()
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            .animation(.snappy, value: selected)
+    /// A tile is a key: it gives way under the finger like every card that opens (docs/design §5, rule 10),
+    /// and a keyboard or switch reaches it.
+    private func frame<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ content: () -> C) -> some View {
+        Button(action: action) {
+            content()
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.pressableRow)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .animation(.snappy, value: selected)
     }
 }
 

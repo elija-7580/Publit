@@ -68,12 +68,9 @@ struct CoverageMapNote: View {
             if open {
                 CoverageBanner(notices: [notice])
                     .overlay(alignment: .topTrailing) {
-                        Button { open = false } label: {
-                            Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                                .frame(width: 40, height: 40)
-                        }
-                        .accessibilityLabel(Text("Close"))
-                        .accessibilityIdentifier("closeCoverageNote")
+                        CloseKey(label: L10n.t("Close"), look: .bare) { open = false }
+                            .padding(8)
+                            .accessibilityIdentifier("closeCoverageNote")
                     }
             } else {
                 Button { open = true } label: {

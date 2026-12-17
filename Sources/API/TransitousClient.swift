@@ -915,6 +915,39 @@ enum SearchBias {
         return short == text ? nil : short
     }
 
+    /// No stop near the anchor carries every word of the query: the geocoder ranks a bare word
+    /// ("Campus") by name alone and lists stops across Europe before "Universität Campus,
+    /// Saarbrücken" (wish #75, #453). Worth asking again with the town's name.
+    static func needsTownSearch(_ text: String, results: [GeocodeMatch], near: LatLon?) -> Bool {
+        guard let near, near.isValidCoordinate, !text.contains(",") else { return false }
+        let words = Self.words(text)
+        guard !words.isEmpty else { return false }
+        return !results.contains { $0.isStop && !isFar($0, from: near) && carries(words, $0) }
+    }
+
+    /// The town at the anchor (the default area of what lies there), nil when the query names it already.
+    static func town(of places: [GeocodeMatch], notIn text: String) -> String? {
+        guard let name = places.lazy.compactMap({ $0.areas.first { $0.default == true }?.name }).first else { return nil }
+        let town = Self.words(name)
+        let asked = Self.words(text)
+        guard !town.isEmpty, !town.allSatisfy({ t in asked.contains { $0.contains(t) } }) else { return nil }
+        return name
+    }
+
+    /// From the search with the town's name: the stops near the anchor that carry every word of
+    /// what was typed, first; the rest of the list after them, each place once.
+    static func addingTownStops(_ found: [GeocodeMatch], to list: [GeocodeMatch], query: String, near: LatLon?) -> [GeocodeMatch] {
+        let words = Self.words(query)
+        let local = found.filter { $0.isStop && !isFar($0, from: near) && carries(words, $0) }
+        var seen = Set(local.map(\.id))
+        return local + list.filter { seen.insert($0.id).inserted }
+    }
+
+    private static func carries(_ words: [String], _ m: GeocodeMatch) -> Bool {
+        let hay = Self.words([m.name, m.street ?? ""].joined(separator: " ")).joined(separator: " ")
+        return words.allSatisfy { hay.contains($0) }
+    }
+
     /// The stops found under the short spelling after the first answer, without repeating a place.
     static func adding(_ extra: [GeocodeMatch], to list: [GeocodeMatch]) -> [GeocodeMatch] {
         var seen = Set(list.map(\.id))

@@ -1,5 +1,9 @@
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.runtime.rememberCoroutineScope
@@ -228,14 +232,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
         // Picking a place still searches right away; the key searches again with the current settings.
         if (state.to != null) item("search") {
-            Button(onClick = vm::plan, enabled = !state.loading,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-                Icon(Icons.Filled.Search, null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(L10n.t("Search routes"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            }
+            InkButton(L10n.t("Search routes"), Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp),
+                enabled = !state.loading, icon = Icons.Filled.Search, onClick = vm::plan)
         }
         if (pinned.isNotEmpty()) item("pinned") {
             Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -345,8 +343,8 @@ private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).clickable(onClick = onPick).padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(L10n.t("Via"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(42.dp))
-                Text(via.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(L10n.t("Via"), color = ink.muted, fontSize = 15.sp, modifier = Modifier.width(42.dp))
+                Text(via.name, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = { vm.removeVia(index) }) { Icon(Icons.Filled.Close, L10n.t("Remove via"), tint = ink.muted, modifier = Modifier.size(18.dp)) }
         }
@@ -378,27 +376,31 @@ private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.
 
 /** Under the card's places (iOS PlanView.addStopRow): "Add stop" while the server takes more, and "Plan in sections"
  *  ("Plan each part separately" once there are stops), which takes the places as they are. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, onSections: () -> Unit) {
     val ink = LocalInk.current
     val resolving by vm.resolvingVia.collectAsStateWithLifecycle()
     val missing by vm.viaMissing.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth().padding(start = 30.dp, end = 12.dp, bottom = 10.dp, top = 2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.vias.size < io.github.elija7580.publit.data.PlanVia.MAX) {
                 Surface(onClick = onAdd, enabled = !resolving, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
                     modifier = Modifier.heightIn(min = 34.dp)) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (resolving) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                         else Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
-                        Text(" " + L10n.t("Add stop"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(" " + L10n.t("Add stop"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
             // Both keys from the left (Dec 2026, as iOS): with two stops the other one stood alone on the right.
-            TextButton(onClick = onSections) {
+            // The same soft capsule as "Add stop" (UI audit Dec 2026: one was a key, the other bare text).
+            Surface(onClick = onSections, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                modifier = Modifier.heightIn(min = 34.dp)) {
                 Text(if (state.vias.isEmpty()) L10n.t("Plan in sections") else L10n.t("Plan each part separately"),
-                    color = ink.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
         missing?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
@@ -409,8 +411,8 @@ private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, o
 private fun EndpointRow(label: String, value: String, placeholder: Boolean = false, onClick: () -> Unit) {
     val ink = LocalInk.current
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = ink.muted, fontSize = 14.sp, modifier = Modifier.width(56.dp))
-        Text(value, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = if (placeholder) ink.muted else ink.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = ink.muted, fontSize = 15.sp, modifier = Modifier.width(56.dp))
+        Text(value, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = if (placeholder) ink.muted else ink.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -426,14 +428,14 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
     // An earlier departure that only waits longer (LongerWait) steps back a little.
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else if (wait != null) 0.8f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (departed) Text(L10n.t("Departed"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
+            if (departed) Text(L10n.t("Departed"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
             // From your location, leaving now (GoNowView on iOS): when to set off is the first thing.
             if (leave) {
                 val mins = kotlin.math.ceil((it.startTime.epochSecond - java.time.Instant.now().epochSecond) / 60.0).toLong()
                 // "Departs in 4 min" / "Board here" when the route starts with the ride; nothing beyond the hour,
                 // where the card's own times already say when (iOS Reach.leaveText, ItineraryRow.leave).
                 io.github.elija7580.publit.data.Reach.cardLeaveText(it, mins.toInt())?.let { text ->
-                    Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (!it.isDirect && mins <= 2) ink.delay else ink.muted)
+                    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (!it.isDirect && mins <= 2) ink.delay else ink.muted)
                 }
             }
             // One quiet line above the route in one style (iOS RouteTagLine): the day, then
@@ -455,7 +457,7 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted)); append(others.joinToString(" · ")); pop() }
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     parts.forEachIndexed { i, p -> if (i > 0) { pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted)); append("  ·  "); pop() }; append(p) }
-                }, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The day's colour before the times, so routes of different days stay apart while scrolling.
@@ -474,11 +476,14 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             // "Via Linz Hbf": the stops in between the route was asked to pass (iOS ItineraryRow.viaLine).
             // Each stop on the way with its time (Dec 2026: "Via Linz" alone did not show the stops).
             via?.let { v -> Text("◉ " + v, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass).
-            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth().background(ink.muted.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(14.dp), tint = ink.muted)
-                Spacer(Modifier.width(6.dp))
+            // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass): a plain line,
+            // the tint only in a small round plate behind the symbol (tester feedback Dec 2026).
+            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(22.dp).background(ink.muted.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(12.dp), tint = ink.muted)
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(wait.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -576,6 +581,8 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
     // Overview at the top, then the steps, then tickets and fares; the actions are the bar pinned to the bottom
     // (iOS route screen, layout A), so they never sit between the overview and the steps.
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+    // Exit numbers of the stations the trip leaves on foot ("Take exit B2"); rows redraw when they arrive.
+    LaunchedEffect(it.routeKey) { io.github.elija7580.publit.data.StationExits.load(it) }
     LazyColumn(Modifier.weight(1f).statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -593,7 +600,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         if (io.github.elija7580.publit.data.SmartRouting.isEnabled && !it.isDirect) item("felt") {
             val felt = io.github.elija7580.publit.data.SmartRouting.feltMinutes(it).roundToInt()
             Text(L10n.f("Feels like %@", Fmt.duration(felt * 60)) + if (changes.isEmpty()) " · " + L10n.t("No change: nothing to miss") else "",
-                color = ink.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 28.dp))
+                color = ink.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 28.dp))
         }
         earlier?.let { r -> if (onOpen != null) item("earlier") { CatchEarlierCard(r) { onOpen(r.route) } } }
         if (changes.isNotEmpty()) item("changes") { ChangesCard(changes) }
@@ -609,21 +616,56 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                 TripLineDiagram(it, steps, live, null, lineDestination,
                     rideLeg?.let { j -> io.github.elija7580.publit.data.TripProgress.at(now, it.legs[j].allStops) }, exits) { }
             }
-        } else items(it.legs.size) { i ->
-            val leg = it.legs[i]
-            TransferCard(it, i)
-            // Wish 70 (Publit#426): swipe a ride left for the next one, right for another way on.
-            LegSwipe(onNext = if (leg.isTransit) onChange?.let { f -> { f(LegChange(i, false, skip = true)) } } else null,
-                onOther = if (leg.isTransit) onChange?.let { f -> { f(LegChange(i, false)) } } else null) {
-            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) {
-                if (leg.isTransit) TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
-                    onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } }) else Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = ink.muted)
-                    Spacer(Modifier.width(8.dp))
-                    val dist = leg.distance?.let { d -> " · " + Fmt.distance(d) } ?: ""
-                    Text(L10n.f("%@ walk", Fmt.duration(leg.duration)) + dist + " → " + shownPlaceName(leg.to.name), color = ink.muted, fontSize = 14.sp)
+        } else item("steps") {
+            // All steps in one card on one stroke, times on the left (iOS route screen "Steps").
+            Column {
+                Text(L10n.t("Steps"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 28.dp, bottom = 6.dp))
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+                    Column(Modifier.padding(top = 16.dp)) {
+                        var above: StepRail? = null
+                        it.legs.forEachIndexed { i, leg ->
+                            if (hasTransfer(it, i)) {
+                                StepRow(null, false, StepMark.NONE, above, StepRail.foot) { TransferCard(it, i) }
+                                above = StepRail.foot
+                            }
+                            val rail = if (leg.isTransit) StepRail(hexColor(leg.lineColors.background)) else StepRail.foot
+                            val time = Fmt.time(leg.startTime, leg.from.tz)
+                            if (leg.isTransit) {
+                                // Wish 70 (Publit#426): swipe a ride left for the next one, right for another way on.
+                                val railAbove = above
+                                LegSwipe(onNext = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } },
+                                    onOther = onChange?.let { f -> { f(LegChange(i, false)) } }, inset = 0.dp) {
+                                    Box(Modifier.background(ink.surface)) {
+                                        StepRow(time, leg.delayMinutes > 0, StepMark.RING, railAbove, rail) {
+                                            TransitLeg(leg, onChange?.let { f -> { elsewhere: Boolean -> f(LegChange(i, elsewhere)) } },
+                                                onSkip = onChange?.let { f -> { f(LegChange(i, false, skip = true)) } })
+                                        }
+                                    }
+                                }
+                            } else StepRow(time, false, StepMark.RING, above, rail) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(16.dp), tint = ink.muted)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(L10n.t("Walk"), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                    Text(Fmt.duration(leg.duration), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                }
+                                leg.distance?.let { d -> Text(Fmt.distance(d), color = ink.muted, fontSize = 13.sp) }
+                            }
+                            above = rail
+                            // Which way out of the station, with "Choose exit" (iOS ExitAdviceRow under the ride).
+                            if (io.github.elija7580.publit.data.StationExits.leavesStation(it.legs, i)) {
+                                StepRow(null, false, StepMark.NONE, above, StepRail.foot) { StationExitRow(leg) }
+                                above = StepRail.foot
+                            }
+                        }
+                        it.legs.lastOrNull()?.let { last ->
+                            StepRow(Fmt.time(it.endTime, last.to.tz), false, StepMark.DOT, above, null) {
+                                Text(shownPlaceName(last.to.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
                 }
-            }
             }
         }
         // The way back in one tap (Plan, iOS "Return trip"): start and destination swapped, from the arrival on.
@@ -662,14 +704,14 @@ private fun FareCard(it: Itinerary, products: List<io.github.elija7580.publit.da
                 products.take(6).forEach { p ->
                     Column {
                         Row { Text(p.name, Modifier.weight(1f)); Text(p.formattedAmount) }
-                        p.riderCategory?.let { c -> Text(c.riderCategoryName, color = ink.muted, fontSize = 12.sp) }
-                        p.media?.fareMediaName?.let { m -> Text(m, color = ink.muted, fontSize = 12.sp) }
+                        p.riderCategory?.let { c -> Text(c.riderCategoryName, color = ink.muted, fontSize = 13.sp) }
+                        p.media?.fareMediaName?.let { m -> Text(m, color = ink.muted, fontSize = 13.sp) }
                     }
                 }
             }
         }
         Text(L10n.t("Experimental operator fare data, not a binding quote. Product options are not necessarily the total trip price. Check eligibility and the operator's price before buying."),
-            color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
     }
 }
 
@@ -709,7 +751,7 @@ private fun ShiftRouteCard(route: Itinerary, search: io.github.elija7580.publit.
                 }
             }
         }
-        Text(note ?: L10n.t("The same lines and changes, one departure earlier or later."), color = ink.muted, fontSize = 12.sp,
+        Text(note ?: L10n.t("The same lines and changes, one departure earlier or later."), color = ink.muted, fontSize = 13.sp,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
     }
 }
@@ -725,8 +767,8 @@ private fun CatchEarlierCard(r: io.github.elija7580.publit.data.CatchEarlier.Res
             Icon(Icons.Filled.History, null, tint = ink.live)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(L10n.f("Still catch %@", r.connection.lineName), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                Text(parts.joinToString(" · "), color = ink.muted, fontSize = 12.sp)
+                Text(L10n.f("Still catch %@", r.connection.lineName), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text(parts.joinToString(" · "), color = ink.muted, fontSize = 13.sp)
             }
             Text("›", color = ink.muted, fontSize = 20.sp)
         }
@@ -751,17 +793,17 @@ private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouti
                 val spare = if (c.spareMinutes >= 1) L10n.f("%@ to spare", Fmt.duration((c.spareMinutes * 60).toInt())) else L10n.t("Very tight change")
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(L10n.f("Change at %@", c.stopName), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(L10n.f("Change at %@", c.stopName), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         c.percentLabel?.let { Text(it, color = color, fontWeight = FontWeight.Bold) }
                     }
                     val v = if (c.source == io.github.elija7580.publit.data.SmartRouting.Change.Source.ThroughRun) L10n.t("Stay on board") else verdict
-                    Text("$v · $spare", color = ink.muted, fontSize = 12.sp)
+                    Text("$v · $spare", color = ink.muted, fontSize = 13.sp)
                     Text(changeSource(c.source), color = ink.muted, fontSize = 11.sp)
                     val b = io.github.elija7580.publit.data.SmartRouting.backup(c.outgoing)
                     if (b != null) {
                         val then = if (i == changes.lastIndex) L10n.f("Arrive %@", Fmt.time(b.arrival, c.outgoing.to.tz)) else L10n.t("still makes the next change")
-                        Text(L10n.f("If missed: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) + " · " + then, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    } else if (c.level != ChangeLevel.SAFE && c.outgoing.alternatives != null) Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 12.sp)
+                        Text(L10n.f("If missed: %@ at %@", b.leg.lineName, Fmt.time(b.leg.startTime, b.leg.from.tz)) + " · " + then, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    } else if (c.level != ChangeLevel.SAFE && c.outgoing.alternatives != null) Text(L10n.t("No backup found if you miss it."), color = ink.muted, fontSize = 13.sp)
                 }
             }
         }
@@ -835,7 +877,7 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                         exit = if (reduceMotion) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                         Row(Modifier.padding(start = 4.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(14.dp), tint = ink.muted)
-                            Text(" " + L10n.t("Park & Ride searches take longer."), color = ink.muted, fontSize = 12.sp)
+                            Text(" " + L10n.t("Park & Ride searches take longer."), color = ink.muted, fontSize = 13.sp)
                         }
                     }
                 }
@@ -915,7 +957,7 @@ fun OwnTicketsScreen(initial: Set<io.github.elija7580.publit.data.OwnTicket>, sa
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(t.title)
-                                    Text(if (t in saved) L10n.f("%@ · %@", t.detail, L10n.t("Saved in Tickets")) else t.detail, color = ink.muted, fontSize = 12.sp)
+                                    Text(if (t in saved) L10n.f("%@ · %@", t.detail, L10n.t("Saved in Tickets")) else t.detail, color = ink.muted, fontSize = 13.sp)
                                 }
                                 if (t in sel) Text("✓", fontWeight = FontWeight.Bold, color = ink.ink)
                             }
@@ -925,7 +967,7 @@ fun OwnTicketsScreen(initial: Set<io.github.elija7580.publit.data.OwnTicket>, sa
             }
             item {
                 Text(L10n.t("Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
             }
         }
     }
@@ -937,7 +979,20 @@ fun OptionGroup(title: String?, footer: String?, content: @Composable () -> Unit
     Column {
         title?.let { Text(it, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)) }
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = ink.surface) { Column { content() } }
-        footer?.let { Text(it, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) }
+        footer?.let { Text(it, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) }
+    }
+}
+
+/** A setting's switch with its symbol in front, like the rows of the settings start page (UI audit Dec 2026:
+ *  the pages behind it had bare text rows; iOS `Toggle(_:systemImage:isOn:)`). */
+@Composable
+fun SwitchRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(20.dp), tint = ink.ink)
+        Spacer(Modifier.width(14.dp))
+        Text(title, Modifier.weight(1f))
+        InkSwitch(on, onChange, enabled = enabled)
     }
 }
 
@@ -972,7 +1027,7 @@ private fun WalkingSpeedRows(p: android.content.SharedPreferences) {
         on = granted.isNotEmpty(); p.edit().putBoolean(S.OWN_SPEED, on).apply(); trigger++
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    SwitchRow(L10n.t("Use my walking speed"), on) { v ->
+    SwitchRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DirectionsWalk, L10n.t("Use my walking speed"), on) { v ->
         if (!v) { on = false; p.edit().putBoolean(S.OWN_SPEED, false).apply() }
         else scope.launch { if (W.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_SPEED, true).apply(); trigger++ } else ask.launch(W.permissions) }
     }
@@ -980,7 +1035,7 @@ private fun WalkingSpeedRows(p: android.content.SharedPreferences) {
         measuring -> L10n.t("Your walking speed") + " …"
         speed > 0 -> L10n.t("Your walking speed") + ": " + String.format(L10n.locale, "%.1f km/h", speed * 3.6) + " · " + L10n.t("From the step counter")
         else -> L10n.t("Not enough walking measured yet.")
-    }, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+    }, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
 }
 
 /** "Use my cycling speed" from the bike rides in Health Connect (CyclingPace), measured on the device. */
@@ -1005,7 +1060,7 @@ private fun CyclingSpeedRows(p: android.content.SharedPreferences) {
         on = granted.containsAll(C.permissions); p.edit().putBoolean(S.OWN_CYCLING_SPEED, on).apply(); trigger++
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    SwitchRow(L10n.t("Use my cycling speed"), on) { v ->
+    SwitchRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DirectionsBike, L10n.t("Use my cycling speed"), on) { v ->
         if (!v) { on = false; p.edit().putBoolean(S.OWN_CYCLING_SPEED, false).apply() }
         else scope.launch { if (C.granted(ctx)) { on = true; p.edit().putBoolean(S.OWN_CYCLING_SPEED, true).apply(); trigger++ } else ask.launch(C.permissions) }
     }
@@ -1014,7 +1069,7 @@ private fun CyclingSpeedRows(p: android.content.SharedPreferences) {
         measuring -> L10n.t("Your cycling speed") + " …"
         speed in S.cyclingSpeedRange -> L10n.t("Your cycling speed") + ": " + String.format(L10n.locale, "%.0f km/h", speed * 3.6) + " · " + L10n.t("From your bike rides in Health Connect")
         else -> L10n.t("No bike rides found in Health Connect yet.")
-    }, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+    }, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
 }
 
 @Composable
@@ -1029,29 +1084,29 @@ fun SmartRoutingSettings() {
     OptionGroup(L10n.t("Smart routing"), L10n.t(if (enabled)
         "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows how likely it works and what to take if you miss it. Your choices tune this on your iPhone only."
         else "Routes are listed by departure, as the planner returns them.").replace("iPhone", "Android")) {
-        SwitchRow(L10n.t("Smart routing"), enabled) { enabled = it; p.edit().putBoolean(S.ENABLED, it).apply() }
+        SwitchRow(androidx.compose.material.icons.Icons.Filled.AutoAwesome, L10n.t("Smart routing"), enabled) { enabled = it; p.edit().putBoolean(S.ENABLED, it).apply() }
         if (enabled) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                 Row { Text(L10n.t("Faster"), fontSize = 13.sp); Spacer(Modifier.weight(1f)); Text(L10n.t("Fewer changes"), fontSize = 13.sp) }
                 androidx.compose.material3.Slider(minutes, { minutes = it }, valueRange = 3f..30f,
                     onValueChangeFinished = { p.edit().putFloat(S.TRANSFER_MINUTES, minutes).apply() })
-                Text(L10n.f("A change counts like %lld extra minutes.", minutes.toInt()), color = LocalInk.current.muted, fontSize = 12.sp)
+                Text(L10n.f("A change counts like %lld extra minutes.", minutes.toInt()), color = LocalInk.current.muted, fontSize = 13.sp)
             }
             Text(L10n.t("Extra time for changes"), modifier = Modifier.padding(start = 16.dp, top = 8.dp))
             BevelSegmented(extra, S.extraTransferChoices.map { m -> m to (if (m == 0) L10n.t("None") else L10n.f("+%lld min", m)) },
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { m -> extra = m; p.edit().putInt(S.EXTRA_TRANSFER, m).apply() }
             WalkingSpeedRows(p)
             CyclingSpeedRows(p)
-            SwitchRow(L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
-            SwitchRow(L10n.t("Learn from my choices"), learn) { learn = it; p.edit().putBoolean(S.LEARN, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Terrain, L10n.t("Avoid steep walks"), flat) { flat = it; p.edit().putBoolean(S.FLAT_WALKS, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Psychology, L10n.t("Learn from my choices"), learn) { learn = it; p.edit().putBoolean(S.LEARN, it).apply() }
             var learnTrips by remember { mutableStateOf(p.getBoolean(S.LEARN_TRIPS, false)) }
             var learned by remember { mutableStateOf(io.github.elija7580.publit.data.TripLearning.observations().size) }
-            SwitchRow(L10n.t("Learn from my trips"), learnTrips) { learnTrips = it; p.edit().putBoolean(S.LEARN_TRIPS, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Timeline, L10n.t("Learn from my trips"), learnTrips) { learnTrips = it; p.edit().putBoolean(S.LEARN_TRIPS, it).apply() }
             Text((if (learned > 0) L10n.f("Learned from %lld changes. Stays on this iPhone.", learned)
                 else L10n.t("How long your changes take, from your started trips. Stays on this iPhone.")).replace("iPhone", "Android"),
-                color = LocalInk.current.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
             var alerts by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, true)) }
-            SwitchRow(L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Notifications, L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
             TextButton({ S.resetLearning(); learned = 0; minutes = S.DEFAULT_TRANSFER_MINUTES.toFloat() }, Modifier.padding(horizontal = 4.dp)) { Text(L10n.t("Reset learned preferences")) }
         }
     }
@@ -1061,6 +1116,11 @@ fun SmartRoutingSettings() {
  * The change before the transit leg at [index] (TransferCard on iOS), kept short: line, direction and stops
  * are in the legs around it.  "⇄ Change at Krems Bahnhof [6 min to spare] / 5:43 · Platform E2 → 5:52 · Platform 2 / 700 → REX 2807 · 3 min walk"
  */
+@Composable
+private fun hasTransfer(it: Itinerary, index: Int): Boolean =
+    it.legs[index].isTransit && (index - 1 downTo 0).any { j -> it.legs[j].isTransit }
+
+/** A change as a step on the route's stroke: where, how much time to spare, from which platform to which. */
 @Composable
 private fun TransferCard(it: Itinerary, index: Int) {
     val leg = it.legs[index]
@@ -1072,28 +1132,28 @@ private fun TransferCard(it: Itinerary, index: Int) {
     val ink = LocalInk.current
     fun end(t: Instant, tz: String?, track: String?, mode: String?) = Fmt.time(t, tz) + (track?.takeIf { s -> s.isNotBlank() }?.let { s -> " · " + io.github.elija7580.publit.data.PlatformWord.long(s, mode) } ?: "")
     val changesStation = arriving.to.stationId != leg.from.stationId && arriving.to.name != leg.from.name
-    Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.SwapHoriz, null, Modifier.size(18.dp), tint = ink.ink)
             Spacer(Modifier.width(6.dp))
-            Text(L10n.f("Change at %@", arriving.to.name), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 2)
+            Text(L10n.f("Change at %@", arriving.to.name), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 2)
             if (spare >= 0) {
                 val tight = spare < 120
                 val tint = if (tight) ink.delay else ink.muted
                 Text(if (spare >= 60) L10n.f("%@ to spare", Fmt.duration(spare)) else L10n.t("Very tight change"),
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1, softWrap = false,
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1, softWrap = false,
                     modifier = Modifier.background(tint.copy(alpha = 0.15f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp))
             }
         }
-        if (changesStation) Text(L10n.t("Station change") + " · " + leg.from.name, color = ink.delay, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        if (changesStation) Text(L10n.t("Station change") + " · " + leg.from.name, color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         // Where to board the arriving train so the next one is close (front, middle, back), with "Not right?".
         BoardingHint(it.legs, p)
         Text(end(arriving.endTime, arriving.to.tz, arriving.to.track, arriving.mode) + "  →  " + end(leg.startTime, leg.from.tz, leg.from.track, leg.mode),
-            fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            fontSize = 15.sp, fontWeight = FontWeight.Medium)
         Text(listOfNotNull(arriving.lineName + " → " + leg.lineName, if (walk > 0) L10n.f("%@ walk", Fmt.duration(maxOf(60, walk))) else null).joinToString(" · "),
-            color = ink.muted, fontSize = 12.sp)
-        if (arriving.cancelled == true || leg.cancelled == true) Text(L10n.t("Connection cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-        else if (spare < 0) Text(L10n.f("Change at %@ no longer works", arriving.to.name), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            color = ink.muted, fontSize = 13.sp)
+        if (arriving.cancelled == true || leg.cancelled == true) Text(L10n.t("Connection cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        else if (spare < 0) Text(L10n.f("Change at %@ no longer works", arriving.to.name), color = ink.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }
 }
 
@@ -1103,8 +1163,8 @@ private fun TransferCard(it: Itinerary, index: Int) {
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, content: @Composable () -> Unit) {
-    val outer = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, inset: androidx.compose.ui.unit.Dp = 12.dp, content: @Composable () -> Unit) {
+    val outer = Modifier.fillMaxWidth().padding(horizontal = inset)
     if (onNext == null && onOther == null) { Box(outer) { content() }; return }
     val ink = LocalInk.current
     var last by remember { mutableStateOf(0L) }
@@ -1137,18 +1197,30 @@ private fun LegSwipe(onNext: (() -> Unit)?, onOther: (() -> Unit)?, content: @Co
 @Composable
 private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: (() -> Unit)? = null) {
     val ink = LocalInk.current
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Line and run number, the ride's length on the right (numbers first, docs/design §1.7).
         Row(verticalAlignment = Alignment.CenterVertically) {
             LegBadge(leg)
-            Spacer(Modifier.width(8.dp))
-            Text(leg.shownDirection?.let { L10n.t("Towards") + " " + it } ?: "", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2,
-                modifier = Modifier.weight(1f))
+            leg.tripShortName?.takeIf { n -> n.isNotBlank() && n != leg.lineName }?.let { n ->
+                Spacer(Modifier.width(8.dp)); Text(n, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(Fmt.duration(leg.duration), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        StopLine(leg.startTime, leg.from.tz, leg.from.name, leg.from.track, leg.delayMinutes, leg.realTime, leg.mode)
+        leg.shownDirection?.let { d ->
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = ink.muted, fontWeight = FontWeight.Normal)); append(L10n.t("Towards") + " "); pop()
+                append(d)
+            }, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2)
+        }
+        fun platform(track: String?) = track?.takeIf { t -> t.isNotBlank() }?.let { t -> io.github.elija7580.publit.data.PlatformWord.long(t, leg.mode) }
+        Text(L10n.f("Board at %@", leg.from.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+        val boardFacts = listOfNotNull(if (leg.delayMinutes > 0) L10n.f("+%lld min", leg.delayMinutes) else null, platform(leg.from.track))
+        if (boardFacts.isNotEmpty()) Text(boardFacts.joinToString(" · "), color = if (leg.delayMinutes > 0) ink.delay else ink.muted, fontSize = 13.sp)
         val n = leg.intermediateStops?.size ?: 0
-        Text(Fmt.duration(leg.duration) + if (n > 0) " · " + (if (n == 1) L10n.t("1 stop") else L10n.f("%lld stops", n)) else "",
-            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = TimelineTime.width + 8.dp))
-        StopLine(leg.endTime, leg.to.tz, leg.to.name, leg.to.track, 0, leg.realTime, leg.mode)
+        if (n > 0) Text(if (n == 1) L10n.t("1 stop") else L10n.f("%lld stops", n), color = ink.muted, fontSize = 13.sp)
+        Text(L10n.f("Get off at %@", leg.to.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+        Text(listOfNotNull(Fmt.time(leg.endTime, leg.to.tz), platform(leg.to.track)).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
         if (leg.cancelled == true) Text(L10n.t("Cancelled"), color = ink.danger, fontWeight = FontWeight.SemiBold)
         CrowdingLine(leg)
         leg.serviceAlerts.firstOrNull()?.let { Text(it.headerText, color = ink.delay, fontSize = 13.sp) }
@@ -1162,22 +1234,6 @@ private fun TransitLeg(leg: Leg, onChange: ((Boolean) -> Unit)? = null, onSkip: 
             }
             // Wish #47 (Publit#324): a ride you won't catch; the legs before it stay, the next way from its stop opens.
             if (onSkip != null) InkChip(L10n.t("Take the next one")) { onSkip() }
-        }
-    }
-}
-
-@Composable
-private fun StopLine(time: Instant, tz: String?, name: String, track: String?, delay: Int, live: Boolean, mode: String? = null) {
-    val ink = LocalInk.current
-    Row(verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(TimelineTime.width + 8.dp)) {
-            Text(Fmt.time(time, tz), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (delay > 0) ink.delay else ink.ink,
-                maxLines = 1, softWrap = false)
-            if (delay > 0) Text(L10n.f("+%lld min", delay), color = ink.delay, fontSize = 12.sp, maxLines = 1)
-        }
-        Column {
-            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            track?.takeIf { it.isNotBlank() }?.let { Text(io.github.elija7580.publit.data.PlatformWord.long(it, mode), color = ink.muted, fontSize = 12.sp) }
         }
     }
 }
@@ -1350,7 +1406,7 @@ private fun GetOffCard(it: Itinerary) {
                     }
                 }
             }
-            note?.let { n -> Text(n, color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) }
+            note?.let { n -> Text(n, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) }
         }
     }
 }
@@ -1414,9 +1470,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Tune, null, Modifier.size(18.dp), tint = if (state.options.isDefault) ink.muted else ink.ink)
                         Spacer(Modifier.width(8.dp))
-                        Text(L10n.t("Route options"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(L10n.t("Route options"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         Spacer(Modifier.width(8.dp))
-                        Text(state.options.summary ?: L10n.t("All modes"), color = if (state.options.isDefault) ink.muted else ink.ink, fontSize = 14.sp,
+                        Text(state.options.summary ?: L10n.t("All modes"), color = if (state.options.isDefault) ink.muted else ink.ink, fontSize = 15.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     }
                 }
@@ -1425,7 +1481,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     Surface(onClick = { sortMenu = true }, shape = RoundedCornerShape(50), color = ink.fill) {
                         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.Sort, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                            Text(state.options.sort.effective.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(state.options.sort.effective.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     DropdownMenu(sortMenu, { sortMenu = false }) {
@@ -1547,14 +1603,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                                 best?.let { b ->
                                     val diff = (c.duration - b) / 60
                                     Text(when { kotlin.math.abs(diff) <= 2 -> L10n.t("About as fast"); diff < 0 -> L10n.f("%@ faster", io.github.elija7580.publit.core.Fmt.duration(-diff * 60)); else -> L10n.f("%@ slower", io.github.elija7580.publit.core.Fmt.duration(diff * 60)) },
-                                        fontSize = 12.sp, color = if (diff < -2) ink.live else ink.muted)
+                                        fontSize = 13.sp, color = if (diff < -2) ink.live else ink.muted)
                                 }
                             }
                         }
                     }
                 }
             }
-            if (state.street.any { it.mode == "CAR" }) Text(L10n.t("Driving times are without traffic and parking."), color = ink.muted, fontSize = 12.sp,
+            if (state.street.any { it.mode == "CAR" }) Text(L10n.t("Driving times are without traffic and parking."), color = ink.muted, fontSize = 13.sp,
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
         }
         if (state.street.isEmpty()) state.walkOnly?.let { w -> item("walk") {
@@ -1639,7 +1695,7 @@ private fun OptionChip(title: String, active: Boolean, onClick: () -> Unit) {
     val ink = LocalInk.current
     Surface(onClick = onClick, shape = RoundedCornerShape(50), color = if (active) ink.ink else ink.fill,
         contentColor = if (active) ink.onInk else ink.ink, modifier = Modifier.heightIn(min = 36.dp)) {
-        Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
     }
 }
@@ -1721,7 +1777,7 @@ private fun PlanOptionsRow(state: PlanState, vm: PlanViewModel) {
         title = { Text(L10n.t("Only routes with this line")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(L10n.t("Plan lists only routes that ride this line."), color = ink.muted, fontSize = 14.sp)
+                Text(L10n.t("Plan lists only routes that ride this line."), color = ink.muted, fontSize = 15.sp)
                 androidx.compose.material3.OutlinedTextField(value = lineDraft, onValueChange = { lineDraft = it.take(io.github.elija7580.publit.data.RouteLineFilter.MAX_LENGTH) },
                     singleLine = true, placeholder = { Text(L10n.t("Line, e.g. 4 or U3")) },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters,

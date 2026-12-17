@@ -180,7 +180,7 @@ private fun Header(text: String) {
 
 @Composable
 private fun Footnote(text: String) {
-    Text(text, color = LocalInk.current.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
+    Text(text, color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
 }
 
 @Composable

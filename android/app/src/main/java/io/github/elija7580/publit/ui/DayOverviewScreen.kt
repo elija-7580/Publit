@@ -76,10 +76,10 @@ fun DayOverviewScreen(vm: PlanViewModel, title: String, onBack: () -> Unit, onOp
             list == null -> item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LogoLoader() } }
             list.isEmpty() -> item { Text(L10n.t("No connections found for this day."), color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
             else -> {
-                item("bars") { HourBars(DayOverview.perHour(list)); Text(L10n.f("%lld connections", list.size), color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+                item("bars") { HourBars(DayOverview.perHour(list)); Text(L10n.f("%lld connections", list.size), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
                 DayOverview.byHour(list).forEach { (hour, group) ->
                     item("h$hour") {
-                        Text("%02d:00".format(hour), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 4.dp))
+                        Text("%02d:00".format(hour), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp, bottom = 4.dp))
                         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                             Column {
                                 group.forEachIndexed { i, r ->
@@ -87,7 +87,7 @@ fun DayOverviewScreen(vm: PlanViewModel, title: String, onBack: () -> Unit, onOp
                                     Column(Modifier.fillMaxWidth().clickable { onOpen(r) }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(Fmt.time(r.startTime, r.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(r.endTime, r.legs.lastOrNull()?.to?.tz),
-                                                fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f),
+                                                fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f),
                                                 color = if (r.isCancelled) ink.danger else ink.ink)
                                             Text(Fmt.duration(r.duration), fontWeight = FontWeight.SemiBold)
                                         }

@@ -671,12 +671,8 @@ struct StationMapView: View {
                 } else {
                     Text(verbatim: "\(categoryHits.count)").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                 }
-                Button { clearCategory() } label: {
-                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                        .frame(width: 24, height: 24)
-                }
-                .accessibilityLabel(Text("Close"))
-                .accessibilityIdentifier("clearCategory")
+                CloseKey(label: L10n.t("Close"), look: .bare) { clearCategory() }
+                    .accessibilityIdentifier("clearCategory")
             }
             .padding(.leading, 6).padding(.trailing, 4).padding(.vertical, 4)
             .matteSurface(in: Capsule())

@@ -187,7 +187,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     (if (trip == null) stopTime.serviceAlerts else alerts).forEach {
                         HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                            Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                             if (it.descriptionText.isNotBlank()) Text(it.descriptionText, color = ink.muted, fontSize = 13.sp, maxLines = 6, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -205,7 +205,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                                 Text(statusText(progress, stops), fontSize = 15.sp, color = if (leg.realTime) ink.live else ink.muted)
                             }
                             Text(L10n.t(if (leg.realTime) "Position estimated from live stop times."
-                                else "No live data for this trip. Position estimated from the timetable."), fontSize = 12.sp, color = ink.muted)
+                                else "No live data for this trip. Position estimated from the timetable."), fontSize = 13.sp, color = ink.muted)
                         }
                         if (onTrack != null) {
                             HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
@@ -232,7 +232,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(if (getOffStop != null) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff, null, Modifier.size(18.dp))
                                 Spacer(Modifier.size(10.dp))
-                                Text(n, fontSize = 14.sp)
+                                Text(n, fontSize = 15.sp)
                             }
                         }
                     }
@@ -318,9 +318,9 @@ private fun StopTimeRow(stop: Place, index: Int, count: Int, isFocus: Boolean, p
                 Text(stop.name, fontSize = if (isFocus) 15.sp else 13.sp, fontWeight = if (isFocus || dot) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (stop.cancelled == true) TextDecoration.LineThrough else null)
                 // Wish #69: where the vehicle waits, arrival and departure apart.
-                io.github.elija7580.publit.data.StopDwell.line(stop)?.let { Text(it, fontSize = 12.sp, color = ink.muted, maxLines = 1) }
+                io.github.elija7580.publit.data.StopDwell.line(stop)?.let { Text(it, fontSize = 13.sp, color = ink.muted, maxLines = 1) }
             }
-            stop.track?.takeIf { it.isNotEmpty() }?.let { Text(L10n.f("Pl. %@", it), fontSize = 12.sp, color = ink.muted, maxLines = 1) }
+            stop.track?.takeIf { it.isNotEmpty() }?.let { Text(L10n.f("Pl. %@", it), fontSize = 13.sp, color = ink.muted, maxLines = 1) }
         }
     }
 }

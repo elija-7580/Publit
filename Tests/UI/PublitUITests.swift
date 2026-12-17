@@ -932,6 +932,11 @@ final class PublitUITests: XCTestCase {
         snap("pass-import")
         app.terminate()
 
+        app = sample("pass-import", dark: true)
+        XCTAssertTrue(app.buttons["importFile"].waitForExistence(timeout: 10))
+        snap("pass-import-dark")
+        app.terminate()
+
         app = sample("passes", dark: true)
         XCTAssertTrue(app.buttons["passCard"].firstMatch.waitForExistence(timeout: 10))
         snap("pass-wallet-dark")

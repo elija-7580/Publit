@@ -247,8 +247,10 @@ class WalkRoute(leg: Leg) {
         val exitAt = markExit(out, marks.firstOrNull()?.second?.fromLevel, leg.from.coordinate)
         StationExits.entrances(leg)?.let { entrances ->
             val nodes = leg.steps.orEmpty().flatMap { listOf(it.fromOsmNode, it.toOsmNode) }.filterNotNull().toSet()
-            val e = StationExits.pick(entrances, path, exitAt?.let { out[it].coordinate }, exitAt?.let { out[it].along }, nodes)
-            if (e != null) out[exitAt ?: 0].exitRef = e.ref
+            // The user's own exit for this station and destination comes first.
+            val e = StationExits.preferred(leg)
+                ?: StationExits.pick(entrances, path, exitAt?.let { out[it].coordinate }, exitAt?.let { out[it].along }, nodes)
+            if (e != null) out[exitAt ?: 0].exitRef = e.label
         }
         maneuvers = out
     }
