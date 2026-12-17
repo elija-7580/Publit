@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Sensors
@@ -126,6 +127,7 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "location.north.line" to { Icons.Filled.Navigation },
     "scope" to { Icons.Filled.GpsFixed },
     "hand.draw" to { Icons.Filled.PanTool },
+    "hand.tap" to { Icons.Filled.TouchApp },
     "list.bullet.rectangle" to { Icons.AutoMirrored.Filled.ListAlt },
     "square.on.square" to { Icons.Filled.ContentCopy },
     "square.grid.2x2" to { Icons.Filled.Widgets },
