@@ -87,6 +87,16 @@ object TripGuide {
         return r
     }
 
+    /**
+     * The hold is spent once the trip has gone past the held ride anyway (at its last stop by your fix, or run out):
+     * the screen then lets it go for good, so walking away from the stop later cannot pull the ride back (iOS the same).
+     */
+    fun holdOver(steps: List<GuideStep>, live: Int, heldLeg: Int?): Boolean {
+        if (heldLeg == null) return false
+        val r = steps.indexOfFirst { s -> s.kind == GuideStep.Kind.RIDE && s.legIndex == heldLeg }
+        return r >= 0 && live > r
+    }
+
     /** The ride you can say you are still in (#431): the stage right after a ride is on by the clock, that ride arrived at most 30 min ago. */
     fun holdable(steps: List<GuideStep>, it: Itinerary, live: Int, now: Instant): Int? {
         val s = steps.getOrNull(live) ?: return null

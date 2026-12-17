@@ -267,6 +267,8 @@ struct LiveTripView: View {
         .onChange(of: live) { _, _ in
             // The trip moved on: a stage picked earlier is over or now current.
             if let picked, let i = steps.firstIndex(where: { $0.id == picked }), i <= live { self.picked = nil }
+            // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
+            if TripGuide.holdOver(steps, live: live, heldLeg: AboardHold.leg(for: trip.id)) { AboardHold.release(trip.id) }
         }
     }
 

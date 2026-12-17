@@ -84,6 +84,13 @@ enum TripGuide {
         return r
     }
 
+    /// The hold is spent once the trip has gone past the held ride anyway (at its last stop by your fix, or run out):
+    /// the screen then lets it go for good, so walking away from the stop later cannot pull the ride back.
+    static func holdOver(_ steps: [GuideStep], live: Int, heldLeg: Int?) -> Bool {
+        guard let heldLeg, let r = steps.firstIndex(where: { $0.kind == .ride && $0.legIndex == heldLeg }) else { return false }
+        return live > r
+    }
+
     /// The ride you can say you are still in (#431): the stage right after a ride is on by the clock,
     /// and that ride arrived at most `aboardLimit` ago. Its step index, else nil.
     static func holdable(_ steps: [GuideStep], _ it: Itinerary, live k: Int, at now: Date) -> Int? {

@@ -84,6 +84,10 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     var holdTick by remember { mutableStateOf(0) }
     val heldLeg = remember(holdTick, trip.id) { io.github.elija7580.publit.data.AboardHold.leg(prefs, trip.id) }
     val live = TripGuide.current(steps, it, now, here, heldLeg)
+    // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
+    LaunchedEffect(live, heldLeg) {
+        if (TripGuide.holdOver(steps, live, heldLeg)) { io.github.elija7580.publit.data.AboardHold.release(prefs, trip.id); holdTick++ }
+    }
     var picked by remember { mutableStateOf<Int?>(null) }
     var overview by remember { mutableStateOf(false) }
     LaunchedEffect(live) { picked?.let { p -> if (p <= live) picked = null } }

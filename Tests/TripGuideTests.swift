@@ -66,6 +66,9 @@ final class TripGuideTests: XCTestCase {
         XCTAssertEqual(TripGuide.current(steps, it, at: at(27), location: nil, heldLeg: 1), ride, "even with the next bus due")
         XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: LatLon(lat: 48, lon: 11.040), heldLeg: 1), after,
                        "at the stop you get off at: the hold lets go")
+        XCTAssertTrue(TripGuide.holdOver(steps, live: after, heldLeg: 1), "past the held ride: the screen drops the hold")
+        XCTAssertFalse(TripGuide.holdOver(steps, live: ride, heldLeg: 1), "still on the held ride")
+        XCTAssertFalse(TripGuide.holdOver(steps, live: after, heldLeg: nil))
         XCTAssertEqual(TripGuide.current(steps, it, at: at(51), location: nil, heldLeg: 1),
                        TripGuide.current(steps, it, at: at(51), location: nil), "runs out after half an hour")
         XCTAssertEqual(TripGuide.current(steps, it, at: at(10), location: nil, heldLeg: 1),
