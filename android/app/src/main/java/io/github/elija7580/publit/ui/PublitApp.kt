@@ -606,8 +606,9 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
             }
         }
     }
-    if (state.available.size > 1 || state.filter.isActive) item("chips") {
-        ModeChips(state.available, state.filter.included, state.filter.isActive) { vm.setFilter(state.filter.toggleOnly(it)) }
+    if (state.available.size > 1 || state.filter.isActive || state.soonestFirst || state.groups.size > 1) item("chips") {
+        ModeChips(state.available, state.filter.included, state.filter.isActive,
+            soonestFirst = state.soonestFirst, onSoonest = vm::toggleSoonestFirst) { vm.setFilter(state.filter.toggleOnly(it)) }
     }
     if (state.groups.isEmpty()) item("status") {
         Status(state, onShowAll = { vm.setFilter(ModeFilter()) }, onSettings = onSettingsApp)
@@ -675,7 +676,8 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
             }
         }
     }
-    items(main, key = { it.id }) { group -> stopCard(group, group.id == main.first().id) }
+    val nearestId = state.nearestId(main)
+    items(main, key = { it.id }) { group -> stopCard(group, group.id == nearestId) }
     // Wish #39: stops served only by kinds shown less, folded into one row below the others.
     if (folded.isNotEmpty()) {
         item("lessRow") {

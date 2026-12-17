@@ -31,6 +31,8 @@ struct NearbyView: View {
     /// Lines hidden for good (tester feedback 12.12.2026), see `NearbyPrefs.HiddenLine`.
     @AppStorage(NearbyPrefs.hiddenLinesKey) private var storedHiddenLines = ""
     @AppStorage(NearbyPrefs.foldedKey) private var storedFolded = ""
+    /// #430: stops ordered by their next departure instead of by distance.
+    @AppStorage(NearbyPrefs.soonestKey) private var soonestFirst = false
     @State private var lessOpen = false
     private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
     private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
@@ -155,7 +157,14 @@ struct NearbyView: View {
 
     /// The stations on the board: the main ones, and those of kinds shown less (folded).
     private var shownStops: (main: [StopGroup], folded: [StopGroup]) {
-        NearbyPrefs.split(NearbyPrefs.visible(groups, hidden: hiddenStops), less: lessKinds)
+        let visible = NearbyPrefs.visible(groups, hidden: hiddenStops)
+        return NearbyPrefs.split(soonestFirst ? NearbyPrefs.bySoonest(visible, now: Date()) : visible, less: lessKinds)
+    }
+
+    /// The closest stop on the board, which gets the logo's dot also when the order is by departure.
+    private func nearestId(_ stops: [StopGroup]) -> String? {
+        guard soonestFirst else { return stops.first?.id }
+        return stops.min { ($0.distance ?? .infinity) < ($1.distance ?? .infinity) }?.id
     }
 
     /// The board: where to, your next trip, notes, mode chips and the stations with their departures.
@@ -177,8 +186,8 @@ struct NearbyView: View {
             if !location.isDenied, let notice = CoverageGuide.notice(at: location.coordinate) {
                 CoverageBanner(notices: [notice]).coverageRow()
             }
-            if !location.isDenied, availableGroups.count > 1 || filter.isActive {
-                ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
+            if !location.isDenied, availableGroups.count > 1 || filter.isActive || soonestFirst || groups.count > 1 {
+                ModeFilterBar(available: availableGroups, filter: filterBinding, soonestFirst: $soonestFirst).chipRow()
             }
             if location.isDenied {
                 EmptyState(title: L10n.t("Location is off"), systemImage: "location.slash",
@@ -221,8 +230,9 @@ struct NearbyView: View {
             // Wish 74: "Wiesbaden Kirchgasse", "Wiesbaden Webergasse" … read as "Kirchgasse", "Webergasse".
             let town = CityPrefix.dominant(groups.map(\.name))
             let folded = NearbyPrefs.folded(storedFolded)
+            let nearest = nearestId(shown.main)
             ForEach(shown.main) { group in
-                stopCard(group, nearest: group.id == shown.main.first?.id, town: town, folded: folded.contains(group.id))
+                stopCard(group, nearest: group.id == nearest, town: town, folded: folded.contains(group.id))
             }
             // Wish #39: stops served only by kinds shown less, folded into one row below the others.
             if !shown.folded.isEmpty {

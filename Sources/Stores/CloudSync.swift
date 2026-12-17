@@ -270,7 +270,7 @@ enum CloudSettings {
         "nearbyMap", "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
         "mapOverviewLines", "mapOverviewVehiclesOn", "mapSharing", "directionsApp",
         // Stations
-        "stationPlatformMap", "stationBoardByPlatform", "stationChangeGuide", "stationPhotos", "nearbyLessModes", "nearbyHiddenStops", "nearbyHiddenLines", "nearbyFoldedStops",
+        "stationPlatformMap", "stationBoardByPlatform", "stationChangeGuide", "stationPhotos", "nearbyLessModes", "nearbyHiddenStops", "nearbyHiddenLines", "nearbyFoldedStops", "nearbySoonestFirst",
         // Search and data
         "searchProvider", "extraLiveSources", "stationExitNumbers",
     ]
