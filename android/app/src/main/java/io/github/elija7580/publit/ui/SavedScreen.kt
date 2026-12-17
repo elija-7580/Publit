@@ -169,14 +169,13 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
         }
         if (suggestion != null) item("commuteSuggestion") {
             CommuteSuggestionCard(suggestion, open = {
-                // Saved with your saved place where one is close (iOS the same), then its commute opens.
+                // Its commute opens; Save there also saves the connection, with your saved place where one is close (iOS the same).
                 fun end(e: io.github.elija7580.publit.data.TravelLog.End): Pair<String, io.github.elija7580.publit.core.LatLon> {
                     val near = s.items.minByOrNull { it.coordinate.distanceTo(e.coordinate) }?.takeIf { it.coordinate.distanceTo(e.coordinate) <= 250 }
                     return if (near != null) near.name to near.coordinate else e.name to e.coordinate
                 }
                 val (fn, fc) = end(suggestion.from); val (tn, tc) = end(suggestion.to)
                 val c = io.github.elija7580.publit.data.SavedConnection.of(fn, fc, tn, tc)
-                if (!s.containsConnection(c)) store.toggle(c)
                 editing = c to suggestion.commute
             }, dismiss = { commutes?.dismiss(suggestion.key); commuteTick++ })
         }
@@ -258,6 +257,8 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
     }
     editing?.let { (c, proposed) ->
         CommuteSheet(c, commuteMap[c.id], proposed, onSave = { cm ->
+            // A suggested connection is saved only now: Cancel leaves Saved as it was.
+            if (cm != null && !s.containsConnection(c)) store.toggle(c)
             commutes?.set(c.id, cm)
             if (cm?.alerts == true && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context))
                 askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)

@@ -31,6 +31,7 @@ object TripNotifications {
     private const val REMINDERS = "reminders"
     private const val LIVE = "live"
     const val EXTRA_TRIP = "trip"
+    const val EXTRA_LINK = "link"
     private const val PREFS = "publit.reminders"
     internal const val LIVE_ID = 7001
     /** The last live notification built, for the get-off location service to hold in the foreground. */
@@ -320,11 +321,12 @@ object TripNotifications {
     internal const val ACTION_END = "io.github.elija7580.publit.END"
 
     /** Smart Commute (#444): "Leave at …" at a set time, moved or taken back with the commute. */
-    fun scheduleCommute(ctx: Context, key: String, at: Instant, title: String, body: String) = schedule(ctx, key, at, title, body, null)
+    /** `link`: a publit:// link the tap opens (the commute's connections, #444). */
+    fun scheduleCommute(ctx: Context, key: String, at: Instant, title: String, body: String, link: String?) = schedule(ctx, key, at, title, body, null, link)
     fun cancelCommute(ctx: Context, key: String) = cancel(ctx, key)
-    fun postCommuteNow(ctx: Context, key: String, title: String, body: String) {
+    fun postCommuteNow(ctx: Context, key: String, title: String, body: String, link: String?) {
         if (!allowed(ctx)) return
-        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(key.hashCode(), builder(ctx, REMINDERS, title, body, null).build()) }
+        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(key.hashCode(), builder(ctx, REMINDERS, title, body, null, link).build()) }
     }
 
     private fun pending(ctx: Context): Set<String> =
@@ -337,9 +339,9 @@ object TripNotifications {
         p.edit().putStringSet("keys", keys).apply()
     }
 
-    private fun schedule(ctx: Context, key: String, at: Instant, title: String, body: String, tripId: String?) {
+    private fun schedule(ctx: Context, key: String, at: Instant, title: String, body: String, tripId: String?, link: String? = null) {
         val i = Intent(ctx, ReminderReceiver::class.java).setAction(ACTION_POST)
-            .putExtra("key", key).putExtra("title", title).putExtra("body", body).putExtra(EXTRA_TRIP, tripId)
+            .putExtra("key", key).putExtra("title", title).putExtra("body", body).putExtra(EXTRA_TRIP, tripId).putExtra(EXTRA_LINK, link)
         alarm(ctx, key, at, i)
         setPending(ctx, key, true)
     }
@@ -361,10 +363,11 @@ object TripNotifications {
         }
     }
 
-    internal fun builder(ctx: Context, channel: String, title: String, body: String, tripId: String?): Notification.Builder {
-        val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    internal fun builder(ctx: Context, channel: String, title: String, body: String, tripId: String?, link: String? = null): Notification.Builder {
+        val open = (if (link != null) Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link), ctx, MainActivity::class.java) else Intent(ctx, MainActivity::class.java))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(EXTRA_TRIP, tripId)
-        val tap = PendingIntent.getActivity(ctx, (tripId ?: "app").hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val tap = PendingIntent.getActivity(ctx, (link ?: tripId ?: "app").hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
         return b.setSmallIcon(R.drawable.ic_launcher_monochrome).setContentTitle(title).setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(tap).setAutoCancel(channel != LIVE)
@@ -377,7 +380,7 @@ object TripNotifications {
         if (key.startsWith("getoff|")) { if (GetOffAlerts.wasDelivered(ctx, key)) return; GetOffAlerts.markDelivered(ctx, key) }
         if (!allowed(ctx)) return
         val n = builder(ctx, REMINDERS, intent.getStringExtra("title").orEmpty(), intent.getStringExtra("body").orEmpty(),
-            intent.getStringExtra(EXTRA_TRIP)).build()
+            intent.getStringExtra(EXTRA_TRIP), intent.getStringExtra(EXTRA_LINK)).build()
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(key.hashCode(), n) }
     }
 

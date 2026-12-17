@@ -17,6 +17,8 @@ struct FavoritesView: View {
     private struct CommuteEdit: Identifiable {
         let connection: SavedConnection
         var proposed: Commute?
+        /// Save the connection too (a suggestion whose connection is not saved yet).
+        var saveConnection = false
         var id: String { connection.id }
     }
 
@@ -218,7 +220,11 @@ struct FavoritesView: View {
             }
         }
         .sheet(item: $commuteFor) { edit in
-            CommuteSheet(connection: edit.connection, current: CommuteStore.shared.commute(for: edit.connection.id), proposed: edit.proposed)
+            CommuteSheet(connection: edit.connection, current: CommuteStore.shared.commute(for: edit.connection.id), proposed: edit.proposed,
+                         onSave: edit.saveConnection ? {
+                             let c = edit.connection
+                             if !favorites.containsConnection(from: c.from, to: c.to) { favorites.toggleConnection(from: c.from, to: c.to) }
+                         } : nil)
         }
         .task(id: "\(trips.travelLog.count)|\(CommuteStore.shared.commutes.count)|\(CommuteStore.shared.dismissed.count)") { learn() }
         .onChange(of: favorites.connections.map(\.id)) { _, ids in CommuteStore.shared.keepOnly(Set(ids)) }
@@ -276,7 +282,7 @@ struct FavoritesView: View {
         suggestion = CommuteLearning.suggest(trips.travelLog, skip: skip, now: Date())
     }
 
-    /// "Make this a commute?": saves the connection (with your saved place where one is close) and opens its commute.
+    /// "Make this a commute?": opens its commute; Save there also saves the connection (with your saved place where one is close).
     private func accept(_ s: CommuteLearning.Suggestion) {
         func place(_ end: TravelLog.End) -> SavedPlace {
             if let near = favorites.items.min(by: { $0.coordinate.distance(to: end.coordinate) < $1.coordinate.distance(to: end.coordinate) }),
@@ -287,8 +293,8 @@ struct FavoritesView: View {
         }
         let from = place(s.from), to = place(s.to)
         let c = SavedConnection(from: from, to: to)
-        if !favorites.containsConnection(from: from, to: to) { favorites.toggleConnection(from: from, to: to) }
-        commuteFor = CommuteEdit(connection: c, proposed: s.commute)
+        // Saved only on Save in the sheet: Cancel leaves Saved as it was.
+        commuteFor = CommuteEdit(connection: c, proposed: s.commute, saveConnection: !favorites.containsConnection(from: from, to: to))
     }
 
     /// Tonight's last connection from here to a saved place.

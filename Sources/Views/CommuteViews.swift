@@ -7,14 +7,17 @@ import UserNotifications
 struct CommuteSheet: View {
     let connection: SavedConnection
     let current: Commute?
+    /// Runs first on Save (a suggested commute saves its connection only then, not on Cancel).
+    var onSave: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var days: Set<Int>
     @State private var time: Date
     @State private var alerts: Bool
 
-    init(connection: SavedConnection, current: Commute?, proposed: Commute? = nil) {
+    init(connection: SavedConnection, current: Commute?, proposed: Commute? = nil, onSave: (() -> Void)? = nil) {
         self.connection = connection
         self.current = current
+        self.onSave = onSave
         let start = current ?? proposed ?? Commute(weekdays: Commute.workdays, arriveBy: 8 * 60 + 30)
         _days = State(initialValue: start.weekdays)
         _time = State(initialValue: CommuteSchedule.arrival(start, onDayOf: Date()) ?? Date())
@@ -86,6 +89,7 @@ struct CommuteSheet: View {
     }
 
     private func save() {
+        onSave?()
         let c = Calendar.current.dateComponents([.hour, .minute], from: time)
         let commute = Commute(weekdays: days, arriveBy: (c.hour ?? 8) * 60 + (c.minute ?? 0), alerts: alerts)
         CommuteStore.shared.set(commute, for: connection.id)

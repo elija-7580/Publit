@@ -60,11 +60,13 @@ object CommuteAlerts {
                 return
             }
             is CommuteWatch.Notice.Late -> TripNotifications.postCommuteNow(ctx, key(c.id) + "|news",
-                L10n.f("%@ is %lld min late", old?.line.orEmpty(), notice.minutes), route?.let(::insteadText).orEmpty())
+                L10n.f("%@ is %lld min late", old?.line.orEmpty(), notice.minutes), route?.let(::insteadText).orEmpty(), link(c))
             is CommuteWatch.Notice.Cancelled -> TripNotifications.postCommuteNow(ctx, key(c.id) + "|news",
                 L10n.f("%@ at %@ is cancelled", old?.line.orEmpty(), old?.let { Fmt.time(it.scheduledDeparture) }.orEmpty()),
-                route?.let(::insteadText) ?: L10n.t("No other connection arrives in time."))
+                route?.let(::insteadText) ?: L10n.t("No other connection arrives in time."), link(c))
         }
+        // The pending "Leave at …" was for the old ride: gone, unless a new connection takes its place.
+        cancel(ctx, c.id)
         // "Leave at …" follows the connection to take now.
         if (route != null) scheduleLeave(ctx, c, route, now, atOnce = false)
     }
@@ -73,8 +75,14 @@ object CommuteAlerts {
         val fire = route.startTime.minusSeconds(CommuteSchedule.LEAVE_LEAD_SECONDS)
         if (!atOnce && fire <= now) return
         val title = L10n.f("Leave at %@ for %@", Fmt.time(route.startTime, route.legs.firstOrNull()?.from?.tz), c.toName)
-        TripNotifications.scheduleCommute(ctx, key(c.id), maxOf(fire, now.plusSeconds(5)), title, rideText(route))
+        TripNotifications.scheduleCommute(ctx, key(c.id), maxOf(fire, now.plusSeconds(5)), title, rideText(route), link(c))
     }
+
+    /** Tapping opens the commute's connections from now (like a change at risk). */
+    private fun link(c: SavedConnection): String = android.net.Uri.Builder().scheme("publit").authority("alternatives")
+        .appendQueryParameter("fn", c.fromName).appendQueryParameter("flat", c.fromLat.toString()).appendQueryParameter("flon", c.fromLon.toString())
+        .appendQueryParameter("tn", c.toName).appendQueryParameter("tlat", c.toLat.toString()).appendQueryParameter("tlon", c.toLon.toString())
+        .build().toString()
 
     fun rideText(route: Itinerary): String {
         val ride = route.transitLegs.firstOrNull() ?: return L10n.f("Arrive at %@", Fmt.time(route.endTime, route.legs.lastOrNull()?.to?.tz))

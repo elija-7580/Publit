@@ -87,6 +87,8 @@ enum CommuteMonitor {
             content.body = route.map(insteadText) ?? L10n.t("No other connection arrives in time.")
         }
         try? await center.add(UNNotificationRequest(identifier: "\(identifier(connection.id))|news|\(Int(now.timeIntervalSince1970))", content: content, trigger: nil))
+        // The pending "leave" notification was for the old ride: gone, unless a new connection takes its place.
+        cancel(connection.id)
         // The "leave" notification follows the connection to take now.
         if let route, route.startTime.addingTimeInterval(-CommuteSchedule.leaveLead) > now {
             let leave = UNMutableNotificationContent()
