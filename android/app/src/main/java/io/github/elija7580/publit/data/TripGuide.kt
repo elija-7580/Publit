@@ -73,6 +73,31 @@ object TripGuide {
         return value > 0 && value < (stops.size - 1).toDouble()
     }
 
+    /**
+     * The stage now, with the ride you said you are still in (#431, "Still on board", iOS the same). The hold keeps
+     * that ride on screen up to [ABOARD_LIMIT_SECONDS] after its arrival, until you are at its last stop or say you got off.
+     */
+    fun current(steps: List<GuideStep>, it: Itinerary, now: Instant, location: LatLon?, heldLeg: Int?): Int {
+        val k = current(steps, it, now, location)
+        if (heldLeg == null) return k
+        val r = steps.indexOfFirst { s -> s.kind == GuideStep.Kind.RIDE && s.legIndex == heldLeg }
+        val leg = it.legs.getOrNull(heldLeg) ?: return k
+        if (r < 0 || k <= r || now > leg.endTime.plusSeconds(ABOARD_LIMIT_SECONDS)) return k
+        if (location != null && location.distanceTo(leg.to.coordinate) < 80) return k
+        return r
+    }
+
+    /** The ride you can say you are still in (#431): the stage right after a ride is on by the clock, that ride arrived at most 30 min ago. */
+    fun holdable(steps: List<GuideStep>, it: Itinerary, live: Int, now: Instant): Int? {
+        val s = steps.getOrNull(live) ?: return null
+        if (s.kind == GuideStep.Kind.RIDE) return null
+        val r = (live - 1 downTo 0).firstOrNull { steps[it].kind == GuideStep.Kind.RIDE } ?: return null
+        if (live - r > 2) return null
+        val leg = it.legs.getOrNull(steps[r].legIndex) ?: return null
+        if (now < leg.endTime || now > leg.endTime.plusSeconds(ABOARD_LIMIT_SECONDS)) return null
+        return r
+    }
+
     /** The stage now. A fix moves it on when the stop is reached early, and back while the stop is still far away. */
     fun current(steps: List<GuideStep>, it: Itinerary, now: Instant, location: LatLon?): Int {
         val k = timeIndex(steps, it, now)
@@ -252,4 +277,31 @@ object TripAlternative {
     /** Minutes a new route arrives after (+) or before (−) the trip as it stands. */
     fun minutesLater(option: Itinerary, trip: Itinerary): Int =
         Math.round(java.time.Duration.between(trip.endTime, option.endTime).seconds / 60.0).toInt()
+}
+
+/** "Still on board" by hand (#431, iOS `AboardHold`): the ride of a started trip you said you are still in, per trip on the device. */
+object AboardHold {
+    private const val KEY = "aboardHolds"
+
+    fun leg(prefs: android.content.SharedPreferences, tripId: String): Int? =
+        all(prefs)[tripId]
+
+    fun hold(prefs: android.content.SharedPreferences, tripId: String, legIndex: Int) {
+        val map = all(prefs).toMutableMap()
+        if (map.size > 20) map.clear()
+        map[tripId] = legIndex
+        save(prefs, map)
+    }
+
+    fun release(prefs: android.content.SharedPreferences, tripId: String) = save(prefs, all(prefs) - tripId)
+
+    /** Stored as "tripId\tlegIndex" lines. */
+    private fun all(prefs: android.content.SharedPreferences): Map<String, Int> =
+        prefs.getString(KEY, null).orEmpty().split("\n").mapNotNull { line ->
+            val parts = line.split("\t")
+            if (parts.size == 2) parts[1].toIntOrNull()?.let { parts[0] to it } else null
+        }.toMap()
+
+    private fun save(prefs: android.content.SharedPreferences, map: Map<String, Int>) =
+        prefs.edit().putString(KEY, map.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
 }
