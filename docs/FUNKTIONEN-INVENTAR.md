@@ -158,7 +158,7 @@
 
 ## `Sources/Views/Components/ModeFilterBar.swift`
 - Views: `ModeFilterBar`
-- Sichtbare Texte: All · Filter by mode
+- Sichtbare Texte: All · Filter by mode · Next departure first
 
 ## `Sources/Views/Components/OfflineNote.swift`
 - Views: `OfflineNote`
