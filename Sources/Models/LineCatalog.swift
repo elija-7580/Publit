@@ -79,6 +79,16 @@ enum LineCatalog {
     private static let modeWords: Set<String> = ["bus", "tram", "line", "linie", "ligne", "linea", "línea", "lijn", "linia",
                                                  "metro", "ubahn", "sbahn", "train", "zug"]
 
+    /// Lines whose name is the search or starts with it ("U6", "bus 13"), at most `limit`: the lines in the stop
+    /// search of Nearby (#428). Destinations and stops are left to the stop search below them.
+    static func byName(_ query: String, in lines: [LineRef], limit: Int = 4) -> [LineRef] {
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        let meaningful = words.filter { !modeWords.contains(fold($0)) }
+        let q = fold((meaningful.isEmpty ? words : meaningful).joined())
+        guard !q.isEmpty else { return [] }
+        return Array(search(query, in: lines).filter { fold($0.lineName).hasPrefix(q) }.prefix(limit))
+    }
+
     /// Lines matching a search: exact line name, then names starting with it, then destinations.
     static func search(_ query: String, in lines: [LineRef]) -> [LineRef] {
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)

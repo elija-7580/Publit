@@ -12,6 +12,10 @@ struct NearbyView: View {
     @State private var notices = PublitNoticeStore.shared
     @State private var searching = false
     @State private var openedStop: StopTarget?
+    /// A line found by name in the stop search (#428).
+    @State private var openedLine: LineRef?
+    /// The lines of the board, for the stop search (#428).
+    @State private var nearbyLines: [LineRef] = []
     @State private var showMap = false
     /// "I'm already on board": pick the vehicle you sit in and plan on from it.
     @State private var showsAboard = false
@@ -106,6 +110,7 @@ struct NearbyView: View {
             }
         }
         .navigationDestination(isPresented: Bindable(app).showGoNow) { GoNowView() }
+        .navigationDestination(item: $openedLine) { line in LineDetailView(line: line) }
         .navigationDestination(item: $openedStop) { s in
             StopDeparturesView(stopId: s.id, name: s.name, coordinate: s.coordinate, exact: s.exact)
         }
@@ -263,7 +268,7 @@ struct NearbyView: View {
             // Another stop's departures, without the detour via the station map (#337). Under the board:
             // "Where to now?" already heads it, and the stops around you come first.
             if !location.isDenied {
-                NearbyStopSearch { openedStop = $0 }
+                NearbyStopSearch(lines: nearbyLines, onOpenLine: { openedLine = $0 }) { openedStop = $0 }
             }
         }
         .readableWidth()
@@ -514,10 +519,13 @@ struct NearbyView: View {
         // The filter may have changed while the request ran: keep to the current one.
         let current = self.filter
         let lines = NearbyPrefs.hiddenLines(storedHiddenLines)
-        let regrouped = await Task.detached(priority: .userInitiated) {
-            OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here))
+        let (regrouped, catalog) = await Task.detached(priority: .userInitiated) {
+            (OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here)),
+             // Own timetables have no line page.
+             LineCatalog.build(stopTimes.filter { $0.ownTimetable == nil }, around: here))
         }.value
         guard !Task.isCancelled else { return }
+        nearbyLines = catalog
         HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
         groups = regrouped
         farDistance = Self.far(regrouped)

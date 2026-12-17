@@ -65,4 +65,26 @@ class RidePositionTest {
         assertEquals(TripGuide.Check.OFF_ROUTE, TripGuide.check(step, trip, walk.startTime.plusSeconds(60), elsewhere, 10.0))
         assertEquals(TripGuide.Check.FINE, TripGuide.check(step, trip, walk.startTime.plusSeconds(60), LatLon(48.0, 15.998), 10.0))
     }
+
+    /** #431: no fix (tunnel, location off) and the clock has moved on: "Still on board" keeps the ride by hand. */
+    @Test fun stillOnBoardByHandKeepsTheRideUntilYouGetOffOrItRunsOut() {
+        val dest = Place(name = "Office", lat = 48.0, lon = 16.05, arrival = leg.endTime.plusSeconds(300))
+        val walk = Leg(mode = "WALK", from = stops.last(), to = dest, duration = 300, startTime = leg.endTime, endTime = leg.endTime.plusSeconds(300))
+        val trip = io.github.elija7580.publit.data.Itinerary(duration = 660, startTime = leg.startTime, endTime = walk.endTime, legs = listOf(leg, walk))
+        val steps = TripGuide.steps(trip)
+        val ride = steps.indexOfFirst { it.kind == io.github.elija7580.publit.data.GuideStep.Kind.RIDE }
+        assertNull("during the ride", TripGuide.holdable(steps, trip, ride, t0.plusSeconds(150)))
+        val late = t0.plusSeconds(420)
+        val after = TripGuide.current(steps, trip, late, null)
+        assertEquals(ride + 1, after)
+        assertEquals(ride, TripGuide.holdable(steps, trip, after, late))
+        assertEquals(ride, TripGuide.current(steps, trip, late, null, 0))
+        assertEquals("at the stop to get off at", after, TripGuide.current(steps, trip, late, LatLon(48.0, 16.045), 0))
+        assertTrue("past the held ride: the screen drops the hold", TripGuide.holdOver(steps, after, 0))
+        assertFalse("still on the held ride", TripGuide.holdOver(steps, ride, 0))
+        assertFalse(TripGuide.holdOver(steps, after, null))
+        val muchLater = t0.plusSeconds(360 + 1900)
+        assertEquals("runs out", TripGuide.current(steps, trip, muchLater, null), TripGuide.current(steps, trip, muchLater, null, 0))
+        assertEquals("never jumps ahead", TripGuide.current(steps, trip, t0, null), TripGuide.current(steps, trip, t0, null, 0))
+    }
 }

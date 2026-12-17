@@ -80,7 +80,14 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // A recent, precise fix only: an old one would put you at the wrong stop.
     val here = fix?.takeIf { f -> (f.accuracy ?: 0f) < 200f }?.coordinate
     val steps = remember(it) { TripGuide.steps(it) }
-    val live = TripGuide.current(steps, it, now, here)
+    // #431: a ride you said you are still in stays the stage (no fix needed); `holdTick` redraws after a tap.
+    var holdTick by remember { mutableStateOf(0) }
+    val heldLeg = remember(holdTick, trip.id) { io.github.elija7580.publit.data.AboardHold.leg(prefs, trip.id) }
+    val live = TripGuide.current(steps, it, now, here, heldLeg)
+    // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
+    LaunchedEffect(live, heldLeg) {
+        if (TripGuide.holdOver(steps, live, heldLeg)) { io.github.elija7580.publit.data.AboardHold.release(prefs, trip.id); holdTick++ }
+    }
     var picked by remember { mutableStateOf<Int?>(null) }
     var overview by remember { mutableStateOf(false) }
     LaunchedEffect(live) { picked?.let { p -> if (p <= live) picked = null } }
@@ -216,6 +223,21 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                         AlternativesCard(client, store, trip, wrongMessage, risk?.incoming?.to?.coordinate ?: here)
                     } else if (fasterWays.isNotEmpty()) item("faster") {
                         AlternativesCard(client, store, trip, L10n.t("Faster"), here, offered = fasterWays)
+                    }
+                    // #431: late, no live times and no fix, and the trip moved on while you sit in the vehicle.
+                    if (!overview && index == live) {
+                        val heldNow = heldLeg != null && steps[live].kind == GuideStep.Kind.RIDE && steps[live].legIndex == heldLeg &&
+                            it.legs.getOrNull(heldLeg)?.let { l -> !now.isBefore(l.endTime) } == true
+                        val holdable = if (heldNow) null else TripGuide.holdable(steps, it, live, now)
+                        if (heldNow) item("gotoff") {
+                            StillOnBoardCard(L10n.t("Got off"), L10n.t("Kept on this ride because you are still on board.")) {
+                                io.github.elija7580.publit.data.AboardHold.release(prefs, trip.id); holdTick++
+                            }
+                        } else if (holdable != null) item("stillonboard") {
+                            StillOnBoardCard(L10n.t("Still on board"), L10n.t("Late and the trip moved on? Keep the ride on screen until you get off.")) {
+                                io.github.elija7580.publit.data.AboardHold.hold(prefs, trip.id, steps[holdable].legIndex); holdTick++
+                            }
+                        }
                     }
                     if (!overview) item("stage") {
                         Section(null) {
@@ -873,6 +895,16 @@ private fun FreshnessLine(f: LiveGlance.Freshness, loading: Boolean, onRefresh: 
         Text(text, color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (loading) CircularProgressIndicator(Modifier.size(12.dp), color = tint, strokeWidth = 2.dp)
         else if (f.isProblem) Icon(Icons.Filled.Refresh, null, tint = tint, modifier = Modifier.size(14.dp))
+    }
+}
+
+/** "Still on board" / "Got off" on the live trip (#431, iOS `stillOnBoardSection`): one soft button and a line under it. */
+@Composable
+private fun StillOnBoardCard(button: String, note: String, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SoftButton(button, Modifier.fillMaxWidth(), onClick = onClick)
+        Text(note, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 

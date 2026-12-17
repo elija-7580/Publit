@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,7 +50,8 @@ import kotlinx.coroutines.launch
  * closest to it. Without location it sits under the button that turns location on; with location it closes the board.
  */
 @Composable
-fun NearbyStopSearch(vm: NearbyViewModel, modifier: Modifier = Modifier, onOpenStop: (StopGroup) -> Unit) {
+fun NearbyStopSearch(vm: NearbyViewModel, modifier: Modifier = Modifier,
+                     onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null, onOpenStop: (StopGroup) -> Unit) {
     val ink = LocalInk.current
     val hits by vm.stopHits.collectAsStateWithLifecycle()
     var text by remember { mutableStateOf("") }
@@ -75,7 +77,7 @@ fun NearbyStopSearch(vm: NearbyViewModel, modifier: Modifier = Modifier, onOpenS
         Surface(shape = RoundedCornerShape(14.dp), color = ink.surface) {
             Column {
                 OutlinedTextField(text, { text = it; note = null; vm.searchStops(it) }, singleLine = true,
-                    placeholder = { Text(L10n.t("Search stop or place")) },
+                    placeholder = { Text(L10n.t(if (onOpenLine == null) "Search stop or place" else "Search stop, place or line")) },
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     trailingIcon = {
                         if (text.isNotEmpty()) IconButton(onClick = { text = ""; note = null; vm.searchStops("") }) {
@@ -87,6 +89,27 @@ fun NearbyStopSearch(vm: NearbyViewModel, modifier: Modifier = Modifier, onOpenS
                     keyboardActions = KeyboardActions(onSearch = { hits.firstOrNull()?.let(::open) }),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().padding(8.dp))
+                // #428: a line around you by its name opens its page (route, stops and vehicles on the map).
+                if (text.isNotBlank() && onOpenLine != null) {
+                    val board by vm.state.collectAsStateWithLifecycle()
+                    val lineHits = remember(text, board.groups) {
+                        io.github.elija7580.publit.data.LineSearch.byName(text,
+                            io.github.elija7580.publit.data.LineSearch.lines(board.groups.flatMap { it.departures }, board.fix?.coordinate))
+                    }
+                    lineHits.forEach { hit ->
+                        HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                        Row(Modifier.fillMaxWidth().clickable { focus.clearFocus(); onOpenLine(hit.line) }
+                            .testTag("nearbyLineHit").padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            LineBadge(hit.line)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                hit.towards?.let { Text("→ $it", fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                Text(L10n.f("At %@", hit.line.stopName), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
                 if (text.isNotBlank()) hits.forEach { m ->
                     HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.fillMaxWidth().clickable(enabled = opening == null) { open(m) }.padding(horizontal = 16.dp, vertical = 10.dp),

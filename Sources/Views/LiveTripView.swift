@@ -62,7 +62,8 @@ struct LiveTripView: View {
         let steps = TripGuide.steps(it)
         // Reading the fix here redraws on every fix: wanted on this screen (every few metres while walking).
         let here = fix
-        let live = TripGuide.current(steps, it, at: now, location: here)
+        // #431: a ride you said you are still in stays the stage (no fix needed).
+        let live = TripGuide.current(steps, it, at: now, location: here, heldLeg: AboardHold.leg(for: trip.id))
         let index = picked.flatMap { id in steps.firstIndex { $0.id == id } } ?? live
         let step = steps[index]
         let leg = it.legs[step.legIndex]
@@ -266,6 +267,40 @@ struct LiveTripView: View {
         .onChange(of: live) { _, _ in
             // The trip moved on: a stage picked earlier is over or now current.
             if let picked, let i = steps.firstIndex(where: { $0.id == picked }), i <= live { self.picked = nil }
+            // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
+            if TripGuide.holdOver(steps, live: live, heldLeg: AboardHold.leg(for: trip.id)) { AboardHold.release(trip.id) }
+        }
+    }
+
+    /// #431: the vehicle is late, there are no live times and no fix (tunnel, location off), so the trip moved on to
+    /// the walk while you are still sitting in it. "Still on board" keeps the ride on screen; "Got off" lets it go.
+    @ViewBuilder
+    private func stillOnBoardSection(it: Itinerary, steps: [GuideStep], live: Int) -> some View {
+        if let held = AboardHold.leg(for: trip.id), steps[live].kind == .ride, steps[live].legIndex == held,
+           it.legs.indices.contains(held), now >= it.legs[held].endTime {
+            Section {
+                Button {
+                    AboardHold.release(trip.id)
+                    withAnimation(.snappy) { now = Date() }
+                } label: {
+                    Label(L10n.t("Got off"), systemImage: "figure.walk")
+                }
+                .accessibilityIdentifier("guideGotOff")
+            } footer: {
+                Text(L10n.t("Kept on this ride because you are still on board."))
+            }
+        } else if let r = TripGuide.holdable(steps, it, live: live, at: now) {
+            Section {
+                Button {
+                    AboardHold.hold(trip.id, legIndex: steps[r].legIndex)
+                    withAnimation(.snappy) { now = Date() }
+                } label: {
+                    Label(L10n.t("Still on board"), systemImage: "tram")
+                }
+                .accessibilityIdentifier("guideStillOnBoard")
+            } footer: {
+                Text(L10n.t("Late and the trip moved on? Keep the ride on screen until you get off."))
+            }
         }
     }
 
@@ -304,6 +339,8 @@ struct LiveTripView: View {
                         .accessibilityIdentifier("guideFasterWay")
                 }
             }
+
+            if !overview, index == live { stillOnBoardSection(it: it, steps: steps, live: live) }
 
             if !overview {
                 // Only the stage in front: the others are the cards above and the route details.

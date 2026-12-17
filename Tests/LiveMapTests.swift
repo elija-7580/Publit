@@ -157,6 +157,11 @@ final class LiveMapTests: XCTestCase {
         XCTAssertTrue(LineCatalog.search("xyzzy", in: lines).isEmpty)
         XCTAssertEqual(LineCatalog.search("", in: lines).count, lines.count)
         XCTAssertEqual(LineCatalog.fold("Ü 6-a"), "u6a")
+        // #428: the stop search in Nearby lists lines by name only; a destination is left to the stop search.
+        XCTAssertEqual(LineCatalog.byName("Linie U6", in: lines).first?.lineName, "U6")
+        XCTAssertTrue(LineCatalog.byName("garching", in: lines).isEmpty)
+        XCTAssertTrue(LineCatalog.byName("  ", in: lines).isEmpty)
+        XCTAssertLessThanOrEqual(LineCatalog.byName("u", in: lines).count, 4)
     }
 
     func testLineDirectionsAndTimetable() throws {

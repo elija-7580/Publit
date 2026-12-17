@@ -257,6 +257,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable("nearby") {
                     NearbyScreen(vm, onOpenMap = { nav.navigate("stationmap") }, onSettings = { nav.navigate("settings") },
+                        onOpenLine = { l -> savedLine = l; nav.navigate("line") },
                         pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,
                         saved = favorites.state.collectAsStateWithLifecycle().value.items,
                         // The next calendar event: Plan opens with the route that arrives a little early (CalendarRouting.open on iOS).
@@ -470,7 +471,8 @@ private fun CrashDialog(report: String?) {
 fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: () -> Unit = {}, onWhereTo: () -> Unit = {}, onAboard: () -> Unit = {},
                  onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit = { _, _ -> },
                  saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit = {},
-                 pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> }, onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
+                 pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> },
+                 onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null, onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
     val ink = LocalInk.current
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -503,7 +505,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
             nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            })
+            }, onOpenLine = onOpenLine)
         }
         return
     }
@@ -539,7 +541,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
                     nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    })
+                    }, onOpenLine = onOpenLine)
                 }
             }
         }
@@ -554,7 +556,8 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onWhereTo: (() -> Unit)?, onAboard: (() -> Unit)?, onOpenSaved: (String) -> Unit,
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
-                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit) = with(scope) {
+                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit,
+                        onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null) = with(scope) {
     // A notice from Publit to everyone (publit.eu/hinweise), until it is closed or expires (Compose state: updates by itself).
     io.github.elija7580.publit.data.PublitNoticeStore.current()?.let { n ->
         item("publitNotice") { PublitNoticeCard(n, onDismiss = { io.github.elija7580.publit.data.PublitNoticeStore.dismiss(n.id) }) }
@@ -699,7 +702,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
     }
     // Another stop's departures, without the detour via the station map (Publit#337). Under the board:
     // "Where to now?" already heads it, and the stops around you come first. Also with location denied.
-    item("stopSearch") { NearbyStopSearch(vm, onOpenStop = onOpenStop) }
+    item("stopSearch") { NearbyStopSearch(vm, onOpenLine = onOpenLine, onOpenStop = onOpenStop) }
 }
 
 @Composable
