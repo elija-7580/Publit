@@ -258,6 +258,9 @@ struct TripTicketSections: View {
             }
         }
         // Tickets Publit sells itself (tickets.publit.eu): only shown when there is one for this route.
+        if TicketShop.isTestBuild, let leg = RideBeta.candidate(itinerary) {
+            Section { RideBetaEntry(leg: leg).id(itinerary.id) }
+        }
         PublitTicketBuySection(itinerary: itinerary)
         FareSection(itinerary: itinerary)
         if Features.tickets {
