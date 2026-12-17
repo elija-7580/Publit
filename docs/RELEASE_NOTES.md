@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 174) – 2026-12-17
+
+### Deutsch
+
+- Tasten der Live-Fahrt, Gleis-Pins und Schließen-Tasten geben unter dem Finger nach und sind leichter zu treffen.
+- Android: Die Schritte einer Route stehen auf einer Linie mit den Zeiten links; Schriftgrößen wie am iPhone; Einstellungszeilen mit Symbolen.
+- Einstellungsseiten wiederholen ihren Titel nicht mehr; „In Abschnitten planen“ wird nicht mehr abgeschnitten.
+
+### English
+
+- Keys on the live trip, platform pins and close keys give way under the finger and are easier to hit.
+- Android: a route’s steps stand on one line with the times on the left; text sizes as on iPhone; settings rows with symbols.
+- Settings pages no longer repeat their title; “Plan in sections” is no longer cut off.
+
 ## Publit 1.3 (build 173) – 2026-12-16
 
 ### Deutsch

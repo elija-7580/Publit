@@ -1,6 +1,164 @@
 {
  "entries": [
   {
+   "build": 174,
+   "version": "1.3",
+   "date": "2026-12-17",
+   "notes": {
+    "en": [
+     "Keys on the live trip, platform pins and close keys give way under the finger and are easier to hit.",
+     "Android: a route’s steps stand on one line with the times on the left; text sizes as on iPhone; settings rows with symbols.",
+     "Settings pages no longer repeat their title; “Plan in sections” is no longer cut off."
+    ],
+    "de": [
+     "Tasten der Live-Fahrt, Gleis-Pins und Schließen-Tasten geben unter dem Finger nach und sind leichter zu treffen.",
+     "Android: Die Schritte einer Route stehen auf einer Linie mit den Zeiten links; Schriftgrößen wie am iPhone; Einstellungszeilen mit Symbolen.",
+     "Einstellungsseiten wiederholen ihren Titel nicht mehr; „In Abschnitten planen“ wird nicht mehr abgeschnitten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "hand.tap",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Smoother keys",
+      "de": "Tasten fühlen sich besser an",
+      "fr": "Touches plus agréables",
+      "it": "Tasti più piacevoli",
+      "es": "Botones más agradables",
+      "pt-PT": "Botões mais agradáveis",
+      "nl": "Prettigere knoppen",
+      "pl": "Przyjemniejsze przyciski",
+      "uk": "Приємніші кнопки",
+      "ro": "Butoane mai plăcute",
+      "cs": "Příjemnější tlačítka",
+      "sv": "Trevligare knappar",
+      "el": "Πιο άνετα κουμπιά",
+      "hu": "Kellemesebb gombok",
+      "tr": "Daha rahat düğmeler",
+      "hr": "Ugodnije tipke",
+      "sl": "Prijetnejše tipke",
+      "bg": "По-удобни бутони"
+     },
+     "text": {
+      "en": "Cards on the live trip, platform pins and every close key now give way under your finger and are easier to hit.",
+      "de": "Karten der Live-Fahrt, Gleis-Pins und jede Schließen-Taste geben jetzt unter dem Finger nach und sind leichter zu treffen.",
+      "fr": "Les cartes du trajet en direct, les repères de quai et chaque bouton de fermeture réagissent sous le doigt et se touchent plus facilement.",
+      "it": "Le schede del viaggio dal vivo, i segnaposto dei binari e ogni tasto di chiusura reagiscono al tocco e si colpiscono più facilmente.",
+      "es": "Las tarjetas del viaje en directo, los marcadores de andén y cada botón de cerrar reaccionan al dedo y son más fáciles de pulsar.",
+      "pt-PT": "Os cartões da viagem em direto, os marcadores de plataforma e cada botão de fechar reagem ao dedo e são mais fáceis de tocar.",
+      "nl": "Kaarten van de live rit, perronmarkeringen en elke sluitknop reageren nu op je vinger en zijn makkelijker te raken.",
+      "pl": "Karty podróży na żywo, znaczniki peronów i każdy przycisk zamykania reagują pod palcem i łatwiej w nie trafić.",
+      "uk": "Картки поїздки наживо, позначки платформ і кожна кнопка закриття тепер реагують під пальцем і в них легше влучити.",
+      "ro": "Cardurile călătoriei live, reperele de peron și fiecare buton de închidere reacționează la atingere și se nimeresc mai ușor.",
+      "cs": "Karty živé jízdy, značky nástupišť a každé zavírací tlačítko teď reagují pod prstem a snáz se do nich trefíte.",
+      "sv": "Kort för resan live, plattformsnålar och varje stängknapp svarar nu under fingret och är lättare att träffa.",
+      "el": "Οι κάρτες του ζωντανού ταξιδιού, οι πινέζες αποβάθρας και κάθε κουμπί κλεισίματος ανταποκρίνονται στο δάχτυλο και πατιούνται πιο εύκολα.",
+      "hu": "Az élő út kártyái, a peronjelölők és minden bezárás gomb most reagál az ujjadra, és könnyebb eltalálni őket.",
+      "tr": "Canlı yolculuk kartları, peron işaretleri ve her kapatma düğmesi artık parmağınıza tepki veriyor ve daha kolay dokunuluyor.",
+      "hr": "Kartice vožnje uživo, oznake perona i svaka tipka za zatvaranje sada reagiraju pod prstom i lakše ih je pogoditi.",
+      "sl": "Kartice vožnje v živo, oznake peronov in vsaka tipka za zapiranje se zdaj odzovejo pod prstom in jih je laže zadeti.",
+      "bg": "Картите на пътуването на живо, маркерите на перони и всеки бутон за затваряне вече реагират под пръста и се улучват по-лесно."
+     }
+    },
+    {
+     "symbol": "list.bullet.rectangle",
+     "platforms": [
+      "android"
+     ],
+     "title": {
+      "en": "Route steps as one line",
+      "de": "Routenschritte als eine Linie",
+      "fr": "Étapes sur une seule ligne",
+      "it": "Tappe su un’unica linea",
+      "es": "Pasos en una sola línea",
+      "pt-PT": "Passos numa só linha",
+      "nl": "Stappen op één lijn",
+      "pl": "Kroki na jednej linii",
+      "uk": "Кроки на одній лінії",
+      "ro": "Pașii pe o singură linie",
+      "cs": "Kroky na jedné lince",
+      "sv": "Stegen på en linje",
+      "el": "Βήματα σε μία γραμμή",
+      "hu": "Lépések egy vonalon",
+      "tr": "Adımlar tek çizgide",
+      "hr": "Koraci na jednoj liniji",
+      "sl": "Koraki na eni črti",
+      "bg": "Стъпките на една линия"
+     },
+     "text": {
+      "en": "A route’s steps stand on one line with the times on the left, with changes and exits in between.",
+      "de": "Die Schritte einer Route stehen auf einer Linie mit den Zeiten links, Umstiege und Ausgänge dazwischen.",
+      "fr": "Les étapes d’un itinéraire sont sur une ligne, les heures à gauche, avec correspondances et sorties entre elles.",
+      "it": "Le tappe di un percorso stanno su una linea con gli orari a sinistra, cambi e uscite in mezzo.",
+      "es": "Los pasos de una ruta están en una línea con las horas a la izquierda y los transbordos y salidas entre ellos.",
+      "pt-PT": "Os passos de uma rota ficam numa linha com as horas à esquerda e os transbordos e saídas pelo meio.",
+      "nl": "De stappen van een route staan op één lijn met de tijden links, overstappen en uitgangen ertussen.",
+      "pl": "Kroki trasy stoją na jednej linii z godzinami po lewej, przesiadki i wyjścia pomiędzy nimi.",
+      "uk": "Кроки маршруту стоять на одній лінії з часом ліворуч, пересадки й виходи між ними.",
+      "ro": "Pașii unui traseu stau pe o linie cu orele în stânga, cu schimbările și ieșirile între ei.",
+      "cs": "Kroky trasy stojí na jedné lince s časy vlevo, přestupy a východy mezi nimi.",
+      "sv": "En rutts steg står på en linje med tiderna till vänster, byten och utgångar emellan.",
+      "el": "Τα βήματα μιας διαδρομής βρίσκονται σε μία γραμμή με τις ώρες αριστερά, με μετεπιβιβάσεις και εξόδους ανάμεσα.",
+      "hu": "Az útvonal lépései egy vonalon állnak, bal oldalon az időkkel, köztük az átszállásokkal és kijáratokkal.",
+      "tr": "Bir rotanın adımları saatler solda olacak şekilde tek çizgide, aktarmalar ve çıkışlar arada.",
+      "hr": "Koraci rute stoje na jednoj liniji s vremenima lijevo, presjedanja i izlazi između.",
+      "sl": "Koraki poti stojijo na eni črti s časi levo, prestopi in izhodi vmes.",
+      "bg": "Стъпките на маршрута са на една линия с часовете вляво, прекачванията и изходите между тях."
+     }
+    },
+    {
+     "symbol": "textformat",
+     "platforms": [
+      "android"
+     ],
+     "title": {
+      "en": "Easier to read",
+      "de": "Besser lesbar",
+      "fr": "Plus lisible",
+      "it": "Più leggibile",
+      "es": "Más legible",
+      "pt-PT": "Mais legível",
+      "nl": "Beter leesbaar",
+      "pl": "Czytelniej",
+      "uk": "Легше читати",
+      "ro": "Mai ușor de citit",
+      "cs": "Lépe čitelné",
+      "sv": "Lättare att läsa",
+      "el": "Πιο ευανάγνωστο",
+      "hu": "Könnyebben olvasható",
+      "tr": "Daha okunaklı",
+      "hr": "Čitljivije",
+      "sl": "Bolj berljivo",
+      "bg": "По-четимо"
+     },
+     "text": {
+      "en": "Text is a little larger, the same sizes as on iPhone, and settings rows have symbols.",
+      "de": "Text ist etwas größer, in denselben Größen wie am iPhone, und Einstellungszeilen haben Symbole.",
+      "fr": "Le texte est un peu plus grand, aux mêmes tailles que sur iPhone, et les réglages ont des symboles.",
+      "it": "Il testo è un po’ più grande, con le stesse dimensioni dell’iPhone, e le righe delle impostazioni hanno simboli.",
+      "es": "El texto es algo más grande, con los mismos tamaños que en iPhone, y los ajustes tienen símbolos.",
+      "pt-PT": "O texto está um pouco maior, nos mesmos tamanhos do iPhone, e as definições têm símbolos.",
+      "nl": "Tekst is iets groter, in dezelfde maten als op iPhone, en instellingen hebben symbolen.",
+      "pl": "Tekst jest nieco większy, w tych samych rozmiarach co na iPhonie, a wiersze ustawień mają symbole.",
+      "uk": "Текст трохи більший, тих самих розмірів, що й на iPhone, а рядки налаштувань мають символи.",
+      "ro": "Textul e puțin mai mare, la aceleași dimensiuni ca pe iPhone, iar setările au simboluri.",
+      "cs": "Text je o něco větší, ve stejných velikostech jako na iPhonu, a řádky nastavení mají symboly.",
+      "sv": "Texten är lite större, i samma storlekar som på iPhone, och inställningsraderna har symboler.",
+      "el": "Το κείμενο είναι λίγο μεγαλύτερο, στα ίδια μεγέθη με το iPhone, και οι ρυθμίσεις έχουν σύμβολα.",
+      "hu": "A szöveg kicsit nagyobb, ugyanakkora, mint iPhone-on, és a beállítások sorainak ikonjuk van.",
+      "tr": "Metin biraz daha büyük, iPhone’dakiyle aynı boyutlarda, ayar satırlarında simgeler var.",
+      "hr": "Tekst je malo veći, u istim veličinama kao na iPhoneu, a retci postavki imaju simbole.",
+      "sl": "Besedilo je nekoliko večje, v enakih velikostih kot na iPhonu, vrstice nastavitev pa imajo simbole.",
+      "bg": "Текстът е малко по-голям, в същите размери като на iPhone, а редовете в настройките имат символи."
+     }
+    }
+   ]
+  },
+  {
    "build": 173,
    "version": "1.3",
    "date": "2026-12-16",
