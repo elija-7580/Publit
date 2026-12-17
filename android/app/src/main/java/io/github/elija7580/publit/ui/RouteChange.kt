@@ -136,7 +136,7 @@ private fun StopChoice(stop: Place, planned: Place, tz: String?, onClick: () -> 
         verticalAlignment = Alignment.CenterVertically) {
         Text((stop.arrival ?: stop.departure)?.let { Fmt.time(it, stop.tz ?: tz) } ?: "", color = ink.muted, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(TimelineTime.width))
         Text(stop.name, fontSize = 15.sp, fontWeight = if (isPlanned) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, modifier = Modifier.weight(1f))
-        if (isPlanned) Text(L10n.t("Planned"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        if (isPlanned) Text(L10n.t("Planned"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -227,10 +227,10 @@ private fun ChoiceRow(choice: Itinerary, from: Int, current: Boolean, modifier: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             val start = rides.firstOrNull()?.startTime ?: rest.firstOrNull()?.startTime ?: choice.startTime
             Text(Fmt.time(start, rest.firstOrNull()?.from?.tz) + " – " + Fmt.time(choice.endTime, choice.legs.lastOrNull()?.to?.tz),
-                fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (current) ink.muted else ink.ink, modifier = Modifier.weight(1f))
-            if (current) Text(L10n.t("Your route"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (current) ink.muted else ink.ink, modifier = Modifier.weight(1f))
+            if (current) Text(L10n.t("Your route"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-        if (rides.isEmpty()) Text(L10n.t("On foot"), fontSize = 14.sp)
+        if (rides.isEmpty()) Text(L10n.t("On foot"), fontSize = 15.sp)
         else Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             rides.take(5).forEach { LineBadge(it) }
         }

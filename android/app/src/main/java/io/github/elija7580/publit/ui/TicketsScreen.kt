@@ -250,7 +250,7 @@ private fun ValidityBadge(v: TicketPass.Validity, fg: Color) {
         TicketPass.Validity.Unknown -> return
     }
     Row(Modifier.background(fg.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(13.dp), tint = fg); Spacer(Modifier.width(4.dp)); Text(text, color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Icon(icon, null, Modifier.size(13.dp), tint = fg); Spacer(Modifier.width(4.dp)); Text(text, color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -271,7 +271,7 @@ fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: 
     val fg = hexColor(p.style.foreground); val label = hexColor(p.style.label)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
-            code == null -> Text(if (p.document != null) L10n.t("No code found. Show the original instead.") else L10n.t("No code"), color = fg, fontSize = 14.sp)
+            code == null -> Text(if (p.document != null) L10n.t("No code found. Show the original instead.") else L10n.t("No code"), color = fg, fontSize = 15.sp)
             bmp != null -> Box(Modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(12.dp).then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
                 Image(bmp!!.asImageBitmap(), L10n.f("%@ code", code.format.title),
                     Modifier.fillMaxWidth(if (code.format.isSquare) 0.75f else 1f).heightIn(max = if (big) 600.dp else 260.dp), contentScale = ContentScale.Fit,
@@ -279,7 +279,7 @@ fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: 
             }
             else -> CircularProgressIndicator(color = fg)
         }
-        code?.message?.takeIf { code.format.isLinear }?.let { Text(it, color = label, fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
+        code?.message?.takeIf { code.format.isLinear }?.let { Text(it, color = label, fontSize = 13.sp, fontFamily = FontFamily.Monospace) }
     }
 }
 
@@ -575,7 +575,7 @@ private fun ImportOption(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             Icon(icon, null, Modifier.size(16.dp), tint = ink.ink)
         }
         Spacer(Modifier.width(12.dp))
-        Text(title, fontSize = 16.sp, color = ink.ink, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 17.sp, color = ink.ink, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
@@ -640,7 +640,7 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                     lines.take(40).forEach { line ->
                         var menu by remember { mutableStateOf(false) }
                         Box {
-                            Text(line, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().clickable { menu = true }.padding(horizontal = 16.dp, vertical = 8.dp))
+                            Text(line, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().clickable { menu = true }.padding(horizontal = 16.dp, vertical = 8.dp))
                             DropdownMenu(menu, { menu = false }) {
                                 TicketField.entries.forEach { f -> DropdownMenuItem({ Text(f.title) }, {
                                     menu = false
@@ -724,10 +724,10 @@ fun PassEditorScreen(store: PassStore, initial: PendingImport, isNew: Boolean, o
                     val c = p.barcode
                     Text(if (c == null) (if (p.document != null) L10n.t("No code found on this page. Publit shows the original instead.") else L10n.t("No code"))
                         else c.format.title + if (!c.format.canRedraw) " · " + L10n.t("This code is shown exactly as on the original ticket.") else "",
-                        fontSize = 14.sp, modifier = Modifier.padding(16.dp))
+                        fontSize = 15.sp, modifier = Modifier.padding(16.dp))
                     val codes = initial.scan?.barcodes.orEmpty()
                     if (codes.size > 1) codes.forEach { b ->
-                        Text(b.format.title + " · " + (b.message?.take(24) ?: "…"), fontSize = 14.sp, fontWeight = if (b == c) FontWeight.Bold else FontWeight.Normal,
+                        Text(b.format.title + " · " + (b.message?.take(24) ?: "…"), fontSize = 15.sp, fontWeight = if (b == c) FontWeight.Bold else FontWeight.Normal,
                             modifier = Modifier.fillMaxWidth().clickable { p = p.copy(barcode = b) }.padding(horizontal = 16.dp, vertical = 8.dp))
                     }
                     if (c != null) TextButton({ p = p.copy(barcode = null) }) { Text(L10n.t("Remove code"), color = ink.danger) }
@@ -773,7 +773,7 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
     val list = remember(all, tripId, at) { store.forTrip(tripId, at) }
     Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(L10n.t("Tickets"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp))
-        if (list.isEmpty()) Text(L10n.t("No ticket for this trip"), color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(start = 16.dp))
+        if (list.isEmpty()) Text(L10n.t("No ticket for this trip"), color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp))
         // The default ticket when it is valid for this trip, else the trip's own, else one with a code (QuickTicketToolbar on iOS).
         val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
         var defaultId by remember { mutableStateOf(prefs.getString("defaultPassId", "") ?: "") }
@@ -786,7 +786,7 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
             if (list.size > 1) Row(Modifier.fillMaxWidth().clickable { defaultId = p.id; prefs.edit().putString("defaultPassId", p.id).apply() }.padding(horizontal = 16.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = p.id == chosen?.id, onClick = { defaultId = p.id; prefs.edit().putString("defaultPassId", p.id).apply() })
-                Text(L10n.t("Default ticket"), fontSize = 14.sp, color = ink.muted)
+                Text(L10n.t("Default ticket"), fontSize = 15.sp, color = ink.muted)
             }
         }
         Surface(onClick = onAdd, shape = RoundedCornerShape(14.dp), color = ink.surface, modifier = Modifier.fillMaxWidth()) {

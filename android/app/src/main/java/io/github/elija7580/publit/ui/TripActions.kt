@@ -141,7 +141,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             // Starting on foot: the button says so and opens the walk turn by turn (iOS #66).
                             Icon(if (walking) Icons.AutoMirrored.Filled.DirectionsWalk else Icons.Filled.PlayArrow, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(L10n.t(if (walking) "Start" else "Start trip"), fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                            Text(L10n.t(if (walking) "Start" else "Start trip"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
@@ -181,21 +181,21 @@ fun TicketLinksCard(it: Itinerary) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(L10n.t("Tickets"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             links.forEach { l ->
-                OutlinedButton(onClick = {
-                    if (opening != null) return@OutlinedButton
+                SoftButton(onClick = {
+                    if (opening != null) return@SoftButton
                     if (l.search == null || l.search.shop == io.github.elija7580.publit.data.ShopSearch.Shop.DB) open(l.url)
                     else {
                         opening = l.url
                         scope.launch { open(io.github.elija7580.publit.data.TicketLinks.resolve(l)); opening = null }
                     }
                 }, Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.ShoppingCart, null); Spacer(Modifier.width(8.dp))
-                    Text(l.title, Modifier.weight(1f))
-                    if (opening == l.url) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Icon(Icons.Filled.ShoppingCart, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                    Text(l.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    if (opening == l.url) CircularProgressIndicator(Modifier.size(18.dp), color = ink.ink, strokeWidth = 2.dp)
                 }
             }
             if (links.any { l -> l.isPartner }) Text(L10n.t("Some ticket links are partner links: Publit may get a small commission. The price stays the same, and Publit sends nothing about you."),
-                color = ink.muted, fontSize = 12.sp)
+                color = ink.muted, fontSize = 13.sp)
         }
     }
 }

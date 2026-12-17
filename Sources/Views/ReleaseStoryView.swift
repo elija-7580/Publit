@@ -352,7 +352,7 @@ private struct BeforeAfterDemo: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(after ? L10n.t("Now") : L10n.t("Before"))
-                    .font(.caption2.weight(.bold)).textCase(.uppercase).foregroundStyle(.secondary)
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
             }
             field("Marienplatz", button: false)
@@ -574,7 +574,7 @@ private struct FlowChips: View {
                     .padding(.horizontal, 11).padding(.vertical, 7)
                     .background(on ? Color.ink : Color.inkFill, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityAddTraits(on ? .isSelected : [])
         }
     }
@@ -956,7 +956,8 @@ private struct LiveRadiusDemo: View {
                             Text("Live around you").font(.caption.weight(.semibold))
                         }
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(.regularMaterial, in: Capsule())
+                        .matteSurface(in: Capsule())
+                        .mapShadow()
                         .padding(10)
                     }
                 if let pickup, let d = pickup.distance {

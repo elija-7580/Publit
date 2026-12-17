@@ -198,16 +198,16 @@ fun StationHeader(group: StopGroup, nearest: Boolean, title: String? = null) {
             group.distance?.let { d ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     if (nearest) Box(Modifier.size(7.dp).clip(CircleShape).background(Signature))
-                    Text(Fmt.distance(d), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                    Text(Fmt.distance(d), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                     if (d >= Reach.WALK_HINT_DISTANCE) {
                         Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = ink.muted)
-                        Text(L10n.f("%lld min", Reach.walkMinutes(d)), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                        Text(L10n.f("%lld min", Reach.walkMinutes(d)), color = ink.muted, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                     }
                 }
             }
         }
         if (group.isPole && group.directions.isNotEmpty()) {
-            Text("→ " + group.directions.joinToString(" · "), color = ink.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("→ " + group.directions.joinToString(" · "), color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

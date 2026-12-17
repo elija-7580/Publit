@@ -658,3 +658,14 @@ So läuft es:
 
 - [x] `TripGuide.check`: „You seem to be off the route.“ erst ab der Startzeit des Fußwegs (eine Stunden vorher gestartete Fahrt warnte sofort). Test `RidePositionTest.notOffTheRouteBeforeTheWalkIsDue`.
 - [x] Kachel „Trip overview“ nutzt `RouteLineChips` (jetzt `internal`) statt höchstens fünf `LineBadge`: alle Fahrten, Rest als „+n“.
+
+## UI-Politur nach Regelwerken (16./17.12.2026, Thread „Publit-UI gründlich polieren“, Publit PR #464)
+
+- [x] `InkButton`/`SoftButton` mit Inhalts-Slot; rohe Material-`Button`/`OutlinedButton` in acht Screens ersetzt. Absturz- und Standort-Hinweis über den Katalog statt fest deutsch.
+- [x] Einstellungs-Unterseiten ohne Abschnittstitel, der nur den Seitentitel wiederholt. Plan: „In Abschnitten planen“ als Kapsel wie „Halt hinzufügen“ (`FlowRow`).
+- [x] Routendetails wie iOS „Steps“: alle Schritte in einer Karte auf einem Strich, Zeiten links (`ui/RouteSteps.kt`: `StepRow`, `StepMark`, `StepRail`); Fahrt mit „Board at …“/„Get off at …“, Umstieg und Ausgang als Zeilen auf dem Strich; `StopLine` entfernt. „Choose exit“ steht nur noch einmal.
+- Nur kompiliert und Unit-Tests; Aussehen über `android-ui-audit.yml` prüfen (Szenen 11–14 route).
+- [x] Schriftskala wie iOS: 12/14/16 sp → 13/15/17 sp (191 Stellen in `ui/`), Material-Typografie in `ui/Theme.kt` passend (bodyLarge 17, bodyMedium/labelLarge 15, bodySmall 13). 10/11 sp bleiben für Abzeichen. Auf Abschneidungen prüfen.
+- [x] Einstellungs-Unterseiten: Schalter mit Symbol (`SwitchRow(icon, …)`), 17 Zeilen; Link-, Auswahl- und „Show less in Nearby“-Zeilen noch ohne.
+- Offen: Routenoptionen „Reset“/„Done“ als Tasten.
+

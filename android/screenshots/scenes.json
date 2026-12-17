@@ -8,9 +8,9 @@
     "de": {"locale": "de-DE", "expect": [["gespeichert"]], "forbid": ["nearby", "saved"]},
     "en": {"locale": "en-GB", "expect": [["saved"]], "forbid": ["gespeichert", "in der nahe", "abfahrten"]}
   },
-  "forbid": ["wird geladen", "loading", "fehlgeschlagen", "couldn't", "could not", "konnte nicht", "keine verbindungen",
+  "forbid": ["wird geladen", "loading", "fehlgeschlagen", "couldn't", "couldn’t", "could not", "konnte nicht", "keine verbindungen",
              "no connections", "keine abfahrten", "no departures", "serverfehler", "server error", "erneut versuchen",
-             "try again", "offline", "demo data", "isn't responding", "keeps stopping", "has stopped", "reagiert nicht"],
+             "try again", "offline", "demo data", "isn't responding", "isn’t responding", "keeps stopping", "has stopped", "reagiert nicht"],
   "scenes": [
     {"id": "nearby", "title": "Abfahrten in der Nähe",
      "steps": [{"start": "main"}],

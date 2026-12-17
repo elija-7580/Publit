@@ -153,9 +153,9 @@ private fun StatusCard(trip: SavedTrip, error: String?) {
                 Text(s.headline, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = if (s.phase == TripStatus.Phase.CANCELLED) ink.danger else ink.ink)
                 if (s.delayMinutes > 0) { Spacer(Modifier.width(8.dp)); Text(L10n.f("+%lld min", s.delayMinutes), color = ink.delay, fontWeight = FontWeight.SemiBold) }
             }
-            if (s.detail.isNotEmpty()) Text(s.detail, color = ink.muted, fontSize = 14.sp)
+            if (s.detail.isNotEmpty()) Text(s.detail, color = ink.muted, fontSize = 15.sp)
             trip.refreshedAt?.let { Text(L10n.f("Updated %@", Fmt.time(it)), color = ink.muted, fontSize = 13.sp) }
-            error?.let { Text(it, color = ink.delay, fontSize = 12.sp) }
+            error?.let { Text(it, color = ink.delay, fontSize = 13.sp) }
         }
     }
 }
@@ -227,13 +227,13 @@ fun SavedTripRow(trip: SavedTrip, faded: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val c = if (faded) ink.muted else ink.ink
         Row {
-            Text(trip.toName, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(day, color = ink.muted, fontSize = 14.sp)
+            Text(trip.toName, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(day, color = ink.muted, fontSize = 15.sp)
         }
         Row {
             Text(Fmt.time(trip.startTime, tz) + " – " + Fmt.time(trip.endTime, trip.itinerary.legs.lastOrNull()?.to?.tz),
-                fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c, maxLines = 1, modifier = Modifier.weight(1f))
-            Text(Fmt.duration(trip.itinerary.duration), color = ink.muted, fontSize = 14.sp, maxLines = 1)
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c, maxLines = 1, modifier = Modifier.weight(1f))
+            Text(Fmt.duration(trip.itinerary.duration), color = ink.muted, fontSize = 15.sp, maxLines = 1)
         }
         // Its lines as in Plan's route cards (chips and time strip, iOS SavedTripRow; Dec 2026: the old
         // proportional bar here looked like an earlier version of the app).

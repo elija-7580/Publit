@@ -295,7 +295,7 @@ private fun TourCard(step: TourStep, index: Int, hasTarget: Boolean, needsLocati
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(L10n.t(step.chip), color = Color(0xFF121212), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            Text(L10n.t(step.chip), color = Color(0xFF121212), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.background(Signature, CircleShape).padding(horizontal = 11.dp, vertical = 5.dp))
             Spacer(Modifier.weight(1f))
             IconButton(onClick = { TourGuide.finish() }, modifier = Modifier.size(32.dp).background(ink.fill, CircleShape).testTag("tourEnd")) {
@@ -349,7 +349,7 @@ private fun CompactBar(step: TourStep) {
         Box(Modifier.size(9.dp).background(Signature, CircleShape))
         Spacer(Modifier.size(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(L10n.t("Tour"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(L10n.t("Tour"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(L10n.t(step.title), color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         PrimaryKey(L10n.t("Next")) { TourGuide.next() }
@@ -371,11 +371,11 @@ private fun GetOffMini() {
                 Box(Modifier.size(14.dp).background(if (n == at) Signature else Color.Transparent, CircleShape)
                     .border(2.dp, if (n <= at) Signature else ink.muted, CircleShape))
                 Spacer(Modifier.size(12.dp))
-                Text(name, color = if (n == at) ink.ink else ink.muted, fontSize = 14.sp,
+                Text(name, color = if (n == at) ink.ink else ink.muted, fontSize = 15.sp,
                     fontWeight = if (n == at) FontWeight.SemiBold else FontWeight.Normal)
                 if (n == stops.lastIndex) {
                     Spacer(Modifier.weight(1f))
-                    Text(L10n.t("Get off"), color = Signature, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(L10n.t("Get off"), color = Signature, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

@@ -98,7 +98,7 @@ struct DepartureRow: View {
         // From a timetable the user added (#171): scheduled times, never live.
         if stopTime.ownTimetable != nil {
             Label("Own timetable", systemImage: "calendar.badge.plus")
-                .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                 .labelStyle(CompactLabelStyle())
                 .accessibilityIdentifier("ownTimetableLabel")
         }

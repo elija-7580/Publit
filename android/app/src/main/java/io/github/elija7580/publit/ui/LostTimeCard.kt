@@ -50,7 +50,7 @@ fun LostTimeCard(entries: List<LostTime.Entry>, onReset: () -> Unit) {
                 totals.forEach { (seconds, label) ->
                     Column(Modifier.weight(1f)) {
                         Text(LostTime.format(seconds), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text(label, color = ink.muted, fontSize = 12.sp)
+                        Text(label, color = ink.muted, fontSize = 13.sp)
                     }
                 }
             }
@@ -81,7 +81,7 @@ fun LostTimeCard(entries: List<LostTime.Entry>, onReset: () -> Unit) {
             }
         }
         Text(L10n.t("Arrival with live times against the timetable. Under 1 min late counts as on time, arriving early takes nothing off. Stays on this device."),
-            color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
+            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 6.dp))
         if (entries.isNotEmpty()) TextButton({ confirmReset = true }, Modifier.padding(start = 16.dp)) {
             Text(L10n.t("Reset lost time"), color = ink.danger, fontSize = 13.sp)
         }

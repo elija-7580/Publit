@@ -495,7 +495,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
             Row(Modifier.clickable(onClick = onBack).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(L10n.t("Departures nearby"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(L10n.t("Departures nearby"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
         }
         if (start != null) Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp,

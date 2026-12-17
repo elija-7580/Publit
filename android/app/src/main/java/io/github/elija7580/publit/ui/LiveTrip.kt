@@ -249,8 +249,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                                 Icon(Icons.AutoMirrored.Filled.List, null); Spacer(Modifier.width(10.dp)); Text(L10n.t("Route details"))
                             }
                         }
-                        trip.refreshedAt?.let { r -> Text(L10n.f("Updated %@", Fmt.time(r)), color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp)) }
-                        error?.let { e -> Text(e, color = ink.delay, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp)) }
+                        trip.refreshedAt?.let { r -> Text(L10n.f("Updated %@", Fmt.time(r)), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp)) }
+                        error?.let { e -> Text(e, color = ink.delay, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp)) }
                     }
                 }
             }
@@ -430,7 +430,7 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
                     Text(L10n.t("Trip overview"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 1)
                     val f = it.legs.first(); val l = it.legs.last()
                     Text(Fmt.time(f.startTime, f.from.tz) + " – " + Fmt.time(l.endTime, l.to.tz) + " · " + Fmt.duration(it.duration),
-                        color = ink.muted, fontSize = 14.sp, maxLines = 1)
+                        color = ink.muted, fontSize = 15.sp, maxLines = 1)
                     // The lines in order: the trip at a glance, as a picture rather than words.
                     // Every ride, never a name cut in the middle: short rides shrink to their symbol, then "+2".
                     RouteLineChips(it)
@@ -490,7 +490,7 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
                             androidx.compose.animation.AnimatedContent(left, label = "tileMinutes") { v ->
                                 Text("$v", fontSize = 34.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
                             }
-                            Text(L10n.t("min"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(L10n.t("min"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
@@ -592,7 +592,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(maneuverIcon(m.kind), null, Modifier.size(32.dp)); Spacer(Modifier.width(12.dp))
             Column {
-                Text(L10n.f("In %@", Fmt.distance(pos.toNext ?: 0.0)), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(L10n.f("In %@", Fmt.distance(pos.toNext ?: 0.0)), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Text(m.instruction(target), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 m.exitNote?.let { e -> Text(e, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
             }
@@ -612,8 +612,8 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
                 Icon(maneuverIcon(m.kind), null, Modifier.size(24.dp), tint = if (isPast) ink.muted else ink.ink); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(m.instruction(target), fontSize = 15.sp, fontWeight = if (isNow) FontWeight.Bold else FontWeight.Normal, color = if (isPast) ink.muted else ink.ink)
-                    m.exitNote?.let { e -> Text(e, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                    if (m.kind != WalkManeuver.Kind.ARRIVE && m.distance >= 1) Text(Fmt.distance(m.distance), fontSize = 12.sp, color = ink.muted)
+                    m.exitNote?.let { e -> Text(e, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                    if (m.kind != WalkManeuver.Kind.ARRIVE && m.distance >= 1) Text(Fmt.distance(m.distance), fontSize = 13.sp, color = ink.muted)
                 }
                 if (isNow) SignatureDot(10)
             }
@@ -658,7 +658,7 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
         CrowdingLine(leg)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
-        Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", CityPrefix.short(leg.to.name, city))).joinToString(" · "), color = ink.muted, fontSize = 14.sp)
+        Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", CityPrefix.short(leg.to.name, city))).joinToString(" · "), color = ink.muted, fontSize = 15.sp)
     }
 }
 
@@ -668,7 +668,7 @@ private fun ChangeLine(c: SmartRouting.Change) {
     val tight = c.spareMinutes < 1
     Text(if (tight) L10n.t("Very tight change") else if (c.isEstimate) L10n.f("Change at %@ may be tight", c.stopName)
         else L10n.f("Change at %@: %lld %% chance", c.stopName, c.percent),
-        color = if (c.percent < 50) ink.danger else if (c.percent < 80) ink.delay else ink.muted, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        color = if (c.percent < 50) ink.danger else if (c.percent < 80) ink.delay else ink.muted, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
 }
 
 @Composable
@@ -695,7 +695,7 @@ private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: Trip
             else -> null
         }?.let { Text(it, color = ink.muted, fontSize = 15.sp) }
         LinearProgressIndicator(progress = { value.toFloat().coerceIn(0f, 1f) }, color = lineStroke(leg, ink.dark), trackColor = ink.fill, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
-        Text(L10n.t(if (fromLastFix) "Estimated from your last location and the stop times." else if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 12.sp)
+        Text(L10n.t(if (fromLastFix) "Estimated from your last location and the stop times." else if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 13.sp)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex > legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
     }
@@ -722,9 +722,7 @@ private fun ArriveStage(it: Itinerary, destination: String, now: Instant, here: 
     }
     val away = here?.distanceTo(last.to.coordinate)
     if (here != null && away != null && away > 15 && away < 3000) HeadingRow(PathGeometry.bearing(here, last.to.coordinate), L10n.f("Destination in %@", Fmt.distance(away)))
-    if (arrived) Button(onClick = onEnd, Modifier.fillMaxWidth().padding(16.dp).height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk)) {
-        Text(L10n.t("End trip"), fontWeight = FontWeight.SemiBold)
-    }
+    if (arrived) InkButton(L10n.t("End trip"), Modifier.fillMaxWidth().padding(16.dp).height(50.dp), onClick = onEnd)
 }
 
 /**
@@ -885,10 +883,10 @@ private fun RunSwitchCard(store: TripStore, trip: SavedTrip, info: io.github.eli
     val ctx = LocalContext.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(info.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.live, modifier = Modifier.padding(horizontal = 16.dp))
-        Text(info.message, color = ink.muted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Text(info.message, color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { io.github.elija7580.publit.notify.RunSwitchWatch.undo(ctx, store, trip.id) }, modifier = Modifier.weight(1f)) {
-                Text(L10n.t("Back to the planned connection"), color = ink.ink)
+            SoftButton(L10n.t("Back to the planned connection"), Modifier.weight(1f)) {
+                io.github.elija7580.publit.notify.RunSwitchWatch.undo(ctx, store, trip.id)
             }
             TextButton(onClick = { io.github.elija7580.publit.notify.RunSwitchWatch.dismiss(trip.id) }) { Text(L10n.t("OK"), color = ink.ink) }
         }
@@ -912,10 +910,11 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
         Text(notice.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = ink.ink, modifier = Modifier.padding(horizontal = 28.dp))
         AlternativesCard(client, store, trip, notice.message, here)
         if (notice.verdict.isMismatch) {
-            OutlinedButton(onClick = { io.github.elija7580.publit.notify.RideWatch.confirm(ctx, trip.id) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("I'm on this vehicle"), color = ink.ink) }
+            SoftButton(L10n.t("I'm on this vehicle"), Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                io.github.elija7580.publit.notify.RideWatch.confirm(ctx, trip.id)
+            }
         } else {
-            if (onPlanFromVehicle != null) OutlinedButton(enabled = !loading, onClick = {
+            if (onPlanFromVehicle != null) SoftButton(enabled = !loading, onClick = {
                 val known = io.github.elija7580.publit.notify.RideWatch.vehicle(notice.rideKey)
                 val tripId = trip.itinerary.legs.getOrNull(notice.legIndex)?.tripId
                 if (known != null) onPlanFromVehicle(known, notice.lineName)
@@ -927,7 +926,7 @@ private fun RideCheckCard(client: TransitousClient, store: TripStore, trip: Save
                     failed = vehicle == null
                     if (vehicle != null) onPlanFromVehicle(vehicle, notice.lineName)
                 }
-            }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("Plan from this vehicle"), color = ink.ink) }
+            }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text(L10n.t("Plan from this vehicle"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp) }
             if (failed) Text(L10n.t("The vehicle's trip could not be loaded."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp))
             TextButton(onClick = { io.github.elija7580.publit.notify.RideWatch.dismiss(trip.id) }, modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(L10n.t("Dismiss"), color = ink.ink)

@@ -1421,7 +1421,7 @@ private struct TilePager: View {
 
     private var overviewCard: some View {
         let first = itinerary.legs.first, last = itinerary.legs.last
-        return frame(selected: shown == nil) {
+        return frame(selected: shown == nil, action: { if shown != nil { onShow(nil) } }) {
             HStack(spacing: 12) {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.title3.weight(.semibold))
@@ -1442,7 +1442,6 @@ private struct TilePager: View {
                 Spacer(minLength: 0)
             }
         }
-        .onTapGesture { if shown != nil { onShow(nil) } }
     }
 
     @ViewBuilder
@@ -1450,14 +1449,13 @@ private struct TilePager: View {
         let tile = tiles[t]
         let isNow = tile.steps.contains(live)
         let done = tile.steps.allSatisfy { $0 < live }
-        frame(selected: shownTile == t) {
+        frame(selected: shownTile == t, action: { if shownTile != t { onShow(tile.step(live: live)) } }) {
             switch tile.kind {
             case .ride: rideTile(tile, isNow: isNow)
             case .start, .change, .arrive: stepTile(tile, isNow: isNow)
             }
         }
         .opacity(done ? 0.55 : 1)
-        .onTapGesture { if shownTile != t { onShow(tile.step(live: live)) } }
     }
 
     /// The ride: line and direction, where you are among its stops, where you get off and when.
@@ -1575,17 +1573,21 @@ private struct TilePager: View {
         }
     }
 
-    private func frame<C: View>(selected: Bool, @ViewBuilder _ content: () -> C) -> some View {
-        content()
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            .animation(.snappy, value: selected)
+    /// A tile is a key: it gives way under the finger like every card that opens (docs/design §5, rule 10),
+    /// and a keyboard or switch reaches it.
+    private func frame<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ content: () -> C) -> some View {
+        Button(action: action) {
+            content()
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.pressableRow)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .animation(.snappy, value: selected)
     }
 }
 

@@ -1,5 +1,10 @@
 package io.github.elija7580.publit.ui
 
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Warning
 import android.content.Intent
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
@@ -189,9 +194,9 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             }
             if (page == SettingsCategory.GENERAL) {
                 item {
-                    Group(L10n.t("General")) {
+                    Group(null) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(L10n.t("Start screen"), fontSize = 16.sp)
+                            Text(L10n.t("Start screen"), fontSize = 17.sp)
                             BevelSegmented(startTab, listOf("nearby" to L10n.t("Nearby"), "plan" to L10n.t("Plan"))) { k ->
                                 startTab = k; prefs.edit().putString(START_TAB_KEY, k).apply()
                             }
@@ -202,7 +207,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     var ticketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
                     Group(L10n.t("Tab bar"), listOf(L10n.t("Without the tab, your tickets are in Settings → Tickets."))) {
-                        SwitchRow(L10n.t("Tickets tab"), ticketsTab) { ticketsTab = it; prefs.edit().putBoolean(TAB_TICKETS_KEY, it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.ConfirmationNumber, L10n.t("Tickets tab"), ticketsTab) { ticketsTab = it; prefs.edit().putBoolean(TAB_TICKETS_KEY, it).apply() }
                         if (!ticketsTab) {
                             Line()
                             LinkRow(L10n.t("Tickets")) { onTickets() }
@@ -238,12 +243,12 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             }
                             // Wrong vehicle or past the stop (RideWatch, Publit#273): from the same location, so off with "By the clock only".
                             Line()
-                            SwitchRow(L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
+                            SwitchRow(androidx.compose.material.icons.Icons.Filled.Warning, L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
                                 rideCheck = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, it).apply()
                             }
                             // Wish #65: stops to go instead of the countdown in the live notification.
                             Line()
-                            SwitchRow(L10n.t("Live notification: stops instead of time"), stopsInLive, enabled = getOff.usesLocation) {
+                            SwitchRow(androidx.compose.material.icons.Icons.Filled.FormatListNumbered, L10n.t("Live notification: stops instead of time"), stopsInLive, enabled = getOff.usesLocation) {
                                 stopsInLive = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, it).apply()
                             }
                         }
@@ -255,7 +260,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var timelines by remember { mutableStateOf(prefs.getBoolean("showTimelines", true)) }
                     var guide by remember { mutableStateOf(false) }
                     Group(L10n.t("Travel preferences")) {
-                        SwitchRow(L10n.t("Show connection timelines"), timelines) { timelines = it; prefs.edit().putBoolean("showTimelines", it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.BarChart, L10n.t("Show connection timelines"), timelines) { timelines = it; prefs.edit().putBoolean("showTimelines", it).apply() }
                         Line()
                         LinkRow(L10n.t("How to read connections")) { guide = true }
                     }
@@ -267,14 +272,14 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var dirApp by remember { mutableStateOf(io.github.elija7580.publit.DirectionsApp.current(context)) }
                     var nearbyMap by remember { mutableStateOf(prefs.getBoolean(NEARBY_MAP_KEY, true)) }
                     Group(L10n.t("Nearby")) {
-                        SwitchRow(L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
                     }
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
                     var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
                     val widgetScope = androidx.compose.runtime.rememberCoroutineScope()
                     Spacer(Modifier.height(12.dp))
                     Group(L10n.t("Departures nearby")) {
-                        SwitchRow(L10n.t("Both directions together"), byStation) {
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.SwapHoriz, L10n.t("Both directions together"), byStation) {
                             byStation = it; prefs.edit().putBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, it).apply()
                             widgetScope.launch { runCatching { io.github.elija7580.publit.widget.NearbyWidget.refreshAll(context) } }
                         }
@@ -342,8 +347,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         alerts = ok; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, ok)
                     }
                     Box(Modifier.padding(horizontal = 12.dp)) {
-                        OptionGroup(L10n.t("Notifications"), null) {
-                            SwitchRow(L10n.t("Disruptions on saved lines"), alerts) { on ->
+                        OptionGroup(null, null) {
+                            SwitchRow(androidx.compose.material.icons.Icons.Filled.Feedback, L10n.t("Disruptions on saved lines"), alerts) { on ->
                                 if (on && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                 else { alerts = on; io.github.elija7580.publit.notify.LineAlerts.setEnabled(context, on) }
                             }
@@ -371,14 +376,14 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             }
             if (page == SettingsCategory.DATA) {
                 item {
-                    Group(L10n.t("Data"), footer = listOf(
+                    Group(null, footer = listOf(
                         L10n.t("All information without guarantee. Times, platforms and prices come from the operators' open data and can change at short notice."))) {
                         LinkRow(L10n.t("Routing and timetables: Transitous and its data sources")) { open("https://transitous.org/sources/") }
                         Line()
                         LinkRow(L10n.t("Map data © OpenStreetMap contributors")) { open("https://www.openstreetmap.org/copyright") }
                         Line()
                         var extra by remember { mutableStateOf(prefs.getBoolean("extraLiveSources", true)) }
-                        SwitchRow(L10n.t("Live data from more operators"), extra) {
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Sensors, L10n.t("Live data from more operators"), extra) {
                             extra = it; prefs.edit().putBoolean("extraLiveSources", it).apply(); io.github.elija7580.publit.live.LiveOverlay.enabled = it
                         }
                         Line()
@@ -400,7 +405,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                                 "Carris Metropolitana" to ("Lisbon area" to "Live times of buses around Lisbon"),
                                 "TfL" to ("London" to "Line status and disruptions (Powered by TfL Open Data)"),
                             ).forEach { (n, d) ->
-                                Column { Text(n + " · " + L10n.t(d.first), fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text(L10n.t(d.second), color = ink.muted, fontSize = 13.sp) }
+                                Column { Text(n + " · " + L10n.t(d.first), fontWeight = FontWeight.SemiBold, fontSize = 15.sp); Text(L10n.t(d.second), color = ink.muted, fontSize = 13.sp) }
                             }
                             Text(L10n.t("The extra operators only get the stop, line and time of a ride, never your location or account."), color = ink.muted, fontSize = 13.sp)
                         }
@@ -415,7 +420,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
             if (page == SettingsCategory.DIAGNOSTICS) {
                 item {
                     var crashes by remember { mutableStateOf(if (io.github.elija7580.publit.CrashLog(context).peek() != null) 1 else 0) }
-                    Group(L10n.t("Diagnostics"), footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."))) {
+                    Group(null, footer = listOf(L10n.t("Diagnostics stay on this device until you share them. They contain no places, stops or tickets."))) {
                         Text(L10n.f("Crashes: %lld", crashes), modifier = Modifier.padding(16.dp))
                         Line()
                         LinkRow(L10n.t("Share diagnostics")) { io.github.elija7580.publit.DataExport.shareDiagnostics(context) }
@@ -434,14 +439,14 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             Spacer(Modifier.width(14.dp))
                             Column {
                                 Text("Publit", fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                                Text(L10n.t("Public transport, without the noise."), color = ink.muted, fontSize = 14.sp)
+                                Text(L10n.t("Public transport, without the noise."), color = ink.muted, fontSize = 15.sp)
                             }
                         }
                     }
                 }
                 // Publit is a community project: what comes next is voted on, so this comes first.
                 item {
-                    Group(L10n.t("About"), footer = listOf(
+                    Group(null, footer = listOf(
                         // Licence changed from MIT to AGPL-3.0 (LICENSING.md); the catalog key keeps the old text, as on iOS.
                         L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.").replace("MIT", "AGPL-3.0"),
                         "Publit ${BuildConfigInfo.version}")) {
@@ -464,7 +469,7 @@ private fun CommunityRow(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             Icon(icon, null, Modifier.size(16.dp), tint = Signature)
         }
         Spacer(Modifier.width(12.dp))
-        Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
@@ -478,7 +483,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
             Icon(c.icon, null, Modifier.size(16.dp), tint = ink.ink)
         }
         Spacer(Modifier.width(12.dp))
-        Text(c.title, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(c.title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.ChevronRight, null, tint = ink.muted)
     }
 }
@@ -512,7 +517,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
 
 @Composable
 private fun LinkRow(title: String, onClick: () -> Unit) =
-    Text(title, color = LocalInk.current.ink, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
+    Text(title, color = LocalInk.current.ink, fontSize = 17.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp))
 
 @Composable
 private fun Group(title: String?, footer: List<String> = emptyList(), content: @Composable () -> Unit) {
@@ -555,7 +560,7 @@ fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
                     }
                 }
             } else {
-                Text(L10n.t("Tour"), color = Color(0xFF121212), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text(L10n.t("Tour"), color = Color(0xFF121212), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(Signature).padding(horizontal = 11.dp, vertical = 5.dp))
                 Text(L10n.t("A quick tour"), color = ink.ink, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp)
                 Text(L10n.t("One minute, right in the app: Publit points at the important places and you try them out. Skip it any time."), color = ink.muted, fontSize = 19.sp, lineHeight = 25.sp)
@@ -581,8 +586,7 @@ fun OnboardingScreen(onSkip: () -> Unit, onTour: () -> Unit) {
                     Text(L10n.t("Continue"), fontWeight = FontWeight.SemiBold)
                 }
             } else {
-                Button(onClick = onSkip, Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink)) { Text(L10n.t("Skip"), fontWeight = FontWeight.SemiBold) }
+                SoftButton(L10n.t("Skip"), Modifier.weight(1f).height(50.dp), onClick = onSkip)
                 Button(onClick = onTour, Modifier.weight(1f).height(50.dp).testTag("onboardingTour"), shape = RoundedCornerShape(14.dp), colors = yellow) {
                     Text(L10n.t("Show me around"), fontWeight = FontWeight.SemiBold)
                 }

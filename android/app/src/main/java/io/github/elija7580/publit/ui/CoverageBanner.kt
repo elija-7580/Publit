@@ -68,6 +68,6 @@ fun CoverageMapNote(notice: CoverageNotice) {
     else Row(Modifier.background(ink.surface, RoundedCornerShape(14.dp))
         .clickable { open = true }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.Warning, null, Modifier.size(16.dp), tint = ink.delay); Spacer(Modifier.width(8.dp))
-        Column { Text(L10n.t("Not reliable here"), fontWeight = FontWeight.Bold, fontSize = 13.sp); Text(notice.area.summary, color = ink.muted, fontSize = 12.sp, maxLines = 2) }
+        Column { Text(L10n.t("Not reliable here"), fontWeight = FontWeight.Bold, fontSize = 13.sp); Text(notice.area.summary, color = ink.muted, fontSize = 13.sp, maxLines = 2) }
     }
 }
