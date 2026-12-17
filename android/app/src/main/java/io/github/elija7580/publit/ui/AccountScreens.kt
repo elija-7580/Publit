@@ -295,12 +295,8 @@ fun AccountTicketRow(t: AccountTicket, onClick: () -> Unit) {
         Icon(Icons.Filled.ConfirmationNumber, null, tint = if (t.isCurrent()) Signature else ink.muted)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-<<<<<<< HEAD
             if (t.test) Text(L10n.t("Test ticket · Not valid for travel"), fontWeight = FontWeight.SemiBold)
-            Text(t.name.text, fontSize = 16.sp)
-=======
             Text(t.name.text, fontSize = 17.sp)
->>>>>>> origin/main
             Text("${t.operator} · ${validity(t)}", color = ink.muted, fontSize = 13.sp)
             if (t.isRevoked) Text(L10n.t("Refunded, no longer valid"), color = ink.danger, fontSize = 13.sp)
         }
