@@ -279,7 +279,7 @@
 
 ## `Sources/Views/NearbyStopSearch.swift`
 - Views: `NearbyStopSearch`
-- Sichtbare Texte: Remove · No matches. · Departures at a stop · No station found near “%@”.
+- Sichtbare Texte: Remove · At %@ · No matches. · Departures at a stop · No station found near “%@”.
 
 ## `Sources/Views/NearbyView.swift`
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
