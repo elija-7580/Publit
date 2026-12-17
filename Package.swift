@@ -34,6 +34,7 @@ let core = [
     "Models/TripLearning.swift",
     "Models/Commute.swift",
     "Models/CommuteLearning.swift",
+    "Models/Reroute.swift",
     "Models/ChangeWatch.swift",
     "Models/TripProgress.swift",
     "Models/WalkGuide.swift",

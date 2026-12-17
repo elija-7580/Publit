@@ -1112,6 +1112,11 @@ fun SmartRoutingSettings() {
                 color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
             var alerts by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, true)) }
             SwitchRow(androidx.compose.material.icons.Icons.Filled.Notifications, L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
+            // #446: another way from the stops ahead when a ride is cancelled, a change will fail or the trip runs late.
+            var reroute by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.Reroute.ENABLED, true)) }
+            SwitchRow(Icons.Filled.SwapHoriz, L10n.t("Suggest other ways"), reroute) { reroute = it; p.edit().putBoolean(io.github.elija7580.publit.data.Reroute.ENABLED, it).apply() }
+            Text(L10n.t("When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives."),
+                color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
             TextButton({ S.resetLearning(); learned = 0; minutes = S.DEFAULT_TRANSFER_MINUTES.toFloat() }, Modifier.padding(horizontal = 4.dp)) { Text(L10n.t("Reset learned preferences")) }
         }
     }

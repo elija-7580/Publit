@@ -80,6 +80,8 @@ struct LiveTripView: View {
         let risk = index == live && !needed && SmartRouting.isEnabled ? SmartRouting.changeAtRisk(it, at: now) : nil
         // Wrong vehicle or past the stop (#235, #236), from the fixes on board: replaces the general notice.
         let rideNotice = index == live ? RideWatch.shared.notice(for: trip.id) : nil
+        // #446: another way from the stops ahead, found while the rest of the trip goes wrong.
+        let reroute = index == live && rideNotice == nil ? RerouteStore.shared.current(for: trip.id, now: now) : nil
         let wrong = rideNotice == nil && (needed || risk != nil)
         let riskMessage: String? = risk.map { r -> String in Self.riskMessage(r) }
         let wrongMessage: String = check == .offRoute ? L10n.t("You seem to be off the route.")
@@ -167,7 +169,7 @@ struct LiveTripView: View {
         .padding(.horizontal, 12)
         let panelDetails = details(it: it, steps: steps, step: step, leg: leg, index: index, live: live, here: here, walk: walk,
                 walkPos: walkPos, detour: detourRoute, ride: ride, check: check, wrong: wrong, wrongMessage: wrongMessage,
-                searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice)
+                searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice, reroute: reroute)
         Group {
             if WideLayout.isWide(width: screenWidth, sizeClass: sizeClass) {
                 // iPad and iPhone Duo unfolded: the map over the whole screen, the stages and details
@@ -311,7 +313,7 @@ struct LiveTripView: View {
                          ride: (progress: TripProgress, basis: RideEstimate.Basis)?,
                          check: TripGuide.Check, wrong: Bool, wrongMessage: String,
                          searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = [],
-                         rideNotice: RideWatch.Notice? = nil) -> some View {
+                         rideNotice: RideWatch.Notice? = nil, reroute: Reroute.Suggestion? = nil) -> some View {
         List {
             // Caught an earlier or later run than planned: the trip follows it now.
             if let switched = RunSwitchWatch.shared.notice(for: trip.id, now: now) {
@@ -325,6 +327,14 @@ struct LiveTripView: View {
                     RideCheckRow(trip: trip, notice: rideNotice, here: here)
                         .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
                         .accessibilityIdentifier("rideCheckNotice")
+                }
+            } else if let reroute {
+                Section {
+                    AlternativeRow(trip: trip, from: here, message: Reroute.title(reroute.reason), offered: [reroute.option],
+                                   note: reroute.origin.getOff ? L10n.f("Get off at %@", reroute.origin.name) : nil,
+                                   onKeep: { RerouteStore.shared.dismiss(trip.id) })
+                        .listRowBackground(NoticeBackground(tint: wrong ? Color.danger : Color.live, tinted: true))
+                        .accessibilityIdentifier("guideReroute")
                 }
             } else if wrong {
                 Section {
@@ -1279,6 +1289,10 @@ struct AlternativeRow: View {
     /// Faster ways found while nothing is wrong (a better stop on the walk): shown as they are,
     /// without a search of its own, in the calm colour of a tip instead of a warning.
     var offered: [Itinerary]? = nil
+    /// A line under the message (#446: "Get off at …" when the way starts at a stop of this ride).
+    var note: String? = nil
+    /// "Keep my trip" for an offer of another way (#446); nil shows no such button.
+    var onKeep: (() -> Void)? = nil
     @Environment(TripStore.self) private var trips
     @Environment(AppState.self) private var app
     @State private var choices: [Itinerary] = []
@@ -1296,6 +1310,9 @@ struct AlternativeRow: View {
                     .foregroundStyle(offered == nil ? Color.danger : Color.live)
             }
             .font(.subheadline.weight(.semibold))
+            if let note {
+                Label(note, systemImage: "arrow.down.to.line").font(.subheadline.weight(.semibold))
+            }
             Text(verbatim: L10n.f("Your trip: arrive %@", Fmt.time(trip.itinerary.endTime, tz: trip.itinerary.legs.last?.to.tz)))
                 .font(.footnote).foregroundStyle(.secondary)
             let choices = offered ?? self.choices
@@ -1307,6 +1324,13 @@ struct AlternativeRow: View {
                 LogoLoader(label: L10n.t("Looking for the next connection…"), size: 40)
             } else if choices.isEmpty, failed {
                 Text("No other connection found right now.").font(.footnote).foregroundStyle(.secondary)
+            }
+            if let onKeep {
+                Button { withAnimation { onKeep() } } label: {
+                    Label("Keep my trip", systemImage: "xmark").font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.soft)
+                .accessibilityIdentifier("guideKeepTrip")
             }
             if choices.count > 1 {
                 Button { withAnimation { showAll.toggle() } } label: {

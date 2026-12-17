@@ -240,6 +240,7 @@ object TripSession {
         io.github.elija7580.publit.notify.GetOffAlerts.forget(trip.id)
         io.github.elija7580.publit.notify.RideWatch.forget(trip.id)
         io.github.elija7580.publit.notify.RunSwitchWatch.forget(trip.id)
+        io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
     }
 
     fun forget(ctx: Context, store: TripStore, trip: SavedTrip) {
@@ -258,8 +259,10 @@ object TripSession {
             TripNotifications.followGetOff(ctx, t.itinerary, u.itinerary, u.id)
             if (u.followLive == true || store.state.value.activeId == u.id) {
                 TripNotifications.showLive(ctx, u)
+                // #446: another way from the stops ahead when the rest goes wrong; replaces the general warning.
+                val offered = runCatching { io.github.elija7580.publit.notify.RerouteNotifier.follow(ctx, client, u) }.getOrDefault(emptySet())
                 // Changes recomputed with the new live data; warns when one becomes unlikely.
-                runCatching { io.github.elija7580.publit.notify.ChangeRiskNotifier.follow(ctx, u) }
+                runCatching { io.github.elija7580.publit.notify.ChangeRiskNotifier.follow(ctx, u, skip = offered) }
             }
         }
         true
