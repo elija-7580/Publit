@@ -23,6 +23,8 @@ class PublitApplication : Application() {
     val passes by lazy { io.github.elija7580.publit.tickets.PassStore(filesDir) }
     val trips by lazy { io.github.elija7580.publit.data.TripStore(filesDir) }
     val favorites by lazy { io.github.elija7580.publit.data.FavoritesStore(getSharedPreferences("publit", MODE_PRIVATE)) }
+    /** Smart Commute (#444): commutes per saved connection, on this device only. */
+    val commutes by lazy { io.github.elija7580.publit.data.CommuteStore(getSharedPreferences("publit", MODE_PRIVATE)) }
 
     /** Hidden or short of memory: decoded logos go (Google Play's bitmap limit for hidden apps, from Feb 2027). */
     override fun onTrimMemory(level: Int) {

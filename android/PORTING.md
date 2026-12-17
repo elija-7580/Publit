@@ -669,3 +669,10 @@ So läuft es:
 - [x] Einstellungs-Unterseiten: Schalter mit Symbol (`SwitchRow(icon, …)`), 17 Zeilen; Link-, Auswahl- und „Show less in Nearby“-Zeilen noch ohne.
 - Offen: Routenoptionen „Reset“/„Done“ als Tasten.
 
+
+## Smart Commute (#444, 17.12.2026, Thread „Offene Publit-Issues abarbeiten“)
+
+- [x] `data/Commute.kt` (iOS `Commute.swift` + `CommuteLearning.swift` + `CommuteStore.swift`): Pendelstrecke je gespeicherter Verbindung (Wochentage wie iOS 1 = Sonntag, Ankunftszeit, Mitteilungen), `CommuteSchedule`, `CommuteWatch` (was neu zu melden ist), `CommuteLearning` (regelmäßige Fahrten aus `TravelLog`, jetzt mit `from`/`to`), `CommuteStore` (gleiche Schlüssel wie iOS). Test `CommuteTest`.
+- [x] `notify/CommuteAlerts.kt` (iOS `CommuteMonitor`): läuft mit dem Linien-Alarm (alle 15 min, solange es Pendelstrecken gibt) und beim Öffnen; „Leave at …“ über `TripNotifications.scheduleCommute`.
+- [x] `ui/CommuteSheet.kt`: Blatt „Commute“ und Vorschlagskarte; Gespeichert-Tab (Menü „Commute“, Zeile „Mo–Fr · an 8:30“), Schalter „Suggest commutes“ in Smart routing.
+- Nur kompiliert und Unit-Tests; Mitteilungen am Gerät ungeprüft.

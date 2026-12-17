@@ -151,6 +151,7 @@ struct ChangeChanceRow: View {
 /// Settings → Smart routing.
 struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
+    @AppStorage(CommuteLearning.enabledKey) private var commuteSuggestions = true
     @AppStorage(SmartRouting.transferMinutesKey) private var transferMinutes = SmartRouting.defaultTransferMinutes
     @AppStorage(SmartRouting.walkWeightKey) private var walkWeight = SmartRouting.defaultWalkWeight
     @AppStorage(SmartRouting.extraTransferKey) private var extraTransfer = 0
@@ -275,6 +276,16 @@ struct SmartRoutingSettingsSection: View {
                     } icon: { Image(systemName: "figure.walk.motion") }
                 }
                 .accessibilityIdentifier("learnFromTrips")
+                Toggle(isOn: $commuteSuggestions) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Suggest commutes"))
+                            Text(L10n.t("Trips you take often show up in Saved as a commute to set up. Stays on your device."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "calendar.badge.clock") }
+                }
+                .accessibilityIdentifier("commuteSuggestions")
                 Toggle(L10n.t("Change alerts"), systemImage: "bell", isOn: $changeAlerts)
                     .accessibilityIdentifier("changeAlerts")
                 if learnedSomething {

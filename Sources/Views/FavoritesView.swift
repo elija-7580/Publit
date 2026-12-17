@@ -10,6 +10,15 @@ struct FavoritesView: View {
     /// The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
     @State private var showSupport = false
     @State private var openSupport = false
+    /// Smart Commute (#444): the connection whose commute is being set, and a learned regular trip.
+    @State private var commuteFor: CommuteEdit?
+    @State private var suggestion: CommuteLearning.Suggestion?
+
+    private struct CommuteEdit: Identifiable {
+        let connection: SavedConnection
+        var proposed: Commute?
+        var id: String { connection.id }
+    }
 
     var body: some View {
         List {
@@ -74,20 +83,36 @@ struct FavoritesView: View {
 
             upcomingTrips
 
+            if let suggestion {
+                Section {
+                    CommuteSuggestionCard(suggestion: suggestion, open: { accept(suggestion) }, dismiss: {
+                        CommuteStore.shared.dismiss(suggestion.key)
+                        withAnimation(.snappy(duration: 0.25)) { self.suggestion = nil }
+                    })
+                }
+            }
+
             if !favorites.connections.isEmpty {
                 Section("Connections") {
                     ForEach(favorites.connections) { c in
-                        Button { app.route(c) } label: { SavedConnectionRow(connection: c) }
+                        Button { app.route(c) } label: { SavedConnectionRow(connection: c, commute: CommuteStore.shared.commute(for: c.id)) }
                             .buttonStyle(.pressableRow)
                             .swipeActions(edge: .leading) {
                                 Button { app.route(c.reversed) } label: {
                                     Label("Way back", systemImage: "arrow.uturn.backward")
                                 }.tint(Color.inkAction)
+                                Button { commuteFor = CommuteEdit(connection: c) } label: {
+                                    Label(L10n.t("Commute"), systemImage: "calendar.badge.clock")
+                                }
                             }
                             .contextMenu {
                                 Button { app.route(c.reversed) } label: {
                                     Label("Way back", systemImage: "arrow.uturn.backward")
                                 }
+                                Button { commuteFor = CommuteEdit(connection: c) } label: {
+                                    Label(L10n.t("Commute"), systemImage: "calendar.badge.clock")
+                                }
+                                .accessibilityIdentifier("commuteEdit")
                             }
                     }
                     .onDelete { idx in favorites.removeConnections(idx.map { favorites.connections[$0].id }) }
@@ -192,6 +217,11 @@ struct FavoritesView: View {
                 Button { adding = true } label: { Label("Add", systemImage: "plus") }
             }
         }
+        .sheet(item: $commuteFor) { edit in
+            CommuteSheet(connection: edit.connection, current: CommuteStore.shared.commute(for: edit.connection.id), proposed: edit.proposed)
+        }
+        .task(id: "\(trips.travelLog.count)|\(CommuteStore.shared.commutes.count)|\(CommuteStore.shared.dismissed.count)") { learn() }
+        .onChange(of: favorites.connections.map(\.id)) { _, ids in CommuteStore.shared.keepOnly(Set(ids)) }
         .sheet(isPresented: $adding) {
             PlaceSearchView(title: "Save a place", allowCurrentLocation: false) { endpoint in
                 if case .place(let p) = endpoint, !favorites.contains(p) { favorites.toggle(p) }
@@ -233,6 +263,32 @@ struct FavoritesView: View {
             Text("Upcoming trips")
         }
         }
+    }
+
+    /// A learned regular trip, unless switched off, put away or already a commute.
+    private func learn() {
+        guard CommuteLearning.isEnabled else { suggestion = nil; return }
+        let store = CommuteStore.shared
+        var skip = store.dismissed
+        for c in favorites.connections where store.commute(for: c.id) != nil {
+            skip.insert(CommuteLearning.key(from: c.from.coordinate, to: c.to.coordinate))
+        }
+        suggestion = CommuteLearning.suggest(trips.travelLog, skip: skip, now: Date())
+    }
+
+    /// "Make this a commute?": saves the connection (with your saved place where one is close) and opens its commute.
+    private func accept(_ s: CommuteLearning.Suggestion) {
+        func place(_ end: TravelLog.End) -> SavedPlace {
+            if let near = favorites.items.min(by: { $0.coordinate.distance(to: end.coordinate) < $1.coordinate.distance(to: end.coordinate) }),
+               near.coordinate.distance(to: end.coordinate) <= 250 {
+                return near
+            }
+            return SavedPlace(id: UUID().uuidString, name: end.name, subtitle: nil, lat: end.lat, lon: end.lon, stopId: end.stopId)
+        }
+        let from = place(s.from), to = place(s.to)
+        let c = SavedConnection(from: from, to: to)
+        if !favorites.containsConnection(from: from, to: to) { favorites.toggleConnection(from: from, to: to) }
+        commuteFor = CommuteEdit(connection: c, proposed: s.commute)
     }
 
     /// Tonight's last connection from here to a saved place.
@@ -382,6 +438,8 @@ struct SavedStopRow: View {
 /// A saved connection: from → to, and when the next one leaves (with its first line).
 struct SavedConnectionRow: View {
     let connection: SavedConnection
+    /// Smart Commute (#444): its days and arrival time, shown under the destination.
+    var commute: Commute? = nil
     @State private var next: Itinerary?
     @State private var loaded = false
 
@@ -395,6 +453,11 @@ struct SavedConnectionRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: connection.from.name).font(.body.weight(.semibold)).lineLimit(1)
                 Text(verbatim: "→ " + connection.to.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                if let commute {
+                    Label(CommuteSchedule.summary(commute), systemImage: "calendar.badge.clock")
+                        .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        .accessibilityIdentifier("commuteSummary")
+                }
             }
             Spacer(minLength: 4)
             if let next {

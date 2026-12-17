@@ -1105,6 +1105,11 @@ fun SmartRoutingSettings() {
             Text((if (learned > 0) L10n.f("Learned from %lld changes. Stays on this iPhone.", learned)
                 else L10n.t("How long your changes take, from your started trips. Stays on this iPhone.")).replace("iPhone", "Android"),
                 color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
+            // Smart Commute (#444): trips you take often come up in Saved as a commute to set up.
+            var suggest by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.CommuteLearning.ENABLED, true)) }
+            SwitchRow(androidx.compose.material.icons.Icons.Filled.Event, L10n.t("Suggest commutes"), suggest) { suggest = it; p.edit().putBoolean(io.github.elija7580.publit.data.CommuteLearning.ENABLED, it).apply() }
+            Text(L10n.t("Trips you take often show up in Saved as a commute to set up. Stays on your device."),
+                color = LocalInk.current.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
             var alerts by remember { mutableStateOf(p.getBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, true)) }
             SwitchRow(androidx.compose.material.icons.Icons.Filled.Notifications, L10n.t("Change alerts"), alerts) { alerts = it; p.edit().putBoolean(io.github.elija7580.publit.data.ChangeWatch.ENABLED, it).apply() }
             TextButton({ S.resetLearning(); learned = 0; minutes = S.DEFAULT_TRANSFER_MINUTES.toFloat() }, Modifier.padding(horizontal = 4.dp)) { Text(L10n.t("Reset learned preferences")) }

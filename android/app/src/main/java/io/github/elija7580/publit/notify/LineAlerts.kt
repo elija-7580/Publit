@@ -70,8 +70,11 @@ object LineAlerts {
         val app = ctx.applicationContext as? PublitApplication ?: return
         val am = ctx.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(ctx, 7300, Intent(ctx, LineAlertReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        if (enabled(ctx) && app.favorites.state.value.lines.isNotEmpty())
-            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + AlarmManager.INTERVAL_HALF_HOUR, AlarmManager.INTERVAL_HALF_HOUR, pi)
+        // Smart Commute (#444) rides along: every 15 minutes while there are commutes.
+        val commutes = CommuteAlerts.watched(ctx).isNotEmpty()
+        val every = if (commutes) AlarmManager.INTERVAL_FIFTEEN_MINUTES else AlarmManager.INTERVAL_HALF_HOUR
+        if ((enabled(ctx) && app.favorites.state.value.lines.isNotEmpty()) || commutes)
+            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + every, every, pi)
         else am.cancel(pi)
     }
 
@@ -114,7 +117,10 @@ class LineAlertReceiver : BroadcastReceiver() {
         val done = goAsync()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         // A failure in the check must not take the app down.
-        val check = scope.launch { try { LineAlerts.check(context) } catch (_: Exception) {} }
+        val check = scope.launch {
+            try { LineAlerts.check(context) } catch (_: Exception) {}
+            try { CommuteAlerts.check(context) } catch (_: Exception) {}
+        }
         // A broadcast must be finished within seconds, but on a slow network the check (several stops, one after the
         // other) can take far longer: the broadcast is handed back in time, the check itself runs on to its end.
         scope.launch { try { kotlinx.coroutines.withTimeoutOrNull(8_000) { check.join() } } finally { done.finish() } }

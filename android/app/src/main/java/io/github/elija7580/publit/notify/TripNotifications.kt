@@ -319,6 +319,14 @@ object TripNotifications {
     internal const val ACTION_LIVE = "io.github.elija7580.publit.LIVE"
     internal const val ACTION_END = "io.github.elija7580.publit.END"
 
+    /** Smart Commute (#444): "Leave at …" at a set time, moved or taken back with the commute. */
+    fun scheduleCommute(ctx: Context, key: String, at: Instant, title: String, body: String) = schedule(ctx, key, at, title, body, null)
+    fun cancelCommute(ctx: Context, key: String) = cancel(ctx, key)
+    fun postCommuteNow(ctx: Context, key: String, title: String, body: String) {
+        if (!allowed(ctx)) return
+        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(key.hashCode(), builder(ctx, REMINDERS, title, body, null).build()) }
+    }
+
     private fun pending(ctx: Context): Set<String> =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("keys", emptySet()).orEmpty()
 

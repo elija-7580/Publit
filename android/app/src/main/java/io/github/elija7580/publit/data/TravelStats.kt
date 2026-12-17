@@ -24,9 +24,29 @@ object TravelLog {
     }
 
     @Serializable
-    data class Entry(val id: String, val start: ApiInstant, val end: ApiInstant, val rides: List<Ride>, val walkMeters: Double = 0.0) {
+    data class Entry(val id: String, val start: ApiInstant, val end: ApiInstant, val rides: List<Ride>, val walkMeters: Double = 0.0,
+                     /** Where the trip began and ended (Smart Commute #444 learns from them; older entries have none). */
+                     val from: End? = null, val to: End? = null) {
         val meters: Double get() = rides.sumOf { it.meters }
         val rideSeconds: Double get() = rides.sumOf { it.seconds }
+    }
+
+    /** One end of a trip: its name as planned and where it is. */
+    @Serializable
+    data class End(val name: String, val lat: Double, val lon: Double, val stopId: String? = null) {
+        val coordinate: LatLon get() = LatLon(lat, lon)
+    }
+
+    /** The ends of a trip; a start at "Current location" is named after the stop where the first ride begins (iOS the same). */
+    fun ends(trip: SavedTrip): Pair<End, End>? {
+        val it = trip.itinerary
+        val first = it.legs.firstOrNull() ?: return null
+        val last = it.legs.last()
+        val here = io.github.elija7580.publit.core.L10n.t("Current location")
+        val fromName = if (trip.fromName == here) it.transitLegs.firstOrNull()?.from?.name ?: first.from.name else trip.fromName
+        val toName = if (trip.toName == here) it.transitLegs.lastOrNull()?.to?.name ?: last.to.name else trip.toName
+        return End(fromName, first.from.lat, first.from.lon, if (first.isTransit) first.from.stopId else null) to
+            End(toName, last.to.lat, last.to.lon, if (last.isTransit) last.to.stopId else null)
     }
 
     fun meters(leg: Leg): Double {
@@ -47,7 +67,7 @@ object TravelLog {
         val walks = it.legs.filter { l -> !l.isTransit }.sumOf(::meters)
         return Entry(trip.id, it.startTime, it.endTime,
             rides.map { l -> Ride(LostTime.Ride.of(l), meters(l), maxOf(0L, l.endTime.epochSecond - l.startTime.epochSecond).toDouble(), country(l)) },
-            walks)
+            walks, ends(trip)?.first, ends(trip)?.second)
     }
 
     fun merged(entries: List<Entry>, trips: List<SavedTrip>, now: Instant = Instant.now()): List<Entry>? {
