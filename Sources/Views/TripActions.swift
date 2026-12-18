@@ -38,6 +38,8 @@ struct TripActionBar: View {
     @Environment(PassStore.self) private var passes
     @Environment(AppState.self) private var app
     @State private var calendarTrip: SavedTrip?
+    /// The short link is being made (at most 3 s).
+    @State private var preparingShare = false
     @State private var reminderOn = false
     @State private var note: String?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -142,19 +144,30 @@ struct TripActionBar: View {
 
     /// A link anyone can open (web page → Publit, or maps), with the route fetched live on their phone.
     /// Before arrival with "I'm arriving at … at 18:42"; a notification follows if that moves later.
+    /// The link is the short publit.eu/r/… one with a preview when our server answers, else the long one.
     private var shareButton: some View {
         let upcoming = itinerary.endTime > .now
-        return ShareLink(item: ShareLinks.web(.route(SharedRoute(itinerary, fromName: fromName, toName: toName))),
-                         subject: Text(verbatim: "\(fromName) → \(toName)"),
-                         message: Text(verbatim: upcoming ? ArrivalShare.message(for: itinerary, to: toName) : "\(fromName) → \(toName)")) {
+        return Button {
+            guard !preparingShare else { return }
+            if upcoming {
+                let trip = ensureSaved()
+                ArrivalUpdates.recordShare(tripKey: trip.id, arrival: itinerary.endTime)
+            }
+            let route = SharedRoute(itinerary, fromName: fromName, toName: toName)
+            let text = upcoming ? ArrivalShare.message(for: itinerary, to: toName) : "\(fromName) → \(toName)"
+            let tz = itinerary.legs.last?.to.tz
+            preparingShare = true
+            Task {
+                let url = await ShortLinks.route(route, arrival: itinerary.endTime, timeZone: tz)
+                preparingShare = false
+                ShareSheet.present(text: text, url: url, subject: "\(fromName) → \(toName)")
+            }
+        } label: {
             Label(upcoming ? L10n.t("Share arrival") : L10n.t("Share trip"), systemImage: "square.and.arrow.up")
+                .opacity(preparingShare ? 0 : 1)
+                .overlay { if preparingShare { ProgressView() } }
         }
         .buttonStyle(BarIconButtonStyle())
-        .simultaneousGesture(TapGesture().onEnded {
-            guard upcoming else { return }
-            let trip = ensureSaved()
-            ArrivalUpdates.recordShare(tripKey: trip.id, arrival: itinerary.endTime)
-        })
         .accessibilityIdentifier("shareArrival")
     }
 

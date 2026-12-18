@@ -147,6 +147,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A row that opens a page growing out of it | `.expandSource(id:in:)` + `.expands(from:in:)` | — (normal push for now) |
 | Charts of numbers (bars over time, on-time ring, share bar, weekday × time heat map): ink for amounts, green / orange / red only for on time / late | Swift Charts as in `TravelStatsSections`; `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` | Canvas pieces in `TravelStatsCard`: `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing` |
 | Drawing of a paper ticket (main part, perforation, stub with a code) at the top of "Add ticket" | `TicketArt` (`TicketStubShape`) | `TicketArt` |
+| Sharing a route (short publit.eu/r/… link with preview, long link as fallback; text, then link, subject for mail) | `ShortLinks.route` + `ShareSheet.present` | `ShortLinks.route` + `Intent.createChooser` |
 | A story (full screen, one dash per page, yellow dot + title, close; back / middle key / ink next; swipe, nothing moves by itself; chip and big headline per page): "What's new", "Your year in review" | `StoryHeader` + `StoryFooter`, `StoryChip`, `StoryStat` | `StoryHeader` + `StoryKeys`, `StoryChip`, `StoryStat` |
 
 ## 4. Screens

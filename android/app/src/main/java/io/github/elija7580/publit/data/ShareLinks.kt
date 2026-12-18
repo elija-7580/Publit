@@ -3,10 +3,20 @@ package io.github.elija7580.publit.data
 import android.net.Uri
 import io.github.elija7580.publit.core.LatLon
 import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.time.Instant
 import java.util.Base64
 import java.util.zip.Deflater
 import java.util.zip.Inflater
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * A route as a link (SharedRoute on iOS), the same format on iPhone and Android:
@@ -126,4 +136,47 @@ object ShareLinks {
 
     private fun base64url(b: ByteArray) = Base64.getUrlEncoder().withoutPadding().encodeToString(b)
     private fun fromBase64url(s: String) = runCatching { Base64.getUrlDecoder().decode(s) }.getOrNull()
+}
+
+/**
+ * Short links for shared routes (ShortLinks on iOS): `https://publit.eu/r/Ab3xK9q` instead of the long
+ * `publit.eu/open/#route?i=…` address, with a link preview in messengers ("Spiez → Brig-Glis", day and times, picture).
+ * Made by Publit's own server (Publit-core `services/links`) only when someone taps Share; it keeps the route link
+ * for 30 days after the trip and forwards to publit.eu/open/. No answer within 3 seconds, or any error: the long link.
+ */
+object ShortLinks {
+    private const val ENDPOINT = "https://${ShareLinks.WEB_HOST}/r"
+    private val made = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val SHORT = Regex("^https://" + Regex.escape(ShareLinks.WEB_HOST) + "/r/[0-9A-Za-z]{7}$")
+
+    fun isShort(url: String) = SHORT.matches(url)
+
+    suspend fun route(r: SharedRoute, arrival: Instant?, timeZone: String?, lang: String): String {
+        val long = ShareLinks.route(r)
+        val link = "route?" + r.query
+        made[link]?.let { return it }
+        val body = buildJsonObject {
+            put("link", JsonPrimitive(link)); put("lang", JsonPrimitive(lang))
+            put("tz", JsonPrimitive(timeZone?.takeIf { runCatching { java.time.ZoneId.of(it) }.isSuccess } ?: java.time.ZoneId.systemDefault().id))
+            arrival?.let { put("arrival", JsonPrimitive(it.epochSecond)) }
+        }.toString()
+        val url = withTimeoutOrNull(3_000) {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val c = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"; connectTimeout = 3_000; readTimeout = 3_000; useCaches = false; doOutput = true
+                        setRequestProperty("Content-Type", "application/json")
+                    }
+                    try {
+                        c.outputStream.use { it.write(body.toByteArray()) }
+                        if (c.responseCode != 201) null
+                        else Json.parseToJsonElement(c.inputStream.bufferedReader().use { it.readText() })
+                            .jsonObject["url"]?.jsonPrimitive?.content
+                    } finally { c.disconnect() }
+                }.getOrNull()
+            }
+        }?.takeIf(::isShort) ?: return long
+        made[link] = url
+        return url
+    }
 }

@@ -85,12 +85,22 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
     val active = saved != null && state.activeId == saved.id
     val blocked = if (active) null else TripStatus.startBlocked(it, Instant.now())
     val upcoming = it.endTime > Instant.now()
-    val share = {
-        val link = io.github.elija7580.publit.data.ShareLinks.route(io.github.elija7580.publit.data.SharedRoute.of(it, fromName, toName))
-        val text = (if (upcoming) L10n.f("I'm arriving at %@ at %@.", toName, Fmt.time(it.endTime, it.legs.lastOrNull()?.to?.tz))
-            else "$fromName → $toName") + "\n" + link
-        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    // The short publit.eu/r/… link with a preview when our server answers within 3 s, else the long one.
+    val shareScope = rememberCoroutineScope()
+    var preparingShare by remember { mutableStateOf(false) }
+    val share: () -> Unit = share@{
+        if (preparingShare) return@share
+        val route = io.github.elija7580.publit.data.SharedRoute.of(it, fromName, toName)
+        val tz = it.legs.lastOrNull()?.to?.tz
+        val message = if (upcoming) L10n.f("I'm arriving at %@ at %@.", toName, Fmt.time(it.endTime, tz)) else "$fromName → $toName"
+        preparingShare = true
+        shareScope.launch {
+            val link = io.github.elija7580.publit.data.ShortLinks.route(route, it.endTime, tz, L10n.locale.toLanguageTag())
+            preparingShare = false
+            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, "$fromName → $toName").putExtra(Intent.EXTRA_TEXT, message + "\n" + link), null)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     Surface(Modifier.fillMaxWidth(), color = ink.surface) {
