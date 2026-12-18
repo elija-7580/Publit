@@ -2,6 +2,22 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 175) – 2026-12-18
+
+### Deutsch
+
+- Pendelstrecken: Gespeicherte Verbindungen bekommen Wochentage und Ankunftszeit; Publit sagt, wann du losgehen musst, warnt vor Verspätung oder Ausfall und schlägt Pendelstrecken aus deinen Fahrten vor.
+- Live-Fahrt: Fällt eine Fahrt aus, klappt ein Umstieg nicht oder wird die Reise spät, bietet Publit einen besseren Weg ab den nächsten Halten an.
+- Live-Fahrt: „Sitze noch drin“ hält die Fahrt auf dem Schirm, wenn der Standort unsicher ist, bis du aussteigst.
+- In der Nähe: „Nächste Abfahrt zuerst“ sortiert Haltestellen nach dem, was du noch erreichst; die Suche findet Linien per Name.
+
+### English
+
+- Commutes: a saved connection gets weekdays and an arrival time; Publit tells you when to leave and warns about delays or cancellations, and suggests commutes from your trips.
+- Live trip: if a ride is cancelled, a change fails or the trip runs late, Publit offers a better way from the stops ahead.
+- Live trip: “Still on board” keeps the ride on screen when your location is unsure, until you get off.
+- Nearby: “Next departure first” sorts stops by what you can still catch; the search finds lines by name.
+
 ## Publit 1.3 (build 174) – 2026-12-17
 
 ### Deutsch

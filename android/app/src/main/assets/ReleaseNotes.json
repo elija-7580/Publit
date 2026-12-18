@@ -1,6 +1,168 @@
 {
  "entries": [
   {
+   "build": 175,
+   "version": "1.3",
+   "date": "2026-12-18",
+   "notes": {
+    "en": [
+     "Commutes: a saved connection gets weekdays and an arrival time; Publit tells you when to leave and warns about delays or cancellations, and suggests commutes from your trips.",
+     "Live trip: if a ride is cancelled, a change fails or the trip runs late, Publit offers a better way from the stops ahead.",
+     "Live trip: “Still on board” keeps the ride on screen when your location is unsure, until you get off.",
+     "Nearby: “Next departure first” sorts stops by what you can still catch; the search finds lines by name."
+    ],
+    "de": [
+     "Pendelstrecken: Gespeicherte Verbindungen bekommen Wochentage und Ankunftszeit; Publit sagt, wann du losgehen musst, warnt vor Verspätung oder Ausfall und schlägt Pendelstrecken aus deinen Fahrten vor.",
+     "Live-Fahrt: Fällt eine Fahrt aus, klappt ein Umstieg nicht oder wird die Reise spät, bietet Publit einen besseren Weg ab den nächsten Halten an.",
+     "Live-Fahrt: „Sitze noch drin“ hält die Fahrt auf dem Schirm, wenn der Standort unsicher ist, bis du aussteigst.",
+     "In der Nähe: „Nächste Abfahrt zuerst“ sortiert Haltestellen nach dem, was du noch erreichst; die Suche findet Linien per Name."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Commutes",
+      "de": "Pendelstrecken",
+      "fr": "Trajets quotidiens",
+      "it": "Tragitti abituali",
+      "es": "Trayectos habituales",
+      "pt-PT": "Trajetos habituais",
+      "nl": "Woon-werkritten",
+      "pl": "Dojazdy",
+      "uk": "Щоденні поїздки",
+      "ro": "Navete",
+      "cs": "Dojíždění",
+      "sv": "Pendling",
+      "el": "Καθημερινές διαδρομές",
+      "hu": "Ingázás",
+      "tr": "Günlük yolculuklar",
+      "hr": "Svakodnevna putovanja",
+      "sl": "Vsakodnevne poti",
+      "bg": "Ежедневни пътувания"
+     },
+     "text": {
+      "en": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays or cancellations.",
+      "de": "Mach eine gespeicherte Verbindung zur Pendelstrecke: Publit sagt dir, wann du losgehen musst, und warnt früh vor Verspätung oder Ausfall.",
+      "fr": "Faites d’un trajet enregistré un trajet quotidien : Publit vous dit quand partir et vous prévient tôt des retards ou suppressions.",
+      "it": "Trasforma un collegamento salvato in un tragitto abituale: Publit ti dice quando uscire e ti avvisa presto di ritardi o cancellazioni.",
+      "es": "Convierte una conexión guardada en un trayecto habitual: Publit te dice cuándo salir y te avisa pronto de retrasos o cancelaciones.",
+      "pt-PT": "Torne uma ligação guardada num trajeto habitual: o Publit diz-lhe quando sair e avisa cedo de atrasos ou supressões.",
+      "nl": "Maak van een bewaarde verbinding een woon-werkrit: Publit zegt wanneer je moet vertrekken en waarschuwt vroeg voor vertraging of uitval.",
+      "pl": "Zrób z zapisanego połączenia dojazd: Publit powie, kiedy wyjść, i wcześnie ostrzeże przed opóźnieniem lub odwołaniem.",
+      "uk": "Зробіть збережене сполучення щоденною поїздкою: Publit підкаже, коли виходити, і завчасно попередить про затримку чи скасування.",
+      "ro": "Transformă o legătură salvată în navetă: Publit îți spune când să pleci și te avertizează din timp despre întârzieri sau anulări.",
+      "cs": "Udělejte z uloženého spojení dojíždění: Publit vám řekne, kdy vyrazit, a včas upozorní na zpoždění nebo zrušení.",
+      "sv": "Gör en sparad förbindelse till pendling: Publit säger när du ska gå och varnar tidigt för förseningar eller inställda turer.",
+      "el": "Κάντε μια αποθηκευμένη σύνδεση καθημερινή διαδρομή: το Publit σας λέει πότε να ξεκινήσετε και σας ειδοποιεί νωρίς για καθυστερήσεις ή ακυρώσεις.",
+      "hu": "Tegyél egy mentett kapcsolatot ingázássá: a Publit megmondja, mikor indulj, és időben figyelmeztet késésre vagy kimaradásra.",
+      "tr": "Kayıtlı bir bağlantıyı günlük yolculuk yapın: Publit ne zaman çıkmanız gerektiğini söyler, gecikme veya iptalleri erkenden bildirir.",
+      "hr": "Pretvori spremljenu vezu u svakodnevno putovanje: Publit ti kaže kada krenuti i rano upozorava na kašnjenja ili otkazivanja.",
+      "sl": "Shranjeno povezavo spremeni v vsakodnevno pot: Publit ti pove, kdaj kreniti, in te zgodaj opozori na zamude ali odpovedi.",
+      "bg": "Направете запазена връзка ежедневно пътуване: Publit ви казва кога да тръгнете и рано предупреждава за закъснения или отменени курсове."
+     }
+    },
+    {
+     "symbol": "arrow.triangle.branch",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "A better way when plans change",
+      "de": "Bessere Wege, wenn etwas schiefgeht",
+      "fr": "Un meilleur trajet en cas d’imprévu",
+      "it": "Una via migliore se qualcosa va storto",
+      "es": "Una ruta mejor si algo falla",
+      "pt-PT": "Um caminho melhor se algo correr mal",
+      "nl": "Een betere route als het misgaat",
+      "pl": "Lepsza droga, gdy coś się psuje",
+      "uk": "Кращий шлях, коли щось іде не так",
+      "ro": "Un drum mai bun când ceva nu merge",
+      "cs": "Lepší cesta, když něco nevyjde",
+      "sv": "Ett bättre sätt när något går fel",
+      "el": "Καλύτερη διαδρομή όταν κάτι πάει στραβά",
+      "hu": "Jobb út, ha valami közbejön",
+      "tr": "Bir şeyler ters gidince daha iyi yol",
+      "hr": "Bolji put kad nešto pođe po zlu",
+      "sl": "Boljša pot, ko gre kaj narobe",
+      "bg": "По-добър път, когато нещо се обърка"
+     },
+     "text": {
+      "en": "If a ride is cancelled, a change won’t work or your trip runs late, the live trip offers a better way from the stops ahead.",
+      "de": "Fällt eine Fahrt aus, klappt ein Umstieg nicht oder wird die Reise spät, schlägt die Live-Fahrt einen besseren Weg ab den nächsten Halten vor.",
+      "fr": "Si un trajet est supprimé, une correspondance compromise ou votre voyage en retard, le trajet en direct propose un meilleur chemin depuis les arrêts suivants.",
+      "it": "Se una corsa è cancellata, una coincidenza salta o il viaggio è in ritardo, il viaggio dal vivo propone una via migliore dalle fermate successive.",
+      "es": "Si se cancela un trayecto, un transbordo no sale o el viaje va con retraso, el viaje en directo propone una ruta mejor desde las próximas paradas.",
+      "pt-PT": "Se uma viagem for suprimida, um transbordo falhar ou a viagem atrasar, a viagem em direto propõe um caminho melhor a partir das próximas paragens.",
+      "nl": "Valt een rit uit, lukt een overstap niet of loopt je reis uit, dan stelt de live rit een betere route voor vanaf de volgende haltes.",
+      "pl": "Gdy kurs zostanie odwołany, przesiadka się nie uda lub podróż się opóźni, podróż na żywo zaproponuje lepszą drogę z kolejnych przystanków.",
+      "uk": "Якщо рейс скасовано, пересадка не вдається або поїздка запізнюється, поїздка наживо запропонує кращий шлях від наступних зупинок.",
+      "ro": "Dacă o cursă e anulată, o legătură nu reușește sau călătoria întârzie, călătoria live propune un drum mai bun de la stațiile următoare.",
+      "cs": "Když spoj odpadne, přestup nevyjde nebo se cesta zpozdí, živá jízda nabídne lepší cestu z dalších zastávek.",
+      "sv": "Ställs en tur in, går ett byte inte eller blir resan sen, föreslår resan live ett bättre sätt från hållplatserna framför dig.",
+      "el": "Αν ακυρωθεί ένα δρομολόγιο, χαθεί μια μετεπιβίβαση ή το ταξίδι καθυστερεί, το ζωντανό ταξίδι προτείνει καλύτερη διαδρομή από τις επόμενες στάσεις.",
+      "hu": "Ha egy járat kimarad, egy átszállás nem jön össze vagy késik az út, az élő út jobb utat ajánl a következő megállóktól.",
+      "tr": "Bir sefer iptal olursa, aktarma tutmazsa ya da yolculuk gecikirse canlı yolculuk sonraki duraklardan daha iyi bir yol önerir.",
+      "hr": "Ako je vožnja otkazana, presjedanje ne uspije ili putovanje kasni, vožnja uživo predlaže bolji put od sljedećih stanica.",
+      "sl": "Če vožnja odpade, prestop ne uspe ali pot zamuja, vožnja v živo predlaga boljšo pot od naslednjih postaj.",
+      "bg": "Ако курс е отменен, прекачване не става или пътуването закъснява, пътуването на живо предлага по-добър път от следващите спирки."
+     }
+    },
+    {
+     "symbol": "clock",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Next departure first",
+      "de": "Nächste Abfahrt zuerst",
+      "fr": "Prochain départ d’abord",
+      "it": "Prima la prossima partenza",
+      "es": "Primero la próxima salida",
+      "pt-PT": "Próxima partida primeiro",
+      "nl": "Eerstvolgend vertrek eerst",
+      "pl": "Najpierw najbliższy odjazd",
+      "uk": "Спершу найближчий рейс",
+      "ro": "Mai întâi următoarea plecare",
+      "cs": "Nejdřív nejbližší odjezd",
+      "sv": "Nästa avgång först",
+      "el": "Πρώτα η επόμενη αναχώρηση",
+      "hu": "Előbb a következő indulás",
+      "tr": "Önce sıradaki kalkış",
+      "hr": "Prvo sljedeći polazak",
+      "sl": "Najprej naslednji odhod",
+      "bg": "Първо следващото тръгване"
+     },
+     "text": {
+      "en": "Nearby can sort stops by what you can still catch, and the search there finds lines by name, such as U6.",
+      "de": "In der Nähe sortiert Haltestellen auf Wunsch nach dem, was du noch erreichst, und die Suche dort findet Linien per Name, etwa U6.",
+      "fr": "À proximité peut trier les arrêts selon ce que vous pouvez encore attraper, et sa recherche trouve les lignes par leur nom, comme U6.",
+      "it": "Nelle vicinanze può ordinare le fermate per ciò che puoi ancora prendere, e la ricerca trova le linee per nome, come U6.",
+      "es": "Cerca puede ordenar las paradas por lo que aún puedes alcanzar, y su búsqueda encuentra líneas por nombre, como U6.",
+      "pt-PT": "Por perto pode ordenar as paragens pelo que ainda consegue apanhar, e a pesquisa encontra linhas pelo nome, como U6.",
+      "nl": "In de buurt kan haltes sorteren op wat je nog haalt, en de zoekfunctie daar vindt lijnen op naam, zoals U6.",
+      "pl": "W pobliżu może sortować przystanki według tego, co jeszcze zdążysz złapać, a wyszukiwarka znajduje linie po nazwie, np. U6.",
+      "uk": "Поруч може сортувати зупинки за тим, на що ви ще встигаєте, а пошук там знаходить лінії за назвою, як-от U6.",
+      "ro": "În apropiere poate sorta stațiile după ce mai poți prinde, iar căutarea de acolo găsește linii după nume, cum ar fi U6.",
+      "cs": "V okolí umí řadit zastávky podle toho, co ještě stihnete, a hledání tam najde linky podle názvu, třeba U6.",
+      "sv": "I närheten kan sortera hållplatser efter vad du hinner med, och sökningen där hittar linjer efter namn, som U6.",
+      "el": "Το Κοντά μπορεί να ταξινομεί τις στάσεις με βάση ό,τι προλαβαίνετε ακόμη, και η αναζήτηση βρίσκει γραμμές με το όνομα, όπως U6.",
+      "hu": "A Közelben a megállókat aszerint is rendezheti, mit éred még el, és az ottani keresés név szerint is megtalálja a vonalakat, például az U6-ot.",
+      "tr": "Yakında durakları hâlâ yetişebileceklerinize göre sıralayabilir, oradaki arama da hatları adıyla bulur, örneğin U6.",
+      "hr": "U blizini može poredati stanice prema onome što još stigneš, a pretraga tamo pronalazi linije po imenu, npr. U6.",
+      "sl": "V bližini lahko razvrsti postaje po tem, kar še ujameš, iskanje tam pa najde linije po imenu, npr. U6.",
+      "bg": "Наблизо може да подрежда спирките по това, което още можете да хванете, а търсенето там намира линии по име, например U6."
+     }
+    }
+   ]
+  },
+  {
    "build": 174,
    "version": "1.3",
    "date": "2026-12-17",
