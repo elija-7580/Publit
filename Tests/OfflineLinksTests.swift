@@ -115,11 +115,11 @@ final class OfflineLinksTests: XCTestCase {
 
     /// Only our own short links (publit.eu/r/ + 7 letters or digits) replace the long share link.
     func testOnlyOwnShortLinksAreShared() {
-        XCTAssertTrue(ShortLinks.isShort(URL(string: "https://publit.eu/r/Ab3xK9q")!))
-        XCTAssertFalse(ShortLinks.isShort(URL(string: "http://publit.eu/r/Ab3xK9q")!))
-        XCTAssertFalse(ShortLinks.isShort(URL(string: "https://evil.example/r/Ab3xK9q")!))
-        XCTAssertFalse(ShortLinks.isShort(URL(string: "https://publit.eu/r/Ab3xK9q/x")!))
-        XCTAssertFalse(ShortLinks.isShort(URL(string: "https://publit.eu/routenplaner/")!))
+        XCTAssertTrue(ShareLinks.isShort(URL(string: "https://publit.eu/r/Ab3xK9q")!))
+        XCTAssertFalse(ShareLinks.isShort(URL(string: "http://publit.eu/r/Ab3xK9q")!))
+        XCTAssertFalse(ShareLinks.isShort(URL(string: "https://evil.example/r/Ab3xK9q")!))
+        XCTAssertFalse(ShareLinks.isShort(URL(string: "https://publit.eu/r/Ab3xK9q/x")!))
+        XCTAssertFalse(ShareLinks.isShort(URL(string: "https://publit.eu/routenplaner/")!))
     }
 
     func testLatLonApiValueRoundTrip() {

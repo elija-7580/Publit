@@ -269,6 +269,13 @@ enum ShareLinks {
         return URL(string: "https://\(webHost)\(webPath)#\(rest)")!
     }
 
+    /// A short link for a shared route (`https://publit.eu/r/Ab3xK9q`, made by `ShortLinks`). Only such an
+    /// address of our own is ever shared in place of the long one.
+    static func isShort(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host == webHost
+            && url.path.range(of: #"^/r/[0-9A-Za-z]{7}$"#, options: .regularExpression) != nil
+    }
+
     /// The `publit://` link inside a web share link (pasted, or opened as a universal link later).
     static func appURL(fromWeb url: URL) -> URL? {
         let host = url.host?.lowercased()

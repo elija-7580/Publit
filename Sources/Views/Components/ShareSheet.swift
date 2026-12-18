@@ -38,16 +38,11 @@ enum ShortLinks {
         guard let (data, response) = try? await session.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 201,
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let url = (object["url"] as? String).flatMap(URL.init(string:)), isShort(url) else { return long }
+              let url = (object["url"] as? String).flatMap(URL.init(string:)), ShareLinks.isShort(url) else { return long }
         made[link] = url
         return url
     }
 
-    /// Only an address of our own short links is ever shared in place of the long one.
-    nonisolated static func isShort(_ url: URL) -> Bool {
-        url.scheme == "https" && url.host == ShareLinks.webHost
-            && url.path.range(of: #"^/r/[0-9A-Za-z]{7}$"#, options: .regularExpression) != nil
-    }
 }
 
 /// The system share sheet for something that needs a step first (the short link above); `ShareLink`
