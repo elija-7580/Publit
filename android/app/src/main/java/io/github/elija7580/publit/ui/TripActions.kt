@@ -111,7 +111,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                 (blocked ?: note)?.let { n -> Text(n, color = ink.muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (active) {
-                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), onClick = share)
+                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), busy = preparingShare, onClick = share)
                         Button(onClick = { TripSession.stop(ctx, store, saved!!); reminderOn = false; note = L10n.t("Trip ended") },
                             Modifier.weight(1f).height(48.dp), shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ink.danger, contentColor = androidx.compose.ui.graphics.Color.White)) {
@@ -123,7 +123,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             if (saved != null) { TripSession.forget(ctx, store, saved) } else { store.save(it, fromName, toName); io.github.elija7580.publit.data.SmartRouting.learn(it) }
                         }
                         BarIcon(Icons.Filled.CalendarMonth, L10n.t("Add to Calendar")) { openCalendar(ctx, ensureSaved()) }
-                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), onClick = share)
+                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), busy = preparingShare, onClick = share)
                         if (it.startTime > Instant.now()) BarIcon(if (reminderOn) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
                             L10n.t(if (reminderOn) "Reminder on" else "Leave reminder")) {
                             val trip = ensureSaved()
@@ -163,13 +163,15 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
 
 /** A square, icon-only action next to the start button; the title is read out by TalkBack. */
 @Composable
-private fun BarIcon(icon: ImageVector, title: String, on: Boolean? = null, onIcon: ImageVector? = null, onClick: () -> Unit) {
+private fun BarIcon(icon: ImageVector, title: String, on: Boolean? = null, onIcon: ImageVector? = null, busy: Boolean = false, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Surface(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = title },
+    Surface(onClick = onClick, enabled = !busy, modifier = Modifier.size(48.dp).semantics { contentDescription = title },
         shape = RoundedCornerShape(14.dp), color = ink.fill, contentColor = ink.ink) {
         Box(contentAlignment = Alignment.Center) {
             // A save key pulses to confirm (ConfirmIcon); the others are plain icons.
-            if (on != null && onIcon != null) ConfirmIcon(on, onIcon, icon, null, Modifier.size(22.dp))
+            // busy: a step before the action (the short share link, at most 3 s), as the spinner on iOS.
+            if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = ink.ink, strokeWidth = 2.dp)
+            else if (on != null && onIcon != null) ConfirmIcon(on, onIcon, icon, null, Modifier.size(22.dp))
             else Icon(icon, null, Modifier.size(22.dp))
         }
     }

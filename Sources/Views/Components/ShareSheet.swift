@@ -56,9 +56,12 @@ enum ShortLinks {
 @MainActor
 enum ShareSheet {
     static func present(text: String?, url: URL, subject: String) {
+        // Right after a tap the app is in front, so a key window exists; the rest only covers odd states
+        // (a scene still activating, several windows on iPad).
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first,
-              let root = scene.keyWindow?.rootViewController ?? scene.windows.first?.rootViewController else { return }
+            .sorted { ($0.activationState == .foregroundActive ? 0 : 1) < ($1.activationState == .foregroundActive ? 0 : 1) }
+        let windows = scenes.flatMap { [$0.keyWindow].compactMap { $0 } + $0.windows.filter { !$0.isHidden } }
+        guard let root = windows.lazy.compactMap(\.rootViewController).first else { return }
         var top = root
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
         let items: [Any] = (text.map { [$0] } ?? []) + [LinkItem(url: url, subject: subject)]
