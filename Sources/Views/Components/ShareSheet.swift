@@ -13,9 +13,8 @@ import UIKit
 @MainActor
 enum ShortLinks {
     static let endpoint = URL(string: "https://\(ShareLinks.webHost)/r")!
-    /// Asked once per route for an hour (the server gives the same route the same address anyway, and keeps
-    /// it until 30 days after the trip, so a remembered link is never one the server already deleted).
-    private static var made: [String: (url: URL, at: Date)] = [:]
+    // No cache here: the server gives the same route the same address anyway, and each share updates the
+    // preview there (a later arrival, another language).
     /// 3 s for the whole request: `timeoutInterval` alone only limits silence, a slow trickle could run longer.
     private static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
@@ -27,7 +26,6 @@ enum ShortLinks {
     static func route(_ route: SharedRoute, arrival: Date?, timeZone: String?) async -> URL {
         let long = ShareLinks.web(.route(route))
         let link = "route?" + route.query
-        if let hit = made[link], hit.at.timeIntervalSinceNow > -3600 { return hit.url }
         var request = URLRequest(url: endpoint, timeoutInterval: 3)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -40,7 +38,6 @@ enum ShortLinks {
               (response as? HTTPURLResponse)?.statusCode == 201,
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let url = (object["url"] as? String).flatMap(URL.init(string:)), ShareLinks.isShort(url) else { return long }
-        made[link] = (url, .now)
         return url
     }
 

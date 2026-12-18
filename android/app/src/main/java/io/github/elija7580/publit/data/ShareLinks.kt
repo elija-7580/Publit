@@ -146,8 +146,6 @@ object ShareLinks {
  */
 object ShortLinks {
     private const val ENDPOINT = "https://${ShareLinks.WEB_HOST}/r"
-    /** Asked once per route for an hour; the server keeps a link until 30 days after the trip. */
-    private val made = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Long>>()
     private val SHORT = Regex("^https://" + Regex.escape(ShareLinks.WEB_HOST) + "/r/[0-9A-Za-z]{7}$")
 
     fun isShort(url: String) = SHORT.matches(url)
@@ -155,7 +153,6 @@ object ShortLinks {
     suspend fun route(r: SharedRoute, arrival: Instant?, timeZone: String?, lang: String): String {
         val long = ShareLinks.route(r)
         val link = "route?" + r.query
-        made[link]?.takeIf { System.currentTimeMillis() - it.second < 3_600_000 }?.let { return it.first }
         val body = buildJsonObject {
             put("link", JsonPrimitive(link)); put("lang", JsonPrimitive(lang))
             put("tz", JsonPrimitive(timeZone?.takeIf { runCatching { java.time.ZoneId.of(it) }.isSuccess } ?: java.time.ZoneId.systemDefault().id))
@@ -179,8 +176,8 @@ object ShortLinks {
                     } finally { c.disconnect() }
                 }.getOrNull()
             }
-        }?.takeIf(::isShort) ?: return long
-        made[link] = url to System.currentTimeMillis()
-        return url
+        }?.takeIf(::isShort)
+        // No cache: the server gives the same route the same address and updates its preview on each share.
+        return url ?: long
     }
 }
