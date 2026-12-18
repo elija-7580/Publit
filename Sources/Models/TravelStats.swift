@@ -31,9 +31,33 @@ enum TravelLog {
         var end: Date
         var rides: [Ride]
         var walkMeters: Double
+        /// Where the trip began and ended (Smart Commute #444 learns regular trips from them; older entries have none).
+        var from: End? = nil
+        var to: End? = nil
 
         var meters: Double { rides.reduce(0) { $0 + $1.meters } }
         var rideSeconds: Double { rides.reduce(0) { $0 + $1.seconds } }
+    }
+
+    /// One end of a trip: its name as planned and where it is.
+    struct End: Codable, Equatable, Sendable {
+        var name: String
+        var lat: Double
+        var lon: Double
+        var stopId: String?
+
+        var coordinate: LatLon { LatLon(lat: lat, lon: lon) }
+    }
+
+    /// The ends of a trip. A start at "Current location" is named after the stop where the first ride begins.
+    static func ends(_ trip: SavedTrip) -> (from: End, to: End)? {
+        let it = trip.itinerary
+        guard let first = it.legs.first, let last = it.legs.last else { return nil }
+        let here = L10n.t("Current location")
+        let fromName = trip.fromName == here ? (it.firstTransitLeg?.from.name ?? first.from.name) : trip.fromName
+        let toName = trip.toName == here ? (it.transitLegs.last?.to.name ?? last.to.name) : trip.toName
+        return (End(name: fromName, lat: first.from.lat, lon: first.from.lon, stopId: first.isTransit ? first.from.stopId : nil),
+                End(name: toName, lat: last.to.lat, lon: last.to.lon, stopId: last.isTransit ? last.to.stopId : nil))
     }
 
     static func meters(_ leg: Leg) -> Double {
@@ -57,7 +81,7 @@ enum TravelLog {
         return Entry(id: trip.id, start: it.startTime, end: it.endTime,
                      rides: rides.map { Ride(line: LostTime.Ride($0), meters: meters($0),
                                              seconds: max(0, $0.endTime.timeIntervalSince($0.startTime)), country: country($0)) },
-                     walkMeters: walks)
+                     walkMeters: walks, from: ends(trip)?.from, to: ends(trip)?.to)
     }
 
     /// Adds or refreshes the entries of trips that are over. Returns nil when nothing changed.

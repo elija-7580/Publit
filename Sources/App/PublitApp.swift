@@ -118,6 +118,8 @@ struct PublitApp: App {
         .backgroundTask(.appRefresh(LineAlertMonitor.taskId)) {
             LineAlertMonitor.scheduleBackgroundCheck()
             await LineAlertMonitor.check(minInterval: 10 * 60)
+            // Smart Commute (#444): today's connection, and whether it is late.
+            await CommuteMonitor.check()
             // Started or remembered trips: live data again and the change alerts (iOS decides when this runs).
             await followTripsInBackground()
         }
@@ -415,6 +417,7 @@ struct RootView: View {
                 LiveTripActivity.start(trip, hasTicket: !passes.passes(forTrip: trip.id, at: trip.startTime).isEmpty)
             }
             await LineAlertMonitor.check()
+            await CommuteMonitor.check()
             while !Task.isCancelled {
                 let wait = await refreshLiveTrips()
                 try? await Task.sleep(for: .seconds(wait))

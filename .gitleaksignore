@@ -1,2 +1,5 @@
 # gitleaks: false positives in the imported Android history (a SharedPreferences key name, not a secret)
 f307340cd6a349017857adaf274a84cdbe53dc8d:android/app/src/main/java/io/github/elija7580/publit/data/FavoritesStore.kt:generic-api-key:125
+# UserDefaults key names in the Smart Commute commit (#444), renamed afterwards
+103ac8949db4ecf4bdc00aae675ee30e98c1d75d:Sources/Stores/CommuteStore.swift:generic-api-key:12
+103ac8949db4ecf4bdc00aae675ee30e98c1d75d:Sources/Stores/CommuteStore.swift:generic-api-key:13
