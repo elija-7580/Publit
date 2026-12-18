@@ -1,6 +1,67 @@
 {
  "entries": [
   {
+   "build": 176,
+   "version": "1.3",
+   "date": "2026-12-18",
+   "notes": {
+    "en": [
+     "Dynamic Island: the countdown sits under its label when opened during a trip, and nothing is cut off at the edges."
+    ],
+    "de": [
+     "Dynamic Island: Aufgeklappt während der Fahrt steht der Countdown unter seiner Beschriftung, an den Rändern wird nichts mehr abgeschnitten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "iphone.gen3",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Tidier Dynamic Island",
+      "de": "Aufgeräumte Dynamic Island",
+      "fr": "Dynamic Island plus nette",
+      "it": "Dynamic Island più ordinata",
+      "es": "Dynamic Island más ordenada",
+      "pt-PT": "Dynamic Island mais arrumada",
+      "nl": "Overzichtelijker Dynamic Island",
+      "pl": "Czytelniejsza Dynamic Island",
+      "uk": "Охайніший Dynamic Island",
+      "ro": "Dynamic Island mai ordonată",
+      "cs": "Přehlednější Dynamic Island",
+      "sv": "Snyggare Dynamic Island",
+      "el": "Πιο τακτοποιημένο Dynamic Island",
+      "hu": "Rendezettebb Dynamic Island",
+      "tr": "Daha düzenli Dynamic Island",
+      "hr": "Uredniji Dynamic Island",
+      "sl": "Preglednejši Dynamic Island",
+      "bg": "По-подреден Dynamic Island"
+     },
+     "text": {
+      "en": "When you open it during a trip, the countdown sits under its label and nothing is cut off at the edges.",
+      "de": "Aufgeklappt während der Fahrt steht der Countdown unter seiner Beschriftung, und an den Rändern wird nichts mehr abgeschnitten.",
+      "fr": "Ouverte pendant un trajet, le compte à rebours s’affiche sous son libellé et plus rien n’est coupé sur les bords.",
+      "it": "Aperta durante il viaggio, il conto alla rovescia sta sotto la sua etichetta e ai bordi non si taglia più nulla.",
+      "es": "Al abrirla durante un viaje, la cuenta atrás aparece bajo su etiqueta y ya no se corta nada en los bordes.",
+      "pt-PT": "Aberta durante a viagem, a contagem decrescente fica por baixo da sua legenda e nada é cortado nas margens.",
+      "nl": "Uitgeklapt tijdens een rit staat het aftellen onder het label en wordt er aan de randen niets meer afgesneden.",
+      "pl": "Po rozwinięciu w trakcie podróży odliczanie stoi pod swoim opisem i nic nie jest ucinane przy krawędziach.",
+      "uk": "Під час поїздки в розгорнутому вигляді зворотний відлік стоїть під підписом, і по краях більше нічого не обрізається.",
+      "ro": "Deschisă în timpul călătoriei, numărătoarea inversă stă sub eticheta ei și nimic nu mai e tăiat la margini.",
+      "cs": "Po rozbalení během cesty je odpočet pod svým popiskem a na okrajích se už nic neořezává.",
+      "sv": "Utfälld under resan står nedräkningen under sin etikett och inget klipps längre av vid kanterna.",
+      "el": "Όταν το ανοίγεις στη διαδρομή, η αντίστροφη μέτρηση είναι κάτω από την ετικέτα της και τίποτα δεν κόβεται στις άκρες.",
+      "hu": "Utazás közben kinyitva a visszaszámlálás a felirata alatt áll, és a széleken semmi sem vágódik le.",
+      "tr": "Yolculuk sırasında açtığında geri sayım etiketinin altında durur ve kenarlarda artık hiçbir şey kesilmez.",
+      "hr": "Otvoren tijekom vožnje, odbrojavanje stoji ispod svoje oznake i na rubovima se više ništa ne odsijeca.",
+      "sl": "Ko ga med vožnjo razpreš, je odštevanje pod svojo oznako in na robovih ni nič več odrezano.",
+      "bg": "Отворен по време на пътуване, обратното броене стои под надписа си и по краищата нищо не се отрязва."
+     }
+    }
+   ]
+  },
+  {
    "build": 175,
    "version": "1.3",
    "date": "2026-12-18",
