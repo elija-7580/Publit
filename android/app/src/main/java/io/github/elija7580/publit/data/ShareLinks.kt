@@ -167,11 +167,14 @@ object ShortLinks {
                         requestMethod = "POST"; connectTimeout = 3_000; readTimeout = 3_000; useCaches = false; doOutput = true
                         setRequestProperty("Content-Type", "application/json")
                     }
+                    // HttpDeadline closes the connection after 3 s in total; the timeouts above only limit silence.
                     try {
-                        c.outputStream.use { it.write(body.toByteArray()) }
-                        if (c.responseCode != 201) null
-                        else Json.parseToJsonElement(c.inputStream.bufferedReader().use { it.readText() })
-                            .jsonObject["url"]?.jsonPrimitive?.content
+                        HttpDeadline.within(c, 3_000) {
+                            c.outputStream.use { it.write(body.toByteArray()) }
+                            if (c.responseCode != 201) null
+                            else Json.parseToJsonElement(c.inputStream.bufferedReader().use { it.readText() })
+                                .jsonObject["url"]?.jsonPrimitive?.content
+                        }
                     } finally { c.disconnect() }
                 }.getOrNull()
             }

@@ -15,6 +15,13 @@ enum ShortLinks {
     static let endpoint = URL(string: "https://\(ShareLinks.webHost)/r")!
     /// Asked once per route while the app runs (the server gives the same route the same address anyway).
     private static var made: [String: URL] = [:]
+    /// 3 s for the whole request: `timeoutInterval` alone only limits silence, a slow trickle could run longer.
+    private static let session: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 3
+        c.timeoutIntervalForResource = 3
+        return URLSession(configuration: c)
+    }()
 
     static func route(_ route: SharedRoute, arrival: Date?, timeZone: String?) async -> URL {
         let long = ShareLinks.web(.route(route))
@@ -28,7 +35,7 @@ enum ShortLinks {
                                    "tz": timeZone.flatMap { TimeZone(identifier: $0)?.identifier } ?? TimeZone.current.identifier]
         if let arrival { body["arrival"] = Int(arrival.timeIntervalSince1970) }
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
+        guard let (data, response) = try? await session.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 201,
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let url = (object["url"] as? String).flatMap(URL.init(string:)), isShort(url) else { return long }
