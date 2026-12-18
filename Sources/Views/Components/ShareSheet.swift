@@ -48,13 +48,15 @@ enum ShortLinks {
 /// show a sent link with its preview; the subject goes to Mail.
 @MainActor
 enum ShareSheet {
-    static func present(text: String?, url: URL, subject: String) {
+    /// False when there was nothing to show it on (practically never right after a tap).
+    @discardableResult
+    static func present(text: String?, url: URL, subject: String) -> Bool {
         // Right after a tap the app is in front, so a key window exists; the rest only covers odd states
         // (a scene still activating, several windows on iPad).
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .sorted { ($0.activationState == .foregroundActive ? 0 : 1) < ($1.activationState == .foregroundActive ? 0 : 1) }
         let windows = scenes.flatMap { [$0.keyWindow].compactMap { $0 } + $0.windows.filter { !$0.isHidden } }
-        guard let root = windows.lazy.compactMap(\.rootViewController).first else { return }
+        guard let root = windows.lazy.compactMap(\.rootViewController).first else { return false }
         var top = root
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
         let items: [Any] = (text.map { [$0] } ?? []) + [LinkItem(url: url, subject: subject)]
@@ -66,6 +68,7 @@ enum ShareSheet {
             popover.permittedArrowDirections = [.down]
         }
         top.present(sheet, animated: true)
+        return true
     }
 
     private final class LinkItem: NSObject, UIActivityItemSource {

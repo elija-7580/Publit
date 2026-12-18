@@ -151,10 +151,6 @@ struct TripActionBar: View {
         let upcoming = itinerary.endTime > .now
         return Button {
             guard !preparingShare else { return }
-            if upcoming {
-                let trip = ensureSaved()
-                ArrivalUpdates.recordShare(tripKey: trip.id, arrival: itinerary.endTime)
-            }
             let route = SharedRoute(itinerary, fromName: fromName, toName: toName)
             let text = upcoming ? ArrivalShare.message(for: itinerary, to: toName) : "\(fromName) → \(toName)"
             let tz = itinerary.legs.last?.to.tz
@@ -162,8 +158,11 @@ struct TripActionBar: View {
             shareTask = Task {
                 let url = await ShortLinks.route(route, arrival: itinerary.endTime, timeZone: tz)
                 preparingShare = false
-                guard !Task.isCancelled else { return }
-                ShareSheet.present(text: text, url: url, subject: "\(fromName) → \(toName)")
+                guard !Task.isCancelled,
+                      ShareSheet.present(text: text, url: url, subject: "\(fromName) → \(toName)"), upcoming else { return }
+                // Only once the sheet is up: "arrival moved later" follows a share that happened.
+                let trip = ensureSaved()
+                ArrivalUpdates.recordShare(tripKey: trip.id, arrival: itinerary.endTime)
             }
         } label: {
             Label(upcoming ? L10n.t("Share arrival") : L10n.t("Share trip"), systemImage: "square.and.arrow.up")
