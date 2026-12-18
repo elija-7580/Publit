@@ -40,6 +40,8 @@ struct TripActionBar: View {
     @State private var calendarTrip: SavedTrip?
     /// The short link is being made (at most 3 s).
     @State private var preparingShare = false
+    /// Cancelled when the bar goes away, so the sheet never opens over another screen.
+    @State private var shareTask: Task<Void, Never>?
     @State private var reminderOn = false
     @State private var note: String?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -157,9 +159,10 @@ struct TripActionBar: View {
             let text = upcoming ? ArrivalShare.message(for: itinerary, to: toName) : "\(fromName) → \(toName)"
             let tz = itinerary.legs.last?.to.tz
             preparingShare = true
-            Task {
+            shareTask = Task {
                 let url = await ShortLinks.route(route, arrival: itinerary.endTime, timeZone: tz)
                 preparingShare = false
+                guard !Task.isCancelled else { return }
                 ShareSheet.present(text: text, url: url, subject: "\(fromName) → \(toName)")
             }
         } label: {
@@ -168,6 +171,7 @@ struct TripActionBar: View {
                 .overlay { if preparingShare { ProgressView() } }
         }
         .buttonStyle(BarIconButtonStyle())
+        .onDisappear { shareTask?.cancel(); shareTask = nil; preparingShare = false }
         .accessibilityIdentifier("shareArrival")
     }
 
