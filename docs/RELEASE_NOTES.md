@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 176) – 2026-12-18
+
+### Deutsch
+
+- Dynamic Island: Aufgeklappt während der Fahrt steht der Countdown unter seiner Beschriftung, an den Rändern wird nichts mehr abgeschnitten.
+
+### English
+
+- Dynamic Island: the countdown sits under its label when opened during a trip, and nothing is cut off at the edges.
+
 ## Publit 1.3 (build 175) – 2026-12-18
 
 ### Deutsch
