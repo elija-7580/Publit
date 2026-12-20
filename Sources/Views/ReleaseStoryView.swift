@@ -228,6 +228,10 @@ struct StoryDemo: View {
         case .routeTiles: RouteTilesDemo(active: active)
         case .cityBuses: CityBusesDemo(active: active)
         case .lineColours: LineColoursDemo(active: active)
+        case .commute: CommuteDemo(active: active)
+        case .reroute: RerouteDemo(active: active)
+        case .statistics: StatisticsDemo(active: active)
+        case .onBoard: OnBoardDemo(active: active)
         }
     }
 }
