@@ -278,56 +278,65 @@ final class PublitUITests: XCTestCase {
     }
 
     /// Ink & Dot 2.0 (experiment, Settings → Travel preferences): the live trip in each phase, the standard
-    /// design as "before" and the experiment as "after" (light and dark); the change and the missed U6 in
-    /// English and the change at a large text size; "See alternatives"; the change card in the route.
+    /// design as "before" and the experiment as "after" (light and dark). Split in three tests so none runs
+    /// into the test time limit (one test with all shots was stopped after ten launches, 20.12.2026).
     func testF52DesignInkDot2() {
-        func launch(_ kind: String, v2: Bool, dark: Bool = false, lang: String = "de", large: Bool = false) -> XCUIApplication {
-            let app = XCUIApplication()
-            app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
-                                   "-inkDot2", v2 ? "YES" : "NO",
-                                   "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "de" ? "de_AT" : "en_GB"]
-            app.launchEnvironment = ["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": large ? "1" : "0"]
-            app.launch()
-            allowLocation()
-            sleep(7) // map tiles
-            return app
-        }
-        // Where you stand in each phase: on the walk to the U6, on the U6, at Marienplatz, still at Münchner Freiheit.
-        let phases: [(kind: String, lat: Double, lon: Double)] = [
-            ("live-board", 48.1645, 11.5881), ("live", 48.1500, 11.5803),
-            ("live-change", 48.1371, 11.5757), ("live-missed", 48.1617, 11.5866),
-        ]
-        for phase in phases {
-            XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: phase.lat, longitude: phase.lon))
-            for (v2, dark) in [(false, false), (true, false), (true, true)] {
-                let app = launch(phase.kind, v2: v2, dark: dark)
-                snap("inkdot-\(phase.kind)-\(v2 ? "after" : "before")\(dark ? "-dark" : "")")
-                if v2, !dark, phase.kind == "live-missed" {
-                    XCTAssertTrue(app.otherElements["phaseWarning"].firstMatch.exists || app.buttons["phaseWarningAction"].firstMatch.exists,
-                                  "the missed U6 shows on the tile with its way out")
-                    let action = app.buttons["phaseWarningAction"].firstMatch
-                    if action.exists {
-                        action.tap()
-                        sleep(6) // the search for connections from here
-                        snap("inkdot-live-missed-alternatives")
-                    }
-                }
-                app.terminate()
-            }
-        }
+        inkDotPhase("live-board", lat: 48.1645, lon: 11.5881)
+        inkDotPhase("live", lat: 48.1500, lon: 11.5803)
+    }
+
+    /// Ink & Dot 2.0: the change at Marienplatz and the missed U6, with "See alternatives".
+    func testF53DesignInkDot2Problems() {
+        inkDotPhase("live-change", lat: 48.1371, lon: 11.5757)
+        inkDotPhase("live-missed", lat: 48.1617, lon: 11.5866)
+    }
+
+    /// Ink & Dot 2.0: English long texts, a large text size, and the change card in the route.
+    func testF54DesignInkDot2Texts() {
         for (kind, lat, lon, lang, large) in [("live-change", 48.1371, 11.5757, "en", false), ("live-missed", 48.1617, 11.5866, "en", false),
                                               ("live-change", 48.1371, 11.5757, "de", true)] {
             XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: lat, longitude: lon))
-            let app = launch(kind, v2: true, lang: lang, large: large)
+            let app = inkDotLaunch(kind, v2: true, lang: lang, large: large)
             snap("inkdot-\(kind)-after-\(lang)\(large ? "-large" : "")")
             app.terminate()
         }
         for v2 in [false, true] {
-            let app = launch("route", v2: v2)
+            let app = inkDotLaunch("route", v2: v2)
             for page in 1...2 {
                 app.swipeUp()
                 sleep(1)
                 snap("inkdot-route-steps\(page)-\(v2 ? "after" : "before")")
+            }
+            app.terminate()
+        }
+    }
+
+    private func inkDotLaunch(_ kind: String, v2: Bool, dark: Bool = false, lang: String = "de", large: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
+                               "-inkDot2", v2 ? "YES" : "NO",
+                               "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "de" ? "de_AT" : "en_GB"]
+        app.launchEnvironment = ["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": large ? "1" : "0"]
+        app.launch()
+        allowLocation()
+        sleep(6) // map tiles
+        return app
+    }
+
+    /// One phase: standard (before), experiment light and dark (after), standing where the phase happens.
+    private func inkDotPhase(_ kind: String, lat: Double, lon: Double) {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: lat, longitude: lon))
+        for (v2, dark) in [(false, false), (true, false), (true, true)] {
+            let app = inkDotLaunch(kind, v2: v2, dark: dark)
+            snap("inkdot-\(kind)-\(v2 ? "after" : "before")\(dark ? "-dark" : "")")
+            if v2, !dark, kind == "live-missed" {
+                let action = app.buttons["phaseWarningAction"].firstMatch
+                XCTAssertTrue(action.waitForExistence(timeout: 5), "the missed U6 shows on the tile with its way out")
+                if action.exists {
+                    action.tap()
+                    sleep(5) // the search for connections from here
+                    snap("inkdot-live-missed-alternatives")
+                }
             }
             app.terminate()
         }

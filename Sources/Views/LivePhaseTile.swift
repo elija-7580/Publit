@@ -102,8 +102,9 @@ struct LivePhaseTile: View {
                     Text(verbatim: shape.title)
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Color.ink)
-                        .lineLimit(shape.warning == nil ? 2 : 1)
-                        .minimumScaleFactor(0.8)
+                        // One line, shrinking a little before it cuts: two lines broke "Klinikum Groß-hadern".
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 if !shape.facts.isEmpty {
                     HStack(spacing: 0) {

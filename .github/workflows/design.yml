@@ -77,6 +77,8 @@ jobs:
             -only-testing:PublitUITests/PublitUITests/testF29WebsiteMissed \
             -only-testing:PublitUITests/PublitUITests/testF28WebsiteExtras \
             -only-testing:PublitUITests/PublitUITests/testF52DesignInkDot2 \
+            -only-testing:PublitUITests/PublitUITests/testF53DesignInkDot2Problems \
+            -only-testing:PublitUITests/PublitUITests/testF54DesignInkDot2Texts \
             -retry-tests-on-failure -test-iterations 2 2>&1 | tee ci/ui.log | grep -E "Test Case|error:" || true
           tools/ci/sim.sh stop
       # Separate step so the screenshots taken so far are kept when the run times out or a test hangs.
