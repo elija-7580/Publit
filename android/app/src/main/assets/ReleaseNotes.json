@@ -1,6 +1,68 @@
 {
  "entries": [
   {
+   "build": 177,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "The update screen shows only features that are new since 1.2: commutes, a better way when plans change, your statistics, already on board and every bus on the map."
+    ],
+    "de": [
+     "Der Update-Screen zeigt nur Funktionen, die seit 1.2 neu sind: Pendelstrecken, ein besserer Weg, wenn etwas schiefgeht, deine Statistik, schon eingestiegen und alle Busse auf der Karte."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "sparkles",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Only what's new",
+      "de": "Nur, was neu ist",
+      "fr": "Seulement les nouveautés",
+      "it": "Solo le novità",
+      "es": "Solo lo nuevo",
+      "pt-PT": "Só o que é novo",
+      "nl": "Alleen wat nieuw is",
+      "pl": "Tylko nowości",
+      "uk": "Лише нове",
+      "ro": "Doar ce e nou",
+      "cs": "Jen novinky",
+      "sv": "Bara det nya",
+      "el": "Μόνο τα νέα",
+      "hu": "Csak az újdonságok",
+      "tr": "Yalnızca yenilikler",
+      "hr": "Samo novosti",
+      "sl": "Samo novosti",
+      "bg": "Само новото"
+     },
+     "text": {
+      "en": "The update screen now shows only features that are new since 1.2, such as commutes, a better way when plans change and your statistics.",
+      "de": "Der Update-Screen zeigt jetzt nur Funktionen, die seit 1.2 neu sind, etwa Pendelstrecken, einen besseren Weg, wenn etwas schiefgeht, und deine Statistik.",
+      "fr": "L’écran de mise à jour ne montre plus que les fonctions nouvelles depuis la 1.2, comme les trajets quotidiens, un meilleur chemin quand les plans changent et tes statistiques.",
+      "it": "La schermata dell’aggiornamento ora mostra solo le funzioni nuove dalla 1.2, come i tragitti abituali, una strada migliore quando i piani cambiano e le tue statistiche.",
+      "es": "La pantalla de novedades ahora muestra solo funciones nuevas desde la 1.2, como los trayectos habituales, un camino mejor cuando cambian los planes y tus estadísticas.",
+      "pt-PT": "O ecrã de novidades mostra agora só funções novas desde a 1.2, como os trajetos habituais, um caminho melhor quando os planos mudam e as tuas estatísticas.",
+      "nl": "Het updatescherm toont nu alleen functies die sinds 1.2 nieuw zijn, zoals woon-werkritten, een betere weg als plannen veranderen en je statistieken.",
+      "pl": "Ekran aktualizacji pokazuje teraz tylko funkcje nowe od wersji 1.2, takie jak dojazdy, lepsza droga przy zmianie planów i twoje statystyki.",
+      "uk": "Екран оновлення тепер показує лише функції, нові з версії 1.2, як-от щоденні маршрути, кращий шлях, коли плани змінюються, і твою статистику.",
+      "ro": "Ecranul de actualizare arată acum doar funcțiile noi de la 1.2, precum navetele, o cale mai bună când se schimbă planurile și statisticile tale.",
+      "cs": "Obrazovka aktualizace teď ukazuje jen funkce nové od verze 1.2, třeba dojíždění, lepší cestu při změně plánů a tvé statistiky.",
+      "sv": "Uppdateringsskärmen visar nu bara funktioner som är nya sedan 1.2, som pendlingar, en bättre väg när planerna ändras och din statistik.",
+      "el": "Η οθόνη ενημέρωσης δείχνει πλέον μόνο λειτουργίες νέες από την 1.2, όπως καθημερινές διαδρομές, καλύτερο δρόμο όταν αλλάζουν τα σχέδια και τα στατιστικά σου.",
+      "hu": "A frissítési képernyő most csak az 1.2 óta új funkciókat mutatja, például az ingázást, a jobb utat, ha változik a terv, és a statisztikádat.",
+      "tr": "Güncelleme ekranı artık yalnızca 1.2’den beri yeni olan özellikleri gösteriyor: günlük yolculuklar, planlar değişince daha iyi bir yol ve istatistiklerin gibi.",
+      "hr": "Zaslon ažuriranja sada prikazuje samo funkcije nove od verzije 1.2, poput svakodnevnih ruta, boljeg puta kad se planovi promijene i tvoje statistike.",
+      "sl": "Zaslon posodobitve zdaj kaže samo funkcije, nove od različice 1.2, na primer vsakodnevne poti, boljšo pot, ko se načrti spremenijo, in tvojo statistiko.",
+      "bg": "Екранът за обновяване вече показва само функции, нови от 1.2, като ежедневни пътувания, по-добър път, когато плановете се променят, и твоята статистика."
+     }
+    }
+   ]
+  },
+  {
    "build": 176,
    "version": "1.3",
    "date": "2026-12-18",

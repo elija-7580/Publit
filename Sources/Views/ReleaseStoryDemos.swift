@@ -390,3 +390,279 @@ struct LineColoursDemo: View {
         }
     }
 }
+
+// MARK: - Demos of the 1.3 store story (build 177)
+
+/// One row of the 1.3 demos: a line badge (or a symbol), a title and something on the right.
+private struct StoryRow<Trailing: View>: View {
+    let badge: String?
+    let color: Color
+    let title: String
+    var struck = false
+    var highlighted = false
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let badge { StoryLineBadge(name: badge, color: color) }
+            Text(verbatim: title).font(.subheadline.weight(.semibold))
+                .strikethrough(struck, color: Color.danger)
+                .foregroundStyle(struck ? Color.secondary : (highlighted ? Color(white: 0.07) : Color.primary))
+                .lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 6)
+            trailing()
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(highlighted ? Color.signature : Color.inkFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// A saved commute from Home to Work: "Leave in" counts down, then the S45 runs late and the time
+/// to leave moves back by the delay.
+struct CommuteDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var minutes = 6
+    @State private var late = false
+
+    private let delay = 4
+    private let s45 = Color(hex: TrainBrand.viennaS45) ?? .green
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "calendar").font(.caption.weight(.bold))
+                Text(verbatim: L10n.t("Commute")).font(.caption.weight(.semibold))
+                Spacer(minLength: 0)
+                Text(verbatim: L10n.t("Home") + " → " + L10n.t("Work")).font(.caption).foregroundStyle(.secondary)
+            }
+            StoryRow(badge: "S45", color: s45, title: "Handelskai") {
+                Text(verbatim: L10n.f("Leave in %lld min", minutes))
+                    .font(.subheadline.weight(.heavy).monospacedDigit())
+                    .contentTransition(.numericText())
+            }
+            if late {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                    Text(verbatim: L10n.f("%@ is %lld min late", "S45", delay))
+                }
+                .font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(reduceMotion ? nil : .snappy, value: late)
+        .animation(reduceMotion ? nil : .snappy, value: minutes)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("Commute") + ", " + L10n.f("Leave in %lld min", minutes)
+                            + (late ? ", " + L10n.f("%@ is %lld min late", "S45", delay) : ""))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            late = true
+            minutes = 3 + delay
+            return
+        }
+        while !Task.isCancelled {
+            late = false
+            minutes = 6
+            for _ in 0..<3 {
+                try? await Task.sleep(for: .milliseconds(1000))
+                guard !Task.isCancelled else { return }
+                minutes -= 1
+            }
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            late = true
+            minutes += delay
+            try? await Task.sleep(for: .milliseconds(3200))
+        }
+    }
+}
+
+/// The live trip ahead: the bus after the change is cancelled, and a better way from the next stop
+/// appears with "Switch to this connection".
+struct RerouteDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var step = 0
+
+    private let u4 = Color(hex: "319F49") ?? .green
+    private let bus = Color(hex: "2C5AA0") ?? .blue
+    private let u6 = Color(hex: "9E6B34") ?? .brown
+
+    var body: some View {
+        VStack(spacing: 8) {
+            StoryRow(badge: "U4", color: u4, title: L10n.f("Change at %@", "Längenfeldgasse")) {
+                Text(verbatim: "08:12").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            StoryRow(badge: "12A", color: bus, title: "Eichenstraße", struck: step >= 1) {
+                Text(verbatim: step >= 1 ? L10n.t("Cancelled") : "08:16")
+                    .font(.subheadline.weight(step >= 1 ? .semibold : .regular).monospacedDigit())
+                    .foregroundStyle(step >= 1 ? Color.danger : Color.secondary)
+            }
+            if step >= 2 {
+                StoryRow(badge: "U6", color: u6, title: L10n.t("Switch to this connection"), highlighted: true) {
+                    Text(verbatim: "08:15").font(.subheadline.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(Color(white: 0.07))
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy, value: step)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("12A " + L10n.t("Cancelled") + ", U6, " + L10n.t("Switch to this connection"))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            step = 2
+            return
+        }
+        while !Task.isCancelled {
+            step = 0
+            for next in 1...2 {
+                try? await Task.sleep(for: .milliseconds(1300))
+                guard !Task.isCancelled else { return }
+                step = next
+            }
+            try? await Task.sleep(for: .milliseconds(3000))
+        }
+    }
+}
+
+/// Your own numbers: trips, kilometres and the time delays cost you count up, and six months grow
+/// as bars.
+struct StatisticsDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var share: Double = 1
+
+    private let months: [Double] = [0.45, 0.6, 0.5, 0.8, 0.7, 1]
+
+    var body: some View {
+        let trips = Int((38 * share).rounded())
+        let km = Int((412 * share).rounded())
+        let lost = Int((47 * share).rounded())
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                number("\(trips)", L10n.t("Trips"))
+                number("\(km)", L10n.t("Kilometres"))
+                number(L10n.f("%lld min", lost), L10n.t("Lost time"))
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(months.indices, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(i == months.count - 1 ? Color.signature : Color.ink.opacity(0.25))
+                        .frame(height: max(4, 70 * months[i] * share))
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 70, alignment: .bottom)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(L10n.t("Trips")) 38, \(L10n.t("Kilometres")) 412, \(L10n.t("Lost time")) \(L10n.f("%lld min", 47))")
+        .task(id: active) { await run() }
+    }
+
+    private func number(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: value).font(.title3.weight(.heavy).monospacedDigit())
+                .contentTransition(.numericText())
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(verbatim: label).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            share = 1
+            return
+        }
+        while !Task.isCancelled {
+            share = 0
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 1.4)) { share = 1 }
+            try? await Task.sleep(for: .milliseconds(4200))
+        }
+    }
+}
+
+/// "I'm already on board": the vehicles passing where you are, one after the other in focus, until
+/// the one you sit in is picked and "Where to now?" follows.
+struct OnBoardDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var focus = -1
+    @State private var picked = false
+
+    private let vehicles: [(line: String, hex: String, towards: String)] = [
+        ("D", "C8102E", "Nußdorf"),
+        ("71", "C8102E", "Kaiserebersdorf"),
+        ("U1", "E3000F", "Leopoldau"),
+    ]
+    private let mine = 1
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "tram.fill").font(.caption.weight(.bold))
+                Text(verbatim: L10n.t("I'm already on board")).font(.caption.weight(.semibold))
+                Spacer(minLength: 0)
+            }
+            ForEach(vehicles.indices, id: \.self) { i in
+                StoryRow(badge: vehicles[i].line, color: Color(hex: vehicles[i].hex) ?? .red,
+                         title: vehicles[i].towards, highlighted: i == focus) {
+                    if picked && i == mine {
+                        Image(systemName: "checkmark").font(.subheadline.weight(.heavy))
+                            .foregroundStyle(Color(white: 0.07))
+                    }
+                }
+            }
+            if picked {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                    Text(verbatim: L10n.t("Where to now?"))
+                    Spacer(minLength: 0)
+                }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.ink.opacity(0.25), lineWidth: 1))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy, value: focus)
+        .animation(reduceMotion ? nil : .snappy, value: picked)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("I'm already on board") + ": " + vehicles.map { "\($0.line) \($0.towards)" }.joined(separator: ", "))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            focus = mine
+            picked = true
+            return
+        }
+        while !Task.isCancelled {
+            picked = false
+            focus = -1
+            for i in [0, 1] {
+                try? await Task.sleep(for: .milliseconds(900))
+                guard !Task.isCancelled else { return }
+                focus = i
+            }
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            picked = true
+            try? await Task.sleep(for: .milliseconds(3000))
+        }
+    }
+}

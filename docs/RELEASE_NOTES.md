@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 177) – 2026-12-20
+
+### Deutsch
+
+- Der Update-Screen zeigt nur Funktionen, die seit 1.2 neu sind: Pendelstrecken, ein besserer Weg, wenn etwas schiefgeht, deine Statistik, schon eingestiegen und alle Busse auf der Karte.
+
+### English
+
+- The update screen shows only features that are new since 1.2: commutes, a better way when plans change, your statistics, already on board and every bus on the map.
+
 ## Publit 1.3 (build 176) – 2026-12-18
 
 ### Deutsch
