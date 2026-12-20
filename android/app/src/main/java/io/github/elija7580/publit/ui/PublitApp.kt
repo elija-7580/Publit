@@ -257,6 +257,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             androidx.navigation.compose.NavHost(nav, startDestination = tab, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable("nearby") {
                     NearbyScreen(vm, onOpenMap = { nav.navigate("stationmap") }, onSettings = { nav.navigate("settings") },
+                        connections = favorites.state.collectAsStateWithLifecycle().value.connections,
+                        onCommute = { c, at -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to), arriveBy = at); openPlan() },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") },
                         pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,
                         saved = favorites.state.collectAsStateWithLifecycle().value.items,
@@ -472,11 +474,22 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
                  onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit = { _, _ -> },
                  saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onAppointment: (io.github.elija7580.publit.data.CalendarAppointment) -> Unit = {},
                  pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), nextTrip: io.github.elija7580.publit.data.SavedTrip? = null, onOpenSaved: (String) -> Unit = {}, onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit = { _, _ -> },
-                 onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null, onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
+                 onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null,
+                 connections: List<io.github.elija7580.publit.data.SavedConnection> = emptyList(),
+                 onCommute: (io.github.elija7580.publit.data.SavedConnection, Instant) -> Unit = { _, _ -> },
+                 onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit) {
     val ink = LocalInk.current
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(15_000) } }
+    // Smart Commute (#444): the next planned commute for the card at the top (read again with the clock).
+    val commute = remember(now, connections) {
+        val store = (context.applicationContext as? io.github.elija7580.publit.PublitApplication)?.commutes
+        val withCommute = store?.commutes()?.let { cm -> connections.filter { cm[it.id] != null } }.orEmpty()
+        if (store == null || withCommute.isEmpty()) null
+        else io.github.elija7580.publit.data.CommuteSchedule.card(store.snapshots(), withCommute.map { it.id }.toSet(), now)
+            ?.let { (id, snap) -> withCommute.firstOrNull { it.id == id }?.let { it to snap } }
+    }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.permissionResult() }
 
@@ -502,7 +515,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
     if (mapOn && located) {
         NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
-            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
+            nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, commute = commute, onCommute = onCommute, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }, onOpenLine = onOpenLine)
@@ -538,7 +551,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
-                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, onSettingsApp = {
+                    nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, commute = commute, onCommute = onCommute, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }, onOpenLine = onOpenLine)
@@ -556,8 +569,13 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
                         onWhereTo: (() -> Unit)?, onAboard: (() -> Unit)?, onOpenSaved: (String) -> Unit,
                         onRoute: (String, io.github.elija7580.publit.core.LatLon) -> Unit,
                         onOpenTrip: (io.github.elija7580.publit.data.StopTime, io.github.elija7580.publit.data.StopGroup) -> Unit,
-                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit, onSettingsApp: () -> Unit,
+                        onOpenStop: (io.github.elija7580.publit.data.StopGroup) -> Unit,
+                        commute: Pair<io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.CommuteSnapshot>? = null,
+                        onCommute: (io.github.elija7580.publit.data.SavedConnection, Instant) -> Unit = { _, _ -> },
+                        onSettingsApp: () -> Unit,
                         onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null) = with(scope) {
+    // Smart Commute (#444): the next planned commute, when to leave and whether its ride is late.
+    commute?.let { (c, snap) -> item("commuteToday") { CommuteTodayCard(c, snap) { onCommute(c, snap.target) } } }
     // A notice from Publit to everyone (publit.eu/hinweise), until it is closed or expires (Compose state: updates by itself).
     io.github.elija7580.publit.data.PublitNoticeStore.current()?.let { n ->
         item("publitNotice") { PublitNoticeCard(n, onDismiss = { io.github.elija7580.publit.data.PublitNoticeStore.dismiss(n.id) }) }

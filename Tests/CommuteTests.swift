@@ -132,4 +132,40 @@ final class CommuteTests: XCTestCase {
                    entry("3", end: wed(15, 0)), entry("4", end: wed(19, 0, plusDays: 1))]
         XCTAssertNil(CommuteLearning.suggest(log, skip: [], now: wed(20, plusDays: 1), calendar: cal))
     }
+
+    // MARK: Planning ahead and the card on Nearby
+
+    private func snap(target: Date, depart: Date, checked: Date? = nil, late: Int = 0) -> CommuteSnapshot {
+        CommuteSnapshot(target: target, tripId: "t", scheduledDeparture: depart, leave: depart.addingTimeInterval(-300),
+                        departure: depart.addingTimeInterval(Double(late) * 60), arrival: target.addingTimeInterval(-300),
+                        line: "U1", fromStop: "Stop", checked: checked)
+    }
+
+    func testPlansTheEveningBeforeThenOnlyWithinTheWindow() {
+        let c = Commute(weekdays: Commute.workdays, arriveBy: 8 * 60 + 30)
+        // Tuesday 18:00 → Wednesday 8:30 is 14.5 h ahead: planned now.
+        let tue = wed(18, plusDays: -1)
+        XCTAssertEqual(CommuteSchedule.upcoming(c, now: tue, calendar: cal), wed(8, 30))
+        XCTAssertNil(CommuteSchedule.upcoming(c, now: wed(9, plusDays: 2), calendar: cal), "Friday after 8:30: Monday is too far")
+        let target = wed(8, 30)
+        XCTAssertTrue(CommuteSchedule.needsSearch(nil, target: target, now: tue), "first look")
+        let planned = snap(target: target, depart: wed(8), checked: tue)
+        XCTAssertFalse(CommuteSchedule.needsSearch(planned, target: target, now: tue.addingTimeInterval(3600)), "planned, window not yet on")
+        XCTAssertTrue(CommuteSchedule.needsSearch(planned, target: target, now: wed(7)), "window on: look again")
+        let fresh = snap(target: target, depart: wed(8), checked: wed(7))
+        XCTAssertFalse(CommuteSchedule.needsSearch(fresh, target: target, now: wed(7, 1)), "searched a minute ago")
+        XCTAssertTrue(CommuteSchedule.needsSearch(fresh, target: target, now: wed(7, 3)))
+        XCTAssertFalse(CommuteSchedule.needsSearch(fresh, target: target, now: wed(8, 5)), "gone")
+        XCTAssertTrue(CommuteSchedule.needsSearch(fresh, target: wed(8, 30, plusDays: 1), now: wed(18)), "next day is new")
+    }
+
+    func testCardShowsTheNextCommuteUntilItsRideLeaves() {
+        let a = snap(target: wed(8, 30), depart: wed(8), late: 4)
+        let b = snap(target: wed(17, 30), depart: wed(17))
+        let all = ["a": a, "b": b, "gone": snap(target: wed(8, 30), depart: wed(8))]
+        XCTAssertEqual(CommuteSchedule.card(all, ids: ["a", "b"], now: wed(7))?.id, "a", "the one you leave for first; unsaved left out")
+        XCTAssertEqual(a.lateMinutes, 4)
+        XCTAssertEqual(CommuteSchedule.card(all, ids: ["a", "b"], now: wed(9))?.id, "b", "after the morning ride left")
+        XCTAssertNil(CommuteSchedule.card(all, ids: ["a", "b"], now: wed(18)))
+    }
 }

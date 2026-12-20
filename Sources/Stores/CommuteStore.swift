@@ -15,13 +15,19 @@ final class CommuteStore {
 
     private(set) var commutes: [String: Commute]
     private(set) var dismissed: Set<String>
+    /// The planned commute days (for the card on Nearby); read again after each check.
+    private(set) var snapshots: [String: CommuteSnapshot]
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         commutes = Self.loadCommutes(defaults)
         dismissed = Set(defaults.stringArray(forKey: Self.dismissedSlot) ?? [])
+        snapshots = Self.snapshots(defaults)
     }
+
+    /// After a check wrote new snapshots.
+    func reloadSnapshots() { snapshots = Self.snapshots(defaults) }
 
     func commute(for connectionId: String) -> Commute? { commutes[connectionId] }
 
@@ -29,6 +35,7 @@ final class CommuteStore {
         commutes[connectionId] = commute
         if let data = try? JSONEncoder().encode(commutes) { defaults.set(data, forKey: Self.commutesSlot) }
         Self.forgetSnapshot(connectionId, defaults)
+        snapshots[connectionId] = nil
     }
 
     /// "Not now" on a learned suggestion: it does not come back.

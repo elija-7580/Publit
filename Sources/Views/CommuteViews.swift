@@ -10,9 +10,16 @@ struct CommuteSheet: View {
     /// Runs first on Save (a suggested commute saves its connection only then, not on Cancel).
     var onSave: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(FavoritesStore.self) private var favorites
     @State private var days: Set<Int>
     @State private var time: Date
     @State private var alerts: Bool
+    /// The way back: the same days on the reversed connection, arriving back by `backTime`.
+    @State private var wayBack: Bool
+    @State private var backTime: Date
+    private let hadWayBack: Bool
+
+    private var back: SavedConnection { SavedConnection(from: connection.to, to: connection.from) }
 
     init(connection: SavedConnection, current: Commute?, proposed: Commute? = nil, onSave: (() -> Void)? = nil) {
         self.connection = connection
@@ -22,6 +29,11 @@ struct CommuteSheet: View {
         _days = State(initialValue: start.weekdays)
         _time = State(initialValue: CommuteSchedule.arrival(start, onDayOf: Date()) ?? Date())
         _alerts = State(initialValue: start.alerts)
+        let existing = CommuteStore.shared.commute(for: SavedConnection(from: connection.to, to: connection.from).id)
+        hadWayBack = existing != nil
+        _wayBack = State(initialValue: existing != nil)
+        let backStart = existing ?? Commute(weekdays: start.weekdays, arriveBy: 17 * 60 + 30)
+        _backTime = State(initialValue: CommuteSchedule.arrival(backStart, onDayOf: Date()) ?? Date())
     }
 
     private var order: [Int] {
@@ -64,11 +76,24 @@ struct CommuteSheet: View {
                 } footer: {
                     Text(L10n.t("Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device."))
                 }
+                Section {
+                    Toggle(L10n.t("Way back"), systemImage: "arrow.uturn.left", isOn: $wayBack.animation())
+                        .accessibilityIdentifier("commuteWayBack")
+                    if wayBack {
+                        DatePicker(L10n.t("Arrive back by"), selection: $backTime, displayedComponents: .hourAndMinute)
+                            .accessibilityIdentifier("commuteBackTime")
+                    }
+                }
                 if current != nil {
                     Section {
                         Button(L10n.t("Remove commute"), role: .destructive) {
                             CommuteStore.shared.set(nil, for: connection.id)
                             CommuteMonitor.cancel(connection.id)
+                            // Its way back goes with it.
+                            if hadWayBack {
+                                CommuteStore.shared.set(nil, for: back.id)
+                                CommuteMonitor.cancel(back.id)
+                            }
                             dismiss()
                         }
                         .accessibilityIdentifier("commuteRemove")
@@ -94,6 +119,16 @@ struct CommuteSheet: View {
         let commute = Commute(weekdays: days, arriveBy: (c.hour ?? 8) * 60 + (c.minute ?? 0), alerts: alerts)
         CommuteStore.shared.set(commute, for: connection.id)
         CommuteMonitor.cancel(connection.id)
+        // The way back is a commute of its own on the reversed connection (saved with it).
+        if wayBack {
+            if !favorites.containsConnection(from: back.from, to: back.to) { favorites.toggleConnection(from: back.from, to: back.to) }
+            let b = Calendar.current.dateComponents([.hour, .minute], from: backTime)
+            CommuteStore.shared.set(Commute(weekdays: days, arriveBy: (b.hour ?? 17) * 60 + (b.minute ?? 30), alerts: alerts), for: back.id)
+            CommuteMonitor.cancel(back.id)
+        } else if hadWayBack {
+            CommuteStore.shared.set(nil, for: back.id)
+            CommuteMonitor.cancel(back.id)
+        }
         dismiss()
         Task {
             if alerts { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
@@ -149,5 +184,60 @@ struct CommuteSuggestionCard: View {
         }
         .buttonStyle(.pressableRow)
         .accessibilityIdentifier("commuteSuggestionHide")
+    }
+}
+
+/// Smart Commute (#444) on Nearby: the next planned commute (today, or tomorrow from the evening before) with when to
+/// leave, its first ride and whether that ride is late or cancelled. Tapping opens the connection, arriving by the
+/// commute's time. A card like the notice card (surface, symbol plate); gone once the ride has left.
+struct CommuteTodayCard: View {
+    let connection: SavedConnection
+    let snapshot: CommuteSnapshot
+    let open: () -> Void
+
+    private var day: String {
+        Calendar.current.isDateInToday(snapshot.target) ? L10n.t("Today") : L10n.t("Tomorrow")
+    }
+
+    var body: some View {
+        Button(action: open) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "calendar.badge.clock")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color(white: 0.07))
+                    .frame(width: 34, height: 34)
+                    .background(Color.signature, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: L10n.t("Your commute") + " · " + day)
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(L10n.f("Leave at %@ for %@", Fmt.time(snapshot.leave), connection.to.name))
+                        .font(.body.weight(.semibold)).foregroundStyle(Color.ink)
+                    Text(L10n.f("%@ at %@ from %@, arrive %@.", snapshot.line, Fmt.time(snapshot.departure), snapshot.fromStop,
+                                Fmt.time(snapshot.arrival)))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if snapshot.toldCancelled {
+                        Text(L10n.f("%@ at %@ is cancelled", snapshot.line, Fmt.time(snapshot.scheduledDeparture)))
+                            .font(.footnote.weight(.semibold)).foregroundStyle(Color.danger)
+                    } else if snapshot.lateMinutes > 0 {
+                        Text(L10n.f("%@ is %lld min late", snapshot.line, snapshot.lateMinutes))
+                            .font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    .padding(.top, 10)
+                    .accessibilityHidden(true)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.pressable)
+        .accessibilityIdentifier("commuteToday")
     }
 }

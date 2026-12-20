@@ -3,11 +3,12 @@
 import Foundation
 import UserNotifications
 
-/// Smart Commute (#444) notifications: up to two hours before a commute's arrival time Publit looks for its
-/// connection (one route search per commute and check; when the app opens and in iOS's background refresh).
-/// The first look schedules "Leave at …" ten minutes before leaving; later looks tell when the first ride
-/// is late or cancelled, with a better connection when there is one (`CommuteWatch` decides). Only with
-/// notifications allowed; tapping opens the connection.
+/// Smart Commute (#444) notifications: from 18 hours before a commute's arrival time (the evening before)
+/// Publit plans its connection once and schedules "Leave at …" ten minutes before leaving; within the last two
+/// hours it looks again (at most every two minutes; when the app opens and in iOS's background refresh) and tells
+/// when the first ride is late or cancelled, with a better connection when there is one (`CommuteWatch` decides).
+/// The plan is kept for the card on Nearby even with notifications off; notifications only when allowed and on
+/// for that commute. Tapping opens the connection.
 enum CommuteMonitor {
     static func identifier(_ connectionId: String) -> String { "commute|\(connectionId)" }
 
@@ -16,32 +17,37 @@ enum CommuteMonitor {
         defaults.data(forKey: "publit.connections.v1").flatMap { try? JSONDecoder().decode([SavedConnection].self, from: $0) } ?? []
     }
 
-    /// Commutes with notifications whose connection is still saved.
+    /// Commutes (with or without notifications) whose connection is still saved.
     static func watched(_ defaults: UserDefaults = .standard) -> [(SavedConnection, Commute)] {
         let commutes = CommuteStore.loadCommutes(defaults)
-        return connections(defaults).compactMap { c in commutes[c.id].flatMap { $0.alerts && !$0.weekdays.isEmpty ? (c, $0) : nil } }
+        return connections(defaults).compactMap { c in commutes[c.id].flatMap { !$0.weekdays.isEmpty ? (c, $0) : nil } }
     }
 
-    /// When the next background check is worth it: the start of the next commute window (nil without commutes).
+    /// When the next background check is worth it: 18 hours before the next commute day while it is not planned yet,
+    /// then the start of its two-hour window (nil without commutes).
     static func nextCheck(now: Date = .now) -> Date? {
-        watched().compactMap { _, commute in
-            CommuteSchedule.next(commute, after: now).map { $0.addingTimeInterval(-CommuteSchedule.window) }
+        let snaps = CommuteStore.snapshots()
+        return watched().compactMap { connection, commute -> Date? in
+            guard let at = CommuteSchedule.next(commute, after: now) else { return nil }
+            let planned = snaps[connection.id]?.target == at
+            return at.addingTimeInterval(-(planned ? CommuteSchedule.window : CommuteSchedule.lookAhead))
         }.min().map { max($0, now) }
     }
 
-    /// Looks at every commute that is on now. Returns how many notifications were posted or scheduled.
+    /// Plans the coming commutes and looks again at those that are on now.
+    /// Returns how many notifications were posted or scheduled.
     @discardableResult
     static func check(now: Date = .now) async -> Int {
         let list = watched()
         guard !list.isEmpty else { return 0 }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
-        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return 0 }
+        let allowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
         var posted = 0
         var snapshots = CommuteStore.snapshots()
+        defer { Task { @MainActor in CommuteStore.shared.reloadSnapshots() } }
         for (connection, commute) in list {
-            guard let target = CommuteSchedule.active(commute, now: now) else { continue }
-            // Told already and nothing left to watch (gone): no search.
-            if let s = snapshots[connection.id], s.target == target, s.departure < now.addingTimeInterval(-60) { continue }
+            guard let target = CommuteSchedule.upcoming(commute, now: now),
+                  CommuteSchedule.needsSearch(snapshots[connection.id], target: target, now: now) else { continue }
             let res = try? await PlanBudget.$extra.withValue(true) {
                 try await TransitousClient.shared.plan(from: connection.from.coordinate, to: connection.to.coordinate,
                                                        time: target, arriveBy: true,
@@ -50,10 +56,12 @@ enum CommuteMonitor {
             guard let routes = res?.itineraries, !routes.isEmpty else { continue }
             let old = snapshots[connection.id]
             let outcome = CommuteWatch.decide(previous: old, routes: routes, target: target, now: now)
-            snapshots[connection.id] = outcome.snapshot
-            CommuteStore.saveSnapshot(outcome.snapshot, for: connection.id)
+            var snap = outcome.snapshot
+            snap?.checked = now
+            snapshots[connection.id] = snap
+            CommuteStore.saveSnapshot(snap, for: connection.id)
             let route = outcome.route.flatMap { id in routes.first { $0.id == id } }
-            if let notice = outcome.notice {
+            if commute.alerts, allowed, let notice = outcome.notice {
                 if await post(notice, connection: connection, routes: routes, previous: old, route: route, now: now) { posted += 1 }
             }
         }

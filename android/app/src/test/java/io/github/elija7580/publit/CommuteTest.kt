@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.data.Commute
 import io.github.elija7580.publit.data.CommuteLearning
 import io.github.elija7580.publit.data.CommuteSchedule
+import io.github.elija7580.publit.data.CommuteSnapshot
 import io.github.elija7580.publit.data.CommuteWatch
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
@@ -13,6 +14,8 @@ import io.github.elija7580.publit.data.TravelLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDateTime
@@ -105,5 +108,35 @@ class CommuteTest {
     @Test fun scatteredTimesAreNoCommute() {
         val log = listOf(entry("1", wed(7, 0, -2)), entry("2", wed(11, 0, -1)), entry("3", wed(15, 0)), entry("4", wed(19, 0, 1)))
         assertNull(CommuteLearning.suggest(log, emptySet(), wed(20, 0, 1), zone))
+    }
+
+    private fun snap(target: Instant, depart: Instant, checked: Instant? = null, late: Long = 0) = CommuteSnapshot(
+        target = target, tripId = "t", scheduledDeparture = depart, leave = depart.minusSeconds(300),
+        departure = depart.plusSeconds(late * 60), arrival = target.minusSeconds(300), line = "U1", fromStop = "Stop", checked = checked)
+
+    @Test fun plansTheEveningBeforeThenOnlyWithinTheWindow() {
+        val c = Commute(Commute.WORKDAYS, 8 * 60 + 30)
+        val tue = wed(18, 0, -1)
+        assertEquals(wed(8, 30), CommuteSchedule.upcoming(c, tue, zone))
+        assertNull("Friday after 8:30: Monday is too far", CommuteSchedule.upcoming(c, wed(9, 0, 2), zone))
+        val target = wed(8, 30)
+        assertTrue(CommuteSchedule.needsSearch(null, target, tue))
+        val planned = snap(target, wed(8), checked = tue)
+        assertFalse(CommuteSchedule.needsSearch(planned, target, tue.plusSeconds(3600)))
+        assertTrue(CommuteSchedule.needsSearch(planned, target, wed(7)))
+        val fresh = snap(target, wed(8), checked = wed(7))
+        assertFalse(CommuteSchedule.needsSearch(fresh, target, wed(7, 1)))
+        assertTrue(CommuteSchedule.needsSearch(fresh, target, wed(7, 3)))
+        assertFalse("gone", CommuteSchedule.needsSearch(fresh, target, wed(8, 5)))
+        assertTrue(CommuteSchedule.needsSearch(fresh, wed(8, 30, 1), wed(18)))
+    }
+
+    @Test fun cardShowsTheNextCommuteUntilItsRideLeaves() {
+        val a = snap(wed(8, 30), wed(8), late = 4)
+        val all = mapOf("a" to a, "b" to snap(wed(17, 30), wed(17)), "gone" to snap(wed(8, 30), wed(8)))
+        assertEquals("a", CommuteSchedule.card(all, setOf("a", "b"), wed(7))?.first)
+        assertEquals(4, a.lateMinutes)
+        assertEquals("b", CommuteSchedule.card(all, setOf("a", "b"), wed(9))?.first)
+        assertNull(CommuteSchedule.card(all, setOf("a", "b"), wed(18)))
     }
 }

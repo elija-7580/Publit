@@ -24,6 +24,11 @@ enum CommuteSchedule {
     static let window: TimeInterval = 2 * 3600
     /// The "leave" notification comes this long before leaving (or at once when that is past).
     static let leaveLead: TimeInterval = 10 * 60
+    /// Publit plans the next commute this far ahead (the evening before a morning commute), so "Leave at …"
+    /// is set early and the card on Nearby can show it, even when the app does not open in the morning.
+    static let lookAhead: TimeInterval = 18 * 3600
+    /// Within the window, a new search at most this often (the app opens often).
+    static let recheck: TimeInterval = 2 * 60
 
     /// The arrival time on the day of `date`.
     static func arrival(_ c: Commute, onDayOf date: Date, calendar: Calendar = .current) -> Date? {
@@ -46,6 +51,30 @@ enum CommuteSchedule {
     static func active(_ c: Commute, now: Date, calendar: Calendar = .current) -> Date? {
         guard let at = next(c, after: now, calendar: calendar), at.timeIntervalSince(now) <= window else { return nil }
         return at
+    }
+
+    /// The next arrival time when it is at most `lookAhead` away, else nil.
+    static func upcoming(_ c: Commute, now: Date, calendar: Calendar = .current) -> Date? {
+        guard let at = next(c, after: now, calendar: calendar), at.timeIntervalSince(now) <= lookAhead else { return nil }
+        return at
+    }
+
+    /// Whether a new search is worth it: the first look at a commute day (as soon as it is `lookAhead` away),
+    /// then again only within the two-hour window, at most every `recheck`, and not once the ride is gone.
+    static func needsSearch(_ snap: CommuteSnapshot?, target: Date, now: Date) -> Bool {
+        guard let snap, snap.target == target else { return true }
+        if snap.departure < now.addingTimeInterval(-60) { return false }
+        guard target.timeIntervalSince(now) <= window else { return false }
+        if let checked = snap.checked, now.timeIntervalSince(checked) < recheck { return false }
+        return true
+    }
+
+    /// The commute for the card on Nearby: of the planned ones not gone yet, the one you leave for first.
+    static func card(_ snapshots: [String: CommuteSnapshot], ids: Set<String>, now: Date) -> (id: String, snapshot: CommuteSnapshot)? {
+        snapshots.filter { ids.contains($0.key) && $0.value.departure > now.addingTimeInterval(-60)
+            && $0.value.target.timeIntervalSince(now) <= lookAhead }
+            .min { $0.value.leave < $1.value.leave }
+            .map { (id: $0.key, snapshot: $0.value) }
     }
 
     /// "Mon–Fri", "Every day", "Sat, Sun", "Mon, Wed" … in the app language.
@@ -89,6 +118,11 @@ struct CommuteSnapshot: Codable, Equatable, Sendable {
     /// The last delay (minutes) or cancellation already told, so the same news never comes twice.
     var toldDelay: Int = 0
     var toldCancelled: Bool = false
+    /// When Publit last searched for it (optional: older saved snapshots have none).
+    var checked: Date?
+
+    /// Minutes the first ride leaves late (0 when on time).
+    var lateMinutes: Int { max(0, Int((departure.timeIntervalSince(scheduledDeparture) / 60).rounded())) }
 }
 
 /// Decides what to tell about a commute after a new search (pure, so it can be tested).

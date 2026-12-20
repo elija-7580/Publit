@@ -15,10 +15,11 @@ import io.github.elija7580.publit.data.SavedConnection
 import java.time.Instant
 
 /**
- * Smart Commute (#444) notifications (iOS `CommuteMonitor`): up to two hours before a commute's arrival time Publit
- * looks for its connection (one search per commute and check: when the app opens and with the line-alert alarm, about
- * every 15 minutes while there are commutes). The first look sets "Leave at …" ten minutes before leaving; later looks
- * tell when the first ride is late or cancelled, with a better connection when there is one.
+ * Smart Commute (#444) notifications (iOS `CommuteMonitor`): from 18 hours before a commute's arrival time (the evening
+ * before) Publit plans its connection once and sets "Leave at …" ten minutes before leaving; within the last two hours it
+ * looks again (at most every two minutes: when the app opens and with the line-alert alarm, about every 15 minutes while
+ * there are commutes) and tells when the first ride is late or cancelled, with a better connection when there is one.
+ * The plan is kept for the card on Nearby even with notifications off.
  */
 object CommuteAlerts {
     fun key(connectionId: String) = "commute|$connectionId"
@@ -27,24 +28,26 @@ object CommuteAlerts {
         val app = ctx.applicationContext as? PublitApplication ?: return emptyList()
         val commutes = app.commutes.commutes()
         return app.favorites.state.value.connections.mapNotNull { c ->
-            commutes[c.id]?.takeIf { it.alerts && it.weekdays.isNotEmpty() }?.let { c to it }
+            commutes[c.id]?.takeIf { it.weekdays.isNotEmpty() }?.let { c to it }
         }
     }
 
     suspend fun check(ctx: Context, now: Instant = Instant.now()): Int {
         val app = ctx.applicationContext as? PublitApplication ?: return 0
         val list = watched(ctx)
-        if (list.isEmpty() || !TripNotifications.allowed(ctx)) return 0
+        if (list.isEmpty()) return 0
+        val allowed = TripNotifications.allowed(ctx)
         var posted = 0
         for ((connection, commute) in list) {
-            val target = CommuteSchedule.active(commute, now) ?: continue
+            val target = CommuteSchedule.upcoming(commute, now) ?: continue
             val old = app.commutes.snapshots()[connection.id]
-            if (old != null && old.target == target && old.departure < now.minusSeconds(60)) continue
+            if (!CommuteSchedule.needsSearch(old, target, now)) continue
             val routes = runCatching { app.client.plan(connection.from, connection.to, target, arriveBy = true).itineraries }.getOrNull()
             if (routes.isNullOrEmpty()) continue
             val out = CommuteWatch.decide(old, routes, target, now)
-            app.commutes.saveSnapshot(connection.id, out.snapshot)
+            app.commutes.saveSnapshot(connection.id, out.snapshot?.copy(checked = now))
             val route = out.route?.let { id -> routes.firstOrNull { it.id == id } }
+            if (!commute.alerts || !allowed) continue
             val notice = out.notice ?: continue
             post(ctx, notice, connection, old, route, now)
             posted++
@@ -79,7 +82,7 @@ object CommuteAlerts {
     }
 
     /** Tapping opens the commute's connections from now (like a change at risk). */
-    private fun link(c: SavedConnection): String = android.net.Uri.Builder().scheme("publit").authority("alternatives")
+    fun link(c: SavedConnection): String = android.net.Uri.Builder().scheme("publit").authority("alternatives")
         .appendQueryParameter("fn", c.fromName).appendQueryParameter("flat", c.fromLat.toString()).appendQueryParameter("flon", c.fromLon.toString())
         .appendQueryParameter("tn", c.toName).appendQueryParameter("tlat", c.toLat.toString()).appendQueryParameter("tlon", c.toLon.toString())
         .build().toString()
