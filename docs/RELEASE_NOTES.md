@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 178) – 2026-12-20
+
+### Deutsch
+
+- Experiment „Ink & Dot 2.0“ in Einstellungen → Reisepräferenzen: eine ruhigere Live-Fahrt, die je Phase das Wichtigste zuerst zeigt (Einstieg, Fahrt, Umstieg, Störung), und ruhigere Umstiegskarten.
+
+### English
+
+- Experiment “Ink & Dot 2.0” in Settings → Travel preferences: a calmer live trip that leads with what matters in each phase (boarding, riding, changing, a problem), and calmer change cards.
+
 ## Publit 1.3 (build 177) – 2026-12-20
 
 ### Deutsch

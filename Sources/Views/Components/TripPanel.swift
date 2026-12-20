@@ -29,6 +29,8 @@ struct TripPanel<Header: View, Content: View>: View {
     var onTop: ((CGFloat) -> Void)?
     /// Bumped from outside to bring the panel down, so the map shows (the walk hint of the live trip, #322).
     var lowerRequests = 0
+    /// Bumped from outside to bring the panel half way up, so what was asked for shows ("See alternatives").
+    var raiseRequests = 0
     /// Told when the panel settles at another height: the live trip leaves cards out of the header once it is up.
     var onDetent: ((Detent) -> Void)?
     @State private var detent: Detent
@@ -36,12 +38,13 @@ struct TripPanel<Header: View, Content: View>: View {
     private var drag = Drag()
 
     init(peek: CGFloat = TripPanelMetrics.peek, topGap: CGFloat = 0, start: Detent = .peek,
-         onTop: ((CGFloat) -> Void)? = nil, lowerRequests: Int = 0, onDetent: ((Detent) -> Void)? = nil,
+         onTop: ((CGFloat) -> Void)? = nil, lowerRequests: Int = 0, raiseRequests: Int = 0, onDetent: ((Detent) -> Void)? = nil,
          @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
         self.peek = peek
         self.topGap = topGap
         self.onTop = onTop
         self.lowerRequests = lowerRequests
+        self.raiseRequests = raiseRequests
         self.onDetent = onDetent
         _detent = State(initialValue: start)
         self.header = header()
@@ -87,6 +90,7 @@ struct TripPanel<Header: View, Content: View>: View {
             .offset(y: moved)
             .onChange(of: y, initial: true) { _, top in onTop?(top) }
             .onChange(of: lowerRequests) { _, _ in move(to: .peek) }
+            .onChange(of: raiseRequests) { _, _ in if detent == .peek { move(to: .half) } }
             .onChange(of: detent) { _, new in onDetent?(new) }
             // Measured on the screen, not on the panel: the panel moves under the finger, and
             // a translation in its own space would feed back into itself (the jitter).

@@ -17,6 +17,11 @@ struct LiveTripView: View {
     @AppStorage("guideVoice") private var voice = false
     @AppStorage("mapBase") private var mapBase = MapBase.defaultValue
     @AppStorage("map3D") private var map3D = false
+    /// Ink & Dot 2.0 (experiment): the phase tiles instead of the standard ones.
+    @AppStorage(InkDot2.key) private var inkDot2 = false
+    /// "See alternatives" on a tile: the connections from there, at the top of the panel.
+    @State private var asked: PhaseAlternatives?
+    @State private var panelRaiseRequests = 0
     @State private var now = Date()
     /// Cues already given (each turn, platform change, "get off next" once).
     @State private var announced: Set<String> = []
@@ -146,6 +151,17 @@ struct LiveTripView: View {
         let freshness: LiveGlance.Freshness? = it.transitLegs.isEmpty ? nil
             : LiveGlance.freshness(refreshedAt: trip.refreshedAt, savedAt: trip.savedAt, failedAt: refresher.failedAt,
                                    hasLiveTimes: LiveGlance.hasLiveTimes(it), now: now)
+        // Ink & Dot 2.0: what is wrong right now goes on the tile you are on, with the way out.
+        let problem: PhaseProblem? = {
+            guard index == live else { return nil }
+            if let rideNotice {
+                return PhaseProblem(tone: .broken, text: rideNotice.title,
+                                    alternatives: PhaseAlternatives(point: here, time: nil, message: rideNotice.message))
+            }
+            guard wrong else { return nil }
+            return PhaseProblem(tone: needed ? .broken : .atRisk, text: wrongMessage,
+                                alternatives: PhaseAlternatives(point: searchFrom?.point ?? here, time: searchFrom?.time, message: wrongMessage))
+        }()
         let freshnessHeight: CGFloat = freshness != nil ? LiveFreshnessLine.height + 8 : 0
         let peek = TripPanelMetrics.peek - 48 + (TilePager.height - 96) + freshnessHeight
         let stages = VStack(spacing: 8) {
@@ -155,7 +171,11 @@ struct LiveTripView: View {
                 }
             }
             TilePager(steps: steps, tiles: tiles, itinerary: it, destination: trip.toName, live: live, now: now,
-                      rideProgress: liveRide, shown: overview ? nil : index) { shown in
+                      rideProgress: liveRide, shown: overview ? nil : index, v2: inkDot2, problem: problem,
+                      onAlternatives: { request in
+                          withAnimation(.snappy) { asked = request; overview = false }
+                          panelRaiseRequests += 1
+                      }) { shown in
                 withAnimation(.snappy) {
                     if let shown {
                         overview = false
@@ -203,7 +223,7 @@ struct LiveTripView: View {
                         // Frame the route in the part of the map the panel leaves free.
                         .safeAreaPadding(.bottom, peek + 24)
                         .ignoresSafeArea(edges: .bottom)
-                    TripPanel(peek: peek, lowerRequests: panelLowerRequests,
+                    TripPanel(peek: peek, lowerRequests: panelLowerRequests, raiseRequests: panelRaiseRequests,
                               onDetent: { d in withAnimation(.snappy) { panelUp = d != .peek } }) { stages } content: { panelDetails }
                 }
             }
@@ -267,6 +287,7 @@ struct LiveTripView: View {
             location.setHeading(phase == .active)
         }
         .onChange(of: live) { _, _ in
+            asked = nil
             // The trip moved on: a stage picked earlier is over or now current.
             if let picked, let i = steps.firstIndex(where: { $0.id == picked }), i <= live { self.picked = nil }
             // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
@@ -340,6 +361,13 @@ struct LiveTripView: View {
                 Section {
                     AlternativeRow(trip: trip, from: searchFrom?.point ?? here, time: searchFrom?.time, message: wrongMessage)
                         .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
+                }
+            } else if let asked {
+                // Ink & Dot 2.0: "See alternatives" on a tight or broken change.
+                Section {
+                    AlternativeRow(trip: trip, from: asked.point ?? here, time: asked.time, message: asked.message)
+                        .listRowBackground(NoticeBackground(tint: .delay, tinted: true))
+                        .accessibilityIdentifier("guideAskedAlternatives")
                 }
             } else if !fasterWays.isEmpty {
                 // Nothing is wrong, but from here another stop or an earlier vehicle arrives clearly sooner (#110).
@@ -1429,6 +1457,11 @@ private struct TilePager: View {
     let rideProgress: TripProgress?
     /// The step on the map; nil for the whole trip.
     let shown: Int?
+    /// Ink & Dot 2.0 (experiment): the phase tiles (`LivePhaseTile`).
+    let v2: Bool
+    /// What is wrong right now, for the tile you are on (v2).
+    let problem: PhaseProblem?
+    let onAlternatives: (PhaseAlternatives) -> Void
     let onShow: (Int?) -> Void
     /// The tile in front: -1 is the whole trip.
     @State private var position: Int?
@@ -1510,6 +1543,20 @@ private struct TilePager: View {
         let tile = tiles[t]
         let isNow = tile.steps.contains(live)
         let done = tile.steps.allSatisfy { $0 < live }
+        if v2 {
+            LivePhaseTile(tile: tile, steps: steps, itinerary: itinerary, destination: destination, live: live, now: now,
+                          rideProgress: isNow ? rideProgress : nil, problem: problem, selected: shownTile == t,
+                          height: Self.height,
+                          onSelect: { if shownTile != t { onShow(tile.step(live: live)) } },
+                          onAlternatives: onAlternatives)
+                .opacity(done ? 0.55 : 1)
+        } else {
+            standardTile(t, tile: tile, isNow: isNow, done: done)
+        }
+    }
+
+    @ViewBuilder
+    private func standardTile(_ t: Int, tile: TripTile, isNow: Bool, done: Bool) -> some View {
         frame(selected: shownTile == t, action: { if shownTile != t { onShow(tile.step(live: live)) } }) {
             switch tile.kind {
             case .ride: rideTile(tile, isNow: isNow)

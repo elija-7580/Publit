@@ -16,6 +16,7 @@ struct SettingsView: View {
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
+    @AppStorage(InkDot2.key) private var inkDot2 = false
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
     @AppStorage(LiveOverlay.defaultsKey) private var extraLive = true
     @AppStorage(StationExits.enabledKey) private var exitNumbers = true
@@ -378,6 +379,14 @@ struct SettingsView: View {
         }
         SmartRoutingSettingsSection()
         CalendarSettingsSection()
+        Section {
+            Toggle(L10n.t("Ink & Dot 2.0"), systemImage: "circle.dotted.circle", isOn: $inkDot2)
+                .accessibilityIdentifier("settingInkDot2")
+        } header: {
+            Text(L10n.t("Experiments"))
+        } footer: {
+            Text(L10n.t("A calmer design for the live trip and changes."))
+        }
     }
 
     @ViewBuilder

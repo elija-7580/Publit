@@ -10,8 +10,73 @@ import SwiftUI
 ///   700 → REX 2807 · 3 min walk
 struct TransferCard: View {
     let info: TransferInfo
+    /// Ink & Dot 2.0 (experiment): the calmer card (`inkDot2Body`).
+    @AppStorage(InkDot2.key) private var inkDot2 = false
 
     var body: some View {
+        if inkDot2 { inkDot2Body } else { standardBody }
+    }
+
+    /// Ink & Dot 2.0: what to do first (the platform to go to), the minutes to spare as the one large number,
+    /// where and when underneath, and a problem only with its symbol and words. No badge, no line names (the
+    /// rides around it say them).
+    ///   Go to platform 2                       6
+    ///   Marienplatz · 08:08 → 08:17 · 3 min walk   to spare
+    ///   ⚠ Platform changed (was 1)
+    private var inkDot2Body: some View {
+        let tone = PhaseTone.change(info, chance: nil)
+        let track = TransitLabels.clean(info.toTrack)
+        let title: String = info.changesStation ? L10n.f("Walk to %@", info.departureStop.name)
+            : track.map { PlatformWord.f("Go to platform %@", $0, mode: info.toMode) } ?? L10n.f("Change at %@", info.arrivalStop.name)
+        let facts = [
+            title.contains(info.arrivalStop.name) ? nil : info.arrivalStop.name,
+            "\(Fmt.time(info.arrivalTime, tz: info.arrivalStop.tz)) → \(Fmt.time(info.departureTime, tz: info.departureStop.tz))",
+            info.walkSeconds >= 60 ? L10n.f("%@ walk", Fmt.duration(seconds: info.walkSeconds)) : nil,
+            info.levels,
+        ].compactMap { $0 }.joined(separator: " · ")
+        let spare = max(0, info.spareSeconds)
+        let warning: (tone: PhaseTone, text: String)? = {
+            if tone == .broken { return (.broken, LiveChanges.spare(info)) }
+            if let moved = info.departureStop.platformChange { return (.atRisk, PlatformWord.f("Platform changed (was %@)", moved.scheduled, mode: info.toMode)) }
+            if info.isTight { return (.atRisk, L10n.t("Tight change")) }
+            if info.changesStation { return (.neutral, L10n.transfer("Station change")) }
+            return nil
+        }()
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label {
+                        Text(verbatim: title).font(.headline).foregroundStyle(Color.ink)
+                    } icon: {
+                        Image(systemName: "arrow.triangle.swap").foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: facts)
+                        .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                if tone != .broken {
+                    PhaseFigure(value: "\(spare / 60)", unit: L10n.t("to spare"), tone: tone,
+                                spoken: L10n.f("%@ to spare", Fmt.duration(seconds: spare)))
+                }
+            }
+            if let warning {
+                if warning.tone == .neutral {
+                    Label(warning.text, systemImage: "figure.walk")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.ink)
+                        .frame(minHeight: 24, alignment: .leading)
+                } else {
+                    PhaseWarning(tone: warning.tone, text: warning.text)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("transferCard")
+    }
+
+    private var standardBody: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Label(L10n.f("Change at %@", info.arrivalStop.name), systemImage: "arrow.triangle.swap")
