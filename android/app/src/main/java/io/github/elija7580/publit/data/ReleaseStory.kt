@@ -124,7 +124,7 @@ data class ReleaseStory(
         /** Newest first. */
         val all: List<ReleaseStory> = listOf(
             ReleaseStory(
-                // The iOS 1.3 story (Publit ReleaseStory.swift): the same five cards, fixes and "Also new" with the same
+                // The iOS 1.3 story (Publit ReleaseStory.swift): the same four cards, fixes and "Also new" with the same
                 // keys, except the iOS-only line (CarPlay, iCloud). The stable release is 1.3 (Elijá, 06.12.2026). Rebuilt
                 // on 20.12.2026 with only features 1.2 did not have (Elijá: "really only the new features").
                 version = "1.3",
@@ -145,9 +145,6 @@ data class ReleaseStory(
                     Card("on-board", "tram.fill", Credit.NEW, "Already on board?",
                         "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
                         Demo.OnBoard, Target.NEARBY),
-                    Card("city-buses", "bus.fill", Credit.COMMUNITY, "Every bus on the map.",
-                        "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
-                        Demo.CityBuses, Target.NEARBY),
                 ),
                 fixes = listOf(
                     "Routes no longer load forever now and then.",
