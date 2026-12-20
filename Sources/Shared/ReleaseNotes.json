@@ -1,6 +1,67 @@
 {
  "entries": [
   {
+   "build": 178,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "Experiment “Ink & Dot 2.0” in Settings → Travel preferences: a calmer live trip that leads with what matters in each phase (boarding, riding, changing, a problem), and calmer change cards."
+    ],
+    "de": [
+     "Experiment „Ink & Dot 2.0“ in Einstellungen → Reisepräferenzen: eine ruhigere Live-Fahrt, die je Phase das Wichtigste zuerst zeigt (Einstieg, Fahrt, Umstieg, Störung), und ruhigere Umstiegskarten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "circle.dotted.circle",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Try a calmer live trip",
+      "de": "Ruhigere Live-Fahrt testen",
+      "fr": "Essaie un trajet en direct plus calme",
+      "it": "Prova un viaggio in diretta più calmo",
+      "es": "Prueba un viaje en directo más tranquilo",
+      "pt-PT": "Experimenta uma viagem em direto mais calma",
+      "nl": "Probeer een rustigere live reis",
+      "pl": "Wypróbuj spokojniejszą podróż na żywo",
+      "uk": "Спробуй спокійнішу поїздку наживо",
+      "ro": "Încearcă o călătorie live mai calmă",
+      "cs": "Vyzkoušej klidnější živou jízdu",
+      "sv": "Prova en lugnare resa live",
+      "el": "Δοκίμασε ένα πιο ήρεμο ζωντανό ταξίδι",
+      "hu": "Próbáld ki a nyugodtabb élő utazást",
+      "tr": "Daha sakin canlı yolculuğu dene",
+      "hr": "Isprobaj mirniju vožnju uživo",
+      "sl": "Preizkusi mirnejšo vožnjo v živo",
+      "bg": "Изпробвай по-спокойно пътуване на живо"
+     },
+     "text": {
+      "en": "Turn on “Ink & Dot 2.0” in Settings to see the platform, the minutes to spare and any problem first.",
+      "de": "Schalte „Ink & Dot 2.0“ in den Einstellungen ein, um Gleis, Puffer und Probleme zuerst zu sehen.",
+      "fr": "Active « Ink & Dot 2.0 » dans les réglages pour voir d’abord le quai, la marge et les problèmes.",
+      "it": "Attiva «Ink & Dot 2.0» nelle impostazioni per vedere prima binario, margine e problemi.",
+      "es": "Activa «Ink & Dot 2.0» en Ajustes para ver primero el andén, el margen y los problemas.",
+      "pt-PT": "Ativa «Ink & Dot 2.0» nas definições para ver primeiro a linha, a margem e os problemas.",
+      "nl": "Zet ‘Ink & Dot 2.0’ aan in Instellingen om eerst het spoor, de speling en problemen te zien.",
+      "pl": "Włącz „Ink & Dot 2.0” w Ustawieniach, aby najpierw widzieć peron, zapas czasu i problemy.",
+      "uk": "Увімкни «Ink & Dot 2.0» у Налаштуваннях, щоб спершу бачити платформу, запас часу й проблеми.",
+      "ro": "Activează „Ink & Dot 2.0” în Setări ca să vezi întâi linia, rezerva de timp și problemele.",
+      "cs": "Zapni „Ink & Dot 2.0“ v Nastavení a uvidíš nejdřív nástupiště, rezervu a problémy.",
+      "sv": "Slå på ”Ink & Dot 2.0” i Inställningar för att se läge, marginal och problem först.",
+      "el": "Ενεργοποίησε το «Ink & Dot 2.0» στις Ρυθμίσεις για να βλέπεις πρώτα αποβάθρα, περιθώριο και προβλήματα.",
+      "hu": "Kapcsold be az „Ink & Dot 2.0” lehetőséget a Beállításokban, hogy előbb a vágányt, a tartalékot és a gondokat lásd.",
+      "tr": "Önce peronu, payı ve sorunları görmek için Ayarlar’da “Ink & Dot 2.0”ı aç.",
+      "hr": "Uključi „Ink & Dot 2.0” u Postavkama da najprije vidiš peron, rezervu i probleme.",
+      "sl": "V Nastavitvah vklopi »Ink & Dot 2.0«, da najprej vidiš peron, rezervo in težave.",
+      "bg": "Включи „Ink & Dot 2.0“ в Настройки, за да виждаш първо перона, резервата и проблемите."
+     }
+    }
+   ]
+  },
+  {
    "build": 177,
    "version": "1.3",
    "date": "2026-12-20",

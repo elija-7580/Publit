@@ -43,6 +43,7 @@ let core = [
     "Models/ExitAdvice.swift",
     "Models/TripGuide.swift",
     "Models/TripTiles.swift",
+    "Models/TripPhase.swift",
     "Models/RideGlance.swift",
     "Models/GetOffWatch.swift",
     "Models/RideCheck.swift",

@@ -133,6 +133,9 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | A place held for something that is not there yet ("Coming soon") | `SoonBanner` | `SoonBanner` |
 | Loading a page or a list | `LogoLoader` (a small `ProgressView` only inside a button or row) | `LogoLoader` |
 | Warning in a card / in a row | `Notice` / `InlineNotice` | — |
+| The one number of a phase (minutes, minutes to spare), unit small underneath — Ink & Dot 2.0 | `PhaseFigure` | — |
+| A problem with its next step (symbol + words, text key “See alternatives”, 44 pt) — Ink & Dot 2.0 | `PhaseWarning` | — |
+| Colour of a change or departure (on time / at risk / broken, from existing numbers) | `PhaseTone` (`Models/TripPhase.swift`) | — |
 | The one note under a route in a result list (tight change, longer wait) | `RouteNoteLine` | wait line in `PlanScreen` route card |
 | A bar pinned to the bottom of a screen (kept above the live trip bar) | `.clearOfLiveBar()` | — (Scaffold `bottomBar` pads the content) |
 | Fade above a bar pinned to the bottom (content fades into the ground, nothing shows below the live bar) | `BottomBarFade` | — |
@@ -236,3 +239,25 @@ Small and quiet: motion confirms or explains, never decorates. Every rule below 
 - [ ] Nothing said twice; nothing hidden behind the tab bar or live bar.
 - [ ] Every sheet closes by swipe, ✕/Done and (maps) tap on empty map.
 - [ ] Light and dark checked; Dynamic Type XL checked; VoiceOver labels on symbol-only controls.
+
+## 10. Ink & Dot 2.0 (experiment, Dec 2026)
+A calmer, more functional layer on top of Ink & Dot, tried on the live trip and the change cards first (iOS
+TestFlight, Settings → Travel preferences → Experiments → “Ink & Dot 2.0”, off by default; the sections above stay
+the standard). Same tokens: neutral palette, radii, 8-pt spacing. Inspired by Apple HIG and IBM Carbon: hierarchy
+by size and order, not by frames.
+1. **One dominant fact and one main action per part.** A tile has one large number on the right and at most one
+   key (“See alternatives”).
+2. **What to do first, details under it.** Title = the action of the phase; one grey footnote line of facts.
+3. **Big tabular numbers, small units** (`PhaseFigure`: heavy, `monospacedDigit`, unit `footnote` grey below).
+4. **Less nesting.** No chips, capsules or badges for state; no frame inside a card; a line badge only for a line.
+5. **Colour has one meaning each.** Green = confirmed on time (live times), orange = late, tight or at risk, red =
+   cancelled or missed. Neutral is ink. Line colours only for lines. At most one yellow dot per view (the map’s).
+6. **Warnings always with a symbol and plain words** (`PhaseWarning`), never colour alone.
+7. **No redundant facts, no explanatory subtitles.**
+8. **Native, quiet motion and haptics**: numbers count with `numericText` (none under Reduce Motion); the panel
+   rises with the spring of `TripPanel`; the existing warning haptic of the live trip.
+
+Phases of the live trip (`LivePhaseTile`): **Board** line + direction, platform, departure → minutes to departure.
+**Ride** “Get off at …”, stops left, arrival → minutes left. **Change** “Go to platform 2”, “Departs in 6 min · 4 min
+walk” → minutes to spare (`TransferInfo.spareSeconds`). **Problem** the concrete problem and “See alternatives”.
+Existing calculations only (`TransferInfo`, `SmartRouting`, `TripGuide`); no new thresholds or invented live data.
