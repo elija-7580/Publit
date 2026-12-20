@@ -330,7 +330,8 @@ final class PublitUITests: XCTestCase {
             let app = inkDotLaunch(kind, v2: v2, dark: dark)
             snap("inkdot-\(kind)-\(v2 ? "after" : "before")\(dark ? "-dark" : "")")
             if v2, !dark, kind == "live-missed" {
-                let action = app.buttons["phaseWarningAction"].firstMatch
+                var action = app.buttons["phaseWarningAction"].firstMatch
+                if !action.waitForExistence(timeout: 3) { action = app.buttons["Alternativen ansehen"].firstMatch }
                 XCTAssertTrue(action.waitForExistence(timeout: 5), "the missed U6 shows on the tile with its way out")
                 if action.exists {
                     action.tap()

@@ -91,6 +91,7 @@ struct LivePhaseTile: View {
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
             .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
         .animation(.snappy, value: selected)
+        .accessibilityElement(children: .contain) // keeps the warning's own identifiers
         .accessibilityIdentifier("livePhaseTile")
     }
 

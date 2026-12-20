@@ -94,6 +94,7 @@ struct PhaseWarning: View {
             }
         }
         .frame(minHeight: 44)
+        .accessibilityElement(children: .contain) // keeps the action's own identifier
         .accessibilityIdentifier("phaseWarning")
     }
 }
