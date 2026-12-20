@@ -121,9 +121,9 @@ struct ReleaseStory: Sendable, Identifiable {
             // Covers all TestFlight builds of 1.3 (the stable release, Elijá 06.12.2026); App Store users come from 1.2 (build 126).
             // Rebuilt for the store release with build 177 (Elijá 20.12.2026: "really only the new features"): every card is a
             // feature 1.2 did not have, no redesigns (tiles, colours) and nothing 1.2 already had (stops in between).
-            // Build 178: "every bus on the map" left the story too (Elijá 20.12.2026).
+            // Build 179: "every bus on the map" left the story too (Elijá 20.12.2026).
             // At most five cards (concept "Update-Screen"); the rest is listed under "Also new".
-            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 178,
+            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 179,
             headline: "Made for every day.",
             thanks: "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
             fixCount: 23,

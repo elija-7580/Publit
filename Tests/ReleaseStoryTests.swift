@@ -59,7 +59,7 @@ final class ReleaseStoryTests: XCTestCase {
         XCTAssertEqual(story.cards.count, 4)
         let previous = try XCTUnwrap(ReleaseStory.all.dropFirst().first)
         XCTAssertEqual(story.firstBuild, previous.lastBuild + 1)
-        XCTAssertGreaterThanOrEqual(story.lastBuild, 178)
+        XCTAssertGreaterThanOrEqual(story.lastBuild, 179)
         XCTAssertEqual(story.cards.map(\.id), ["commute", "reroute", "statistics", "on-board"])
         XCTAssertEqual(story.newCount, 10)
         let commute = try XCTUnwrap(story.cards.first { $0.id == "commute" })
