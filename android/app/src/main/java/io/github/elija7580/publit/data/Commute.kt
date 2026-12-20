@@ -41,6 +41,11 @@ object CommuteSchedule {
     const val WINDOW_SECONDS = 2 * 3600L
     /** "Leave" comes this long before leaving. */
     const val LEAVE_LEAD_SECONDS = 10 * 60L
+    /** Publit plans the next commute this far ahead (the evening before a morning commute), so "Leave at …" is set
+     *  early and the card on Nearby can show it, even when the app does not open in the morning. */
+    const val LOOK_AHEAD_SECONDS = 18 * 3600L
+    /** Within the window, a new search at most this often. */
+    const val RECHECK_SECONDS = 2 * 60L
 
     fun arrival(c: Commute, day: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Instant =
         day.atTime(LocalTime.of(c.hour, c.minute)).atZone(zone).toInstant()
@@ -61,6 +66,25 @@ object CommuteSchedule {
     /** The arrival time when the commute is on now (at most two hours ahead), else null. */
     fun active(c: Commute, now: Instant, zone: ZoneId = ZoneId.systemDefault()): Instant? =
         next(c, now, zone)?.takeIf { it.epochSecond - now.epochSecond <= WINDOW_SECONDS }
+
+    /** The next arrival time when it is at most [LOOK_AHEAD_SECONDS] away, else null. */
+    fun upcoming(c: Commute, now: Instant, zone: ZoneId = ZoneId.systemDefault()): Instant? =
+        next(c, now, zone)?.takeIf { it.epochSecond - now.epochSecond <= LOOK_AHEAD_SECONDS }
+
+    /** Whether a new search is worth it: the first look at a commute day, then again only within the two-hour window,
+     *  at most every [RECHECK_SECONDS], and not once the ride is gone (iOS `needsSearch`). */
+    fun needsSearch(snap: CommuteSnapshot?, target: Instant, now: Instant): Boolean {
+        if (snap == null || snap.target != target) return true
+        if (snap.departure < now.minusSeconds(60)) return false
+        if (target.epochSecond - now.epochSecond > WINDOW_SECONDS) return false
+        val checked = snap.checked
+        return checked == null || now.epochSecond - checked.epochSecond >= RECHECK_SECONDS
+    }
+
+    /** The commute for the card on Nearby: of the planned ones not gone yet, the one you leave for first. */
+    fun card(snapshots: Map<String, CommuteSnapshot>, ids: Set<String>, now: Instant): Pair<String, CommuteSnapshot>? =
+        snapshots.entries.filter { (id, s) -> id in ids && s.departure > now.minusSeconds(60) && s.target.epochSecond - now.epochSecond <= LOOK_AHEAD_SECONDS }
+            .minByOrNull { it.value.leave }?.let { it.key to it.value }
 
     /** "Mon–Fri", "Every day", "Sat, Sun" … Monday first. */
     fun weekdaysText(days: Set<Int>, locale: Locale = Locale.getDefault()): String = when {
@@ -92,7 +116,12 @@ data class CommuteSnapshot(
     val leaveNoticed: Boolean = false,
     val toldDelay: Int = 0,
     val toldCancelled: Boolean = false,
-)
+    /** When Publit last searched for it. */
+    val checked: ApiInstant? = null,
+) {
+    /** Minutes the first ride leaves late (0 when on time). */
+    val lateMinutes: Int get() = maxOf(0, ((departure.epochSecond - scheduledDeparture.epochSecond) / 60.0).roundToInt())
+}
 
 /** Decides what to tell about a commute after a new search (iOS `CommuteWatch`). */
 object CommuteWatch {

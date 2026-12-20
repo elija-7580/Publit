@@ -124,6 +124,13 @@ class PlanViewModel(
     /** Opens Plan with these endpoints (from a stop of a line: "Route here" / "Route from here"). */
     fun route(from: Endpoint, to: Endpoint?) { _state.update { it.copy(from = from, to = to, opened = null, appointment = null, fromRadiusKm = null, toRadiusKm = null) }; plan() }
 
+    /** A commute (#444): from its start to its destination, arriving by [arriveBy] (the card on Nearby). */
+    fun route(from: Endpoint, to: Endpoint, arriveBy: Instant) {
+        _state.update { it.copy(from = from, to = to, opened = null, appointment = null, fromRadiusKm = null, toRadiusKm = null,
+            time = maxOf(arriveBy, Instant.now().plusSeconds(60)), arriveBy = true, lastConnection = false) }
+        plan()
+    }
+
     /** A message in place of the routes (a calendar place that was not found). */
     fun showError(message: String) { _state.update { it.copy(loading = false, error = message, routes = emptyList(), searched = true) } }
 

@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 180) – 2026-12-20
+
+### Deutsch
+
+- Die nächste Pendelstrecke steht oben in Abfahrten: wann du losmusst, welche Fahrt und ob sie Verspätung hat.
+- Pendelstrecken werden am Vorabend geplant, die Erinnerung zum Losgehen kommt auch ohne die App zu öffnen.
+- Der Rückweg lässt sich gleich mit der Pendelstrecke einrichten.
+
+### English
+
+- Your next commute shows at the top of Nearby: when to leave, which ride and whether it is late.
+- Commutes are planned the evening before, so “Leave at …” comes without opening the app.
+- A way back can be set up together with a commute.
+
 ## Publit 1.3 (build 179) – 2026-12-20
 
 ### Deutsch

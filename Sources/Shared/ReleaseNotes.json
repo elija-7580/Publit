@@ -1,6 +1,166 @@
 {
  "entries": [
   {
+   "build": 180,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "Your next commute shows at the top of Nearby: when to leave, which ride and whether it is late.",
+     "Commutes are planned the evening before, so “Leave at …” comes without opening the app.",
+     "A way back can be set up together with a commute."
+    ],
+    "de": [
+     "Die nächste Pendelstrecke steht oben in Abfahrten: wann du losmusst, welche Fahrt und ob sie Verspätung hat.",
+     "Pendelstrecken werden am Vorabend geplant, die Erinnerung zum Losgehen kommt auch ohne die App zu öffnen.",
+     "Der Rückweg lässt sich gleich mit der Pendelstrecke einrichten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your commute on Nearby",
+      "de": "Deine Pendelstrecke in Abfahrten",
+      "fr": "Votre trajet dans À proximité",
+      "it": "Il tuo tragitto in Vicino",
+      "es": "Tu trayecto en Cerca",
+      "pt-PT": "O seu trajeto em Perto",
+      "nl": "Je woon-werkrit in In de buurt",
+      "pl": "Twój dojazd w W pobliżu",
+      "uk": "Твоя поїздка в Поруч",
+      "ro": "Naveta ta în În apropiere",
+      "cs": "Tvoje dojíždění v Okolí",
+      "sv": "Din pendling i I närheten",
+      "el": "Η διαδρομή σου στο Κοντά",
+      "hu": "Napi utad a Közelben",
+      "tr": "Günlük yolculuğun Yakında’da",
+      "hr": "Tvoj put u Blizu",
+      "sl": "Tvoja pot v Bližini",
+      "bg": "Твоят път в Наблизо"
+     },
+     "text": {
+      "en": "The next commute sits at the top: when to leave, which ride and whether it is late; a tap opens the connection.",
+      "de": "Die nächste Pendelstrecke steht ganz oben: wann du losmusst, welche Fahrt und ob sie Verspätung hat; Tippen öffnet die Verbindung.",
+      "fr": "Le prochain trajet s’affiche en haut : quand partir, quel trajet et s’il est en retard ; un toucher ouvre la correspondance.",
+      "it": "Il prossimo tragitto è in cima: quando partire, quale corsa e se è in ritardo; un tocco apre il collegamento.",
+      "es": "El próximo trayecto aparece arriba: cuándo salir, qué viaje y si va con retraso; al tocarlo se abre la conexión.",
+      "pt-PT": "O próximo trajeto aparece no topo: quando sair, que viagem e se está atrasada; um toque abre a ligação.",
+      "nl": "De volgende rit staat bovenaan: wanneer je moet vertrekken, welke rit en of die vertraagd is; tik om de verbinding te openen.",
+      "pl": "Najbliższy dojazd jest na górze: kiedy wyjść, jakim kursem i czy ma opóźnienie; dotknięcie otwiera połączenie.",
+      "uk": "Наступна поїздка вгорі: коли виходити, який рейс і чи він запізнюється; дотик відкриває сполучення.",
+      "ro": "Următoarea navetă apare sus: când să pleci, ce cursă și dacă întârzie; o atingere deschide legătura.",
+      "cs": "Nejbližší cesta je nahoře: kdy vyrazit, jaký spoj a jestli má zpoždění; klepnutím otevřeš spojení.",
+      "sv": "Nästa pendling ligger överst: när du ska gå, vilken tur och om den är sen; tryck för att öppna förbindelsen.",
+      "el": "Η επόμενη διαδρομή είναι στην κορυφή: πότε να φύγεις, ποιο δρομολόγιο και αν καθυστερεί· με ένα πάτημα ανοίγει η σύνδεση.",
+      "hu": "A következő út legfelül áll: mikor indulj, melyik járat és késik-e; koppintásra megnyílik a kapcsolat.",
+      "tr": "Sıradaki yolculuk en üstte: ne zaman çıkacağın, hangi sefer ve gecikip gecikmediği; dokununca bağlantı açılır.",
+      "hr": "Sljedeći put je na vrhu: kada krenuti, koja vožnja i kasni li; dodir otvara vezu.",
+      "sl": "Naslednja pot je na vrhu: kdaj oditi, katera vožnja in ali zamuja; dotik odpre povezavo.",
+      "bg": "Следващият път е най-горе: кога да тръгнеш, кой курс и дали закъснява; докосване отваря връзката."
+     }
+    },
+    {
+     "symbol": "bell",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Reminder set the evening before",
+      "de": "Erinnerung schon am Vorabend",
+      "fr": "Rappel prêt dès la veille",
+      "it": "Promemoria già la sera prima",
+      "es": "Aviso listo la noche anterior",
+      "pt-PT": "Lembrete pronto na véspera",
+      "nl": "Herinnering al de avond ervoor",
+      "pl": "Przypomnienie już wieczorem",
+      "uk": "Нагадування ще звечора",
+      "ro": "Memento încă de cu o seară înainte",
+      "cs": "Připomenutí už večer předem",
+      "sv": "Påminnelse redan kvällen innan",
+      "el": "Υπενθύμιση από το προηγούμενο βράδυ",
+      "hu": "Emlékeztető már előző este",
+      "tr": "Hatırlatma bir önceki akşamdan",
+      "hr": "Podsjetnik već večer prije",
+      "sl": "Opomnik že večer prej",
+      "bg": "Напомняне още вечерта преди"
+     },
+     "text": {
+      "en": "Publit plans your commute the evening before, so “Leave at …” comes even if you don’t open the app in the morning.",
+      "de": "Publit plant deine Pendelstrecke schon am Vorabend, damit „Um … losgehen“ auch kommt, wenn du die App morgens nicht öffnest.",
+      "fr": "Publit prépare votre trajet dès la veille, pour que « Partir à … » arrive même si vous n’ouvrez pas l’app le matin.",
+      "it": "Publit pianifica il tuo tragitto la sera prima, così “Parti alle …” arriva anche se al mattino non apri l’app.",
+      "es": "Publit planifica tu trayecto la noche anterior, para que “Sal a las …” llegue aunque no abras la app por la mañana.",
+      "pt-PT": "O Publit planeia o seu trajeto na véspera, para que “Saia às …” chegue mesmo que não abra a app de manhã.",
+      "nl": "Publit plant je rit de avond ervoor, zodat ‘Vertrek om …’ ook komt als je de app ’s ochtends niet opent.",
+      "pl": "Publit planuje dojazd już wieczorem, więc „Wyjdź o …” przyjdzie, nawet jeśli rano nie otworzysz aplikacji.",
+      "uk": "Publit планує поїздку звечора, тож «Вирушайте о …» прийде, навіть якщо зранку ти не відкриєш застосунок.",
+      "ro": "Publit îți planifică naveta de cu o seară înainte, ca „Plecați la …” să vină chiar dacă dimineața nu deschizi aplicația.",
+      "cs": "Publit naplánuje cestu už večer předem, takže „Vyrazte v …“ přijde, i když ráno aplikaci neotevřeš.",
+      "sv": "Publit planerar din pendling kvällen innan, så att ”Gå kl. …” kommer även om du inte öppnar appen på morgonen.",
+      "el": "Το Publit σχεδιάζει τη διαδρομή σου από το προηγούμενο βράδυ, ώστε το «Ξεκινήστε στις …» να έρθει ακόμη κι αν δεν ανοίξεις την εφαρμογή το πρωί.",
+      "hu": "A Publit már előző este megtervezi az utad, így az „Indulj ekkor: …” akkor is megjön, ha reggel nem nyitod meg az appot.",
+      "tr": "Publit yolculuğunu bir önceki akşam planlar; böylece sabah uygulamayı açmasan da “… çıkın” bildirimi gelir.",
+      "hr": "Publit planira tvoj put već večer prije, pa „Kreni u …“ stiže i ako ujutro ne otvoriš aplikaciju.",
+      "sl": "Publit načrtuje tvojo pot že večer prej, zato „Odidi ob …“ pride, tudi če zjutraj ne odpreš aplikacije.",
+      "bg": "Publit планира пътя ти още вечерта преди, така че „Тръгни в …“ идва, дори сутринта да не отвориш приложението."
+     }
+    },
+    {
+     "symbol": "arrow.uturn.left",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "The way back in one go",
+      "de": "Rückweg gleich mit",
+      "fr": "Le retour en même temps",
+      "it": "Anche il ritorno, insieme",
+      "es": "La vuelta a la vez",
+      "pt-PT": "O regresso de uma vez",
+      "nl": "De terugweg meteen erbij",
+      "pl": "Powrót od razu",
+      "uk": "Зворотний шлях одразу",
+      "ro": "Și drumul înapoi, deodată",
+      "cs": "Cesta zpět rovnou",
+      "sv": "Hemvägen på en gång",
+      "el": "Και η επιστροφή μαζί",
+      "hu": "A visszaút is egyben",
+      "tr": "Dönüş de aynı anda",
+      "hr": "I povratak odjednom",
+      "sl": "Tudi pot nazaj hkrati",
+      "bg": "И обратният път наведнъж"
+     },
+     "text": {
+      "en": "Turn on “Way back” when setting up a commute and pick when you want to be back.",
+      "de": "Schalte beim Einrichten einer Pendelstrecke „Rückweg“ ein und wähle, wann du zurück sein willst.",
+      "fr": "Activez « Retour » en créant un trajet et choisissez l’heure à laquelle vous voulez être rentré.",
+      "it": "Attiva “Ritorno” quando imposti un tragitto e scegli a che ora vuoi essere di ritorno.",
+      "es": "Activa “Vuelta” al configurar un trayecto y elige a qué hora quieres estar de vuelta.",
+      "pt-PT": "Ative “Regresso” ao configurar um trajeto e escolha a que horas quer estar de volta.",
+      "nl": "Zet ‘Terugweg’ aan bij het instellen van een rit en kies wanneer je terug wilt zijn.",
+      "pl": "Włącz „Powrót” przy ustawianiu dojazdu i wybierz, o której chcesz wrócić.",
+      "uk": "Увімкни «Назад» під час налаштування поїздки й вибери, коли хочеш повернутися.",
+      "ro": "Activează „Întoarcere” când configurezi o navetă și alege când vrei să fii înapoi.",
+      "cs": "Při nastavení dojíždění zapni „Cesta zpět“ a vyber, kdy chceš být zpátky.",
+      "sv": "Slå på ”Tillbaka” när du ställer in en pendling och välj när du vill vara tillbaka.",
+      "el": "Ενεργοποίησε την «Επιστροφή» όταν ορίζεις μια διαδρομή και διάλεξε πότε θέλεις να έχεις γυρίσει.",
+      "hu": "Útvonal beállításakor kapcsold be a „Visszaút” lehetőséget, és válaszd ki, mikorra érj vissza.",
+      "tr": "Günlük yolculuğu ayarlarken “Dönüş”ü aç ve ne zaman dönmek istediğini seç.",
+      "hr": "Pri postavljanju puta uključi „Put natrag“ i odaberi kada želiš biti natrag.",
+      "sl": "Ko nastaviš pot, vklopi „Pot nazaj“ in izberi, kdaj želiš biti nazaj.",
+      "bg": "Когато настройваш път, включи „Обратен път“ и избери кога искаш да се върнеш."
+     }
+    }
+   ]
+  },
+  {
    "build": 179,
    "version": "1.3",
    "date": "2026-12-20",

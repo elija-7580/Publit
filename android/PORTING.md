@@ -678,6 +678,7 @@ So läuft es:
 - [x] `data/Commute.kt` (iOS `Commute.swift` + `CommuteLearning.swift` + `CommuteStore.swift`): Pendelstrecke je gespeicherter Verbindung (Wochentage wie iOS 1 = Sonntag, Ankunftszeit, Mitteilungen), `CommuteSchedule`, `CommuteWatch` (was neu zu melden ist), `CommuteLearning` (regelmäßige Fahrten aus `TravelLog`, jetzt mit `from`/`to`), `CommuteStore` (gleiche Schlüssel wie iOS). Test `CommuteTest`.
 - [x] `notify/CommuteAlerts.kt` (iOS `CommuteMonitor`): läuft mit dem Linien-Alarm (alle 15 min, solange es Pendelstrecken gibt) und beim Öffnen; „Leave at …“ über `TripNotifications.scheduleCommute`.
 - [x] `ui/CommuteSheet.kt`: Blatt „Commute“ und Vorschlagskarte; Gespeichert-Tab (Menü „Commute“, Zeile „Mo–Fr · an 8:30“), Schalter „Suggest commutes“ in Smart routing.
+- [x] Build 180 / 1.3.17 (20.12.2026, Elijá: „nicht ausgereift“): Planung bis 18 h vorher auch ohne Mitteilungen (`CommuteSchedule.upcoming`/`needsSearch`, `checked` im Schnappschuss), Karte `CommuteTodayCard` oben in Nearby (Tippen → Planen mit „Ankunft um“, `PlanViewModel.route(from, to, arriveBy)`), Rückweg im Blatt (`currentBack`, Schalter „Way back“ + „Arrive back by“). Test `CommuteTest`.
 - Nur kompiliert und Unit-Tests; Mitteilungen am Gerät ungeprüft.
 
 ## Proaktives Umplanen (#446, 17.12.2026)

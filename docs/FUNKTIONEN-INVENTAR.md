@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**355 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
+**356 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -116,8 +116,8 @@
 - Sichtbare Texte: Choose on map · Finding the address… · Move the map to place the pin · Confirm location · Dropped pin
 
 ## `Sources/Views/CommuteViews.swift`
-- Views: `CommuteSheet`, `CommuteSuggestionCard`
-- Sichtbare Texte: On these days Publit finds the connection that gets you there in time. · Days · Arrive by · Notifications · Remove commute · Commute · Cancel · Save · Make this a commute? · You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late. · Not now
+- Views: `CommuteSheet`, `CommuteSuggestionCard`, `CommuteTodayCard`
+- Sichtbare Texte: On these days Publit finds the connection that gets you there in time. · Days · Arrive by · Notifications · Way back · Arrive back by · Remove commute · Commute · Cancel · Save · Make this a commute? · You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late. · Not now · Today · Tomorrow · Your commute · Leave at %@ for %@ · %@ at %@ from %@, arrive %@. · %@ at %@ is cancelled · %@ is %lld min late
 
 ## `Sources/Views/CompareRoutesMapView.swift`
 - Views: `CompareRoutesMapView`

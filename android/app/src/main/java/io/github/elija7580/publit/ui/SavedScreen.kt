@@ -278,10 +278,19 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
         }
     }
     editing?.let { (c, proposed) ->
-        CommuteSheet(c, commuteMap[c.id], proposed, onSave = { cm ->
+        CommuteSheet(c, commuteMap[c.id], proposed, currentBack = commuteMap[c.reversed.id], onSave = { cm, back ->
             // A suggested connection is saved only now: Cancel leaves Saved as it was.
             if (cm != null && !s.containsConnection(c)) store.toggle(c)
             commutes?.set(c.id, cm)
+            // The way back is a commute of its own on the reversed connection (saved with it).
+            if (cm != null && back != null) {
+                if (!s.containsConnection(c.reversed)) store.toggle(c.reversed)
+                commutes?.set(c.reversed.id, back)
+                io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.reversed.id)
+            } else if (commuteMap[c.reversed.id] != null && (cm == null || back == null)) {
+                commutes?.set(c.reversed.id, null)
+                io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.reversed.id)
+            }
             if (cm?.alerts == true && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context))
                 askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id)

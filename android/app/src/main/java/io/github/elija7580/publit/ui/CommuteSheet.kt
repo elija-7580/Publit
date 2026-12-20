@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
@@ -50,13 +51,18 @@ import java.time.format.TextStyle
 /** Smart Commute (#444, iOS `CommuteSheet`): weekdays, arrival time and notifications for one saved connection. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commute?, onSave: (Commute?) -> Unit, onClose: () -> Unit) {
+fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commute?, onSave: (Commute?, Commute?) -> Unit, onClose: () -> Unit,
+                 currentBack: Commute? = null) {
     val ink = LocalInk.current
     val start = current ?: proposed ?: Commute(Commute.WORKDAYS, 8 * 60 + 30)
     var days by remember { mutableStateOf(start.weekdays) }
     var minutes by remember { mutableStateOf(start.arriveBy) }
     var alerts by remember { mutableStateOf(start.alerts) }
+    // The way back: the same days on the reversed connection, arriving back by [backMinutes].
+    var wayBack by remember { mutableStateOf(currentBack != null) }
+    var backMinutes by remember { mutableStateOf(currentBack?.arriveBy ?: (17 * 60 + 30)) }
     var pickTime by remember { mutableStateOf(false) }
+    var pickBack by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = ink.surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -81,10 +87,13 @@ fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commu
             SwitchRow(Icons.Filled.Notifications, L10n.t("Notifications"), alerts) { alerts = it }
             Text(L10n.t("Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device."),
                 color = ink.muted, fontSize = 13.sp)
+            SwitchRow(Icons.AutoMirrored.Filled.Undo, L10n.t("Way back"), wayBack) { wayBack = it }
+            if (wayBack) SoftButton(L10n.t("Arrive back by") + ": " + Fmt.time(CommuteSchedule.arrival(Commute(days, backMinutes), LocalDate.now())),
+                Modifier.fillMaxWidth().testTag("commuteBackTime")) { pickBack = true }
             InkButton(L10n.t("Save"), Modifier.fillMaxWidth().testTag("commuteSave"), enabled = days.isNotEmpty()) {
-                onSave(Commute(days, minutes, alerts))
+                onSave(Commute(days, minutes, alerts), if (wayBack) Commute(days, backMinutes, alerts) else null)
             }
-            if (current != null) SoftButton(L10n.t("Remove commute"), Modifier.fillMaxWidth().testTag("commuteRemove")) { onSave(null) }
+            if (current != null) SoftButton(L10n.t("Remove commute"), Modifier.fillMaxWidth().testTag("commuteRemove")) { onSave(null, currentBack) }
             Box(Modifier.size(8.dp))
         }
     }
@@ -93,6 +102,13 @@ fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commu
         AlertDialog(onDismissRequest = { pickTime = false },
             confirmButton = { TextButton(onClick = { minutes = tp.hour * 60 + tp.minute; pickTime = false }) { Text(L10n.t("OK")) } },
             dismissButton = { TextButton(onClick = { pickTime = false }) { Text(L10n.t("Cancel")) } },
+            text = { TimePicker(tp) })
+    }
+    if (pickBack) {
+        val tp = rememberTimePickerState(backMinutes / 60, backMinutes % 60, is24Hour = Fmt.timePattern.startsWith("H"))
+        AlertDialog(onDismissRequest = { pickBack = false },
+            confirmButton = { TextButton(onClick = { backMinutes = tp.hour * 60 + tp.minute; pickBack = false }) { Text(L10n.t("OK")) } },
+            dismissButton = { TextButton(onClick = { pickBack = false }) { Text(L10n.t("Cancel")) } },
             text = { TimePicker(tp) })
     }
 }
@@ -120,6 +136,38 @@ fun CommuteSuggestionCard(s: CommuteLearning.Suggestion, open: () -> Unit, dismi
         Box(Modifier.fillMaxWidth().pressFeel(hideSource, 0.985f).pressClick(hideSource, onClick = dismiss).padding(vertical = 12.dp)
             .testTag("commuteSuggestionHide"), contentAlignment = Alignment.Center) {
             Text(L10n.t("Not now"), color = ink.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/**
+ * Smart Commute (#444) on Nearby (iOS `CommuteTodayCard`): the next planned commute (today, or tomorrow from the evening
+ * before) with when to leave, its first ride and whether that ride is late or cancelled. Tapping opens the connection,
+ * arriving by the commute's time. Gone once the ride has left.
+ */
+@Composable
+fun CommuteTodayCard(connection: SavedConnection, snap: io.github.elija7580.publit.data.CommuteSnapshot, open: () -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val today = snap.target.atZone(java.time.ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+    InkCard(Modifier.testTag("commuteToday")) {
+        Row(Modifier.fillMaxWidth().pressFeel(source, 0.985f).pressClick(source, onClick = open).padding(14.dp),
+            verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(36.dp).background(Signature, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Event, null, Modifier.size(18.dp), tint = LightInk.ink)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(L10n.t("Your commute") + " · " + L10n.t(if (today) "Today" else "Tomorrow"), color = ink.muted, fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold)
+                Text(L10n.f("Leave at %@ for %@", Fmt.time(snap.leave), connection.toName), color = ink.ink, fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold)
+                Text(L10n.f("%@ at %@ from %@, arrive %@.", snap.line, Fmt.time(snap.departure), snap.fromStop, Fmt.time(snap.arrival)),
+                    color = ink.muted, fontSize = 13.sp)
+                if (snap.toldCancelled) Text(L10n.f("%@ at %@ is cancelled", snap.line, Fmt.time(snap.scheduledDeparture)),
+                    color = ink.danger, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                else if (snap.lateMinutes > 0) Text(L10n.f("%@ is %lld min late", snap.line, snap.lateMinutes),
+                    color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
