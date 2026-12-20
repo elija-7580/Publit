@@ -221,7 +221,7 @@
 
 ## `Sources/Views/FavoritesView.swift`
 - Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedStopRow`, `SavedConnectionRow`, `SupportNudgeCard`
-- Sichtbare Texte: Remove · Change · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Commute · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
+- Sichtbare Texte: Remove · Change · Set %@ · Set up a commute · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Commute · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
 
 ## `Sources/Views/GoNowView.swift`
 - Views: `GoNowView`

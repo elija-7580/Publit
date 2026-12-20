@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
@@ -119,9 +120,30 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                         Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
                             KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
                             DropdownMenu(menu, { menu = false }) {
+                                // Commute from Home to Work and back, once both are set (iOS the same).
+                                val other = s.place(if (role == PlaceRole.HOME) PlaceRole.WORK else PlaceRole.HOME)
+                                if (other != null) DropdownMenuItem({ Text(L10n.t("Commute")) }, {
+                                    menu = false
+                                    editing = io.github.elija7580.publit.data.SavedConnection.of(p.name, p.coordinate, other.name, other.coordinate) to null
+                                })
                                 DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })
                                 DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.clear(role) })
                             }
+                        }
+                    }
+                }
+                // Smart Commute (#444) where people look for it: with Home and Work set and no commute between them yet,
+                // one row sets it up (Elijá 20.12.2026: "nowhere to see how it works"). iOS the same.
+                val home = s.place(PlaceRole.HOME)
+                val work = s.place(PlaceRole.WORK)
+                if (home != null && work != null) {
+                    val there = io.github.elija7580.publit.data.SavedConnection.of(home.name, home.coordinate, work.name, work.coordinate)
+                    val back = io.github.elija7580.publit.data.SavedConnection.of(work.name, work.coordinate, home.name, home.coordinate)
+                    if (commuteMap[there.id] == null && commuteMap[back.id] == null) {
+                        Divider()
+                        Box(Modifier.testTag("commuteSetUp")) {
+                            KeyRow(Icons.Filled.CalendarMonth, L10n.t("Set up a commute"),
+                                "${PlaceRole.HOME.title} → ${PlaceRole.WORK.title}", onClick = { editing = there to null })
                         }
                     }
                 }

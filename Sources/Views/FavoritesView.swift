@@ -35,10 +35,14 @@ struct FavoritesView: View {
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }.tint(Color.danger)
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
                         }
-                        .swipeActions(edge: .leading) { lastConnectionButton(p) }
+                        .swipeActions(edge: .leading) {
+                            lastConnectionButton(p)
+                            commuteButton(from: role)
+                        }
                         // Change and Remove on a long press too, not only behind a swipe (wish #53).
                         .contextMenu {
                             lastConnectionButton(p)
+                            commuteButton(from: role)
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }
                         }
@@ -51,6 +55,16 @@ struct FavoritesView: View {
                         .buttonStyle(.pressableRow)
                         .tourTarget(role == PlaceRole.allCases.first ? .homeWork : role == PlaceRole.allCases.last ? .homeWorkEnd : nil)
                     }
+                }
+                // Smart Commute (#444) where people look for it: with Home and Work set and no commute
+                // between them yet, one row sets it up (Elijá 20.12.2026: "nowhere to see how it works").
+                if commuteHomeWork == nil, let home = favorites.place(for: .home), let work = favorites.place(for: .work) {
+                    Button { editCommute(from: home, to: work) } label: {
+                        PlaceKeyRow(symbol: "calendar.badge.clock", title: L10n.t("Set up a commute"),
+                                    detail: "\(PlaceRole.home.title) → \(PlaceRole.work.title)")
+                    }
+                    .buttonStyle(.pressableRow)
+                    .accessibilityIdentifier("commuteSetUp")
                 }
                 // Own shortcuts next to Home and Work (#22): a gym, a school, someone's flat.
                 ForEach(favorites.shortcuts) { p in
@@ -295,6 +309,30 @@ struct FavoritesView: View {
         let c = SavedConnection(from: from, to: to)
         // Saved only on Save in the sheet: Cancel leaves Saved as it was.
         commuteFor = CommuteEdit(connection: c, proposed: s.commute, saveConnection: !favorites.containsConnection(from: from, to: to))
+    }
+
+    /// The commute between Home and Work in either direction, if one is set.
+    private var commuteHomeWork: Commute? {
+        guard let home = favorites.place(for: .home), let work = favorites.place(for: .work) else { return nil }
+        let store = CommuteStore.shared
+        return store.commute(for: SavedConnection(from: home, to: work).id) ?? store.commute(for: SavedConnection(from: work, to: home).id)
+    }
+
+    /// The commute sheet for a connection between two saved places; Save also saves the connection.
+    private func editCommute(from: SavedPlace, to: SavedPlace) {
+        let c = SavedConnection(from: from, to: to)
+        commuteFor = CommuteEdit(connection: c, saveConnection: !favorites.containsConnection(from: from, to: to))
+    }
+
+    /// "Commute" on Home (to Work) and on Work (to Home), once both are set.
+    @ViewBuilder
+    private func commuteButton(from role: PlaceRole) -> some View {
+        let other: PlaceRole = role == .home ? .work : .home
+        if let from = favorites.place(for: role), let to = favorites.place(for: other) {
+            Button { editCommute(from: from, to: to) } label: {
+                Label(L10n.t("Commute"), systemImage: "calendar.badge.clock")
+            }
+        }
     }
 
     /// Tonight's last connection from here to a saved place.

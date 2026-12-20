@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 178) – 2026-12-20
+
+### Deutsch
+
+- Pendelstrecken lassen sich direkt bei Zuhause und Arbeit in Gespeichert einrichten.
+
+### English
+
+- Commutes can be set up right from Home and Work in Saved.
+
 ## Publit 1.3 (build 177) – 2026-12-20
 
 ### Deutsch

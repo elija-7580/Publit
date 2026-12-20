@@ -1,6 +1,68 @@
 {
  "entries": [
   {
+   "build": 178,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "Commutes can be set up right from Home and Work in Saved."
+    ],
+    "de": [
+     "Pendelstrecken lassen sich direkt bei Zuhause und Arbeit in Gespeichert einrichten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Commute from Home and Work",
+      "de": "Pendelstrecke ab Zuhause und Arbeit",
+      "fr": "Trajet quotidien depuis Domicile et Travail",
+      "it": "Tragitto da Casa e Lavoro",
+      "es": "Trayecto desde Casa y Trabajo",
+      "pt-PT": "Trajeto a partir de Casa e Trabalho",
+      "nl": "Woon-werkroute vanaf Thuis en Werk",
+      "pl": "Dojazd z Domu i Pracy",
+      "uk": "Маршрут від Дому й Роботи",
+      "ro": "Navetă de la Acasă și Serviciu",
+      "cs": "Dojíždění z Domova a Práce",
+      "sv": "Pendling från Hem och Jobb",
+      "el": "Διαδρομή από Σπίτι και Δουλειά",
+      "hu": "Ingázás Otthon és Munkahely között",
+      "tr": "Ev ve İş arasında günlük yolculuk",
+      "hr": "Ruta od Doma i Posla",
+      "sl": "Pot od Doma in Službe",
+      "bg": "Маршрут от Дом и Работа"
+     },
+     "text": {
+      "en": "With Home and Work set, Saved now offers “Set up a commute” right below them, and a long press on Home or Work does it too.",
+      "de": "Sind Zuhause und Arbeit gesetzt, bietet Gespeichert direkt darunter „Pendelstrecke einrichten“ an, und langes Drücken auf Zuhause oder Arbeit geht auch.",
+      "fr": "Avec Domicile et Travail définis, Enregistrés propose juste en dessous « Créer un trajet quotidien », et un appui long sur Domicile ou Travail le fait aussi.",
+      "it": "Con Casa e Lavoro impostati, Salvati offre subito sotto “Imposta un tragitto abituale”, e funziona anche una pressione lunga su Casa o Lavoro.",
+      "es": "Con Casa y Trabajo configurados, Guardados ofrece justo debajo “Configurar un trayecto habitual”, y también funciona una pulsación larga en Casa o Trabajo.",
+      "pt-PT": "Com Casa e Trabalho definidos, Guardados mostra logo abaixo “Configurar um trajeto habitual”, e um toque longo em Casa ou Trabalho também funciona.",
+      "nl": "Met Thuis en Werk ingesteld biedt Bewaard er direct onder ‘Woon-werkroute instellen’ aan, en lang drukken op Thuis of Werk kan ook.",
+      "pl": "Gdy Dom i Praca są ustawione, Zapisane pokazuje tuż pod nimi „Ustaw dojazd”, a długie naciśnięcie Domu lub Pracy też działa.",
+      "uk": "Коли Дім і Робота задані, у Збережених одразу під ними є «Налаштувати щоденний маршрут», а довге натискання на Дім чи Роботу теж працює.",
+      "ro": "Cu Acasă și Serviciu setate, Salvate oferă chiar sub ele „Configurează o navetă”, iar o apăsare lungă pe Acasă sau Serviciu merge și ea.",
+      "cs": "Když máš nastavený Domov a Práci, Uložené nabízí hned pod nimi „Nastavit dojíždění“ a funguje i dlouhé podržení Domova nebo Práce.",
+      "sv": "Med Hem och Jobb inställda erbjuder Sparat direkt under dem ”Ställ in pendling”, och ett långt tryck på Hem eller Jobb fungerar också.",
+      "el": "Με ορισμένα Σπίτι και Δουλειά, τα Αποθηκευμένα προσφέρουν ακριβώς από κάτω «Ρύθμιση καθημερινής διαδρομής», και λειτουργεί και το παρατεταμένο πάτημα σε Σπίτι ή Δουλειά.",
+      "hu": "Ha az Otthon és a Munkahely be van állítva, a Mentettek közvetlenül alattuk felajánlja az „Ingázás beállítása” lehetőséget, és hosszan nyomva az Otthonra vagy a Munkahelyre is megy.",
+      "tr": "Ev ve İş ayarlıysa Kaydedilenler hemen altında “Günlük yolculuk ayarla” sunar; Ev veya İş’e uzun basmak da işe yarar.",
+      "hr": "Kad su Dom i Posao postavljeni, Spremljeno odmah ispod nudi „Postavi svakodnevnu rutu”, a radi i dugi pritisak na Dom ili Posao.",
+      "sl": "Ko sta Dom in Služba nastavljena, Shranjeno tik pod njima ponudi »Nastavi vsakodnevno pot«, deluje pa tudi dolg pritisk na Dom ali Službo.",
+      "bg": "Когато Дом и Работа са зададени, Запазени предлага точно под тях „Задай ежедневен маршрут“, а работи и дълго натискане върху Дом или Работа."
+     }
+    }
+   ]
+  },
+  {
    "build": 177,
    "version": "1.3",
    "date": "2026-12-20",
