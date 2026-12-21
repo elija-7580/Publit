@@ -1696,37 +1696,6 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
     var searching by remember { mutableStateOf(state.to == null) }
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
     val opened = state.opened
-    // "Save as commute" from a route (#444): both ends places; "Arrive by" when the search asked for an arrival, else
-    // "Depart at" the route's leaving time; its first line; Mon–Fri.
-    var commuteDraft by remember { mutableStateOf<Pair<io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.Commute>?>(null) }
-    fun commuteFor(it: Itinerary): Pair<io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.Commute>? {
-        val from = state.from as? Endpoint.At ?: return null
-        val to = state.to as? Endpoint.At ?: return null
-        val ride = it.transitLegs.firstOrNull() ?: return null
-        val arrive = state.arriveBy && !state.lastConnection && state.time != null
-        val at = (if (arrive) state.time!! else it.startTime).atZone(ZoneId.systemDefault()).toLocalTime()
-        return io.github.elija7580.publit.data.SavedConnection.of(from.name, from.point, to.name, to.point) to
-            io.github.elija7580.publit.data.Commute(io.github.elija7580.publit.data.Commute.WORKDAYS, at.hour * 60 + at.minute,
-                departs = !arrive, line = ride.lineName)
-    }
-    commuteDraft?.let { (c, proposed) ->
-        val context = androidx.compose.ui.platform.LocalContext.current
-        val app = context.applicationContext as? io.github.elija7580.publit.PublitApplication
-        val commuteScope = androidx.compose.runtime.rememberCoroutineScope()
-        val existing = app?.commutes?.commutes()
-        CommuteSheet(c, existing?.get(c.id), proposed, currentBack = existing?.get(c.reversed.id), onSave = { cm, back ->
-            if (cm != null && favorites != null && !favorites.state.value.containsConnection(c)) favorites.toggle(c)
-            app?.commutes?.set(c.id, cm)
-            if (cm != null && back != null) {
-                if (favorites != null && !favorites.state.value.containsConnection(c.reversed)) favorites.toggle(c.reversed)
-                app?.commutes?.set(c.reversed.id, back)
-            } else if (existing?.get(c.reversed.id) != null) app?.commutes?.set(c.reversed.id, null)
-            io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id)
-            io.github.elija7580.publit.notify.LineAlerts.schedule(context)
-            commuteScope.launch { runCatching { io.github.elija7580.publit.notify.CommuteAlerts.check(context) } }
-            commuteDraft = null
-        }, onClose = { commuteDraft = null })
-    }
     when {
         options -> { BackHandler { options = false }; RouteOptionsScreen(state.options, onDone = { vm.setOptions(it); options = false }) }
         searching -> PlaceSearch(vm, allowHere = false, onBack = { if (state.to == null) onBack() else searching = false }, saved = saved, onSetRole = onSetRole) { e ->
