@@ -1144,13 +1144,12 @@ final class PublitUITests: XCTestCase {
         snap("tripactions")
         // #471: with the live bar showing, the route's action bar (Start, Save, Calendar …) stays above it.
         let liveBar = app.descendants(matching: .any)["liveTripBar"].firstMatch
-        if liveBar.waitForExistence(timeout: 5) {
-            sleep(1)
-            if saved.frame.maxY > liveBar.frame.minY + 1 { dump(app, "tripactions-under-live-bar") }
-            XCTAssertLessThanOrEqual(saved.frame.maxY, liveBar.frame.minY + 1,
-                                     "the live bar covers the action bar (save \(saved.frame), live bar \(liveBar.frame))")
-            XCTAssertTrue(saved.isHittable, "Save is not tappable while the live bar shows")
-        }
+        XCTAssertTrue(liveBar.waitForExistence(timeout: 5), "no live bar after saving")
+        sleep(1)
+        if saved.frame.maxY > liveBar.frame.minY + 1 { dump(app, "tripactions-under-live-bar") }
+        XCTAssertLessThanOrEqual(saved.frame.maxY, liveBar.frame.minY + 1,
+                                 "the live bar covers the action bar (save \(saved.frame), live bar \(liveBar.frame))")
+        XCTAssertTrue(saved.isHittable, "Save is not tappable while the live bar shows")
         // Tickets for the trip: the add flow opens with the trip attached.
         // Saving shows the live trip bar over the lower screen: bring the row above it.
         let addTicket = app.buttons["addTripTicket"]
