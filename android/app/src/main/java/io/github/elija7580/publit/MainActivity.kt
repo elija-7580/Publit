@@ -135,7 +135,8 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra(io.github.elija7580.publit.notify.TripNotifications.EXTRA_TRIP)?.let { openTrip.value = it }
         stopLink(intent)?.let { openTrip.value = it }
         if (savedInstanceState == null) shared(intent)
-        lifecycleScope.launch { runCatching { io.github.elija7580.publit.notify.LineAlerts.check(app); io.github.elija7580.publit.notify.LineAlerts.schedule(app) } }
+        lifecycleScope.launch { runCatching { io.github.elija7580.publit.notify.LineAlerts.check(app); io.github.elija7580.publit.notify.LineAlerts.schedule(app) }
+            runCatching { io.github.elija7580.publit.notify.CommuteAlerts.check(app) } }
         setContent { PublitApp(nearby, plan, app.client, app.favorites, getSharedPreferences("publit", MODE_PRIVATE), app.trips, app.passes, openTrip, crash, goNow) }
     }
 }

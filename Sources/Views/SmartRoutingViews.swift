@@ -151,6 +151,7 @@ struct ChangeChanceRow: View {
 /// Settings → Smart routing.
 struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
+    @AppStorage(CommuteLearning.enabledKey) private var commuteSuggestions = true
     @AppStorage(SmartRouting.transferMinutesKey) private var transferMinutes = SmartRouting.defaultTransferMinutes
     @AppStorage(SmartRouting.walkWeightKey) private var walkWeight = SmartRouting.defaultWalkWeight
     @AppStorage(SmartRouting.extraTransferKey) private var extraTransfer = 0
@@ -164,6 +165,7 @@ struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.learnKey) private var learn = true
     @AppStorage(SmartRouting.learnTripsKey) private var learnTrips = false
     @AppStorage(ChangeWatch.enabledKey) private var changeAlerts = true
+    @AppStorage(Reroute.enabledKey) private var suggestOtherWays = true
     @State private var measuring = false
     @State private var learnedChanges = TripLearning.observations.count
 
@@ -275,8 +277,28 @@ struct SmartRoutingSettingsSection: View {
                     } icon: { Image(systemName: "figure.walk.motion") }
                 }
                 .accessibilityIdentifier("learnFromTrips")
+                Toggle(isOn: $commuteSuggestions) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Suggest commutes"))
+                            Text(L10n.t("Trips you take often show up in Saved as a commute to set up. Stays on your device."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "calendar.badge.clock") }
+                }
+                .accessibilityIdentifier("commuteSuggestions")
                 Toggle(L10n.t("Change alerts"), systemImage: "bell", isOn: $changeAlerts)
                     .accessibilityIdentifier("changeAlerts")
+                Toggle(isOn: $suggestOtherWays) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Suggest other ways"))
+                            Text(L10n.t("When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "arrow.triangle.branch") }
+                }
+                .accessibilityIdentifier("suggestOtherWays")
                 if learnedSomething {
                     Button(L10n.t("Reset learned preferences")) {
                         SmartRouting.resetLearning()

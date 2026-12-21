@@ -2,6 +2,66 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 180) – 2026-12-20
+
+### Deutsch
+
+- Die nächste Pendelstrecke steht oben in Abfahrten: wann du losmusst, welche Fahrt und ob sie Verspätung hat.
+- Pendelstrecken werden am Vorabend geplant, die Erinnerung zum Losgehen kommt auch ohne die App zu öffnen.
+- Der Rückweg lässt sich gleich mit der Pendelstrecke einrichten.
+
+### English
+
+- Your next commute shows at the top of Nearby: when to leave, which ride and whether it is late.
+- Commutes are planned the evening before, so “Leave at …” comes without opening the app.
+- A way back can be set up together with a commute.
+
+## Publit 1.3 (build 179) – 2026-12-20
+
+### Deutsch
+
+- Pendelstrecken lassen sich direkt bei Zuhause und Arbeit in Gespeichert einrichten.
+
+### English
+
+- Commutes can be set up right from Home and Work in Saved.
+
+## Publit 1.3 (build 177) – 2026-12-20
+
+### Deutsch
+
+- Der Update-Screen zeigt nur Funktionen, die seit 1.2 neu sind: Pendelstrecken, ein besserer Weg, wenn etwas schiefgeht, deine Statistik und schon eingestiegen.
+
+### English
+
+- The update screen shows only features that are new since 1.2: commutes, a better way when plans change, your statistics and already on board.
+
+## Publit 1.3 (build 176) – 2026-12-18
+
+### Deutsch
+
+- Dynamic Island: Aufgeklappt während der Fahrt steht der Countdown unter seiner Beschriftung, an den Rändern wird nichts mehr abgeschnitten.
+
+### English
+
+- Dynamic Island: the countdown sits under its label when opened during a trip, and nothing is cut off at the edges.
+
+## Publit 1.3 (build 175) – 2026-12-18
+
+### Deutsch
+
+- Pendelstrecken: Gespeicherte Verbindungen bekommen Wochentage und Ankunftszeit; Publit sagt, wann du losgehen musst, warnt vor Verspätung oder Ausfall und schlägt Pendelstrecken aus deinen Fahrten vor.
+- Live-Fahrt: Fällt eine Fahrt aus, klappt ein Umstieg nicht oder wird die Reise spät, bietet Publit einen besseren Weg ab den nächsten Halten an.
+- Live-Fahrt: „Sitze noch drin“ hält die Fahrt auf dem Schirm, wenn der Standort unsicher ist, bis du aussteigst.
+- In der Nähe: „Nächste Abfahrt zuerst“ sortiert Haltestellen nach dem, was du noch erreichst; die Suche findet Linien per Name.
+
+### English
+
+- Commutes: a saved connection gets weekdays and an arrival time; Publit tells you when to leave and warns about delays or cancellations, and suggests commutes from your trips.
+- Live trip: if a ride is cancelled, a change fails or the trip runs late, Publit offers a better way from the stops ahead.
+- Live trip: “Still on board” keeps the ride on screen when your location is unsure, until you get off.
+- Nearby: “Next departure first” sorts stops by what you can still catch; the search finds lines by name.
+
 ## Publit 1.3 (build 174) – 2026-12-17
 
 ### Deutsch

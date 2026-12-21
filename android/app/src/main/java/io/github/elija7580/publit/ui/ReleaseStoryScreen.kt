@@ -42,6 +42,9 @@ import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Tram
+import androidx.compose.material.icons.filled.AltRoute
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -256,6 +259,9 @@ private fun cardIcon(symbol: String): ImageVector = when {
     symbol.startsWith("bus") -> Icons.Filled.DirectionsBus
     symbol.startsWith("point.topleft") -> Icons.Filled.Route
     symbol.startsWith("paintpalette") -> Icons.Filled.Palette
+    symbol.startsWith("calendar") -> Icons.Filled.CalendarMonth
+    symbol.startsWith("arrow.triangle.branch") -> Icons.Filled.AltRoute
+    symbol.startsWith("chart.bar") -> Icons.Filled.BarChart
     else -> Icons.Filled.AutoAwesome
 }
 

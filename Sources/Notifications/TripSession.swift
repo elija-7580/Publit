@@ -80,6 +80,7 @@ enum TripSession {
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
         RideWatch.shared.forget(trip.id)
+        RerouteNotifier.forget(trip.id)
         RunSwitchWatch.shared.forget(trip.id)
         trips.reroute(trip.id, with: itinerary, from: L10n.t("Current location"))
         guard let updated = trips.trip(trip.id) else { return }
@@ -104,6 +105,7 @@ enum TripSession {
         GetOffAlerts.forget(trip.id)
         RideWatch.shared.forget(trip.id)
         RunSwitchWatch.shared.forget(trip.id)
+        RerouteNotifier.forget(trip.id)
         RideEstimator.shared.forget()
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)

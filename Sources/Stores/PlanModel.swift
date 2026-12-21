@@ -1150,6 +1150,14 @@ final class AppState {
         tab = .plan
     }
 
+    /// A commute (#444): the Plan tab from its start to its destination, arriving by the commute's time,
+    /// so the connection Publit picked is among the routes (card on Nearby).
+    func route(_ connection: SavedConnection, arriveBy target: Date, now: Date = .now) {
+        route(connection)
+        plan.timeMode = .arriveBy
+        plan.date = max(target, now.addingTimeInterval(60))
+    }
+
     /// Plan tab with tonight's last connection to `place`, from here.
     func lastConnection(to place: SavedPlace, source: RecentSearch.Source = .favorite) {
         route(to: place, source: source)

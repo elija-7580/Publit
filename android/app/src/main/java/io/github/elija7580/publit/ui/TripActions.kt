@@ -85,12 +85,22 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
     val active = saved != null && state.activeId == saved.id
     val blocked = if (active) null else TripStatus.startBlocked(it, Instant.now())
     val upcoming = it.endTime > Instant.now()
-    val share = {
-        val link = io.github.elija7580.publit.data.ShareLinks.route(io.github.elija7580.publit.data.SharedRoute.of(it, fromName, toName))
-        val text = (if (upcoming) L10n.f("I'm arriving at %@ at %@.", toName, Fmt.time(it.endTime, it.legs.lastOrNull()?.to?.tz))
-            else "$fromName → $toName") + "\n" + link
-        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    // The short publit.eu/r/… link with a preview when our server answers within 3 s, else the long one.
+    val shareScope = rememberCoroutineScope()
+    var preparingShare by remember { mutableStateOf(false) }
+    val share: () -> Unit = share@{
+        if (preparingShare) return@share
+        val route = io.github.elija7580.publit.data.SharedRoute.of(it, fromName, toName)
+        val tz = it.legs.lastOrNull()?.to?.tz
+        val message = if (upcoming) L10n.f("I'm arriving at %@ at %@.", toName, Fmt.time(it.endTime, tz)) else "$fromName → $toName"
+        preparingShare = true
+        shareScope.launch {
+            val link = io.github.elija7580.publit.data.ShortLinks.route(route, it.endTime, tz, L10n.locale.toLanguageTag())
+            preparingShare = false
+            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, "$fromName → $toName").putExtra(Intent.EXTRA_TEXT, message + "\n" + link), null)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     Surface(Modifier.fillMaxWidth(), color = ink.surface) {
@@ -101,7 +111,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                 (blocked ?: note)?.let { n -> Text(n, color = ink.muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (active) {
-                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), onClick = share)
+                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), busy = preparingShare, onClick = share)
                         Button(onClick = { TripSession.stop(ctx, store, saved!!); reminderOn = false; note = L10n.t("Trip ended") },
                             Modifier.weight(1f).height(48.dp), shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ink.danger, contentColor = androidx.compose.ui.graphics.Color.White)) {
@@ -113,7 +123,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             if (saved != null) { TripSession.forget(ctx, store, saved) } else { store.save(it, fromName, toName); io.github.elija7580.publit.data.SmartRouting.learn(it) }
                         }
                         BarIcon(Icons.Filled.CalendarMonth, L10n.t("Add to Calendar")) { openCalendar(ctx, ensureSaved()) }
-                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), onClick = share)
+                        BarIcon(Icons.Filled.Share, L10n.t(if (upcoming) "Share arrival" else "Share trip"), busy = preparingShare, onClick = share)
                         if (it.startTime > Instant.now()) BarIcon(if (reminderOn) Icons.Filled.Notifications else Icons.Filled.NotificationsNone,
                             L10n.t(if (reminderOn) "Reminder on" else "Leave reminder")) {
                             val trip = ensureSaved()
@@ -153,13 +163,15 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
 
 /** A square, icon-only action next to the start button; the title is read out by TalkBack. */
 @Composable
-private fun BarIcon(icon: ImageVector, title: String, on: Boolean? = null, onIcon: ImageVector? = null, onClick: () -> Unit) {
+private fun BarIcon(icon: ImageVector, title: String, on: Boolean? = null, onIcon: ImageVector? = null, busy: Boolean = false, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Surface(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = title },
+    Surface(onClick = onClick, enabled = !busy, modifier = Modifier.size(48.dp).semantics { contentDescription = title },
         shape = RoundedCornerShape(14.dp), color = ink.fill, contentColor = ink.ink) {
         Box(contentAlignment = Alignment.Center) {
             // A save key pulses to confirm (ConfirmIcon); the others are plain icons.
-            if (on != null && onIcon != null) ConfirmIcon(on, onIcon, icon, null, Modifier.size(22.dp))
+            // busy: a step before the action (the short share link, at most 3 s), as the spinner on iOS.
+            if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = ink.ink, strokeWidth = 2.dp)
+            else if (on != null && onIcon != null) ConfirmIcon(on, onIcon, icon, null, Modifier.size(22.dp))
             else Icon(icon, null, Modifier.size(22.dp))
         }
     }
@@ -240,6 +252,7 @@ object TripSession {
         io.github.elija7580.publit.notify.GetOffAlerts.forget(trip.id)
         io.github.elija7580.publit.notify.RideWatch.forget(trip.id)
         io.github.elija7580.publit.notify.RunSwitchWatch.forget(trip.id)
+        io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
     }
 
     fun forget(ctx: Context, store: TripStore, trip: SavedTrip) {
@@ -258,8 +271,10 @@ object TripSession {
             TripNotifications.followGetOff(ctx, t.itinerary, u.itinerary, u.id)
             if (u.followLive == true || store.state.value.activeId == u.id) {
                 TripNotifications.showLive(ctx, u)
+                // #446: another way from the stops ahead when the rest goes wrong; replaces the general warning.
+                val offered = runCatching { io.github.elija7580.publit.notify.RerouteNotifier.follow(ctx, client, u) }.getOrDefault(emptySet())
                 // Changes recomputed with the new live data; warns when one becomes unlikely.
-                runCatching { io.github.elija7580.publit.notify.ChangeRiskNotifier.follow(ctx, u) }
+                runCatching { io.github.elija7580.publit.notify.ChangeRiskNotifier.follow(ctx, u, skip = offered) }
             }
         }
         true

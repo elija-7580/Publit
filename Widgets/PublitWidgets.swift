@@ -333,11 +333,18 @@ struct TripLiveActivity: Widget {
                     StepIcon(state: context.state, size: 30).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
+                    // Label and countdown share one right edge. A timer text takes all the width it is offered
+                    // and draws its digits at the leading edge unless told otherwise, so "18:42" floated left
+                    // of its label and read like a clock time (Elijá's screenshot, build 175). The padding keeps
+                    // both off the island's rounded corner, which cut "Get off in" to "Get off i".
                     VStack(alignment: .trailing, spacing: 0) {
                         CueLabel(state: context.state).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         Countdown(state: context.state).font(.title3.weight(.semibold)).lineLimit(1)
+                            .multilineTextAlignment(.trailing)
                     }
-                    .frame(maxWidth: 96, alignment: .trailing)
+                    .frame(width: 84, alignment: .trailing)
+                    .padding(.top, 4).padding(.trailing, 8)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text(context.state.headline).font(.subheadline.weight(.semibold))
@@ -355,16 +362,23 @@ struct TripLiveActivity: Widget {
                         HStack(spacing: 6) {
                             Image(systemName: "flag.checkered").font(.caption2).foregroundStyle(.secondary)
                             Text(verbatim: context.state.destination ?? context.attributes.title).font(.caption).lineLimit(1)
+                                .layoutPriority(-1)
                             Text(context.state.arrival, style: .time).font(.caption.weight(.semibold)).monospacedDigit()
+                                .fixedSize()
                             Spacer(minLength: 4)
                             if context.attributes.hasTicket {
+                                // The place name gives way, never the button.
                                 Link(destination: context.attributes.ticketsURL) {
                                     Label("Show ticket", systemImage: "ticket").font(.caption.weight(.semibold)).lineLimit(1)
                                 }
+                                .fixedSize()
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // The bottom corners of the island are round: without this, the ticket button and the end
+                    // of the progress bar ran into them ("Show ticke").
+                    .padding(.horizontal, 10).padding(.bottom, 2)
                 }
             } compactLeading: {
                 // Only the vehicle's symbol in the line's colour: the line name and the hours made the

@@ -10,7 +10,7 @@ import UserNotifications
 enum ChangeRiskNotifier {
     /// Recomputes the trip's changes (live data, and the user's position and pace while on foot) and warns.
     static func follow(_ trip: SavedTrip, here: LatLon? = nil, speed: Double? = nil, now: Date = .now) async {
-        guard SmartRouting.isEnabled, ChangeWatch.isEnabled else { return }
+        guard SmartRouting.isEnabled, ChangeWatch.isEnabled || Reroute.isEnabled else { return }
         var changes = SmartRouting.changes(trip.itinerary, at: now)
         if let here {
             let pace = speed ?? (UserDefaults.standard.object(forKey: SmartRouting.measuredSpeedKey) as? Double ?? 1.3)
@@ -23,8 +23,12 @@ enum ChangeRiskNotifier {
                                            onFoot: p < ChangeWatch.threshold)
             }
         }
+        // #446: another way from the stops ahead, told with its arrival; replaces the general warning.
+        let offered = await RerouteNotifier.follow(trip, changes: changes, here: here, now: now)
+        guard ChangeWatch.isEnabled else { return }
         for c in ChangeWatch.due(changes, warned: ChangeWatch.warned, now: now) {
             ChangeWatch.markWarned(c)
+            if offered.contains(ChangeWatch.key(c)) { continue }
             await post(c, trip: trip, here: here, now: now)
         }
     }

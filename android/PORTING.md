@@ -40,6 +40,9 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 | 10 | Tickets, widget, Wear OS | Tickets/*, DroidWidget.kt, Android/wear | done: tickets as passes (on-device recognition with ML Kit + the full TicketTextParser, ZXing redraw, wallet, detail at full brightness, editor with field assignment, archive, trip tickets), widget (Glance), Wear OS (module `wear/`; the trip under way from the phone over Bluetooth LE (`watch/WatchLink` → `wear/PhoneLinkService`, Publit#242; before Publit#226 via the Data Layer item `/live-trip`): live screen `LiveTripActivity` with labelled countdown, vehicle, progress and stages, map `LiveMapActivity` (MapLibre, OpenFreeMap dark, legs in line colours, walks dotted, stops, own position; opens on the leg under way), an ongoing activity on the watch face, opens by itself when a trip starts and once each time the app comes to the front), operator logos (Wikidata/Wikimedia Commons, website icon fallback), Google Wallet export via services/google-wallet-signer (hidden until the repo variable WALLET_SIGNER_URL is set) |
 | 11 | Switch app ID to `io.github.elija7580.publit`, release signing, remove Skip port | – | app ID switched, Skip Gradle project and its workflow removed; open: Play upload key as CI secret (owner), then remove `Sources/` |
 
+## Kurz-Link beim Teilen einer Route (2026-12-18, iOS `ShortLinks`/`ShareSheet`)
+- `data/ShareLinks.kt` → `ShortLinks.route`: POST an `https://publit.eu/r` (Publit-core `services/links`), höchstens 3 s, sonst der lange `/open/#route?…`-Link; geteilt wird `publit.eu/r/xxxxxxx` mit Vorschau (Start → Ziel, Tag, Zeiten). `TripActionBar` teilt jetzt mit Betreff „Start → Ziel“. Test `ShortLinksTest`. Nicht am Gerät getestet.
+
 ## Tester-Feedback (2026-12-12, iOS im selben PR)
 - [x] Noch im verspäteten Fahrzeug: `data/TripGuide.kt` `stillAboard` (bis 30 min nach geplanter Ankunft, Standort auf dem Linienweg, > 300 m von Ein-/Ausstieg), Test `RidePositionTest.stillOnBoardAfterTheArrivalTime`.
 - [x] Fehlende Gleise aus offenen EFA-Quellen (VRR, VRN): `live/LiveSources.kt` `LiveRide.noTrack`, `LiveSource.fillsTracks`, `plannedTrack`; `live/LiveSourceAdapters.kt` liest `plannedPlatformName`. Test `PlatformFillTest`.
@@ -95,7 +98,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - Anders als iOS: noch keine Zusammenfassung des Steigs (Linien, „Next: …“) unter den Chips, kein Tipp auf den Kartenpunkt, keine Ansicht „Platforms“ (Android hat sie nicht). Keine neuen Texte („All“, „Platform %@“ im iOS-Katalog). Test `PlatformGroupingTest`.
 
 ## What's new 1.4 als Geschichte (2026-12-06, iOS Commit 8ec26b3)
-- [x] `data/ReleaseStory.kt`: Geschichte „1.4“ oben (gleiche englische Schlüssel wie iOS: fünf Karten live-tiles, route-tiles, city-buses, plan-sections, line-colours, sechs „Also new“, fünf von neun Fixes). Android hatte keine 1.3-Geschichte, Nutzer von 1.2 und 1.3 sehen diese.
+- [x] `data/ReleaseStory.kt`: Geschichte „1.3“ oben (gleiche englische Schlüssel wie iOS: vier Karten commute, reroute, statistics, on-board – seit 20.12.2026 nur Funktionen, die 1.2 nicht hatte –, sechs „Also new“ (statt CarPlay/iCloud die Aussteige-Erinnerung), fünf Fixes). Android hatte keine 1.3-Geschichte, Nutzer von 1.2 und 1.3 sehen diese.
 - [x] `ui/ReleaseStoryDemos.kt`: `LiveTilesDemo` (U4 → Umstieg Längenfeldgasse → U6, alle 2 s weiter, Wischen von Hand pausiert 4 s, Minuten zählen herunter, TalkBack-Aktionen „Next“/„Back“), `RouteTilesDemo` (die echte `OptionTile`/`OptionTileGrid` der Routenoptionen, ohne die Wertzeile von iOS), `CityBusesDemo` (gezeichnete Stadt, Busse blenden ein, Leiste Metro/Tram/Bus, schraffierte Ecke „No timetable data“), `SectionsDemo` (neu auf Android, mit Übernachtung und „Be there by 18:00“), `LineColoursDemo` (S45/S1/RJ in `TrainBrand`-Farben, U6, 13A). Bei „Animationen entfernen“ der Endzustand.
 - `upstream/IOS_COMMIT` = 8ec26b3 (alle Texte im Katalog). Test `ReleaseStoryTest`. Lokal gebaut (`assembleDebug`) und Unit-Tests grün, nicht am Gerät getestet.
 
@@ -674,3 +677,15 @@ So läuft es:
 - [x] Einstellungs-Unterseiten: Schalter mit Symbol (`SwitchRow(icon, …)`), 17 Zeilen; Link-, Auswahl- und „Show less in Nearby“-Zeilen noch ohne.
 - Offen: Routenoptionen „Reset“/„Done“ als Tasten.
 
+
+## Smart Commute (#444, 17.12.2026, Thread „Offene Publit-Issues abarbeiten“)
+
+- [x] `data/Commute.kt` (iOS `Commute.swift` + `CommuteLearning.swift` + `CommuteStore.swift`): Pendelstrecke je gespeicherter Verbindung (Wochentage wie iOS 1 = Sonntag, Ankunftszeit, Mitteilungen), `CommuteSchedule`, `CommuteWatch` (was neu zu melden ist), `CommuteLearning` (regelmäßige Fahrten aus `TravelLog`, jetzt mit `from`/`to`), `CommuteStore` (gleiche Schlüssel wie iOS). Test `CommuteTest`.
+- [x] `notify/CommuteAlerts.kt` (iOS `CommuteMonitor`): läuft mit dem Linien-Alarm (alle 15 min, solange es Pendelstrecken gibt) und beim Öffnen; „Leave at …“ über `TripNotifications.scheduleCommute`.
+- [x] `ui/CommuteSheet.kt`: Blatt „Commute“ und Vorschlagskarte; Gespeichert-Tab (Menü „Commute“, Zeile „Mo–Fr · an 8:30“), Schalter „Suggest commutes“ in Smart routing.
+- [x] Build 180 / 1.3.17 (20.12.2026, Elijá: „nicht ausgereift“): Planung bis 18 h vorher auch ohne Mitteilungen (`CommuteSchedule.upcoming`/`needsSearch`, `checked` im Schnappschuss), Karte `CommuteTodayCard` oben in Nearby (Tippen → Planen mit „Ankunft um“, `PlanViewModel.route(from, to, arriveBy)`), Rückweg im Blatt (`currentBack`, Schalter „Way back“ + „Arrive back by“). Test `CommuteTest`.
+- Nur kompiliert und Unit-Tests; Mitteilungen am Gerät ungeprüft.
+
+## Proaktives Umplanen (#446, 17.12.2026)
+
+Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, `Views/LiveTripView.swift` (Karte) und `SmartRoutingViews.swift` (Schalter). Android: `data/Reroute.kt` (Grund, Suchorte, Auswahl, Sperrzeit, Texte), `notify/ChangeAlerts.kt` (`RerouteStore`, `RerouteNotifier`; `ChangeRiskNotifier.follow(skip=)` und `changes()`), Aufruf bei jedem Live-Refresh in `TripSession.refresh` vor der Umstiegswarnung, Karte über `AlternativesCard(note=, onKeep=)` in `LiveTrip.kt`, Schalter „Suggest other ways“ in den Smart-Routing-Einstellungen, Test `RerouteTest.kt`. Status: fertig, nur in CI gebaut.

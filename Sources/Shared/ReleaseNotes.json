@@ -1,6 +1,513 @@
 {
  "entries": [
   {
+   "build": 180,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "Your next commute shows at the top of Nearby: when to leave, which ride and whether it is late.",
+     "Commutes are planned the evening before, so “Leave at …” comes without opening the app.",
+     "A way back can be set up together with a commute."
+    ],
+    "de": [
+     "Die nächste Pendelstrecke steht oben in Abfahrten: wann du losmusst, welche Fahrt und ob sie Verspätung hat.",
+     "Pendelstrecken werden am Vorabend geplant, die Erinnerung zum Losgehen kommt auch ohne die App zu öffnen.",
+     "Der Rückweg lässt sich gleich mit der Pendelstrecke einrichten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Your commute on Nearby",
+      "de": "Deine Pendelstrecke in Abfahrten",
+      "fr": "Votre trajet dans À proximité",
+      "it": "Il tuo tragitto in Vicino",
+      "es": "Tu trayecto en Cerca",
+      "pt-PT": "O seu trajeto em Perto",
+      "nl": "Je woon-werkrit in In de buurt",
+      "pl": "Twój dojazd w W pobliżu",
+      "uk": "Твоя поїздка в Поруч",
+      "ro": "Naveta ta în În apropiere",
+      "cs": "Tvoje dojíždění v Okolí",
+      "sv": "Din pendling i I närheten",
+      "el": "Η διαδρομή σου στο Κοντά",
+      "hu": "Napi utad a Közelben",
+      "tr": "Günlük yolculuğun Yakında’da",
+      "hr": "Tvoj put u Blizu",
+      "sl": "Tvoja pot v Bližini",
+      "bg": "Твоят път в Наблизо"
+     },
+     "text": {
+      "en": "The next commute sits at the top: when to leave, which ride and whether it is late; a tap opens the connection.",
+      "de": "Die nächste Pendelstrecke steht ganz oben: wann du losmusst, welche Fahrt und ob sie Verspätung hat; Tippen öffnet die Verbindung.",
+      "fr": "Le prochain trajet s’affiche en haut : quand partir, quel trajet et s’il est en retard ; un toucher ouvre la correspondance.",
+      "it": "Il prossimo tragitto è in cima: quando partire, quale corsa e se è in ritardo; un tocco apre il collegamento.",
+      "es": "El próximo trayecto aparece arriba: cuándo salir, qué viaje y si va con retraso; al tocarlo se abre la conexión.",
+      "pt-PT": "O próximo trajeto aparece no topo: quando sair, que viagem e se está atrasada; um toque abre a ligação.",
+      "nl": "De volgende rit staat bovenaan: wanneer je moet vertrekken, welke rit en of die vertraagd is; tik om de verbinding te openen.",
+      "pl": "Najbliższy dojazd jest na górze: kiedy wyjść, jakim kursem i czy ma opóźnienie; dotknięcie otwiera połączenie.",
+      "uk": "Наступна поїздка вгорі: коли виходити, який рейс і чи він запізнюється; дотик відкриває сполучення.",
+      "ro": "Următoarea navetă apare sus: când să pleci, ce cursă și dacă întârzie; o atingere deschide legătura.",
+      "cs": "Nejbližší cesta je nahoře: kdy vyrazit, jaký spoj a jestli má zpoždění; klepnutím otevřeš spojení.",
+      "sv": "Nästa pendling ligger överst: när du ska gå, vilken tur och om den är sen; tryck för att öppna förbindelsen.",
+      "el": "Η επόμενη διαδρομή είναι στην κορυφή: πότε να φύγεις, ποιο δρομολόγιο και αν καθυστερεί· με ένα πάτημα ανοίγει η σύνδεση.",
+      "hu": "A következő út legfelül áll: mikor indulj, melyik járat és késik-e; koppintásra megnyílik a kapcsolat.",
+      "tr": "Sıradaki yolculuk en üstte: ne zaman çıkacağın, hangi sefer ve gecikip gecikmediği; dokununca bağlantı açılır.",
+      "hr": "Sljedeći put je na vrhu: kada krenuti, koja vožnja i kasni li; dodir otvara vezu.",
+      "sl": "Naslednja pot je na vrhu: kdaj oditi, katera vožnja in ali zamuja; dotik odpre povezavo.",
+      "bg": "Следващият път е най-горе: кога да тръгнеш, кой курс и дали закъснява; докосване отваря връзката."
+     }
+    },
+    {
+     "symbol": "bell",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Reminder set the evening before",
+      "de": "Erinnerung schon am Vorabend",
+      "fr": "Rappel prêt dès la veille",
+      "it": "Promemoria già la sera prima",
+      "es": "Aviso listo la noche anterior",
+      "pt-PT": "Lembrete pronto na véspera",
+      "nl": "Herinnering al de avond ervoor",
+      "pl": "Przypomnienie już wieczorem",
+      "uk": "Нагадування ще звечора",
+      "ro": "Memento încă de cu o seară înainte",
+      "cs": "Připomenutí už večer předem",
+      "sv": "Påminnelse redan kvällen innan",
+      "el": "Υπενθύμιση από το προηγούμενο βράδυ",
+      "hu": "Emlékeztető már előző este",
+      "tr": "Hatırlatma bir önceki akşamdan",
+      "hr": "Podsjetnik već večer prije",
+      "sl": "Opomnik že večer prej",
+      "bg": "Напомняне още вечерта преди"
+     },
+     "text": {
+      "en": "Publit plans your commute the evening before, so “Leave at …” comes even if you don’t open the app in the morning.",
+      "de": "Publit plant deine Pendelstrecke schon am Vorabend, damit „Um … losgehen“ auch kommt, wenn du die App morgens nicht öffnest.",
+      "fr": "Publit prépare votre trajet dès la veille, pour que « Partir à … » arrive même si vous n’ouvrez pas l’app le matin.",
+      "it": "Publit pianifica il tuo tragitto la sera prima, così “Parti alle …” arriva anche se al mattino non apri l’app.",
+      "es": "Publit planifica tu trayecto la noche anterior, para que “Sal a las …” llegue aunque no abras la app por la mañana.",
+      "pt-PT": "O Publit planeia o seu trajeto na véspera, para que “Saia às …” chegue mesmo que não abra a app de manhã.",
+      "nl": "Publit plant je rit de avond ervoor, zodat ‘Vertrek om …’ ook komt als je de app ’s ochtends niet opent.",
+      "pl": "Publit planuje dojazd już wieczorem, więc „Wyjdź o …” przyjdzie, nawet jeśli rano nie otworzysz aplikacji.",
+      "uk": "Publit планує поїздку звечора, тож «Вирушайте о …» прийде, навіть якщо зранку ти не відкриєш застосунок.",
+      "ro": "Publit îți planifică naveta de cu o seară înainte, ca „Plecați la …” să vină chiar dacă dimineața nu deschizi aplicația.",
+      "cs": "Publit naplánuje cestu už večer předem, takže „Vyrazte v …“ přijde, i když ráno aplikaci neotevřeš.",
+      "sv": "Publit planerar din pendling kvällen innan, så att ”Gå kl. …” kommer även om du inte öppnar appen på morgonen.",
+      "el": "Το Publit σχεδιάζει τη διαδρομή σου από το προηγούμενο βράδυ, ώστε το «Ξεκινήστε στις …» να έρθει ακόμη κι αν δεν ανοίξεις την εφαρμογή το πρωί.",
+      "hu": "A Publit már előző este megtervezi az utad, így az „Indulj ekkor: …” akkor is megjön, ha reggel nem nyitod meg az appot.",
+      "tr": "Publit yolculuğunu bir önceki akşam planlar; böylece sabah uygulamayı açmasan da “… çıkın” bildirimi gelir.",
+      "hr": "Publit planira tvoj put već večer prije, pa „Kreni u …“ stiže i ako ujutro ne otvoriš aplikaciju.",
+      "sl": "Publit načrtuje tvojo pot že večer prej, zato „Odidi ob …“ pride, tudi če zjutraj ne odpreš aplikacije.",
+      "bg": "Publit планира пътя ти още вечерта преди, така че „Тръгни в …“ идва, дори сутринта да не отвориш приложението."
+     }
+    },
+    {
+     "symbol": "arrow.uturn.left",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "The way back in one go",
+      "de": "Rückweg gleich mit",
+      "fr": "Le retour en même temps",
+      "it": "Anche il ritorno, insieme",
+      "es": "La vuelta a la vez",
+      "pt-PT": "O regresso de uma vez",
+      "nl": "De terugweg meteen erbij",
+      "pl": "Powrót od razu",
+      "uk": "Зворотний шлях одразу",
+      "ro": "Și drumul înapoi, deodată",
+      "cs": "Cesta zpět rovnou",
+      "sv": "Hemvägen på en gång",
+      "el": "Και η επιστροφή μαζί",
+      "hu": "A visszaút is egyben",
+      "tr": "Dönüş de aynı anda",
+      "hr": "I povratak odjednom",
+      "sl": "Tudi pot nazaj hkrati",
+      "bg": "И обратният път наведнъж"
+     },
+     "text": {
+      "en": "Turn on “Way back” when setting up a commute and pick when you want to be back.",
+      "de": "Schalte beim Einrichten einer Pendelstrecke „Rückweg“ ein und wähle, wann du zurück sein willst.",
+      "fr": "Activez « Retour » en créant un trajet et choisissez l’heure à laquelle vous voulez être rentré.",
+      "it": "Attiva “Ritorno” quando imposti un tragitto e scegli a che ora vuoi essere di ritorno.",
+      "es": "Activa “Vuelta” al configurar un trayecto y elige a qué hora quieres estar de vuelta.",
+      "pt-PT": "Ative “Regresso” ao configurar um trajeto e escolha a que horas quer estar de volta.",
+      "nl": "Zet ‘Terugweg’ aan bij het instellen van een rit en kies wanneer je terug wilt zijn.",
+      "pl": "Włącz „Powrót” przy ustawianiu dojazdu i wybierz, o której chcesz wrócić.",
+      "uk": "Увімкни «Назад» під час налаштування поїздки й вибери, коли хочеш повернутися.",
+      "ro": "Activează „Întoarcere” când configurezi o navetă și alege când vrei să fii înapoi.",
+      "cs": "Při nastavení dojíždění zapni „Cesta zpět“ a vyber, kdy chceš být zpátky.",
+      "sv": "Slå på ”Tillbaka” när du ställer in en pendling och välj när du vill vara tillbaka.",
+      "el": "Ενεργοποίησε την «Επιστροφή» όταν ορίζεις μια διαδρομή και διάλεξε πότε θέλεις να έχεις γυρίσει.",
+      "hu": "Útvonal beállításakor kapcsold be a „Visszaút” lehetőséget, és válaszd ki, mikorra érj vissza.",
+      "tr": "Günlük yolculuğu ayarlarken “Dönüş”ü aç ve ne zaman dönmek istediğini seç.",
+      "hr": "Pri postavljanju puta uključi „Put natrag“ i odaberi kada želiš biti natrag.",
+      "sl": "Ko nastaviš pot, vklopi „Pot nazaj“ in izberi, kdaj želiš biti nazaj.",
+      "bg": "Когато настройваш път, включи „Обратен път“ и избери кога искаш да се върнеш."
+     }
+    }
+   ]
+  },
+  {
+   "build": 179,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "Commutes can be set up right from Home and Work in Saved."
+    ],
+    "de": [
+     "Pendelstrecken lassen sich direkt bei Zuhause und Arbeit in Gespeichert einrichten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Commute from Home and Work",
+      "de": "Pendelstrecke ab Zuhause und Arbeit",
+      "fr": "Trajet quotidien depuis Domicile et Travail",
+      "it": "Tragitto da Casa e Lavoro",
+      "es": "Trayecto desde Casa y Trabajo",
+      "pt-PT": "Trajeto a partir de Casa e Trabalho",
+      "nl": "Woon-werkroute vanaf Thuis en Werk",
+      "pl": "Dojazd z Domu i Pracy",
+      "uk": "Маршрут від Дому й Роботи",
+      "ro": "Navetă de la Acasă și Serviciu",
+      "cs": "Dojíždění z Domova a Práce",
+      "sv": "Pendling från Hem och Jobb",
+      "el": "Διαδρομή από Σπίτι και Δουλειά",
+      "hu": "Ingázás Otthon és Munkahely között",
+      "tr": "Ev ve İş arasında günlük yolculuk",
+      "hr": "Ruta od Doma i Posla",
+      "sl": "Pot od Doma in Službe",
+      "bg": "Маршрут от Дом и Работа"
+     },
+     "text": {
+      "en": "With Home and Work set, Saved now offers “Set up a commute” right below them, and a long press on Home or Work does it too.",
+      "de": "Sind Zuhause und Arbeit gesetzt, bietet Gespeichert direkt darunter „Pendelstrecke einrichten“ an, und langes Drücken auf Zuhause oder Arbeit geht auch.",
+      "fr": "Avec Domicile et Travail définis, Enregistrés propose juste en dessous « Créer un trajet quotidien », et un appui long sur Domicile ou Travail le fait aussi.",
+      "it": "Con Casa e Lavoro impostati, Salvati offre subito sotto “Imposta un tragitto abituale”, e funziona anche una pressione lunga su Casa o Lavoro.",
+      "es": "Con Casa y Trabajo configurados, Guardados ofrece justo debajo “Configurar un trayecto habitual”, y también funciona una pulsación larga en Casa o Trabajo.",
+      "pt-PT": "Com Casa e Trabalho definidos, Guardados mostra logo abaixo “Configurar um trajeto habitual”, e um toque longo em Casa ou Trabalho também funciona.",
+      "nl": "Met Thuis en Werk ingesteld biedt Bewaard er direct onder ‘Woon-werkroute instellen’ aan, en lang drukken op Thuis of Werk kan ook.",
+      "pl": "Gdy Dom i Praca są ustawione, Zapisane pokazuje tuż pod nimi „Ustaw dojazd”, a długie naciśnięcie Domu lub Pracy też działa.",
+      "uk": "Коли Дім і Робота задані, у Збережених одразу під ними є «Налаштувати щоденний маршрут», а довге натискання на Дім чи Роботу теж працює.",
+      "ro": "Cu Acasă și Serviciu setate, Salvate oferă chiar sub ele „Configurează o navetă”, iar o apăsare lungă pe Acasă sau Serviciu merge și ea.",
+      "cs": "Když máš nastavený Domov a Práci, Uložené nabízí hned pod nimi „Nastavit dojíždění“ a funguje i dlouhé podržení Domova nebo Práce.",
+      "sv": "Med Hem och Jobb inställda erbjuder Sparat direkt under dem ”Ställ in pendling”, och ett långt tryck på Hem eller Jobb fungerar också.",
+      "el": "Με ορισμένα Σπίτι και Δουλειά, τα Αποθηκευμένα προσφέρουν ακριβώς από κάτω «Ρύθμιση καθημερινής διαδρομής», και λειτουργεί και το παρατεταμένο πάτημα σε Σπίτι ή Δουλειά.",
+      "hu": "Ha az Otthon és a Munkahely be van állítva, a Mentettek közvetlenül alattuk felajánlja az „Ingázás beállítása” lehetőséget, és hosszan nyomva az Otthonra vagy a Munkahelyre is megy.",
+      "tr": "Ev ve İş ayarlıysa Kaydedilenler hemen altında “Günlük yolculuk ayarla” sunar; Ev veya İş’e uzun basmak da işe yarar.",
+      "hr": "Kad su Dom i Posao postavljeni, Spremljeno odmah ispod nudi „Postavi svakodnevnu rutu”, a radi i dugi pritisak na Dom ili Posao.",
+      "sl": "Ko sta Dom in Služba nastavljena, Shranjeno tik pod njima ponudi »Nastavi vsakodnevno pot«, deluje pa tudi dolg pritisk na Dom ali Službo.",
+      "bg": "Когато Дом и Работа са зададени, Запазени предлага точно под тях „Задай ежедневен маршрут“, а работи и дълго натискане върху Дом или Работа."
+     }
+    }
+   ]
+  },
+  {
+   "build": 177,
+   "version": "1.3",
+   "date": "2026-12-20",
+   "notes": {
+    "en": [
+     "The update screen shows only features that are new since 1.2: commutes, a better way when plans change, your statistics and already on board."
+    ],
+    "de": [
+     "Der Update-Screen zeigt nur Funktionen, die seit 1.2 neu sind: Pendelstrecken, ein besserer Weg, wenn etwas schiefgeht, deine Statistik und schon eingestiegen."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "sparkles",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Only what's new",
+      "de": "Nur, was neu ist",
+      "fr": "Seulement les nouveautés",
+      "it": "Solo le novità",
+      "es": "Solo lo nuevo",
+      "pt-PT": "Só o que é novo",
+      "nl": "Alleen wat nieuw is",
+      "pl": "Tylko nowości",
+      "uk": "Лише нове",
+      "ro": "Doar ce e nou",
+      "cs": "Jen novinky",
+      "sv": "Bara det nya",
+      "el": "Μόνο τα νέα",
+      "hu": "Csak az újdonságok",
+      "tr": "Yalnızca yenilikler",
+      "hr": "Samo novosti",
+      "sl": "Samo novosti",
+      "bg": "Само новото"
+     },
+     "text": {
+      "en": "The update screen now shows only features that are new since 1.2, such as commutes, a better way when plans change and your statistics.",
+      "de": "Der Update-Screen zeigt jetzt nur Funktionen, die seit 1.2 neu sind, etwa Pendelstrecken, einen besseren Weg, wenn etwas schiefgeht, und deine Statistik.",
+      "fr": "L’écran de mise à jour ne montre plus que les fonctions nouvelles depuis la 1.2, comme les trajets quotidiens, un meilleur chemin quand les plans changent et tes statistiques.",
+      "it": "La schermata dell’aggiornamento ora mostra solo le funzioni nuove dalla 1.2, come i tragitti abituali, una strada migliore quando i piani cambiano e le tue statistiche.",
+      "es": "La pantalla de novedades ahora muestra solo funciones nuevas desde la 1.2, como los trayectos habituales, un camino mejor cuando cambian los planes y tus estadísticas.",
+      "pt-PT": "O ecrã de novidades mostra agora só funções novas desde a 1.2, como os trajetos habituais, um caminho melhor quando os planos mudam e as tuas estatísticas.",
+      "nl": "Het updatescherm toont nu alleen functies die sinds 1.2 nieuw zijn, zoals woon-werkritten, een betere weg als plannen veranderen en je statistieken.",
+      "pl": "Ekran aktualizacji pokazuje teraz tylko funkcje nowe od wersji 1.2, takie jak dojazdy, lepsza droga przy zmianie planów i twoje statystyki.",
+      "uk": "Екран оновлення тепер показує лише функції, нові з версії 1.2, як-от щоденні маршрути, кращий шлях, коли плани змінюються, і твою статистику.",
+      "ro": "Ecranul de actualizare arată acum doar funcțiile noi de la 1.2, precum navetele, o cale mai bună când se schimbă planurile și statisticile tale.",
+      "cs": "Obrazovka aktualizace teď ukazuje jen funkce nové od verze 1.2, třeba dojíždění, lepší cestu při změně plánů a tvé statistiky.",
+      "sv": "Uppdateringsskärmen visar nu bara funktioner som är nya sedan 1.2, som pendlingar, en bättre väg när planerna ändras och din statistik.",
+      "el": "Η οθόνη ενημέρωσης δείχνει πλέον μόνο λειτουργίες νέες από την 1.2, όπως καθημερινές διαδρομές, καλύτερο δρόμο όταν αλλάζουν τα σχέδια και τα στατιστικά σου.",
+      "hu": "A frissítési képernyő most csak az 1.2 óta új funkciókat mutatja, például az ingázást, a jobb utat, ha változik a terv, és a statisztikádat.",
+      "tr": "Güncelleme ekranı artık yalnızca 1.2’den beri yeni olan özellikleri gösteriyor: günlük yolculuklar, planlar değişince daha iyi bir yol ve istatistiklerin gibi.",
+      "hr": "Zaslon ažuriranja sada prikazuje samo funkcije nove od verzije 1.2, poput svakodnevnih ruta, boljeg puta kad se planovi promijene i tvoje statistike.",
+      "sl": "Zaslon posodobitve zdaj kaže samo funkcije, nove od različice 1.2, na primer vsakodnevne poti, boljšo pot, ko se načrti spremenijo, in tvojo statistiko.",
+      "bg": "Екранът за обновяване вече показва само функции, нови от 1.2, като ежедневни пътувания, по-добър път, когато плановете се променят, и твоята статистика."
+     }
+    }
+   ]
+  },
+  {
+   "build": 176,
+   "version": "1.3",
+   "date": "2026-12-18",
+   "notes": {
+    "en": [
+     "Dynamic Island: the countdown sits under its label when opened during a trip, and nothing is cut off at the edges."
+    ],
+    "de": [
+     "Dynamic Island: Aufgeklappt während der Fahrt steht der Countdown unter seiner Beschriftung, an den Rändern wird nichts mehr abgeschnitten."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "iphone.gen3",
+     "platforms": [
+      "ios"
+     ],
+     "title": {
+      "en": "Tidier Dynamic Island",
+      "de": "Aufgeräumte Dynamic Island",
+      "fr": "Dynamic Island plus nette",
+      "it": "Dynamic Island più ordinata",
+      "es": "Dynamic Island más ordenada",
+      "pt-PT": "Dynamic Island mais arrumada",
+      "nl": "Overzichtelijker Dynamic Island",
+      "pl": "Czytelniejsza Dynamic Island",
+      "uk": "Охайніший Dynamic Island",
+      "ro": "Dynamic Island mai ordonată",
+      "cs": "Přehlednější Dynamic Island",
+      "sv": "Snyggare Dynamic Island",
+      "el": "Πιο τακτοποιημένο Dynamic Island",
+      "hu": "Rendezettebb Dynamic Island",
+      "tr": "Daha düzenli Dynamic Island",
+      "hr": "Uredniji Dynamic Island",
+      "sl": "Preglednejši Dynamic Island",
+      "bg": "По-подреден Dynamic Island"
+     },
+     "text": {
+      "en": "When you open it during a trip, the countdown sits under its label and nothing is cut off at the edges.",
+      "de": "Aufgeklappt während der Fahrt steht der Countdown unter seiner Beschriftung, und an den Rändern wird nichts mehr abgeschnitten.",
+      "fr": "Ouverte pendant un trajet, le compte à rebours s’affiche sous son libellé et plus rien n’est coupé sur les bords.",
+      "it": "Aperta durante il viaggio, il conto alla rovescia sta sotto la sua etichetta e ai bordi non si taglia più nulla.",
+      "es": "Al abrirla durante un viaje, la cuenta atrás aparece bajo su etiqueta y ya no se corta nada en los bordes.",
+      "pt-PT": "Aberta durante a viagem, a contagem decrescente fica por baixo da sua legenda e nada é cortado nas margens.",
+      "nl": "Uitgeklapt tijdens een rit staat het aftellen onder het label en wordt er aan de randen niets meer afgesneden.",
+      "pl": "Po rozwinięciu w trakcie podróży odliczanie stoi pod swoim opisem i nic nie jest ucinane przy krawędziach.",
+      "uk": "Під час поїздки в розгорнутому вигляді зворотний відлік стоїть під підписом, і по краях більше нічого не обрізається.",
+      "ro": "Deschisă în timpul călătoriei, numărătoarea inversă stă sub eticheta ei și nimic nu mai e tăiat la margini.",
+      "cs": "Po rozbalení během cesty je odpočet pod svým popiskem a na okrajích se už nic neořezává.",
+      "sv": "Utfälld under resan står nedräkningen under sin etikett och inget klipps längre av vid kanterna.",
+      "el": "Όταν το ανοίγεις στη διαδρομή, η αντίστροφη μέτρηση είναι κάτω από την ετικέτα της και τίποτα δεν κόβεται στις άκρες.",
+      "hu": "Utazás közben kinyitva a visszaszámlálás a felirata alatt áll, és a széleken semmi sem vágódik le.",
+      "tr": "Yolculuk sırasında açtığında geri sayım etiketinin altında durur ve kenarlarda artık hiçbir şey kesilmez.",
+      "hr": "Otvoren tijekom vožnje, odbrojavanje stoji ispod svoje oznake i na rubovima se više ništa ne odsijeca.",
+      "sl": "Ko ga med vožnjo razpreš, je odštevanje pod svojo oznako in na robovih ni nič več odrezano.",
+      "bg": "Отворен по време на пътуване, обратното броене стои под надписа си и по краищата нищо не се отрязва."
+     }
+    }
+   ]
+  },
+  {
+   "build": 175,
+   "version": "1.3",
+   "date": "2026-12-18",
+   "notes": {
+    "en": [
+     "Commutes: a saved connection gets weekdays and an arrival time; Publit tells you when to leave and warns about delays or cancellations, and suggests commutes from your trips.",
+     "Live trip: if a ride is cancelled, a change fails or the trip runs late, Publit offers a better way from the stops ahead.",
+     "Live trip: “Still on board” keeps the ride on screen when your location is unsure, until you get off.",
+     "Nearby: “Next departure first” sorts stops by what you can still catch; the search finds lines by name."
+    ],
+    "de": [
+     "Pendelstrecken: Gespeicherte Verbindungen bekommen Wochentage und Ankunftszeit; Publit sagt, wann du losgehen musst, warnt vor Verspätung oder Ausfall und schlägt Pendelstrecken aus deinen Fahrten vor.",
+     "Live-Fahrt: Fällt eine Fahrt aus, klappt ein Umstieg nicht oder wird die Reise spät, bietet Publit einen besseren Weg ab den nächsten Halten an.",
+     "Live-Fahrt: „Sitze noch drin“ hält die Fahrt auf dem Schirm, wenn der Standort unsicher ist, bis du aussteigst.",
+     "In der Nähe: „Nächste Abfahrt zuerst“ sortiert Haltestellen nach dem, was du noch erreichst; die Suche findet Linien per Name."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Commutes",
+      "de": "Pendelstrecken",
+      "fr": "Trajets quotidiens",
+      "it": "Tragitti abituali",
+      "es": "Trayectos habituales",
+      "pt-PT": "Trajetos habituais",
+      "nl": "Woon-werkritten",
+      "pl": "Dojazdy",
+      "uk": "Щоденні поїздки",
+      "ro": "Navete",
+      "cs": "Dojíždění",
+      "sv": "Pendling",
+      "el": "Καθημερινές διαδρομές",
+      "hu": "Ingázás",
+      "tr": "Günlük yolculuklar",
+      "hr": "Svakodnevna putovanja",
+      "sl": "Vsakodnevne poti",
+      "bg": "Ежедневни пътувания"
+     },
+     "text": {
+      "en": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays or cancellations.",
+      "de": "Mach eine gespeicherte Verbindung zur Pendelstrecke: Publit sagt dir, wann du losgehen musst, und warnt früh vor Verspätung oder Ausfall.",
+      "fr": "Faites d’un trajet enregistré un trajet quotidien : Publit vous dit quand partir et vous prévient tôt des retards ou suppressions.",
+      "it": "Trasforma un collegamento salvato in un tragitto abituale: Publit ti dice quando uscire e ti avvisa presto di ritardi o cancellazioni.",
+      "es": "Convierte una conexión guardada en un trayecto habitual: Publit te dice cuándo salir y te avisa pronto de retrasos o cancelaciones.",
+      "pt-PT": "Torne uma ligação guardada num trajeto habitual: o Publit diz-lhe quando sair e avisa cedo de atrasos ou supressões.",
+      "nl": "Maak van een bewaarde verbinding een woon-werkrit: Publit zegt wanneer je moet vertrekken en waarschuwt vroeg voor vertraging of uitval.",
+      "pl": "Zrób z zapisanego połączenia dojazd: Publit powie, kiedy wyjść, i wcześnie ostrzeże przed opóźnieniem lub odwołaniem.",
+      "uk": "Зробіть збережене сполучення щоденною поїздкою: Publit підкаже, коли виходити, і завчасно попередить про затримку чи скасування.",
+      "ro": "Transformă o legătură salvată în navetă: Publit îți spune când să pleci și te avertizează din timp despre întârzieri sau anulări.",
+      "cs": "Udělejte z uloženého spojení dojíždění: Publit vám řekne, kdy vyrazit, a včas upozorní na zpoždění nebo zrušení.",
+      "sv": "Gör en sparad förbindelse till pendling: Publit säger när du ska gå och varnar tidigt för förseningar eller inställda turer.",
+      "el": "Κάντε μια αποθηκευμένη σύνδεση καθημερινή διαδρομή: το Publit σας λέει πότε να ξεκινήσετε και σας ειδοποιεί νωρίς για καθυστερήσεις ή ακυρώσεις.",
+      "hu": "Tegyél egy mentett kapcsolatot ingázássá: a Publit megmondja, mikor indulj, és időben figyelmeztet késésre vagy kimaradásra.",
+      "tr": "Kayıtlı bir bağlantıyı günlük yolculuk yapın: Publit ne zaman çıkmanız gerektiğini söyler, gecikme veya iptalleri erkenden bildirir.",
+      "hr": "Pretvori spremljenu vezu u svakodnevno putovanje: Publit ti kaže kada krenuti i rano upozorava na kašnjenja ili otkazivanja.",
+      "sl": "Shranjeno povezavo spremeni v vsakodnevno pot: Publit ti pove, kdaj kreniti, in te zgodaj opozori na zamude ali odpovedi.",
+      "bg": "Направете запазена връзка ежедневно пътуване: Publit ви казва кога да тръгнете и рано предупреждава за закъснения или отменени курсове."
+     }
+    },
+    {
+     "symbol": "arrow.triangle.branch",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "A better way when plans change",
+      "de": "Bessere Wege, wenn etwas schiefgeht",
+      "fr": "Un meilleur trajet en cas d’imprévu",
+      "it": "Una via migliore se qualcosa va storto",
+      "es": "Una ruta mejor si algo falla",
+      "pt-PT": "Um caminho melhor se algo correr mal",
+      "nl": "Een betere route als het misgaat",
+      "pl": "Lepsza droga, gdy coś się psuje",
+      "uk": "Кращий шлях, коли щось іде не так",
+      "ro": "Un drum mai bun când ceva nu merge",
+      "cs": "Lepší cesta, když něco nevyjde",
+      "sv": "Ett bättre sätt när något går fel",
+      "el": "Καλύτερη διαδρομή όταν κάτι πάει στραβά",
+      "hu": "Jobb út, ha valami közbejön",
+      "tr": "Bir şeyler ters gidince daha iyi yol",
+      "hr": "Bolji put kad nešto pođe po zlu",
+      "sl": "Boljša pot, ko gre kaj narobe",
+      "bg": "По-добър път, когато нещо се обърка"
+     },
+     "text": {
+      "en": "If a ride is cancelled, a change won’t work or your trip runs late, the live trip offers a better way from the stops ahead.",
+      "de": "Fällt eine Fahrt aus, klappt ein Umstieg nicht oder wird die Reise spät, schlägt die Live-Fahrt einen besseren Weg ab den nächsten Halten vor.",
+      "fr": "Si un trajet est supprimé, une correspondance compromise ou votre voyage en retard, le trajet en direct propose un meilleur chemin depuis les arrêts suivants.",
+      "it": "Se una corsa è cancellata, una coincidenza salta o il viaggio è in ritardo, il viaggio dal vivo propone una via migliore dalle fermate successive.",
+      "es": "Si se cancela un trayecto, un transbordo no sale o el viaje va con retraso, el viaje en directo propone una ruta mejor desde las próximas paradas.",
+      "pt-PT": "Se uma viagem for suprimida, um transbordo falhar ou a viagem atrasar, a viagem em direto propõe um caminho melhor a partir das próximas paragens.",
+      "nl": "Valt een rit uit, lukt een overstap niet of loopt je reis uit, dan stelt de live rit een betere route voor vanaf de volgende haltes.",
+      "pl": "Gdy kurs zostanie odwołany, przesiadka się nie uda lub podróż się opóźni, podróż na żywo zaproponuje lepszą drogę z kolejnych przystanków.",
+      "uk": "Якщо рейс скасовано, пересадка не вдається або поїздка запізнюється, поїздка наживо запропонує кращий шлях від наступних зупинок.",
+      "ro": "Dacă o cursă e anulată, o legătură nu reușește sau călătoria întârzie, călătoria live propune un drum mai bun de la stațiile următoare.",
+      "cs": "Když spoj odpadne, přestup nevyjde nebo se cesta zpozdí, živá jízda nabídne lepší cestu z dalších zastávek.",
+      "sv": "Ställs en tur in, går ett byte inte eller blir resan sen, föreslår resan live ett bättre sätt från hållplatserna framför dig.",
+      "el": "Αν ακυρωθεί ένα δρομολόγιο, χαθεί μια μετεπιβίβαση ή το ταξίδι καθυστερεί, το ζωντανό ταξίδι προτείνει καλύτερη διαδρομή από τις επόμενες στάσεις.",
+      "hu": "Ha egy járat kimarad, egy átszállás nem jön össze vagy késik az út, az élő út jobb utat ajánl a következő megállóktól.",
+      "tr": "Bir sefer iptal olursa, aktarma tutmazsa ya da yolculuk gecikirse canlı yolculuk sonraki duraklardan daha iyi bir yol önerir.",
+      "hr": "Ako je vožnja otkazana, presjedanje ne uspije ili putovanje kasni, vožnja uživo predlaže bolji put od sljedećih stanica.",
+      "sl": "Če vožnja odpade, prestop ne uspe ali pot zamuja, vožnja v živo predlaga boljšo pot od naslednjih postaj.",
+      "bg": "Ако курс е отменен, прекачване не става или пътуването закъснява, пътуването на живо предлага по-добър път от следващите спирки."
+     }
+    },
+    {
+     "symbol": "clock",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Next departure first",
+      "de": "Nächste Abfahrt zuerst",
+      "fr": "Prochain départ d’abord",
+      "it": "Prima la prossima partenza",
+      "es": "Primero la próxima salida",
+      "pt-PT": "Próxima partida primeiro",
+      "nl": "Eerstvolgend vertrek eerst",
+      "pl": "Najpierw najbliższy odjazd",
+      "uk": "Спершу найближчий рейс",
+      "ro": "Mai întâi următoarea plecare",
+      "cs": "Nejdřív nejbližší odjezd",
+      "sv": "Nästa avgång först",
+      "el": "Πρώτα η επόμενη αναχώρηση",
+      "hu": "Előbb a következő indulás",
+      "tr": "Önce sıradaki kalkış",
+      "hr": "Prvo sljedeći polazak",
+      "sl": "Najprej naslednji odhod",
+      "bg": "Първо следващото тръгване"
+     },
+     "text": {
+      "en": "Nearby can sort stops by what you can still catch, and the search there finds lines by name, such as U6.",
+      "de": "In der Nähe sortiert Haltestellen auf Wunsch nach dem, was du noch erreichst, und die Suche dort findet Linien per Name, etwa U6.",
+      "fr": "À proximité peut trier les arrêts selon ce que vous pouvez encore attraper, et sa recherche trouve les lignes par leur nom, comme U6.",
+      "it": "Nelle vicinanze può ordinare le fermate per ciò che puoi ancora prendere, e la ricerca trova le linee per nome, come U6.",
+      "es": "Cerca puede ordenar las paradas por lo que aún puedes alcanzar, y su búsqueda encuentra líneas por nombre, como U6.",
+      "pt-PT": "Por perto pode ordenar as paragens pelo que ainda consegue apanhar, e a pesquisa encontra linhas pelo nome, como U6.",
+      "nl": "In de buurt kan haltes sorteren op wat je nog haalt, en de zoekfunctie daar vindt lijnen op naam, zoals U6.",
+      "pl": "W pobliżu może sortować przystanki według tego, co jeszcze zdążysz złapać, a wyszukiwarka znajduje linie po nazwie, np. U6.",
+      "uk": "Поруч може сортувати зупинки за тим, на що ви ще встигаєте, а пошук там знаходить лінії за назвою, як-от U6.",
+      "ro": "În apropiere poate sorta stațiile după ce mai poți prinde, iar căutarea de acolo găsește linii după nume, cum ar fi U6.",
+      "cs": "V okolí umí řadit zastávky podle toho, co ještě stihnete, a hledání tam najde linky podle názvu, třeba U6.",
+      "sv": "I närheten kan sortera hållplatser efter vad du hinner med, och sökningen där hittar linjer efter namn, som U6.",
+      "el": "Το Κοντά μπορεί να ταξινομεί τις στάσεις με βάση ό,τι προλαβαίνετε ακόμη, και η αναζήτηση βρίσκει γραμμές με το όνομα, όπως U6.",
+      "hu": "A Közelben a megállókat aszerint is rendezheti, mit éred még el, és az ottani keresés név szerint is megtalálja a vonalakat, például az U6-ot.",
+      "tr": "Yakında durakları hâlâ yetişebileceklerinize göre sıralayabilir, oradaki arama da hatları adıyla bulur, örneğin U6.",
+      "hr": "U blizini može poredati stanice prema onome što još stigneš, a pretraga tamo pronalazi linije po imenu, npr. U6.",
+      "sl": "V bližini lahko razvrsti postaje po tem, kar še ujameš, iskanje tam pa najde linije po imenu, npr. U6.",
+      "bg": "Наблизо може да подрежда спирките по това, което още можете да хванете, а търсенето там намира линии по име, например U6."
+     }
+    }
+   ]
+  },
+  {
    "build": 174,
    "version": "1.3",
    "date": "2026-12-17",

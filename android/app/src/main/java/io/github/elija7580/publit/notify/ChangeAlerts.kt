@@ -13,6 +13,7 @@ import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.ChangeWatch
 import io.github.elija7580.publit.data.DelayHistory
 import io.github.elija7580.publit.data.DelayHistoryStore
+import io.github.elija7580.publit.data.Reroute
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.SmartRouting
 import io.github.elija7580.publit.data.TripLearning
@@ -24,8 +25,18 @@ import java.time.Instant
  * stop (still on the feeder) or from here, to the destination, leaving now. On the device only.
  */
 object ChangeRiskNotifier {
-    fun follow(ctx: Context, trip: SavedTrip, here: LatLon? = null, speed: Double? = null, now: Instant = Instant.now()) {
+    /** `skip`: changes that already got a concrete offer of another way (#446, `RerouteNotifier`). */
+    fun follow(ctx: Context, trip: SavedTrip, here: LatLon? = null, speed: Double? = null, now: Instant = Instant.now(), skip: Set<String> = emptySet()) {
         if (!SmartRouting.isEnabled || !ChangeWatch.isEnabled) return
+        for (c in ChangeWatch.due(changes(trip, here, speed, now), ChangeWatch.warned(), now)) {
+            ChangeWatch.markWarned(c)
+            if (ChangeWatch.key(c) in skip) continue
+            post(ctx, c, trip, here, now)
+        }
+    }
+
+    /** The trip's changes with live data; on foot with the chance from where the user is. */
+    fun changes(trip: SavedTrip, here: LatLon?, speed: Double?, now: Instant): List<SmartRouting.Change> {
         var changes = SmartRouting.changes(trip.itinerary, now)
         if (here != null) {
             val pace = speed ?: SmartRouting.prefs?.getFloat(SmartRouting.MEASURED_SPEED, 0f)?.toDouble()?.takeIf { it > 0.3 } ?: 1.3
@@ -34,10 +45,7 @@ object ChangeRiskNotifier {
                 ChangeWatch.onFoot(c, here, now, pace, table)?.let { p -> c.copy(chance = minOf(c.chance, p), onFoot = p < ChangeWatch.THRESHOLD) } ?: c
             }
         }
-        for (c in ChangeWatch.due(changes, ChangeWatch.warned(), now)) {
-            ChangeWatch.markWarned(c)
-            post(ctx, c, trip, here, now)
-        }
+        return changes
     }
 
     private fun post(ctx: Context, c: SmartRouting.Change, trip: SavedTrip, here: LatLon?, now: Instant) {
@@ -56,6 +64,76 @@ object ChangeRiskNotifier {
         val n = TripNotifications.builder(ctx, "reminders", L10n.t("Change at risk"), ChangeWatch.message(c), trip.id).setContentIntent(tap).build()
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(("changerisk|$key").hashCode(), n) }
     }
+}
+
+/** Offers of another way for running trips (#446), while the app runs: the live trip shows the current one. */
+object RerouteStore {
+    private val shown = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Reroute.Suggestion>>(emptyMap())
+    val suggestions: kotlinx.coroutines.flow.StateFlow<Map<String, Reroute.Suggestion>> = shown
+
+    /** The offer for a trip while its first ride can still be caught. */
+    fun current(map: Map<String, Reroute.Suggestion>, tripId: String, now: Instant = Instant.now()): Reroute.Suggestion? =
+        map[tripId]?.takeIf { s -> s.option.firstDeparture?.let { it > now } == true }
+
+    fun set(s: Reroute.Suggestion) { shown.value = shown.value + (s.tripId to s) }
+
+    /** "Keep my trip": gone, and quiet for a while (`Reroute.shouldOffer`). */
+    fun dismiss(tripId: String, now: Instant = Instant.now()) {
+        Reroute.memory(tripId)?.let { m -> Reroute.remember(tripId, m.copy(dismissedAt = now.epochSecond)) }
+        forget(tripId)
+    }
+
+    fun forget(tripId: String) { shown.value = shown.value - tripId }
+}
+
+/**
+ * Looks for another way when the rest of a running trip goes wrong (port of iOS `RerouteNotifier`, #446) and tells
+ * with the way, its arrival and the reason: on the live trip and as a notification (when allowed). Runs with every
+ * live refresh before `ChangeRiskNotifier.follow`, which leaves out its general warning for a change with an offer.
+ */
+object RerouteNotifier {
+    private val lastSearch = HashMap<String, Long>()
+
+    /** Returns the change keys (`ChangeWatch.key`) that got an offer. */
+    suspend fun follow(ctx: Context, client: io.github.elija7580.publit.data.TransitousClient, trip: SavedTrip,
+                       here: LatLon? = null, now: Instant = Instant.now()): Set<String> {
+        if (!SmartRouting.isEnabled || !Reroute.isEnabled) return emptySet()
+        val itin = trip.itinerary
+        val dest = itin.legs.lastOrNull()?.to ?: return emptySet()
+        val found = Reroute.reason(itin, ChangeRiskNotifier.changes(trip, here, null, now), now)
+        if (found == null) { RerouteStore.forget(trip.id); return emptySet() }
+        val (reason, change) = found
+        val handled = change?.let { setOf(ChangeWatch.key(it)) } ?: emptySet()
+        synchronized(lastSearch) {
+            val last = lastSearch[trip.id]
+            if (last != null && now.epochSecond - last < Reroute.SEARCH_EVERY) return emptySet()
+            lastSearch[trip.id] = now.epochSecond
+        }
+        val origins = Reroute.origins(itin, change, here, now)
+        if (origins.isEmpty()) return emptySet()
+        val results = origins.mapNotNull { o ->
+            runCatching { o to client.plan(o.coordinate, dest.coordinate, o.time, false, fromStop = o.stopId).itineraries }.getOrNull()
+        }
+        val best = Reroute.pick(results, itin, reason, change?.outgoing, now) ?: return emptySet()
+        val s = Reroute.Suggestion(trip.id, reason, best.first, best.second, now)
+        val memory = Reroute.memory(trip.id)
+        val offer = Reroute.shouldOffer(s.option.endTime, s.key, memory, now)
+        if (memory?.dismissedAt == null || offer) RerouteStore.set(s)
+        if (!offer) return handled
+        Reroute.remember(trip.id, Reroute.Memory(s.option.endTime.epochSecond, now.epochSecond, s.key))
+        post(ctx, s, change)
+        return handled
+    }
+
+    private fun post(ctx: Context, s: Reroute.Suggestion, change: SmartRouting.Change?) {
+        if (!TripNotifications.allowed(ctx)) return
+        val n = TripNotifications.builder(ctx, "reminders", Reroute.title(s.reason), Reroute.body(s), s.tripId).build()
+        // Same id as the general change warning: the offer replaces it.
+        val id = change?.let { "changerisk|${ChangeWatch.key(it)}" } ?: "reroute|${s.tripId}"
+        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(id.hashCode(), n) }
+    }
+
+    fun forget(tripId: String) { synchronized(lastSearch) { lastSearch.remove(tripId) }; RerouteStore.forget(tripId) }
 }
 
 /** Location fixes of a started trip → learning (no track kept) and change alerts on foot. */

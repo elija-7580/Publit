@@ -58,6 +58,14 @@ struct ReleaseStory: Sendable, Identifiable {
         case cityBuses
         /// Line badges, each drawing its line in the same colour.
         case lineColours
+        /// A saved commute: "Leave in" counts down, then a delay comes in and the time to leave moves with it.
+        case commute
+        /// A ride ahead is cancelled and a better way from the next stop appears.
+        case reroute
+        /// Your own numbers count up and the months grow as bars.
+        case statistics
+        /// The vehicles around you; the one you sit in is picked and "Where to now?" follows.
+        case onBoard
     }
 
     /// Where "Try it" leads.
@@ -111,36 +119,31 @@ struct ReleaseStory: Sendable, Identifiable {
     static let all: [ReleaseStory] = [
         ReleaseStory(
             // Covers all TestFlight builds of 1.3 (the stable release, Elijá 06.12.2026); App Store users come from 1.2 (build 126).
-            // Refreshed for the store release with build 169 (Elijá 15.12.2026): statistics, changes, hidden lines and more under "Also new".
+            // Rebuilt for the store release with build 177 (Elijá 20.12.2026: "really only the new features"): every card is a
+            // feature 1.2 did not have, no redesigns (tiles, colours) and nothing 1.2 already had (stops in between).
+            // Build 179: "every bus on the map" left the story too (Elijá 20.12.2026).
             // At most five cards (concept "Update-Screen"); the rest is listed under "Also new".
-            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 169,
-            headline: "Everything at a glance.",
-            thanks: "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
-            fixCount: 19,
+            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 179,
+            headline: "Made for every day.",
+            thanks: "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+            fixCount: 23,
             cards: [
-                Card(id: "live-tiles", symbol: "rectangle.stack", credit: .testers,
-                     title: "Your trip in tiles.",
-                     text: "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
-                     demo: .liveTiles, target: nil),
-                Card(id: "route-tiles", symbol: "slider.horizontal.3", credit: .community,
-                     title: "Route options at a glance.",
-                     text: "Modes, walking and changes as tiles you tap, instead of long lists.",
-                     demo: .routeTiles, target: .plan),
-                Card(id: "city-buses", symbol: "bus.fill", credit: .community,
-                     title: "Every bus on the map.",
-                     text: "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
-                     demo: .cityBuses, target: .nearby),
-                Card(id: "plan-sections", symbol: "point.topleft.down.to.point.bottomright.curvepath", credit: .community,
-                     title: "Plan in sections.",
-                     text: "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
-                     demo: .sections(stops: ["Wien", "Salzburg", "München", "Zürich"],
-                                     rides: ["RJX 162 · 2 h 22", "RJ 63 · 1 h 31", "EC 195 · 3 h 32"],
-                                     overnight: 1, arriveBy: "18:00"),
-                     target: .plan),
-                Card(id: "line-colours", symbol: "paintpalette", credit: .testers,
-                     title: "Lines in their own colours.",
-                     text: "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
-                     demo: .lineColours, target: .nearby),
+                Card(id: "commute", symbol: "calendar", credit: .community,
+                     title: "Your commute, watched.",
+                     text: "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+                     demo: .commute, target: nil),
+                Card(id: "reroute", symbol: "arrow.triangle.branch", credit: .community,
+                     title: "A better way, in time.",
+                     text: "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+                     demo: .reroute, target: nil),
+                Card(id: "statistics", symbol: "chart.bar.xaxis", credit: .community,
+                     title: "Your own statistics.",
+                     text: "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+                     demo: .statistics, target: nil),
+                Card(id: "on-board", symbol: "tram.fill", credit: .new,
+                     title: "Already on board?",
+                     text: "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+                     demo: .onBoard, target: .nearby),
             ],
             fixes: [
                 "Routes no longer load forever now and then.",
@@ -150,12 +153,12 @@ struct ReleaseStory: Sendable, Identifiable {
                 "A saved trip without rides no longer closes the app.",
             ],
             alsoNew: [
-                "Your statistics and your year in review, computed on your device.",
-                "Changes that work: at least two minutes, checked with the real walk.",
                 "Hide a line you never take.",
                 "Swipe a ride for the next one or another way.",
-                "“I'm already on board” finds your vehicle, also when it runs late.",
+                "Nearby can put the next departure first and finds lines by name.",
+                "Quick filters and a return trip in one tap.",
                 "Notes from Publit, such as a timetable change, at the top of Nearby.",
+                "Publit in CarPlay, and iCloud keeps your devices in sync.",
             ]),
         ReleaseStory(
             // Only what is new since the last TestFlight builds (feedback on build 118: "not everything in

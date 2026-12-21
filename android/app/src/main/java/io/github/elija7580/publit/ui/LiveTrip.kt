@@ -104,6 +104,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // "Wrong vehicle?" / "Missed your stop?" from the ride watch (iOS RideCheckRow, Publit#273): replaces the general card.
     val rideNotices by io.github.elija7580.publit.notify.RideWatch.notices.collectAsState()
     val rideNotice = rideNotices[trip.id]
+    // #446: another way from the stops ahead, found while the rest of the trip goes wrong.
+    val reroutes by io.github.elija7580.publit.notify.RerouteStore.suggestions.collectAsState()
     // Caught an earlier or later run than planned: the trip follows it now (iOS RunSwitchRow, Publit#306).
     val runSwitches by io.github.elija7580.publit.notify.RunSwitchWatch.switched.collectAsState()
     val runSwitch = io.github.elija7580.publit.notify.RunSwitchWatch.notice(runSwitches, trip.id, now)
@@ -219,6 +221,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                     if (runSwitch != null) item("runswitch") { RunSwitchCard(store, trip, runSwitch) }
                     if (rideNotice != null) item("ridecheck") {
                         RideCheckCard(client, store, trip, rideNotice, here, onPlanFromVehicle)
+                    } else if (index == live && io.github.elija7580.publit.notify.RerouteStore.current(reroutes, trip.id, now) != null) item("reroute") {
+                        val r = io.github.elija7580.publit.notify.RerouteStore.current(reroutes, trip.id, now)!!
+                        AlternativesCard(client, store, trip, io.github.elija7580.publit.data.Reroute.title(r.reason), here, offered = listOf(r.option),
+                            note = if (r.origin.getOff) L10n.f("Get off at %@", r.origin.name) else null,
+                            onKeep = { io.github.elija7580.publit.notify.RerouteStore.dismiss(trip.id) })
                     } else if (wrongMessage != null) item("wrong") {
                         AlternativesCard(client, store, trip, wrongMessage, risk?.incoming?.to?.coordinate ?: here)
                     } else if (fasterWays.isNotEmpty()) item("faster") {

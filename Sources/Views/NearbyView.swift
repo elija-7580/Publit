@@ -172,6 +172,15 @@ struct NearbyView: View {
         return stops.min { ($0.distance ?? .infinity) < ($1.distance ?? .infinity) }?.id
     }
 
+    /// The commute for the card at the top (its connection must still be saved).
+    private var commuteToday: (connection: SavedConnection, snapshot: CommuteSnapshot)? {
+        let store = CommuteStore.shared
+        let saved = favorites.connections.filter { store.commute(for: $0.id) != nil }
+        guard !saved.isEmpty, let pick = CommuteSchedule.card(store.snapshots, ids: Set(saved.map(\.id)), now: Date()),
+              let connection = saved.first(where: { $0.id == pick.id }) else { return nil }
+        return (connection, pick.snapshot)
+    }
+
     /// The board: where to, your next trip, notes, mode chips and the stations with their departures.
     /// With `hero` the map is the picture at its top.
     private func board(hero: Bool) -> some View {
@@ -180,6 +189,13 @@ struct NearbyView: View {
             goSection(search: true)
             activeTripSection
             OfflineNote()
+            // Smart Commute (#444): the next planned commute, when to leave and whether its ride is late.
+            if let today = commuteToday {
+                CommuteTodayCard(connection: today.connection, snapshot: today.snapshot) {
+                    app.route(today.connection, arriveBy: today.snapshot.target)
+                }
+                .coverageRow()
+            }
             // A notice from Publit to everyone (publit.eu/hinweise), until it is closed or expires.
             if let notice = notices.current() {
                 PublitNoticeCard(notice: notice) {

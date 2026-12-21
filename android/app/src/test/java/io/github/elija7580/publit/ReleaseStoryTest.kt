@@ -74,17 +74,14 @@ class ReleaseStoryTest {
 
     @Test fun the14StoryAsOnIos() {
         assertEquals("1.3", story14.version)
-        assertEquals(listOf("live-tiles", "route-tiles", "city-buses", "plan-sections", "line-colours"), story14.cards.map { it.id })
-        assertEquals(19, story14.fixCount)
-        assertEquals(11, story14.newCount)
-        assertEquals(5, story14.requestedCount)
-        val sections = story14.cards.first { it.id == "plan-sections" }.demo as ReleaseStory.Demo.Sections
-        assertEquals("one ride per section", sections.stops.size - 1, sections.rides.size)
-        val night = sections.overnight ?: throw AssertionError("a night on the way")
-        assertTrue("the night is at a stop in between", night in 1 until sections.stops.lastIndex)
-        assertEquals("18:00", sections.arriveBy)
+        // Only features 1.2 did not have (Elijá, 20.12.2026).
+        assertEquals(listOf("commute", "reroute", "statistics", "on-board"), story14.cards.map { it.id })
+        assertEquals(23, story14.fixCount)
+        assertEquals(10, story14.newCount)
+        assertEquals(3, story14.requestedCount)
+        assertSame(ReleaseStory.Demo.Commute, story14.cards.first().demo)
         val english = story14.texts.joinToString(" ")
-        listOf("Apple", "Siri", "iPhone", "Shortcuts").forEach { assertFalse(it, english.contains(it)) }
+        listOf("Apple", "Siri", "iPhone", "Shortcuts", "CarPlay", "iCloud").forEach { assertFalse(it, english.contains(it)) }
     }
 
     @Test fun storiesAreNewestFirst() {

@@ -5,6 +5,7 @@
 (state PENDING_DEVELOPER_RELEASE). Without RELEASE=1 it only reports. Only with Elija's OK.
 With WITHDRAW=1 it does the opposite: it takes the approved version back (Developer Rejected), so a newer
 build and new store texts can go in under the same version number (release_submit.py then attaches them).
+A version that still waits for review (or is in review) is taken out of review the same way (Elijá 20.12.2026).
 
 env: KEY_ID, ISSUER_ID, P8 (App Store Connect API key), RELEASE or WITHDRAW (optional "1"). Writes report.txt.
 """
@@ -41,6 +42,28 @@ def main():
     app = rs.call("GET", f"/v1/apps?filter[bundleId]={BUNDLE}").json()["data"][0]["id"]
     versions = rs.call("GET", f"/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=10").json()["data"]
     waiting = [v for v in versions if v["attributes"]["appStoreState"] == "PENDING_DEVELOPER_RELEASE"]
+    if not waiting and os.environ.get("WITHDRAW") == "1":
+        # Not approved yet but still waiting for (or in) review: cancel the review submission, so the version
+        # becomes editable again (Developer Rejected) and release_submit.py can attach a newer build.
+        in_review = [v for v in versions if v["attributes"]["appStoreState"] in ("WAITING_FOR_REVIEW", "IN_REVIEW")]
+        if in_review:
+            name = in_review[0]["attributes"]["versionString"]
+            subs = rs.call("GET", f"/v1/apps/{app}/reviewSubmissions?filter[platform]=IOS"
+                                  "&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES").json().get("data", [])
+            if not subs:
+                rs.log("ERROR: no open review submission found for", name, "- cancel it in App Store Connect")
+                return
+            for sub in subs:
+                r = rs.call("PATCH", f"/v1/reviewSubmissions/{sub['id']}",
+                            {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"canceled": True}}})
+                rs.log("cancel review of", name, sub["id"], r.status_code, "" if r.status_code < 300 else "ERROR")
+            for _ in range(20):
+                time.sleep(15)
+                state = rs.call("GET", f"/v1/appStoreVersions/{in_review[0]['id']}").json().get("data", {}).get("attributes", {}).get("appStoreState")
+                if state not in ("WAITING_FOR_REVIEW", "IN_REVIEW"):
+                    break
+            rs.log("state now", state)
+            return
     if not waiting:
         rs.log("nothing to release:", ", ".join(f'{v["attributes"]["versionString"]} {v["attributes"]["appStoreState"]}' for v in versions))
         return

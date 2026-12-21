@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,6 +64,7 @@ import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 /** The Saved tab (FavoritesView on iOS): Home and Work, lines, stops, places. */
@@ -76,6 +79,24 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
     val context = androidx.compose.ui.platform.LocalContext.current
     // The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
     var showSupport by remember { mutableStateOf(io.github.elija7580.publit.core.SupportNudge.shouldShow(context)) }
+    // Smart Commute (#444): commutes per connection, a learned regular trip, and the connection being set up.
+    val commutes = (context.applicationContext as? io.github.elija7580.publit.PublitApplication)?.commutes
+    var commuteTick by remember { mutableStateOf(0) }
+    var editing by remember { mutableStateOf<Pair<io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.Commute?>?>(null) }
+    val prefs = remember { context.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE) }
+    val tripState by trips.state.collectAsStateWithLifecycle()
+    val commuteMap = remember(commuteTick, s.connections) { commutes?.commutes().orEmpty() }
+    val suggestion = remember(tripState.travelLog.size, commuteTick, s.connections) {
+        if (commutes == null || !prefs.getBoolean(io.github.elija7580.publit.data.CommuteLearning.ENABLED, true)) null
+        else {
+            val skip = commutes.dismissed() + s.connections.filter { commuteMap[it.id] != null }
+                .map { io.github.elija7580.publit.data.CommuteLearning.key(it.from, it.to) }
+            io.github.elija7580.publit.data.CommuteLearning.suggest(tripState.travelLog, skip, Instant.now())
+        }
+    }
+    LaunchedEffect(s.connections) { commutes?.keepOnly(s.connections.map { it.id }.toSet()) }
+    val commuteScope = androidx.compose.runtime.rememberCoroutineScope()
+    val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item("title") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -99,9 +120,30 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                         Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
                             KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
                             DropdownMenu(menu, { menu = false }) {
+                                // Commute from Home to Work and back, once both are set (iOS the same).
+                                val other = s.place(if (role == PlaceRole.HOME) PlaceRole.WORK else PlaceRole.HOME)
+                                if (other != null) DropdownMenuItem({ Text(L10n.t("Commute")) }, {
+                                    menu = false
+                                    editing = io.github.elija7580.publit.data.SavedConnection.of(p.name, p.coordinate, other.name, other.coordinate) to null
+                                })
                                 DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })
                                 DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.clear(role) })
                             }
+                        }
+                    }
+                }
+                // Smart Commute (#444) where people look for it: with Home and Work set and no commute between them yet,
+                // one row sets it up (Elijá 20.12.2026: "nowhere to see how it works"). iOS the same.
+                val home = s.place(PlaceRole.HOME)
+                val work = s.place(PlaceRole.WORK)
+                if (home != null && work != null) {
+                    val there = io.github.elija7580.publit.data.SavedConnection.of(home.name, home.coordinate, work.name, work.coordinate)
+                    val back = io.github.elija7580.publit.data.SavedConnection.of(work.name, work.coordinate, home.name, home.coordinate)
+                    if (commuteMap[there.id] == null && commuteMap[back.id] == null) {
+                        Divider()
+                        Box(Modifier.testTag("commuteSetUp")) {
+                            KeyRow(Icons.Filled.CalendarMonth, L10n.t("Set up a commute"),
+                                "${PlaceRole.HOME.title} → ${PlaceRole.WORK.title}", onClick = { editing = there to null })
                         }
                     }
                 }
@@ -147,18 +189,34 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 }
             }
         }
+        if (suggestion != null) item("commuteSuggestion") {
+            CommuteSuggestionCard(suggestion, open = {
+                // Its commute opens; Save there also saves the connection, with your saved place where one is close (iOS the same).
+                fun end(e: io.github.elija7580.publit.data.TravelLog.End): Pair<String, io.github.elija7580.publit.core.LatLon> {
+                    val near = s.items.minByOrNull { it.coordinate.distanceTo(e.coordinate) }?.takeIf { it.coordinate.distanceTo(e.coordinate) <= 250 }
+                    return if (near != null) near.name to near.coordinate else e.name to e.coordinate
+                }
+                val (fn, fc) = end(suggestion.from); val (tn, tc) = end(suggestion.to)
+                val c = io.github.elija7580.publit.data.SavedConnection.of(fn, fc, tn, tc)
+                editing = c to suggestion.commute
+            }, dismiss = { commutes?.dismiss(suggestion.key); commuteTick++ })
+        }
         if (s.connections.isNotEmpty()) item("connections") {
             Section(L10n.t("Connections")) {
                 s.connections.forEachIndexed { i, c ->
                     if (i > 0) Divider()
                     RemovableRow(onClick = { onConnection(c) }, onRemove = { store.removeConnection(c.id) },
-                        extra = listOf(L10n.t("Way back") to { onConnection(c.reversed) }) +
+                        extra = listOf(L10n.t("Way back") to { onConnection(c.reversed) }, L10n.t("Commute") to { editing = c to null }) +
                             moveActions(i, s.connections.size) { up -> store.moveConnection(i, up) }) {
                         Icon(Icons.Filled.Route, null, Modifier.size(20.dp), tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(c.fromName, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("→ " + c.toName, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            commuteMap[c.id]?.let { cm ->
+                                Text(io.github.elija7580.publit.data.CommuteSchedule.summary(cm), color = ink.muted, fontSize = 13.sp, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("commuteSummary"))
+                            }
                         }
                     }
                 }
@@ -218,6 +276,29 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 },
                 dismiss = { io.github.elija7580.publit.core.SupportNudge.dismiss(context); showSupport = false })
         }
+    }
+    editing?.let { (c, proposed) ->
+        CommuteSheet(c, commuteMap[c.id], proposed, currentBack = commuteMap[c.reversed.id], onSave = { cm, back ->
+            // A suggested connection is saved only now: Cancel leaves Saved as it was.
+            if (cm != null && !s.containsConnection(c)) store.toggle(c)
+            commutes?.set(c.id, cm)
+            // The way back is a commute of its own on the reversed connection (saved with it).
+            if (cm != null && back != null) {
+                if (!s.containsConnection(c.reversed)) store.toggle(c.reversed)
+                commutes?.set(c.reversed.id, back)
+                io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.reversed.id)
+            } else if (commuteMap[c.reversed.id] != null && (cm == null || back == null)) {
+                commutes?.set(c.reversed.id, null)
+                io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.reversed.id)
+            }
+            if (cm?.alerts == true && android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(context))
+                askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id)
+            io.github.elija7580.publit.notify.LineAlerts.schedule(context)
+            commuteScope.launch { runCatching { io.github.elija7580.publit.notify.CommuteAlerts.check(context) } }
+            commuteTick++
+            editing = null
+        }, onClose = { editing = null })
     }
 }
 
