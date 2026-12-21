@@ -95,9 +95,19 @@ def check(meta, s):
     assert weekdays == [1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0], "weekdays without Easter Monday"
 
 
+def check_catalogue():
+    def entry(area, trips, built="2027-03-22", until="2027-06-01"):
+        return {"id": area, "trips": trips, "built": built + "T03:00:00Z", "validUntil": until, "format": b.VERSION}
+    old = [entry("aa", 100, "2027-03-15"), entry("bb", 100, "2027-03-15"), entry("cc", 100, "2027-03-15"), entry("dd", 100, "2027-01-01", "2027-03-01")]
+    entries, warnings = b.catalogue([entry("aa", 90), entry("bb", 10), entry("ee", 5)], old, FIRST)
+    assert [(e["id"], e["trips"]) for e in entries] == [("aa", 90), ("bb", 100), ("cc", 100), ("ee", 5)]
+    assert len(warnings) == 2, "a shrunken and a missing area; one that has run out simply goes"
+
+
 if __name__ == "__main__":
     meta, sections, raw = make()
     check(meta, sections)
+    check_catalogue()
     for path in FIXTURES:
         if "--write" in sys.argv:
             os.makedirs(os.path.dirname(path), exist_ok=True)

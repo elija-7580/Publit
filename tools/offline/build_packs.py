@@ -4,7 +4,7 @@
 """Offline timetables for the apps: GTFS feeds of an area → one compact file the phone plans routes with.
 
     python3 build_packs.py --area at --out dist/ [--cache gtfs/] [--days 92]
-    python3 build_packs.py --catalog dist/
+    python3 build_packs.py --catalog dist/ [--previous old/catalog.json]
 
 Which feeds an area uses, and under which licence, stands in areas.json. Only feeds whose licence allows passing the
 data on are listed there. The feeds come from Transitous' public copies (https://api.transitous.org/gtfs/).
@@ -25,6 +25,7 @@ NONE = 0xFFFFFFFF
 UNIT = 10                       # seconds per step of a trip's running times
 TRANSFER_METRES = 500           # changes between stops on foot, as the crow flies
 TRANSFER_NEIGHBOURS = 24
+KEEP_SHARE = 0.6                # an edition with fewer trips than this share of the last one is not published
 MODES = ["WALK", "TRAM", "SUBWAY", "RAIL", "BUS", "FERRY", "CABLE_CAR", "AERIAL_LIFT", "FUNICULAR", "HIGHSPEED_RAIL",
          "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN", "COACH", "AIRPLANE", "OTHER"]
 
@@ -540,9 +541,11 @@ def write(area, out, cache, first, days):
     squeeze = zlib.compressobj(9, zlib.DEFLATED, -15)
     packed = squeeze.compress(raw) + squeeze.flush()
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, f"{area['id']}.pot"), "wb") as fh:
+    # Dated: an app that still holds last week's catalogue finds last week's file, never one its checksum does not fit.
+    file = f"{area['id']}-{re.sub('[^0-9]', '', meta['built'])[:12]}.pot"
+    with open(os.path.join(out, file), "wb") as fh:
         fh.write(packed)
-    entry = {**meta, "file": f"{area['id']}.pot", "format": VERSION, "bytes": len(packed), "unpacked": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+    entry = {**meta, "file": file, "format": VERSION, "bytes": len(packed), "unpacked": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
     with open(os.path.join(out, f"{area['id']}.json"), "w") as fh:
         json.dump(entry, fh, ensure_ascii=False)
     for sid, a in sections:
@@ -551,10 +554,31 @@ def write(area, out, cache, first, days):
     return entry
 
 
+# --- Catalogue --------------------------------------------------------------------------------------------------------
+
+def catalogue(new, previous, today):
+    """This week's areas, and last week's where this week has none or lost much of it (a feed that was missing for a
+    day must not take half a country off the phones). Returns the entries and what to look at."""
+    by_id, warnings = {e["id"]: e for e in new}, []
+    for old in previous:
+        if old["format"] != VERSION or old["validUntil"] <= today.isoformat():
+            continue
+        now = by_id.get(old["id"])
+        if now is None:
+            warnings.append(f"{old['id']}: not built, the edition of {old['built'][:10]} stays")
+        elif now["trips"] < KEEP_SHARE * old["trips"]:
+            warnings.append(f"{old['id']}: only {now['trips']} trips, {old['trips']} before; the edition of {old['built'][:10]} stays")
+        else:
+            continue
+        by_id[old["id"]] = old
+    return [by_id[k] for k in sorted(by_id)], warnings
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--area", action="append", default=[])
     p.add_argument("--catalog", metavar="DIR", help="write DIR/catalog.json from the areas built there")
+    p.add_argument("--previous", metavar="FILE", help="last week's catalogue: areas missing or much smaller now keep their old edition")
     p.add_argument("--out", default="dist")
     p.add_argument("--cache", default="gtfs")
     p.add_argument("--days", type=int, default=92)
@@ -565,10 +589,14 @@ def main():
     for name in a.area:
         write(areas[name], a.out, a.cache, first, a.days)
     if a.catalog:
-        entries = [json.load(open(os.path.join(a.catalog, f))) for f in sorted(os.listdir(a.catalog)) if f.endswith(".json") and f != "catalog.json"]
+        new = [json.load(open(os.path.join(a.catalog, f))) for f in sorted(os.listdir(a.catalog)) if f.endswith(".json") and f != "catalog.json"]
+        previous = json.load(open(a.previous))["areas"] if a.previous and os.path.exists(a.previous) else []
+        entries, warnings = catalogue(new, previous, dt.date.today())
         with open(os.path.join(a.catalog, "catalog.json"), "w") as fh:
             json.dump({"format": VERSION, "areas": entries}, fh, ensure_ascii=False)
         log(len(entries), "areas in the catalogue")
+        for w in warnings:
+            print("::warning title=Offline timetables::" + w)
 
 
 if __name__ == "__main__":

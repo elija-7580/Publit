@@ -1,0 +1,123 @@
+# Offline timetables for the apps (docs/offline-timetables.md): every week one file per country from open timetable
+# data, as assets of the release "offline-timetables". The apps read catalog.json there and download what a person
+# asks for. A country that fails or shrinks a lot keeps last week's edition.
+name: Offline timetables
+
+on:
+  schedule:
+    - cron: '23 2 * * 2'
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: 'Only these countries (e.g. "at de"); empty = all. The others keep their edition.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-timetables
+  cancel-in-progress: false
+
+env:
+  TAG: offline-timetables
+  # Transitous asks its users to say who they are.
+  OFFLINE_TIMETABLES_AGENT: Publit-offline-timetables/1.0 (+https://publit.eu)
+
+jobs:
+  areas:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          WANTED: ${{ inputs.areas }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          known = [a["id"] for a in json.load(open("tools/offline/areas.json"))["areas"]]
+          wanted = os.environ["WANTED"].replace(",", " ").split()
+          unknown = [w for w in wanted if w not in known]
+          assert not unknown, f"not in areas.json: {unknown}"
+          print("list=" + json.dumps(wanted or known))
+          PY
+
+  build:
+    needs: areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      # A few at a time: the feeds all come from one server run by volunteers.
+      max-parallel: 5
+      matrix:
+        area: ${{ fromJSON(needs.areas.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
+      - run: pip install -r tools/offline/requirements.txt
+      - run: python3 tools/offline/build_packs.py --area "${{ matrix.area }}" --out dist --cache "$RUNNER_TEMP/gtfs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timetable-${{ matrix.area }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: build
+    # Also when a country failed: the others go out, that one keeps its edition.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
+      - run: pip install -r tools/offline/requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { pattern: timetable-*, path: dist, merge-multiple: true }
+      - name: Catalogue
+        run: |
+          mkdir -p old
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" --pattern catalog.json --dir old || echo "no catalogue yet"
+          fi
+          python3 tools/offline/build_packs.py --catalog dist --previous old/catalog.json
+          python3 tools/offline/release_notes.py dist/catalog.json > notes.md
+      - name: Publish
+        run: |
+          # A pre-release: never "the latest release" of the app.
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --prerelease --latest=false --title "Offline timetables" --notes "" --target "$GITHUB_SHA"
+          files() { python3 -c 'import json,os,sys; [print(a["file"]) for p in sys.argv[1:] if os.path.exists(p) for a in json.load(open(p))["areas"]]' "$@" | sort -u; }
+          # First the files, then the catalogue that names them.
+          for f in $(files dist/catalog.json); do
+            if [ -f "dist/$f" ]; then gh release upload "$TAG" "dist/$f" --clobber; fi
+          done
+          gh release upload "$TAG" dist/catalog.json --clobber
+          gh release edit "$TAG" --notes-file notes.md --prerelease --latest=false
+          # Last week's files stay for phones that hold last week's catalogue; older ones go.
+          files dist/catalog.json old/catalog.json > keep.txt
+          gh release view "$TAG" --json assets --jq '.assets[].name' | grep '\.pot$' | sort -u > there.txt || true
+          comm -13 keep.txt there.txt | while read -r f; do gh release delete-asset "$TAG" "$f" --yes; done
+      - name: Is everything there?
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          base = f"https://github.com/{os.environ['GH_REPO']}/releases/download/{os.environ['TAG']}/"
+          areas = json.load(urllib.request.urlopen(base + "catalog.json"))["areas"]
+          for a in areas:
+              size = int(urllib.request.urlopen(urllib.request.Request(base + a["file"], method="HEAD")).headers["Content-Length"])
+              assert size == a["bytes"], f"{a['file']}: {size} bytes instead of {a['bytes']}"
+          print(len(areas), "countries,", sum(a["bytes"] for a in areas) // 1_000_000, "MB")
+          PY
