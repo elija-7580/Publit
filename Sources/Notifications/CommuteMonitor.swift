@@ -50,12 +50,12 @@ enum CommuteMonitor {
                   CommuteSchedule.needsSearch(snapshots[connection.id], target: target, now: now) else { continue }
             let res = try? await PlanBudget.$extra.withValue(true) {
                 try await TransitousClient.shared.plan(from: connection.from.coordinate, to: connection.to.coordinate,
-                                                       time: target, arriveBy: true,
+                                                       time: target, arriveBy: !commute.departs,
                                                        stops: PlanStops(from: connection.from.stopId, to: connection.to.stopId))
             }
             guard let routes = res?.itineraries, !routes.isEmpty else { continue }
             let old = snapshots[connection.id]
-            let outcome = CommuteWatch.decide(previous: old, routes: routes, target: target, now: now)
+            let outcome = CommuteWatch.decide(previous: old, routes: routes, target: target, now: now, commute: commute)
             var snap = outcome.snapshot
             snap?.checked = now
             snapshots[connection.id] = snap

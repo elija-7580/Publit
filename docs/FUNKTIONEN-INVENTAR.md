@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**356 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
+**357 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -117,7 +117,7 @@
 
 ## `Sources/Views/CommuteViews.swift`
 - Views: `CommuteSheet`, `CommuteSuggestionCard`, `CommuteTodayCard`
-- Sichtbare Texte: On these days Publit finds the connection that gets you there in time. · Days · Arrive by · Notifications · Way back · Arrive back by · Remove commute · Commute · Cancel · Save · Make this a commute? · You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late. · Not now · Today · Tomorrow · Your commute · Leave at %@ for %@ · %@ at %@ from %@, arrive %@. · %@ at %@ is cancelled · %@ is %lld min late
+- Sichtbare Texte: On these days Publit finds the connection that gets you there in time. · Days · Commute · Arrive by · Depart at · Line · Any line · Notifications · Leave at %@ for %@ · Way back · Remove commute · Cancel · Save · Make this a commute? · You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late. · Not now · Today · Tomorrow · Your commute · %@ at %@ from %@, arrive %@. · %@ at %@ is cancelled · %@ is %lld min late
 
 ## `Sources/Views/CompareRoutesMapView.swift`
 - Views: `CompareRoutesMapView`
@@ -220,8 +220,8 @@
 - Sichtbare Texte: Fare estimate · Fare information · Fares and tickets: %@
 
 ## `Sources/Views/FavoritesView.swift`
-- Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedStopRow`, `SavedConnectionRow`, `SupportNudgeCard`
-- Sichtbare Texte: Remove · Change · Set %@ · Set up a commute · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Commute · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
+- Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedStopRow`, `SavedConnectionRow`, `CommuteRow`, `SupportNudgeCard`
+- Sichtbare Texte: Remove · Change · Set %@ · Set up a commute · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Commute · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Remove commute · Edit · New commute · Commutes · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
 
 ## `Sources/Views/GoNowView.swift`
 - Views: `GoNowView`
@@ -229,7 +229,7 @@
 
 ## `Sources/Views/ItineraryDetailView.swift`
 - Views: `CompareMapView`, `ItineraryDetailView`, `RouteSummary`, `RouteMap`, `RouteMark`, `VehicleKindLine`, `LegRow`, `GetOffButton`, `StatusBanner`, `TimelineLegRow`, `TimelineEndRow`, `TimelineRail`, `LeaveHero`, `ViaPassageRow`
-- Sichtbare Texte: Destination · Driving times are without traffic and parking. · Steps · Next one · Go on another way · Return trip · Route · The connection could not be loaded. Check your connection and try again. · No later departure found. · Live · Cancelled · Rail replacement bus · Timetable · This trip is cancelled. · Pick up at %@ · Return at %@ · Rent in the provider's app · +%lld min · Reminder set · Remind me to get off · We'll notify you at %@. · This stop is less than two minutes away. · Allow notifications for Publit in Settings. · On time · Show on map · Line %@: all stops and map · Board at %@ · Get off at %@ · Service changes on this route · Take the next one · Change somewhere else · Arrive · Via %@
+- Sichtbare Texte: Destination · Driving times are without traffic and parking. · Steps · Next one · Go on another way · Return trip · Save as commute · Route · The connection could not be loaded. Check your connection and try again. · No later departure found. · Live · Cancelled · Rail replacement bus · Timetable · This trip is cancelled. · Pick up at %@ · Return at %@ · Rent in the provider's app · +%lld min · Reminder set · Remind me to get off · We'll notify you at %@. · This stop is less than two minutes away. · Allow notifications for Publit in Settings. · On time · Show on map · Line %@: all stops and map · Board at %@ · Get off at %@ · Service changes on this route · Take the next one · Change somewhere else · Arrive · Via %@
 
 ## `Sources/Views/LaunchSplash.swift`
 - Views: `LaunchSplash`

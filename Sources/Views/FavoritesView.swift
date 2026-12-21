@@ -13,6 +13,16 @@ struct FavoritesView: View {
     /// Smart Commute (#444): the connection whose commute is being set, and a learned regular trip.
     @State private var commuteFor: CommuteEdit?
     @State private var suggestion: CommuteLearning.Suggestion?
+    /// "New commute": pick the start, then the destination, then the commute sheet (each after the last sheet closed).
+    @State private var newCommute: NewCommuteStep?
+    @State private var newCommuteNext: NewCommuteStep?
+    @State private var newCommuteEdit: CommuteEdit?
+
+    private enum NewCommuteStep: Identifiable {
+        case from
+        case to(SavedPlace)
+        var id: String { if case .to(let p) = self { return "to|\(p.id)" } else { return "from" } }
+    }
 
     private struct CommuteEdit: Identifiable {
         let connection: SavedConnection
@@ -108,10 +118,12 @@ struct FavoritesView: View {
                 }
             }
 
-            if !favorites.connections.isEmpty {
+            commutesSection
+
+            if !plainConnections.isEmpty {
                 Section("Connections") {
-                    ForEach(favorites.connections) { c in
-                        Button { app.route(c) } label: { SavedConnectionRow(connection: c, commute: CommuteStore.shared.commute(for: c.id)) }
+                    ForEach(plainConnections) { c in
+                        Button { app.route(c) } label: { SavedConnectionRow(connection: c) }
                             .buttonStyle(.pressableRow)
                             .swipeActions(edge: .leading) {
                                 Button { app.route(c.reversed) } label: {
@@ -131,8 +143,10 @@ struct FavoritesView: View {
                                 .accessibilityIdentifier("commuteEdit")
                             }
                     }
-                    .onDelete { idx in favorites.removeConnections(idx.map { favorites.connections[$0].id }) }
-                    .onMove { favorites.moveConnections(fromOffsets: $0, toOffset: $1) }
+                    .onDelete { idx in favorites.removeConnections(idx.map { plainConnections[$0].id }) }
+                    // Moving needs the whole list; with commutes listed above it is the subset, so no moving then.
+                    .onMove(perform: plainConnections.count == favorites.connections.count
+                            ? { favorites.moveConnections(fromOffsets: $0, toOffset: $1) } : nil)
                 }
             }
 
@@ -240,6 +254,24 @@ struct FavoritesView: View {
                              if !favorites.containsConnection(from: c.from, to: c.to) { favorites.toggleConnection(from: c.from, to: c.to) }
                          } : nil)
         }
+        .sheet(item: $newCommute, onDismiss: {
+            if let next = newCommuteNext { newCommuteNext = nil; newCommute = next }
+            else if let edit = newCommuteEdit { newCommuteEdit = nil; commuteFor = edit }
+        }) { step in
+            switch step {
+            case .from:
+                PlaceSearchView(title: "Start", allowCurrentLocation: false) { endpoint in
+                    if case .place(let p) = endpoint { newCommuteNext = .to(p) }
+                }
+            case .to(let from):
+                PlaceSearchView(title: "Destination", allowCurrentLocation: false) { endpoint in
+                    if case .place(let p) = endpoint, p.id != from.id {
+                        newCommuteEdit = CommuteEdit(connection: SavedConnection(from: from, to: p),
+                                                     saveConnection: !favorites.containsConnection(from: from, to: p))
+                    }
+                }
+            }
+        }
         .task(id: "\(trips.travelLog.count)|\(CommuteStore.shared.commutes.count)|\(CommuteStore.shared.dismissed.count)") { learn() }
         .onChange(of: favorites.connections.map(\.id)) { _, ids in CommuteStore.shared.keepOnly(Set(ids)) }
         .sheet(isPresented: $adding) {
@@ -309,6 +341,54 @@ struct FavoritesView: View {
         let c = SavedConnection(from: from, to: to)
         // Saved only on Save in the sheet: Cancel leaves Saved as it was.
         commuteFor = CommuteEdit(connection: c, proposed: s.commute, saveConnection: !favorites.containsConnection(from: from, to: to))
+    }
+
+    /// Saved connections that are no commute (those are listed under "Commutes").
+    private var plainConnections: [SavedConnection] {
+        favorites.connections.filter { CommuteStore.shared.commute(for: $0.id) == nil }
+    }
+
+    /// Commutes (#444, Elijá 21.12.2026: their own place): each with its days and time and the next connections live;
+    /// tapping plans its next commute day, swiping edits it or plans the way back. "New commute" sets one up from any
+    /// start to any destination.
+    @ViewBuilder
+    private var commutesSection: some View {
+        let store = CommuteStore.shared
+        let list = favorites.connections.filter { store.commute(for: $0.id) != nil }
+        Section {
+            ForEach(list) { c in
+                let commute = store.commute(for: c.id) ?? Commute(weekdays: [], arriveBy: 0)
+                Button { app.route(c, commute: commute) } label: { CommuteRow(connection: c, commute: commute) }
+                    .buttonStyle(.pressableRow)
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            store.set(nil, for: c.id)
+                            CommuteMonitor.cancel(c.id)
+                        } label: { Label(L10n.t("Remove commute"), systemImage: "trash") }.tint(Color.danger)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button { commuteFor = CommuteEdit(connection: c) } label: { Label("Edit", systemImage: "pencil") }
+                            .tint(Color.inkAction)
+                        Button { app.route(c.reversed) } label: { Label("Way back", systemImage: "arrow.uturn.backward") }
+                    }
+                    .contextMenu {
+                        Button { commuteFor = CommuteEdit(connection: c) } label: { Label("Edit", systemImage: "pencil") }
+                            .accessibilityIdentifier("commuteEdit")
+                        Button { app.route(c.reversed) } label: { Label("Way back", systemImage: "arrow.uturn.backward") }
+                        Button(role: .destructive) {
+                            store.set(nil, for: c.id)
+                            CommuteMonitor.cancel(c.id)
+                        } label: { Label(L10n.t("Remove commute"), systemImage: "trash") }
+                    }
+            }
+            Button { newCommute = .from } label: {
+                PlaceKeyRow(symbol: "plus", title: L10n.t("New commute"))
+            }
+            .buttonStyle(.pressableRow)
+            .accessibilityIdentifier("commuteNew")
+        } header: {
+            Text(L10n.t("Commutes"))
+        }
     }
 
     /// The commute between Home and Work in either direction, if one is set.
@@ -523,6 +603,59 @@ struct SavedConnectionRow: View {
                 from: connection.from.coordinate, to: connection.to.coordinate, time: nil, arriveBy: false,
                 stops: PlanStops(from: connection.from.stopId, to: connection.to.stopId))
             next = res?.itineraries.first { !$0.isCancelled && ($0.firstDeparture ?? $0.startTime) > .now.addingTimeInterval(-60) }
+            loaded = true
+        }
+    }
+}
+
+/// A commute in Saved (#444): start → destination, "Mon–Fri · arrive 8:30 · U1" and the next three connections from now
+/// (on its line first, when one is set), live times in the live colour.
+struct CommuteRow: View {
+    let connection: SavedConnection
+    let commute: Commute
+    @State private var next: [Itinerary] = []
+    @State private var loaded = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "calendar.badge.clock")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color(white: 0.07))
+                .frame(width: 34, height: 34)
+                .background(Color.signature, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: connection.from.name).font(.body.weight(.semibold)).lineLimit(1)
+                Text(verbatim: "→ " + connection.to.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text(verbatim: CommuteSchedule.summary(commute)).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    .accessibilityIdentifier("commuteSummary")
+                if !next.isEmpty {
+                    HStack(spacing: 6) {
+                        if let leg = next.first?.firstTransitLeg { LineBadge(leg) }
+                        ForEach(next) { it in
+                            Text(Fmt.time(it.firstDeparture ?? it.startTime))
+                                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(it.hasRealtime ? Color.live : .primary)
+                        }
+                    }
+                    .padding(.top, 2)
+                    .accessibilityIdentifier("commuteNext")
+                } else if !loaded {
+                    ProgressView().controlSize(.small).padding(.top, 2)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .task(id: "\(connection.id)|\(commute.line ?? "")") {
+            let res = try? await TransitousClient.shared.plan(
+                from: connection.from.coordinate, to: connection.to.coordinate, time: nil, arriveBy: false,
+                stops: PlanStops(from: connection.from.stopId, to: connection.to.stopId))
+            let upcoming = (res?.itineraries ?? []).filter { !$0.isCancelled && ($0.firstDeparture ?? $0.startTime) > .now.addingTimeInterval(-60) }
+            let onLine = commute.line.map { l in upcoming.filter { $0.firstTransitLeg?.lineName == l } } ?? []
+            next = Array((onLine.isEmpty ? upcoming : onLine).prefix(3))
             loaded = true
         }
     }

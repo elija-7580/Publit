@@ -73,7 +73,8 @@ import java.time.Instant
 fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.TripStore, onOpenTrip: (String) -> Unit, onPastTrips: () -> Unit,
                 onRoute: (SavedPlace) -> Unit, onOpenStop: (SavedPlace) -> Unit,
                 onOpenLine: (SavedLine) -> Unit, onSearch: (title: String, (SavedPlace) -> Unit) -> Unit, onSettings: () -> Unit,
-                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}, client: TransitousClient? = null) {
+                onConnection: (io.github.elija7580.publit.data.SavedConnection) -> Unit = {}, client: TransitousClient? = null,
+                onCommute: (io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.Commute) -> Unit = { c, _ -> onConnection(c) }) {
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -95,6 +96,20 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
         }
     }
     LaunchedEffect(s.connections) { commutes?.keepOnly(s.connections.map { it.id }.toSet()) }
+    // "New commute": the start, then the destination (each its own search screen, this screen is away meanwhile), then the sheet.
+    val newFrom by NewCommute.from
+    val newPair by NewCommute.pair
+    LaunchedEffect(newFrom) {
+        val f = newFrom ?: return@LaunchedEffect
+        NewCommute.from.value = null
+        onSearch(L10n.t("Destination")) { to -> if (to.id != f.id) NewCommute.pair.value = f to to }
+    }
+    LaunchedEffect(newPair) {
+        val (f, t) = newPair ?: return@LaunchedEffect
+        NewCommute.pair.value = null
+        editing = io.github.elija7580.publit.data.SavedConnection.of(f.name, f.coordinate, t.name, t.coordinate) to null
+    }
+    val plainConnections = s.connections.filter { commuteMap[it.id] == null }
     val commuteScope = androidx.compose.runtime.rememberCoroutineScope()
     val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -201,13 +216,30 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
                 editing = c to suggestion.commute
             }, dismiss = { commutes?.dismiss(suggestion.key); commuteTick++ })
         }
-        if (s.connections.isNotEmpty()) item("connections") {
+        // Commutes (#444, Elijá 21.12.2026: their own place), each with the next connections live, and "New commute".
+        item("commutes") {
+            Section(L10n.t("Commutes")) {
+                s.connections.filter { commuteMap[it.id] != null }.forEach { c ->
+                    val cm = commuteMap[c.id] ?: return@forEach
+                    RemovableRow(onClick = { onCommute(c, cm) }, onRemove = {
+                        commutes?.set(c.id, null); io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id); commuteTick++
+                    }, extra = listOf(L10n.t("Edit") to { editing = c to null }, L10n.t("Way back") to { onConnection(c.reversed) })) {
+                        CommuteRow(c, cm, client)
+                    }
+                    Divider()
+                }
+                KeyRow(Icons.Filled.Add, L10n.t("New commute"), null,
+                    onClick = { onSearch(L10n.t("Start")) { from -> NewCommute.from.value = from } })
+            }
+        }
+        if (plainConnections.isNotEmpty()) item("connections") {
             Section(L10n.t("Connections")) {
-                s.connections.forEachIndexed { i, c ->
+                plainConnections.forEachIndexed { i, c ->
                     if (i > 0) Divider()
                     RemovableRow(onClick = { onConnection(c) }, onRemove = { store.removeConnection(c.id) },
                         extra = listOf(L10n.t("Way back") to { onConnection(c.reversed) }, L10n.t("Commute") to { editing = c to null }) +
-                            moveActions(i, s.connections.size) { up -> store.moveConnection(i, up) }) {
+                            // Moving needs the whole list: not while commutes are listed apart.
+                            (if (plainConnections.size == s.connections.size) moveActions(i, s.connections.size) { up -> store.moveConnection(i, up) } else emptyList())) {
                         Icon(Icons.Filled.Route, null, Modifier.size(20.dp), tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column {
@@ -328,6 +360,47 @@ private fun SupportNudgeCard(open: () -> Unit, dismiss: () -> Unit) {
         Box(Modifier.fillMaxWidth().pressFeel(hideSource, 0.985f).pressClick(hideSource, onClick = dismiss).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center) {
             Text(L10n.t("Not now"), color = ink.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** "New commute" across the two place searches (this screen leaves the composition meanwhile). */
+private object NewCommute {
+    val from = mutableStateOf<SavedPlace?>(null)
+    val pair = mutableStateOf<Pair<SavedPlace, SavedPlace>?>(null)
+}
+
+/** A commute in Saved (iOS `CommuteRow`): start → destination, "Mon–Fri · arrive 8:30 · U1" and the next three connections
+ *  from now (on its line first, when one is set), live times in the live colour. */
+@Composable
+private fun CommuteRow(c: io.github.elija7580.publit.data.SavedConnection, cm: io.github.elija7580.publit.data.Commute, client: TransitousClient?) {
+    val ink = LocalInk.current
+    var next by remember(c.id, cm.line) { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
+    LaunchedEffect(c.id, cm.line) {
+        val routes = client?.let { cl -> runCatching { cl.plan(c.from, c.to, null, arriveBy = false).itineraries }.getOrNull() }.orEmpty()
+        val now = Instant.now().minusSeconds(60)
+        val upcoming = routes.filter { !it.isCancelled && (it.transitLegs.firstOrNull()?.startTime ?: it.startTime) > now }
+        val onLine = cm.line?.let { l -> upcoming.filter { it.transitLegs.firstOrNull()?.lineName == l } }.orEmpty()
+        next = onLine.ifEmpty { upcoming }.take(3)
+    }
+    Box(Modifier.size(36.dp).background(Signature, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.CalendarMonth, null, Modifier.size(18.dp), tint = LightInk.ink)
+    }
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.testTag("commuteRow")) {
+        Text(c.fromName, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("→ " + c.toName, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(io.github.elija7580.publit.data.CommuteSchedule.summary(cm), color = ink.muted, fontSize = 13.sp, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("commuteSummary"))
+        next?.takeIf { it.isNotEmpty() }?.let { list ->
+            Row(Modifier.padding(top = 4.dp).testTag("commuteNext"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                list.first().transitLegs.firstOrNull()?.let { LineBadge(it) }
+                list.forEach { it ->
+                    val ride = it.transitLegs.firstOrNull()
+                    Text(io.github.elija7580.publit.core.Fmt.time(ride?.startTime ?: it.startTime, ride?.from?.tz), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (ride?.realTime == true) ink.live else ink.ink)
+                }
+            }
         }
     }
 }

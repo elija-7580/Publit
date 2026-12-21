@@ -3,6 +3,7 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,21 +50,39 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 
-/** Smart Commute (#444, iOS `CommuteSheet`): weekdays, arrival time and notifications for one saved connection. */
+/** Smart Commute (#444, iOS `CommuteSheet`): weekdays, "Arrive by" or "Depart at" with its time, the line you take,
+ *  notifications and the way back for one saved connection, with the connection Publit would take. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commute?, onSave: (Commute?, Commute?) -> Unit, onClose: () -> Unit,
                  currentBack: Commute? = null) {
     val ink = LocalInk.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val start = current ?: proposed ?: Commute(Commute.WORKDAYS, 8 * 60 + 30)
     var days by remember { mutableStateOf(start.weekdays) }
     var minutes by remember { mutableStateOf(start.arriveBy) }
     var alerts by remember { mutableStateOf(start.alerts) }
-    // The way back: the same days on the reversed connection, arriving back by [backMinutes].
+    var departs by remember { mutableStateOf(start.departs) }
+    var line by remember { mutableStateOf(start.line) }
+    // Lines the connections at that time start with, and the routes found (for the preview).
+    var lines by remember { mutableStateOf(listOf<String>()) }
+    var found by remember { mutableStateOf<Pair<java.time.Instant, List<io.github.elija7580.publit.data.Itinerary>>?>(null) }
+    // The way back: the same days on the reversed connection, by [backMinutes] (arriving or leaving like the way there).
     var wayBack by remember { mutableStateOf(currentBack != null) }
     var backMinutes by remember { mutableStateOf(currentBack?.arriveBy ?: (17 * 60 + 30)) }
     var pickTime by remember { mutableStateOf(false) }
     var pickBack by remember { mutableStateOf(false) }
+    val draft = Commute(days, minutes, alerts, departs, line)
+    // One search for the next commute day with these settings, after a short pause.
+    LaunchedEffect(departs, minutes, days) {
+        kotlinx.coroutines.delay(700)
+        val target = CommuteSchedule.next(Commute(days, minutes, departs = departs), java.time.Instant.now()) ?: return@LaunchedEffect
+        val client = (context.applicationContext as? io.github.elija7580.publit.PublitApplication)?.client ?: return@LaunchedEffect
+        val routes = runCatching { client.plan(connection.from, connection.to, target, arriveBy = !departs).itineraries }.getOrNull() ?: return@LaunchedEffect
+        found = target to routes
+        lines = routes.mapNotNull { it.transitLegs.firstOrNull()?.lineName?.takeIf(String::isNotEmpty) }.distinct().take(8)
+    }
+    val preview = found?.let { (target, routes) -> CommuteSchedule.best(routes, draft, target, java.time.Instant.now()) }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = ink.surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -82,16 +102,32 @@ fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commu
                     }
                 }
             }
-            SoftButton(L10n.t("Arrive by") + ": " + Fmt.time(CommuteSchedule.arrival(Commute(days, minutes), LocalDate.now())),
+            Row(Modifier.fillMaxWidth().testTag("commuteMode"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                InkChip(L10n.t("Arrive by"), selected = !departs, modifier = Modifier.weight(1f)) { departs = false }
+                InkChip(L10n.t("Depart at"), selected = departs, modifier = Modifier.weight(1f)) { departs = true }
+            }
+            SoftButton(L10n.t(if (departs) "Depart at" else "Arrive by") + ": " + Fmt.time(CommuteSchedule.arrival(Commute(days, minutes), LocalDate.now())),
                 Modifier.fillMaxWidth().testTag("commuteTime")) { pickTime = true }
+            Text(L10n.t("Line"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("commuteLine"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                InkChip(L10n.t("Any line"), selected = line == null) { line = null }
+                (lines + listOfNotNull(line)).distinct().forEach { l -> InkChip(l, selected = line == l) { line = l } }
+            }
+            preview?.let { p ->
+                Column(Modifier.testTag("commutePreview")) {
+                    Text(L10n.f("Leave at %@ for %@", Fmt.time(p.startTime, p.legs.firstOrNull()?.from?.tz), connection.toName),
+                        fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(io.github.elija7580.publit.notify.CommuteAlerts.rideText(p), color = ink.muted, fontSize = 13.sp)
+                }
+            }
             SwitchRow(Icons.Filled.Notifications, L10n.t("Notifications"), alerts) { alerts = it }
             Text(L10n.t("Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device."),
                 color = ink.muted, fontSize = 13.sp)
             SwitchRow(Icons.AutoMirrored.Filled.Undo, L10n.t("Way back"), wayBack) { wayBack = it }
-            if (wayBack) SoftButton(L10n.t("Arrive back by") + ": " + Fmt.time(CommuteSchedule.arrival(Commute(days, backMinutes), LocalDate.now())),
+            if (wayBack) SoftButton(L10n.t(if (departs) "Depart at" else "Arrive back by") + ": " + Fmt.time(CommuteSchedule.arrival(Commute(days, backMinutes), LocalDate.now())),
                 Modifier.fillMaxWidth().testTag("commuteBackTime")) { pickBack = true }
             InkButton(L10n.t("Save"), Modifier.fillMaxWidth().testTag("commuteSave"), enabled = days.isNotEmpty()) {
-                onSave(Commute(days, minutes, alerts), if (wayBack) Commute(days, backMinutes, alerts) else null)
+                onSave(draft, if (wayBack) Commute(days, backMinutes, alerts, departs, currentBack?.line) else null)
             }
             if (current != null) SoftButton(L10n.t("Remove commute"), Modifier.fillMaxWidth().testTag("commuteRemove")) { onSave(null, currentBack) }
             Box(Modifier.size(8.dp))

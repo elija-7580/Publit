@@ -42,9 +42,9 @@ object CommuteAlerts {
             val target = CommuteSchedule.upcoming(commute, now) ?: continue
             val old = app.commutes.snapshots()[connection.id]
             if (!CommuteSchedule.needsSearch(old, target, now)) continue
-            val routes = runCatching { app.client.plan(connection.from, connection.to, target, arriveBy = true).itineraries }.getOrNull()
+            val routes = runCatching { app.client.plan(connection.from, connection.to, target, arriveBy = !commute.departs).itineraries }.getOrNull()
             if (routes.isNullOrEmpty()) continue
-            val out = CommuteWatch.decide(old, routes, target, now)
+            val out = CommuteWatch.decide(old, routes, target, now, commute)
             app.commutes.saveSnapshot(connection.id, out.snapshot?.copy(checked = now))
             val route = out.route?.let { id -> routes.firstOrNull { it.id == id } }
             if (!commute.alerts || !allowed) continue
