@@ -690,3 +690,7 @@ Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, 
 
 - [x] `data/AirportTable.kt` (erzeugt von `tools/airports/make_airports.py`, wie iOS `AirportTable.swift`), `data/FlightPlan.kt` (iOS `FlightPlan.swift`: `Airport`, `FlightInfo`, Flughafen am Ziel, Vorlaufzeit Schengen/außerhalb/Handgepäck, Suche, Zug-Vergleich, DuckDuckGo-Link). Test `FlightPlanTest`.
 - [x] `ui/FlightViews.kt` (iOS `FlightViews.swift`): `FlightBanner` über den Routen (in `PlanForm`), `FlightSheet`; `PlanViewModel.destinationAirport`/`applyFlight`/`trainInstead`, `PlanState.flight`.
+
+## Live-Daten ehrlich kennzeichnen (#455, #445, 21.12.2026)
+
+- [x] `data/LiveMap.kt`: `staleNotice` (Live-Ebene zu alt), `sourceNote` (kein GPS, Betreiber); `StationMapScreen`: Hinweis oben, Fahrzeug-Karte sagt „Position estimated from live stop times.“ + Hinweis. Test `LiveSourceTest`.

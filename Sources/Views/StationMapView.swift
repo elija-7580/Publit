@@ -16,6 +16,9 @@ final class TransitMapModel {
     @ObservationIgnored private var liveTier = LiveMap.Tier.detail
     var isLoadingLive = false
     var liveError: String?
+    /// When the live layer last loaded; `liveStale` once that is too long ago (#445: say how fresh live data is).
+    @ObservationIgnored private var liveLoadedAt: Date?
+    var liveStale: String?
     var stationsError: String?
     /// A failed station download is tried again by the 2 s tick (before, only moving the map did).
     @ObservationIgnored private var stationsRetryAt: Date?
@@ -156,6 +159,8 @@ final class TransitMapModel {
     }
 
     func refreshIfDue() async {
+        let stale = LiveMap.staleNotice(loadedAt: liveLoadedAt, refreshEvery: liveRefreshEvery)
+        if stale != liveStale { liveStale = stale }
         if let stationsRetryAt, Date() >= stationsRetryAt, !stationsBusy, let region {
             self.stationsRetryAt = nil
             stationsTask = Task { await loadStations(region) }
@@ -299,6 +304,7 @@ final class TransitMapModel {
             }
         guard !Task.isCancelled else { liveBox = nil; return }
         liveError = nil; liveRetryAt = nil
+        liveLoadedAt = Date(); liveStale = nil
         hasLive = true
         segments = segs
         localLines = overview ? 0 : CoverageGuide.localLines(segs)
@@ -637,7 +643,7 @@ struct StationMapView: View {
         VStack(spacing: 6) {
             ModeFilterBar(available: ModeGroup.allCases.filter { $0 != .other }, filter: filterBinding, iconsOnly: true)
                 .frame(maxWidth: .infinity)
-            if let message = model.stationsError ?? model.liveError {
+            if let message = model.stationsError ?? model.liveError ?? model.liveStale {
                 Text(verbatim: message).font(.footnote).padding(10).matteSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous)).mapShadow()
             }
             if let category { categoryBar(category) }
@@ -1114,13 +1120,18 @@ struct VehicleTripView: View {
                            TransitLabels.identity(from) != TransitLabels.identity(to) {
                             Text(verbatim: "\(from) → \(to)").font(.footnote).foregroundStyle(.secondary)
                         }
-                        Text(vehicle.realTime ? L10n.t("Live position") : L10n.t("Position from the timetable"))
+                        // Never a GPS position: Transitous gives times, Publit places the vehicle between stops (#455, #445).
+                        Text(vehicle.realTime ? L10n.t("Position estimated from live stop times.") : L10n.t("Position estimated from the timetable."))
                             .font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("vehiclePositionSource")
                     }
                 }
                 if vehicle.delayMinutes >= 1 {
                     Text(L10n.f("%lld min late", vehicle.delayMinutes)).font(.footnote.weight(.semibold)).foregroundStyle(Color.delay)
                 }
+            } footer: {
+                // Where the data comes from and what the pin is (#455: buses far from where they really are).
+                Text(LiveMap.sourceNote(agency: leg?.agencyName))
             }
             if let leg {
                 let stops = leg.allStops
