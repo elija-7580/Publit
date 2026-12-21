@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -149,7 +150,8 @@ object OfflineAreaStore {
 
     private suspend fun fetch(area: OfflineArea) {
         library.directory.mkdirs()
-        val file = File(library.directory, area.id + ".part")
+        // Its own name: a cancelled download may still be tidying up when the next one starts.
+        val file = File.createTempFile(area.id, ".part", library.directory)
         try {
             val context = currentCoroutineContext()
             var shown = 0f
@@ -163,7 +165,8 @@ object OfflineAreaStore {
                     }
                 }
             }
-            library.install(area, file)
+            // Cancelled or deleted meanwhile: it must not come back.
+            library.install(area, file) { context.isActive }
         } finally { file.delete() }
     }
 

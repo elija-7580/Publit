@@ -264,6 +264,15 @@ class OfflineTimetableTest {
         assertNotNull(library.answer(library.request(url("geocode", mapOf("text" to "muhle")))!!))
     }
 
+    /** Deleted while its new edition was being unpacked: that one must not bring it back. */
+    @Test fun cancelledDownloadIsNotInstalled() {
+        val library = library()
+        library.remove("xx")
+        val copy = File(library.directory, "download").also { it.writeBytes(bytes) }
+        assertThrows(java.util.concurrent.CancellationException::class.java) { library.install(area, copy) { false } }
+        assertTrue(library.installed.isEmpty())
+    }
+
     /** The download comes as raw DEFLATE and is checked while it is unpacked. */
     @Test fun unpacksAndChecksADownload() {
         val packed = java.io.ByteArrayOutputStream().also { out ->

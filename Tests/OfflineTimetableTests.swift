@@ -262,6 +262,17 @@ final class OfflineTimetableTests: XCTestCase {
         XCTAssertEqual(library.installed.count, 1)
     }
 
+    /// Deleted while its new edition was being unpacked: that one must not bring it back.
+    func testCancelledDownloadIsNotInstalled() throws {
+        let library = try library(), area = library.installed[0]
+        library.remove(area.id)
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.copyItem(at: fixture(), to: copy)
+        XCTAssertThrowsError(try library.install(area, from: copy) { false }) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertTrue(library.installed.isEmpty)
+        try? FileManager.default.removeItem(at: copy)
+    }
+
     /// The client asks the downloaded timetable when the server cannot be reached.
     func testClientPlansWithoutTheServer() async throws {
         let client = TransitousClient(base: URL(string: "https://localhost:9")!, cache: ResponseCache(directory: nil), offline: try library())

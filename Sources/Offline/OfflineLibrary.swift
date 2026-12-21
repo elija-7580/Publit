@@ -98,8 +98,8 @@ final class OfflineLibrary: @unchecked Sendable {
     }
 
     /// Puts an unpacked, checked timetable in place of the one there. It is opened first: a file the app cannot read
-    /// never replaces one it can.
-    func install(_ area: OfflineArea, from file: URL) throws {
+    /// never replaces one it can. `wanted` is asked last, when no `remove` can come in between any more.
+    func install(_ area: OfflineArea, from file: URL, wanted: () -> Bool = { true }) throws {
         let pack = try OfflinePack(url: file)
         guard area.isUsable, pack.info.id == area.id else { throw OfflinePack.Failure.damaged }
         try pack.check()
@@ -110,6 +110,7 @@ final class OfflineLibrary: @unchecked Sendable {
         values.isExcludedFromBackup = true
         try? folder.setResourceValues(values)
         lock.lock(); defer { lock.unlock() }
+        guard wanted() else { throw CancellationError() }
         let target = fileURL(area.id)
         if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
         try FileManager.default.moveItem(at: file, to: target)

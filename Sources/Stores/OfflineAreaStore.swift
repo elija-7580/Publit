@@ -91,11 +91,13 @@ final class OfflineAreaStore {
                 let packed = try await fetch(area, wifiOnly: wifiOnly)
                 defer { try? FileManager.default.removeItem(at: packed) }
                 let library = library
-                try await Task.detached(priority: .userInitiated) {
+                let unpacking = Task.detached(priority: .userInitiated) {
                     let file = try OfflineUnpacker.unpack(packed, size: area.unpacked, sha256: area.sha256)
                     defer { try? FileManager.default.removeItem(at: file) }
-                    try library.install(area, from: file)
-                }.value
+                    // Cancelled or deleted meanwhile: it must not come back.
+                    try library.install(area, from: file) { !Task.isCancelled }
+                }
+                try await withTaskCancellationHandler { try await unpacking.value } onCancel: { unpacking.cancel() }
                 HangLog.shared.note("offline timetable \(area.id) installed")
             } catch {
                 // An update nobody asked for stays quiet; the timetable there goes on working.
@@ -184,6 +186,7 @@ enum OfflineUnpacker {
             var hash = SHA256(), written = 0
             let filter = try InputFilter(.decompress, using: .zlib) { (_: Int) in try source.read(upToCount: chunk) }
             while let piece = try filter.readData(ofLength: chunk), !piece.isEmpty {
+                try Task.checkCancellation()
                 written += piece.count
                 // More than announced is not the file from the list.
                 guard written <= size else { throw OfflineAreaStore.Failure.damaged }

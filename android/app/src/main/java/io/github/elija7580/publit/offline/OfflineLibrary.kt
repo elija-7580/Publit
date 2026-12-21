@@ -18,6 +18,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import java.util.concurrent.CancellationException
 
 /** An area in the catalogue (`OfflineArea` on iOS): what the timetable file says about itself, and how to get it. */
 @Serializable
@@ -87,13 +88,15 @@ class OfflineLibrary(val directory: File) {
 
     /**
      * Puts an unpacked, checked timetable in place of the one there. It is opened first: a file the app cannot read
-     * never replaces one it can. (A search still reading the old file keeps it until it is done.)
+     * never replaces one it can. (A search still reading the old file keeps it until it is done.) `wanted` is asked
+     * last, when no [remove] can come in between any more.
      */
     @Synchronized
-    fun install(area: OfflineArea, from: File) {
+    fun install(area: OfflineArea, from: File, wanted: () -> Boolean = { true }) {
         val pack = OfflinePack.open(from)
         if (!area.isUsable || pack.info.id != area.id) throw OfflinePack.Damaged()
         pack.check()
+        if (!wanted()) throw CancellationException()
         directory.mkdirs()
         if (!from.renameTo(file(area.id))) throw IOException("could not store the timetable")
         val tmp = File(directory, area.id + ".json.tmp")
