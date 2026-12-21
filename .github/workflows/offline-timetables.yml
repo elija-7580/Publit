@@ -89,8 +89,14 @@ jobs:
       - name: Catalogue
         run: |
           mkdir -p old
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release download "$TAG" --pattern catalog.json --dir old || echo "no catalogue yet"
+          # Only a release or a catalogue that really isn't there may count as "none yet". Any other failure has to stop
+          # the job: without last week's catalogue the countries not built in this run would be deleted below.
+          if gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json 2> error.txt; then
+            if jq -e 'any(.assets[]; .name == "catalog.json")' release.json > /dev/null; then
+              gh release download "$TAG" --pattern catalog.json --dir old
+            fi
+          elif ! grep -q "HTTP 404" error.txt; then
+            cat error.txt; exit 1
           fi
           python3 tools/offline/build_packs.py --catalog dist --previous old/catalog.json
           python3 tools/offline/release_notes.py dist/catalog.json > notes.md
