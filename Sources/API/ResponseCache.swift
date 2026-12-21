@@ -206,8 +206,14 @@ final class Connectivity {
     static let shared = Connectivity()
     /// Set while screens show saved data; the time that data was fetched.
     private(set) var offlineDataFrom: Date?
-    var isOffline: Bool { offlineDataFrom != nil }
+    /// Set while screens show times worked out on the phone from a downloaded timetable: its area.
+    private(set) var offlineArea: OfflineArea?
+    var isOffline: Bool { offlineDataFrom != nil || offlineArea != nil }
 
-    func reachedServer() { if offlineDataFrom != nil { offlineDataFrom = nil } }
-    func servedOffline(from date: Date) { offlineDataFrom = date }
+    func reachedServer() {
+        if offlineDataFrom != nil { offlineDataFrom = nil }
+        if offlineArea != nil { offlineArea = nil }
+    }
+    func servedOffline(from date: Date) { offlineDataFrom = date; offlineArea = nil }
+    func servedOffline(by area: OfflineArea) { offlineArea = area; offlineDataFrom = nil }
 }
