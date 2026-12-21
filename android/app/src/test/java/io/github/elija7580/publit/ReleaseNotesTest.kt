@@ -39,11 +39,12 @@ class ReleaseNotesTest {
     }
 
     /** Languages added later are required only from the build that brought them (scripts/release_notes.py LANGUAGES_SINCE). */
-    private val languagesSince = mapOf("hr" to 165, "sl" to 165, "bg" to 165)
+    private val languagesSince = mapOf("hr" to 165, "sl" to 165, "bg" to 165,
+        "zh-Hans" to 182, "zh-Hant" to 182, "ja" to 182, "ko" to 182, "ar" to 182, "th" to 182)
 
     @Test fun everyItemHasEveryLanguageOfTheFile() {
         val languages = asset.flatMap { e -> e.items.flatMap { it.title.keys + it.text.keys } }.toSet()
-        assertTrue("en" in languages && "de" in languages && languages.size >= 18)
+        assertTrue("en" in languages && "de" in languages && languages.size >= 24)
         for (e in asset) for (i in e.items) for (lang in languages) {
             if (e.build < (languagesSince[lang] ?: 0)) continue
             assertFalse("build ${e.build} ${i.symbol}: title $lang", i.title[lang].isNullOrBlank())

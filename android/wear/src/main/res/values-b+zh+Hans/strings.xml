@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">附近</string>
+    <string name="refresh">刷新</string>
+    <string name="waiting_location">正在等待你的位置…</string>
+    <string name="location_off">定位已关闭</string>
+    <string name="no_departures">附近没有出发班次</string>
+    <string name="try_again">重试</string>
+    <string name="updated">已更新 %1$s</string>
+    <string name="now">现在</string>
+    <string name="min">分钟</string>
+    <string name="live">实时</string>
+    <string name="cancelled">已取消</string>
+    <string name="allow_location">允许定位</string>
+    <string name="far_note">最近的出发班次在 %1$s 外，步行约 %2$d 分钟。</string>
+    <string name="live_trip">行程进行中</string>
+    <string name="leave_in">出发倒计时</string>
+    <string name="departs_in">发车倒计时</string>
+    <string name="get_off_in">下车倒计时</string>
+    <string name="arrive_in">到达倒计时</string>
+    <string name="no_live_trip">没有进行中的行程。请在手机上的 Publit 中开始。</string>
+    <string name="from_stop">从 %1$s</string>
+    <string name="stages">步骤</string>
+    <string name="map">地图</string>
+    <string name="phone_link">正在手机上跟随行程</string>
+    <string name="trips_from_phone">来自手机的行程</string>
+    <string name="trips_from_phone_note">通过蓝牙，不使用 Google 服务</string>
+    <string name="phone_away">手机不在范围内 · 截至 %1$s</string>
+</resources>

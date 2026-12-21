@@ -9,7 +9,7 @@ Una app para transporte local y de larga distancia en toda Europa. En Viena nece
 • Aviso poco antes de tu parada
 • Mapa con estaciones, líneas, salidas y accesos
 • Billetes en un sitio: desde PDF, foto o captura, leídos en el móvil, nada se sube
-• Wear OS, widget, modo claro y oscuro, 18 idiomas
+• Wear OS, widget, modo claro y oscuro, 24 idiomas
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

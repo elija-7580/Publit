@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">주변</string>
+    <string name="refresh">새로고침</string>
+    <string name="waiting_location">위치를 기다리는 중…</string>
+    <string name="location_off">위치가 꺼져 있음</string>
+    <string name="no_departures">주변에 출발편 없음</string>
+    <string name="try_again">다시 시도</string>
+    <string name="updated">%1$s 업데이트됨</string>
+    <string name="now">지금</string>
+    <string name="min">분</string>
+    <string name="live">실시간</string>
+    <string name="cancelled">운행 취소</string>
+    <string name="allow_location">위치 허용</string>
+    <string name="far_note">가장 가까운 출발편은 %1$s 떨어져 있으며 도보 약 %2$d분입니다.</string>
+    <string name="live_trip">여정 진행 중</string>
+    <string name="leave_in">출발까지</string>
+    <string name="departs_in">출발까지</string>
+    <string name="get_off_in">하차까지</string>
+    <string name="arrive_in">도착까지</string>
+    <string name="no_live_trip">진행 중인 여정이 없습니다. 휴대폰의 Publit에서 시작하세요.</string>
+    <string name="from_stop">%1$s에서</string>
+    <string name="stages">단계</string>
+    <string name="map">지도</string>
+    <string name="phone_link">휴대폰에서 여정을 따라가는 중</string>
+    <string name="trips_from_phone">휴대폰의 여정</string>
+    <string name="trips_from_phone_note">블루투스로, Google 서비스 없이</string>
+    <string name="phone_away">휴대폰 연결 끊김 · %1$s 기준</string>
+</resources>

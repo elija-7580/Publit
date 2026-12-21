@@ -9,7 +9,7 @@ Jedna aplikacja do komunikacji miejskiej i dalekobieżnej w całej Europie. W Wi
 • Przypomnienie tuż przed twoim przystankiem
 • Mapa ze stacjami, liniami, odjazdami i wyjściami
 • Bilety w jednym miejscu: z PDF, zdjęcia lub zrzutu ekranu, czytane na telefonie, nic nie jest wysyłane
-• Wear OS, widżet, jasny i ciemny motyw, 18 języków
+• Wear OS, widżet, jasny i ciemny motyw, 24 języków
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

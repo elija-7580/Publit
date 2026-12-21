@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">المغادرات</string>
+    <string name="widget_description">المغادرات التالية في محطة من اختيارك.</string>
+    <string name="widget_shortcuts">الاختصارات</string>
+    <string name="widget_shortcuts_description">مسارات إلى المنزل أو العمل أو أماكنك بنقرة واحدة.</string>
+    <string name="widget_nearby">المغادرات القريبة</string>
+    <string name="widget_nearby_description">المغادرات في أقرب المحطات إليك. تأتي المحطات المحفوظة أولًا عندما تكون قريبًا منها.</string>
+</resources>
