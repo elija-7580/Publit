@@ -127,6 +127,7 @@ private struct MapLineStyle: RouteStyled {
     let routeShortName: String?
     var displayName: String? { nil }
     let brandTripId: String?
+    var brandPoint: LatLon? = nil
 }
 
 /// The way one vehicle takes through the visible area, stop to stop.
@@ -221,8 +222,8 @@ enum LiveMap {
     /// in, so the same train was teal in the list and blue on the map.
     /// Every tier, trams and buses included: since Dec 2026 (after build 146) the city view no longer
     /// greys them out, Elijá wants the coloured network with its vehicles moving.
-    static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
-        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
+    static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil, at point: LatLon? = nil) -> String {
+        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId, brandPoint: point).lineColors.background
     }
 
     /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
@@ -399,7 +400,8 @@ enum LiveMap {
                   s.to.coordinate.isValidCoordinate, s.arrival >= s.departure,
                   let trip = s.trips.first else { continue }
             let color = colorHex(s.routeColor, mode: s.mode, tier: tier,
-                                 line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId)
+                                 line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId,
+                                 at: s.from.coordinate)
             let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
             if isStrayStraight(s, followsTracks: way.followsTracks, tier: tier) { continue }

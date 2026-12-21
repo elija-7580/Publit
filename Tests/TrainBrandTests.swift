@@ -78,4 +78,23 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .city, line: "S1", tripId: at), LiveMap.cityGreyHex,
                           "Dec 2026: trams keep their colour over a city")
     }
+
+    /// #434: the live map has no operator; Vienna trams and city buses get their colours by area there.
+    func testViennaNetworkOnTheLiveMapWithoutOperator() {
+        let at = "20261221_10:12_at-PTA-Flex-2026_1"
+        let karlsplatz = LatLon(lat: 48.2007, lon: 16.3700), graz = LatLon(lat: 47.0707, lon: 15.4395)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .detail, line: "D", tripId: at, at: karlsplatz), TrainBrand.viennaTram)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "BUS", tier: .detail, line: "13A", tripId: at, at: karlsplatz), TrainBrand.viennaBus)
+        XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "BUS", tier: .detail, line: "200", tripId: at, at: karlsplatz), TrainBrand.viennaBus,
+                          "regional bus of another operator")
+        XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .detail, line: "1", tripId: at, at: graz), TrainBrand.viennaTram,
+                          "Graz keeps the fallback until it has an official source")
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .detail, line: "WLB", tripId: at, at: LatLon(lat: 48.0, lon: 16.23)),
+                       TrainBrand.viennaBus, "Badner Bahn down to Baden")
+        XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .detail, line: "D", tripId: "x_de-DELFI_1", at: karlsplatz),
+                          TrainBrand.viennaTram, "only Austrian feeds")
+        // With the operator named, as before.
+        XCTAssertEqual(TrainBrand.viennaNetwork(mode: "BUS", line: "N25", agency: "Wiener Linien"), nil)
+        XCTAssertEqual(TrainBrand.viennaNetwork(mode: "BUS", line: "200", agency: "Wiener Linien GmbH & Co KG"), TrainBrand.viennaBus)
+    }
 }

@@ -149,9 +149,9 @@ object LiveMap {
      * Until build 145 trains without a feed colour were one railway blue zoomed out and the mode's colour close
      * in, so the same train was teal in the list and blue on the map. Over a city trams and buses stay grey.
      */
-    fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null): String {
+    fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null, at: LatLon? = null): String {
         // Dec 2026 (after build 146): trams and buses keep their colour over a city too (iOS LiveMap.colorHex).
-        return MapLineStyle(mode, routeColor, line, tripId).lineColors.background
+        return MapLineStyle(mode, routeColor, line, tripId, at).lineColors.background
     }
 
     /** A map segment's line as [RouteStyled], so the map resolves colours like the badges. */
@@ -160,6 +160,7 @@ object LiveMap {
         override val routeColor: String?,
         override val routeShortName: String?,
         override val brandTripId: String?,
+        override val brandPoint: LatLon? = null,
     ) : RouteStyled {
         override val routeTextColor: String? get() = null
         override val displayName: String? get() = null
@@ -377,7 +378,8 @@ object LiveMap {
         for (s in segments) {
             if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || !shows(s.mode, tier, buses)) continue
             val trip = s.trips.firstOrNull() ?: continue
-            val color = colorHex(s.routeColor, s.mode, tier, TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName), trip.tripId)
+            val color = colorHex(s.routeColor, s.mode, tier, TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName), trip.tripId,
+                LatLon(s.from.lat, s.from.lon))
             val way = trackPoints(s, Polyline.decode(s.polyline, precision))
             // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
             // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).

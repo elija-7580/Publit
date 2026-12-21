@@ -694,3 +694,4 @@ Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, 
 ## Live-Daten ehrlich kennzeichnen (#455, #445, 21.12.2026)
 
 - [x] `data/LiveMap.kt`: `staleNotice` (Live-Ebene zu alt), `sourceNote` (kein GPS, Betreiber); `StationMapScreen`: Hinweis oben, Fahrzeug-Karte sagt „Position estimated from live stop times.“ + Hinweis. Test `LiveSourceTest`.
+- [x] #434: `TrainBrand.networks` (Tabelle Betreiber · Gebiet · Verkehrsmittel · Linien · Farbe, iOS gleich), `RouteStyled.brandPoint`; Live-Karte färbt Wiener Tram/Stadtbus/Badner Bahn nach Gebiet. Test `TrainBrandTest`.

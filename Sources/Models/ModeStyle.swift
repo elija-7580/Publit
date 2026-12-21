@@ -18,9 +18,12 @@ protocol RouteStyled {
     var brandAgency: String? { get }
     /// MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours.
     var brandTripId: String? { get }
+    /// Where the line runs, for a city network's colour when the data names no operator (live map, #434).
+    var brandPoint: LatLon? { get }
 }
 
 extension RouteStyled {
+    var brandPoint: LatLon? { nil }
     /// The compact, operator-defined line identifier. Never use a destination as a line name.
     var routeLongName: String? { nil }
     var routeId: String? { nil }
@@ -199,7 +202,7 @@ enum ModeStyle {
 
     /// The colour for a line without its own: by train tier on the rails, else by mode.
     static func fallbackHex(_ s: RouteStyled) -> String {
-        if let brand = TrainBrand.hex(mode: s.mode, line: s.lineName, routeId: s.routeId, tripId: s.brandTripId, agency: s.brandAgency) {
+        if let brand = TrainBrand.hex(mode: s.mode, line: s.lineName, routeId: s.routeId, tripId: s.brandTripId, agency: s.brandAgency, at: s.brandPoint) {
             return brand
         }
         switch railTier(s) {
@@ -477,23 +480,68 @@ enum TrainBrand {
     static let viennaTram = "C00808"
     static let viennaBus = "0A295D"
 
-    static func viennaNetwork(mode: String, line: String, agency: String?) -> String? {
+    /// One row per city network (#434): its operator, where it runs, which lines, which colour. A new city is a
+    /// row here, taken only from an official source (operator timetable or network map with stated values).
+    struct Network: Sendable {
+        let operatorWords: [String]
+        /// Where the network runs: lines without an operator name (the live map has none) count here only.
+        let minLat: Double, minLon: Double, maxLat: Double, maxLon: Double
+        let mode: String
+        let hex: String
+        /// Lines with the operator named in the data.
+        let line: @Sendable (String) -> Bool
+        /// Lines without it, inside the area: stricter, so regional lines of other operators keep their colour.
+        let lineWithoutOperator: @Sendable (String) -> Bool
+
+        func contains(_ p: LatLon) -> Bool { p.lat >= minLat && p.lat <= maxLat && p.lon >= minLon && p.lon <= maxLon }
+    }
+
+    /// Vienna's city buses are "13A", "59B"; the regional buses of other operators there are numbers ("200").
+    private static func isViennaCityBus(_ line: String) -> Bool {
+        let u = line.uppercased().replacingOccurrences(of: " ", with: "")
+        guard let last = u.last, last.isLetter, u.count >= 2, u.count <= 3 else { return false }
+        return u.dropLast().allSatisfy(\.isNumber)
+    }
+
+    private static func isBadnerBahn(_ line: String) -> Bool {
+        let u = line.uppercased()
+        return u == "WLB" || u.contains("BADNER")
+    }
+
+    static let networks: [Network] = [
+        // Wiener Linien trams, red; the Badner Bahn runs on their tracks but is its own line.
+        Network(operatorWords: ["wiener linien"], minLat: 48.10, minLon: 16.17, maxLat: 48.33, maxLon: 16.58, mode: "TRAM", hex: viennaTram,
+                line: { !isBadnerBahn($0) }, lineWithoutOperator: { !isBadnerBahn($0) }),
+        // Wiener Linien buses, blue; night buses ("N25") have no colour in their timetable.
+        Network(operatorWords: ["wiener linien"], minLat: 48.10, minLon: 16.17, maxLat: 48.33, maxLon: 16.58, mode: "BUS", hex: viennaBus,
+                line: { !$0.uppercased().hasPrefix("N") }, lineWithoutOperator: isViennaCityBus),
+        // Badner Bahn (Wiener Lokalbahnen), Vienna Oper to Baden.
+        Network(operatorWords: ["wiener lokalbahnen"], minLat: 47.98, minLon: 16.17, maxLat: 48.33, maxLon: 16.58, mode: "TRAM", hex: viennaBus,
+                line: { _ in true }, lineWithoutOperator: isBadnerBahn),
+    ]
+
+    /// A city network's colour: by its operator, or, where the data names none (the live map), by an
+    /// Austrian line inside the network's area (#434).
+    static func viennaNetwork(mode: String, line: String, agency: String?, country: String? = nil, at point: LatLon? = nil) -> String? {
         let a = (agency ?? "").lowercased()
-        if a.contains("wiener linien") {
-            if mode == "TRAM" { return viennaTram }
-            if mode == "BUS", !line.uppercased().hasPrefix("N") { return viennaBus }
+        for n in networks where n.mode == mode {
+            if !a.isEmpty {
+                if n.operatorWords.contains(where: a.contains), n.line(line) { return n.hex }
+            } else if country == "at", let point, n.contains(point), n.lineWithoutOperator(line) {
+                return n.hex
+            }
         }
-        if a.contains("wiener lokalbahnen"), mode == "TRAM" { return viennaBus }
         return nil
     }
 
     /// Nil: no brand colour known, the usual fallback by train tier or mode applies.
-    static func hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?) -> String? {
+    static func hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?, at point: LatLon? = nil) -> String? {
         if mode == "SUBWAY" {
             guard country(routeId: routeId, tripId: tripId) == "at" else { return nil }
             return viennaUBahn[line.uppercased().replacingOccurrences(of: " ", with: "")]
         }
-        if let network = viennaNetwork(mode: mode, line: line, agency: agency) { return network }
+        if let network = viennaNetwork(mode: mode, line: line, agency: agency,
+                                       country: point == nil ? nil : country(routeId: routeId, tripId: tripId), at: point) { return network }
         guard VehicleKind.railModes.contains(mode) || mode == "RAIL" || mode == "SUBURBAN" || mode == "METRO" else { return nil }
         let country = country(routeId: routeId, tripId: tripId)
         let compact = line.uppercased().replacingOccurrences(of: " ", with: "")

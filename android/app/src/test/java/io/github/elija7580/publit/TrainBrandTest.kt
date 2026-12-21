@@ -80,4 +80,19 @@ class TrainBrandTest {
         assertEquals("1D3F8F", LiveMap.colorHex(null, "REGIONAL_RAIL", LiveMap.Tier.DETAIL, "IC 3037", "x_nl-ns_1"))
         assertNotEquals("trams keep their colour over a city (Dec 2026)", LiveMap.CITY_GREY_HEX, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.CITY, "S1", at))
     }
+
+    /** #434: the live map has no operator; Vienna trams and city buses get their colours by area there (iOS same test). */
+    @Test fun viennaNetworkOnTheLiveMapWithoutOperator() {
+        val at = "20261221_10:12_at-PTA-Flex-2026_1"
+        val karlsplatz = io.github.elija7580.publit.core.LatLon(48.2007, 16.3700)
+        val graz = io.github.elija7580.publit.core.LatLon(47.0707, 15.4395)
+        assertEquals(TrainBrand.VIENNA_TRAM, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "D", at, karlsplatz))
+        assertEquals(TrainBrand.VIENNA_BUS, LiveMap.colorHex(null, "BUS", LiveMap.Tier.DETAIL, "13A", at, karlsplatz))
+        assertNotEquals(TrainBrand.VIENNA_BUS, LiveMap.colorHex(null, "BUS", LiveMap.Tier.DETAIL, "200", at, karlsplatz))
+        assertNotEquals(TrainBrand.VIENNA_TRAM, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "1", at, graz))
+        assertEquals(TrainBrand.VIENNA_BUS, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "WLB", at, io.github.elija7580.publit.core.LatLon(48.0, 16.23)))
+        assertNotEquals(TrainBrand.VIENNA_TRAM, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "D", "x_de-DELFI_1", karlsplatz))
+        assertNull(TrainBrand.viennaNetwork("BUS", "N25", "Wiener Linien"))
+        assertEquals(TrainBrand.VIENNA_BUS, TrainBrand.viennaNetwork("BUS", "200", "Wiener Linien GmbH & Co KG"))
+    }
 }
