@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">発車</string>
+    <string name="widget_description">選んだ停留所の次の発車。</string>
+    <string name="widget_shortcuts">ショートカット</string>
+    <string name="widget_shortcuts_description">自宅・職場・保存した場所への経路をワンタップで。</string>
+    <string name="widget_nearby">近くの発車</string>
+    <string name="widget_nearby_description">最寄りの停留所の発車。保存した停留所の近くにいるときはそちらが先に表示されます。</string>
+</resources>

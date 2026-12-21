@@ -9,7 +9,7 @@ Une app pour les transports locaux et grandes lignes dans toute l'Europe. À Vie
 • Rappel juste avant votre arrêt
 • Carte avec stations, lignes, départs et sorties
 • Billets au même endroit : depuis un PDF, une photo ou une capture, lus sur le téléphone, rien n'est envoyé
-• Wear OS, widget, mode clair et sombre, 18 langues
+• Wear OS, widget, mode clair et sombre, 24 langues
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

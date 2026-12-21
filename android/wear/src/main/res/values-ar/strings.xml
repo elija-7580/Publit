@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">القريب</string>
+    <string name="refresh">تحديث</string>
+    <string name="waiting_location">بانتظار موقعك…</string>
+    <string name="location_off">الموقع مُوقف</string>
+    <string name="no_departures">لا مغادرات قريبة</string>
+    <string name="try_again">حاول مجددًا</string>
+    <string name="updated">حُدِّث %1$s</string>
+    <string name="now">الآن</string>
+    <string name="min">د</string>
+    <string name="live">مباشر</string>
+    <string name="cancelled">مُلغاة</string>
+    <string name="allow_location">السماح بالموقع</string>
+    <string name="far_note">أقرب المغادرات على بُعد %1$s، نحو %2$d دقيقة سيرًا.</string>
+    <string name="live_trip">رحلة جارية</string>
+    <string name="leave_in">المغادرة خلال</string>
+    <string name="departs_in">تغادر خلال</string>
+    <string name="get_off_in">النزول خلال</string>
+    <string name="arrive_in">الوصول خلال</string>
+    <string name="no_live_trip">لا رحلة جارية. ابدأ واحدة في Publit على هاتفك.</string>
+    <string name="from_stop">من %1$s</string>
+    <string name="stages">الخطوات</string>
+    <string name="map">الخريطة</string>
+    <string name="phone_link">متابعة الرحلة على هاتفك</string>
+    <string name="trips_from_phone">رحلات من هاتفك</string>
+    <string name="trips_from_phone_note">عبر البلوتوث، دون خدمات Google</string>
+    <string name="phone_away">الهاتف خارج النطاق · حتى %1$s</string>
+</resources>

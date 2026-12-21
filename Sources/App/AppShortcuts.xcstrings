@@ -111,6 +111,42 @@
       "state": "needs_review",
       "value": "Следващи тръгвания в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看下一班"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看下一班"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で次の発車"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 다음 출발편"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المغادرات التالية في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เที่ยวออกถัดไปใน ${applicationName}"
+     }
     }
    }
   },
@@ -223,6 +259,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Следващи тръгвания от ${stop} в ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看${stop}的下一班"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看${stop}的下一班"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で${stop}の次の発車"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 ${stop} 다음 출발편"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المغادرات التالية في ${stop} في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เที่ยวออกถัดไปที่ ${stop} ใน ${applicationName}"
      }
     }
    }
@@ -337,6 +409,42 @@
       "state": "needs_review",
       "value": "Тръгвания от ${stop} в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看${stop}的出发班次"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看${stop}的出發班次"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で${stop}の発車案内"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 ${stop} 출발편"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المغادرات في ${stop} في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เที่ยวออกที่ ${stop} ใน ${applicationName}"
+     }
     }
    }
   },
@@ -449,6 +557,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Заведи ме вкъщи с ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}带我回家"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}帶我回家"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で家に帰る"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 집에 데려다줘"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "خذني إلى المنزل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "พาฉันกลับบ้านด้วย ${applicationName}"
      }
     }
    }
@@ -563,6 +707,42 @@
       "state": "needs_review",
       "value": "Маршрут до вкъщи в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}规划回家路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}規劃回家路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で家までの経路"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 집 가는 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "مسار إلى المنزل في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เส้นทางกลับบ้านใน ${applicationName}"
+     }
     }
    }
   },
@@ -675,6 +855,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Маршрут до работа в ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}规划去公司的路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}規劃去公司的路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で職場までの経路"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 직장 가는 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "مسار إلى العمل في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เส้นทางไปที่ทำงานใน ${applicationName}"
      }
     }
    }
@@ -789,6 +1005,42 @@
       "state": "needs_review",
       "value": "Покажи билета ми в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}出示我的车票"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}出示我的車票"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}でチケットを表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 내 승차권 보여줘"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "أظهر تذكرتي في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "แสดงตั๋วของฉันใน ${applicationName}"
+     }
     }
    }
   },
@@ -901,6 +1153,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Покажи билета ми от ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "出示我的${applicationName}车票"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "出示我的${applicationName}車票"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}のチケットを表示"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "내 ${applicationName} 승차권 보여줘"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "أظهر تذكرة ${applicationName} الخاصة بي"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "แสดงตั๋ว ${applicationName} ของฉัน"
      }
     }
    }
@@ -1015,6 +1303,42 @@
       "state": "needs_review",
       "value": "Маршрут до ${place} в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}规划去${place}的路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}規劃去${place}的路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で${place}までの経路"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 ${place} 가는 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "مسار إلى ${place} في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เส้นทางไป ${place} ใน ${applicationName}"
+     }
     }
    }
   },
@@ -1127,6 +1451,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Заведи ме до ${place} с ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}带我去${place}"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}帶我去${place}"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で${place}に行く"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 ${place}에 데려다줘"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "خذني إلى ${place} مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "พาฉันไป ${place} ด้วย ${applicationName}"
      }
     }
    }
@@ -1241,6 +1601,42 @@
       "state": "needs_review",
       "value": "Спирки близо до мен в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看我附近的车站"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看我附近的車站"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で近くの停留所"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 내 주변 정류장"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المحطات القريبة مني في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ป้ายใกล้ฉันใน ${applicationName}"
+     }
     }
    }
   },
@@ -1353,6 +1749,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Спирки наблизо в ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看附近车站"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看附近車站"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で周辺の停留所"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 근처 정류장"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المحطات المجاورة في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ป้ายแถวนี้ใน ${applicationName}"
      }
     }
    }
@@ -1467,6 +1899,42 @@
       "state": "needs_review",
       "value": "Маршрут до вкъщи с ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}规划回家路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}規劃回家路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で帰り道を検索"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 집 가는 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "مسار المنزل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เส้นทางกลับบ้านด้วย ${applicationName}"
+     }
     }
    }
   },
@@ -1579,6 +2047,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Маршрут към вкъщи с ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}查回家的路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}查回家的路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で自宅への経路"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 집까지 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "الطريق إلى المنزل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ทางไปบ้านด้วย ${applicationName}"
      }
     }
    }
@@ -1693,6 +2197,42 @@
       "state": "needs_review",
       "value": "Прибери ме вкъщи с ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}送我回家"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}送我回家"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で家に連れて帰って"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 집에 가기"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "أوصلني إلى المنزل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ส่งฉันกลับบ้านด้วย ${applicationName}"
+     }
     }
    }
   },
@@ -1805,6 +2345,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Как да стигна до вкъщи с ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}怎么回家"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}怎麼回家"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で家への帰り方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 집에 어떻게 가"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "كيف أصل إلى المنزل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "กลับบ้านยังไงด้วย ${applicationName}"
      }
     }
    }
@@ -1919,6 +2495,42 @@
       "state": "needs_review",
       "value": "Пътят до вкъщи с ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}找回家的路"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}找回家的路"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で帰り道"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 귀갓길"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "طريق العودة مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ทางกลับบ้านด้วย ${applicationName}"
+     }
     }
    }
   },
@@ -2031,6 +2643,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "${applicationName} вкъщи"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}回家"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}回家"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で帰宅"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} 집으로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} إلى المنزل"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} กลับบ้าน"
      }
     }
    }
@@ -2145,6 +2793,42 @@
       "state": "needs_review",
       "value": "Маршрут до работа с ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}规划去公司的路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}規劃去公司的路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で職場への経路を検索"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 직장 가는 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "مسار إلى العمل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เส้นทางไปที่ทำงานด้วย ${applicationName}"
+     }
     }
    }
   },
@@ -2257,6 +2941,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Заведи ме на работа с ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}带我去公司"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}帶我去公司"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で職場に行く"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 직장에 데려다줘"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "خذني إلى العمل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "พาฉันไปที่ทำงานด้วย ${applicationName}"
      }
     }
    }
@@ -2371,6 +3091,42 @@
       "state": "needs_review",
       "value": "Как да стигна до работа с ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}怎么去公司"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}怎麼去公司"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で職場への行き方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 직장에 어떻게 가"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "كيف أصل إلى العمل مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ไปที่ทำงานยังไงด้วย ${applicationName}"
+     }
     }
    }
   },
@@ -2483,6 +3239,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "${applicationName} до работа"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}去公司"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}去公司"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で出勤"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} 직장으로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} إلى العمل"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName} ไปที่ทำงาน"
      }
     }
    }
@@ -2597,6 +3389,42 @@
       "state": "needs_review",
       "value": "Маршрут до ${place} с ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}规划去${place}的路线"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}規劃去${place}的路線"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で${place}への経路を検索"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 ${place} 가는 경로"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "مسار إلى ${place} مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เส้นทางไป ${place} ด้วย ${applicationName}"
+     }
     }
    }
   },
@@ -2709,6 +3537,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Как да стигна до ${place} с ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}怎么去${place}"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "用${applicationName}怎麼去${place}"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で${place}への行き方"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}로 ${place}에 어떻게 가"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "كيف أصل إلى ${place} مع ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "ไป ${place} ยังไงด้วย ${applicationName}"
      }
     }
    }
@@ -2823,6 +3687,42 @@
       "state": "needs_review",
       "value": "Тръгвания близо до мен в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看我附近的出发班次"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看我附近的出發班次"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で近くの発車"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 내 주변 출발편"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المغادرات القريبة مني في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เที่ยวออกใกล้ฉันใน ${applicationName}"
+     }
     }
    }
   },
@@ -2936,6 +3836,42 @@
       "state": "needs_review",
       "value": "Тръгвания наблизо в ${applicationName}"
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看附近的出发班次"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看附近的出發班次"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で周辺の発車案内"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 근처 출발편"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "المغادرات المجاورة في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เที่ยวออกแถวนี้ใน ${applicationName}"
+     }
     }
    }
   },
@@ -3048,6 +3984,42 @@
      "stringUnit": {
       "state": "needs_review",
       "value": "Кога е следващото ми тръгване в ${applicationName}"
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看我的下一班什么时候出发"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "在${applicationName}查看我的下一班什麼時候出發"
+     }
+    },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}で次の発車はいつ"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "${applicationName}에서 다음 출발은 언제"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "متى مغادرتي التالية في ${applicationName}"
+     }
+    },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เที่ยวถัดไปของฉันออกเมื่อไรใน ${applicationName}"
      }
     }
    }

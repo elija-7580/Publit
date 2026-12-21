@@ -9,7 +9,7 @@ Eén app voor stads- en langeafstandsvervoer in heel Europa. In Wenen heb je é�
 • Herinnering vlak voor je halte
 • Kaart met stations, lijnen, vertrektijden en uitgangen
 • Tickets op één plek: uit pdf, foto of screenshot, gelezen op je telefoon, er wordt niets geüpload
-• Wear OS, widget, licht en donker, 18 talen
+• Wear OS, widget, licht en donker, 24 talen
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

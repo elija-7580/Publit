@@ -103,7 +103,7 @@ class PublitApplication : Application() {
     private fun loadStrings() {
         val locale = Locale.getDefault()
         val available = assets.list("strings")?.map { it.removeSuffix(".json") }?.toSet().orEmpty()
-        val candidates = listOf(locale.toLanguageTag(), locale.language + "-" + locale.country, locale.language)
+        val candidates = L10n.languageTags(locale)
         val lang = candidates.firstOrNull { it in available } ?: return
         val text = assets.open("strings/$lang.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = Json.parseToJsonElement(text) as JsonObject

@@ -9,7 +9,7 @@ Egy app a helyi és távolsági közlekedéshez egész Európában. Bécsben kel
 • Emlékeztető röviddel a megállód előtt
 • Térkép állomásokkal, vonalakkal, indulásokkal és kijáratokkal
 • Jegyek egy helyen: PDF-ből, fotóból vagy képernyőképből, a telefonon olvasva, semmi nem kerül feltöltésre
-• Wear OS, widget, világos és sötét mód, 18 nyelv
+• Wear OS, widget, világos és sötét mód, 24 nyelv
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

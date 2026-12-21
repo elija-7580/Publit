@@ -73,7 +73,7 @@ object PublitNotices {
 
     /** The device language first, then English (as the release notes). */
     fun languages(locale: Locale = Locale.getDefault()): List<String> =
-        listOf(locale.toLanguageTag(), locale.language + "-" + locale.country, locale.language).distinct()
+        io.github.elija7580.publit.core.L10n.languageTags(locale)
 }
 
 /** The last download (kept in filesDir, so the card is there at launch) and the ids the person closed. */

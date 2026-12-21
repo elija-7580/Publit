@@ -1,6 +1,80 @@
 {
  "entries": [
   {
+   "build": 182,
+   "version": "1.3",
+   "date": "2026-12-21",
+   "notes": {
+    "en": [
+     "The app is now also available in Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai."
+    ],
+    "de": [
+     "Die App gibt es jetzt auch auf Chinesisch (vereinfacht und traditionell), Japanisch, Koreanisch, Arabisch (von rechts nach links) und Thai."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "globe",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Publit in Chinese, Japanese, Korean, Arabic and Thai",
+      "de": "Publit auf Chinesisch, Japanisch, Koreanisch, Arabisch und Thai",
+      "fr": "Publit en chinois, japonais, coréen, arabe et thaï",
+      "it": "Publit in cinese, giapponese, coreano, arabo e thai",
+      "es": "Publit en chino, japonés, coreano, árabe y tailandés",
+      "pt-PT": "Publit em chinês, japonês, coreano, árabe e tailandês",
+      "nl": "Publit in het Chinees, Japans, Koreaans, Arabisch en Thai",
+      "pl": "Publit po chińsku, japońsku, koreańsku, arabsku i tajsku",
+      "uk": "Publit китайською, японською, корейською, арабською та тайською",
+      "ro": "Publit în chineză, japoneză, coreeană, arabă și thailandeză",
+      "cs": "Publit v čínštině, japonštině, korejštině, arabštině a thajštině",
+      "sv": "Publit på kinesiska, japanska, koreanska, arabiska och thailändska",
+      "el": "Το Publit στα κινεζικά, ιαπωνικά, κορεατικά, αραβικά και ταϊλανδικά",
+      "hu": "Publit kínaiul, japánul, koreaiul, arabul és thaiul",
+      "tr": "Publit Çince, Japonca, Korece, Arapça ve Tayca",
+      "hr": "Publit na kineskom, japanskom, korejskom, arapskom i tajlandskom",
+      "sl": "Publit v kitajščini, japonščini, korejščini, arabščini in tajščini",
+      "bg": "Publit на китайски, японски, корейски, арабски и тайландски",
+      "zh-Hans": "Publit 现已支持中文、日语、韩语、阿拉伯语和泰语",
+      "zh-Hant": "Publit 現已支援中文、日文、韓文、阿拉伯文和泰文",
+      "ja": "Publit が中国語・日本語・韓国語・アラビア語・タイ語に対応",
+      "ko": "Publit, 중국어·일본어·한국어·아랍어·태국어 지원",
+      "ar": "Publit بالصينية واليابانية والكورية والعربية والتايلاندية",
+      "th": "Publit ภาษาจีน ญี่ปุ่น เกาหลี อาหรับ และไทย"
+     },
+     "text": {
+      "en": "The app now also speaks Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai, for visitors from far away; if a word reads oddly, tell us in the wish list.",
+      "de": "Die App gibt es jetzt auch auf Chinesisch (vereinfacht und traditionell), Japanisch, Koreanisch, Arabisch (von rechts nach links) und Thai, für Gäste von weit her; klingt ein Wort seltsam, schreib es uns in die Wunschliste.",
+      "fr": "L'app parle maintenant aussi chinois simplifié et traditionnel, japonais, coréen, arabe (de droite à gauche) et thaï, pour les visiteurs venus de loin ; si un mot sonne bizarre, dites-le-nous dans la liste de souhaits.",
+      "it": "L'app ora parla anche cinese semplificato e tradizionale, giapponese, coreano, arabo (da destra a sinistra) e thai, per chi arriva da lontano; se una parola suona strana, scrivicelo nella lista dei desideri.",
+      "es": "La app ahora también habla chino simplificado y tradicional, japonés, coreano, árabe (de derecha a izquierda) y tailandés, para quien viene de lejos; si una palabra suena rara, dínoslo en la lista de deseos.",
+      "pt-PT": "A app agora também fala chinês simplificado e tradicional, japonês, coreano, árabe (da direita para a esquerda) e tailandês, para quem vem de longe; se uma palavra soar estranha, diga-nos na lista de desejos.",
+      "nl": "De app spreekt nu ook vereenvoudigd en traditioneel Chinees, Japans, Koreaans, Arabisch (van rechts naar links) en Thai, voor bezoekers van ver; klinkt een woord vreemd, laat het ons weten in de wensenlijst.",
+      "pl": "Aplikacja mówi teraz także po chińsku (uproszczonym i tradycyjnym), japońsku, koreańsku, arabsku (od prawej do lewej) i tajsku, dla gości z daleka; jeśli jakieś słowo brzmi dziwnie, napisz nam na liście życzeń.",
+      "uk": "Застосунок тепер також говорить спрощеною і традиційною китайською, японською, корейською, арабською (справа наліво) і тайською, для гостей здалеку; якщо слово звучить дивно, напишіть нам у списку побажань.",
+      "ro": "Aplicația vorbește acum și chineză simplificată și tradițională, japoneză, coreeană, arabă (de la dreapta la stânga) și thailandeză, pentru oaspeții de departe; dacă un cuvânt sună ciudat, spune-ne în lista de dorințe.",
+      "cs": "Aplikace teď mluví také zjednodušenou i tradiční čínštinou, japonštinou, korejštinou, arabštinou (zprava doleva) a thajštinou, pro hosty zdaleka; když nějaké slovo zní divně, napište nám do seznamu přání.",
+      "sv": "Appen talar nu också förenklad och traditionell kinesiska, japanska, koreanska, arabiska (från höger till vänster) och thailändska, för besökare långväga ifrån; låter ett ord konstigt, säg till i önskelistan.",
+      "el": "Η εφαρμογή μιλά τώρα και απλοποιημένα και παραδοσιακά κινεζικά, ιαπωνικά, κορεατικά, αραβικά (από δεξιά προς τα αριστερά) και ταϊλανδικά, για επισκέπτες από μακριά· αν μια λέξη ακούγεται περίεργα, πείτε μας στη λίστα επιθυμιών.",
+      "hu": "Az app mostantól egyszerűsített és hagyományos kínaiul, japánul, koreaiul, arabul (jobbról balra) és thaiul is beszél, a messziről érkezőknek; ha egy szó furcsán hangzik, írd meg a kívánságlistában.",
+      "tr": "Uygulama artık uzaktan gelen ziyaretçiler için basitleştirilmiş ve geleneksel Çince, Japonca, Korece, Arapça (sağdan sola) ve Tayca da konuşuyor; bir kelime tuhaf geliyorsa dilek listesinde bize yaz.",
+      "hr": "Aplikacija sada govori i pojednostavnjeni i tradicionalni kineski, japanski, korejski, arapski (zdesna nalijevo) i tajlandski, za goste izdaleka; ako neka riječ zvuči čudno, javi nam na listi želja.",
+      "sl": "Aplikacija zdaj govori tudi poenostavljeno in tradicionalno kitajščino, japonščino, korejščino, arabščino (od desne proti levi) in tajščino, za goste od daleč; če se kakšna beseda sliši čudno, nam piši na seznam želja.",
+      "bg": "Приложението вече говори и опростен и традиционен китайски, японски, корейски, арабски (отдясно наляво) и тайландски, за гости отдалеч; ако някоя дума звучи странно, пиши ни в списъка с желания.",
+      "zh-Hans": "应用现在也支持简体和繁体中文、日语、韩语、阿拉伯语（从右到左）和泰语，方便远道而来的旅客；如果有词读起来奇怪，请在愿望清单里告诉我们。",
+      "zh-Hant": "App 現在也支援簡體和繁體中文、日文、韓文、阿拉伯文（由右至左）和泰文，方便遠道而來的旅客；如果有詞讀起來怪怪的，請在願望清單裡告訴我們。",
+      "ja": "遠くから訪れる方のために、簡体字・繁体字中国語、日本語、韓国語、アラビア語（右から左）、タイ語にも対応しました。おかしな言葉があれば要望リストで教えてください。",
+      "ko": "멀리서 오는 여행자를 위해 앱이 이제 중국어 간체·번체, 일본어, 한국어, 아랍어(오른쪽에서 왼쪽), 태국어도 지원합니다. 어색한 단어가 있으면 희망 목록에서 알려주세요.",
+      "ar": "يتحدث التطبيق الآن أيضًا الصينية المبسطة والتقليدية واليابانية والكورية والعربية (من اليمين إلى اليسار) والتايلاندية، للزوار القادمين من بعيد؛ وإن بدت كلمة غريبة، أخبرنا في قائمة الأمنيات.",
+      "th": "ตอนนี้แอปรองรับภาษาจีนตัวย่อและตัวเต็ม ญี่ปุ่น เกาหลี อาหรับ (ขวาไปซ้าย) และไทยด้วย สำหรับผู้มาเยือนจากแดนไกล หากคำไหนอ่านแปลก บอกเราได้ในรายการคำขอ"
+     }
+    }
+   ]
+  },
+  {
    "build": 181,
    "version": "1.3",
    "date": "2026-12-21",

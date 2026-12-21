@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 182) – 2026-12-21
+
+### Deutsch
+
+- Die App gibt es jetzt auch auf Chinesisch (vereinfacht und traditionell), Japanisch, Koreanisch, Arabisch (von rechts nach links) und Thai.
+
+### English
+
+- The app is now also available in Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai.
+
 ## Publit 1.3 (build 181) – 2026-12-21
 
 ### Deutsch
