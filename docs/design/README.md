@@ -138,7 +138,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Fade above a bar pinned to the bottom (content fades into the ground, nothing shows below the live bar) | `BottomBarFade` | — |
 | A notice from Publit to everyone (publit.eu/hinweise: symbol plate, title, text, link capsule, close key; closed once, gone) | `PublitNoticeCard` | `PublitNoticeCard` |
 | Data gaps (a card like the others: surface, no tint, no frame; the warning colour only in the symbol) | `CoverageBanner` | `CoverageBanner` |
-| Offline / old times | `OfflineNote` | `OfflineNote` |
+| Offline / old times (saved copy, or times from a downloaded timetable) | `OfflineNote`; under a search that failed without a network `OfflineTimetablesHint` | `OfflineNote`, `OfflineTimetablesHint` |
 | Alerts of a stop, line or ride (most important two, the rest behind "Show all alerts (n)") | `ServiceAlertsView` | `AlertsCard` |
 | Crowding under a ride (any source: NS, Swiss trains, Entur live) | `CrowdingRow` | `CrowdingLine` |
 | Close or remove key (x on a soft round well, or only the x in the corner of a card or bar; 44-pt touch area, press feel) | `CloseKey` (`.round` / `.bare`) | — |

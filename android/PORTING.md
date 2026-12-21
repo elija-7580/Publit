@@ -685,3 +685,14 @@ So läuft es:
 ## Proaktives Umplanen (#446, 17.12.2026)
 
 Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, `Views/LiveTripView.swift` (Karte) und `SmartRoutingViews.swift` (Schalter). Android: `data/Reroute.kt` (Grund, Suchorte, Auswahl, Sperrzeit, Texte), `notify/ChangeAlerts.kt` (`RerouteStore`, `RerouteNotifier`; `ChangeRiskNotifier.follow(skip=)` und `changes()`), Aufruf bei jedem Live-Refresh in `TripSession.refresh` vor der Umstiegswarnung, Karte über `AlternativesCard(note=, onKeep=)` in `LiveTrip.kt`, Schalter „Suggest other ways“ in den Smart-Routing-Einstellungen, Test `RerouteTest.kt`. Status: fertig, nur in CI gebaut.
+
+## Offline-Fahrpläne (21.12.2026, Thread „Offline-Routenplanung in Publit einbauen“, Publit PR #479)
+
+Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/OfflineTimetablesView.swift`; Technik in `docs/offline-timetables.md`.
+
+- [x] `offline/OfflinePack.kt`, `OfflineRouter.kt`, `OfflineAnswers.kt`: dieselbe Datei, dieselben Antworten; Tests `OfflineTimetableTest` mit denselben Fällen wie iOS auf demselben Probe-Fahrplan.
+- [x] `data/TransitousClient.kt`: ohne Netz, bei HTTP ≥ 500 oder nach `OfflinePatience` antwortet der geladene Fahrplan. Die Antwort geht als JSON zurück, alle Aufrufer bleiben gleich (`OfflineClientTest`).
+- [x] `offline/OfflineAreaStore.kt`, `ui/OfflineTimetablesScreen.kt`: Einstellungen → Data; Dateien in `noBackupFilesDir`, entpackt wird schon beim Laden. Löschen über eine Taste statt Wischen.
+- [x] `OfflineNote` auch in Nearby und über den Routen in Plan; `OfflineTimetablesHint` unter einer Suche ohne Netz.
+- Anders als iOS: Android kennt „sitzen bleiben“ (`interlineWithPreviousLeg`) nicht; ein im Fahrplan geteilter Zug zeigt zwei Fahrten, zählt aber nicht als Umstieg.
+- Nur kompiliert und Unit-Tests; nicht am Gerät getestet.

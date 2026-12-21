@@ -678,6 +678,7 @@ struct PlanView: View {
                 }
             } else if let msg = plan.errorMessage, its.isEmpty {
                 Text(msg).foregroundStyle(.secondary)
+                if plan.failedOffline { OfflineTimetablesHint() }
             }
             if let note = plan.walkNote, !its.isEmpty {
                 // Found only with a longer walk: say so, the walk is part of the decision.

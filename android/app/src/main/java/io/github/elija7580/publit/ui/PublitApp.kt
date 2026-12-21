@@ -300,7 +300,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     }
                 }
                 composable("plan") {
-                    PlanScreen(plan, onSettings = { nav.navigate("settings") }, saved = favorites.state.collectAsStateWithLifecycle().value.items, favorites = favorites, onSetRole = { role, p -> favorites.set(p, role) }) { it, from, to -> TripActionBar(trips, it, from, to) { t -> nav.navigate("savedtrip?id=${t.id}") } }
+                    PlanScreen(plan, onSettings = { nav.navigate("settings") }, onOfflineTimetables = { nav.navigate("offlinetimetables") }, saved = favorites.state.collectAsStateWithLifecycle().value.items, favorites = favorites, onSetRole = { role, p -> favorites.set(p, role) }) { it, from, to -> TripActionBar(trips, it, from, to) { t -> nav.navigate("savedtrip?id=${t.id}") } }
                 }
                 composable("savedtrip?id={id}&details={details}", arguments = listOf(
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
@@ -393,7 +393,8 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
-                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }) { nav.popBackStack() } }
+                composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }, onOfflineTimetables = { nav.navigate("offlinetimetables") }) { nav.popBackStack() } }
+                composable("offlinetimetables") { OfflineTimetablesScreen { nav.popBackStack() } }
                 composable("account") { AccountScreen { nav.popBackStack() } }
                 composable("accountticket?id={id}") { e -> AccountTicketScreen(e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                 composable("wishes") { WishesScreen(prefs) { nav.popBackStack() } }
@@ -648,6 +649,7 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
         val ink = LocalInk.current
         Text(Reach.farNote(d), color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp))
     } }
+    if (state.groups.isNotEmpty() && state.error == null) item("offline") { OfflineNote(vm.client) }
     if (state.groups.isNotEmpty() && state.error != null) item("stale") {
         val ink = LocalInk.current
         Text(L10n.t("Couldn't refresh. Times may be out of date."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))

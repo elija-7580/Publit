@@ -1,6 +1,143 @@
 {
  "entries": [
   {
+   "build": 183,
+   "version": "1.3",
+   "date": "2026-12-21",
+   "notes": {
+    "en": [
+     "Publit plans routes, shows departures and finds stops without a network, from a timetable you download per country (29 European countries).",
+     "When the network is there but very slow, Publit answers from the downloaded timetable instead of making you wait; such times are marked, because they are without delays.",
+     "Downloaded countries update themselves on Wi-Fi. In some countries operators are still missing, because their data isn’t open."
+    ],
+    "de": [
+     "Publit plant Routen, zeigt Abfahrten und findet Haltestellen ohne Netz, aus einem Fahrplan, den du je Land herunterlädst (29 Länder in Europa).",
+     "Ist das Netz da, aber sehr langsam, antwortet Publit aus dem geladenen Fahrplan, statt dich warten zu lassen; solche Zeiten sind gekennzeichnet, weil sie ohne Verspätungen sind.",
+     "Geladene Länder aktualisieren sich im WLAN von selbst. In manchen Ländern fehlen noch Betreiber, weil ihre Daten nicht offen sind."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "wifi.slash",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Routes without a network",
+      "de": "Routen ohne Netz",
+      "fr": "Itinéraires sans réseau",
+      "it": "Percorsi senza rete",
+      "es": "Rutas sin red",
+      "pt-PT": "Percursos sem rede",
+      "nl": "Routes zonder netwerk",
+      "pl": "Trasy bez sieci",
+      "uk": "Маршрути без мережі",
+      "ro": "Rute fără rețea",
+      "cs": "Trasy bez sítě",
+      "sv": "Resor utan nät",
+      "el": "Διαδρομές χωρίς δίκτυο",
+      "hu": "Útvonalak hálózat nélkül",
+      "tr": "Şebeke olmadan rota",
+      "hr": "Rute bez mreže",
+      "sl": "Poti brez omrežja",
+      "bg": "Маршрути без мрежа",
+      "zh-Hans": "无网络也能规划路线",
+      "zh-Hant": "沒有網路也能規劃路線",
+      "ja": "圏外でも経路検索",
+      "ko": "네트워크 없이 경로 찾기",
+      "ar": "مسارات دون شبكة",
+      "th": "เส้นทางโดยไม่ต้องใช้เครือข่าย"
+     },
+     "text": {
+      "en": "Download a country’s timetable, and Publit plans routes there and shows departures even with no reception.",
+      "de": "Lade den Fahrplan eines Landes herunter, und Publit plant dort Routen und zeigt Abfahrten auch ganz ohne Empfang.",
+      "fr": "Téléchargez les horaires d’un pays, et Publit y calcule des itinéraires et affiche les départs même sans réseau.",
+      "it": "Scarica l’orario di un Paese e Publit calcola lì i percorsi e mostra le partenze anche senza campo.",
+      "es": "Descarga el horario de un país y Publit planifica allí rutas y muestra salidas incluso sin cobertura.",
+      "pt-PT": "Transfira o horário de um país e o Publit planeia lá percursos e mostra partidas mesmo sem rede.",
+      "nl": "Download de dienstregeling van een land en Publit plant daar routes en toont vertrektijden, ook zonder bereik.",
+      "pl": "Pobierz rozkład wybranego kraju, a Publit zaplanuje tam trasy i pokaże odjazdy nawet bez zasięgu.",
+      "uk": "Завантажте розклад країни, і Publit плануватиме там маршрути й показуватиме відправлення навіть без зв’язку.",
+      "ro": "Descarcă orarul unei țări, iar Publit planifică acolo rute și arată plecările chiar și fără semnal.",
+      "cs": "Stáhněte si jízdní řád země a Publit tam naplánuje trasy a ukáže odjezdy i bez signálu.",
+      "sv": "Hämta ett lands tidtabell så planerar Publit resor där och visar avgångar även utan täckning.",
+      "el": "Κατεβάστε τα δρομολόγια μιας χώρας και το Publit σχεδιάζει εκεί διαδρομές και δείχνει αναχωρήσεις ακόμη και χωρίς σήμα.",
+      "hu": "Töltsd le egy ország menetrendjét, és a Publit ott térerő nélkül is tervez útvonalat és mutatja az indulásokat.",
+      "tr": "Bir ülkenin tarifesini indirin; Publit orada çekim olmasa bile rota planlasın ve kalkışları göstersin.",
+      "hr": "Preuzmi vozni red neke zemlje i Publit ondje planira rute i prikazuje polaske čak i bez signala.",
+      "sl": "Prenesi vozni red države in Publit tam načrtuje poti in kaže odhode tudi brez signala.",
+      "bg": "Изтеглете разписанието на държава и Publit планира маршрути там и показва заминавания дори без обхват.",
+      "zh-Hans": "下载某个国家的时刻表后，即使没有信号，Publit 也能在当地规划路线并显示发车时间。",
+      "zh-Hant": "下載某個國家的時刻表後，即使沒有訊號，Publit 也能在當地規劃路線並顯示發車時間。",
+      "ja": "国の時刻表をダウンロードしておくと、圏外でもその国の経路検索と出発時刻の表示ができます。",
+      "ko": "국가 시간표를 다운로드해 두면 신호가 없어도 그곳의 경로를 찾고 출발 시각을 볼 수 있습니다.",
+      "ar": "نزّل جدول مواعيد بلد ما، وسيخطّط Publit المسارات فيه ويعرض مواعيد المغادرة حتى دون تغطية.",
+      "th": "ดาวน์โหลดตารางเวลาของประเทศ แล้ว Publit จะวางแผนเส้นทางและแสดงเวลาออกที่นั่นได้แม้ไม่มีสัญญาณ"
+     }
+    },
+    {
+     "symbol": "arrow.down.circle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "29 countries to choose from",
+      "de": "29 Länder zur Auswahl",
+      "fr": "29 pays au choix",
+      "it": "29 Paesi tra cui scegliere",
+      "es": "29 países para elegir",
+      "pt-PT": "29 países à escolha",
+      "nl": "29 landen om uit te kiezen",
+      "pl": "29 krajów do wyboru",
+      "uk": "29 країн на вибір",
+      "ro": "29 de țări la alegere",
+      "cs": "Na výběr 29 zemí",
+      "sv": "29 länder att välja mellan",
+      "el": "29 χώρες για να επιλέξετε",
+      "hu": "29 ország közül választhatsz",
+      "tr": "Seçebileceğiniz 29 ülke",
+      "hr": "29 zemalja na izbor",
+      "sl": "Na izbiro je 29 držav",
+      "bg": "29 държави за избор",
+      "zh-Hans": "29 个国家可选",
+      "zh-Hant": "29 個國家可選",
+      "ja": "29か国から選択",
+      "ko": "29개 국가 중 선택",
+      "ar": "29 بلدًا للاختيار",
+      "th": "มี 29 ประเทศให้เลือก"
+     },
+     "text": {
+      "en": "You find them in Settings under “Offline timetables”; downloaded countries update themselves on Wi-Fi.",
+      "de": "Du findest sie in den Einstellungen unter „Offline-Fahrpläne“; geladene Länder aktualisieren sich im WLAN von selbst.",
+      "fr": "Vous les trouvez dans les réglages sous « Horaires hors ligne » ; les pays téléchargés se mettent à jour tout seuls en Wi-Fi.",
+      "it": "Li trovi nelle impostazioni in “Orari offline”; i Paesi scaricati si aggiornano da soli in Wi-Fi.",
+      "es": "Están en los ajustes, en «Horarios sin conexión»; los países descargados se actualizan solos con Wi-Fi.",
+      "pt-PT": "Estão nas definições em “Horários offline”; os países transferidos atualizam-se sozinhos por Wi-Fi.",
+      "nl": "Je vindt ze in de instellingen onder ‘Offline dienstregelingen’; gedownloade landen werken zichzelf bij via wifi.",
+      "pl": "Znajdziesz je w ustawieniach w „Rozkłady offline”; pobrane kraje aktualizują się same przez Wi-Fi.",
+      "uk": "Вони в налаштуваннях у розділі «Розклади офлайн»; завантажені країни оновлюються самі через Wi-Fi.",
+      "ro": "Le găsești în setări la „Orare offline”; țările descărcate se actualizează singure prin Wi-Fi.",
+      "cs": "Najdete je v nastavení v části „Jízdní řády offline“; stažené země se přes Wi-Fi aktualizují samy.",
+      "sv": "Du hittar dem i inställningarna under ”Tidtabeller offline”; hämtade länder uppdateras av sig själva via wifi.",
+      "el": "Θα τις βρείτε στις ρυθμίσεις, στα «Δρομολόγια εκτός σύνδεσης»· οι ληφθείσες χώρες ενημερώνονται μόνες τους μέσω Wi-Fi.",
+      "hu": "A beállításokban az „Offline menetrendek” alatt találod őket; a letöltött országok Wi-Fin maguktól frissülnek.",
+      "tr": "Ayarlarda “Çevrimdışı tarifeler” altındadır; indirilen ülkeler Wi-Fi’da kendiliğinden güncellenir.",
+      "hr": "Pronaći ćeš ih u postavkama pod „Izvanmrežni vozni redovi”; preuzete zemlje same se ažuriraju preko Wi-Fija.",
+      "sl": "Najdeš jih v nastavitvah pod »Vozni redi brez povezave«; prenesene države se prek Wi-Fi-ja posodobijo same.",
+      "bg": "Ще ги намерите в настройките под „Офлайн разписания“; изтеглените държави се обновяват сами през Wi-Fi.",
+      "zh-Hans": "在设置的“离线时刻表”中即可找到；已下载的国家会在连接 Wi-Fi 时自动更新。",
+      "zh-Hant": "在設定的「離線時刻表」中即可找到；已下載的國家會在連上 Wi-Fi 時自動更新。",
+      "ja": "設定の「オフライン時刻表」にあります。ダウンロードした国はWi-Fi接続時に自動で更新されます。",
+      "ko": "설정의 ‘오프라인 시간표’에서 찾을 수 있으며, 다운로드한 국가는 Wi-Fi에서 자동으로 업데이트됩니다.",
+      "ar": "تجدها في الإعدادات ضمن «جداول المواعيد دون اتصال»، وتُحدَّث البلدان التي نزّلتها تلقائيًا عبر Wi-Fi.",
+      "th": "ดูได้ในการตั้งค่าที่ “ตารางเวลาออฟไลน์” ประเทศที่ดาวน์โหลดไว้จะอัปเดตเองเมื่อใช้ Wi-Fi"
+     }
+    }
+   ]
+  },
+  {
    "build": 182,
    "version": "1.3",
    "date": "2026-12-21",
