@@ -62,6 +62,8 @@ data class PlanState(
     val waits: Map<String, io.github.elija7580.publit.data.LongerWait.Mark> = emptyMap(),
     /** The calendar event this search goes to (its title and "Leave by" above the routes). */
     val appointment: io.github.elija7580.publit.data.CalendarAppointment? = null,
+    /** "To my flight" (#381, iOS PlanModel.flight): shown only while the destination is its airport. */
+    val flight: io.github.elija7580.publit.data.FlightInfo? = null,
     /** Stations the routes must pass through, in order, each with the time to stay there (wish #35, iOS
      *  PlanModel.vias); at most PlanVia.MAX, what the server takes. */
     val vias: List<io.github.elija7580.publit.data.PlanVia> = emptyList(),
@@ -181,6 +183,28 @@ class PlanViewModel(
         plan()
         return true
     }
+    /** The airport this plan goes to, for "To my flight" (#381); null for any other destination. */
+    fun destinationAirport(s: PlanState = _state.value): io.github.elija7580.publit.data.Airport? =
+        (s.to as? Endpoint.At)?.let { io.github.elija7580.publit.data.FlightPlan.airportAt(it.point, it.name) }
+
+    /** "To my flight": arrive at the airport early enough for [f], then search again. */
+    fun applyFlight(f: io.github.elija7580.publit.data.FlightInfo, now: java.time.Instant = java.time.Instant.now()) {
+        _state.update { it.copy(flight = f, time = maxOf(f.arriveBy, now.plusSeconds(60)), arriveBy = true, lastConnection = false, opened = null) }
+        plan()
+    }
+
+    /** "Train to <city>" next to a short flight: the same trip by public transport, leaving when you would leave for the airport. */
+    suspend fun trainInstead(to: io.github.elija7580.publit.data.Airport) {
+        val leave = _state.value.flight?.arriveBy?.minusSeconds(3600) ?: java.time.Instant.now()
+        val hit = try {
+            client.geocode(to.city, to.point, L10n.locale.language.ifEmpty { "en" }, "STOP").firstOrNull()
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        val target = hit?.let { Endpoint.At(it.name, LatLon(it.lat, it.lon)) } ?: Endpoint.At(to.city, to.point)
+        _state.update { it.copy(to = target, flight = null, appointment = null, toRadiusKm = null, opened = null,
+            time = maxOf(leave, java.time.Instant.now().plusSeconds(60)), arriveBy = false, lastConnection = false) }
+        plan()
+    }
+
     /** "Where to now?" from Nearby: Plan opens with the destination search. */
     val searchRequest = MutableStateFlow(0)
     fun requestSearch() { searchRequest.value++ }

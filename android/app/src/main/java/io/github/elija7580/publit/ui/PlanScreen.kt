@@ -218,6 +218,12 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                      onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}) {
     val ink = LocalInk.current
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
+    // "To my flight" (#381): the airport whose flight sheet is open.
+    var flightFor by remember { mutableStateOf<io.github.elija7580.publit.data.Airport?>(null) }
+    val flightScope = androidx.compose.runtime.rememberCoroutineScope()
+    flightFor?.let { a ->
+        FlightSheet(a, state.flight?.takeIf { it.from.iata == a.iata }, onSave = { vm.applyFlight(it); flightFor = null }, onClose = { flightFor = null })
+    }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,6 +307,16 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // Upcoming calendar events with a clear place (CalendarPlanSection on iOS).
         if (!state.searched) item("calendar") { CalendarPlanSection(vm, saved) }
         if (!state.searched) item("recents") { RecentSearches(vm) }
+        // Routes to an airport: "To my flight" (#381), arriving early enough for check-in and security.
+        val airport = if (state.searched && state.appointment == null) vm.destinationAirport(state) else null
+        if (airport != null) item("flight") {
+            InkCard {
+                Box(Modifier.padding(vertical = 10.dp)) {
+                    FlightBanner(airport, state.flight?.takeIf { it.from.iata == airport.iata }, state.routes,
+                        edit = { flightFor = airport }, compareTrain = { a -> flightScope.launch { vm.trainInstead(a) } })
+                }
+            }
+        }
         if (state.searched && state.appointment != null) item("appointment") { AppointmentBanner(state) }
         item("coverage") {
             fun pt(e: Endpoint?) = when (e) { is Endpoint.At -> e.point; Endpoint.Here -> vm.lastFix; null -> null }

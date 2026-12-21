@@ -22,6 +22,8 @@ struct PlanView: View {
     @State private var showingDay = false
     /// "Save as commute" from a route (#444): the connection with the route's time and first line.
     @State private var commuteDraft: CommuteDraft?
+    /// "To my flight" (#381): the airport whose flight sheet is open.
+    @State private var flightAirport: Airport?
 
     private struct CommuteDraft: Identifiable {
         let connection: SavedConnection
@@ -169,6 +171,14 @@ struct PlanView: View {
             // Recent searches live in the place search (tap From or To), not under the form
             // (feedback 2026-11-17): the plan shows only results once a search has started.
             if plan.to != nil && plan.searchStarted {
+                // Routes to an airport: "To my flight" (#381), arriving early enough for check-in and security.
+                if plan.appointment == nil, let airport = plan.destinationAirport {
+                    Section {
+                        FlightBanner(airport: airport, flight: plan.flight, itineraries: pick.list,
+                                     edit: { flightAirport = airport }, compareTrain: { trainInstead(to: $0) })
+                    }
+                    .inkCard()
+                }
                 // Routes to a calendar event: what it is and when to leave, above the routes.
                 if let appointment = plan.appointment {
                     Section {
@@ -294,6 +304,9 @@ struct PlanView: View {
                     opened = OpenedRoute(itinerary: it)
                 }
             }
+        }
+        .sheet(item: $flightAirport) { airport in
+            FlightSheet(airport: airport, current: app.plan.flight) { app.plan.apply($0) }
         }
         .sheet(item: $commuteDraft) { d in
             CommuteSheet(connection: d.connection, current: CommuteStore.shared.commute(for: d.connection.id), proposed: d.proposed) {
@@ -519,6 +532,21 @@ struct PlanView: View {
     }
 
     /// Starts the search, or runs it again when the routes are already shown.
+    /// "Train to <city>" next to a short flight: the same trip by public transport, from where the plan starts,
+    /// leaving when you would leave for the airport.
+    private func trainInstead(to airport: Airport) {
+        let leave = app.plan.flight.map { $0.arriveBy.addingTimeInterval(-3600) } ?? .now
+        Task {
+            let hit = try? await TransitousClient.shared.geocode(airport.city, near: airport.coordinate, type: "STOP").first
+            let match = hit ?? .picked(name: airport.city, at: airport.coordinate)
+            let plan = app.plan
+            plan.to = .place(SavedPlace(match: match))
+            plan.timeMode = .departAt
+            plan.date = max(leave, Date().addingTimeInterval(60))
+            plan.searchStarted = true
+        }
+    }
+
     private func startSearch() {
         if !app.plan.searchStarted { app.plan.searchStarted = true; return }
         Task { await app.plan.search(current: location.coordinate, locationDenied: location.isDenied, silent: true) }

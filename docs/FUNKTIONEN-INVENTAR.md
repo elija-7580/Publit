@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**357 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
+**359 Views, 11 App Intents, 5 Widgets in 133 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -222,6 +222,10 @@
 ## `Sources/Views/FavoritesView.swift`
 - Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedStopRow`, `SavedConnectionRow`, `CommuteRow`, `SupportNudgeCard`
 - Sichtbare Texte: Remove · Change · Set %@ · Set up a commute · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Commute · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Remove commute · Edit · New commute · Commutes · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
+
+## `Sources/Views/FlightViews.swift`
+- Views: `FlightBanner`, `FlightSheet`
+- Sichtbare Texte: Be at the airport by %@ (%lld min before) · Leave by %@ · No connection arrives before %@ · Change · Search flights · Train to %@ · To my flight · Enter your flight from %@ and arrive in good time. · From · Departure · Flying to (optional) · Remove · City or airport code · Hand luggage only · Cancel · Save
 
 ## `Sources/Views/GoNowView.swift`
 - Views: `GoNowView`

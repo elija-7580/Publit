@@ -172,8 +172,12 @@ final class PlanModel {
             if oldValue?.key != to?.key { toRadiusKm = nil }
             // Another destination: the calendar event no longer belongs to the search.
             if let a = appointment, to?.key != CalendarTrips.placePrefix + a.id { appointment = nil }
+            // Another destination: the flight belonged to the airport (#381).
+            if oldValue?.key != to?.key { flight = nil }
         }
     }
+    /// "To my flight" (#381): the flight from the destination airport; the routes arrive early enough for it.
+    var flight: FlightInfo?
     /// Stations the routes must pass through, in order, each with the time to stay there at least
     /// (wish #35). At most `PlanStops.maxVias`, what the server takes.
     var vias: [PlanVia] = []
@@ -372,6 +376,20 @@ final class PlanModel {
     }
 
     /// - Parameter silent: refresh in place without a spinner (periodic live update).
+    /// The airport this plan goes to, for "To my flight" (#381); nil for any other destination.
+    var destinationAirport: Airport? {
+        guard case .place(let p)? = to else { return nil }
+        return FlightPlan.airport(at: p.coordinate, name: p.name)
+    }
+
+    /// "To my flight": arrive at the airport early enough for `flight`, then search again.
+    func apply(_ flight: FlightInfo, now: Date = .now) {
+        self.flight = flight
+        timeMode = .arriveBy
+        date = max(flight.arriveBy, now.addingTimeInterval(60))
+        searchStarted = true
+    }
+
     func search(current: LatLon?, locationDenied: Bool = false, silent: Bool = false) async {
         guard let to else {
             itineraries = []; comparisons = []; waitingRoutes = []; errorMessage = nil; return

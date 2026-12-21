@@ -685,3 +685,8 @@ So läuft es:
 ## Proaktives Umplanen (#446, 17.12.2026)
 
 Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, `Views/LiveTripView.swift` (Karte) und `SmartRoutingViews.swift` (Schalter). Android: `data/Reroute.kt` (Grund, Suchorte, Auswahl, Sperrzeit, Texte), `notify/ChangeAlerts.kt` (`RerouteStore`, `RerouteNotifier`; `ChangeRiskNotifier.follow(skip=)` und `changes()`), Aufruf bei jedem Live-Refresh in `TripSession.refresh` vor der Umstiegswarnung, Karte über `AlternativesCard(note=, onKeep=)` in `LiveTrip.kt`, Schalter „Suggest other ways“ in den Smart-Routing-Einstellungen, Test `RerouteTest.kt`. Status: fertig, nur in CI gebaut.
+
+## Zu meinem Flug (#381, 21.12.2026, Thread „Offene Publit-Issues abarbeiten“)
+
+- [x] `data/AirportTable.kt` (erzeugt von `tools/airports/make_airports.py`, wie iOS `AirportTable.swift`), `data/FlightPlan.kt` (iOS `FlightPlan.swift`: `Airport`, `FlightInfo`, Flughafen am Ziel, Vorlaufzeit Schengen/außerhalb/Handgepäck, Suche, Zug-Vergleich, DuckDuckGo-Link). Test `FlightPlanTest`.
+- [x] `ui/FlightViews.kt` (iOS `FlightViews.swift`): `FlightBanner` über den Routen (in `PlanForm`), `FlightSheet`; `PlanViewModel.destinationAirport`/`applyFlight`/`trainInstead`, `PlanState.flight`.
