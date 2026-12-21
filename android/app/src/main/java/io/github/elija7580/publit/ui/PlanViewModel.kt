@@ -50,6 +50,8 @@ data class PlanState(
     val noteIsWalk: Boolean = false,
     val loading: Boolean = false,
     val error: String? = null,
+    /** The last search failed because there is no network (and no downloaded timetable knew the way). */
+    val failedOffline: Boolean = false,
     val searched: Boolean = false,
     val opened: Itinerary? = null,
     val nextCursor: String? = null,
@@ -97,7 +99,7 @@ data class Recent(val from: Endpoint, val to: Endpoint.At) {
 }
 
 class PlanViewModel(
-    private val client: TransitousClient,
+    val client: TransitousClient,
     private val location: LocationRepository,
     private val log: CrashLog,
     private val prefs: android.content.SharedPreferences,
@@ -392,7 +394,7 @@ class PlanViewModel(
         pageTime = qt
         searchNo++
         search = viewModelScope.launch {
-            _state.update { it.copy(loading = true, error = null, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap(), waits = emptyMap(), lineNotFound = false) }
+            _state.update { it.copy(loading = true, error = null, failedOffline = false, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap(), waits = emptyMap(), lineNotFound = false) }
             try {
                 val a = point(s.from)
                 val b = point(to)
@@ -531,7 +533,9 @@ class PlanViewModel(
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 log.note("plan error ${e.javaClass.simpleName}")
                 // A search that failed with routes already on screen (only an extra request failed) keeps them.
-                _state.update { if (it.routes.isNotEmpty() && !it.loading) it else it.copy(loading = false, error = io.github.elija7580.publit.data.TransitousClient.message(e, L10n.t("Could not load the connections. Try again in a moment."))) }
+                _state.update { if (it.routes.isNotEmpty() && !it.loading) it else it.copy(loading = false,
+                    error = io.github.elija7580.publit.data.TransitousClient.message(e, L10n.t("Could not load the connections. Try again in a moment.")),
+                    failedOffline = io.github.elija7580.publit.data.TransitousClient.isOffline(e)) }
             }
         }
     }

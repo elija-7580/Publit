@@ -483,7 +483,8 @@ final class TransitousClient: @unchecked Sendable {
         let kind = Self.requestKind(path)
         let started = Date()
         do {
-            switch try await fetchWithin(patience.current, req, kind: kind, timetable: timetable) {
+            // An extra may wait for its allowance (`PlanBudget`): nobody is waiting for it, so no timetable steps in.
+            switch try await fetchWithin(patience.current, req, kind: kind, timetable: PlanBudget.extra ? nil : timetable) {
             case .server(let d, let s): (data, status) = (d, s)
             case .timetable(let answer):
                 HangLog.shared.note("offline timetable \(kind), slow connection")

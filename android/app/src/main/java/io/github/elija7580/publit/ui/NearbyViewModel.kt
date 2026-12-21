@@ -74,7 +74,7 @@ data class NearbyState(
  * screen is visible (`setActive`).
  */
 class NearbyViewModel(
-    private val client: TransitousClient,
+    val client: TransitousClient,
     private val location: LocationRepository,
     private val log: CrashLog,
     private val prefs: android.content.SharedPreferences? = null,

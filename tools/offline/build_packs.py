@@ -17,7 +17,7 @@ import numpy as np
 import polars as pl
 
 BASE = "https://api.transitous.org/gtfs/"
-AGENT = "Publit-offline-timetables/1.0 (+https://publit.eu)"
+AGENT = os.environ.get("OFFLINE_TIMETABLES_AGENT", "offline-timetable-builder/1.0")   # the workflow names Publit
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAGIC = b"PUBLITOT"
 VERSION = 1

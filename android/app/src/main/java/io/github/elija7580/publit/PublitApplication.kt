@@ -52,7 +52,7 @@ class PublitApplication : Application() {
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
         client = if (BuildConfig.DEMO_API.isNotEmpty()) TransitousClient(base = BuildConfig.DEMO_API, cacheDir = null)
-            else TransitousClient(cacheDir = cacheDir)
+            else TransitousClient(cacheDir = cacheDir, offline = io.github.elija7580.publit.offline.OfflineAreaStore.init(this))
         location = LocationRepository(this)
         io.github.elija7580.publit.tickets.TicketVision.install(this)
         Thread { runCatching { io.github.elija7580.publit.data.CoverageAtlas.load(this); io.github.elija7580.publit.data.CoverageAtlas.refreshIfNeeded(this) } }.start()
@@ -66,6 +66,8 @@ class PublitApplication : Application() {
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
             override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
                 io.github.elija7580.publit.data.AccountStore.syncIfDue()
+                // Newer editions of downloaded timetables (only on Wi-Fi, only when theirs is two weeks old).
+                if (BuildConfig.DEMO_API.isEmpty()) io.github.elija7580.publit.offline.OfflineAreaStore.updateIfDue()
                 Thread { runCatching { io.github.elija7580.publit.data.PublitNoticeStore.refreshIfNeeded() } }.start()
             }
         })
