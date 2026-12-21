@@ -9,7 +9,7 @@ En app för lokaltrafik och fjärrtrafik i hela Europa. I Wien behöver du en ap
 • Påminnelse strax före din hållplats
 • Karta med stationer, linjer, avgångar och utgångar
 • Biljetter på ett ställe: från pdf, foto eller skärmbild, läses på telefonen, inget laddas upp
-• Wear OS, widget, ljust och mörkt läge, 18 språk
+• Wear OS, widget, ljust och mörkt läge, 24 språk
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

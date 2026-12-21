@@ -4,6 +4,12 @@
   "NSCalendarsFullAccessUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "تقرأ Publit الأحداث القادمة التي لها مكان لاقتراح مسارات إليها، فقط إذا فعّلت اقتراحات التقويم. يبقى تقويمك على iPhone الخاص بك."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -64,6 +70,18 @@
       "value": "Publit legge i prossimi eventi con un luogo per proporre percorsi, solo se attivi i suggerimenti dal calendario. Il calendario resta sul tuo iPhone."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "カレンダー候補をオンにした場合だけ、Publit は場所付きの今後の予定を読み取り、そこへの経路を提案します。カレンダーはiPhoneから出ません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "캘린더 제안을 켠 경우에만 Publit이 장소가 있는 예정된 일정을 읽고 그곳으로 가는 경로를 제안합니다. 캘린더는 iPhone에만 남습니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -100,6 +118,12 @@
       "value": "Publit läser kommande händelser med en plats för att föreslå resor, bara om du slår på kalenderförslag. Din kalender stannar på din iPhone."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit อ่านนัดหมายที่มีสถานที่เพื่อแนะนำเส้นทางไปที่นั่น เฉพาะเมื่อคุณเปิดคำแนะนำจากปฏิทิน ปฏิทินของคุณอยู่บน iPhone ของคุณเท่านั้น"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -111,12 +135,30 @@
       "state": "translated",
       "value": "Publit читає найближчі події з місцем, щоб пропонувати маршрути, лише якщо ви ввімкнете пропозиції з календаря. Календар залишається на вашому iPhone."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "只有在你开启日历建议时，Publit 才会读取带地点的即将到来的活动，以建议前往的路线。你的日历留在你的 iPhone 上。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "只有在你開啟行事曆建議時，Publit 才會讀取帶地點的即將到來的活動，以建議前往的路線。你的行事曆留在你的 iPhone 上。"
+     }
     }
    }
   },
   "NSCalendarsWriteOnlyAccessUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "تضيف Publit الرحلات التي تختارها إلى تقويمك."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -177,6 +219,18 @@
       "value": "Publit aggiunge al tuo calendario i viaggi che scegli."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit は選んだ旅程をカレンダーに追加します。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit이 선택한 여정을 캘린더에 추가합니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -213,6 +267,12 @@
       "value": "Publit lägger till resorna du väljer i din kalender."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit เพิ่มการเดินทางที่คุณเลือกลงในปฏิทิน"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -224,12 +284,30 @@
       "state": "translated",
       "value": "Publit додає вибрані вами поїздки в календар."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit 会把你选择的行程添加到日历。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit 會把你選擇的行程加入行事曆。"
+     }
     }
    }
   },
   "NSCameraUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "تستخدم Publit الكاميرا فقط عندما تختار مسح تذكرة ورقية. يبقى المسح على iPhone الخاص بك."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -290,6 +368,18 @@
       "value": "Publit usa la fotocamera solo quando scegli di scansionare un biglietto cartaceo. La scansione resta sul tuo iPhone."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit がカメラを使うのは紙の切符をスキャンするときだけです。スキャンはiPhoneから出ません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit은 종이 승차권을 스캔할 때만 카메라를 사용합니다. 스캔 내용은 iPhone에만 남습니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -326,6 +416,12 @@
       "value": "Publit använder kameran bara när du väljer att skanna en pappersbiljett. Skanningen stannar på din iPhone."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit ใช้กล้องเฉพาะเมื่อคุณเลือกสแกนตั๋วกระดาษ ภาพสแกนอยู่บน iPhone ของคุณ"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -337,12 +433,30 @@
       "state": "translated",
       "value": "Publit використовує камеру лише тоді, коли ви хочете відсканувати паперовий квиток. Скан лишається на вашому iPhone."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "只有在你选择扫描纸质车票时，Publit 才会使用相机。扫描内容留在你的 iPhone 上。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "只有在你選擇掃描紙本車票時，Publit 才會使用相機。掃描內容留在你的 iPhone 上。"
+     }
     }
    }
   },
   "NSHealthShareUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "تقرأ Publit سرعة مشيك وركوبك الدراجة من Apple Health، فقط إذا فعّلت «استخدم سرعة مشيي» أو «استخدم سرعتي في ركوب الدراجة»، لتُخطط المسارات المشي وركوب الدراجة والتبديلات بإيقاعك. تبقى على iPhone الخاص بك."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -403,6 +517,18 @@
       "value": "Publit legge la tua velocità a piedi e in bici da Salute di Apple, solo se attivi «Usa la mia velocità a piedi» o «Usa la mia velocità in bici», per pianificare percorsi a piedi, in bici e cambi al tuo ritmo. Resta sul tuo iPhone."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "「自分の歩く速度を使う」または「自分の自転車の速度を使う」をオンにした場合だけ、Publit はヘルスケアから歩く速度と自転車の速度を読み取り、徒歩・自転車・乗換をあなたのペースで計画します。データはiPhoneから出ません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "'내 걷는 속도 사용' 또는 '내 자전거 속도 사용'을 켠 경우에만 Publit이 Apple 건강에서 걷기와 자전거 속도를 읽어 도보, 자전거, 환승을 내 속도에 맞춰 계획합니다. 데이터는 iPhone에만 남습니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -439,6 +565,12 @@
       "value": "Publit läser din gång- och cykelhastighet från Apple Hälsa, bara om du slår på ”Använd min gånghastighet” eller ”Använd min cykelhastighet”, så att rutter planerar promenader, cykelturer och byten i din takt. Den stannar på din iPhone."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit อ่านความเร็วเดินและปั่นจักรยานจาก Apple Health เฉพาะเมื่อคุณเปิด “ใช้ความเร็วเดินของฉัน” หรือ “ใช้ความเร็วปั่นจักรยานของฉัน” เพื่อวางแผนการเดิน ปั่น และต่อรถตามจังหวะของคุณ ข้อมูลอยู่บน iPhone ของคุณ"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -450,12 +582,30 @@
       "state": "translated",
       "value": "Publit зчитує вашу швидкість ходьби та їзди на велосипеді з Apple Здоров’я, лише якщо ви ввімкнете «Використовувати мою швидкість ходьби» або «Використовувати мою швидкість на велосипеді», щоб маршрути планували пішохідні відрізки, велопоїздки й пересадки у вашому темпі. Вона залишається на вашому iPhone."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "只有在你开启“使用我的步行速度”或“使用我的骑行速度”时，Publit 才会从 Apple 健康读取你的步行和骑行速度，让路线按你的节奏规划步行、骑行和换乘。数据留在你的 iPhone 上。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "只有在你開啟「使用我的步行速度」或「使用我的騎行速度」時，Publit 才會從 Apple 健康讀取你的步行和騎行速度，讓路線按你的節奏規劃步行、騎行和轉乘。資料留在你的 iPhone 上。"
+     }
     }
    }
   },
   "NSHealthUpdateUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "لا تكتب Publit إلى Apple Health. إنها تقرأ سرعة مشيك فقط، إذا فعّلت «استخدم سرعة مشيي»."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -516,6 +666,18 @@
       "value": "Publit non scrive in Salute. Legge solo la tua velocità di camminata, se attivi «Usa la mia velocità di camminata»."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit はヘルスケアに書き込みません。「自分の歩く速度を使う」をオンにした場合に歩く速度を読み取るだけです。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit은 Apple 건강에 기록하지 않습니다. '내 걷는 속도 사용'을 켠 경우 걷는 속도만 읽습니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -552,6 +714,12 @@
       "value": "Publit skriver inget till Hälsa. Den läser bara din gånghastighet om du slår på ”Använd min gånghastighet”."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit ไม่เขียนข้อมูลลง Apple Health อ่านแค่ความเร็วเดินเมื่อคุณเปิด “ใช้ความเร็วเดินของฉัน”"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -563,12 +731,30 @@
       "state": "translated",
       "value": "Publit нічого не записує в Здоров'я. Він лише читає вашу швидкість ходьби, якщо ввімкнути «Використовувати мою швидкість ходьби»."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit 不会写入 Apple 健康。只有在你开启“使用我的步行速度”时，它才会读取你的步行速度。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit 不會寫入 Apple 健康。只有在你開啟「使用我的步行速度」時，它才會讀取你的步行速度。"
+     }
     }
    }
   },
   "NSLocationAlwaysAndWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "فقط إذا فعّلت «اكتشاف الرحلات تلقائيًا»: تلاحظ Publit عندما تغادر مكانًا وتنطلق في حافلة أو قطار، حتى مع إغلاق Publit، وتقترح متابعة تلك الرحلة. تستخدم الزيارات والتحركات الكبيرة فقط، بلا GPS في الخلفية. يبقى الموقع على iPhone الخاص بك."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -629,6 +815,18 @@
       "value": "Solo se attivi «Rileva i viaggi automaticamente»: Publit si accorge quando lasci un luogo e parti in bus o treno, anche con Publit chiuso, e propone di seguire quel viaggio. Usa solo visite e grandi spostamenti, nessun GPS in background. La posizione resta sul tuo iPhone."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "「乗車を自動検出」をオンにした場合のみ：Publit を閉じていても、ある場所を離れてバスや列車で出発したことに気づき、その乗車を追うよう提案します。使うのは訪問と大きな移動だけで、バックグラウンドでGPSは使いません。位置情報はiPhoneから出ません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "'탑승 자동 감지'를 켠 경우에만: Publit이 닫혀 있어도 어떤 장소를 떠나 버스나 열차로 출발한 것을 알아차리고 그 탑승을 따라가도록 제안합니다. 방문과 큰 이동만 사용하며 백그라운드 GPS는 쓰지 않습니다. 위치는 iPhone에만 남습니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -665,6 +863,12 @@
       "value": "Bara om du slår på ”Känn igen resor automatiskt”: Publit märker när du lämnar en plats och åker iväg med buss eller tåg, även när Publit är stängt, och föreslår att följa den resan. Bara besök och större förflyttningar används, ingen GPS i bakgrunden. Platsen stannar på din iPhone."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "เฉพาะเมื่อคุณเปิด “ตรวจจับการโดยสารอัตโนมัติ”: Publit จะรู้เมื่อคุณออกจากสถานที่และออกเดินทางด้วยรถบัสหรือรถไฟ แม้ปิด Publit และแนะนำให้ติดตามเที่ยวนั้น ใช้เฉพาะการเยือนและการเคลื่อนที่ไกล ไม่ใช้ GPS ในพื้นหลัง ตำแหน่งอยู่บน iPhone ของคุณ"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -676,12 +880,30 @@
       "state": "translated",
       "value": "Лише якщо увімкнути «Розпізнавати поїздки автоматично»: Publit помічає, коли ви залишаєте місце й вирушаєте автобусом чи потягом, навіть коли Publit закрито, і пропонує супроводжувати цю поїздку. Використовуються лише відвідування й великі переміщення, без GPS у фоні. Геопозиція лишається на вашому iPhone."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "仅在你开启“自动识别乘车”时：Publit 会察觉你离开某地并乘上公交车或火车出发（Publit 关闭时也可以），并建议跟随这一程。它只使用到访地点和大范围移动，后台不使用 GPS。位置留在你的 iPhone 上。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "僅在你開啟「自動辨識乘車」時：Publit 會察覺你離開某地並搭上公車或火車出發（Publit 關閉時也可以），並建議跟隨這一程。它只使用造訪地點和大範圍移動，背景不使用 GPS。位置留在你的 iPhone 上。"
+     }
     }
    }
   },
   "NSLocationWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "تستخدم Publit موقعك لعرض المغادرات القريبة منك وتخطيط الرحلات من مكانك. وأثناء رحلة مبدوءة تخبرك أيضًا متى تنزل، حتى مع قفل الشاشة."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -742,6 +964,18 @@
       "value": "Publit usa la tua posizione per mostrare le partenze vicine e pianificare i viaggi da dove ti trovi. Durante un viaggio avviato ti avvisa anche quando scendere, anche con lo schermo bloccato."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit は位置情報を使って近くの発車案内を表示し、現在地から経路を検索します。開始した旅程では、画面ロック中も降りるタイミングを知らせます。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit은 위치를 사용해 주변 출발편을 보여주고 현재 위치에서 여정을 계획합니다. 시작한 여정에서는 화면이 잠겨 있어도 내릴 때를 알려줍니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -778,6 +1012,12 @@
       "value": "Publit använder din plats för att visa avgångar nära dig och planera resor från där du är. Under en startad resa säger den också när du ska kliva av, även med låst skärm."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit ใช้ตำแหน่งของคุณเพื่อแสดงเที่ยวออกใกล้คุณและวางแผนการเดินทางจากที่คุณอยู่ ระหว่างการเดินทางที่เริ่มแล้วจะบอกว่าเมื่อไรควรลง แม้ล็อกหน้าจอ"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -789,12 +1029,30 @@
       "state": "translated",
       "value": "Publit використовує вашу геопозицію, щоб показувати відправлення поруч і планувати поїздки звідти, де ви є. Під час розпочатої поїздки також підкаже, коли виходити, навіть із заблокованим екраном."
      }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit 使用你的位置显示附近的出发班次，并从你所在位置规划行程。在已开始的行程中，即使锁屏，它也会告诉你何时下车。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit 使用你的位置顯示附近的出發班次，並從你所在位置規劃行程。在已開始的行程中，即使鎖定，它也會告訴你何時下車。"
+     }
     }
    }
   },
   "NSMotionUsageDescription": {
    "extractionState": "manual",
    "localizations": {
+    "ar": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "تقرأ Publit سرعة مشيك من عدّاد الخطوات إذا فعّلت «استخدم سرعة مشيي»، وتعدّ محطات رحلتك عند غياب GPS (تحت الأرض)، وتلاحظ انطلاقك في حافلة أو قطار إذا فعّلت «اكتشاف الرحلات تلقائيًا». تبقى على iPhone الخاص بك."
+     }
+    },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
@@ -855,6 +1113,18 @@
       "value": "Publit legge la tua velocità a piedi dal contapassi se attivi «Usa la mia velocità a piedi», conta le fermate del viaggio quando non c’è GPS (sottoterra) e si accorge che sei partito in bus o treno se attivi «Rileva i viaggi automaticamente». Tutto resta sul tuo iPhone."
      }
     },
+    "ja": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "「自分の歩く速度を使う」をオンにすると歩数計から歩く速度を読み取り、GPSがないとき（地下）は乗車中の停車回数を数え、「乗車を自動検出」をオンにするとバスや列車での出発に気づきます。データはiPhoneから出ません。"
+     }
+    },
+    "ko": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "'내 걷는 속도 사용'을 켜면 만보계에서 걷는 속도를 읽고, GPS가 없을 때(지하)는 탑승 중 정차 횟수를 세며, '탑승 자동 감지'를 켜면 버스나 열차로 출발한 것을 알아차립니다. 데이터는 iPhone에만 남습니다."
+     }
+    },
     "nl": {
      "stringUnit": {
       "state": "translated",
@@ -891,6 +1161,12 @@
       "value": "Publit läser din gånghastighet från stegräknaren om du slår på ”Använd min gånghastighet”, räknar hållplatserna på resan när det inte finns GPS (under jord) och märker att du åker iväg med buss eller tåg om du slår på ”Känn igen resor automatiskt”. Allt stannar på din iPhone."
      }
     },
+    "th": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "Publit อ่านความเร็วเดินจากตัวนับก้าวเมื่อคุณเปิด “ใช้ความเร็วเดินของฉัน” นับป้ายระหว่างทางเมื่อไม่มี GPS (ใต้ดิน) และรู้ว่าคุณออกเดินทางด้วยรถบัสหรือรถไฟเมื่อเปิด “ตรวจจับการโดยสารอัตโนมัติ” ข้อมูลอยู่บน iPhone ของคุณ"
+     }
+    },
     "tr": {
      "stringUnit": {
       "state": "translated",
@@ -901,6 +1177,18 @@
      "stringUnit": {
       "state": "translated",
       "value": "Publit зчитує вашу швидкість ходьби з крокоміра, якщо увімкнути «Моя швидкість ходьби», рахує зупинки поїздки, коли немає GPS (під землею), і помічає, що ви їдете автобусом чи потягом, якщо увімкнути «Розпізнавати поїздки автоматично». Усе лишається на вашому iPhone."
+     }
+    },
+    "zh-Hans": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "开启“使用我的步行速度”时，Publit 会从计步器读取你的步行速度；没有 GPS（地下）时会计算你乘坐途经的车站；开启“自动识别乘车”时会察觉你乘上公交车或火车出发。数据留在你的 iPhone 上。"
+     }
+    },
+    "zh-Hant": {
+     "stringUnit": {
+      "state": "needs_review",
+      "value": "開啟「使用我的步行速度」時，Publit 會從計步器讀取你的步行速度；沒有 GPS（地下）時會計算你搭乘途經的車站；開啟「自動辨識乘車」時會察覺你搭上公車或火車出發。資料留在你的 iPhone 上。"
      }
     }
    }

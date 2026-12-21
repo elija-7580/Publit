@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">출발</string>
+    <string name="widget_description">선택한 정류장의 다음 출발편.</string>
+    <string name="widget_shortcuts">바로가기</string>
+    <string name="widget_shortcuts_description">집, 직장 또는 내 장소로 가는 경로를 한 번에.</string>
+    <string name="widget_nearby">주변 출발편</string>
+    <string name="widget_nearby_description">가장 가까운 정류장의 출발편. 저장한 정류장 근처에 있으면 먼저 표시됩니다.</string>
+</resources>

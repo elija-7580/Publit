@@ -178,7 +178,7 @@ fun releaseNoteIcon(symbol: String): ImageVector =
 
 /** The device language first, as for the app's strings (assets/strings), then English. */
 private fun languages(locale: Locale = Locale.getDefault()): List<String> =
-    listOf(locale.toLanguageTag(), locale.language + "-" + locale.country, locale.language).distinct()
+    io.github.elija7580.publit.core.L10n.languageTags(locale)
 
 /** The release notes bundled with the app; empty if the file is missing or unreadable (nothing is shown then). */
 private fun loadNotes(context: Context): List<ReleaseNotes.Entry> =

@@ -1,0 +1,6 @@
+<resources>
+    <string name="wallet_add">新增至 Google 錢包</string>
+    <string name="wallet_continue">繼續</string>
+    <string name="wallet_consent">標題、業者、路線、有效日期和靜態車票代碼將傳送到已設定的簽署服務。儲存時 Google 會收到副本。請保留原車票。</string>
+    <string name="wallet_error">Google 錢包目前無法使用。請稍後再試。</string>
+</resources>

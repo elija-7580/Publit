@@ -21,6 +21,21 @@ object L10n {
         this.plural = plural
     }
 
+    /**
+     * File names to try for [locale], best first: the full tag, then Chinese as zh-Hant (script Hant, or Taiwan,
+     * Hong Kong, Macau) or zh-Hans (as in the iOS catalog), then language-country, then the language alone.
+     * Used for assets/strings, the release notes and Publit notices.
+     */
+    fun languageTags(locale: Locale = Locale.getDefault()): List<String> {
+        val chinese = if (locale.language != "zh") null else when {
+            locale.script == "Hant" -> "zh-Hant"
+            locale.script == "Hans" -> "zh-Hans"
+            locale.country in setOf("TW", "HK", "MO") -> "zh-Hant"
+            else -> "zh-Hans"
+        }
+        return listOfNotNull(locale.toLanguageTag(), chinese, locale.language + "-" + locale.country, locale.language).distinct()
+    }
+
     private val placeholderLL = Regex("%(\\d+\\$)?ll?d")
     private val placeholderAt = Regex("%(\\d+\\$)?@")
 

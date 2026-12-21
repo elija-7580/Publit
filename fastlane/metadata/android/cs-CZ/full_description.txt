@@ -9,7 +9,7 @@ Jedna aplikace pro MHD i dálkovou dopravu po celé Evropě. Ve Vídni potřebuj
 • Připomínka krátce před tvou zastávkou
 • Mapa se stanicemi, linkami, odjezdy a východy
 • Jízdenky na jednom místě: z PDF, fotky nebo snímku obrazovky, čtené v telefonu, nic se nenahrává
-• Wear OS, widget, světlý a tmavý režim, 18 jazyků
+• Wear OS, widget, světlý a tmavý režim, 24 jazyků
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

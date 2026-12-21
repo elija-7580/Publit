@@ -124,7 +124,7 @@ class ReleaseStoryTest {
     }
 
     @Test fun everyTextIsTranslatedInAllLanguages() {
-        val languages = setOf("bg", "cs", "de", "el", "en", "es", "fr", "hr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sl", "sv", "tr", "uk")
+        val languages = setOf("ar", "bg", "cs", "de", "el", "en", "es", "fr", "hr", "hu", "it", "ja", "ko", "nl", "pl", "pt-PT", "ro", "sl", "sv", "th", "tr", "uk", "zh-Hans", "zh-Hant")
         val android = Json.parseToJsonElement(File("../tools/strings-android.json").readText()).jsonObject
         // The iOS catalog sits in the same repo (Sources/Shared); CI turns it into assets; without it only Android's own texts are checked.
         val catalogFile = File("../../Sources/Shared/Localizable.xcstrings")

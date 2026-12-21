@@ -6,7 +6,7 @@ options:
     watchOS: "10.0"
   createIntermediateGroups: true
   developmentLanguage: en
-  knownRegions: [en, de, fr, it, es, pt-PT, nl, pl, uk, ro, cs, sv, el, hu, tr, hr, sl, bg]
+  knownRegions: [en, de, fr, it, es, pt-PT, nl, pl, uk, ro, cs, sv, el, hu, tr, hr, sl, bg, zh-Hans, zh-Hant, ja, ko, ar, th]
 settings:
   base:
     SWIFT_VERSION: "5.0"

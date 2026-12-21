@@ -16,6 +16,16 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 - When the network is there but very slow, Publit answers from the downloaded timetable instead of making you wait; such times are marked, because they are without delays.
 - Downloaded countries update themselves on Wi-Fi. In some countries operators are still missing, because their data isn’t open.
 
+## Publit 1.3 (build 182) – 2026-12-21
+
+### Deutsch
+
+- Die App gibt es jetzt auch auf Chinesisch (vereinfacht und traditionell), Japanisch, Koreanisch, Arabisch (von rechts nach links) und Thai.
+
+### English
+
+- The app is now also available in Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai.
+
 ## Publit 1.3 (build 181) – 2026-12-21
 
 ### Deutsch
