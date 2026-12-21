@@ -75,6 +75,9 @@ fun CommuteSheet(connection: SavedConnection, current: Commute?, proposed: Commu
     val draft = Commute(days, minutes, alerts, departs, line)
     // One search for the next commute day with these settings, after a short pause.
     LaunchedEffect(departs, minutes, days) {
+        // The last search was for other settings: nothing shown from it any more.
+        found = null
+        lines = emptyList()
         kotlinx.coroutines.delay(700)
         val target = CommuteSchedule.next(Commute(days, minutes, departs = departs), java.time.Instant.now()) ?: return@LaunchedEffect
         val client = (context.applicationContext as? io.github.elija7580.publit.PublitApplication)?.client ?: return@LaunchedEffect

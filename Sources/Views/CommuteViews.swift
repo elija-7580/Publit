@@ -176,6 +176,7 @@ struct CommuteSheet: View {
         preview = nil
         found = []
         foundTarget = nil
+        looking = false
         try? await Task.sleep(for: .milliseconds(700))
         guard !Task.isCancelled, let target = CommuteSchedule.next(draft, after: .now) else { return }
         looking = true
