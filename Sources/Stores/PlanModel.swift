@@ -220,6 +220,8 @@ final class PlanModel {
     private(set) var isLoading = false
     private(set) var isLoadingMore = false
     private(set) var errorMessage: String?
+    /// The last search failed because there is no network (and no downloaded timetable knew the way).
+    private(set) var failedOffline = false
 
     /// A message instead of routes (a shared place that could not be found).
     func showError(_ message: String) {
@@ -417,6 +419,7 @@ final class PlanModel {
         if !silent { isLoading = true }
         defer { if token == myToken { isLoading = false } }
         errorMessage = nil
+        failedOffline = false
         lineNotFound = false
         if !silent { walkNote = nil }
         let lastMode = timeMode == .lastConnection
@@ -590,6 +593,7 @@ final class PlanModel {
                     errorMessage = L10n.t("This search took too long. Try again, or choose walking to the first stop.")
                 } else {
                     errorMessage = error.localizedDescription
+                    failedOffline = TransitousClient.isOffline(error)
                 }
             }
         }

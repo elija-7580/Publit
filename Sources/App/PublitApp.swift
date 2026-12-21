@@ -342,6 +342,8 @@ struct RootView: View {
                 Task { await AccountStore.shared.syncIfDue() }
                 // Tickets from Wallet passes that update themselves (#325), each at most every 6 hours.
                 Task { await WalletPassRefresher.refresh(passes) }
+                // Newer editions of downloaded timetables (only on Wi-Fi, only when theirs is two weeks old).
+                Task { await OfflineAreaStore.shared.updateIfDue() }
                 // And from iCloud (only with "Sync with iCloud" on).
                 ICloudSync.shared.refresh()
             case .inactive: HangLog.shared.note("app inactive")

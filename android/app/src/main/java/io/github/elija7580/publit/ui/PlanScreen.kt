@@ -126,7 +126,7 @@ import java.time.ZoneId
 private enum class Field { FROM, TO, VIA }
 
 @Composable
-fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onSetRole: ((io.github.elija7580.publit.data.PlaceRole, io.github.elija7580.publit.data.SavedPlace) -> Unit)? = null, favorites: io.github.elija7580.publit.data.FavoritesStore? = null, actions: @Composable (Itinerary, String, String) -> Unit = { _, _, _ -> }) {
+fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, onOfflineTimetables: () -> Unit = {}, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(), onSetRole: ((io.github.elija7580.publit.data.PlaceRole, io.github.elija7580.publit.data.SavedPlace) -> Unit)? = null, favorites: io.github.elija7580.publit.data.FavoritesStore? = null, actions: @Composable (Itinerary, String, String) -> Unit = { _, _, _ -> }) {
     val state by vm.state.collectAsStateWithLifecycle()
     var searching by remember { mutableStateOf<Field?>(null) }
     var options by remember { mutableStateOf(false) }
@@ -206,7 +206,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         // "Arrive by" carries over as "Be there by" at the destination.
         sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, time = if (state.lastConnection) null else state.time,
             arriveBy = state.arriveBy && !state.lastConnection && state.time != null, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
-        else -> PlanForm(state, vm, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
+        else -> PlanForm(state, vm, onOfflineTimetables = onOfflineTimetables, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
             onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
     }
 }
@@ -215,7 +215,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
 @Composable
 private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Unit, onPickVia: (Int?) -> Unit = {}, onOptions: () -> Unit, onSettings: () -> Unit, pinned: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
                      favorites: io.github.elija7580.publit.data.FavoritesStore? = null, saved: List<io.github.elija7580.publit.data.SavedPlace> = emptyList(),
-                     onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}) {
+                     onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}, onOfflineTimetables: () -> Unit = {}) {
     val ink = LocalInk.current
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
     // "To my flight" (#381): the airport whose flight sheet is open.
@@ -323,7 +323,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             val notices = io.github.elija7580.publit.data.CoverageGuide.notices(pt(state.from), pt(state.to))
             CoverageBanner(notices)
         }
-        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
+        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true, onOfflineTimetables = onOfflineTimetables)
     }
 }
 
@@ -1533,7 +1533,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.animateRoute(): Modif
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
 private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
                                                                         onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
-                                                                        modeTiles: Boolean = false) {
+                                                                        modeTiles: Boolean = false, onOfflineTimetables: (() -> Unit)? = null) {
         item("options") {
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(onClick = onOptions, shape = RoundedCornerShape(50), color = ink.fill, modifier = Modifier.weight(1f)) {
@@ -1582,8 +1582,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
                     SoftButton(L10n.t("Show all routes")) { vm.setLine(null) }
                 }
             }
-            state.error != null -> item { Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp)) }
+            state.error != null -> item {
+                Column {
+                    Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp))
+                    if (state.failedOffline && onOfflineTimetables != null) OfflineTimetablesHint(onOfflineTimetables)
+                }
+            }
         }
+        if (!state.loading && state.routes.isNotEmpty()) item("offline") { OfflineNote(vm.client) }
         if (!state.loading && state.note != null && state.routes.isNotEmpty()) item("note") {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (state.noteIsWalk) Icons.AutoMirrored.Filled.DirectionsWalk else Icons.Filled.DirectionsCar, null, tint = ink.muted, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))

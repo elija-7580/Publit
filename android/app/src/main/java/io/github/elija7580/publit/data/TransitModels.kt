@@ -186,7 +186,10 @@ data class StopTimesResponse(
     val stopTimes: List<StopTime> = emptyList(),
     val place: Place? = null,
     val nextPageCursor: String? = null,
-)
+) {
+    /** Worked out on the phone from a downloaded timetable. */
+    val isFromOfflineTimetable: Boolean get() = io.github.elija7580.publit.offline.OfflineAnswers.isOffline(stopTimes.firstOrNull()?.tripId)
+}
 
 @Serializable
 data class MapStop(

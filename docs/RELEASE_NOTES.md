@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 183) – 2026-12-21
+
+### Deutsch
+
+- Publit plant Routen, zeigt Abfahrten und findet Haltestellen ohne Netz, aus einem Fahrplan, den du je Land herunterlädst (29 Länder in Europa).
+- Ist das Netz da, aber sehr langsam, antwortet Publit aus dem geladenen Fahrplan, statt dich warten zu lassen; solche Zeiten sind gekennzeichnet, weil sie ohne Verspätungen sind.
+- Geladene Länder aktualisieren sich im WLAN von selbst. In manchen Ländern fehlen noch Betreiber, weil ihre Daten nicht offen sind.
+
+### English
+
+- Publit plans routes, shows departures and finds stops without a network, from a timetable you download per country (29 European countries).
+- When the network is there but very slow, Publit answers from the downloaded timetable instead of making you wait; such times are marked, because they are without delays.
+- Downloaded countries update themselves on Wi-Fi. In some countries operators are still missing, because their data isn’t open.
+
 ## Publit 1.3 (build 182) – 2026-12-21
 
 ### Deutsch

@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**359 Views, 11 App Intents, 5 Widgets in 133 Dateien.**
+**362 Views, 11 App Intents, 5 Widgets in 134 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -23,7 +23,7 @@
 ## `Sources/Intents/PublitIntents.swift`
 - Views: `DeparturesSnippet`, `StopsNearbySnippet`
 - App Intents: `NextDeparturesIntent`, `StopsNearbyIntent`, `DeparturesNearbyIntent`, `GoHomeIntent`, `GoToWorkIntent`, `GoToPlaceIntent`, `ShowTicketIntent`
-- Sichtbare Texte: Offline. Showing data from %@. · No departures from %@ in the next hour. · %@ to %@ · %@ is cancelled · %@ now · %@ in %lld min · At %@: %@. · Nearest stop: %@, %@ away. · No stops within %@.
+- Sichtbare Texte: Offline. Times from the downloaded timetable (%@), without delays. · Offline. Showing data from %@. · No departures from %@ in the next hour. · %@ to %@ · %@ is cancelled · %@ now · %@ in %lld min · At %@: %@. · Nearest stop: %@, %@ away. · No stops within %@.
 
 ## `Sources/Shared/DirectionLabel.swift`
 - Views: `DirectionLabel`
@@ -165,7 +165,8 @@
 - Sichtbare Texte: All · Filter by mode · Next departure first
 
 ## `Sources/Views/Components/OfflineNote.swift`
-- Views: `OfflineNote`
+- Views: `OfflineNote`, `OfflineTimetablesHint`
+- Sichtbare Texte: Download timetables for offline use
 
 ## `Sources/Views/Components/OptionTiles.swift`
 - Views: `OptionTile`
@@ -293,6 +294,10 @@
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
 - Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Hide line %@ in Nearby · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Edit in OpenStreetMap · Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too. · Done · Save · Direction unavailable · Next: %@ · now
 
+## `Sources/Views/OfflineTimetablesView.swift`
+- Views: `OfflineTimetablesView`, `OfflineAreaRow`
+- Sichtbare Texte: Downloaded · There are new timetables every week. Publit updates downloaded countries by itself on Wi-Fi. · Try again · Countries · The files come from GitHub, which sees the download but not your searches: those stay on your device. · Offline timetables · Delete · This timetable has run out. · Some operators are missing: their timetables may not be passed on. · Timetable data: %@ · Valid until %@ · Cancel · Update · Download
+
 ## `Sources/Views/OnBoardPlanView.swift`
 - Views: `OnBoardPlanView`
 - Sichtbare Texte: Where to? · Routes start with this ride: stay on, or change at a stop still ahead. Idea: BudapestGO (BKK Budapest). · Plan from this vehicle · Done · On board %@ · Now at %@ · Next stop: %@, in %lld min · This ride has ended. · No connections found.
@@ -381,7 +386,7 @@
 
 ## `Sources/Views/SettingsView.swift`
 - Views: `SettingsView`, `SettingsButton`
-- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · Save a stop with the star on its departures first. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Live Activity: stops instead of time · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · No hidden lines. Hide a line from the menu in Nearby (touch and hold). · Hidden lines · Hidden from Nearby only. Stop boards and routes still use them. · Place search · Google API key · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Routing and timetables: Transitous and its data sources · Map data © OpenStreetMap contributors · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Public transport, without the noise. · Source code and feedback · Privacy policy · Version · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
+- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · Save a stop with the star on its departures first. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Live Activity: stops instead of time · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · No hidden lines. Hide a line from the menu in Nearby (touch and hold). · Hidden lines · Hidden from Nearby only. Stop boards and routes still use them. · Place search · Google API key · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Routing and timetables: Transitous and its data sources · Map data © OpenStreetMap contributors · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Offline timetables · Own timetables · Export my data · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Public transport, without the noise. · Source code and feedback · Privacy policy · Version · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
 
 ## `Sources/Views/SharedRouteView.swift`
 - Views: `SharedRouteView`
