@@ -73,6 +73,8 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -155,6 +157,8 @@ private val symbolIcons: Map<String, () -> ImageVector> = mapOf(
     "door" to { Icons.Filled.MeetingRoom },
     "ticket" to { Icons.Filled.ConfirmationNumber },
     "star" to { Icons.Filled.Star },
+    "wifi.slash" to { Icons.Filled.WifiOff },
+    "arrow.down.circle" to { Icons.Filled.Download },
     "percent" to { Icons.Filled.Percent },
     "person" to { Icons.Filled.Groups },
     "heart" to { Icons.Filled.Favorite },
