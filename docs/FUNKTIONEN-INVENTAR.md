@@ -3,11 +3,15 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**356 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
+**358 Views, 11 App Intents, 5 Widgets in 133 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
 - Sichtbare Texte: Publit account · Signed in · tickets, saved routes · Sign in (optional) · Beta · The Publit account is still in beta: signing in may not work yet. Everything else in Publit works without an account. · Manage on publit.eu · Sign out · Delete account · Sign out on this iPhone? · Your tickets stay in your account and come back when you sign in again. · Delete account? · Password · Delete · Cancel · Sign in on publit.eu · Create account · Sign in · Tickets you buy are kept in your Publit account, so they are safe and also on publit.eu. · Keep saved places and routes in my account · See them on publit.eu · Last synced %@ · Saved places and routes · Your other phones with the same account get them too. · No valid ticket right now. You buy tickets at a connection in the route planner. · My Publit tickets · Past tickets · Refunded, no longer valid · Valid for · Ticket number · Price · Print, Wallet or pass on: on publit.eu · Ticket · Show on this iPhone · Ticket code · Live code, renewed every 10 seconds · Buy ticket · %@ · Buy ticket · Tickets from Publit · Bought. The ticket is in your account and on the Tickets tab. · Tickets · Travellers: %d · Full name · Year of birth · Personal ticket · The name is printed on the ticket and checked against an ID. · Pay %@ · Sign in to buy · You pay on Stripe's secure page (card, Apple Pay). The ticket is bound to this iPhone and shows a live code. · Done
+
+## `Sources/Account/RideBetaView.swift`
+- Views: `RideBetaEntry`, `RideBetaSheet`
+- Sichtbare Texte: Buy tickets in Publit · Tickets for this ride · Departure · Single ticket · Your tickets are in the Tickets tab. · Sign in to buy · Try again · Ticket · Buy ticket · Done · No ticket for this trip · Tickets cannot be bought right now. Please try again later.
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -69,7 +73,7 @@
 
 ## `Sources/Tickets/Views/PassWalletView.swift`
 - Views: `PassWalletView`, `PassCards`, `PassArchiveButton`
-- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · Buy tickets in Publit · No tickets yet · PDF, image or Wallet pass · Move back to tickets · Move to archive
+- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · No tickets yet · PDF, image or Wallet pass · Move back to tickets · Move to archive
 
 ## `Sources/Tickets/Views/TicketFieldMapper.swift`
 - Views: `TicketFieldMapper`, `TicketFieldAssignSheet`

@@ -152,6 +152,7 @@ let core = [
     "Tickets/WalletPassImport.swift",
     "Tickets/WalletPassUpdates.swift",
     "Account/PublitAccount.swift",
+    "Account/RideBeta.swift",
 ]
 
 let package = Package(

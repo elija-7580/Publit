@@ -295,6 +295,7 @@ fun AccountTicketRow(t: AccountTicket, onClick: () -> Unit) {
         Icon(Icons.Filled.ConfirmationNumber, null, tint = if (t.isCurrent()) Signature else ink.muted)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
+            if (t.test) Text(L10n.t("Test ticket · Not valid for travel"), fontWeight = FontWeight.SemiBold)
             Text(t.name.text, fontSize = 17.sp)
             Text("${t.operator} · ${validity(t)}", color = ink.muted, fontSize = 13.sp)
             if (t.isRevoked) Text(L10n.t("Refunded, no longer valid"), color = ink.danger, fontSize = 13.sp)
@@ -354,6 +355,7 @@ fun AccountTicketScreen(id: String, onBack: () -> Unit) {
             item {
                 Card {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (t.test) Text(L10n.t("Test ticket · Not valid for travel"), fontWeight = FontWeight.SemiBold)
                         if (t.isCurrent(now)) {
                             if (t.live == true && !AccountStore.isOnThisPhone(t)) {
                                 Icon(Icons.Filled.PhoneAndroid, null, Modifier.size(40.dp), tint = ink.muted)
@@ -564,6 +566,7 @@ fun BuyTicketSheet(offers: List<TicketOffer>, itinerary: Itinerary, onOpenTicket
 @Composable
 fun ConnectionTickets(it: Itinerary) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (AccountStore.ticketBeta) io.github.elija7580.publit.data.RideBeta.candidate(it)?.let { leg -> RideBetaEntry(leg) }
         PublitTicketBuyCard(it)
         TicketLinksCard(it)
     }
