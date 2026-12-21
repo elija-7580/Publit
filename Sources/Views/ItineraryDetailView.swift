@@ -105,6 +105,8 @@ struct ItineraryDetailView: View {
     var vias: [PlanVia] = []
     /// Plan only: plan the way back from where this route arrives (start and destination swapped).
     var onReturnTrip: (() -> Void)? = nil
+    /// Plan only, both ends places: make this connection a commute (#444), with its time and first line.
+    var onCommute: (() -> Void)? = nil
     @State private var showsMap = false
     /// The step the map shows (#221): the full-screen map opens on it (iPhone), the big map frames it (iPad).
     @State private var mapFocus: Int?
@@ -322,6 +324,14 @@ struct ItineraryDetailView: View {
                     }
                     .buttonStyle(.soft)
                     .accessibilityIdentifier("returnTrip")
+                    if let onCommute {
+                        Button(action: onCommute) {
+                            Label(L10n.t("Save as commute"), systemImage: "calendar.badge.clock")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.soft)
+                        .accessibilityIdentifier("saveAsCommute")
+                    }
                 }
             }
 

@@ -1,6 +1,166 @@
 {
  "entries": [
   {
+   "build": 181,
+   "version": "1.3",
+   "date": "2026-12-21",
+   "notes": {
+    "en": [
+     "A commute can go by arrival or departure time and by the line you take, with the connection Publit picks shown in the sheet.",
+     "Commutes have their own section in Saved with the next connections live, and “New commute” sets one up between any two places.",
+     "“Save as commute” on a route takes its time and first line along."
+    ],
+    "de": [
+     "Eine Pendelstrecke richtet sich nach Ankunft oder Abfahrt und nach der eigenen Linie, das Blatt zeigt die Verbindung, die Publit wählt.",
+     "Pendelstrecken haben einen eigenen Bereich in Gespeichert mit den nächsten Verbindungen live, „Neue Pendelstrecke“ richtet eine zwischen beliebigen Orten ein.",
+     "„Als Pendelstrecke speichern“ an einer Verbindung übernimmt ihre Zeit und die erste Linie."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "clock",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Arrive by or leave at",
+      "de": "Ankunft oder Abfahrt",
+      "fr": "Arrivée ou départ",
+      "it": "Arrivo o partenza",
+      "es": "Llegada o salida",
+      "pt-PT": "Chegada ou partida",
+      "nl": "Aankomst of vertrek",
+      "pl": "Przyjazd lub odjazd",
+      "uk": "Прибуття або відправлення",
+      "ro": "Sosire sau plecare",
+      "cs": "Příjezd nebo odjezd",
+      "sv": "Framme eller avgång",
+      "el": "Άφιξη ή αναχώρηση",
+      "hu": "Érkezés vagy indulás",
+      "tr": "Varış ya da kalkış",
+      "hr": "Dolazak ili polazak",
+      "sl": "Prihod ali odhod",
+      "bg": "Пристигане или тръгване"
+     },
+     "text": {
+      "en": "A commute can now go by when you want to arrive or when you leave, and on the line you take; the sheet shows the connection Publit picks.",
+      "de": "Eine Pendelstrecke richtet sich jetzt nach der Ankunft oder nach der Abfahrt und nach deiner Linie; das Blatt zeigt die Verbindung, die Publit wählt.",
+      "fr": "Un trajet quotidien peut maintenant suivre l’heure d’arrivée ou de départ et votre ligne ; la fiche montre la correspondance choisie par Publit.",
+      "it": "Un tragitto ora può seguire l’ora di arrivo o di partenza e la tua linea; la scheda mostra il collegamento scelto da Publit.",
+      "es": "Un trayecto puede seguir ahora la hora de llegada o de salida y tu línea; la hoja muestra la conexión que elige Publit.",
+      "pt-PT": "Um trajeto pode agora seguir a hora de chegada ou de partida e a sua linha; a folha mostra a ligação que o Publit escolhe.",
+      "nl": "Een woon-werkrit kan nu uitgaan van aankomst of vertrek en van je lijn; het blad toont de verbinding die Publit kiest.",
+      "pl": "Dojazd może teraz opierać się na godzinie przyjazdu lub odjazdu i na twojej linii; arkusz pokazuje połączenie wybrane przez Publit.",
+      "uk": "Щоденна поїздка тепер може враховувати час прибуття або відправлення і твою лінію; аркуш показує сполучення, яке обирає Publit.",
+      "ro": "O navetă poate porni acum de la ora de sosire sau de plecare și de la linia ta; fișa arată legătura aleasă de Publit.",
+      "cs": "Dojíždění se teď může řídit příjezdem nebo odjezdem a tvou linkou; list ukáže spojení, které Publit vybere.",
+      "sv": "En pendling kan nu utgå från när du vill vara framme eller när du åker, och från din linje; bladet visar förbindelsen Publit väljer.",
+      "el": "Μια καθημερινή διαδρομή μπορεί πλέον να βασίζεται στην άφιξη ή στην αναχώρηση και στη γραμμή σου· το φύλλο δείχνει τη σύνδεση που επιλέγει το Publit.",
+      "hu": "A napi út most igazodhat az érkezéshez vagy az induláshoz és a járatodhoz; a lap mutatja, melyik kapcsolatot választja a Publit.",
+      "tr": "Günlük yolculuk artık varış ya da kalkış saatine ve hattına göre ayarlanabilir; sayfa Publit’in seçtiği bağlantıyı gösterir.",
+      "hr": "Svakodnevni put sada se može ravnati prema dolasku ili polasku i prema tvojoj liniji; list prikazuje vezu koju Publit bira.",
+      "sl": "Vsakodnevna pot se zdaj lahko ravna po prihodu ali odhodu in po tvoji liniji; list pokaže povezavo, ki jo izbere Publit.",
+      "bg": "Ежедневният път вече може да се ръководи от пристигането или тръгването и от твоята линия; листът показва връзката, която Publit избира."
+     }
+    },
+    {
+     "symbol": "calendar",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Commutes",
+      "de": "Pendelstrecken",
+      "fr": "Trajets quotidiens",
+      "it": "Tragitti abituali",
+      "es": "Trayectos habituales",
+      "pt-PT": "Trajetos habituais",
+      "nl": "Woon-werkritten",
+      "pl": "Dojazdy",
+      "uk": "Щоденні поїздки",
+      "ro": "Navete",
+      "cs": "Dojíždění",
+      "sv": "Pendlingar",
+      "el": "Καθημερινές διαδρομές",
+      "hu": "Napi utak",
+      "tr": "Günlük yolculuklar",
+      "hr": "Svakodnevni putovi",
+      "sl": "Vsakodnevne poti",
+      "bg": "Ежедневни пътувания"
+     },
+     "text": {
+      "en": "Saved has its own section for commutes, each with the next connections live, and “New commute” sets one up between any two places.",
+      "de": "Gespeichert hat einen eigenen Bereich für Pendelstrecken, jeweils mit den nächsten Verbindungen live, und „Neue Pendelstrecke“ richtet eine zwischen beliebigen Orten ein.",
+      "fr": "Enregistrés a sa propre section pour les trajets quotidiens, chacun avec les prochaines correspondances en direct, et « Nouveau trajet quotidien » en crée un entre deux lieux au choix.",
+      "it": "Salvati ha una sezione per i tragitti abituali, ognuno con i prossimi collegamenti in tempo reale, e “Nuovo tragitto” ne crea uno tra due luoghi qualsiasi.",
+      "es": "Guardados tiene su propia sección de trayectos habituales, cada uno con las próximas conexiones en directo, y “Nuevo trayecto” crea uno entre dos lugares cualesquiera.",
+      "pt-PT": "Guardados tem uma secção própria para trajetos habituais, cada um com as próximas ligações em direto, e “Novo trajeto” cria um entre dois locais quaisquer.",
+      "nl": "Bewaard heeft een eigen deel voor woon-werkritten, elk met de volgende verbindingen live, en ‘Nieuwe woon-werkrit’ maakt er een tussen twee willekeurige plekken.",
+      "pl": "Zapisane mają osobną sekcję na dojazdy, każdy z najbliższymi połączeniami na żywo, a „Nowy dojazd” tworzy go między dowolnymi miejscami.",
+      "uk": "У Збережених є окремий розділ для щоденних поїздок, кожна з найближчими сполученнями наживо, а «Нова щоденна поїздка» створює її між будь-якими місцями.",
+      "ro": "Salvate are o secțiune proprie pentru navete, fiecare cu următoarele legături în timp real, iar „Navetă nouă” creează una între oricare două locuri.",
+      "cs": "Uložené mají vlastní část pro dojíždění, každé s nejbližšími spoji živě, a „Nové dojíždění“ ho nastaví mezi libovolnými místy.",
+      "sv": "Sparat har en egen del för pendlingar, var och en med nästa förbindelser live, och ”Ny pendling” skapar en mellan valfria platser.",
+      "el": "Τα Αποθηκευμένα έχουν δική τους ενότητα για καθημερινές διαδρομές, η καθεμία με τις επόμενες συνδέσεις ζωντανά, και η «Νέα διαδρομή» δημιουργεί μία ανάμεσα σε οποιαδήποτε δύο μέρη.",
+      "hu": "A Mentettekben külön rész van a napi utaknak, mindegyiknél élőben a következő kapcsolatokkal, az „Új napi út” pedig bármely két hely között létrehoz egyet.",
+      "tr": "Kaydedilenler’de günlük yolculuklar için ayrı bir bölüm var, her birinde sonraki bağlantılar canlı; “Yeni günlük yolculuk” istediğin iki yer arasında bir tane kurar.",
+      "hr": "Spremljeno ima vlastiti dio za svakodnevne putove, svaki sa sljedećim vezama uživo, a „Novi svakodnevni put“ postavlja jedan između bilo koja dva mjesta.",
+      "sl": "Shranjeno ima svoj razdelek za vsakodnevne poti, vsako z naslednjimi povezavami v živo, „Nova vsakodnevna pot“ pa jo nastavi med poljubnima krajema.",
+      "bg": "Запазени има собствен раздел за ежедневните пътувания, всяко със следващите връзки на живо, а „Нов ежедневен път“ създава такъв между всеки две места."
+     }
+    },
+    {
+     "symbol": "star",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Any route as a commute",
+      "de": "Jede Verbindung als Pendelstrecke",
+      "fr": "Tout trajet comme trajet quotidien",
+      "it": "Ogni percorso come tragitto",
+      "es": "Cualquier ruta como trayecto",
+      "pt-PT": "Qualquer rota como trajeto",
+      "nl": "Elke route als woon-werkrit",
+      "pl": "Każda trasa jako dojazd",
+      "uk": "Будь-який маршрут як щоденна поїздка",
+      "ro": "Orice rută ca navetă",
+      "cs": "Každá trasa jako dojíždění",
+      "sv": "Varje rutt som pendling",
+      "el": "Κάθε διαδρομή ως καθημερινή",
+      "hu": "Bármely útvonal napi útként",
+      "tr": "Her rota günlük yolculuk olarak",
+      "hr": "Svaka ruta kao svakodnevni put",
+      "sl": "Vsaka pot kot vsakodnevna",
+      "bg": "Всеки маршрут като ежедневен път"
+     },
+     "text": {
+      "en": "“Save as commute” on a route takes its time and first line along.",
+      "de": "„Als Pendelstrecke speichern“ an einer Verbindung übernimmt ihre Zeit und die erste Linie.",
+      "fr": "« Enregistrer comme trajet quotidien » sur un itinéraire reprend son heure et sa première ligne.",
+      "it": "“Salva come tragitto abituale” su un percorso ne riprende l’orario e la prima linea.",
+      "es": "“Guardar como trayecto habitual” en una ruta toma su hora y su primera línea.",
+      "pt-PT": "“Guardar como trajeto habitual” numa rota leva a hora e a primeira linha.",
+      "nl": "‘Bewaren als woon-werkrit’ bij een route neemt de tijd en de eerste lijn over.",
+      "pl": "„Zapisz jako dojazd” przy trasie przejmuje jej godzinę i pierwszą linię.",
+      "uk": "«Зберегти як щоденну поїздку» на маршруті бере його час і першу лінію.",
+      "ro": "„Salvează ca navetă” la o rută îi preia ora și prima linie.",
+      "cs": "„Uložit jako dojíždění“ u trasy převezme její čas a první linku.",
+      "sv": "”Spara som pendling” på en rutt tar med tiden och första linjen.",
+      "el": "Το «Αποθήκευση ως καθημερινή διαδρομή» σε μια διαδρομή κρατά την ώρα και την πρώτη γραμμή της.",
+      "hu": "Az útvonalnál a „Mentés napi útként” átveszi az időpontot és az első járatot.",
+      "tr": "Bir rotada “Günlük yolculuk olarak kaydet” saatini ve ilk hattını alır.",
+      "hr": "„Spremi kao svakodnevni put“ na ruti preuzima njezino vrijeme i prvu liniju.",
+      "sl": "„Shrani kot vsakodnevno pot“ pri poti prevzame njen čas in prvo linijo.",
+      "bg": "„Запази като ежедневен път“ при маршрут взема часа и първата му линия."
+     }
+    }
+   ]
+  },
+  {
    "build": 180,
    "version": "1.3",
    "date": "2026-12-20",

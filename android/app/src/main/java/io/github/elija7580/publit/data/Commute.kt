@@ -25,7 +25,16 @@ import kotlin.math.roundToInt
  * Weekdays as on iOS: 1 = Sunday … 7 = Saturday. Kept on the device only.
  */
 @Serializable
-data class Commute(val weekdays: Set<Int>, val arriveBy: Int, val alerts: Boolean = true) {
+data class Commute(
+    val weekdays: Set<Int>,
+    /** The commute's time (minutes after midnight): arrive by it, or with [departs] leave at it. */
+    val arriveBy: Int,
+    val alerts: Boolean = true,
+    /** The time is when you leave ("Depart at", Elijá 21.12.2026: not only arriving). */
+    val departs: Boolean = false,
+    /** The line of the first ride you take ("U1"); null = any. Publit prefers connections with it. */
+    val line: String? = null,
+) {
     val hour: Int get() = arriveBy / 60
     val minute: Int get() = arriveBy % 60
 
@@ -93,8 +102,21 @@ object CommuteSchedule {
         else -> DayOfWeek.entries.filter { Commute.weekday(it) in days }.joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
     }
 
+    /** "Mon–Fri · arrive 8:30", "Mon–Fri · leave 7:45 · U1". */
     fun summary(c: Commute, zone: ZoneId = ZoneId.systemDefault()): String =
-        weekdaysText(c.weekdays) + " · " + L10n.f("arrive %@", Fmt.time(arrival(c, LocalDate.now(zone), zone)))
+        listOfNotNull(weekdaysText(c.weekdays), L10n.f(if (c.departs) "leave %@" else "arrive %@", Fmt.time(arrival(c, LocalDate.now(zone), zone))), c.line)
+            .joinToString(" · ")
+
+    /** The connection to take for [c] at [target] (iOS `best(_:commute:target:now:)`): with "Depart at" the first leaving at that
+     *  time or later, else the last arriving in time; connections on the commute's line first, when one is set. */
+    fun best(routes: List<Itinerary>, c: Commute, target: Instant, now: Instant): Itinerary? {
+        fun pick(list: List<Itinerary>): Itinerary? =
+            if (!c.departs) best(list, target, now)
+            else list.filter { !it.isCancelled && it.startTime >= target.minusSeconds(60) && it.startTime >= now.minusSeconds(60) }
+                .minWithOrNull(compareBy<Itinerary> { it.startTime }.thenBy { it.transfers })
+        c.line?.let { l -> pick(routes.filter { it.transitLegs.firstOrNull()?.lineName == l })?.let { return it } }
+        return pick(routes)
+    }
 
     /** Arrives by [target] (a minute of slack), leaves no earlier than [now], not cancelled; the latest leaving, then fewer changes. */
     fun best(routes: List<Itinerary>, target: Instant, now: Instant): Itinerary? =
@@ -147,8 +169,9 @@ object CommuteWatch {
         else ride.lineName == previous.line && (ride.scheduledStartTime ?: ride.startTime) == previous.scheduledDeparture
     }
 
-    fun decide(previous: CommuteSnapshot?, routes: List<Itinerary>, target: Instant, now: Instant): Outcome {
-        val best = CommuteSchedule.best(routes, target, now)
+    fun decide(previous: CommuteSnapshot?, routes: List<Itinerary>, target: Instant, now: Instant,
+               commute: Commute = Commute(emptySet(), 0)): Outcome {
+        val best = CommuteSchedule.best(routes, commute, target, now)
         if (previous == null || previous.target != target) {
             val b = best ?: return Outcome(null, null, null)
             val snap = snapshot(b, target) ?: return Outcome(null, null, null)
@@ -169,7 +192,8 @@ object CommuteWatch {
         if (late < LATE_MINUTES || late < previous.toldDelay + LATE_MINUTES) return Outcome(snap, null, same.id)
         snap = snap.copy(toldDelay = late)
         val instead = best?.takeIf { b ->
-            sameRide(previous, listOf(b)) == null && (same.endTime > target.plusSeconds(60) || b.startTime > same.startTime)
+            sameRide(previous, listOf(b)) == null && (if (commute.departs) b.endTime < same.endTime
+                else same.endTime > target.plusSeconds(60) || b.startTime > same.startTime)
         }
         return Outcome(snap, Notice.Late(late, instead?.id), (instead ?: same).id)
     }

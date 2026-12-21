@@ -37,7 +37,8 @@ final class CommuteTests: XCTestCase {
 
     // MARK: Today's connection
 
-    private func route(_ id: String, trip: String, leave: Date, depart: Date, arrive: Date, late: Int = 0, cancelled: Bool = false) throws -> Itinerary {
+    private func route(_ id: String, trip: String, leave: Date, depart: Date, arrive: Date, late: Int = 0, cancelled: Bool = false,
+                       line: String = "U1") throws -> Itinerary {
         func iso(_ d: Date) -> String { DateParsing.format(d) }
         let start = depart.addingTimeInterval(Double(late) * 60)
         let end = arrive.addingTimeInterval(Double(late) * 60)
@@ -49,7 +50,7 @@ final class CommuteTests: XCTestCase {
         let ride = """
         {"mode":"SUBWAY","from":{"name":"Stop","stopId":"s1","lat":48.201,"lon":16.3},"to":{"name":"Work","stopId":"s2","lat":48.22,"lon":16.37},
          "duration":\(Int(arrive.timeIntervalSince(depart))),"startTime":"\(iso(start))","endTime":"\(iso(end))",
-         "scheduledStartTime":"\(iso(depart))","scheduledEndTime":"\(iso(arrive))","realTime":true,"routeShortName":"U1",
+         "scheduledStartTime":"\(iso(depart))","scheduledEndTime":"\(iso(arrive))","realTime":true,"routeShortName":"\(line)",
          "tripId":"\(trip)","cancelled":\(cancelled),"legGeometry":{"points":"","precision":6,"length":0}}
         """
         let d = TransitousClient.makeDecoder()
@@ -167,5 +168,34 @@ final class CommuteTests: XCTestCase {
         XCTAssertEqual(a.lateMinutes, 4)
         XCTAssertEqual(CommuteSchedule.card(all, ids: ["a", "b"], now: wed(9))?.id, "b", "after the morning ride left")
         XCTAssertNil(CommuteSchedule.card(all, ids: ["a", "b"], now: wed(18)))
+    }
+
+    // MARK: "Depart at" and the line you take (Elijá 21.12.2026)
+
+    func testDepartAtTakesTheFirstLeavingThenAndPrefersTheLine() throws {
+        let at = wed(7, 45)
+        let before = try route("a", trip: "t1", leave: wed(7, 40), depart: wed(7, 44), arrive: wed(8, 10))
+        let first = try route("b", trip: "t2", leave: wed(7, 46), depart: wed(7, 50), arrive: wed(8, 15), line: "13A")
+        let u1 = try route("c", trip: "t3", leave: wed(7, 52), depart: wed(7, 56), arrive: wed(8, 20))
+        let leave = Commute(weekdays: Commute.workdays, arriveBy: 7 * 60 + 45, departs: true)
+        XCTAssertEqual(CommuteSchedule.best([before, first, u1], commute: leave, target: at, now: wed(7))?.id, "b")
+        var onU1 = leave
+        onU1.line = "U1"
+        XCTAssertEqual(CommuteSchedule.best([before, first, u1], commute: onU1, target: at, now: wed(7))?.id, "c", "the line you take")
+        onU1.line = "U6"
+        XCTAssertEqual(CommuteSchedule.best([before, first, u1], commute: onU1, target: at, now: wed(7))?.id, "b", "no such line: any")
+        // Arriving, with a line: the last one on that line that is still in time.
+        let arrive = Commute(weekdays: Commute.workdays, arriveBy: 8 * 60 + 30, line: "13A")
+        XCTAssertEqual(CommuteSchedule.best([before, first, u1], commute: arrive, target: wed(8, 30), now: wed(7))?.id, "b")
+        XCTAssertEqual(CommuteSchedule.summary(onU1, calendar: cal).components(separatedBy: " · ").last, "U6")
+    }
+
+    func testOlderSavedCommutesStillLoad() throws {
+        let old = Data(#"{"weekdays":[2,3],"arriveBy":510,"alerts":false}"#.utf8)
+        let c = try JSONDecoder().decode(Commute.self, from: old)
+        XCTAssertEqual(c.arriveBy, 510)
+        XCTAssertFalse(c.departs)
+        XCTAssertNil(c.line)
+        XCTAssertFalse(c.alerts)
     }
 }
