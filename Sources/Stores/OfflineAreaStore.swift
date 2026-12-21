@@ -50,8 +50,15 @@ final class OfflineAreaStore {
     /// Countries not on this phone, by name; the ones around `here` first.
     func available(near here: LatLon?) -> [OfflineArea] {
         let own = Set(installed.map(\.id))
-        return areas.filter { !own.contains($0.id) }.map { (area: $0, here: here.map($0.info.covers) ?? false, name: $0.name()) }
-            .sorted { $0.here != $1.here ? $0.here : $0.name.localizedStandardCompare($1.name) == .orderedAscending }.map(\.area)
+        let named: [(area: OfflineArea, isHere: Bool, name: String)] = areas.filter { !own.contains($0.id) }.map { area in
+            let isHere = here.map { area.info.covers($0) } ?? false
+            return (area, isHere, area.name())
+        }
+        let sorted = named.sorted { a, b in
+            if a.isHere != b.isHere { return a.isHere }
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
+        return sorted.map(\.area)
     }
 
     /// The newer edition of a downloaded area, if there is one.
