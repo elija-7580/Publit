@@ -14,6 +14,7 @@ import io.github.elija7580.publit.offline.OfflineArea
 import io.github.elija7580.publit.offline.OfflineDownload
 import io.github.elija7580.publit.offline.OfflineLibrary
 import io.github.elija7580.publit.offline.OfflinePack
+import io.github.elija7580.publit.offline.OfflineRouter
 import io.github.elija7580.publit.offline.OfflinePatience
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
@@ -75,6 +76,20 @@ class OfflineTimetableTest {
         assertThrows(OfflinePack.NewerFormat::class.java) { OfflinePack(ByteBuffer.wrap(bytes.copyOf().also { it[8] = 2 })) }
     }
 
+    /** Whole by its lengths, but with a number that points nowhere: found before it is installed. */
+    @Test fun refusesReferencesToNowhere() {
+        pack.check()
+        val good = ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        // Text, patterns' calls and trips, stops of calls, profiles, services, calls at stops, changes, search results.
+        for (section in listOf(3, 30, 32, 33, 34, 41, 42, 60, 61, 70, 71, 81)) {
+            val entry = (0 until good.getInt(12)).map { 16 + 12 * it }.first { good.getInt(it) == section }
+            if (good.getInt(entry + 8) == 0) continue
+            val bad = ByteBuffer.wrap(bytes.copyOf()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            bad.putInt(good.getInt(entry + 4), Int.MAX_VALUE)
+            assertThrows("section $section", OfflinePack.Damaged::class.java) { OfflinePack(bad).check() }
+        }
+    }
+
     // Routes
 
     @Test fun plansWithAChange() {
@@ -116,6 +131,24 @@ class OfflineTimetableTest {
         val hours = (rides(first) + rides(later)).map { it.substring(4, 6).toInt() }
         assertEquals((8 until 8 + hours.size).toList(), hours)
         assertTrue(later.direct.isEmpty())
+    }
+
+    /** Across a large country a page ends early rather than keep somebody waiting; the next one goes on from there. */
+    @Test fun shortPagesAddUpToTheLongOne() {
+        val router = OfflineRouter(pack)
+        fun access(at: LatLon) = pack.stopsNear(at, 800.0).map { OfflineRouter.Access(it.stop, it.metres.toInt(), it.metres) }
+        var q = OfflineRouter.Query(access(alm), access(berg), time("2027-03-22T06:55:00Z").epochSecond)
+        val long = router.list(q, count = 4, patience = 60_000)
+        assertTrue(long.journeys.size >= 4)
+        val short = ArrayList<Long>()
+        while (q.time < long.frontier) {
+            val page = router.list(q, count = 4, patience = 0)
+            assertTrue(page.journeys.size in 1..3)
+            short += page.journeys.map { it.departure }
+            assertTrue("the search moves on", page.frontier > q.time)
+            q = q.copy(time = page.frontier)
+        }
+        assertEquals(long.journeys.map { it.departure }, short)
     }
 
     @Test fun modesChangesAndDirectWalk() {
@@ -197,7 +230,7 @@ class OfflineTimetableTest {
     // On the phone
 
     private val area = pack.info.run {
-        OfflineArea(id, country, name, timezone, firstDay, days, validUntil, built, stops, lines, trips, sources, partial, box, "xx.pot", 1, 1, 2, "")
+        OfflineArea(id, country, name, timezone, firstDay, days, validUntil, built, stops, lines, trips, sources, partial, box, "xx.pot", 1, 1, bytes.size.toLong(), "")
     }
 
     private fun library(): OfflineLibrary {
@@ -258,6 +291,11 @@ class OfflineTimetableTest {
         assertFalse(at.info.covers(LatLon(52.5, 13.4)))
         assertFalse(at.hasExpired(time("2027-03-21T22:00:00Z")))
         assertTrue(at.hasExpired(time("2027-03-22T00:00:00Z")))
+        // Names from the list become part of a path and an address.
+        assertTrue(at.isUsable)
+        for (other in listOf(at.copy(id = "../at"), at.copy(file = "https://example.org/at.pot"), at.copy(file = "../at.pot"), at.copy(format = 2))) {
+            assertFalse("$other", other.isUsable)
+        }
     }
 
     @Test fun patienceIsShortAfterASlowAnswer() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-"""areas.json from the licence check of Publit-core (services/routing/commercial_feeds.py).
+"""areas.json from a review of the licences of all timetables (a CSV file kept outside this repository).
 
     python3 make_areas.py licences.csv transitous/ > areas.json
 

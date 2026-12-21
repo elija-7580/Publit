@@ -71,7 +71,7 @@ final class OfflineAreaStore {
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard status == 200 else { throw Failure.http(status) }
             // Files of a later format are for a later app.
-            areas = try JSONDecoder().decode(Catalog.self, from: data).areas.filter { $0.format == Int(OfflinePack.version) }
+            areas = try JSONDecoder().decode(Catalog.self, from: data).areas.filter(\.isUsable)
             try? JSONEncoder().encode(Catalog(areas: areas)).write(to: catalogFile.url, options: .atomic)
             listedAt = Date()
             failures[""] = nil

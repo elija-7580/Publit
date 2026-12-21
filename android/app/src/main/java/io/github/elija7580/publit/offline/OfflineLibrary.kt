@@ -48,6 +48,13 @@ data class OfflineArea(
     val info: OfflinePack.Info
         get() = OfflinePack.Info(id, country, name, timezone, firstDay, days, validUntil, built, stops, lines, trips, sources, partial, box)
 
+    /**
+     * For this app, and named so that it stays in its folder, here and on the server: id and file name come from the
+     * downloaded list and become part of a path and an address.
+     */
+    val isUsable: Boolean
+        get() = format == OfflinePack.VERSION && Regex("[a-z][a-z0-9-]{1,15}").matches(id) && Regex("[A-Za-z0-9][A-Za-z0-9_-]*\\.pot").matches(file)
+
     /** The country in the user's language. */
     fun title(locale: Locale = L10n.locale): String = Locale("", country).getDisplayCountry(locale).takeIf { it.isNotEmpty() && it != country } ?: name
 
@@ -72,7 +79,7 @@ class OfflineLibrary(val directory: File) {
     val installed: List<OfflineArea>
         @Synchronized get() = list ?: directory.listFiles().orEmpty().filter { it.extension == "json" }
             .mapNotNull { f -> runCatching { json.decodeFromString(OfflineArea.serializer(), f.readText()) }.getOrNull() }
-            .filter { file(it.id).exists() }.sortedBy { it.id }.also { list = it }
+            .filter { it.isUsable && file(it.id).length() == it.unpacked }.sortedBy { it.id }.also { list = it }
 
     @Synchronized
     private fun pack(id: String): OfflinePack? =
@@ -84,7 +91,9 @@ class OfflineLibrary(val directory: File) {
      */
     @Synchronized
     fun install(area: OfflineArea, from: File) {
-        if (OfflinePack.open(from).info.id != area.id) throw OfflinePack.Damaged()
+        val pack = OfflinePack.open(from)
+        if (!area.isUsable || pack.info.id != area.id) throw OfflinePack.Damaged()
+        pack.check()
         directory.mkdirs()
         if (!from.renameTo(file(area.id))) throw IOException("could not store the timetable")
         val tmp = File(directory, area.id + ".json.tmp")

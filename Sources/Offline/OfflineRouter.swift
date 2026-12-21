@@ -29,6 +29,8 @@ struct OfflineRouter {
         var minTransfer = TransferTime.minimumMinutes * 60
         /// Seconds of walking per metre as the crow flies.
         var pace = OfflineRouter.pace(speed: nil)
+        /// Only journeys that are over this many seconds after the time asked (searching by arrival: begin before it).
+        var within: Int? = nil
     }
 
     /// A ride: a trip of a pattern on a day, from one of its calls to a later one.
@@ -111,7 +113,7 @@ struct OfflineRouter {
             back ? -(start + seconds(trip, position, departure: leaving ? 0 : 1)) : start + seconds(trip, position, departure: leaving ? 1 : 0)
         }
 
-        var best = far
+        var best = q.within.map { $0 + 1 } ?? far
         var found: [(label: Int32, target: Int, time: Int)] = []
         var queued = [Int32](repeating: -1, count: pack.patternCount)
         for _ in 0...max(0, q.maxTransfers) {
@@ -263,7 +265,10 @@ struct OfflineRouter {
 
     /// Connections from the time asked on (arriving by it: before it), without ones another beats: complete up to
     /// the page's `frontier`. Where nothing runs for a while (a village at the weekend) the search goes on a few days.
-    func list(_ q: Query, count: Int = 5, daysAhead: Int = 3) -> Page {
+    /// Across a large country one search takes a while: after `patience` seconds the page ends with what it has, and
+    /// the next page goes on from there.
+    func list(_ q: Query, count: Int = 5, daysAhead: Int = 3, patience: Double = 3) -> Page {
+        let began = ContinuousClock.now
         var page = Page(frontier: q.time)
         var all: [Journey] = []
         var step = q
@@ -284,7 +289,9 @@ struct OfflineRouter {
             step.time = q.arriveBy ? tight.map(\.arrival).max()! - 1 : tight.map(\.departure).min()! + 1
             page.frontier = step.time
             all = Self.best(all + tight)
-            if ready(all, step).count >= count || abs(step.time - q.time) > 24 * 3600 && !ready(all, step).isEmpty { break }
+            let enough = ready(all, step).count
+            if enough >= count { break }
+            if enough > 0, abs(step.time - q.time) > 24 * 3600 || ContinuousClock.now - began > .seconds(patience) { break }
         }
         page.journeys = ready(all, step).sorted { ($0.departure, $0.arrival) < ($1.departure, $1.arrival) }
         return page
@@ -301,6 +308,7 @@ struct OfflineRouter {
         other.arriveBy.toggle()
         other.time = q.arriveBy ? j.departure : j.arrival
         other.maxTransfers = j.rides.count - 1
+        other.within = j.arrival - j.departure
         let options = search(other).filter { q.arriveBy ? $0.arrival <= j.arrival : $0.departure >= j.departure }
         return options.max { q.arriveBy ? $0.arrival > $1.arrival : $0.departure < $1.departure } ?? j
     }

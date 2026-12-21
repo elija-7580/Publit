@@ -143,10 +143,42 @@ class OfflinePack(source: ByteBuffer) {
         if (!fits) throw Damaged()
     }
 
+    /**
+     * Looks at every number that points somewhere else in the file. Reading does not check them again, so a file goes
+     * through this once, before it is installed.
+     */
+    fun check() {
+        /** Each entry begins where the one before ends, the last one at the end of what they cut into pieces. */
+        fun cuts(c: Ints, count: Int): Boolean {
+            if (c.count == 0 || c[0] != 0 || c[c.count - 1] != count) return false
+            for (i in 1 until c.count) if (c[i - 1] > c[i]) return false
+            return true
+        }
+        fun below(c: Ints, limit: Int): Boolean {
+            for (i in 0 until c.count) if (c[i] !in 0 until limit) return false
+            return true
+        }
+        if (!(cuts(textStart, text.count) && cuts(patternStops, callStop.count) && cuts(patternTrips, tripStart.count) &&
+                cuts(stopCalls, atPattern.count) && cuts(transferStart, transferStop.count) &&
+                below(patternRoute, routeShort.count) && below(callStop, stopCount) && below(atPattern, patternCount) &&
+                below(transferStop, stopCount) && below(placeStop, stopCount) && below(tripService, serviceBits.count / serviceBytes))) throw Damaged()
+        for (i in 0 until routeMode.count) if (routeMode[i] >= MODES.size) throw Damaged()
+        for (i in 0 until atPattern.count) {
+            val p = atPattern[i]
+            if (atPosition[i] >= patternStops[p + 1] - patternStops[p]) throw Damaged()
+        }
+        for (p in 0 until patternCount) {
+            val last = profiles.count - 2 * (patternStops[p + 1] - patternStops[p])
+            for (t in patternTrips[p] until patternTrips[p + 1]) if (tripProfile[t] !in 0..last) throw Damaged()
+        }
+    }
+
     fun string(i: Int): String {
         if (i <= 0 || i + 1 >= textStart.count) return ""
         val a = textStart[i]
-        return ByteArray(textStart[i + 1] - a) { text[a + it].toByte() }.toString(Charsets.UTF_8)
+        val b = textStart[i + 1]
+        if (a < 0 || a > b || b > text.count) return ""
+        return ByteArray(b - a) { text[a + it].toByte() }.toString(Charsets.UTF_8)
     }
 
     /** Empty text is stored as string 0. */

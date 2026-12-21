@@ -29,6 +29,8 @@ class OfflineRouter(val pack: OfflinePack) {
         val minTransfer: Int = TransferTime.MINIMUM_MINUTES * 60,
         /** Seconds of walking per metre as the crow flies. */
         val pace: Double = pace(null),
+        /** Only journeys that are over this many seconds after the time asked (searching by arrival: begin before it). */
+        val within: Int? = null,
     )
 
     /** A ride: a trip of a pattern on a day, from one of its calls to a later one. */
@@ -123,7 +125,7 @@ class OfflineRouter(val pack: OfflinePack) {
             // Backwards, a ride is "boarded" where it arrives.
             if (back) -(start + seconds(trip, position, if (leaving) 0 else 1)) else start + seconds(trip, position, if (leaving) 1 else 0)
 
-        var best = FAR
+        var best = q.within?.let { it + 1 } ?: FAR
         val found = ArrayList<Hit>()
         val queued = IntArray(pack.patternCount) { -1 }
         val patterns = Numbers()
@@ -279,8 +281,11 @@ class OfflineRouter(val pack: OfflinePack) {
     /**
      * Connections from the time asked on (arriving by it: before it), without ones another beats: complete up to
      * the page's `frontier`. Where nothing runs for a while (a village at the weekend) the search goes on a few days.
+     * Across a large country one search takes a while: after `patience` milliseconds the page ends with what it has,
+     * and the next page goes on from there.
      */
-    fun list(q: Query, count: Int = 5, daysAhead: Int = 3): Page {
+    fun list(q: Query, count: Int = 5, daysAhead: Int = 3, patience: Long = 3000): Page {
+        val began = System.nanoTime()
         var frontier = q.time
         var edge: Long? = null
         var all = emptyList<Journey>()
@@ -301,8 +306,9 @@ class OfflineRouter(val pack: OfflinePack) {
             step = step.copy(time = if (q.arriveBy) tight.maxOf { it.arrival } - 1 else tight.minOf { it.departure } + 1)
             frontier = step.time
             all = best(all + tight)
-            val ready = ready(all, step)
-            if (ready.size >= count || abs(step.time - q.time) > 24 * 3600 && ready.isNotEmpty()) break
+            val enough = ready(all, step).size
+            if (enough >= count) break
+            if (enough > 0 && (abs(step.time - q.time) > 24 * 3600 || System.nanoTime() - began > patience * 1_000_000)) break
         }
         return Page(ready(all, step).sortedWith(compareBy({ it.departure }, { it.arrival })), frontier, edge)
     }
@@ -312,7 +318,8 @@ class OfflineRouter(val pack: OfflinePack) {
 
     /** The same arrival with the latest departure (no waiting that could be spent at home), and the other way round. */
     private fun tightened(j: Journey, q: Query): Journey {
-        val other = q.copy(arriveBy = !q.arriveBy, time = if (q.arriveBy) j.departure else j.arrival, maxTransfers = j.rides.size - 1)
+        val other = q.copy(arriveBy = !q.arriveBy, time = if (q.arriveBy) j.departure else j.arrival, maxTransfers = j.rides.size - 1,
+            within = (j.arrival - j.departure).toInt())
         val options = search(other).filter { if (q.arriveBy) it.arrival <= j.arrival else it.departure >= j.departure }
         return (if (q.arriveBy) options.minByOrNull { it.arrival } else options.maxByOrNull { it.departure }) ?: j
     }

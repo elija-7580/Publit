@@ -31,7 +31,7 @@ class OfflineClientTest {
         val bytes = javaClass.classLoader!!.getResourceAsStream("offline_mini.timetable")!!.readBytes()
         val folder = Files.createTempDirectory("offline").toFile()
         val area = OfflinePack(ByteBuffer.wrap(bytes)).info.run {
-            OfflineArea(id, country, name, timezone, firstDay, days, validUntil, built, stops, lines, trips, sources, partial, box, "xx.pot", 1, 1, 2, "")
+            OfflineArea(id, country, name, timezone, firstDay, days, validUntil, built, stops, lines, trips, sources, partial, box, "xx.pot", 1, 1, bytes.size.toLong(), "")
         }
         return OfflineLibrary(File(folder, "timetables")).also { it.install(area, File(folder, "download").apply { writeBytes(bytes) }) }
     }

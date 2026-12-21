@@ -31,6 +31,8 @@ bikes on board, driving or shared bikes to the stop, stops in between, prices, d
 lines × 1.3, there is no street map in the file. A route has to lie within one country's file (the files reach across the
 border as far as the feeds do). Widgets, Watch and Siri outside the app have no access to the files.
 
+A downloaded file is unpacked while its size and checksum are checked, and `check()` then looks at every reference inside it before it replaces the edition there. Names from the catalogue are only used when they stay in the folder (`isUsable`). A page of routes ends after three seconds when it has at least one; the next page goes on from there.
+
 ## Countries and licences
 
 Only feeds whose licence allows passing the data on. 29 countries; in 13 of them larger operators are missing

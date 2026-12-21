@@ -17,6 +17,13 @@ struct OfflineArea: Codable, Hashable, Identifiable, Sendable {
 
     var id: String { info.id }
 
+    /// For this app, and named so that it stays in its folder, here and on the server: id and file name come from the
+    /// downloaded list and become part of a path and an address.
+    var isUsable: Bool {
+        format == Int(OfflinePack.version) && id.wholeMatch(of: #/[a-z][a-z0-9-]{1,15}/#) != nil
+            && file.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9_-]*\.pot/#) != nil
+    }
+
     private enum CodingKeys: String, CodingKey { case file, format, bytes, unpacked, sha256 }
 
     init(info: OfflinePack.Info, file: String, format: Int, bytes: Int, unpacked: Int, sha256: String) {
@@ -75,10 +82,12 @@ final class OfflineLibrary: @unchecked Sendable {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         let found = files.filter { $0.pathExtension == "json" }
             .compactMap { try? JSONDecoder().decode(OfflineArea.self, from: Data(contentsOf: $0)) }
-            .filter { FileManager.default.fileExists(atPath: fileURL($0.id).path) }.sorted { $0.id < $1.id }
+            .filter { $0.isUsable && size(fileURL($0.id)) == $0.unpacked }.sorted { $0.id < $1.id }
         list = found
         return found
     }
+
+    private func size(_ file: URL) -> Int? { try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize }
 
     private func pack(_ id: String) -> OfflinePack? {
         lock.lock(); defer { lock.unlock() }
@@ -92,7 +101,8 @@ final class OfflineLibrary: @unchecked Sendable {
     /// never replaces one it can.
     func install(_ area: OfflineArea, from file: URL) throws {
         let pack = try OfflinePack(url: file)
-        guard pack.info.id == area.id else { throw OfflinePack.Failure.damaged }
+        guard area.isUsable, pack.info.id == area.id else { throw OfflinePack.Failure.damaged }
+        try pack.check()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         // It can be downloaded again any time: it does not belong in the phone's backup.
         var folder = directory

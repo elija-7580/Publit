@@ -77,7 +77,7 @@ object OfflineAreaStore {
 
     /** Files of a later format are for a later app. */
     private fun read(text: String) =
-        OfflineLibrary.json.decodeFromString(Catalog.serializer(), text).areas.filter { it.format == OfflinePack.VERSION }
+        OfflineLibrary.json.decodeFromString(Catalog.serializer(), text).areas.filter { it.isUsable }
 
     /** Countries not on this phone, by name; the ones around `here` first. */
     fun available(here: LatLon?): List<OfflineArea> {

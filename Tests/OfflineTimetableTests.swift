@@ -70,6 +70,22 @@ final class OfflineTimetableTests: XCTestCase {
         XCTAssertThrowsError(try OfflinePack(data: NSData(data: newer))) { XCTAssertEqual($0 as? OfflinePack.Failure, .newerFormat) }
     }
 
+    /// Whole by its lengths, but with a number that points nowhere: found before it is installed.
+    func testRefusesReferencesToNowhere() throws {
+        let good = try Data(contentsOf: fixture())
+        XCTAssertNoThrow(try OfflinePack(data: NSData(data: good)).check())
+        func number(_ at: Int) -> Int { (0..<4).reduce(0) { $0 | Int(good[at + $1]) << (8 * $1) } }
+        // Text, patterns' calls and trips, stops of calls, profiles, services, calls at stops, changes, search results.
+        for section in [3, 30, 32, 33, 34, 41, 42, 60, 61, 70, 71, 81] {
+            let entry = try XCTUnwrap((0..<number(12)).map { 16 + 12 * $0 }.first { number($0) == section })
+            guard number(entry + 8) > 0 else { continue }
+            var bad = good
+            let at = number(entry + 4)
+            bad.replaceSubrange(at..<(at + 4), with: [0xFF, 0xFF, 0xFF, 0x7F])
+            XCTAssertThrowsError(try OfflinePack(data: NSData(data: bad)).check(), "section \(section)")
+        }
+    }
+
     // MARK: Routes
 
     func testPlansWithAChange() throws {
@@ -110,6 +126,27 @@ final class OfflineTimetableTests: XCTestCase {
         let hours = (rides(first) + rides(later)).compactMap { Int($0.dropFirst(4).prefix(2)) }
         XCTAssertEqual(hours, Array(8..<(8 + hours.count)))
         XCTAssertTrue(later.direct.isEmpty)
+    }
+
+    /// Across a large country a page ends early rather than keep somebody waiting; the next one goes on from there.
+    func testShortPagesAddUpToTheLongOne() throws {
+        let p = try pack(), router = OfflineRouter(pack: p)
+        func access(_ at: LatLon) -> [OfflineRouter.Access] {
+            p.stops(near: at, metres: 800).map { .init(stop: $0.stop, seconds: Int($0.metres), metres: $0.metres) }
+        }
+        var q = OfflineRouter.Query(from: access(alm), to: access(berg), time: Int(time("2027-03-22T06:55:00Z").timeIntervalSince1970))
+        let long = router.list(q, count: 4, patience: 60)
+        XCTAssertGreaterThanOrEqual(long.journeys.count, 4)
+        var short: [Int] = []
+        while q.time < long.frontier {
+            let page = router.list(q, count: 4, patience: 0)
+            XCTAssertFalse(page.journeys.isEmpty)
+            XCTAssertLessThan(page.journeys.count, 4)
+            short += page.journeys.map(\.departure)
+            guard page.frontier > q.time else { return XCTFail("the search does not move on") }
+            q.time = page.frontier
+        }
+        XCTAssertEqual(short, long.journeys.map(\.departure))
     }
 
     func testModesChangesAndDirectWalk() throws {
@@ -199,7 +236,7 @@ final class OfflineTimetableTests: XCTestCase {
         let library = OfflineLibrary(directory: folder)
         let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.copyItem(at: fixture(), to: copy)
-        try library.install(OfflineArea(info: pack().info, file: "xx.pot", format: 1, bytes: 1, unpacked: 2, sha256: ""), from: copy)
+        try library.install(OfflineArea(info: pack().info, file: "xx.pot", format: 1, bytes: 1, unpacked: Data(contentsOf: copy).count, sha256: ""), from: copy)
         return library
     }
 
@@ -250,5 +287,11 @@ final class OfflineTimetableTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(OfflineArea.self, from: JSONEncoder().encode(area)), area)
         XCTAssertTrue(area.info.covers(LatLon(lat: 48.2, lon: 16.37)))
         XCTAssertFalse(area.info.covers(LatLon(lat: 52.5, lon: 13.4)))
+        // Names from the list become part of a path and an address.
+        XCTAssertTrue(area.isUsable)
+        for (old, new) in [("\"at\"", "\"../at\""), ("at-20261221.pot", "https://example.org/at.pot"), ("at-20261221.pot", "../at.pot"), ("\"format\":1", "\"format\":2")] {
+            let other = try JSONDecoder().decode(OfflineArea.self, from: Data(json.replacingOccurrences(of: old, with: new).utf8))
+            XCTAssertFalse(other.isUsable, new)
+        }
     }
 }

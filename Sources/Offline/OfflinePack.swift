@@ -144,10 +144,40 @@ final class OfflinePack: @unchecked Sendable {
               Int(textStart[textStart.count - 1]) == text.count else { throw Failure.damaged }
     }
 
+    /// Looks at every number that points somewhere else in the file. Reading does not check them again, so a file goes
+    /// through this once, before it is installed.
+    func check() throws {
+        /// Each entry begins where the one before ends, the last one at the end of what they cut into pieces.
+        func cuts(_ c: Column<UInt32>, _ count: Int) -> Bool {
+            guard c.count > 0, c[0] == 0, Int(c[c.count - 1]) == count else { return false }
+            for i in 1..<max(1, c.count) where c[i - 1] > c[i] { return false }
+            return true
+        }
+        func below(_ c: Column<UInt32>, _ limit: Int) -> Bool {
+            for i in 0..<c.count where Int(c[i]) >= limit { return false }
+            return true
+        }
+        guard cuts(textStart, text.count), cuts(patternStops, callStop.count), cuts(patternTrips, tripStart.count),
+              cuts(stopCalls, atPattern.count), cuts(transferStart, transferStop.count),
+              below(patternRoute, routeShort.count), below(callStop, stopCount), below(atPattern, patternCount),
+              below(transferStop, stopCount), below(placeStop, stopCount), below(tripService, serviceBits.count / serviceBytes)
+        else { throw Failure.damaged }
+        for i in 0..<routeMode.count where Int(routeMode[i]) >= Self.modes.count { throw Failure.damaged }
+        for i in 0..<atPattern.count {
+            let p = Int(atPattern[i])
+            if UInt32(atPosition[i]) >= patternStops[p + 1] - patternStops[p] { throw Failure.damaged }
+        }
+        for p in 0..<patternCount {
+            let calls = Int(patternStops[p + 1] - patternStops[p])
+            for t in Int(patternTrips[p])..<Int(patternTrips[p + 1]) where Int(tripProfile[t]) + 2 * calls > profiles.count { throw Failure.damaged }
+        }
+    }
+
     func string(_ i: UInt32) -> String {
         let i = Int(i)
         guard i > 0, i + 1 < textStart.count else { return "" }
         let a = Int(textStart[i]), b = Int(textStart[i + 1])
+        guard a <= b, b <= text.count else { return "" }
         return String(decoding: UnsafeBufferPointer(start: text.base + a, count: b - a), as: UTF8.self)
     }
 

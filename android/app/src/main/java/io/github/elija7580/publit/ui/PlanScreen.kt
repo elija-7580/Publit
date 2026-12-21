@@ -307,7 +307,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             val notices = io.github.elija7580.publit.data.CoverageGuide.notices(pt(state.from), pt(state.to))
             CoverageBanner(notices)
         }
-        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true)
+        routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true, onOfflineTimetables = onOfflineTimetables)
     }
 }
 
@@ -1517,7 +1517,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.animateRoute(): Modif
 /** Options, sort, the routes, other ways, earlier/later: shared by Plan and Go Now. */
 private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: PlanState, vm: PlanViewModel, ink: Ink, timelines: Boolean, onOptions: () -> Unit,
                                                                         onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null,
-                                                                        modeTiles: Boolean = false) {
+                                                                        modeTiles: Boolean = false, onOfflineTimetables: (() -> Unit)? = null) {
         item("options") {
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(onClick = onOptions, shape = RoundedCornerShape(50), color = ink.fill, modifier = Modifier.weight(1f)) {
@@ -1569,7 +1569,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.routeResults(state: P
             state.error != null -> item {
                 Column {
                     Text(state.error, color = ink.muted, modifier = Modifier.padding(horizontal = 16.dp))
-                    if (state.failedOffline) OfflineTimetablesHint(onOfflineTimetables)
+                    if (state.failedOffline && onOfflineTimetables != null) OfflineTimetablesHint(onOfflineTimetables)
                 }
             }
         }
