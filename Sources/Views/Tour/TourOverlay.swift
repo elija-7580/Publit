@@ -71,16 +71,8 @@ struct TourOverlay: View {
             HStack(alignment: .center) {
                 StoryChip(text: L10n.t(step.chip), highlighted: true)
                 Spacer()
-                Button { guide.finish() } label: {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(Color.ink)
-                        .frame(width: 30, height: 30)
-                        .background(Color.inkFill, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t("End tour"))
-                .accessibilityIdentifier("tourEnd")
+                CloseKey(label: L10n.t("End tour")) { guide.finish() }
+                    .accessibilityIdentifier("tourEnd")
             }
             if case .done = step.kind {
                 Image(systemName: "checkmark.seal.fill")
@@ -180,12 +172,7 @@ struct TourOverlay: View {
             Button { guide.next() } label: { Text("Next") }
                 .buttonStyle(TourPrimaryStyle())
                 .accessibilityIdentifier("tourCompactNext")
-            Button { guide.finish() } label: {
-                Image(systemName: "xmark").font(.footnote.weight(.bold)).frame(width: 30, height: 30)
-                    .background(Color.inkFill, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L10n.t("End tour"))
+            CloseKey(label: L10n.t("End tour")) { guide.finish() }
         }
         .foregroundStyle(Color.ink)
         .padding(.leading, 16).padding(.trailing, 10).padding(.vertical, 10)

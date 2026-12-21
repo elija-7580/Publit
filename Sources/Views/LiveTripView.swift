@@ -62,7 +62,8 @@ struct LiveTripView: View {
         let steps = TripGuide.steps(it)
         // Reading the fix here redraws on every fix: wanted on this screen (every few metres while walking).
         let here = fix
-        let live = TripGuide.current(steps, it, at: now, location: here)
+        // #431: a ride you said you are still in stays the stage (no fix needed).
+        let live = TripGuide.current(steps, it, at: now, location: here, heldLeg: AboardHold.leg(for: trip.id))
         let index = picked.flatMap { id in steps.firstIndex { $0.id == id } } ?? live
         let step = steps[index]
         let leg = it.legs[step.legIndex]
@@ -79,6 +80,8 @@ struct LiveTripView: View {
         let risk = index == live && !needed && SmartRouting.isEnabled ? SmartRouting.changeAtRisk(it, at: now) : nil
         // Wrong vehicle or past the stop (#235, #236), from the fixes on board: replaces the general notice.
         let rideNotice = index == live ? RideWatch.shared.notice(for: trip.id) : nil
+        // #446: another way from the stops ahead, found while the rest of the trip goes wrong.
+        let reroute = index == live && rideNotice == nil ? RerouteStore.shared.current(for: trip.id, now: now) : nil
         let wrong = rideNotice == nil && (needed || risk != nil)
         let riskMessage: String? = risk.map { r -> String in Self.riskMessage(r) }
         let wrongMessage: String = check == .offRoute ? L10n.t("You seem to be off the route.")
@@ -166,7 +169,7 @@ struct LiveTripView: View {
         .padding(.horizontal, 12)
         let panelDetails = details(it: it, steps: steps, step: step, leg: leg, index: index, live: live, here: here, walk: walk,
                 walkPos: walkPos, detour: detourRoute, ride: ride, check: check, wrong: wrong, wrongMessage: wrongMessage,
-                searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice)
+                searchFrom: searchFrom, fasterWays: fasterWays, rideNotice: rideNotice, reroute: reroute)
         Group {
             if WideLayout.isWide(width: screenWidth, sizeClass: sizeClass) {
                 // iPad and iPhone Duo unfolded: the map over the whole screen, the stages and details
@@ -266,6 +269,40 @@ struct LiveTripView: View {
         .onChange(of: live) { _, _ in
             // The trip moved on: a stage picked earlier is over or now current.
             if let picked, let i = steps.firstIndex(where: { $0.id == picked }), i <= live { self.picked = nil }
+            // #431: past the held ride (got off by your fix, or run out): drop the hold for good.
+            if TripGuide.holdOver(steps, live: live, heldLeg: AboardHold.leg(for: trip.id)) { AboardHold.release(trip.id) }
+        }
+    }
+
+    /// #431: the vehicle is late, there are no live times and no fix (tunnel, location off), so the trip moved on to
+    /// the walk while you are still sitting in it. "Still on board" keeps the ride on screen; "Got off" lets it go.
+    @ViewBuilder
+    private func stillOnBoardSection(it: Itinerary, steps: [GuideStep], live: Int) -> some View {
+        if let held = AboardHold.leg(for: trip.id), steps[live].kind == .ride, steps[live].legIndex == held,
+           it.legs.indices.contains(held), now >= it.legs[held].endTime {
+            Section {
+                Button {
+                    AboardHold.release(trip.id)
+                    withAnimation(.snappy) { now = Date() }
+                } label: {
+                    Label(L10n.t("Got off"), systemImage: "figure.walk")
+                }
+                .accessibilityIdentifier("guideGotOff")
+            } footer: {
+                Text(L10n.t("Kept on this ride because you are still on board."))
+            }
+        } else if let r = TripGuide.holdable(steps, it, live: live, at: now) {
+            Section {
+                Button {
+                    AboardHold.hold(trip.id, legIndex: steps[r].legIndex)
+                    withAnimation(.snappy) { now = Date() }
+                } label: {
+                    Label(L10n.t("Still on board"), systemImage: "tram")
+                }
+                .accessibilityIdentifier("guideStillOnBoard")
+            } footer: {
+                Text(L10n.t("Late and the trip moved on? Keep the ride on screen until you get off."))
+            }
         }
     }
 
@@ -276,7 +313,7 @@ struct LiveTripView: View {
                          ride: (progress: TripProgress, basis: RideEstimate.Basis)?,
                          check: TripGuide.Check, wrong: Bool, wrongMessage: String,
                          searchFrom: (point: LatLon, time: Date)? = nil, fasterWays: [Itinerary] = [],
-                         rideNotice: RideWatch.Notice? = nil) -> some View {
+                         rideNotice: RideWatch.Notice? = nil, reroute: Reroute.Suggestion? = nil) -> some View {
         List {
             // Caught an earlier or later run than planned: the trip follows it now.
             if let switched = RunSwitchWatch.shared.notice(for: trip.id, now: now) {
@@ -291,6 +328,14 @@ struct LiveTripView: View {
                         .listRowBackground(NoticeBackground(tint: .danger, tinted: true))
                         .accessibilityIdentifier("rideCheckNotice")
                 }
+            } else if let reroute {
+                Section {
+                    AlternativeRow(trip: trip, from: here, message: Reroute.title(reroute.reason), offered: [reroute.option],
+                                   note: reroute.origin.getOff ? L10n.f("Get off at %@", reroute.origin.name) : nil,
+                                   onKeep: { RerouteStore.shared.dismiss(trip.id) })
+                        .listRowBackground(NoticeBackground(tint: wrong ? Color.danger : Color.live, tinted: true))
+                        .accessibilityIdentifier("guideReroute")
+                }
             } else if wrong {
                 Section {
                     AlternativeRow(trip: trip, from: searchFrom?.point ?? here, time: searchFrom?.time, message: wrongMessage)
@@ -304,6 +349,8 @@ struct LiveTripView: View {
                         .accessibilityIdentifier("guideFasterWay")
                 }
             }
+
+            if !overview, index == live { stillOnBoardSection(it: it, steps: steps, live: live) }
 
             if !overview {
                 // Only the stage in front: the others are the cards above and the route details.
@@ -1242,6 +1289,10 @@ struct AlternativeRow: View {
     /// Faster ways found while nothing is wrong (a better stop on the walk): shown as they are,
     /// without a search of its own, in the calm colour of a tip instead of a warning.
     var offered: [Itinerary]? = nil
+    /// A line under the message (#446: "Get off at …" when the way starts at a stop of this ride).
+    var note: String? = nil
+    /// "Keep my trip" for an offer of another way (#446); nil shows no such button.
+    var onKeep: (() -> Void)? = nil
     @Environment(TripStore.self) private var trips
     @Environment(AppState.self) private var app
     @State private var choices: [Itinerary] = []
@@ -1259,6 +1310,9 @@ struct AlternativeRow: View {
                     .foregroundStyle(offered == nil ? Color.danger : Color.live)
             }
             .font(.subheadline.weight(.semibold))
+            if let note {
+                Label(note, systemImage: "arrow.down.to.line").font(.subheadline.weight(.semibold))
+            }
             Text(verbatim: L10n.f("Your trip: arrive %@", Fmt.time(trip.itinerary.endTime, tz: trip.itinerary.legs.last?.to.tz)))
                 .font(.footnote).foregroundStyle(.secondary)
             let choices = offered ?? self.choices
@@ -1270,6 +1324,13 @@ struct AlternativeRow: View {
                 LogoLoader(label: L10n.t("Looking for the next connection…"), size: 40)
             } else if choices.isEmpty, failed {
                 Text("No other connection found right now.").font(.footnote).foregroundStyle(.secondary)
+            }
+            if let onKeep {
+                Button { withAnimation { onKeep() } } label: {
+                    Label("Keep my trip", systemImage: "xmark").font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.soft)
+                .accessibilityIdentifier("guideKeepTrip")
             }
             if choices.count > 1 {
                 Button { withAnimation { showAll.toggle() } } label: {
@@ -1421,7 +1482,7 @@ private struct TilePager: View {
 
     private var overviewCard: some View {
         let first = itinerary.legs.first, last = itinerary.legs.last
-        return frame(selected: shown == nil) {
+        return frame(selected: shown == nil, action: { if shown != nil { onShow(nil) } }) {
             HStack(spacing: 12) {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.title3.weight(.semibold))
@@ -1442,7 +1503,6 @@ private struct TilePager: View {
                 Spacer(minLength: 0)
             }
         }
-        .onTapGesture { if shown != nil { onShow(nil) } }
     }
 
     @ViewBuilder
@@ -1450,14 +1510,13 @@ private struct TilePager: View {
         let tile = tiles[t]
         let isNow = tile.steps.contains(live)
         let done = tile.steps.allSatisfy { $0 < live }
-        frame(selected: shownTile == t) {
+        frame(selected: shownTile == t, action: { if shownTile != t { onShow(tile.step(live: live)) } }) {
             switch tile.kind {
             case .ride: rideTile(tile, isNow: isNow)
             case .start, .change, .arrive: stepTile(tile, isNow: isNow)
             }
         }
         .opacity(done ? 0.55 : 1)
-        .onTapGesture { if shownTile != t { onShow(tile.step(live: live)) } }
     }
 
     /// The ride: line and direction, where you are among its stops, where you get off and when.
@@ -1575,17 +1634,21 @@ private struct TilePager: View {
         }
     }
 
-    private func frame<C: View>(selected: Bool, @ViewBuilder _ content: () -> C) -> some View {
-        content()
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            .animation(.snappy, value: selected)
+    /// A tile is a key: it gives way under the finger like every card that opens (docs/design §5, rule 10),
+    /// and a keyboard or switch reaches it.
+    private func frame<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ content: () -> C) -> some View {
+        Button(action: action) {
+            content()
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(selected ? Color.ink.opacity(0.35) : Color.primary.opacity(0.06)))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.pressableRow)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .animation(.snappy, value: selected)
     }
 }
 

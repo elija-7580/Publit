@@ -142,7 +142,7 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (follow) Icons.Filled.GpsFixed else Icons.Filled.GpsNotFixed, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(L10n.t(if (follow) "Following vehicle" else "Follow vehicle"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(L10n.t(if (follow) "Following vehicle" else "Follow vehicle"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     }
                 }
             } else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -163,7 +163,7 @@ fun VehicleTrackingScreen(client: TransitousClient, target: TripTarget, onBack: 
                 if (upcoming.isEmpty()) {
                     if (progress == TripProgress.Finished) Text(L10n.f("Arrived at %@", stops.lastOrNull()?.name ?: ""), fontSize = 15.sp)
                 } else {
-                    Text(L10n.t("Next stops"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
+                    Text(L10n.t("Next stops"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
                     val station = StopGrouping.normalizedName(target.stationName)
                     upcoming.take(4).forEach { s ->
                         Row {

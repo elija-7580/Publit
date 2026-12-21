@@ -216,9 +216,9 @@ private fun LineRow(line: LineAtStop, now: Instant) {
         }
         line.byDirection(3).take(3).forEach { (direction, deps) ->
             Row {
-                Text("→ " + (direction ?: L10n.t("Direction unavailable")), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text("→ " + (direction ?: L10n.t("Direction unavailable")), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
-                Text(times(deps, now), color = ink.muted, fontSize = 14.sp, maxLines = 1)
+                Text(times(deps, now), color = ink.muted, fontSize = 15.sp, maxLines = 1)
             }
         }
     }

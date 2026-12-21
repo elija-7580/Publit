@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**348 Views, 11 App Intents, 5 Widgets in 130 Dateien.**
+**356 Views, 11 App Intents, 5 Widgets in 132 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -115,9 +115,16 @@
 - Views: `ChooseOnMapView`, `CenterPin`
 - Sichtbare Texte: Choose on map · Finding the address… · Move the map to place the pin · Confirm location · Dropped pin
 
+## `Sources/Views/CommuteViews.swift`
+- Views: `CommuteSheet`, `CommuteSuggestionCard`, `CommuteTodayCard`
+- Sichtbare Texte: On these days Publit finds the connection that gets you there in time. · Days · Arrive by · Notifications · Way back · Arrive back by · Remove commute · Commute · Cancel · Save · Make this a commute? · You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late. · Not now · Today · Tomorrow · Your commute · Leave at %@ for %@ · %@ at %@ from %@, arrive %@. · %@ at %@ is cancelled · %@ is %lld min late
+
 ## `Sources/Views/CompareRoutesMapView.swift`
 - Views: `CompareRoutesMapView`
 - Sichtbare Texte: Done · Show route
+
+## `Sources/Views/Components/CloseKey.swift`
+- Views: `CloseKey`
 
 ## `Sources/Views/Components/CoverageBanner.swift`
 - Views: `CoverageBanner`, `CoverageMapNote`, `CoverageMark`
@@ -155,7 +162,7 @@
 
 ## `Sources/Views/Components/ModeFilterBar.swift`
 - Views: `ModeFilterBar`
-- Sichtbare Texte: All · Filter by mode
+- Sichtbare Texte: All · Filter by mode · Next departure first
 
 ## `Sources/Views/Components/OfflineNote.swift`
 - Views: `OfflineNote`
@@ -214,7 +221,7 @@
 
 ## `Sources/Views/FavoritesView.swift`
 - Views: `FavoritesView`, `PastTripsView`, `ShortcutSymbolMenu`, `SavedLineRow`, `SavedStopRow`, `SavedConnectionRow`, `SupportNudgeCard`
-- Sichtbare Texte: Remove · Change · Set %@ · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
+- Sichtbare Texte: Remove · Change · Set %@ · Set up a commute · Remove shortcut · Plans a route to %@ · Add shortcut · Home and Work · Connections · Way back · Commute · Lines · Nothing else saved yet · Save stops from their departure board, lines from a trip, connections from Plan, or add places with +. · Stops · Places · Home · Work · Make a shortcut · Saved · Add · Your statistics · Upcoming trips · Last connection · Plan again · Past trips · Icon · At %@ · Support Publit · Publit has no ads and no tracking. Your support pays for servers and keeps development going. · Not now
 
 ## `Sources/Views/GoNowView.swift`
 - Views: `GoNowView`
@@ -245,7 +252,7 @@
 
 ## `Sources/Views/LiveTripView.swift`
 - Views: `LiveTripView`, `GuideStopRow`, `ExitMark`, `GuideMap`, `TurnCard`, `HeadingRow`, `PlatformChangeLabel`, `AlternativeRow`, `TilePager`
-- Sichtbare Texte: Trip · No connections found. · You seem to be off the route. · Missed it? · Connection cancelled · Faster · Trip overview · Route details · Board here · Show on map · Walk faster to make it. · At the stop, Publit switches to the ride by itself. · In %@ · Directions · Get off at %@ · +%lld min · On time · Rail replacement bus · This trip is cancelled. · Next stop · in %@ · Line %@: all stops and map · You have arrived · Arrive at %@ · Destination in %@ · End trip · Map style · 3D terrain and buildings · More · Turn off spoken directions · Turn on spoken directions · Backup: %@ at %@ · Your change at %@ may not work. · Your change at %@ may not work (%lld %%). · Departs in %lld min · Departs now · Departed %@ · Board at %@ · Now at %@ · Next: %@ · Take %@ towards %@ · Take %@ · Get off here · Pl. %@ · Stop turning the map · Turn the map with you · Back to now · Follow my location · Take exit %@ · No compass: the arrow has north at the top. · Your trip: arrive %@ · Looking for the next connection… · No other connection found right now. · Fewer connections · Other connections · New route from here · Walk · Arrive %@ · Switch · Switch to this connection · Change at %@ · now
+- Sichtbare Texte: Trip · No connections found. · You seem to be off the route. · Missed it? · Connection cancelled · Got off · Kept on this ride because you are still on board. · Still on board · Late and the trip moved on? Keep the ride on screen until you get off. · Get off at %@ · Faster · Trip overview · Route details · Board here · Show on map · Walk faster to make it. · At the stop, Publit switches to the ride by itself. · In %@ · Directions · +%lld min · On time · Rail replacement bus · This trip is cancelled. · Next stop · in %@ · Line %@: all stops and map · You have arrived · Arrive at %@ · Destination in %@ · End trip · Map style · 3D terrain and buildings · More · Turn off spoken directions · Turn on spoken directions · Backup: %@ at %@ · Your change at %@ may not work. · Your change at %@ may not work (%lld %%). · Departs in %lld min · Departs now · Departed %@ · Board at %@ · Now at %@ · Next: %@ · Take %@ towards %@ · Take %@ · Get off here · Pl. %@ · Stop turning the map · Turn the map with you · Back to now · Follow my location · Take exit %@ · No compass: the arrow has north at the top. · Your trip: arrive %@ · Looking for the next connection… · No other connection found right now. · Keep my trip · Fewer connections · Other connections · New route from here · Walk · Arrive %@ · Switch · Switch to this connection · Change at %@ · now
 
 ## `Sources/Views/LostTimeSection.swift`
 - Views: `LostTimeSection`
@@ -276,7 +283,7 @@
 
 ## `Sources/Views/NearbyStopSearch.swift`
 - Views: `NearbyStopSearch`
-- Sichtbare Texte: Remove · No matches. · Departures at a stop · No station found near “%@”.
+- Sichtbare Texte: Remove · At %@ · No matches. · Departures at a stop · No station found near “%@”.
 
 ## `Sources/Views/NearbyView.swift`
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
@@ -314,8 +321,8 @@
 - Sichtbare Texte: from %@ · Remove · Clear history · Recently searched · Cancel
 
 ## `Sources/Views/ReleaseStoryDemos.swift`
-- Views: `StoryLineBadge`, `LiveTilesDemo`, `RouteTilesDemo`, `CityBusesDemo`, `LineColoursDemo`
-- Sichtbare Texte: Ride · Get off at %@ · Change at %@ · Platform %@ · %lld min · Train · Tram · Bus · Fewer changes · Less walking · Metro · No timetable data
+- Views: `StoryLineBadge`, `LiveTilesDemo`, `RouteTilesDemo`, `CityBusesDemo`, `LineColoursDemo`, `CommuteDemo`, `RerouteDemo`, `StatisticsDemo`, `OnBoardDemo`
+- Sichtbare Texte: Ride · Get off at %@ · Change at %@ · Platform %@ · %lld min · Train · Tram · Bus · Fewer changes · Less walking · Metro · No timetable data · Commute · Home · Work · Leave in %lld min · %@ is %lld min late · Cancelled · Switch to this connection · 12A  · Trips · Kilometres · Lost time · I'm already on board · Where to now?
 
 ## `Sources/Views/ReleaseStoryView.swift`
 - Views: `ReleaseStoryView`, `StoryChip`, `StoryDemo`, `TypingDemo`, `BeforeAfterDemo`, `NearbyMapDemo`, `CompassDemo`, `TicketsDemo`, `FlowChips`, `GetOffDemo`, `SectionsDemo`, `EuropeDemo`, `LiveGlanceDemo`, `DaysDemo`, `TilesDemo`, `RadiusDemo`, `LiveRadiusDemo`, `BoardingDemo`, `CyclingSpeedDemo`, `LastConnectionDemo`, `PlacesDemo`
@@ -370,7 +377,7 @@
 
 ## `Sources/Views/SettingsView.swift`
 - Views: `SettingsView`, `SettingsButton`
-- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · General · Save a stop with the star on its departures first. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Live Activity: stops instead of time · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Stations · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · No hidden lines. Hide a line from the menu in Nearby (touch and hold). · Hidden lines · Hidden from Nearby only. Stop boards and routes still use them. · Place search · Google API key · Search · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Notifications · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Routing and timetables: Transitous and its data sources · Map data © OpenStreetMap contributors · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Data · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Diagnostics · Public transport, without the noise. · Version · About · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
+- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · Save a stop with the star on its departures first. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Live Activity: stops instead of time · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · No hidden lines. Hide a line from the menu in Nearby (touch and hold). · Hidden lines · Hidden from Nearby only. Stop boards and routes still use them. · Place search · Google API key · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Routing and timetables: Transitous and its data sources · Map data © OpenStreetMap contributors · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Public transport, without the noise. · Source code and feedback · Privacy policy · Version · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
 
 ## `Sources/Views/SharedRouteView.swift`
 - Views: `SharedRouteView`
@@ -378,7 +385,7 @@
 
 ## `Sources/Views/SmartRoutingViews.swift`
 - Views: `RouteTagLine`, `SmartChangesSection`, `ChangeChanceRow`, `SmartRoutingSettingsSection`
-- Sichtbare Texte: Last connection · Recommended · No change: nothing to miss · Smart routing · Changes · Feels like %@: waiting, walking and changes count more than riding. · Based on %lld past trips · Estimate · Same vehicle continues · Stay on board · Safe change · Change should work · Risky change · %@ to spare · Very tight change · Change at %@ · Traffic on the road: the bus may be up to %lld min late (estimate) · Arrive %@ · still makes the next change · If missed: %@ at %@ · No backup found if you miss it. · Faster · Fewer changes · A change counts like %lld extra minutes. · Extra time for changes · None · +%lld min · Use my walking speed · From Apple Health · Your walking speed · From the step counter · Not enough walking measured yet. · Use my cycling speed · From your bike rides in Apple Health · Your cycling speed · No bike rides found in Apple Health yet. · Avoid steep walks · Road traffic for buses · Learn from my choices · Learn from my trips · Learned from %lld changes. Stays on this iPhone. · How long your changes take, from your started trips. Stays on this iPhone. · Change alerts · Reset learned preferences
+- Sichtbare Texte: Last connection · Recommended · No change: nothing to miss · Smart routing · Changes · Feels like %@: waiting, walking and changes count more than riding. · Based on %lld past trips · Estimate · Same vehicle continues · Stay on board · Safe change · Change should work · Risky change · %@ to spare · Very tight change · Change at %@ · Traffic on the road: the bus may be up to %lld min late (estimate) · Arrive %@ · still makes the next change · If missed: %@ at %@ · No backup found if you miss it. · Faster · Fewer changes · A change counts like %lld extra minutes. · Extra time for changes · None · +%lld min · Use my walking speed · From Apple Health · Your walking speed · From the step counter · Not enough walking measured yet. · Use my cycling speed · From your bike rides in Apple Health · Your cycling speed · No bike rides found in Apple Health yet. · Avoid steep walks · Road traffic for buses · Learn from my choices · Learn from my trips · Learned from %lld changes. Stays on this iPhone. · How long your changes take, from your started trips. Stays on this iPhone. · Suggest commutes · Trips you take often show up in Saved as a commute to set up. Stays on your device. · Change alerts · Suggest other ways · Reset learned preferences
 
 ## `Sources/Views/StationMapView.swift`
 - Views: `StationMapView`, `MapLayersSheet`, `MapPlaceView`, `MapSelectionView`, `RentalDetailView`, `VehicleTripView`

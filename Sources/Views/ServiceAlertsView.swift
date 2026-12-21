@@ -12,7 +12,7 @@ struct ServiceAlertRow: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Label(alert.kind, systemImage: alert.priority == 0 ? "exclamationmark.octagon.fill" : "exclamationmark.triangle.fill")
-                    .font(.caption.weight(.semibold)).foregroundStyle(alert.priority == 0 ? Color.danger : Color.delay)
+                    .font(.footnote.weight(.semibold)).foregroundStyle(alert.priority == 0 ? Color.danger : Color.delay)
                 Text(verbatim: alert.headerText).font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
             }

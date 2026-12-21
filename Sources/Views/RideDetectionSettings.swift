@@ -8,7 +8,7 @@ struct RideDetectionSettingsSection: View {
 
     var body: some View {
         Section {
-            Toggle(L10n.t("Detect rides automatically"), isOn: Binding(get: { enabled }, set: { on in
+            Toggle(L10n.t("Detect rides automatically"), systemImage: "sensor.tag.radiowaves.forward", isOn: Binding(get: { enabled }, set: { on in
                 AutoRideDetector.shared.setEnabled(on)
                 enabled = on
             }))

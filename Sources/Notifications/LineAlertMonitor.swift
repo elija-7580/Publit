@@ -68,9 +68,17 @@ enum LineAlertMonitor {
     /// `forTrips`: a started or remembered trip is running, so its changes are checked too (sooner).
     static func scheduleBackgroundCheck(forTrips: Bool = false) {
         #if canImport(BackgroundTasks) && os(iOS)
-        guard forTrips || (isEnabled && !savedLines().isEmpty) else { return }
+        // Smart Commute (#444): the next commute window wants a look too.
+        let now = Date()
+        var earliest: Date? = forTrips ? now.addingTimeInterval(15 * 60)
+            : (isEnabled && !savedLines().isEmpty ? now.addingTimeInterval(30 * 60) : nil)
+        if let commute = CommuteMonitor.nextCheck(now: now) {
+            let at = max(commute, now.addingTimeInterval(15 * 60))
+            earliest = min(earliest ?? at, at)
+        }
+        guard let earliest else { return }
         let request = BGAppRefreshTaskRequest(identifier: taskId)
-        request.earliestBeginDate = Date().addingTimeInterval(forTrips ? 15 * 60 : 30 * 60)
+        request.earliestBeginDate = earliest
         try? BGTaskScheduler.shared.submit(request)
         #endif
     }

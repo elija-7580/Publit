@@ -82,13 +82,13 @@ fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
                         modifier = Modifier.background(ink.fill, RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
                 }
             }
-            advice.reason?.let { Text(it, color = ink.muted, fontSize = 12.sp) }
+            advice.reason?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
         }
         Box {
-            TextButton(onClick = { open = true }) { Text(L10n.t("Not right?"), fontSize = 12.sp) }
+            TextButton(onClick = { open = true }) { Text(L10n.t("Not right?"), fontSize = 13.sp) }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 Text(L10n.t("Publit remembers this here and sends it anonymously, so the hint gets better."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
                 listOf(ExitAdvice.Part.FRONT, ExitAdvice.Part.MIDDLE, ExitAdvice.Part.BACK).forEach { p ->
                     DropdownMenuItem(text = { Text(ExitAdvice(p).partText ?: "") }, onClick = { pick(p) },
                         leadingIcon = if (p == part) { { Icon(Icons.Filled.Check, null) } } else null)
@@ -114,9 +114,10 @@ fun StationExitRow(walk: Leg) {
     if (door == null && choices.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        // Without a known exit only the key says "Choose exit" (UI audit Dec 2026: the row said it twice).
+        if (door != null) Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(door?.let { L10n.f("Take exit %@", it) } ?: L10n.t("Choose exit"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(L10n.f("Take exit %@", door), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 if (saved) {
                     Spacer(Modifier.width(6.dp))
                     Text(L10n.t("Your exit"), color = ink.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
@@ -125,10 +126,10 @@ fun StationExitRow(walk: Leg) {
             }
         }
         if (choices.isNotEmpty()) Box {
-            TextButton(onClick = { open = true }) { Text(L10n.t(if (door == null) "Choose exit" else "Change exit"), fontSize = 12.sp) }
+            InkChip(L10n.t(if (door == null) "Choose exit" else "Change exit")) { open = true }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 Text(L10n.t("Publit remembers this exit for this station and destination."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).width(260.dp))
                 DropdownMenuItem(text = { Text(L10n.t("Choose automatically")) }, onClick = { open = false; StationExits.setPreferred(null, walk) })
                 choices.forEach { e ->
                     DropdownMenuItem(text = { Text(L10n.f("Exit %@", e.label ?: "")) },

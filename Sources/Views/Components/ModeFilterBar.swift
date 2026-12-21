@@ -8,6 +8,8 @@ struct ModeFilterBar: View {
     /// Symbols only, in one fixed row without scrolling (station map). A horizontal scroll view
     /// floating over the map was sometimes not drawn on iOS 26+, while its chips still took taps.
     var iconsOnly = false
+    /// Nearby (#430): a last chip "Next departure first", ordering the stops by when something leaves.
+    var soonestFirst: Binding<Bool>? = nil
 
     var body: some View {
         if iconsOnly { iconRow } else { scrollingRow }
@@ -56,6 +58,14 @@ struct ModeFilterBar: View {
                         filter.toggleOnly(group)
                     }
                     .accessibilityIdentifier("modeChip-\(group.rawValue)")
+                }
+                if let soonestFirst {
+                    // Not a mode: set apart by a hairline, so it does not read as one more kind of transport.
+                    Divider().frame(height: 20).padding(.horizontal, 2)
+                    chip(title: L10n.t("Next departure first"), symbol: "clock", selected: soonestFirst.wrappedValue) {
+                        soonestFirst.wrappedValue.toggle()
+                    }
+                    .accessibilityIdentifier("nearbySoonestChip")
                 }
             }
             .padding(.horizontal, 16)

@@ -55,6 +55,14 @@ data class ReleaseStory(
         data class Sections(val stops: List<String>, val rides: List<String>, val overnight: Int? = null, val arriveBy: String? = null) : Demo
         /** Line badges, each drawing its line in the same colour. */
         data object LineColours : Demo
+        /** A saved commute: "Leave in" counts down, then a delay comes in and the time to leave moves with it. */
+        data object Commute : Demo
+        /** A ride ahead is cancelled and a better way from the next stop appears. */
+        data object Reroute : Demo
+        /** Your own numbers count up and the months grow as bars. */
+        data object Statistics : Demo
+        /** The vehicles around you; the one you sit in is picked and "Where to now?" follows. */
+        data object OnBoard : Demo
     }
 
     data class Card(
@@ -116,33 +124,27 @@ data class ReleaseStory(
         /** Newest first. */
         val all: List<ReleaseStory> = listOf(
             ReleaseStory(
-                // The iOS 1.3 story (Publit ReleaseStory.swift, commit 8ec26b3, first named 1.4): the same five cards,
-                // fixes and "Also new" with the same keys. The stable release is 1.3 (Elijá, 06.12.2026).
+                // The iOS 1.3 story (Publit ReleaseStory.swift): the same four cards, fixes and "Also new" with the same
+                // keys, except the iOS-only line (CarPlay, iCloud). The stable release is 1.3 (Elijá, 06.12.2026). Rebuilt
+                // on 20.12.2026 with only features 1.2 did not have (Elijá: "really only the new features").
                 version = "1.3",
                 badge = "The stable update",
-                headline = "Everything at a glance.",
-                thanks = "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
-                fixCount = 19,
+                headline = "Made for every day.",
+                thanks = "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+                fixCount = 23,
                 cards = listOf(
-                    Card("live-tiles", "rectangle.stack", Credit.TESTERS, "Your trip in tiles.",
-                        "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
-                        Demo.LiveTiles, null),
-                    Card("route-tiles", "slider.horizontal.3", Credit.COMMUNITY, "Route options at a glance.",
-                        "Modes, walking and changes as tiles you tap, instead of long lists.",
-                        Demo.RouteTiles, Target.PLAN),
-                    Card("city-buses", "bus.fill", Credit.COMMUNITY, "Every bus on the map.",
-                        "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
-                        Demo.CityBuses, Target.NEARBY),
-                    Card("plan-sections", "point.topleft.down.to.point.bottomright.curvepath", Credit.COMMUNITY, "Plan in sections.",
-                        "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
-                        Demo.Sections(
-                            stops = listOf("Wien", "Salzburg", "München", "Zürich"),
-                            rides = listOf("RJX 162 · 2 h 22", "RJ 63 · 1 h 31", "EC 195 · 3 h 32"),
-                            overnight = 1, arriveBy = "18:00"),
-                        Target.PLAN),
-                    Card("line-colours", "paintpalette", Credit.TESTERS, "Lines in their own colours.",
-                        "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
-                        Demo.LineColours, Target.NEARBY),
+                    Card("commute", "calendar", Credit.COMMUNITY, "Your commute, watched.",
+                        "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+                        Demo.Commute, null),
+                    Card("reroute", "arrow.triangle.branch", Credit.COMMUNITY, "A better way, in time.",
+                        "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+                        Demo.Reroute, null),
+                    Card("statistics", "chart.bar.xaxis", Credit.COMMUNITY, "Your own statistics.",
+                        "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+                        Demo.Statistics, null),
+                    Card("on-board", "tram.fill", Credit.NEW, "Already on board?",
+                        "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+                        Demo.OnBoard, Target.NEARBY),
                 ),
                 fixes = listOf(
                     "Routes no longer load forever now and then.",
@@ -152,12 +154,12 @@ data class ReleaseStory(
                     "A saved trip without rides no longer closes the app.",
                 ),
                 alsoNew = listOf(
-                    "Your statistics and your year in review, computed on your device.",
-                    "Changes that work: at least two minutes, checked with the real walk.",
                     "Hide a line you never take.",
                     "Swipe a ride for the next one or another way.",
-                    "“I'm already on board” finds your vehicle, also when it runs late.",
+                    "Nearby can put the next departure first and finds lines by name.",
+                    "Quick filters and a return trip in one tap.",
                     "Notes from Publit, such as a timetable change, at the top of Nearby.",
+                    "A get-off alert on any ride, from the departures.",
                 ),
             ),
             ReleaseStory(

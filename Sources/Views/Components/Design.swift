@@ -172,7 +172,7 @@ extension View {
     func inkCard() -> some View { listRowBackground(Color.surface) }
 }
 
-/// A warning in one calm form for every screen: a coloured edge and symbol, the words in ink.
+/// A warning in one calm form for every screen: a coloured symbol, the words in ink.
 /// Only `critical` (cancelled, missed) gets a tinted card, so it stands out from everything else.
 struct Notice: View {
     enum Level { case critical, change, info }
@@ -402,7 +402,7 @@ struct BevelSegmented<Value: Hashable>: View {
                         .background { if selected { Color.clear.raisedKey(radius: large ? 20 : 16) } }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }

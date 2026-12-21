@@ -192,6 +192,22 @@ final class WishBoardTests: XCTestCase {
         XCTAssertEqual(NearbyPrefs.visible(stop.departures, lines: NearbyPrefs.hiddenLines(raw)).count, 3)
     }
 
+    /// #430: late in the evening the stop where something still leaves comes first, not the closest one.
+    func testNextDepartureFirstOrdersByWhatYouCanStillCatch() throws {
+        var far = try group("a", "Kirche", lat: 48.0, modes: ["BUS"])                        // leaves at +1, 1.2 km away
+        far.distance = 1200
+        var here = try group("b", "Hauptplatz", lat: 48.01, modes: ["BUS", "BUS"])            // +1, +2, you are at it
+        here.distance = 30
+        var close = try group("c", "Schule", lat: 48.02, modes: ["BUS", "BUS", "TRAM"])       // +1, +2, +3, 2 min walk
+        close.distance = 100
+        var closer = try group("d", "Post", lat: 48.03, modes: ["BUS"])                       // +1, also at the stop, closer
+        closer.distance = 10
+        XCTAssertEqual(NearbyPrefs.nextCatchable(close, now: time(0)), time(2))
+        XCTAssertNil(NearbyPrefs.nextCatchable(far, now: time(0)))   // a 20 min walk to a bus in 1 min
+        let ordered = NearbyPrefs.bySoonest([far, here, close, closer], now: time(0))
+        XCTAssertEqual(ordered.map(\.id), ["d", "b", "c", "a"])
+    }
+
     func testBusStopsFoldBelowButMixedStopsStay() throws {
         let bus = try group("a", "Hauptplatz", lat: 48.0, modes: ["BUS", "BUS"])
         let rail = try group("b", "Stadtbahn", lat: 48.01, modes: ["TRAM"])

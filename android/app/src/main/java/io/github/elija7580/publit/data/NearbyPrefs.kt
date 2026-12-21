@@ -15,6 +15,8 @@ import kotlinx.serialization.json.Json
 object NearbyPrefs {
     const val HIDDEN_KEY = "nearbyHiddenStops"
     const val LESS_KEY = "nearbyLessModes"
+    /** Stops ordered by their next departure instead of by distance (#430). */
+    const val SOONEST_KEY = "nearbySoonestFirst"
 
     /** A stop taken out of Nearby, with enough to list it in Settings and to find it again. */
     @Serializable
@@ -133,4 +135,25 @@ object NearbyPrefs {
         val present = g.departures.map { ModeGroup.of(it.mode) }.toSet()
         return ModeGroup.entries.filter { it in present }
     }
+
+    /** The first departure of the stop you can still walk to: no earlier than the walk from here takes (iOS `NearbyPrefs.nextCatchable`). */
+    fun nextCatchable(g: StopGroup, now: java.time.Instant): java.time.Instant? {
+        val d = g.distance
+        val walkSeconds = if (d != null && d > AT_STOP_METERS) Reach.walkMinutes(d) * 60L else 0L
+        val earliest = now.plusSeconds(walkSeconds)
+        return g.departures.map { it.departureTime }.filter { !it.isBefore(earliest) }.minOrNull()
+    }
+
+    /**
+     * Late at night or in the countryside: the stops where something still leaves soonest come first (#430).
+     * Equal minutes go by distance; stops with nothing to catch keep their order at the end.
+     */
+    fun bySoonest(groups: List<StopGroup>, now: java.time.Instant): List<StopGroup> {
+        val keyed = groups.mapIndexed { i, g -> Triple(i, g, nextCatchable(g, now)?.epochSecond?.div(60)) }
+        return keyed.sortedWith(compareBy<Triple<Int, StopGroup, Long?>>({ it.third == null }, { it.third ?: 0L },
+            { it.second.distance ?: Double.MAX_VALUE }, { it.first })).map { it.second }
+    }
+
+    /** Within this distance you are at the stop: no walk (iOS `Reach.atStopMeters`). */
+    const val AT_STOP_METERS = 50.0
 }

@@ -13,6 +13,8 @@ enum NearbyPrefs {
     static let hiddenLinesKey = "nearbyHiddenLines"
     /// Stops folded to their name (wish 74): the card stays, its departures open with a tap.
     static let foldedKey = "nearbyFoldedStops"
+    /// Stops ordered by their next departure instead of by distance (#430).
+    static let soonestKey = "nearbySoonestFirst"
     /// A hidden line stays hidden this far from where it was hidden: the "1" of another city is another line.
     static let lineReach: Double = 30_000
 
@@ -165,5 +167,40 @@ enum NearbyPrefs {
     static func kinds(at group: StopGroup) -> [ModeGroup] {
         let present = Set(group.departures.map { ModeGroup.of($0.mode) })
         return ModeGroup.allCases.filter(present.contains)
+    }
+
+    // MARK: Next departure first (#430)
+
+    /// The first departure of the stop you can still walk to: no earlier than the walk from here takes.
+    static func nextCatchable(_ group: StopGroup, now: Date) -> Date? {
+        let walk: TimeInterval
+        if let d = group.distance, !Reach.isAtStop(meters: d) {
+            walk = TimeInterval(Reach.walkMinutes(meters: d) * 60)
+        } else {
+            walk = 0
+        }
+        let earliest = now.addingTimeInterval(walk)
+        return group.departures.lazy.map(\.departureTime).filter { $0 >= earliest }.min()
+    }
+
+    /// Late at night or in the countryside: the stops where something still leaves soonest come first
+    /// (tester feedback 12.12.2026, #430). Equal times go by distance; stops with nothing to catch
+    /// keep their order at the end.
+    static func bySoonest(_ groups: [StopGroup], now: Date) -> [StopGroup] {
+        let keyed = groups.enumerated().map { (index: $0.offset, group: $0.element, next: nextCatchable($0.element, now: now)) }
+        return keyed.sorted { a, b in
+            switch (a.next, b.next) {
+            case let (x?, y?):
+                // Within the same minute the closer stop wins.
+                let mx = Int(x.timeIntervalSince1970 / 60), my = Int(y.timeIntervalSince1970 / 60)
+                if mx != my { return mx < my }
+                let da = a.group.distance ?? .infinity, db = b.group.distance ?? .infinity
+                if da != db { return da < db }
+                return a.index < b.index
+            case (.some, nil): return true
+            case (nil, .some): return false
+            case (nil, nil): return a.index < b.index
+            }
+        }.map(\.group)
     }
 }

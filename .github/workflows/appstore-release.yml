@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
       withdraw_approved:
-        description: "Take an approved, unreleased version back (Developer Rejected) to resubmit it with a newer build - only with Elija's OK"
+        description: "Take an approved or still waiting version back (Developer Rejected) to resubmit it with a newer build - only with Elija's OK"
         type: boolean
         default: false
       hold_after_approval:

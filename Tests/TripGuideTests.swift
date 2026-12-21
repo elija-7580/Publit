@@ -51,6 +51,37 @@ final class TripGuideTests: XCTestCase {
         XCTAssertFalse(TripGuide.stillAboard(it.legs[1], at: at(15), location: onTheLine), "during the ride the clock is right anyway")
     }
 
+    /// #431: no fix (tunnel, location off) and the clock has moved on: "Still on board" keeps the ride by hand.
+    func testStillOnBoardByHandKeepsTheRideUntilYouGetOffOrItRunsOut() throws {
+        let it = try trip()
+        let steps = TripGuide.steps(it)
+        let ride = try XCTUnwrap(steps.firstIndex { $0.kind == .ride && $0.legIndex == 1 })
+        XCTAssertNil(TripGuide.holdable(steps, it, live: ride, at: at(15)), "during the ride there is nothing to hold")
+        XCTAssertNil(TripGuide.holdable(steps, it, live: ride - 1, at: at(5)), "before the ride either")
+        let after = TripGuide.current(steps, it, at: at(21), location: nil)
+        XCTAssertEqual(TripGuide.holdable(steps, it, live: after, at: at(21)), ride)
+        XCTAssertNil(TripGuide.holdable(steps, it, live: TripGuide.current(steps, it, at: at(61), location: nil), at: at(61)),
+                     "more than half an hour after the last arrival")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: nil, heldLeg: 1), ride)
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(27), location: nil, heldLeg: 1), ride, "even with the next bus due")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(21), location: LatLon(lat: 48, lon: 11.040), heldLeg: 1), after,
+                       "at the stop you get off at: the hold lets go")
+        XCTAssertTrue(TripGuide.holdOver(steps, live: after, heldLeg: 1), "past the held ride: the screen drops the hold")
+        XCTAssertFalse(TripGuide.holdOver(steps, live: ride, heldLeg: 1), "still on the held ride")
+        XCTAssertFalse(TripGuide.holdOver(steps, live: after, heldLeg: nil))
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(51), location: nil, heldLeg: 1),
+                       TripGuide.current(steps, it, at: at(51), location: nil), "runs out after half an hour")
+        XCTAssertEqual(TripGuide.current(steps, it, at: at(10), location: nil, heldLeg: 1),
+                       TripGuide.current(steps, it, at: at(10), location: nil), "a hold never jumps ahead")
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "AboardHoldTests"))
+        defaults.removePersistentDomain(forName: "AboardHoldTests")
+        AboardHold.hold("t", legIndex: 1, defaults: defaults)
+        XCTAssertEqual(AboardHold.leg(for: "t", defaults: defaults), 1)
+        AboardHold.release("t", defaults: defaults)
+        XCTAssertNil(AboardHold.leg(for: "t", defaults: defaults))
+    }
+
     /// Tester feedback 12.12.2026: a section by car showed 1 min for a drive of 15 min.
     func testStreetRouteFasterThanAnyCarIsNotShown() throws {
         let from = LatLon(lat: 51.9607, lon: 7.6261), to = LatLon(lat: 51.906, lon: 7.659)   // 6.5 km apart

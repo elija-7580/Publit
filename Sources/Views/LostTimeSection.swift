@@ -70,7 +70,7 @@ struct LostTimeSection: View {
             Text(LostTime.format(seconds))
                 .font(.title3.weight(.semibold).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

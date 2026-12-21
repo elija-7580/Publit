@@ -326,12 +326,7 @@ struct SectionClearButton: View {
     var action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                .frame(width: 28, height: 28).background(Color.inkFill, in: Circle())
-                .frame(width: 34, height: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .accessibilityLabel(Text(verbatim: label))
+        CloseKey(label: label, action: action)
+            .frame(width: 34, height: 44)
     }
 }

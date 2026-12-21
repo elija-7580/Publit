@@ -30,6 +30,11 @@ import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.SportsScore
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Tram
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -132,6 +137,10 @@ internal fun StoryDemo(demo: ReleaseStory.Demo, active: Boolean, reduceMotion: B
         ReleaseStory.Demo.CityBuses -> CityBusesDemo(active, reduceMotion)
         is ReleaseStory.Demo.Sections -> SectionsDemo(demo, active, reduceMotion)
         ReleaseStory.Demo.LineColours -> LineColoursDemo(active, reduceMotion)
+        ReleaseStory.Demo.Commute -> CommuteDemo(active, reduceMotion)
+        ReleaseStory.Demo.Reroute -> RerouteDemo(active, reduceMotion)
+        ReleaseStory.Demo.Statistics -> StatisticsDemo(active, reduceMotion)
+        ReleaseStory.Demo.OnBoard -> OnBoardDemo(active, reduceMotion)
     }
 }
 
@@ -194,7 +203,7 @@ private fun LiveGlanceDemo(demo: ReleaseStory.Demo.LiveGlance, active: Boolean, 
         }
         Column(Modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(demo.line, color = ink.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text(demo.line, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.background(ink.surface, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(demo.stop, color = ink.muted, fontSize = 15.sp, maxLines = 1)
@@ -229,7 +238,7 @@ private fun BoardingDemo(active: Boolean, reduceMotion: Boolean) {
                     Text(L10n.t(if (corrected) "Board at the back" else "Board at the front"), color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     if (corrected) {
                         Spacer(Modifier.size(6.dp))
-                        Text(L10n.t("Your choice"), color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        Text(L10n.t("Your choice"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.background(ink.fill, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
@@ -293,7 +302,7 @@ private fun DrawScope.polyline(points: List<Offset>, color: Color, width: Dp, al
 /** A line badge in the line's own colour, as in lists and departures. */
 @Composable
 private fun StoryLineBadge(name: String, color: Color) {
-    Text(name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+    Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
         modifier = Modifier.background(color, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
 }
 
@@ -384,7 +393,7 @@ private fun LiveTileCard(t: LiveTile, modifier: Modifier, reduceMotion: Boolean)
                 Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(15.dp), tint = OnSignature)
             }
             Spacer(Modifier.size(8.dp))
-            Text(t.kind, color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(t.kind, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         Text(t.title, color = ink.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.weight(1f))
@@ -560,7 +569,7 @@ private fun SectionsDemo(demo: ReleaseStory.Demo.Sections, active: Boolean, redu
                     }
                     Spacer(Modifier.size(12.dp))
                     demo.rides.getOrNull(i - 1)?.let { ride ->
-                        Text(ride, color = ink.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        Text(ride, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                             modifier = Modifier.background(ink.fill, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
                     }
                 }
@@ -588,7 +597,7 @@ private fun SectionsDemo(demo: ReleaseStory.Demo.Sections, active: Boolean, redu
                 if (i == stops.lastIndex && demo.arriveBy != null) {
                     Icon(Icons.Filled.SportsScore, null, Modifier.size(14.dp), tint = ink.muted)
                     Spacer(Modifier.size(4.dp))
-                    Text(L10n.t("Be there by") + " " + demo.arriveBy, color = ink.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(L10n.t("Be there by") + " " + demo.arriveBy, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -652,6 +661,190 @@ private fun LineColoursDemo(active: Boolean, reduceMotion: Boolean) {
                     drawPath(part, color, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
             }
+        }
+    }
+}
+
+// Demos of the 1.3 store story (build 177), as on iOS.
+
+/** One row of the 1.3 demos: a line badge, a title and something on the right. */
+@Composable
+private fun StoryRow(badge: String?, color: Color, title: String, struck: Boolean = false, highlighted: Boolean = false,
+                     trailing: @Composable () -> Unit = {}) {
+    val ink = LocalInk.current
+    Row(Modifier.fillMaxWidth().background(if (highlighted) Signature else ink.fill, RoundedCornerShape(12.dp))
+        .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (badge != null) { StoryLineBadge(badge, color); Spacer(Modifier.size(10.dp)) }
+        Text(title, color = when { struck -> ink.muted; highlighted -> OnSignature; else -> ink.ink },
+            fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textDecoration = if (struck) TextDecoration.LineThrough else null, modifier = Modifier.weight(1f))
+        Spacer(Modifier.size(6.dp))
+        trailing()
+    }
+}
+
+private const val COMMUTE_START = 6
+private const val COMMUTE_DELAY = 4
+private const val COMMUTE_TICK_MS = 1000L
+private const val COMMUTE_HOLD_MS = 3200L
+
+/** A saved commute from Home to Work: "Leave in" counts down, then the S45 runs late and the time to leave moves back. */
+@Composable
+private fun CommuteDemo(active: Boolean, reduceMotion: Boolean) {
+    val ink = LocalInk.current
+    var minutes by remember { mutableIntStateOf(3 + COMMUTE_DELAY) }
+    var late by remember { mutableStateOf(true) }
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) { late = true; minutes = 3 + COMMUTE_DELAY; return@LaunchedEffect }
+        while (isActive) {
+            late = false; minutes = COMMUTE_START
+            repeat(3) { delay(COMMUTE_TICK_MS); minutes -= 1 }
+            delay(600)
+            late = true; minutes += COMMUTE_DELAY
+            delay(COMMUTE_HOLD_MS)
+        }
+    }
+    val leave = L10n.f("Leave in %lld min", minutes)
+    val warning = L10n.f("%@ is %lld min late", "S45", COMMUTE_DELAY)
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {
+        contentDescription = L10n.t("Commute") + ", " + leave + if (late) ", $warning" else ""
+    }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.CalendarMonth, null, Modifier.size(15.dp), tint = ink.ink)
+            Spacer(Modifier.size(6.dp))
+            Text(L10n.t("Commute"), color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            Text(L10n.t("Home") + " → " + L10n.t("Work"), color = ink.muted, fontSize = 13.sp, maxLines = 1)
+        }
+        StoryRow("S45", hexColor(TrainBrand.VIENNA_S45), "Handelskai") {
+            Text(leave, color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1)
+        }
+        Box(Modifier.alpha(if (late) 1f else 0f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Warning, null, Modifier.size(15.dp), tint = ink.delay)
+                Spacer(Modifier.size(6.dp))
+                Text(warning, color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+private const val REROUTE_STEP_MS = 1300L
+private const val REROUTE_HOLD_MS = 3000L
+
+/** The live trip ahead: the bus after the change is cancelled, and a better way from the next stop appears. */
+@Composable
+private fun RerouteDemo(active: Boolean, reduceMotion: Boolean) {
+    val ink = LocalInk.current
+    var step by remember { mutableIntStateOf(2) }
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) { step = 2; return@LaunchedEffect }
+        while (isActive) {
+            step = 0
+            for (next in 1..2) { delay(REROUTE_STEP_MS); step = next }
+            delay(REROUTE_HOLD_MS)
+        }
+    }
+    val switch = L10n.t("Switch to this connection")
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "12A " + L10n.t("Cancelled") + ", U6, " + switch },
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StoryRow("U4", hexColor("319F49"), L10n.f("Change at %@", "Längenfeldgasse")) {
+            Text("08:12", color = ink.muted, fontSize = 15.sp)
+        }
+        StoryRow("12A", hexColor("2C5AA0"), "Eichenstraße", struck = step >= 1) {
+            if (step >= 1) Text(L10n.t("Cancelled"), color = ink.danger, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            else Text("08:16", color = ink.muted, fontSize = 15.sp)
+        }
+        Box(Modifier.alpha(if (step >= 2) 1f else 0f)) {
+            StoryRow("U6", hexColor("9E6B34"), switch, highlighted = true) {
+                Text("08:15", color = OnSignature, fontSize = 15.sp, fontWeight = FontWeight.Black)
+            }
+        }
+    }
+}
+
+private val STATISTICS_MONTHS = listOf(0.45f, 0.6f, 0.5f, 0.8f, 0.7f, 1f)
+private const val STATISTICS_GROW_MS = 1400
+private const val STATISTICS_HOLD_MS = 4200L
+
+/** Your own numbers: trips, kilometres and the time delays cost you count up, and six months grow as bars. */
+@Composable
+private fun StatisticsDemo(active: Boolean, reduceMotion: Boolean) {
+    val ink = LocalInk.current
+    var full by remember { mutableStateOf(true) }
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) { full = true; return@LaunchedEffect }
+        while (isActive) {
+            full = false; delay(300)
+            full = true; delay(STATISTICS_HOLD_MS)
+        }
+    }
+    val share by animateFloatAsState(if (full) 1f else 0f,
+        if (reduceMotion || !full) snap() else tween(STATISTICS_GROW_MS, easing = FastOutSlowInEasing), label = "stats")
+    val lost = L10n.f("%lld min", (47 * share).roundToInt())
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {
+        contentDescription = "${L10n.t("Trips")} 38, ${L10n.t("Kilometres")} 412, ${L10n.t("Lost time")} ${L10n.f("%lld min", 47)}"
+    }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("${(38 * share).roundToInt()}" to L10n.t("Trips"), "${(412 * share).roundToInt()}" to L10n.t("Kilometres"),
+                lost to L10n.t("Lost time")).forEach { (value, label) ->
+                Column(Modifier.weight(1f).background(ink.fill, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                    Text(value, color = ink.ink, fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                    Text(label, color = ink.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().height(70.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+            STATISTICS_MONTHS.forEachIndexed { i, h ->
+                Box(Modifier.weight(1f).height((70 * h * share).coerceAtLeast(4f).dp)
+                    .background(if (i == STATISTICS_MONTHS.lastIndex) Signature else ink.ink.copy(alpha = 0.25f), RoundedCornerShape(4.dp)))
+            }
+        }
+    }
+}
+
+private val ON_BOARD_VEHICLES = listOf(Triple("D", "C8102E", "Nußdorf"), Triple("71", "C8102E", "Kaiserebersdorf"),
+    Triple("U1", "E3000F", "Leopoldau"))
+private const val ON_BOARD_MINE = 1
+private const val ON_BOARD_STEP_MS = 900L
+private const val ON_BOARD_PICK_MS = 700L
+private const val ON_BOARD_HOLD_MS = 3000L
+
+/** "I'm already on board": the vehicles passing where you are come into focus until yours is picked; "Where to now?" follows. */
+@Composable
+private fun OnBoardDemo(active: Boolean, reduceMotion: Boolean) {
+    val ink = LocalInk.current
+    var focus by remember { mutableIntStateOf(ON_BOARD_MINE) }
+    var picked by remember { mutableStateOf(true) }
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) { focus = ON_BOARD_MINE; picked = true; return@LaunchedEffect }
+        while (isActive) {
+            picked = false; focus = -1
+            for (i in 0..ON_BOARD_MINE) { delay(ON_BOARD_STEP_MS); focus = i }
+            delay(ON_BOARD_PICK_MS)
+            picked = true
+            delay(ON_BOARD_HOLD_MS)
+        }
+    }
+    val title = L10n.t("I'm already on board")
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {
+        contentDescription = title + ": " + ON_BOARD_VEHICLES.joinToString(", ") { "${it.first} ${it.third}" }
+    }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Tram, null, Modifier.size(15.dp), tint = ink.ink)
+            Spacer(Modifier.size(6.dp))
+            Text(title, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+        ON_BOARD_VEHICLES.forEachIndexed { i, (line, hex, towards) ->
+            StoryRow(line, hexColor(hex), towards, highlighted = i == focus) {
+                if (picked && i == ON_BOARD_MINE) Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = OnSignature)
+            }
+        }
+        Row(Modifier.fillMaxWidth().alpha(if (picked) 1f else 0f).border(1.dp, ink.ink.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Search, null, Modifier.size(16.dp), tint = ink.muted)
+            Spacer(Modifier.size(8.dp))
+            Text(L10n.t("Where to now?"), color = ink.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

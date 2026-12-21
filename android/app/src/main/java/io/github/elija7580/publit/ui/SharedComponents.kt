@@ -81,12 +81,12 @@ fun AlertsCard(alerts: List<io.github.elija7580.publit.data.Alert>) {
     InkCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             io.github.elija7580.publit.data.Alerts.folded(alerts, showsAll).forEach {
-                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(it.headerText, color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             if (io.github.elija7580.publit.data.Alerts.needsFolding(alerts)) {
                 TextButton(onClick = { showsAll = !showsAll }) {
                     Text(if (showsAll) L10n.t("Show fewer alerts") else L10n.f("Show all alerts (%lld)", alerts.size),
-                        fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
             }
         }
@@ -216,8 +216,34 @@ fun InkButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = tr
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2)
     }
+}
+
+/**
+ * The primary action with its own content (a spinner while it works, two texts, a trailing arrow): the same key
+ * as [InkButton] with a text, so no screen builds a Material button of its own.
+ */
+@Composable
+fun InkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+              content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.ink, contentColor = ink.onInk,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted), interactionSource = source, content = content)
+}
+
+/** The secondary action with its own content (see the [InkButton] with content). Replaces Material's outlined button. */
+@Composable
+fun SoftButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+               content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val ink = LocalInk.current
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    androidx.compose.material3.Button(onClick, modifier.heightIn(min = 48.dp).pressFeel(source, 0.97f), enabled = enabled, shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = ink.fill, contentColor = ink.ink,
+            disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
+        elevation = null, interactionSource = source, content = content)
 }
 
 /** The secondary action next to an ink one or alone (iOS `.buttonStyle(.soft)`): a soft well with an ink label. */
@@ -231,7 +257,7 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
             disabledContainerColor = ink.fill, disabledContentColor = ink.muted),
         elevation = null, interactionSource = source) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2)
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 2)
     }
 }
 

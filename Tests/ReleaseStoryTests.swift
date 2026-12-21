@@ -51,22 +51,19 @@ final class ReleaseStoryTests: XCTestCase {
         guard case .liveRadius = nearby.demo else { return XCTFail("Picked up nearby shows the live map") }
     }
 
-    /// 1.3 covers all its TestFlight builds and follows 1.2 without a gap; five cards, plan in
-    /// sections with a night on the way.
+    /// 1.3 covers all its TestFlight builds and follows 1.2 without a gap; four cards, each a feature
+    /// 1.2 did not have (Elijá 20.12.2026: only the new features).
     func testCurrentStory() throws {
         let story = try XCTUnwrap(ReleaseStory.all.first)
         XCTAssertEqual(story.version, "1.3")
-        XCTAssertEqual(story.cards.count, 5)
+        XCTAssertEqual(story.cards.count, 4)
         let previous = try XCTUnwrap(ReleaseStory.all.dropFirst().first)
         XCTAssertEqual(story.firstBuild, previous.lastBuild + 1)
-        XCTAssertEqual(story.cards.map(\.id), ["live-tiles", "route-tiles", "city-buses", "plan-sections", "line-colours"])
-        let sections = try XCTUnwrap(story.cards.first { $0.id == "plan-sections" })
-        guard case .sections(let stops, let rides, let overnight, _) = sections.demo else {
-            return XCTFail("Plan in sections shows the sections demo")
-        }
-        XCTAssertEqual(rides.count, stops.count - 1, "one ride per section")
-        let night = try XCTUnwrap(overnight, "a night on the way")
-        XCTAssertTrue(stops.indices.dropFirst().dropLast().contains(night), "the night is at a stop in between")
+        XCTAssertGreaterThanOrEqual(story.lastBuild, 179)
+        XCTAssertEqual(story.cards.map(\.id), ["commute", "reroute", "statistics", "on-board"])
+        XCTAssertEqual(story.newCount, 10)
+        let commute = try XCTUnwrap(story.cards.first { $0.id == "commute" })
+        XCTAssertEqual(commute.demo, .commute)
     }
 
     func testNewestFirst() {

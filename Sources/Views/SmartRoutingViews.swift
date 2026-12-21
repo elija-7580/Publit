@@ -151,6 +151,7 @@ struct ChangeChanceRow: View {
 /// Settings → Smart routing.
 struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.enabledKey) private var enabled = true
+    @AppStorage(CommuteLearning.enabledKey) private var commuteSuggestions = true
     @AppStorage(SmartRouting.transferMinutesKey) private var transferMinutes = SmartRouting.defaultTransferMinutes
     @AppStorage(SmartRouting.walkWeightKey) private var walkWeight = SmartRouting.defaultWalkWeight
     @AppStorage(SmartRouting.extraTransferKey) private var extraTransfer = 0
@@ -164,6 +165,7 @@ struct SmartRoutingSettingsSection: View {
     @AppStorage(SmartRouting.learnKey) private var learn = true
     @AppStorage(SmartRouting.learnTripsKey) private var learnTrips = false
     @AppStorage(ChangeWatch.enabledKey) private var changeAlerts = true
+    @AppStorage(Reroute.enabledKey) private var suggestOtherWays = true
     @State private var measuring = false
     @State private var learnedChanges = TripLearning.observations.count
 
@@ -191,7 +193,7 @@ struct SmartRoutingSettingsSection: View {
                     Text(L10n.f("A change counts like %lld extra minutes.", Int(transferMinutes)))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                Picker(L10n.t("Extra time for changes"), selection: $extraTransfer) {
+                Picker(L10n.t("Extra time for changes"), systemImage: "hourglass", selection: $extraTransfer) {
                     ForEach(SmartRouting.extraTransferChoices, id: \.self) { m in
                         Text(m == 0 ? L10n.t("None") : L10n.f("+%lld min", m)).tag(m)
                     }
@@ -252,27 +254,51 @@ struct SmartRoutingSettingsSection: View {
                         }
                     }
                 }
-                Toggle(L10n.t("Avoid steep walks"), isOn: $flatWalks)
+                Toggle(L10n.t("Avoid steep walks"), systemImage: "mountain.2", isOn: $flatWalks)
                 Toggle(isOn: $roadTraffic) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.t("Road traffic for buses"))
-                        Text(L10n.t("For buses without live times, Apple Maps' car traffic on the same road counts as an extra risk for the next change. Only an estimate; asks Apple Maps twice per bus."))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Road traffic for buses"))
+                            Text(L10n.t("For buses without live times, Apple Maps' car traffic on the same road counts as an extra risk for the next change. Only an estimate; asks Apple Maps twice per bus."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "car") }
                 }
                 .accessibilityIdentifier("roadTraffic")
-                Toggle(L10n.t("Learn from my choices"), isOn: $learn)
+                Toggle(L10n.t("Learn from my choices"), systemImage: "brain", isOn: $learn)
                 Toggle(isOn: $learnTrips) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.t("Learn from my trips"))
-                        Text(learnedChanges > 0 ? L10n.f("Learned from %lld changes. Stays on this iPhone.", learnedChanges)
-                             : L10n.t("How long your changes take, from your started trips. Stays on this iPhone."))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Learn from my trips"))
+                            Text(learnedChanges > 0 ? L10n.f("Learned from %lld changes. Stays on this iPhone.", learnedChanges)
+                                 : L10n.t("How long your changes take, from your started trips. Stays on this iPhone."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "figure.walk.motion") }
                 }
                 .accessibilityIdentifier("learnFromTrips")
-                Toggle(L10n.t("Change alerts"), isOn: $changeAlerts)
+                Toggle(isOn: $commuteSuggestions) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Suggest commutes"))
+                            Text(L10n.t("Trips you take often show up in Saved as a commute to set up. Stays on your device."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "calendar.badge.clock") }
+                }
+                .accessibilityIdentifier("commuteSuggestions")
+                Toggle(L10n.t("Change alerts"), systemImage: "bell", isOn: $changeAlerts)
                     .accessibilityIdentifier("changeAlerts")
+                Toggle(isOn: $suggestOtherWays) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("Suggest other ways"))
+                            Text(L10n.t("When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives."))
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: "arrow.triangle.branch") }
+                }
+                .accessibilityIdentifier("suggestOtherWays")
                 if learnedSomething {
                     Button(L10n.t("Reset learned preferences")) {
                         SmartRouting.resetLearning()

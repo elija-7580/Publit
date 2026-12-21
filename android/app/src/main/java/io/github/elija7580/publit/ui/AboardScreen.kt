@@ -151,7 +151,7 @@ fun AboardScreen(client: TransitousClient, last: Fix?, fixes: Flow<Fix>, onBack:
             }
             item("note") {
                 Text(L10n.t("Pick the one you are sitting in: the lines passing where you are, the likeliest first."),
-                    color = ink.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 28.dp))
+                    color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 28.dp))
             }
         }
     }

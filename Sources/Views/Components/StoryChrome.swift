@@ -28,15 +28,8 @@ struct StoryHeader: View {
                     .font(.subheadline.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.subheadline.weight(.bold))
-                        .frame(width: 32, height: 32)
-                        .background(Color.inkFill, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t("Close"))
-                .accessibilityIdentifier("storyClose")
+                CloseKey(label: L10n.t("Close"), action: onClose)
+                    .accessibilityIdentifier("storyClose")
             }
         }
         .padding(.horizontal, 20)

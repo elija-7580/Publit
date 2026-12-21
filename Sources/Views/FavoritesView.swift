@@ -10,6 +10,17 @@ struct FavoritesView: View {
     /// The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
     @State private var showSupport = false
     @State private var openSupport = false
+    /// Smart Commute (#444): the connection whose commute is being set, and a learned regular trip.
+    @State private var commuteFor: CommuteEdit?
+    @State private var suggestion: CommuteLearning.Suggestion?
+
+    private struct CommuteEdit: Identifiable {
+        let connection: SavedConnection
+        var proposed: Commute?
+        /// Save the connection too (a suggestion whose connection is not saved yet).
+        var saveConnection = false
+        var id: String { connection.id }
+    }
 
     var body: some View {
         List {
@@ -24,10 +35,14 @@ struct FavoritesView: View {
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }.tint(Color.danger)
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
                         }
-                        .swipeActions(edge: .leading) { lastConnectionButton(p) }
+                        .swipeActions(edge: .leading) {
+                            lastConnectionButton(p)
+                            commuteButton(from: role)
+                        }
                         // Change and Remove on a long press too, not only behind a swipe (wish #53).
                         .contextMenu {
                             lastConnectionButton(p)
+                            commuteButton(from: role)
                             Button { settingRole = role } label: { Label("Change", systemImage: "pencil") }
                             Button(role: .destructive) { favorites.clear(role) } label: { Label("Remove", systemImage: "trash") }
                         }
@@ -40,6 +55,16 @@ struct FavoritesView: View {
                         .buttonStyle(.pressableRow)
                         .tourTarget(role == PlaceRole.allCases.first ? .homeWork : role == PlaceRole.allCases.last ? .homeWorkEnd : nil)
                     }
+                }
+                // Smart Commute (#444) where people look for it: with Home and Work set and no commute
+                // between them yet, one row sets it up (Elijá 20.12.2026: "nowhere to see how it works").
+                if commuteHomeWork == nil, let home = favorites.place(for: .home), let work = favorites.place(for: .work) {
+                    Button { editCommute(from: home, to: work) } label: {
+                        PlaceKeyRow(symbol: "calendar.badge.clock", title: L10n.t("Set up a commute"),
+                                    detail: "\(PlaceRole.home.title) → \(PlaceRole.work.title)")
+                    }
+                    .buttonStyle(.pressableRow)
+                    .accessibilityIdentifier("commuteSetUp")
                 }
                 // Own shortcuts next to Home and Work (#22): a gym, a school, someone's flat.
                 ForEach(favorites.shortcuts) { p in
@@ -74,20 +99,36 @@ struct FavoritesView: View {
 
             upcomingTrips
 
+            if let suggestion {
+                Section {
+                    CommuteSuggestionCard(suggestion: suggestion, open: { accept(suggestion) }, dismiss: {
+                        CommuteStore.shared.dismiss(suggestion.key)
+                        withAnimation(.snappy(duration: 0.25)) { self.suggestion = nil }
+                    })
+                }
+            }
+
             if !favorites.connections.isEmpty {
                 Section("Connections") {
                     ForEach(favorites.connections) { c in
-                        Button { app.route(c) } label: { SavedConnectionRow(connection: c) }
+                        Button { app.route(c) } label: { SavedConnectionRow(connection: c, commute: CommuteStore.shared.commute(for: c.id)) }
                             .buttonStyle(.pressableRow)
                             .swipeActions(edge: .leading) {
                                 Button { app.route(c.reversed) } label: {
                                     Label("Way back", systemImage: "arrow.uturn.backward")
                                 }.tint(Color.inkAction)
+                                Button { commuteFor = CommuteEdit(connection: c) } label: {
+                                    Label(L10n.t("Commute"), systemImage: "calendar.badge.clock")
+                                }
                             }
                             .contextMenu {
                                 Button { app.route(c.reversed) } label: {
                                     Label("Way back", systemImage: "arrow.uturn.backward")
                                 }
+                                Button { commuteFor = CommuteEdit(connection: c) } label: {
+                                    Label(L10n.t("Commute"), systemImage: "calendar.badge.clock")
+                                }
+                                .accessibilityIdentifier("commuteEdit")
                             }
                     }
                     .onDelete { idx in favorites.removeConnections(idx.map { favorites.connections[$0].id }) }
@@ -192,6 +233,15 @@ struct FavoritesView: View {
                 Button { adding = true } label: { Label("Add", systemImage: "plus") }
             }
         }
+        .sheet(item: $commuteFor) { edit in
+            CommuteSheet(connection: edit.connection, current: CommuteStore.shared.commute(for: edit.connection.id), proposed: edit.proposed,
+                         onSave: edit.saveConnection ? {
+                             let c = edit.connection
+                             if !favorites.containsConnection(from: c.from, to: c.to) { favorites.toggleConnection(from: c.from, to: c.to) }
+                         } : nil)
+        }
+        .task(id: "\(trips.travelLog.count)|\(CommuteStore.shared.commutes.count)|\(CommuteStore.shared.dismissed.count)") { learn() }
+        .onChange(of: favorites.connections.map(\.id)) { _, ids in CommuteStore.shared.keepOnly(Set(ids)) }
         .sheet(isPresented: $adding) {
             PlaceSearchView(title: "Save a place", allowCurrentLocation: false) { endpoint in
                 if case .place(let p) = endpoint, !favorites.contains(p) { favorites.toggle(p) }
@@ -232,6 +282,56 @@ struct FavoritesView: View {
         } header: {
             Text("Upcoming trips")
         }
+        }
+    }
+
+    /// A learned regular trip, unless switched off, put away or already a commute.
+    private func learn() {
+        guard CommuteLearning.isEnabled else { suggestion = nil; return }
+        let store = CommuteStore.shared
+        var skip = store.dismissed
+        for c in favorites.connections where store.commute(for: c.id) != nil {
+            skip.insert(CommuteLearning.key(from: c.from.coordinate, to: c.to.coordinate))
+        }
+        suggestion = CommuteLearning.suggest(trips.travelLog, skip: skip, now: Date())
+    }
+
+    /// "Make this a commute?": opens its commute; Save there also saves the connection (with your saved place where one is close).
+    private func accept(_ s: CommuteLearning.Suggestion) {
+        func place(_ end: TravelLog.End) -> SavedPlace {
+            if let near = favorites.items.min(by: { $0.coordinate.distance(to: end.coordinate) < $1.coordinate.distance(to: end.coordinate) }),
+               near.coordinate.distance(to: end.coordinate) <= 250 {
+                return near
+            }
+            return SavedPlace(id: UUID().uuidString, name: end.name, subtitle: nil, lat: end.lat, lon: end.lon, stopId: end.stopId)
+        }
+        let from = place(s.from), to = place(s.to)
+        let c = SavedConnection(from: from, to: to)
+        // Saved only on Save in the sheet: Cancel leaves Saved as it was.
+        commuteFor = CommuteEdit(connection: c, proposed: s.commute, saveConnection: !favorites.containsConnection(from: from, to: to))
+    }
+
+    /// The commute between Home and Work in either direction, if one is set.
+    private var commuteHomeWork: Commute? {
+        guard let home = favorites.place(for: .home), let work = favorites.place(for: .work) else { return nil }
+        let store = CommuteStore.shared
+        return store.commute(for: SavedConnection(from: home, to: work).id) ?? store.commute(for: SavedConnection(from: work, to: home).id)
+    }
+
+    /// The commute sheet for a connection between two saved places; Save also saves the connection.
+    private func editCommute(from: SavedPlace, to: SavedPlace) {
+        let c = SavedConnection(from: from, to: to)
+        commuteFor = CommuteEdit(connection: c, saveConnection: !favorites.containsConnection(from: from, to: to))
+    }
+
+    /// "Commute" on Home (to Work) and on Work (to Home), once both are set.
+    @ViewBuilder
+    private func commuteButton(from role: PlaceRole) -> some View {
+        let other: PlaceRole = role == .home ? .work : .home
+        if let from = favorites.place(for: role), let to = favorites.place(for: other) {
+            Button { editCommute(from: from, to: to) } label: {
+                Label(L10n.t("Commute"), systemImage: "calendar.badge.clock")
+            }
         }
     }
 
@@ -382,6 +482,8 @@ struct SavedStopRow: View {
 /// A saved connection: from → to, and when the next one leaves (with its first line).
 struct SavedConnectionRow: View {
     let connection: SavedConnection
+    /// Smart Commute (#444): its days and arrival time, shown under the destination.
+    var commute: Commute? = nil
     @State private var next: Itinerary?
     @State private var loaded = false
 
@@ -395,6 +497,11 @@ struct SavedConnectionRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: connection.from.name).font(.body.weight(.semibold)).lineLimit(1)
                 Text(verbatim: "→ " + connection.to.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                if let commute {
+                    Label(CommuteSchedule.summary(commute), systemImage: "calendar.badge.clock")
+                        .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        .accessibilityIdentifier("commuteSummary")
+                }
             }
             Spacer(minLength: 4)
             if let next {

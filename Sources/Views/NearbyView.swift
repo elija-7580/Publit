@@ -12,6 +12,10 @@ struct NearbyView: View {
     @State private var notices = PublitNoticeStore.shared
     @State private var searching = false
     @State private var openedStop: StopTarget?
+    /// A line found by name in the stop search (#428).
+    @State private var openedLine: LineRef?
+    /// The lines of the board, for the stop search (#428).
+    @State private var nearbyLines: [LineRef] = []
     @State private var showMap = false
     /// "I'm already on board": pick the vehicle you sit in and plan on from it.
     @State private var showsAboard = false
@@ -31,6 +35,8 @@ struct NearbyView: View {
     /// Lines hidden for good (tester feedback 12.12.2026), see `NearbyPrefs.HiddenLine`.
     @AppStorage(NearbyPrefs.hiddenLinesKey) private var storedHiddenLines = ""
     @AppStorage(NearbyPrefs.foldedKey) private var storedFolded = ""
+    /// #430: stops ordered by their next departure instead of by distance.
+    @AppStorage(NearbyPrefs.soonestKey) private var soonestFirst = false
     @State private var lessOpen = false
     private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
     private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
@@ -104,6 +110,7 @@ struct NearbyView: View {
             }
         }
         .navigationDestination(isPresented: Bindable(app).showGoNow) { GoNowView() }
+        .navigationDestination(item: $openedLine) { line in LineDetailView(line: line) }
         .navigationDestination(item: $openedStop) { s in
             StopDeparturesView(stopId: s.id, name: s.name, coordinate: s.coordinate, exact: s.exact)
         }
@@ -155,7 +162,23 @@ struct NearbyView: View {
 
     /// The stations on the board: the main ones, and those of kinds shown less (folded).
     private var shownStops: (main: [StopGroup], folded: [StopGroup]) {
-        NearbyPrefs.split(NearbyPrefs.visible(groups, hidden: hiddenStops), less: lessKinds)
+        let visible = NearbyPrefs.visible(groups, hidden: hiddenStops)
+        return NearbyPrefs.split(soonestFirst ? NearbyPrefs.bySoonest(visible, now: Date()) : visible, less: lessKinds)
+    }
+
+    /// The closest stop on the board, which gets the logo's dot also when the order is by departure.
+    private func nearestId(_ stops: [StopGroup]) -> String? {
+        guard soonestFirst else { return stops.first?.id }
+        return stops.min { ($0.distance ?? .infinity) < ($1.distance ?? .infinity) }?.id
+    }
+
+    /// The commute for the card at the top (its connection must still be saved).
+    private var commuteToday: (connection: SavedConnection, snapshot: CommuteSnapshot)? {
+        let store = CommuteStore.shared
+        let saved = favorites.connections.filter { store.commute(for: $0.id) != nil }
+        guard !saved.isEmpty, let pick = CommuteSchedule.card(store.snapshots, ids: Set(saved.map(\.id)), now: Date()),
+              let connection = saved.first(where: { $0.id == pick.id }) else { return nil }
+        return (connection, pick.snapshot)
     }
 
     /// The board: where to, your next trip, notes, mode chips and the stations with their departures.
@@ -166,6 +189,13 @@ struct NearbyView: View {
             goSection(search: true)
             activeTripSection
             OfflineNote()
+            // Smart Commute (#444): the next planned commute, when to leave and whether its ride is late.
+            if let today = commuteToday {
+                CommuteTodayCard(connection: today.connection, snapshot: today.snapshot) {
+                    app.route(today.connection, arriveBy: today.snapshot.target)
+                }
+                .coverageRow()
+            }
             // A notice from Publit to everyone (publit.eu/hinweise), until it is closed or expires.
             if let notice = notices.current() {
                 PublitNoticeCard(notice: notice) {
@@ -177,8 +207,8 @@ struct NearbyView: View {
             if !location.isDenied, let notice = CoverageGuide.notice(at: location.coordinate) {
                 CoverageBanner(notices: [notice]).coverageRow()
             }
-            if !location.isDenied, availableGroups.count > 1 || filter.isActive {
-                ModeFilterBar(available: availableGroups, filter: filterBinding).chipRow()
+            if !location.isDenied, availableGroups.count > 1 || filter.isActive || soonestFirst || groups.count > 1 {
+                ModeFilterBar(available: availableGroups, filter: filterBinding, soonestFirst: $soonestFirst).chipRow()
             }
             if location.isDenied {
                 EmptyState(title: L10n.t("Location is off"), systemImage: "location.slash",
@@ -221,8 +251,9 @@ struct NearbyView: View {
             // Wish 74: "Wiesbaden Kirchgasse", "Wiesbaden Webergasse" … read as "Kirchgasse", "Webergasse".
             let town = CityPrefix.dominant(groups.map(\.name))
             let folded = NearbyPrefs.folded(storedFolded)
+            let nearest = nearestId(shown.main)
             ForEach(shown.main) { group in
-                stopCard(group, nearest: group.id == shown.main.first?.id, town: town, folded: folded.contains(group.id))
+                stopCard(group, nearest: group.id == nearest, town: town, folded: folded.contains(group.id))
             }
             // Wish #39: stops served only by kinds shown less, folded into one row below the others.
             if !shown.folded.isEmpty {
@@ -253,7 +284,7 @@ struct NearbyView: View {
             // Another stop's departures, without the detour via the station map (#337). Under the board:
             // "Where to now?" already heads it, and the stops around you come first.
             if !location.isDenied {
-                NearbyStopSearch { openedStop = $0 }
+                NearbyStopSearch(lines: nearbyLines, onOpenLine: { openedLine = $0 }) { openedStop = $0 }
             }
         }
         .readableWidth()
@@ -504,10 +535,13 @@ struct NearbyView: View {
         // The filter may have changed while the request ran: keep to the current one.
         let current = self.filter
         let lines = NearbyPrefs.hiddenLines(storedHiddenLines)
-        let regrouped = await Task.detached(priority: .userInitiated) {
-            OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here))
+        let (regrouped, catalog) = await Task.detached(priority: .userInitiated) {
+            (OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here)),
+             // Own timetables have no line page.
+             LineCatalog.build(stopTimes.filter { $0.ownTimetable == nil }, around: here))
         }.value
         guard !Task.isCancelled else { return }
+        nearbyLines = catalog
         HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
         groups = regrouped
         farDistance = Self.far(regrouped)

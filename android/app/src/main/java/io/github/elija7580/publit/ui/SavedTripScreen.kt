@@ -41,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -153,9 +154,9 @@ private fun StatusCard(trip: SavedTrip, error: String?) {
                 Text(s.headline, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = if (s.phase == TripStatus.Phase.CANCELLED) ink.danger else ink.ink)
                 if (s.delayMinutes > 0) { Spacer(Modifier.width(8.dp)); Text(L10n.f("+%lld min", s.delayMinutes), color = ink.delay, fontWeight = FontWeight.SemiBold) }
             }
-            if (s.detail.isNotEmpty()) Text(s.detail, color = ink.muted, fontSize = 14.sp)
+            if (s.detail.isNotEmpty()) Text(s.detail, color = ink.muted, fontSize = 15.sp)
             trip.refreshedAt?.let { Text(L10n.f("Updated %@", Fmt.time(it)), color = ink.muted, fontSize = 13.sp) }
-            error?.let { Text(it, color = ink.delay, fontSize = 12.sp) }
+            error?.let { Text(it, color = ink.delay, fontSize = 13.sp) }
         }
     }
 }
@@ -168,7 +169,11 @@ private fun StatusCard(trip: SavedTrip, error: String?) {
  */
 @Composable
 internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: SavedTrip, message: String, here: io.github.elija7580.publit.core.LatLon?,
-                              offered: List<io.github.elija7580.publit.data.Itinerary>? = null) {
+                              offered: List<io.github.elija7580.publit.data.Itinerary>? = null,
+                              /** #446: "Get off at …" when the offered way starts at a stop of this ride. */
+                              note: String? = null,
+                              /** #446: "Keep my trip" for an offer of another way; null shows no such button. */
+                              onKeep: (() -> Unit)? = null) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
     var options by remember { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
@@ -183,6 +188,7 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(message, fontWeight = FontWeight.SemiBold, color = if (offered == null) ink.delay else ink.live)
+            note?.let { Text(it, fontWeight = FontWeight.SemiBold) }
             Text(L10n.f("Your trip: arrive %@", Fmt.time(trip.itinerary.endTime, dest?.tz)), color = ink.muted, fontSize = 13.sp)
             val list = offered ?: options
             when {
@@ -203,6 +209,7 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                             }
                             androidx.compose.material3.TextButton({
                                 TripNotifications_cancel(ctx, trip)
+                                io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
                                 store.reroute(trip.id, o, L10n.t("Current location"))
                                 store.trip(trip.id)?.let { t -> TripSession.start(ctx, store, t) }
                             }) { Text(L10n.t("Switch"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
@@ -211,6 +218,7 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                     if (list.size > 1) androidx.compose.material3.TextButton({ showAll = !showAll }) { Text(L10n.t(if (showAll) "Fewer connections" else "Other connections"), color = ink.ink) }
                 }
             }
+            if (onKeep != null) androidx.compose.material3.TextButton(onKeep, Modifier.testTag("guideKeepTrip")) { Text(L10n.t("Keep my trip"), color = ink.ink) }
         }
     }
 }
@@ -227,13 +235,13 @@ fun SavedTripRow(trip: SavedTrip, faded: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val c = if (faded) ink.muted else ink.ink
         Row {
-            Text(trip.toName, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(day, color = ink.muted, fontSize = 14.sp)
+            Text(trip.toName, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(day, color = ink.muted, fontSize = 15.sp)
         }
         Row {
             Text(Fmt.time(trip.startTime, tz) + " – " + Fmt.time(trip.endTime, trip.itinerary.legs.lastOrNull()?.to?.tz),
-                fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c, maxLines = 1, modifier = Modifier.weight(1f))
-            Text(Fmt.duration(trip.itinerary.duration), color = ink.muted, fontSize = 14.sp, maxLines = 1)
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c, maxLines = 1, modifier = Modifier.weight(1f))
+            Text(Fmt.duration(trip.itinerary.duration), color = ink.muted, fontSize = 15.sp, maxLines = 1)
         }
         // Its lines as in Plan's route cards (chips and time strip, iOS SavedTripRow; Dec 2026: the old
         // proportional bar here looked like an earlier version of the app).
