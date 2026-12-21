@@ -192,7 +192,8 @@ struct NearbyView: View {
             // Smart Commute (#444): the next planned commute, when to leave and whether its ride is late.
             if let today = commuteToday {
                 CommuteTodayCard(connection: today.connection, snapshot: today.snapshot) {
-                    app.route(today.connection, arriveBy: today.snapshot.target)
+                    app.route(today.connection, arriveBy: today.snapshot.target,
+                              departs: CommuteStore.shared.commute(for: today.connection.id)?.departs ?? false)
                 }
                 .coverageRow()
             }

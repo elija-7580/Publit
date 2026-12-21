@@ -151,6 +151,37 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         searching = null
         calendarScope.launch { if (!vm.routeTo(a)) vm.showError(L10n.f("No place found for “%@”.", a.placeName)) }
     }
+    // "Save as commute" from a route (#444): both ends places; "Arrive by" when the search asked for an arrival, else
+    // "Depart at" the route's leaving time; its first line; Mon–Fri.
+    var commuteDraft by remember { mutableStateOf<Pair<io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.Commute>?>(null) }
+    fun commuteFor(it: Itinerary): Pair<io.github.elija7580.publit.data.SavedConnection, io.github.elija7580.publit.data.Commute>? {
+        val from = state.from as? Endpoint.At ?: return null
+        val to = state.to as? Endpoint.At ?: return null
+        val ride = it.transitLegs.firstOrNull() ?: return null
+        val arrive = state.arriveBy && !state.lastConnection && state.time != null
+        val at = (if (arrive) state.time!! else it.startTime).atZone(ZoneId.systemDefault()).toLocalTime()
+        return io.github.elija7580.publit.data.SavedConnection.of(from.name, from.point, to.name, to.point) to
+            io.github.elija7580.publit.data.Commute(io.github.elija7580.publit.data.Commute.WORKDAYS, at.hour * 60 + at.minute,
+                departs = !arrive, line = ride.lineName)
+    }
+    commuteDraft?.let { (c, proposed) ->
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val app = context.applicationContext as? io.github.elija7580.publit.PublitApplication
+        val commuteScope = androidx.compose.runtime.rememberCoroutineScope()
+        val existing = app?.commutes?.commutes()
+        CommuteSheet(c, existing?.get(c.id), proposed, currentBack = existing?.get(c.reversed.id), onSave = { cm, back ->
+            if (cm != null && favorites != null && !favorites.state.value.containsConnection(c)) favorites.toggle(c)
+            app?.commutes?.set(c.id, cm)
+            if (cm != null && back != null) {
+                if (favorites != null && !favorites.state.value.containsConnection(c.reversed)) favorites.toggle(c.reversed)
+                app?.commutes?.set(c.reversed.id, back)
+            } else if (existing?.get(c.reversed.id) != null) app?.commutes?.set(c.reversed.id, null)
+            io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id)
+            io.github.elija7580.publit.notify.LineAlerts.schedule(context)
+            commuteScope.launch { runCatching { io.github.elija7580.publit.notify.CommuteAlerts.check(context) } }
+            commuteDraft = null
+        }, onClose = { commuteDraft = null })
+    }
     when {
         options -> { BackHandler { options = false }; RouteOptionsScreen(state.options, onDone = { vm.setOptions(it); options = false }) }
         // "Via": search results only; a stop is used as it is, any other place via the nearest stop (wish #35).
@@ -166,6 +197,7 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, saved: List<io.gi
         opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
             onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
             onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
+            onCommute = commuteFor(opened)?.let { d -> { commuteDraft = d } },
             shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         dayView && state.to != null -> DayOverviewScreen(vm, state.from.title + " → " + (state.to?.title ?: ""), onBack = { dayView = false }) { r -> vm.open(r) }
         comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
@@ -570,6 +602,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     findEarlier: (suspend (Itinerary) -> io.github.elija7580.publit.data.CatchEarlier.Rescue?)? = null,
                     onOpen: ((Itinerary) -> Unit)? = null,
                     onReturnTrip: (() -> Unit)? = null,
+                    onCommute: (() -> Unit)? = null,
                     shift: io.github.elija7580.publit.data.RouteShift.Search? = null,
                     onShifted: ((Itinerary) -> Unit)? = null,
                     lineDestination: String? = null) {
@@ -679,6 +712,17 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                         Text(L10n.t("Return trip"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        // Make this connection a commute (#444), with its time and first line (iOS "Save as commute").
+        if (onCommute != null) item("commute") {
+            Column(Modifier.padding(horizontal = 12.dp)) {
+                Surface(onClick = onCommute, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.fillMaxWidth().testTag("saveAsCommute")) {
+                    Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.CalendarMonth, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                        Text(L10n.t("Save as commute"), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

@@ -2,6 +2,20 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 181) – 2026-12-21
+
+### Deutsch
+
+- Eine Pendelstrecke richtet sich nach Ankunft oder Abfahrt und nach der eigenen Linie, das Blatt zeigt die Verbindung, die Publit wählt.
+- Pendelstrecken haben einen eigenen Bereich in Gespeichert mit den nächsten Verbindungen live, „Neue Pendelstrecke“ richtet eine zwischen beliebigen Orten ein.
+- „Als Pendelstrecke speichern“ an einer Verbindung übernimmt ihre Zeit und die erste Linie.
+
+### English
+
+- A commute can go by arrival or departure time and by the line you take, with the connection Publit picks shown in the sheet.
+- Commutes have their own section in Saved with the next connections live, and “New commute” sets one up between any two places.
+- “Save as commute” on a route takes its time and first line along.
+
 ## Publit 1.3 (build 180) – 2026-12-20
 
 ### Deutsch

@@ -20,6 +20,14 @@ struct PlanView: View {
     @State private var planningSections = false
     /// Every connection of the day (`DayOverviewView`).
     @State private var showingDay = false
+    /// "Save as commute" from a route (#444): the connection with the route's time and first line.
+    @State private var commuteDraft: CommuteDraft?
+
+    private struct CommuteDraft: Identifiable {
+        let connection: SavedConnection
+        let proposed: Commute
+        var id: String { connection.id }
+    }
     @Environment(WideMapState.self) private var wideMap: WideMapState?
 
     /// Live refresh interval while planning for "now".
@@ -284,6 +292,13 @@ struct PlanView: View {
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(400))
                     opened = OpenedRoute(itinerary: it)
+                }
+            }
+        }
+        .sheet(item: $commuteDraft) { d in
+            CommuteSheet(connection: d.connection, current: CommuteStore.shared.commute(for: d.connection.id), proposed: d.proposed) {
+                if !favorites.containsConnection(from: d.connection.from, to: d.connection.to) {
+                    favorites.toggleConnection(from: d.connection.from, to: d.connection.to)
                 }
             }
         }
@@ -590,7 +605,24 @@ struct PlanView: View {
                                    fromName: meeting?.side == .start ? meeting?.stopName ?? "" : app.plan.from.title,
                                    toName: meeting?.side == .destination ? meeting?.stopName ?? "" : app.plan.to?.title ?? "",
                                    vias: app.plan.vias,
-                                   onReturnTrip: { returnTrip(after: it) })
+                                   onReturnTrip: { returnTrip(after: it) },
+                                   onCommute: commuteAction(for: it))
+    }
+
+    /// "Save as commute" (#444) when both ends are places: "Arrive by" when the search asked for an arrival time,
+    /// else "Depart at" the route's leaving time; the route's first line; Mon–Fri (or the commute already set).
+    private func commuteAction(for it: Itinerary) -> (() -> Void)? {
+        guard case .place(let from) = app.plan.from, case .place(let to)? = app.plan.to, from.id != to.id,
+              it.firstTransitLeg != nil else { return nil }
+        return {
+            let arrive = app.plan.timeMode == .arriveBy
+            let cal = Calendar.current
+            let at = arrive ? app.plan.date : it.startTime
+            let c = cal.dateComponents([.hour, .minute], from: at)
+            let proposed = Commute(weekdays: Commute.workdays, arriveBy: (c.hour ?? 8) * 60 + (c.minute ?? 0),
+                                   departs: !arrive, line: it.firstTransitLeg?.lineName)
+            commuteDraft = CommuteDraft(connection: SavedConnection(from: from, to: to), proposed: proposed)
+        }
     }
 
     /// Back to the list with the way back: destination and start swapped, leaving when this route arrives.

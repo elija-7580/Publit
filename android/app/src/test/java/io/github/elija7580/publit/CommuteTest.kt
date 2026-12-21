@@ -39,13 +39,14 @@ class CommuteTest {
         assertNull("Saturday", CommuteSchedule.active(c, wed(7, 0, 3), zone))
     }
 
-    private fun route(id: String, trip: String, leave: Instant, depart: Instant, arrive: Instant, late: Long = 0, cancelled: Boolean = false): Itinerary {
+    private fun route(id: String, trip: String, leave: Instant, depart: Instant, arrive: Instant, late: Long = 0, cancelled: Boolean = false,
+                      line: String = "U1"): Itinerary {
         val home = Place(name = "Home", lat = 48.2, lon = 16.3)
         val stop = Place(name = "Stop", stopId = "s1", lat = 48.201, lon = 16.3)
         val work = Place(name = "Work", stopId = "s2", lat = 48.22, lon = 16.37)
         val walk = Leg(mode = "WALK", from = home, to = stop, startTime = leave, endTime = depart)
         val ride = Leg(mode = "SUBWAY", from = stop, to = work, startTime = depart.plusSeconds(late * 60), endTime = arrive.plusSeconds(late * 60),
-            scheduledStartTime = depart, scheduledEndTime = arrive, realTime = true, routeShortName = "U1", tripId = trip, cancelled = cancelled)
+            scheduledStartTime = depart, scheduledEndTime = arrive, realTime = true, routeShortName = line, tripId = trip, cancelled = cancelled)
         return Itinerary(id = id, duration = 0, startTime = leave, endTime = ride.endTime, legs = listOf(walk, ride))
     }
 
@@ -138,5 +139,26 @@ class CommuteTest {
         assertEquals(4, a.lateMinutes)
         assertEquals("b", CommuteSchedule.card(all, setOf("a", "b"), wed(9))?.first)
         assertNull(CommuteSchedule.card(all, setOf("a", "b"), wed(18)))
+    }
+
+    @Test fun departAtTakesTheFirstLeavingThenAndPrefersTheLine() {
+        val at = wed(7, 45)
+        val before = route("a", "t1", wed(7, 40), wed(7, 44), wed(8, 10))
+        val first = route("b", "t2", wed(7, 46), wed(7, 50), wed(8, 15), line = "13A")
+        val u1 = route("c", "t3", wed(7, 52), wed(7, 56), wed(8, 20))
+        val leave = Commute(Commute.WORKDAYS, 7 * 60 + 45, departs = true)
+        val all = listOf(before, first, u1)
+        assertEquals("b", CommuteSchedule.best(all, leave, at, wed(7))?.id)
+        assertEquals("c", CommuteSchedule.best(all, leave.copy(line = "U1"), at, wed(7))?.id)
+        assertEquals("b", CommuteSchedule.best(all, leave.copy(line = "U6"), at, wed(7))?.id)
+        assertEquals("b", CommuteSchedule.best(all, Commute(Commute.WORKDAYS, 8 * 60 + 30, line = "13A"), wed(8, 30), wed(7))?.id)
+    }
+
+    @Test fun olderSavedCommutesStillLoad() {
+        val c = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+            .decodeFromString(Commute.serializer(), """{"weekdays":[2,3],"arriveBy":510,"alerts":false}""")
+        assertEquals(510, c.arriveBy)
+        assertFalse(c.departs)
+        assertNull(c.line)
     }
 }

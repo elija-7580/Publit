@@ -3,7 +3,8 @@
 import SwiftUI
 import UserNotifications
 
-/// Smart Commute (#444): weekdays, arrival time and notifications for one saved connection.
+/// Smart Commute (#444): weekdays, "Arrive by" or "Depart at" with its time, the line you take, notifications and
+/// the way back for one saved connection. Shows the connection Publit would pick with these settings.
 struct CommuteSheet: View {
     let connection: SavedConnection
     let current: Commute?
@@ -14,7 +15,15 @@ struct CommuteSheet: View {
     @State private var days: Set<Int>
     @State private var time: Date
     @State private var alerts: Bool
-    /// The way back: the same days on the reversed connection, arriving back by `backTime`.
+    /// The time is when you leave ("Depart at"), not when you arrive.
+    @State private var departs: Bool
+    /// The line of the first ride you take; nil = any.
+    @State private var line: String?
+    /// Lines the connections at that time start with (for the line choice) and the one Publit would take.
+    @State private var lines: [String] = []
+    @State private var preview: Itinerary?
+    @State private var looking = false
+    /// The way back: the same days on the reversed connection, by `backTime` (arriving or leaving like the way there).
     @State private var wayBack: Bool
     @State private var backTime: Date
     private let hadWayBack: Bool
@@ -29,6 +38,8 @@ struct CommuteSheet: View {
         _days = State(initialValue: start.weekdays)
         _time = State(initialValue: CommuteSchedule.arrival(start, onDayOf: Date()) ?? Date())
         _alerts = State(initialValue: start.alerts)
+        _departs = State(initialValue: start.departs)
+        _line = State(initialValue: start.line)
         let existing = CommuteStore.shared.commute(for: SavedConnection(from: connection.to, to: connection.from).id)
         hadWayBack = existing != nil
         _wayBack = State(initialValue: existing != nil)
@@ -39,6 +50,16 @@ struct CommuteSheet: View {
     private var order: [Int] {
         let cal = Calendar.current
         return (0..<7).map { (cal.firstWeekday - 1 + $0) % 7 + 1 }
+    }
+
+    private func minutes(_ date: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (c.hour ?? 8) * 60 + (c.minute ?? 0)
+    }
+
+    /// The commute as set in the sheet right now.
+    private var draft: Commute {
+        Commute(weekdays: days, arriveBy: minutes(time), alerts: alerts, departs: departs, line: line)
     }
 
     var body: some View {
@@ -69,18 +90,48 @@ struct CommuteSheet: View {
                     .accessibilityIdentifier("commuteDays")
                 }
                 Section {
-                    DatePicker(L10n.t("Arrive by"), selection: $time, displayedComponents: .hourAndMinute)
+                    Picker(L10n.t("Commute"), selection: $departs) {
+                        Text(L10n.t("Arrive by")).tag(false)
+                        Text(L10n.t("Depart at")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .accessibilityIdentifier("commuteMode")
+                    DatePicker(L10n.t(departs ? "Depart at" : "Arrive by"), selection: $time, displayedComponents: .hourAndMinute)
                         .accessibilityIdentifier("commuteTime")
+                    Picker(L10n.t("Line"), selection: $line) {
+                        Text(L10n.t("Any line")).tag(String?.none)
+                        ForEach(Array(Set(lines + [line].compactMap { $0 })).sorted { a, b in
+                            (lines.firstIndex(of: a) ?? .max, a) < (lines.firstIndex(of: b) ?? .max, b)
+                        }, id: \.self) { l in
+                            Text(verbatim: l).tag(String?.some(l))
+                        }
+                    }
+                    .accessibilityIdentifier("commuteLine")
                     Toggle(L10n.t("Notifications"), systemImage: "bell", isOn: $alerts)
                         .accessibilityIdentifier("commuteAlerts")
                 } footer: {
                     Text(L10n.t("Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device."))
                 }
+                // The connection Publit would take with these settings (on the next commute day).
+                if let preview {
+                    Section {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.f("Leave at %@ for %@", Fmt.time(preview.startTime, tz: preview.legs.first?.from.tz), connection.to.name))
+                                .font(.subheadline.weight(.semibold))
+                            Text(verbatim: CommuteMonitor.rideText(preview)).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("commutePreview")
+                    }
+                } else if looking {
+                    Section { ProgressView().frame(maxWidth: .infinity) }
+                }
                 Section {
                     Toggle(L10n.t("Way back"), systemImage: "arrow.uturn.left", isOn: $wayBack.animation())
                         .accessibilityIdentifier("commuteWayBack")
                     if wayBack {
-                        DatePicker(L10n.t("Arrive back by"), selection: $backTime, displayedComponents: .hourAndMinute)
+                        DatePicker(L10n.t(departs ? "Depart at" : "Arrive back by"), selection: $backTime, displayedComponents: .hourAndMinute)
                             .accessibilityIdentifier("commuteBackTime")
                     }
                 }
@@ -110,20 +161,56 @@ struct CommuteSheet: View {
                         .accessibilityIdentifier("commuteSave")
                 }
             }
+            .task(id: "\(departs)|\(minutes(time))|\(days.sorted())") { await look() }
+            .onChange(of: line) { _, _ in pickPreview() }
         }
+    }
+
+    @State private var found: [Itinerary] = []
+    @State private var foundTarget: Date?
+
+    /// One search for the next commute day with these settings (after a short pause, so turning the time
+    /// wheel does not search for every minute).
+    private func look() async {
+        // The last search was for other settings: nothing shown from it any more.
+        preview = nil
+        found = []
+        foundTarget = nil
+        looking = false
+        try? await Task.sleep(for: .milliseconds(700))
+        guard !Task.isCancelled, let target = CommuteSchedule.next(draft, after: .now) else { return }
+        looking = true
+        // A newer search (other settings) has its own spinner: only this one's end turns it off.
+        defer { if !Task.isCancelled { looking = false } }
+        let res = try? await PlanBudget.$extra.withValue(true) {
+            try await TransitousClient.shared.plan(from: connection.from.coordinate, to: connection.to.coordinate,
+                                                   time: target, arriveBy: !departs,
+                                                   stops: PlanStops(from: connection.from.stopId, to: connection.to.stopId))
+        }
+        guard !Task.isCancelled, let routes = res?.itineraries else { return }
+        found = routes
+        foundTarget = target
+        var seen: [String] = []
+        for r in routes { if let l = r.firstTransitLeg?.lineName, !l.isEmpty, !seen.contains(l) { seen.append(l) } }
+        lines = Array(seen.prefix(8))
+        pickPreview()
+    }
+
+    private func pickPreview() {
+        guard let target = foundTarget else { preview = nil; return }
+        preview = CommuteSchedule.best(found, commute: draft, target: target, now: .now)
     }
 
     private func save() {
         onSave?()
-        let c = Calendar.current.dateComponents([.hour, .minute], from: time)
-        let commute = Commute(weekdays: days, arriveBy: (c.hour ?? 8) * 60 + (c.minute ?? 0), alerts: alerts)
+        let commute = draft
         CommuteStore.shared.set(commute, for: connection.id)
         CommuteMonitor.cancel(connection.id)
         // The way back is a commute of its own on the reversed connection (saved with it).
         if wayBack {
             if !favorites.containsConnection(from: back.from, to: back.to) { favorites.toggleConnection(from: back.from, to: back.to) }
-            let b = Calendar.current.dateComponents([.hour, .minute], from: backTime)
-            CommuteStore.shared.set(Commute(weekdays: days, arriveBy: (b.hour ?? 17) * 60 + (b.minute ?? 30), alerts: alerts), for: back.id)
+            let keepLine = CommuteStore.shared.commute(for: back.id)?.line
+            CommuteStore.shared.set(Commute(weekdays: days, arriveBy: minutes(backTime), alerts: alerts, departs: departs, line: keepLine), for: back.id)
             CommuteMonitor.cancel(back.id)
         } else if hadWayBack {
             CommuteStore.shared.set(nil, for: back.id)

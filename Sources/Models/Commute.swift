@@ -8,15 +8,38 @@ import Foundation
 struct Commute: Codable, Hashable, Sendable {
     /// Calendar weekdays, 1 = Sunday … 7 = Saturday (Gregorian).
     var weekdays: Set<Int>
-    /// Arrive by this time, minutes after local midnight.
+    /// The commute's time, minutes after local midnight: arrive by it, or with `departs` leave at it.
+    /// (Named for the first version, which only knew "Arrive by"; the stored key stays.)
     var arriveBy: Int
     /// "Leave now" and delay notifications.
     var alerts: Bool = true
+    /// The time is when you leave ("Leave at", Elijá 21.12.2026: not only arriving), not when you arrive.
+    var departs: Bool = false
+    /// The line you take for the first ride ("U1"); nil = any. Publit prefers connections with it.
+    var line: String? = nil
 
     static let workdays: Set<Int> = [2, 3, 4, 5, 6]
 
     var hour: Int { arriveBy / 60 }
     var minute: Int { arriveBy % 60 }
+
+    init(weekdays: Set<Int>, arriveBy: Int, alerts: Bool = true, departs: Bool = false, line: String? = nil) {
+        self.weekdays = weekdays
+        self.arriveBy = arriveBy
+        self.alerts = alerts
+        self.departs = departs
+        self.line = line
+    }
+
+    // Commutes saved before Build 181 have no `departs` and `line`.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        weekdays = try c.decode(Set<Int>.self, forKey: .weekdays)
+        arriveBy = try c.decode(Int.self, forKey: .arriveBy)
+        alerts = try c.decodeIfPresent(Bool.self, forKey: .alerts) ?? true
+        departs = try c.decodeIfPresent(Bool.self, forKey: .departs) ?? false
+        line = try c.decodeIfPresent(String.self, forKey: .line)
+    }
 }
 
 enum CommuteSchedule {
@@ -87,10 +110,25 @@ enum CommuteSchedule {
         return order.filter(days.contains).map { symbols[$0 - 1] }.joined(separator: ", ")
     }
 
-    /// "Mon–Fri · arrive 8:30".
+    /// "Mon–Fri · arrive 8:30", "Mon–Fri · leave 7:45 · U1".
     static func summary(_ c: Commute, calendar: Calendar = .current) -> String {
         let time = arrival(c, onDayOf: Date(), calendar: calendar).map { Fmt.time($0) } ?? ""
-        return weekdaysText(c.weekdays, calendar: calendar) + " · " + L10n.f("arrive %@", time)
+        var parts = [weekdaysText(c.weekdays, calendar: calendar), L10n.f(c.departs ? "leave %@" : "arrive %@", time)]
+        if let line = c.line { parts.append(line) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The connection to take for `commute` at `target` (its arrival or leaving time): with "Leave at" the first one
+    /// leaving at that time or later, else the last one arriving in time (`best(_:arriveBy:now:)`). When a line is set,
+    /// connections whose first ride is on that line come first; without one, any.
+    static func best(_ routes: [Itinerary], commute: Commute, target: Date, now: Date) -> Itinerary? {
+        func pick(_ list: [Itinerary]) -> Itinerary? {
+            guard commute.departs else { return best(list, arriveBy: target, now: now) }
+            return list.filter { !$0.isCancelled && $0.startTime >= target.addingTimeInterval(-60) && $0.startTime >= now.addingTimeInterval(-60) }
+                .min { a, b in a.startTime != b.startTime ? a.startTime < b.startTime : a.transfers < b.transfers }
+        }
+        if let line = commute.line, let onLine = pick(routes.filter { $0.firstTransitLeg?.lineName == line }) { return onLine }
+        return pick(routes)
     }
 
     /// The connection to take: arrives by `target` (a minute of slack), leaves no earlier than `now`,
@@ -163,8 +201,9 @@ enum CommuteWatch {
         }
     }
 
-    static func decide(previous: CommuteSnapshot?, routes: [Itinerary], target: Date, now: Date) -> Outcome {
-        let best = CommuteSchedule.best(routes, arriveBy: target, now: now)
+    static func decide(previous: CommuteSnapshot?, routes: [Itinerary], target: Date, now: Date,
+                       commute: Commute = Commute(weekdays: [], arriveBy: 0)) -> Outcome {
+        let best = CommuteSchedule.best(routes, commute: commute, target: target, now: now)
         guard let previous, previous.target == target else {
             // First look at this commute day: suggest the best connection.
             guard let best, var snap = snapshot(best, target: target) else { return Outcome(snapshot: nil, notice: nil, route: nil) }
@@ -197,9 +236,11 @@ enum CommuteWatch {
         // News: late by 3 min or more, and at least 3 min more than last told.
         guard late >= lateMinutes, late >= previous.toldDelay + lateMinutes else { return Outcome(snapshot: snap, notice: nil, route: same.id) }
         snap.toldDelay = late
-        // Another connection is better when the late one now misses the arrival time, or the other leaves later.
+        // Another connection is better when the late one now misses the arrival time, or the other leaves later;
+        // with "Leave at" when the other now gets you there earlier.
         let instead = best.flatMap { b -> Itinerary? in
             guard sameRide(previous, in: [b]) == nil else { return nil }
+            if commute.departs { return b.endTime < same.endTime ? b : nil }
             return same.endTime > target.addingTimeInterval(60) || b.startTime > same.startTime ? b : nil
         }
         return Outcome(snapshot: snap, notice: .late(minutes: late, instead: instead?.id), route: (instead ?? same).id)
