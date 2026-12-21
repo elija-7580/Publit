@@ -57,7 +57,8 @@ final class OfflineLibrary: @unchecked Sendable {
     private var packs: [String: OfflinePack] = [:]
 
     init(directory: URL? = nil) {
-        self.directory = directory ?? JSONFile<[String]>.defaultDirectory.appendingPathComponent("OfflineTimetables", isDirectory: true)
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
+        self.directory = directory ?? base.appendingPathComponent("Publit/OfflineTimetables", isDirectory: true)
     }
 
     func fileURL(_ id: String) -> URL { directory.appendingPathComponent("\(id).timetable") }

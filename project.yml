@@ -161,6 +161,8 @@ targets:
       - Sources/Shared
       # Shared with the app: API client, models and formatting for the departures widget.
       - Sources/API
+      # Answers from a downloaded timetable (TransitousClient asks for them without a network).
+      - Sources/Offline
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
       # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
@@ -231,6 +233,8 @@ targets:
       - Sources/Shared/ReleaseNotes.json
       - Sources/Shared/Localizable.xcstrings
       - Sources/API
+      # Answers from a downloaded timetable (TransitousClient asks for them without a network).
+      - Sources/Offline
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
       # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
@@ -343,6 +347,8 @@ targets:
       - Sources/Shared/NearbyBoard.swift
       - Sources/Shared/OneShotLocator.swift
       - Sources/API
+      # Answers from a downloaded timetable (TransitousClient asks for them without a network).
+      - Sources/Offline
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
       # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).

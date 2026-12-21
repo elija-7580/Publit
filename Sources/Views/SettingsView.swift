@@ -616,6 +616,10 @@ struct SettingsView: View {
                 Label("Live data sources", systemImage: "antenna.radiowaves.left.and.right")
             }
             .accessibilityIdentifier("liveSources")
+            NavigationLink { OfflineTimetablesView() } label: {
+                Label("Offline timetables", systemImage: "arrow.down.circle")
+            }
+            .accessibilityIdentifier("offlineTimetables")
             NavigationLink { OwnTimetablesView() } label: {
                 Label("Own timetables", systemImage: "calendar.badge.plus")
             }
