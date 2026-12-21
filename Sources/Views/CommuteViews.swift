@@ -172,10 +172,15 @@ struct CommuteSheet: View {
     /// One search for the next commute day with these settings (after a short pause, so turning the time
     /// wheel does not search for every minute).
     private func look() async {
+        // The last search was for other settings: nothing shown from it any more.
+        preview = nil
+        found = []
+        foundTarget = nil
         try? await Task.sleep(for: .milliseconds(700))
         guard !Task.isCancelled, let target = CommuteSchedule.next(draft, after: .now) else { return }
         looking = true
-        defer { looking = false }
+        // A newer search (other settings) has its own spinner: only this one's end turns it off.
+        defer { if !Task.isCancelled { looking = false } }
         let res = try? await PlanBudget.$extra.withValue(true) {
             try await TransitousClient.shared.plan(from: connection.from.coordinate, to: connection.to.coordinate,
                                                    time: target, arriveBy: !departs,
