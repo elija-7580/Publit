@@ -26,9 +26,9 @@ final class WhatsNewTests: XCTestCase {
 
 /// `ReleaseNotes.json` (#138): one file for the update screen, Android, the watch and the store text.
 final class ReleaseNotesFileTests: XCTestCase {
-    static let languages = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk", "hr", "sl", "bg"]
+    static let languages = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk", "hr", "sl", "bg", "zh-Hans", "zh-Hant", "ja", "ko", "ar", "th"]
     /// App languages added later are required from this build on (as in scripts/release_notes.py).
-    static let languagesSince = ["hr": 165, "sl": 165, "bg": 165]
+    static let languagesSince = ["hr": 165, "sl": 165, "bg": 165, "zh-Hans": 182, "zh-Hant": 182, "ja": 182, "ko": 182, "ar": 182, "th": 182]
 
     func testFileIsValidAndEveryItemHasEveryLanguage() {
         let notes = ReleaseNotes.load()

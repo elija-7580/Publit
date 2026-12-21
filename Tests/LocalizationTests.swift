@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 
 final class LocalizationTests: XCTestCase {
-    private let languages = Set(["en", "de", "fr", "it", "es", "pt-PT", "nl", "pl", "uk", "ro", "cs", "sv", "el", "hu", "tr", "hr", "sl", "bg"])
+    private let languages = Set(["en", "de", "fr", "it", "es", "pt-PT", "nl", "pl", "uk", "ro", "cs", "sv", "el", "hu", "tr", "hr", "sl", "bg", "zh-Hans", "zh-Hant", "ja", "ko", "ar", "th"])
     private var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     }

@@ -9,7 +9,7 @@ Un'app per il trasporto locale e a lunga distanza in tutta Europa. A Vienna ti s
 • Promemoria poco prima della tua fermata
 • Mappa con stazioni, linee, partenze e uscite
 • Biglietti in un posto: da PDF, foto o screenshot, letti sul telefono, nulla viene caricato
-• Wear OS, widget, tema chiaro e scuro, 18 lingue
+• Wear OS, widget, tema chiaro e scuro, 24 lingue
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

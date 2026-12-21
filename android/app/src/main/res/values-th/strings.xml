@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_departures">เที่ยวออก</string>
+    <string name="widget_description">เที่ยวออกถัดไปที่ป้ายที่คุณเลือก</string>
+    <string name="widget_shortcuts">ทางลัด</string>
+    <string name="widget_shortcuts_description">เส้นทางไปบ้าน ที่ทำงาน หรือสถานที่ของคุณในแตะเดียว</string>
+    <string name="widget_nearby">เที่ยวออกใกล้เคียง</string>
+    <string name="widget_nearby_description">เที่ยวออกที่ป้ายใกล้คุณที่สุด ป้ายที่บันทึกไว้จะขึ้นก่อนเมื่อคุณอยู่ใกล้</string>
+</resources>

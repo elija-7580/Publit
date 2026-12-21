@@ -1,0 +1,6 @@
+<resources>
+    <string name="wallet_add">添加到 Google 钱包</string>
+    <string name="wallet_continue">继续</string>
+    <string name="wallet_consent">标题、运营商、路线、有效日期和静态车票代码将发送到已配置的签名服务。保存时 Google 会收到副本。请保留原车票。</string>
+    <string name="wallet_error">Google 钱包目前不可用。请稍后再试。</string>
+</resources>

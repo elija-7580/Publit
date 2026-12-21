@@ -13,7 +13,7 @@ One app for local and long-distance transit across Europe. In Vienna you need on
 • Ticket links for rail and long-distance buses with start, destination and date filled in
 • Wear OS: departures nearby on your wrist
 • Widget with the next departures, calendar and sharing
-• Light and dark, 18 languages
+• Light and dark, 24 languages
 
 Timetables come from the open Transitous service (GTFS and GTFS-Realtime feeds of transport operators), maps from OpenFreeMap. Map data © OpenStreetMap contributors. The coverage map on publit.eu shows how well your city is covered.
 

@@ -14,9 +14,10 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILE = ROOT / "Sources/Shared/ReleaseNotes.json"
 OUT = ROOT / "docs/RELEASE_NOTES.md"
-LANGUAGES = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk", "hr", "sl", "bg"]
+LANGUAGES = ["en", "de", "cs", "el", "es", "fr", "hu", "it", "nl", "pl", "pt-PT", "ro", "sv", "tr", "uk", "hr", "sl", "bg",
+             "zh-Hans", "zh-Hant", "ja", "ko", "ar", "th"]
 # App languages added later: required from this build on (older entries fall back to English in the app).
-LANGUAGES_SINCE = {"hr": 165, "sl": 165, "bg": 165}
+LANGUAGES_SINCE = {"hr": 165, "sl": 165, "bg": 165, "zh-Hans": 182, "zh-Hant": 182, "ja": 182, "ko": 182, "ar": 182, "th": 182}
 STORE_LIMIT = 4000  # App Store "What's New" field
 
 

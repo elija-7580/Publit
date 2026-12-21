@@ -4,6 +4,12 @@
     "Check the destination of your train section. Carriage allocation is not available in Publit.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تحقّق من وجهة جزء القطار الذي تركبه. توزيع العربات غير متاح في Publit."
+          }
+        },
         "bg": {
           "stringUnit": {
             "state": "needs_review",
@@ -64,6 +70,18 @@
             "value": "Controlla la destinazione della tua sezione del treno. L’assegnazione delle carrozze non è disponibile in Publit."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "乗っている編成の行き先を確認してください。号車の割り当ては Publit では表示できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "타고 있는 열차 편성의 목적지를 확인하세요. Publit에서는 객차 배정을 제공하지 않습니다."
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -100,6 +118,12 @@
             "value": "Kontrollera destinationen för din tågdel. Vagnsindelning finns inte i Publit."
           }
         },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ตรวจสอบปลายทางของตอนรถไฟที่คุณนั่ง Publit ไม่มีข้อมูลการแบ่งตู้"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -111,12 +135,30 @@
             "state": "translated",
             "value": "Перевірте пункт призначення своєї частини поїзда. Розподіл вагонів у Publit недоступний."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请核对你所在车厢部分的目的地。Publit 不提供车厢分配信息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "請核對你所在車廂部分的目的地。Publit 不提供車廂分配資訊。"
+          }
         }
       }
     },
     "From platform %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "من الرصيف %@"
+          }
+        },
         "bg": {
           "stringUnit": {
             "state": "needs_review",
@@ -177,6 +219,18 @@
             "value": "Dal binario %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@番線から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 승강장에서"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -213,6 +267,12 @@
             "value": "Från spår %@"
           }
         },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "จากชานชาลา %@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -224,12 +284,30 @@
             "state": "translated",
             "value": "З платформи %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "从 %@ 站台"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "從 %@ 月台"
+          }
         }
       }
     },
     "Operator notice: train division": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "إشعار المشغّل: انقسام القطار"
+          }
+        },
         "bg": {
           "stringUnit": {
             "state": "needs_review",
@@ -290,6 +368,18 @@
             "value": "Avviso dell’operatore: divisione del treno"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "事業者からのお知らせ：列車の分割"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "운영사 안내: 열차 분리"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -326,6 +416,12 @@
             "value": "Meddelande från operatören: tåget delas"
           }
         },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ประกาศผู้ให้บริการ: แยกขบวนรถไฟ"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -337,12 +433,30 @@
             "state": "translated",
             "value": "Повідомлення перевізника: розділення поїзда"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "运营商通知：列车分离"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "業者通知：列車分離"
+          }
         }
       }
     },
     "Station change": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "تغيير المحطة"
+          }
+        },
         "bg": {
           "stringUnit": {
             "state": "needs_review",
@@ -403,6 +517,18 @@
             "value": "Cambio di stazione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "駅の乗り換え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "역 변경"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -439,6 +565,12 @@
             "value": "Byte av station"
           }
         },
+        "th": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "เปลี่ยนสถานี"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -449,6 +581,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зміна станції"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "换站"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "換站"
           }
         }
       }

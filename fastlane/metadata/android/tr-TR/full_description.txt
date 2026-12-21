@@ -9,7 +9,7 @@ Tüm Avrupa'da şehir içi ve şehirlerarası ulaşım için tek uygulama. Viyan
 • Durağından kısa süre önce hatırlatma
 • İstasyonlar, hatlar, kalkışlar ve çıkışlarla harita
 • Biletler tek yerde: PDF, fotoğraf veya ekran görüntüsünden, telefonda okunur, hiçbir şey yüklenmez
-• Wear OS, widget, açık ve koyu tema, 18 dil
+• Wear OS, widget, açık ve koyu tema, 24 dil
 
 https://publit.eu · support@publit.eu
 Open source (AGPL-3.0): https://github.com/elija-7580/Publit

@@ -1,0 +1,28 @@
+<resources>
+    <string name="nearby">近く</string>
+    <string name="refresh">更新</string>
+    <string name="waiting_location">位置情報を待っています…</string>
+    <string name="location_off">位置情報がオフです</string>
+    <string name="no_departures">近くに発車はありません</string>
+    <string name="try_again">再試行</string>
+    <string name="updated">%1$s に更新</string>
+    <string name="now">今</string>
+    <string name="min">分</string>
+    <string name="live">リアルタイム</string>
+    <string name="cancelled">運休</string>
+    <string name="allow_location">位置情報を許可</string>
+    <string name="far_note">最寄りの発車地点は %1$s 先、徒歩約 %2$d 分です。</string>
+    <string name="live_trip">移動中</string>
+    <string name="leave_in">出発まで</string>
+    <string name="departs_in">発車まで</string>
+    <string name="get_off_in">降車まで</string>
+    <string name="arrive_in">到着まで</string>
+    <string name="no_live_trip">進行中の旅程はありません。スマホの Publit で開始してください。</string>
+    <string name="from_stop">%1$s から</string>
+    <string name="stages">ステップ</string>
+    <string name="map">地図</string>
+    <string name="phone_link">スマホで旅程を追跡中</string>
+    <string name="trips_from_phone">スマホからの旅程</string>
+    <string name="trips_from_phone_note">Bluetooth 経由、Google サービス不要</string>
+    <string name="phone_away">スマホが圏外 · %1$s 時点</string>
+</resources>

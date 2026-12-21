@@ -1,0 +1,6 @@
+<resources>
+    <string name="wallet_add">เพิ่มใน Google Wallet</string>
+    <string name="wallet_continue">ดำเนินการต่อ</string>
+    <string name="wallet_consent">ชื่อ ผู้ให้บริการ เส้นทาง วันที่ใช้ได้ และโค้ดตั๋วแบบคงที่จะถูกส่งไปยังบริการลงนามที่ตั้งค่าไว้ Google ได้รับสำเนาเมื่อคุณบันทึก เก็บตั๋วต้นฉบับไว้</string>
+    <string name="wallet_error">Google Wallet ใช้ไม่ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง</string>
+</resources>
