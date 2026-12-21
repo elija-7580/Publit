@@ -1168,6 +1168,33 @@ final class PublitUITests: XCTestCase {
         snap("trips")
     }
 
+    /// #471 (fefrei, 18.12.2026): with a trip already showing in the live bar, a route opened afterwards in Plan
+    /// had its action bar (Save, Calendar, Start …) under the live bar. F07 checks the bar on the screen where the
+    /// trip was saved; this opens a second route while the live bar is already there.
+    func testF52ActionBarAboveLiveBarOnALaterRoute() {
+        let app = launch(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan"])
+        let routes = app.buttons.matching(identifier: "routeRow")
+        XCTAssertTrue(routes.firstMatch.waitForExistence(timeout: timeout), "no routes found")
+        XCTAssertTrue(openRoute(routes.firstMatch, in: app), "the first route did not open")
+        let save = app.buttons["saveTrip"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "Save missing")
+        save.tap()
+        let liveBar = app.descendants(matching: .any)["liveTripBar"].firstMatch
+        XCTAssertTrue(liveBar.waitForExistence(timeout: 10), "no live bar after saving")
+        app.navigationBars["Route"].buttons.firstMatch.tap()
+        XCTAssertTrue(routes.element(boundBy: 0).waitForExistence(timeout: 10))
+        let other = routes.count > 1 ? routes.element(boundBy: 1) : routes.element(boundBy: 0)
+        XCTAssertTrue(openRoute(other, in: app), "the second route did not open")
+        let start = app.buttons["startTrip"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "Start missing on the second route")
+        sleep(2)
+        snap("route-under-live-bar")
+        if start.frame.maxY > liveBar.frame.minY + 1 { dump(app, "route-under-live-bar-tree") }
+        XCTAssertLessThanOrEqual(start.frame.maxY, liveBar.frame.minY + 1,
+                                 "the live bar covers the action bar (start \(start.frame), live bar \(liveBar.frame))")
+        XCTAssertTrue(start.isHittable, "Start is not tappable while the live bar shows")
+    }
+
     /// F13 Filters, first half: mode chips on Nearby and the lines at a station. The route options
     /// and the comparison are a test of their own (below): together they were two app launches and
     /// many waits on the live API in one test; apart, each half stays well below the 150 s watchdog (#136).
