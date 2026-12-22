@@ -24,6 +24,7 @@ class StationPlanTest {
         assertEquals(listOf(-2.0, -1.0), StationLevels.parse("-2--1"))
         assertEquals(listOf(1.5), StationLevels.parse("1.5;x"))
         assertEquals("-1", StationLevels.name(-1.0))
+        assertEquals(listOf(-1.0), StationLevels.parse("1e20-1e20;Infinity;NaN;-1"))
     }
 
     @Test fun osmTagsBecomePlanItems() {

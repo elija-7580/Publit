@@ -109,12 +109,12 @@ enum StationLevels {
         var out: [Double] = []
         for part in raw.split(separator: ";") {
             let p = part.trimmingCharacters(in: .whitespaces)
-            if let v = Double(p) { out.append(v); continue }
+            if let v = Double(p) { if sane(v) { out.append(v) }; continue }
             // A range: the dash after the first character ("-2--1": from -2 to -1).
             let body = p.dropFirst()
             guard let dash = body.firstIndex(of: "-") else { continue }
             let lo = Double(p[p.startIndex..<dash]), hi = Double(p[p.index(after: dash)...])
-            guard let lo, let hi, lo <= hi, hi - lo <= 20 else { continue }
+            guard let lo, let hi, sane(lo), sane(hi), lo <= hi, hi - lo <= 20 else { continue }
             var v = lo
             while v <= hi { out.append(v); v += 1 }
         }
@@ -122,6 +122,9 @@ enum StationLevels {
         for v in out where !unique.contains(v) { unique.append(v) }
         return unique.sorted()
     }
+
+    /// Real floors only: OSM text can hold "inf", "nan" or "1e20" (a range of those never ends, `Int()` traps).
+    static func sane(_ v: Double) -> Bool { v.isFinite && abs(v) <= 200 }
 
     /// "0", "-1", "1.5" for the floor chip.
     static func name(_ level: Double) -> String {

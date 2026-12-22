@@ -12,6 +12,8 @@ final class StationPlanTests: XCTestCase {
         XCTAssertEqual(StationLevels.parse("-2--1"), [-2, -1])
         XCTAssertEqual(StationLevels.parse("1.5;x"), [1.5])
         XCTAssertEqual(StationLevels.parse(nil), [])
+        // Nonsense from OSM is dropped instead of looping forever or trapping.
+        XCTAssertEqual(StationLevels.parse("1e20-1e20;inf;nan;-1"), [-1])
         XCTAssertEqual(StationLevels.name(-1), "-1")
         XCTAssertEqual(StationLevels.name(0.5), "0.5")
     }

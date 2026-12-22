@@ -78,17 +78,20 @@ object StationLevels {
         for (part in raw.split(';')) {
             val p = part.trim()
             val single = p.toDoubleOrNull()
-            if (single != null) { out += single; continue }
+            if (single != null) { if (sane(single)) out += single; continue }
             if (p.length < 3) continue
             val dash = p.indexOf('-', 1).takeIf { it > 0 } ?: continue
             val lo = p.substring(0, dash).toDoubleOrNull() ?: continue
             val hi = p.substring(dash + 1).toDoubleOrNull() ?: continue
-            if (lo > hi || hi - lo > 20) continue
+            if (!sane(lo) || !sane(hi) || lo > hi || hi - lo > 20) continue
             var v = lo
             while (v <= hi) { out += v; v += 1 }
         }
         return out.distinct().sorted()
     }
+
+    /** Real floors only: OSM text can hold "Infinity", "NaN" or "1e20" (a range of those never ends). */
+    fun sane(v: Double) = v.isFinite() && kotlin.math.abs(v) <= 200
 
     fun name(level: Double): String = if (level == Math.rint(level)) level.toLong().toString() else level.toString()
 }

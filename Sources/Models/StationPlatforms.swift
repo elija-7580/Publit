@@ -168,7 +168,8 @@ final class StationPlatforms: @unchecked Sendable {
             let result = try? await request(around: p)
             lock.withLock {
                 loading.remove(k)
-                if let result { areas[k] = Entry(platforms: result, at: Date()); found = found || !result.isEmpty } else { failed[k] = Date() }
+                // A cancelled lookup (the view went away) is not a failure: the next visit may try again at once.
+                if let result { areas[k] = Entry(platforms: result, at: Date()); found = found || !result.isEmpty } else if !Task.isCancelled { failed[k] = Date() }
             }
         }
         if !fetch.isEmpty { saveCache() }
