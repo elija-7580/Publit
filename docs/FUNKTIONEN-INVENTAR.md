@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**365 Views, 11 App Intents, 5 Widgets in 135 Dateien.**
+**367 Views, 11 App Intents, 5 Widgets in 136 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -163,6 +163,10 @@
 ## `Sources/Views/Components/ModeFilterBar.swift`
 - Views: `ModeFilterBar`
 - Sichtbare Texte: All · Filter by mode · Next departure first
+
+## `Sources/Views/Components/OfflineCard.swift`
+- Views: `OfflineCardSection`, `OfflineCard`
+- Sichtbare Texte: Plan routes without a network · Download %@ once (%@). Routes, departures and stop search then work there offline. · %@ is downloaded. Publit now plans routes there without a network, too. · Download · All countries · Dismiss
 
 ## `Sources/Views/Components/OfflineNote.swift`
 - Views: `OfflineNote`, `OfflineTimetablesHint`

@@ -64,6 +64,7 @@ object OfflineAreaStore {
         library = OfflineLibrary(File(context.noBackupFilesDir, "offline-timetables"))
         catalogFile = File(library.directory, "catalog")
         connectivity = context.getSystemService(ConnectivityManager::class.java)
+        OfflineSuggestions.init(context)
         scope.launch {
             val (own, known) = withContext(Dispatchers.IO) {
                 // Left over from a download the system ended.
@@ -80,12 +81,13 @@ object OfflineAreaStore {
     private fun read(text: String) =
         OfflineLibrary.json.decodeFromString(Catalog.serializer(), text).areas.filter { it.isUsable }
 
-    /** Countries not on this phone, by name; the ones around `here` first. */
+    /** Countries not on this phone, by name; first those with departures around `here`, the one with the most on top. */
     fun available(here: LatLon?): List<OfflineArea> {
         val own = installed.map { it.id }.toSet()
         val byName = Collator.getInstance(L10n.locale)
+        val around = if (here == null) emptyMap() else OfflineSuggestions.all.associate { it.id to it.departures(here) }
         return areas.filter { it.id !in own }
-            .sortedWith(compareByDescending<OfflineArea> { a -> here != null && a.info.covers(here) }.then { a, b -> byName.compare(a.title(), b.title()) })
+            .sortedWith(compareByDescending<OfflineArea> { a -> around[a.id] ?: 0 }.then { a, b -> byName.compare(a.title(), b.title()) })
     }
 
     /** The newer edition of a downloaded area, if there is one. */
@@ -128,6 +130,16 @@ object OfflineAreaStore {
         }
     }
 
+    /** A country offered by the card on Plan: the list with its file is only asked for now. */
+    fun downloadSuggested(id: String) {
+        failures = failures - id
+        scope.launch {
+            loadList()
+            val area = areas.firstOrNull { it.id == id }
+            if (area != null) download(area) else failures = failures + (id to (failures[""] ?: message(OfflinePack.Damaged())))
+        }
+    }
+
     fun cancel(area: OfflineArea) { jobs.remove(area.id)?.cancel(); progress = progress - area.id }
 
     fun remove(area: OfflineArea) {
@@ -136,11 +148,11 @@ object OfflineAreaStore {
         installed = library.installed
     }
 
-    /** New editions of the downloaded areas, on Wi-Fi: once theirs is two weeks old, so not every weekly edition is loaded. */
+    /** New editions of the downloaded areas, on Wi-Fi: every week, as some operators (the Barcelona metro) publish their timetable only a week or two ahead. */
     fun updateIfDue(now: Instant = Instant.now()) {
         scope.launch {
             val due = withContext(Dispatchers.IO) { library.installed }.filter { area ->
-                runCatching { Instant.parse(area.built).plusSeconds(13 * 24 * 3600L) < now }.getOrDefault(true)
+                runCatching { Instant.parse(area.built).plusSeconds(6 * 24 * 3600L) < now }.getOrDefault(true)
             }
             if (due.isEmpty() || connectivity?.activeNetwork == null || connectivity?.isActiveNetworkMetered != false) return@launch
             loadList()

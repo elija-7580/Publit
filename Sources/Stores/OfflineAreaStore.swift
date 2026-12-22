@@ -47,15 +47,17 @@ final class OfflineAreaStore {
         areas = (try? JSONDecoder().decode(Catalog.self, from: Data(contentsOf: catalogFile.url)))?.areas ?? []
     }
 
-    /// Countries not on this phone, by name; the ones around `here` first.
+    /// Countries not on this phone, by name; first those with departures around `here`, the one with the most on top.
     func available(near here: LatLon?) -> [OfflineArea] {
         let own = Set(installed.map(\.id))
-        let named: [(area: OfflineArea, isHere: Bool, name: String)] = areas.filter { !own.contains($0.id) }.map { area in
-            let isHere = here.map { area.info.covers($0) } ?? false
-            return (area, isHere, area.name())
+        let around: [String: Int] = here.map { p in
+            Dictionary(OfflineSuggestion.all.map { ($0.id, $0.departures(near: p)) }, uniquingKeysWith: max)
+        } ?? [:]
+        let named: [(area: OfflineArea, count: Int, name: String)] = areas.filter { !own.contains($0.id) }.map { area in
+            (area, around[area.id] ?? 0, area.name())
         }
         let sorted = named.sorted { a, b in
-            if a.isHere != b.isHere { return a.isHere }
+            if a.count != b.count { return a.count > b.count }
             return a.name.localizedStandardCompare(b.name) == .orderedAscending
         }
         return sorted.map(\.area)
@@ -117,6 +119,17 @@ final class OfflineAreaStore {
         }
     }
 
+    /// A country offered by the card on Plan: the list with its file is only asked for now.
+    func download(suggested id: String) async {
+        failures[id] = nil
+        await loadList()
+        if let area = areas.first(where: { $0.id == id }) {
+            download(area)
+        } else {
+            failures[id] = failures[""] ?? Failure.damaged.localizedDescription
+        }
+    }
+
     func cancel(_ area: OfflineArea) { tasks[area.id]?.cancel() }
 
     func remove(_ area: OfflineArea) {
@@ -125,10 +138,10 @@ final class OfflineAreaStore {
         installed = library.installed
     }
 
-    /// New editions of the downloaded areas, on Wi-Fi: once theirs is two weeks old, so not every weekly
-    /// edition is loaded.
+    /// New editions of the downloaded areas, on Wi-Fi: every week, as some operators (the Barcelona metro)
+    /// publish their timetable only a week or two ahead.
     func updateIfDue(now: Date = Date()) async {
-        let due = installed.filter { area in DateParsing.parse(area.info.built).map { now.timeIntervalSince($0) > 13 * 24 * 3600 } ?? true }
+        let due = installed.filter { area in DateParsing.parse(area.info.built).map { now.timeIntervalSince($0) > 6 * 24 * 3600 } ?? true }
         guard !due.isEmpty else { return }
         await loadList()
         for area in due { if let newer = update(for: area) { download(newer, wifiOnly: true) } }

@@ -95,6 +95,28 @@ def check(meta, s):
     assert weekdays == [1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0], "weekdays without Easter Monday"
 
 
+def check_europe():
+    """A train the region calls "C3" and the railway "TER" is one train; of a feed for all of Europe an area only takes
+    the trips that call there."""
+    stop = "stop_id,stop_name,stop_lat,stop_lon,stop_timezone\n"
+    alps = stop + "w,Wien,48.2,16.4,Europe/Vienna\ng,Graz,47.1,15.4,Europe/Vienna\n"
+    europe = alps + "p,Praha,50.1,14.4,Europe/Prague\nb,Brno,49.2,16.6,Europe/Prague\n"
+    ride = lambda trip, a, z, t: f"{trip},{a},1,{clock(t)},{clock(t)},,\n{trip},{z},2,{clock(t + 150)},{clock(t + 150)},,\n"
+    parts = {"region": feed("Region", "1,1,C3,,103,,\n", "a,1,all,,\n", ride("a", "w", "g", 480), alps),
+             "railway": feed("Railway", "1,1,TER,,2,,\n", "a,1,all,,\nb,1,all,,\n", ride("a", "w", "g", 480) + ride("b", "w", "g", 540), alps),
+             "coaches": feed("Coaches", "1,1,X1,,200,,\n", "a,1,all,,\nb,1,all,,\n", ride("a", "p", "b", 480) + ride("b", "p", "w", 480), europe)}
+    area = dict(id="yy", name="Alps", country="AT", timezone="Europe/Vienna", sources=[])
+    with tempfile.TemporaryDirectory() as folder:
+        read = []
+        for tag, data in parts.items():
+            path = os.path.join(folder, tag + ".zip")
+            with open(path, "wb") as fh:
+                fh.write(data)
+            read.append(b.read_feed(path, tag, FIRST, DAYS, area["timezone"], area["timezone"] if tag == "coaches" else None))
+    meta, _ = b.build(area, read, FIRST, DAYS)
+    assert meta["trips"] == 3, "two trains and the coach that comes to Vienna, not the one within Czechia"
+
+
 def check_catalogue():
     def entry(area, trips, built="2027-03-22", until="2027-06-01"):
         return {"id": area, "trips": trips, "built": built + "T03:00:00Z", "validUntil": until, "format": b.VERSION}
@@ -107,6 +129,7 @@ def check_catalogue():
 if __name__ == "__main__":
     meta, sections, raw = make()
     check(meta, sections)
+    check_europe()
     check_catalogue()
     for path in FIXTURES:
         if "--write" in sys.argv:

@@ -55,9 +55,12 @@ final class PublitUITests: XCTestCase {
         print("TIMING: \(name) \(Int(Date().timeIntervalSince(startedAt))) s")
     }
 
-    private func launch(_ env: [String: String] = [:], defaults: [String: String] = [:]) -> XCUIApplication {
+    /// The offline card on Plan is closed for the countries the tests are in, as other tests expect the rows below it;
+    /// `offlineCard` leaves it on (F54).
+    private func launch(_ env: [String: String] = [:], defaults: [String: String] = [:], offlineCard: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment = env
+        let defaults = offlineCard ? defaults : defaults.merging(["offlineCardClosed": "at,de,it,sk"]) { own, _ in own }
         // Settings for this launch only (argument domain, not saved): "-key value".
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             + defaults.sorted { $0.key < $1.key }.flatMap { ["-\($0.key)", $0.value] }
@@ -1218,6 +1221,25 @@ final class PublitUITests: XCTestCase {
         for _ in 0..<12 where !valid.waitForExistence(timeout: 3) { app.swipeDown(velocity: .slow) }
         if !valid.exists { snap("offline-download-fail"); XCTFail("Iceland was not downloaded"); return }
         snap("offline-downloaded")
+    }
+
+    /// F54 The card on Plan: it offers the country you are in (Cyprus, 0.5 MB, which no other test downloads), loads it
+    /// with one tap and says that it is there. "All countries" opens the list.
+    func testF54OfflineCard() throws {
+        guard #available(iOS 16.4, *) else { throw XCTSkip("needs a simulated location") }
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 35.1700, longitude: 33.3600))
+        defer { XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.13715, longitude: 11.57540)) }
+        let app = launch(["PUBLIT_TAB": "plan"], offlineCard: true)
+        nudge(app)
+        let offer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Download Cyprus once")).firstMatch
+        if !offer.waitForExistence(timeout: timeout) { snap("offline-card-fail"); XCTFail("the card does not offer Cyprus"); return }
+        snap("offline-card")
+        app.buttons["offlineCardDownload"].firstMatch.tap()
+        let done = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Cyprus is downloaded")).firstMatch
+        if !done.waitForExistence(timeout: timeout) { snap("offline-card-download-fail"); XCTFail("Cyprus was not downloaded"); return }
+        snap("offline-card-done")
+        app.buttons["offlineCardAll"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Offline timetables"].waitForExistence(timeout: 5), "All countries does not open the list")
     }
 
     /// F13 Filters, first half: mode chips on Nearby and the lines at a station. The route options

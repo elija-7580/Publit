@@ -2,6 +2,24 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 185) – 2026-12-22
+
+### Deutsch
+
+- „Planen“ bietet den Offline-Fahrplan des Landes an, in dem du bist; ein Tipp lädt ihn, und Routen, Abfahrten und Haltestellensuche gehen dort ohne Netz.
+- Offline-Fahrpläne für 36 statt 29 Länder: Neu sind das Vereinigte Königreich (Busse, Straßenbahnen und die Londoner U-Bahn), die Türkei (Istanbul), die Ukraine, Serbien, Albanien, Montenegro und Monaco.
+- Mehr Betreiber offline: SNCF-Züge, Paris, Lyon und Rennes in Frankreich, die belgische Bahn, Barcelona und Valencia, Krakau, Südtirol, die Toskana und Venedig, FlixBus, BlaBlaCar Bus und European Sleeper.
+- Die Länderliste beginnt mit dem Land, das rund um dich die meisten Abfahrten hat.
+- Geladene Länder aktualisieren sich im WLAN jede Woche statt alle zwei Wochen.
+
+### English
+
+- Plan offers the offline timetable of the country you are in; one tap downloads it, and routes, departures and stop search work there without a network.
+- Offline timetables for 36 countries instead of 29: the United Kingdom (buses, trams and the London Underground), Türkiye (Istanbul), Ukraine, Serbia, Albania, Montenegro and Monaco are new.
+- More operators offline: SNCF trains, Paris, Lyon and Rennes in France, the Belgian railway, Barcelona and Valencia, Kraków, South Tyrol, Tuscany and Venice, FlixBus, BlaBlaCar Bus and European Sleeper.
+- The list of countries starts with the one that has the most departures around you.
+- Downloaded countries update themselves every week on Wi-Fi instead of every two weeks.
+
 ## Publit 1.3 (build 184) – 2026-12-22
 
 ### Deutsch

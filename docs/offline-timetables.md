@@ -2,7 +2,7 @@
 
 Download a country in the app, and Publit plans routes there without a network: route search, departures, stop
 search, stops on the map and a vehicle's stops. Scheduled times only. Settings → Offline timetables, on iPhone,
-iPad and Android.
+iPad and Android; Plan offers the country you are in on a card before the first search.
 
 ## How it fits together
 
@@ -10,6 +10,7 @@ iPad and Android.
 |---|---|
 | Which countries, from which feeds, under which licence | `tools/offline/areas.json` (written by `tools/offline/make_areas.py`, then checked by hand) |
 | Feeds → one file per country | `tools/offline/build_packs.py` |
+| Countries, sizes and where they are, for the card on Plan (comes with the apps) | `tools/offline/app_list.py` → `OfflineAreas.json` · `OfflineSuggestion` |
 | Every week, publishing | `.github/workflows/offline-timetables.yml` → assets of the GitHub release `offline-timetables` |
 | List, download, checksum, update, delete | `Sources/Stores/OfflineAreaStore.swift` · `android/…/offline/OfflineAreaStore.kt` |
 | Files on the phone, which one answers | `Sources/Offline/OfflineLibrary.swift` · `OfflineLibrary.kt` |
@@ -35,17 +36,36 @@ A downloaded file is unpacked while its size and checksum are checked, and `chec
 
 ## Countries and licences
 
-Only feeds whose licence allows passing the data on. 29 countries; in 13 of them larger operators are missing
+Only feeds whose licence allows passing the data on. 36 countries; in 20 of them larger operators are missing
 (`partial`), and the app says so. Hungary is the example: Budapest and a few cities are open, the national railway and the
-Volán buses (MÁV) publish no open licence, so they are not in the file. A feed comes in as a line in `areas.json` with its credit;
-the credit is shown in the app and in the text of the release.
+Volán buses (MÁV) publish no open licence, so they are not in the file. Great Britain has buses, trams and the London Underground, but not the trains.
 
-An edition covers 92 days from the day before it was built. The app replaces a downloaded country on Wi-Fi once its
-edition is 13 days old. If a country fails in the weekly run or loses more than 40 % of its trips, the old edition stays
+A feed comes in as a line in `areas.json` with its credit; the credit is shown in the app and in the text of the release:
+
+| Entry | Taken from |
+|---|---|
+| `"file"` | Transitous' copy of that name (`*` allowed) |
+| `"file"` + `"url"` | the publisher itself: feeds Transitous does not have (SNCF, Île-de-France, the Belgian railway, South Tyrol, small French networks). If the server does not answer, the country is built without it and the log says so; with `"needed": true` (the large ones) the country is not built at all and keeps last week's edition. |
+| `"file"` + `"zone"` | the trips of a feed for all of Europe (FlixBus, BlaBlaCar Bus) that call at a stop in this time zone |
+
+A file is a collection: every feed keeps its own licence and its own stop IDs, nothing of one is written into another. The
+same ride in two feeds is kept once (`without_copies`): line, minutes and places have to agree, for trains minutes and
+places are enough, as the region calls "C3" what the railway calls "TER".
+
+Around a border several files know a place: Vienna lies in the boxes of Austria and Hungary. The card on Plan and the
+order of the list therefore go by departures per quarter of a degree of latitude and longitude; the file with the most is
+the country's own, and right at a border the phone's region decides between those that have at least a fifth of it. The
+numbers come with the apps: after new countries have been published run `python3 tools/offline/app_list.py` and commit the
+two `OfflineAreas.json`.
+
+An edition covers 92 days from the day before it was built. Some operators publish less far ahead (the
+Barcelona metro and Istanbul's buses a week or two): their rides end earlier, inside a file that is otherwise still valid.
+So the app replaces a downloaded country on Wi-Fi every week, once its edition is six days old (13 until Build 184). If a country fails in the weekly run or loses more than 40 % of its trips, the old edition stays
 in the catalogue and the run says so (`catalogue()` in the builder).
 
-Sizes on 21.12.2026 (download / on the phone, MB): Austria 5/27, Germany 43/176, France 27/144, Switzerland 7/40, Italy 8/35,
-Spain 9/44, Poland 8/38, the rest below that.
+Sizes on 22.12.2026 (download / on the phone, MB): Germany 45/185, the United Kingdom 39/194, France 38/192, Italy
+13/56, Spain 12/57, Poland 9/41, Switzerland 7/40, Czechia 7/31, Austria 5/27; the rest 6 or less to download. All 36
+together 227 MB.
 
 ## The file (`PUBLITOT`, version 1)
 
@@ -83,4 +103,4 @@ three places (`fold` in the builder, `OfflinePack.fold` in Swift and Kotlin); th
     pip install -r tools/offline/requirements.txt
     python3 tools/offline/build_packs.py --area at --out dist
 
-Germany and France need about 5 GB of memory.
+The United Kingdom, France and Germany need 7 to 8 GB of memory and two to three minutes, once the feeds are there.

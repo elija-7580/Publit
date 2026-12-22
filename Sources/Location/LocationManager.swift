@@ -9,6 +9,8 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     private(set) var location: CLLocation?
     /// Changes once, when the first fix arrives. Safe to read in a view body.
     private(set) var hasFix = false
+    /// Where the first fix was, for what only depends on the country. Set with `hasFix`, so it is safe in a view body, too.
+    private(set) var firstCoordinate: LatLon?
     private(set) var status: CLAuthorizationStatus
     /// Where the top of the phone points (degrees from north), while the trip guide asks for it.
     /// Read it only in small views: it changes often.
@@ -33,7 +35,13 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         guard location == nil, let fix, fix.horizontalAccuracy >= 0, fix.horizontalAccuracy <= 1000,
               Date().timeIntervalSince(fix.timestamp) < 5 * 60 else { return }
         location = fix
-        if !hasFix { hasFix = true }
+        noteFirstFix()
+    }
+
+    private func noteFirstFix() {
+        guard !hasFix else { return }
+        firstCoordinate = coordinate
+        hasFix = true
     }
 
     var coordinate: LatLon? {
@@ -131,7 +139,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         guard let last = locations.last else { return }
         Task { @MainActor in
             self.location = last
-            if !self.hasFix { self.hasFix = true }
+            self.noteFirstFix()
             self.onFix?(last)
         }
     }
