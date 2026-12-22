@@ -34,7 +34,7 @@ import java.util.zip.DataFormatException
 import java.util.zip.Inflater
 
 /**
- * Settings → Data → Offline timetables, as `OfflineAreaStore.swift`: which countries there are, getting, updating and
+ * Settings → Offline timetables, as `OfflineAreaStore.swift`: which countries there are, getting, updating and
  * deleting them. The files are built every week by `.github/workflows/offline-timetables.yml`; the timetables
  * themselves are in [OfflineLibrary]. Compose state: read and changed on the main thread.
  */

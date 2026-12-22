@@ -1194,6 +1194,32 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(start.isHittable, "Start is not tappable while the live bar shows")
     }
 
+    /// F53 Offline timetables: from the first page of Settings to a country on the phone. Loads the smallest published
+    /// file (Iceland, 0.1 MB) from GitHub, so it also fails when the published list cannot be read by the app.
+    func testF53OfflineTimetableDownload() {
+        let app = launch(["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan"])
+        app.buttons["Settings"].firstMatch.tap()
+        let row = app.buttons["settings-offline"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "no offline timetables on the first page of Settings")
+        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+        snap("settings-offline-row")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Offline timetables"].waitForExistence(timeout: 5))
+        // Any country first (the list has loaded), then down to Iceland.
+        let any = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "offlineDownload-")).firstMatch
+        if !any.waitForExistence(timeout: timeout) { snap("offline-list-fail"); XCTFail("no countries to download"); return }
+        snap("offline-countries")
+        let download = app.buttons["offlineDownload-is"]
+        for _ in 0..<12 where !(download.exists && download.isHittable) { app.swipeUp() }
+        XCTAssertTrue(download.exists, "Iceland is not in the list")
+        download.tap()
+        // Downloaded countries are at the top; no swipe after they show, it would close the sheet.
+        let valid = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Valid until")).firstMatch
+        for _ in 0..<12 where !valid.waitForExistence(timeout: 3) { app.swipeDown(velocity: .slow) }
+        if !valid.exists { snap("offline-download-fail"); XCTFail("Iceland was not downloaded"); return }
+        snap("offline-downloaded")
+    }
+
     /// F13 Filters, first half: mode chips on Nearby and the lines at a station. The route options
     /// and the comparison are a test of their own (below): together they were two app launches and
     /// many waits on the live API in one test; apart, each half stays well below the 150 s watchdog (#136).

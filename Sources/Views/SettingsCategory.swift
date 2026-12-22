@@ -6,7 +6,7 @@ import Foundation
 /// The pages of Settings (layout A, Nov 2026): the start page shows the community card and these
 /// categories; each opens a short page with the sections it always had. The search finds every setting.
 enum SettingsCategory: String, CaseIterable, Identifiable {
-    case general, travel, map, stations, search, tickets, notifications, data, diagnostics, about
+    case general, travel, offline, map, stations, search, tickets, notifications, data, diagnostics, about
 
     var id: String { rawValue }
 
@@ -14,6 +14,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         switch self {
         case .general: return L10n.t("General")
         case .travel: return L10n.t("Travel preferences")
+        case .offline: return L10n.t("Offline timetables")
         case .map: return L10n.t("Map")
         case .stations: return L10n.t("Stations")
         case .search: return L10n.t("Search")
@@ -29,6 +30,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .travel: return "figure.walk.departure"
+        case .offline: return "arrow.down.circle"
         case .map: return "map"
         case .stations: return "tram.fill"
         case .search: return "magnifyingglass"
@@ -49,6 +51,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .general: return ["Start screen", "Stop", "Tickets tab"]
         case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
                               "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations"]
+        case .offline: return ["Offline timetables", "Download timetables for offline use"]
         case .map: return ["Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
         case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]

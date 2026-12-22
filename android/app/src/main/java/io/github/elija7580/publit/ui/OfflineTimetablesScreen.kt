@@ -55,7 +55,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * Settings → Data → Offline timetables (`OfflineTimetablesView` on iOS): download a country, and routes, departures
+ * Settings → Offline timetables (`OfflineTimetablesView` on iOS): download a country, and routes, departures
  * and stops work there without a network (docs/offline-timetables.md).
  */
 @Composable

@@ -174,7 +174,7 @@ final class UIAuditTests: XCTestCase {
         snap("10-settings")
         scroll(app)
         snap("10-settings-2")
-        let categories = ["general", "travel", "map", "stations", "search", "tickets", "notifications", "data", "diagnostics", "about"]
+        let categories = ["general", "travel", "offline", "map", "stations", "search", "tickets", "notifications", "data", "diagnostics", "about"]
         for (i, c) in categories.enumerated() {
             let button = app.buttons["settings-\(c)"]
             guard button.waitForExistence(timeout: 3) else { continue }

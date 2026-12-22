@@ -150,7 +150,7 @@ def run(dev, a, cfg, lang, theme, day):
         w.shot("settings")
         w.swipe(); w.shot("settings-2")
         w.swipe(False)
-        for key in ["General", "Travel preferences", "Map", "Notifications", "Data", "Diagnostics", "About"]:
+        for key in ["General", "Travel preferences", "Offline timetables", "Map", "Notifications", "Data", "Diagnostics", "About"]:
             name = t(key, lang)
             if not w.tap(text=name, below=300, wait=2):
                 w.swipe()

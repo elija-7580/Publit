@@ -1,7 +1,7 @@
 # Offline timetables
 
 Download a country in the app, and Publit plans routes there without a network: route search, departures, stop
-search, stops on the map and a vehicle's stops. Scheduled times only. Settings → Data → Offline timetables, on iPhone,
+search, stops on the map and a vehicle's stops. Scheduled times only. Settings → Offline timetables, on iPhone,
 iPad and Android.
 
 ## How it fits together
