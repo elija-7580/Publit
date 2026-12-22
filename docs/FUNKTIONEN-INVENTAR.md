@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**362 Views, 11 App Intents, 5 Widgets in 134 Dateien.**
+**365 Views, 11 App Intents, 5 Widgets in 135 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -292,7 +292,7 @@
 
 ## `Sources/Views/NearbyView.swift`
 - Views: `NearbyView`, `StopGroupHeader`, `StopDeparturesView`, `LineAtStopRow`
-- Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Hide line %@ in Nearby · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Edit in OpenStreetMap · Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too. · Done · Save · Direction unavailable · Next: %@ · now
+- Sichtbare Texte: Nearby · Station map · Location is off · Allow location access in Settings to see departures near you. Trip planning works without it. · Open Settings · Departures unavailable · No departures for these modes · Show all modes · No departures nearby · No departures within 5 km. The station map shows stops further away. · Couldn't refresh. Times may be out of date. · %lld more stops: %@ · Show normally · Route here · All departures · Show %@ less · Hide this stop · Hide line %@ in Nearby · Active trip · Where to now? Route from your location · I'm already on board · Next trip: %@ · Next appointment: %@ · Here · %lld min · Departures · Lines · Platforms · Alerts · Towards %@ · Station plan · Route from here · Share departures · No upcoming departures. · Saved line · Save line · Edit in OpenStreetMap · Wrong platforms, stairs or entrances? Fix them with your own OpenStreetMap account. It helps every map, Publit too. · Done · Save · Direction unavailable · Next: %@ · now
 
 ## `Sources/Views/OfflineTimetablesView.swift`
 - Views: `OfflineTimetablesView`, `OfflineAreaRow`
@@ -399,6 +399,10 @@
 ## `Sources/Views/StationMapView.swift`
 - Views: `StationMapView`, `MapLayersSheet`, `MapPlaceView`, `MapSelectionView`, `RentalDetailView`, `VehicleTripView`
 - Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · Search this area · Zoom in to see stations · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Data gaps · Rail network · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Position estimated from live stop times. · Position estimated from the timetable. · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable
+
+## `Sources/Views/StationPlanView.swift`
+- Views: `StationPlanView`, `WayRow`, `PlanPin`
+- Sichtbare Texte: Station plan is off · Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them. · Turn on · Couldn't load the station plan · No station plan yet · OpenStreetMap's servers did not answer. Try again in a minute. · Nobody has mapped this station's platforms, lifts and stairs in OpenStreetMap yet. · Try again · Edit in OpenStreetMap · Station plan · All floors · Floor %@ · From · Step-free (lifts only) · Between platforms · Platform %@ · Platform · Platforms: %lld · Lifts: %lld · Escalators: %lld · Entrances: %lld · About %lld min (%@) · No lift between these floors is mapped. Ask staff or check the signs. · Same floor.
 
 ## `Sources/Views/StationViews.swift`
 - Views: `StopMap`, `PlatformChipsSection`, `PlatformMapSection`, `PlatformPin`, `PlatformSummaryRow`, `FlowLines`, `PlatformHeaderRow`, `ChangeGuideCard`

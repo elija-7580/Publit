@@ -73,6 +73,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     var showLines by rememberSaveable { mutableStateOf(false) }
     var filter by remember { mutableStateOf(ModeFilter()) }
     var available by remember { mutableStateOf(emptyList<ModeGroup>()) }
+    var showPlan by rememberSaveable { mutableStateOf(false) }
     val now by produceState(Instant.now()) { while (true) { value = Instant.now(); delay(15_000) } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -188,6 +189,8 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     }
                 }
             }
+            // #443: platforms, lifts, escalators and stairs by floor, and the way between two platforms.
+            if (!exact && at != null) item("stationPlan") { StationPlanRow { showPlan = true } }
             // Wish #60: something wrong at this stop (platforms, stairs)? Fix it in OpenStreetMap with your own account.
             at?.let { c -> item("osm") {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -203,6 +206,8 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             } }
         }
     }
+    val planAt = at
+    if (showPlan && planAt != null) StationPlanSheet(name, planAt) { showPlan = false }
 }
 
 /** One line: badge, then the next departures per direction ("now · 8 min · 14:35"). */

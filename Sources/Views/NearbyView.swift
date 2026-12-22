@@ -776,6 +776,15 @@ struct StopDeparturesView: View {
                         .accessibilityLabel(L10n.f("Towards %@", StopGrouping.directions(departures, limit: 3).joined(separator: ", ")))
                 }
                 WalkThereRow(name: name, coordinate: coordinate)
+                // #443: platforms, lifts, escalators and stairs by floor, and the way between two platforms.
+                if !exact, !OwnTimetables.isOwn(stopId: stopId) {
+                    NavigationLink {
+                        StationPlanView(name: name, coordinate: coordinate)
+                    } label: {
+                        Label(L10n.t("Station plan"), systemImage: "building.columns")
+                    }
+                    .accessibilityIdentifier("stationPlanLink")
+                }
                 // Both open the Plan tab: "here" as destination or as start.
                 HStack(spacing: 16) {
                     Button { app.route(to: saved) } label: {

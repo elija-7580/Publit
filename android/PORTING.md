@@ -710,3 +710,8 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 ## Weg bis zum Bahnsteig (#427, 21.12.2026)
 
 - [x] `data/StationPlatforms.kt` (iOS `StationPlatforms.swift`): `PlatformWalk` (Gleis → Bahnsteig aus OSM, Zusatzmeter), `StationPlatforms` (Overpass, Cache `station-platforms-v1.json`); `TransferWalk.platformMeters`, `SmartRouting.changes` zieht sie von „to spare“ ab; Zeile im `ChangesCard`. Test `PlatformWalkTest`.
+
+## Bahnhofsplan (#443, 22.12.2026, Thread „Offene Publit-Issues abarbeiten“)
+
+- iOS `StationPlanView` ↔ Android `StationPlanSheet` (Bottom Sheet aus `StopScreen`, Zeile `StationPlanRow` nur bei Stationen). Logik `StationPlan`/`StationPlans`/`StationLevels` gleich (data/StationPlan.kt, Test `StationPlanTest` wie iOS `StationPlanTests`).
+- Unterschiede: Android cacht nur im Speicher (pro App-Lauf), From/To als `TextChips` statt Picker, kein Schalter (Android hat keinen „Exit numbers“-Schalter), Aufzug-Marke „⇅“.
