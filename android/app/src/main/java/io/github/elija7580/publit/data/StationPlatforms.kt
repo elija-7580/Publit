@@ -137,7 +137,7 @@ object StationPlatforms {
             val t = el.optJSONObject("tags") ?: return@mapNotNull null
             val tags = t.keys().asSequence().associateWith { t.optString(it) }
             val refs = PlatformWalk.refs(tags).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-            StationPlatform(refs, LatLon(lat, lon), tags["level"]?.substringBefore(';')?.toDoubleOrNull())
+            StationPlatform(refs, LatLon(lat, lon), StationLevels.parse(tags["level"]).firstOrNull())
         }
     }
 

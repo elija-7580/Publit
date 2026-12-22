@@ -118,6 +118,9 @@ final class StationPlatforms: @unchecked Sendable {
     /// Rail changes only: buses and trams stop in the street, where the feed's stop is the stop.
     static func needsPlatforms(_ leg: Leg) -> Bool { StationExits.stationModes.contains(leg.mode) }
 
+    /// Reads the disk cache ahead (at launch, off the main thread), so the first route does not wait for it.
+    func warm() { lock.withLock { loadCacheLocked() } }
+
     /// Platforms known around `point`; nil when not loaded.
     func platforms(near point: LatLon) -> [StationPlatform]? {
         lock.lock(); defer { lock.unlock() }
@@ -221,7 +224,7 @@ final class StationPlatforms: @unchecked Sendable {
             let refs = PlatformWalk.refs(tags)
             let point = LatLon(lat: lat, lon: lon)
             guard !refs.isEmpty, point.isValidCoordinate else { return nil }
-            let level = tags["level"].flatMap { Double($0.split(separator: ";").first.map(String.init) ?? "") }
+            let level = StationLevels.parse(tags["level"]).first  // finite and sane only (JSON cache cannot hold NaN)
             return StationPlatform(refs: refs, coordinate: point, level: level)
         }
     }
