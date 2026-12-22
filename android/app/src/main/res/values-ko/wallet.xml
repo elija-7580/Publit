@@ -1,6 +1,6 @@
 <resources>
     <string name="wallet_add">Google 월렛에 추가</string>
     <string name="wallet_continue">계속</string>
-    <string name="wallet_consent">제목, 운영사, 경로, 유효 기간, 고정 승차권 코드가 설정된 서명 서비스로 전송됩니다. 저장하면 Google이 사본을 받습니다. 원본 승차권은 보관하세요.</string>
+    <string name="wallet_consent">제목, 운영사, 경로, 유효 기간, 고정 티켓 코드가 설정된 서명 서비스로 전송됩니다. 저장하면 Google이 사본을 받습니다. 원본 티켓은 보관하세요.</string>
     <string name="wallet_error">지금은 Google 월렛을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
 </resources>

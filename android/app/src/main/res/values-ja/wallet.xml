@@ -1,6 +1,6 @@
 <resources>
     <string name="wallet_add">Google ウォレットに追加</string>
     <string name="wallet_continue">続ける</string>
-    <string name="wallet_consent">タイトル、事業者、経路、有効期間、固定のチケットコードが設定済みの署名サービスに送信されます。保存すると Google がコピーを受け取ります。元のチケットは保管してください。</string>
+    <string name="wallet_consent">タイトル、事業者、経路、有効期間、固定のチケットコードが設定済みの署名サービスに送信されます。保存すると Google がコピーを受け取ります。チケットの原本は保管してください。</string>
     <string name="wallet_error">現在 Google ウォレットを利用できません。しばらくしてからお試しください。</string>
 </resources>

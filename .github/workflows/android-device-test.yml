@@ -75,18 +75,18 @@ jobs:
           for v in app; do
             adb logcat -c || true
             # Maven Central sometimes answers 429 to busy runners while Gradle fetches the test platform.
-            # Only such a refused download is tried again (after a pause); a failing test is not.
-            ok=0
+            # Only such a refused download is tried again (after a pause, from Google's mirror); a failing test is not.
+            ok=0; mirror=()
             for try in 1 2 3; do
               set +e
-              gradle --no-daemon -Ppublit.emulatorAbi=true :app:connectedDebugAndroidTest 2>&1 | tee "$OUT/diagnostics/device-gradle-$v.log"
+              gradle --no-daemon "${mirror[@]}" -Ppublit.emulatorAbi=true :app:connectedDebugAndroidTest 2>&1 | tee "$OUT/diagnostics/device-gradle-$v.log"
               rc=${PIPESTATUS[0]}
               set -e
               if [ "$rc" = 0 ]; then ok=1; break; fi
               grep -q "status code 429" "$OUT/diagnostics/device-gradle-$v.log" || break
               [ "$try" = 3 ] && break
               echo "::warning::Dependency download refused (429), trying again in $((try * 60)) s"
-              sleep $((try * 60))
+              sleep $((try * 60)); mirror=(-I tools/maven-mirror.init.gradle)
             done
             [ "$ok" = 1 ] || { fail=1; echo "::error::Device tests failed: $v"; }
             adb logcat -d -s TicketScanDeviceTest:I > "$OUT/diagnostics/ticket-scan-$v.txt" || true
