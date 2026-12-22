@@ -115,7 +115,7 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看下一班"
+      "value": "在${applicationName}查看下一班车"
      }
     },
     "zh-Hant": {
@@ -145,7 +145,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "เที่ยวออกถัดไปใน ${applicationName}"
+      "value": "รถเที่ยวถัดไปใน ${applicationName}"
      }
     }
    }
@@ -264,7 +264,7 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看${stop}的下一班"
+      "value": "在${applicationName}查看${stop}的下一班车"
      }
     },
     "zh-Hant": {
@@ -294,7 +294,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "เที่ยวออกถัดไปที่ ${stop} ใน ${applicationName}"
+      "value": "รถเที่ยวถัดไปที่ ${stop} ใน ${applicationName}"
      }
     }
    }
@@ -413,13 +413,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看${stop}的出发班次"
+      "value": "在${applicationName}查看${stop}的班次"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看${stop}的出發班次"
+      "value": "在${applicationName}查看${stop}的班次"
      }
     },
     "ja": {
@@ -443,7 +443,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "เที่ยวออกที่ ${stop} ใน ${applicationName}"
+      "value": "เที่ยวรถที่ ${stop} ใน ${applicationName}"
      }
     }
    }
@@ -580,7 +580,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 집에 데려다줘"
+      "value": "${applicationName}으로 집에 데려다줘"
      }
     },
     "ar": {
@@ -1027,7 +1027,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}에서 내 승차권 보여줘"
+      "value": "${applicationName}에서 내 티켓 보여줘"
      }
     },
     "ar": {
@@ -1176,7 +1176,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "내 ${applicationName} 승차권 보여줘"
+      "value": "내 ${applicationName} 티켓 보여줘"
      }
     },
     "ar": {
@@ -1474,7 +1474,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 ${place}에 데려다줘"
+      "value": "${applicationName}으로 ${place}에 데려다줘"
      }
     },
     "ar": {
@@ -1921,7 +1921,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 집 가는 경로"
+      "value": "${applicationName}으로 집 가는 경로"
      }
     },
     "ar": {
@@ -2070,7 +2070,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 집까지 경로"
+      "value": "${applicationName}으로 집까지 경로"
      }
     },
     "ar": {
@@ -2082,7 +2082,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "ทางไปบ้านด้วย ${applicationName}"
+      "value": "นำทางกลับบ้านด้วย ${applicationName}"
      }
     }
    }
@@ -2219,7 +2219,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 집에 가기"
+      "value": "${applicationName}으로 집에 가기"
      }
     },
     "ar": {
@@ -2368,7 +2368,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 집에 어떻게 가"
+      "value": "${applicationName}으로 집에 어떻게 가"
      }
     },
     "ar": {
@@ -2380,7 +2380,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "กลับบ้านยังไงด้วย ${applicationName}"
+      "value": "กลับบ้านด้วย ${applicationName} ยังไง"
      }
     }
    }
@@ -2517,7 +2517,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 귀갓길"
+      "value": "${applicationName}으로 귀갓길 찾기"
      }
     },
     "ar": {
@@ -2815,7 +2815,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 직장 가는 경로"
+      "value": "${applicationName}으로 직장 가는 경로"
      }
     },
     "ar": {
@@ -2964,7 +2964,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 직장에 데려다줘"
+      "value": "${applicationName}으로 직장에 데려다줘"
      }
     },
     "ar": {
@@ -3113,7 +3113,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 직장에 어떻게 가"
+      "value": "${applicationName}으로 직장에 어떻게 가"
      }
     },
     "ar": {
@@ -3125,7 +3125,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "ไปที่ทำงานยังไงด้วย ${applicationName}"
+      "value": "ไปที่ทำงานด้วย ${applicationName} ยังไง"
      }
     }
    }
@@ -3411,7 +3411,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 ${place} 가는 경로"
+      "value": "${applicationName}으로 ${place} 가는 경로"
      }
     },
     "ar": {
@@ -3560,7 +3560,7 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}로 ${place}에 어떻게 가"
+      "value": "${applicationName}으로 ${place}에 어떻게 가"
      }
     },
     "ar": {
@@ -3572,7 +3572,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "ไป ${place} ยังไงด้วย ${applicationName}"
+      "value": "ไป ${place} ด้วย ${applicationName} ยังไง"
      }
     }
    }
@@ -3691,13 +3691,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看我附近的出发班次"
+      "value": "在${applicationName}查看我附近的班次"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看我附近的出發班次"
+      "value": "在${applicationName}查看我附近的班次"
      }
     },
     "ja": {
@@ -3721,7 +3721,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "เที่ยวออกใกล้ฉันใน ${applicationName}"
+      "value": "เที่ยวรถใกล้ฉันใน ${applicationName}"
      }
     }
    }
@@ -3840,13 +3840,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看附近的出发班次"
+      "value": "在${applicationName}查看附近的班次"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看附近的出發班次"
+      "value": "在${applicationName}查看附近班次"
      }
     },
     "ja": {
@@ -3870,7 +3870,7 @@
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "เที่ยวออกแถวนี้ใน ${applicationName}"
+      "value": "เที่ยวรถแถวนี้ใน ${applicationName}"
      }
     }
    }
@@ -3989,13 +3989,13 @@
     "zh-Hans": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看我的下一班什么时候出发"
+      "value": "用${applicationName}查下一班车几点出发"
      }
     },
     "zh-Hant": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "在${applicationName}查看我的下一班什麼時候出發"
+      "value": "用${applicationName}查我的下一班車幾點出發"
      }
     },
     "ja": {
@@ -4007,19 +4007,19 @@
     "ko": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName}에서 다음 출발은 언제"
+      "value": "${applicationName}에서 다음 출발편 언제야"
      }
     },
     "ar": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "متى مغادرتي التالية في ${applicationName}"
+      "value": "متى موعد مغادرتي التالية في ${applicationName}"
      }
     },
     "th": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "เที่ยวถัดไปของฉันออกเมื่อไรใน ${applicationName}"
+      "value": "เที่ยวถัดไปใน ${applicationName} ออกกี่โมง"
      }
     }
    }

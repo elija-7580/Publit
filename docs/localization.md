@@ -21,6 +21,14 @@ own (`supportsRtl` is on), so new screens must use leading/trailing, not left/ri
 picks the Chinese file through `L10n.languageTags` (script Hant or Taiwan, Hong Kong, Macau →
 `zh-Hant`, otherwise `zh-Hans`). Siri supports all six, so their phrases are real ones.
 
+On 22 Dec 2026 every text in these six languages was reviewed a second time, one language at a
+time, against the Microsoft localization style guides (learn.microsoft.com/globalization/reference/microsoft-style-guides)
+and the usage in the code: about 2,250 corrections. It was a machine review, so the state stays
+`needs_review`. The agreed terms are in `tools/l10n/glossary.json`; use them for new strings.
+English words with several senses need a look at the code first: "Change" (edit button, not a
+transfer), "Steps" (route steps, not stairs), "Second"/"Third" (order, not travel class),
+"Connection" (route, not network), "Muted" (map style, not sound), "Live" (real time).
+
 Siri invocation phrases are in `Sources/App/AppShortcuts.xcstrings`.
 Privacy permission descriptions are in `Sources/App/InfoPlist.xcstrings`.
 Preserve `${applicationName}` and `${stop}` exactly in invocation phrases.

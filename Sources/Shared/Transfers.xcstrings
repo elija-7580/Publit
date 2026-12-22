@@ -121,7 +121,7 @@
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ตรวจสอบปลายทางของตอนรถไฟที่คุณนั่ง Publit ไม่มีข้อมูลการแบ่งตู้"
+            "value": "ตรวจสอบปลายทางของตู้รถไฟที่คุณนั่ง Publit ไม่มีข้อมูลการแบ่งตู้"
           }
         },
         "tr": {
@@ -139,13 +139,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "请核对你所在车厢部分的目的地。Publit 不提供车厢分配信息。"
+            "value": "请核对你所在车厢的目的地。Publit 不提供车厢编组信息。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "請核對你所在車廂部分的目的地。Publit 不提供車廂分配資訊。"
+            "value": "請確認你所在車廂的目的地。Publit 不提供車廂分配資訊。"
           }
         }
       }
@@ -222,7 +222,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "%@番線から"
+            "value": "%@ 番線から"
           }
         },
         "ko": {
@@ -305,7 +305,7 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "إشعار المشغّل: انقسام القطار"
+            "value": "إشعار الشركة: انقسام القطار"
           }
         },
         "bg": {
@@ -419,7 +419,7 @@
         "th": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ประกาศผู้ให้บริการ: แยกขบวนรถไฟ"
+            "value": "ประกาศจากผู้ให้บริการ: มีการแยกขบวนรถ"
           }
         },
         "tr": {
@@ -437,13 +437,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "运营商通知：列车分离"
+            "value": "运营商通知：列车分编运行"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "業者通知：列車分離"
+            "value": "業者通知：列車分割"
           }
         }
       }
@@ -454,7 +454,7 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "تغيير المحطة"
+            "value": "الانتقال إلى محطة أخرى"
           }
         },
         "bg": {
@@ -520,13 +520,13 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "駅の乗り換え"
+            "value": "駅を移動して乗換"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "역 변경"
+            "value": "다른 역에서 환승"
           }
         },
         "nl": {
@@ -586,7 +586,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "换站"
+            "value": "换到另一车站"
           }
         },
         "zh-Hant": {

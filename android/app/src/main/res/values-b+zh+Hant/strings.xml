@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_departures">出發</string>
+    <string name="widget_departures">班次</string>
     <string name="widget_description">你所選車站的下一班。</string>
     <string name="widget_shortcuts">捷徑</string>
     <string name="widget_shortcuts_description">一鍵前往家、公司或你自己的地點。</string>
-    <string name="widget_nearby">附近出發</string>
-    <string name="widget_nearby_description">離你最近車站的出發班次。靠近已儲存車站時，它們會排在前面。</string>
+    <string name="widget_nearby">附近班次</string>
+    <string name="widget_nearby_description">離你最近的車站班次。靠近已儲存的車站時，它們會排在前面。</string>
 </resources>

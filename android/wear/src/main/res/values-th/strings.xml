@@ -3,12 +3,12 @@
     <string name="refresh">รีเฟรช</string>
     <string name="waiting_location">กำลังรอตำแหน่งของคุณ…</string>
     <string name="location_off">ตำแหน่งปิดอยู่</string>
-    <string name="no_departures">ไม่มีเที่ยวออกใกล้เคียง</string>
+    <string name="no_departures">ไม่มีเที่ยวออกใกล้ฉัน</string>
     <string name="try_again">ลองอีกครั้ง</string>
     <string name="updated">อัปเดต %1$s</string>
     <string name="now">ตอนนี้</string>
     <string name="min">นาที</string>
-    <string name="live">สด</string>
+    <string name="live">เรียลไทม์</string>
     <string name="cancelled">ยกเลิก</string>
     <string name="allow_location">อนุญาตตำแหน่ง</string>
     <string name="far_note">เที่ยวออกที่ใกล้ที่สุดอยู่ห่าง %1$s เดินประมาณ %2$d นาที</string>
