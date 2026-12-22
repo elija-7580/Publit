@@ -31,9 +31,15 @@ struct TransferWalk: Equatable, Sendable {
     /// the feed has one point for the whole station (`PlatformWalk`, #427). Counted in `plannedSeconds`.
     var platformMeters = 0.0
 
+    /// Walking speed for the platform part (the router's own, about 4.3 km/h; same as `PlatformWalk.speed`).
+    static let platformSpeed = 1.2
+    /// Where the platform metres come from. The app sets it to `StationPlatforms.shared` at launch; the widgets
+    /// and the watch, which build this file without the platform lookup, keep 0.
+    nonisolated(unsafe) static var platformLookup: (Leg, [Leg], Leg) -> Double = { _, _, _ in 0 }
+
     init(incoming: Leg, walks: [Leg], outgoing: Leg, platformMeters: Double? = nil) {
-        self.platformMeters = platformMeters ?? StationPlatforms.shared.extraMeters(incoming: incoming, walks: walks, outgoing: outgoing)
-        plannedSeconds = Double(walks.reduce(0) { $0 + $1.duration }) + self.platformMeters / PlatformWalk.speed
+        self.platformMeters = platformMeters ?? Self.platformLookup(incoming, walks, outgoing)
+        plannedSeconds = Double(walks.reduce(0) { $0 + $1.duration }) + self.platformMeters / Self.platformSpeed
         var floors = 0.0, lifts = 0
         var seen = Set<Double>()
         for step in walks.flatMap({ $0.steps ?? [] }) {

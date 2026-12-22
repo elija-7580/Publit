@@ -159,7 +159,10 @@ final class TransitMapModel {
     }
 
     func refreshIfDue() async {
-        let stale = LiveMap.staleNotice(loadedAt: liveLoadedAt, refreshEvery: liveRefreshEvery)
+        // Only over a live layer that is on the map: zoomed out past it, after a tier change or with lines and
+        // vehicles switched off there is nothing to be stale (review on #480).
+        let showing = !liveHidden && !segments.isEmpty && (linesShown || vehiclesShown)
+        let stale = showing ? LiveMap.staleNotice(loadedAt: liveLoadedAt, refreshEvery: liveRefreshEvery) : nil
         if stale != liveStale { liveStale = stale }
         if let stationsRetryAt, Date() >= stationsRetryAt, !stationsBusy, let region {
             self.stationsRetryAt = nil
