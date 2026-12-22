@@ -3,6 +3,10 @@ package io.github.elija7580.publit.data
 import io.github.elija7580.publit.BuildConfigInfo
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.offline.OfflineAnswers
+import io.github.elija7580.publit.offline.OfflineArea
+import io.github.elija7580.publit.offline.OfflineLibrary
+import io.github.elija7580.publit.offline.OfflinePatience
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.withPermit
@@ -27,6 +31,8 @@ class TransitousClient(
     private val cacheDir: File? = null,
     /** Overall limit for one whole request, however slowly its answer arrives (Publit#218). */
     private val deadlineMs: Long = HttpDeadline.ROUTER_MS,
+    /** Downloaded timetables: they answer when the server cannot be reached (docs/offline-timetables.md). */
+    private val offline: OfflineLibrary? = null,
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
@@ -42,7 +48,7 @@ class TransitousClient(
         return off {
             val res = json.decodeFromString(StopTimesResponse.serializer(), body)
             if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
-            if (!overlay) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+            if (!overlay || res.isFromOfflineTimetable) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
 
@@ -57,7 +63,7 @@ class TransitousClient(
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
         return off {
             val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-            if (!overlay) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
+            if (!overlay || res.isFromOfflineTimetable) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
 
@@ -130,7 +136,8 @@ class TransitousClient(
         val tidy = off { covered.map { TransferTime.natural(LegShape.tidy(if (legAlternatives) it else it.copy(legs = it.legs.map { l -> l.copy(alternatives = null) })), speed) } }
         // overlay = false: the caller adds the extra live sources once the routes are on screen (PlanViewModel), so
         // a slow source (ÖBB, Wiener Linien …) no longer holds the whole list back for up to 4 s.
-        return res.copy(itineraries = if (overlay) io.github.elija7580.publit.live.LiveOverlay.apply(tidy) else tidy)
+        val isOffline = res.itineraries.any { OfflineAnswers.isOffline(it.id) }
+        return res.copy(itineraries = if (overlay && !isOffline) io.github.elija7580.publit.live.LiveOverlay.apply(tidy) else tidy)
     }
 
     /** Cycling or driving the whole way, for the comparison under the routes (reused for 15 min). */
@@ -204,7 +211,7 @@ class TransitousClient(
     private suspend fun refreshPlanned(itineraryId: String): Itinerary {
         val body = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
         val tidy = off { TransferTime.natural(LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)), SmartRouting.ownWalkSpeed()) }
-        return io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
+        return if (OfflineAnswers.isOffline(itineraryId)) tidy else io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
     }
 
     /** One vehicle's whole trip, with live stop times. */
@@ -244,6 +251,10 @@ class TransitousClient(
 
     /** Set while screens show a disk copy because the network failed (OfflineNote). */
     val offlineFrom = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
+    /** Set while screens show times worked out on the phone from a downloaded timetable: its area. */
+    val offlineArea = kotlinx.coroutines.flow.MutableStateFlow<OfflineArea?>(null)
+    private val patience = OfflinePatience()
+
     private val diskDir: File? = cacheDir?.let { File(it, "responses").apply { mkdirs() } }
     private val diskWritten = ConcurrentHashMap<String, Long>()
 
@@ -269,6 +280,12 @@ class TransitousClient(
     private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): String {
         val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
         val url = "$base$path?$qs"
+        val timetable = offline?.request(url)
+        // Routes and vehicles from a downloaded timetable, and the pages after them: only the phone knows them.
+        if (OfflineAnswers.Request.of(url)?.offlineId != null) {
+            return timetable?.let { fromTimetable(it, note = false) }
+                ?: throw ApiException(L10n.t("The offline timetable was updated or deleted. Search again."))
+        }
         memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
         val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
@@ -276,14 +293,39 @@ class TransitousClient(
         val key = if (extra && PlanBudget.isLimited(url)) "$url#extra" else url
         val job = running.computeIfAbsent(key) {
             scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, maxAgeSeconds, readTimeoutMs, extra) } finally { running.remove(key) }
+                try { download(url, maxAgeSeconds, readTimeoutMs, extra, timetable) } finally { running.remove(key) }
             }
         }
         job.start()
+        // Where a downloaded timetable knows the area and the connection is too slow to be of use (one bar in a
+        // valley), the timetable answers after `patience`. An extra may wait for allowance: nobody is waiting for it.
+        if (timetable != null && !extra) {
+            kotlinx.coroutines.withTimeoutOrNull(patience.currentMs) { job.await() }?.let { return it }
+            fromTimetable(timetable, note = true)?.let { patience.ranOut(); return it }
+        }
         return job.await()
     }
 
-    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false): String {
+    private suspend fun fromTimetable(request: OfflineAnswers.Request, note: Boolean): String? = withContext(Dispatchers.Default) {
+        val answer = offline?.answer(request) ?: return@withContext null
+        val body = answer.body(request.kind)
+        if (note) { offlineFrom.value = null; offlineArea.value = answer.area }
+        body
+    }
+
+    /**
+     * Without the server: times come from the downloaded timetable first (an old copy of a board shows what has
+     * left), names and places from the copy, which also knows addresses.
+     */
+    private suspend fun withoutServer(disk: File?, timetable: OfflineAnswers.Request?): String? {
+        val copyFirst = timetable == null || timetable.kind == OfflineAnswers.Kind.GEOCODE || timetable.kind == OfflineAnswers.Kind.STOPS
+        if (copyFirst) offlineCopy(disk)?.let { return it }
+        timetable?.let { fromTimetable(it, note = true) }?.let { return it }
+        return if (copyFirst) null else offlineCopy(disk)
+    }
+
+    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false,
+                                 timetable: OfflineAnswers.Request? = null): String {
         val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
         // Route searches and map vehicles: Transitous' allowance per IP (PlanBudget).
         val limited = PlanBudget.isLimited(url)
@@ -295,14 +337,14 @@ class TransitousClient(
                 finally { if (limited) PlanBudget.shared.leave(answer) }
             }
         } catch (e: IOException) {
-            // No connection: the last copy on disk, however old, with a note on screen.
-            return offlineCopy(disk) ?: throw e
+            // No connection: a downloaded timetable or the last copy on disk, however old, with a note on screen.
+            return withoutServer(disk, timetable) ?: throw e
         }
         if (status !in 200..299) {
             // Busy (429) or down (5xx) even after the retry: the last copy rather than an empty screen (as iOS).
             if (status == 429 || status >= 500) {
                 memory[url]?.let { return it.body }
-                offlineCopy(disk)?.let { return it }
+                (if (status == 429) offlineCopy(disk) else withoutServer(disk, timetable))?.let { return it }
             }
             if (status == 429) throw ApiException(L10n.t("Transitous is busy right now. Try again in a moment."))
             val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
@@ -315,7 +357,9 @@ class TransitousClient(
         if (memory.size > 40) memory.clear()
         val now = System.currentTimeMillis()
         memory[url] = Entry(url, body, now)
+        patience.reached()
         offlineFrom.value = null
+        offlineArea.value = null
         // Offline copy, at most every 2 min per request (live boards change every few seconds).
         if (disk != null && now - (diskWritten[url] ?: 0) > 120_000) {
             diskWritten[url] = now
@@ -327,6 +371,7 @@ class TransitousClient(
     private fun offlineCopy(disk: File?): String? {
         val copy = disk?.takeIf { it.exists() } ?: return null
         offlineFrom.value = copy.lastModified()
+        offlineArea.value = null
         return runCatching { copy.readText() }.getOrNull()
     }
 
@@ -397,6 +442,9 @@ class TransitousClient(
             kotlinx.coroutines.delay(wait)
             return op()
         }
+
+        /** The request never reached the server (no network, or it broke off), as opposed to the server saying no. */
+        fun isOffline(e: Throwable): Boolean = e is IOException && e !is ApiException
 
         /** Words for the screen: the server's own message, otherwise [fallback] (never a bare "timeout" or class name). */
         fun message(e: Throwable, fallback: String): String = when (e) {

@@ -19,7 +19,9 @@ struct NextDeparturesIntent: AppIntent {
                                                                radius: StopDeparturesView.stationRadius)
         let list = Array(StopTime.upcoming(res.stopTimes).prefix(4))
         var text = DepartureSpeech.sentence(list, stopName: stop.name)
-        if let from = await Connectivity.shared.offlineDataFrom {
+        if let area = await Connectivity.shared.offlineArea {
+            text = L10n.f("Offline. Times from the downloaded timetable (%@), without delays.", area.name()) + " " + text
+        } else if let from = await Connectivity.shared.offlineDataFrom {
             text = L10n.f("Offline. Showing data from %@.", Fmt.time(from)) + " " + text
         }
         return .result(dialog: "\(text)", view: DeparturesSnippet(departures: list))
@@ -161,7 +163,9 @@ struct DeparturesNearbyIntent: AppIntent {
                                                                radius: StopDeparturesView.stationRadius)
         let list = Array(StopTime.upcoming(res.stopTimes).prefix(4))
         var text = DepartureSpeech.sentence(list, stopName: stop.name)
-        if let from = await Connectivity.shared.offlineDataFrom {
+        if let area = await Connectivity.shared.offlineArea {
+            text = L10n.f("Offline. Times from the downloaded timetable (%@), without delays.", area.name()) + " " + text
+        } else if let from = await Connectivity.shared.offlineDataFrom {
             text = L10n.f("Offline. Showing data from %@.", Fmt.time(from)) + " " + text
         }
         return .result(dialog: "\(text)", view: DeparturesSnippet(departures: list))

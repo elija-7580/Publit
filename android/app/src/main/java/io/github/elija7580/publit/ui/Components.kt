@@ -258,14 +258,17 @@ fun <T> TextChips(choices: List<Choice<T>>, selected: T, onSelect: (T) -> Unit) 
 
 data class Choice<T>(val value: T, val title: String, val description: String? = null)
 
-/** "Offline. Showing data from 14:05." while screens show a disk copy (OfflineNote on iOS). */
+/** "Offline. Showing data from 14:05." while screens show a disk copy, or that the times come from a downloaded
+ *  timetable (OfflineNote on iOS). */
 @Composable
 fun OfflineNote(client: io.github.elija7580.publit.data.TransitousClient) {
     val from by client.offlineFrom.collectAsState()
-    val at = from ?: return
+    val area by client.offlineArea.collectAsState()
+    val text = area?.let { L10n.f("Offline. Times from the downloaded timetable (%@), without delays.", it.title()) }
+        ?: from?.let { L10n.f("Offline. Showing data from %@.", io.github.elija7580.publit.core.Fmt.time(Instant.ofEpochMilli(it))) } ?: return
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.WifiOff, null, Modifier.size(14.dp), tint = LocalInk.current.muted)
-        Text(" " + L10n.f("Offline. Showing data from %@.", io.github.elija7580.publit.core.Fmt.time(Instant.ofEpochMilli(at))),
+        Text(" $text",
             color = LocalInk.current.muted, fontSize = 13.sp)
     }
 }

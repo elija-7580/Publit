@@ -11,7 +11,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.3"
-    CURRENT_PROJECT_VERSION: "182"
+    CURRENT_PROJECT_VERSION: "183"
     # Personal Team — Automatic Signing for local device installs.
     DEVELOPMENT_TEAM: "3D6S8GFSGK"
 packages:
@@ -161,6 +161,8 @@ targets:
       - Sources/Shared
       # Shared with the app: API client, models and formatting for the departures widget.
       - Sources/API
+      # Answers from a downloaded timetable (TransitousClient asks for them without a network).
+      - Sources/Offline
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
       # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
@@ -231,6 +233,8 @@ targets:
       - Sources/Shared/ReleaseNotes.json
       - Sources/Shared/Localizable.xcstrings
       - Sources/API
+      # Answers from a downloaded timetable (TransitousClient asks for them without a network).
+      - Sources/Offline
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
       # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).
@@ -343,6 +347,8 @@ targets:
       - Sources/Shared/NearbyBoard.swift
       - Sources/Shared/OneShotLocator.swift
       - Sources/API
+      # Answers from a downloaded timetable (TransitousClient asks for them without a network).
+      - Sources/Offline
       - Sources/App/AppInfo.swift
       - Sources/Models/TransitModels.swift
       # Live corrections remembered per trip, used by API/LiveSources.swift (wish #58).

@@ -686,6 +686,17 @@ So läuft es:
 
 Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, `Views/LiveTripView.swift` (Karte) und `SmartRoutingViews.swift` (Schalter). Android: `data/Reroute.kt` (Grund, Suchorte, Auswahl, Sperrzeit, Texte), `notify/ChangeAlerts.kt` (`RerouteStore`, `RerouteNotifier`; `ChangeRiskNotifier.follow(skip=)` und `changes()`), Aufruf bei jedem Live-Refresh in `TripSession.refresh` vor der Umstiegswarnung, Karte über `AlternativesCard(note=, onKeep=)` in `LiveTrip.kt`, Schalter „Suggest other ways“ in den Smart-Routing-Einstellungen, Test `RerouteTest.kt`. Status: fertig, nur in CI gebaut.
 
+## Offline-Fahrpläne (21.12.2026, Thread „Offline-Routenplanung in Publit einbauen“, Publit PR #479)
+
+Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/OfflineTimetablesView.swift`; Technik in `docs/offline-timetables.md`.
+
+- [x] `offline/OfflinePack.kt`, `OfflineRouter.kt`, `OfflineAnswers.kt`: dieselbe Datei, dieselben Antworten; Tests `OfflineTimetableTest` mit denselben Fällen wie iOS auf demselben Probe-Fahrplan.
+- [x] `data/TransitousClient.kt`: ohne Netz, bei HTTP ≥ 500 oder nach `OfflinePatience` antwortet der geladene Fahrplan. Die Antwort geht als JSON zurück, alle Aufrufer bleiben gleich (`OfflineClientTest`).
+- [x] `offline/OfflineAreaStore.kt`, `ui/OfflineTimetablesScreen.kt`: Einstellungen → Data; Dateien in `noBackupFilesDir`, entpackt wird schon beim Laden. Löschen über eine Taste statt Wischen.
+- [x] `OfflineNote` auch in Nearby und über den Routen in Plan; `OfflineTimetablesHint` unter einer Suche ohne Netz.
+- Anders als iOS: Android kennt „sitzen bleiben“ (`interlineWithPreviousLeg`) nicht; ein im Fahrplan geteilter Zug zeigt zwei Fahrten, zählt aber nicht als Umstieg.
+- Nur kompiliert und Unit-Tests; nicht am Gerät getestet.
+
 ## Wear OS: Standort auf der Uhr (2026-12-15, Tester-Feedback)
 - [x] `wear/WearActivity.kt`: Die Uhr zeigte „Location is off“, obwohl die App-Berechtigung (auch „Use precise location“) an war. Zwei Ursachen: (1) Auf der Xiaomi Watch 2 Pro war der globale Standort-Schalter der Uhr aus; die App-Berechtigung bleibt dabei erteilt, alle Provider sind aber aus. (2) `locate()` gab nach Zeitüberschreitung `null` zurück und setzte denselben Text wie bei fehlender Freigabe/ausgeschaltetem Standort; außerdem liefen Googles fused provider (bis 13 s) und die eigenen Provider (15 s) nacheinander, und auf Wear OS gibt es keinen `network`-Provider.
 - [x] Jetzt laufen fused und die eigenen Provider gleichzeitig (GPS bei „genau“, dazu der Fused-Provider des Systems; zusammen höchstens 20 s), `getLastKnownLocation` liest je Provider mit `runCatching` (nur grobe Freigabe warf bei GPS und verwarf auch die anderen). „Location is off“ steht bei fehlender Freigabe oder wenn der Standort-Schalter aus ist und kein Provider läuft; sonst zeigt ein fehlender Fix „Try again“. Nur in Debug-Builds (`debuggable`, nicht im Release für Fahrgäste) steht unter „Location is off“ / „Try again“ klein und bei jedem erneuten Versuch aktualisiert, warum es nicht ging (`reason=global location off`, `permission` oder `no fix`, dazu `fine`, `coarse`, `enabled`, `gps`, `fused`, `net`), und während der Suche steht „Waiting for your location…“ unter dem Kreisel.

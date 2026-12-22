@@ -30,10 +30,12 @@ checked on a real iPhone as well as the build and simulator tests.
 
 ## Offline behavior
 
-This is a cache-based fallback, not a downloaded offline routing engine.
-Previously fetched requests can be reused on connection failures or server 5xx
-responses. It cannot calculate a new route entirely offline or download an
-entire city timetable. Locally saved tickets and trips remain on the device.
+Two things help without a network. A downloaded country (Settings → Data →
+Offline timetables, see [offline-timetables.md](offline-timetables.md)) plans
+new routes and shows departures on the phone, in the app only. Without one, and
+in widgets, Watch and Siri outside the app, there is the cache described here:
+previously fetched requests are reused on connection failures or server 5xx
+responses. Locally saved tickets and trips remain on the device.
 
 Saved responses show a timestamp. Boards drop already departed services; do
 not treat cached live predictions as current. Nearby fallback is limited to

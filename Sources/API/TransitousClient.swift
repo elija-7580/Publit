@@ -45,6 +45,9 @@ final class TransitousClient: @unchecked Sendable {
     let decoder: JSONDecoder
     let cache: ResponseCache
     private let mapStopCache = MapStopCache()
+    /// Downloaded timetables: they answer when the server cannot be reached (docs/offline-timetables.md).
+    private let offline: OfflineLibrary
+    private let patience = OfflinePatience()
 
     /// The MOTIS project's Europe server: the same engine (and so the same API), the same data
     /// sets and IDs as Transitous, run separately at TU Darmstadt. Saved stops and trips stay valid.
@@ -55,7 +58,9 @@ final class TransitousClient: @unchecked Sendable {
          // not on the servers behind it (*.motis-project.de). `backupServer` stays for tests.
          backups: [URL] = [],
          userAgent: String = AppInfo.userAgent,
-         cache: ResponseCache = ResponseCache()) {
+         cache: ResponseCache = ResponseCache(),
+         offline: OfflineLibrary = .shared) {
+        self.offline = offline
         self.base = base
         self.backups = backups
         self.userAgent = userAgent
@@ -317,7 +322,7 @@ final class TransitousClient: @unchecked Sendable {
         // A filtered board has its own slot: "only trams" must not come back as the full board offline.
         let res: StopTimesResponse = try await get("/api/v6/stoptimes", q,
                                                    cache: CachePolicy(maxAge: 20, persist: true, slot: modes.map { "nearby|\($0)" } ?? "nearby"))
-        return overlay ? await LiveOverlay.apply(res) : res
+        return overlay && !res.isFromOfflineTimetable ? await LiveOverlay.apply(res) : res
     }
 
     /// Departures at a stop. `radius` (metres) also includes nearby platforms of the same station.
@@ -332,7 +337,7 @@ final class TransitousClient: @unchecked Sendable {
         if let radius { q.append(URLQueryItem(name: "radius", value: String(radius))) }
         if let modes { q.append(URLQueryItem(name: "mode", value: modes)) }
         let res: StopTimesResponse = try await get("/api/v6/stoptimes", q, cache: .live)
-        return overlay ? await LiveOverlay.apply(res) : res
+        return overlay && !res.isFromOfflineTimetable ? await LiveOverlay.apply(res) : res
     }
 
     /// Departures over a time span, e.g. a whole day for a line timetable or the lines around a place.
@@ -444,6 +449,12 @@ final class TransitousClient: @unchecked Sendable {
         comps.percentEncodedQuery = Self.encodePlus(comps.percentEncodedQuery)
         let url = comps.url!
         let key = policy.slot ?? url.absoluteString
+        // Routes and vehicles from a downloaded timetable, and the pages after them: only the phone knows them.
+        let timetable = offline.request(url)
+        if OfflineAnswers.Request(url)?.offlineID != nil {
+            if let timetable, let value: T = await fromTimetable(timetable, note: false) { return value }
+            throw APIError(message: L10n.t("The offline timetable was updated or deleted. Search again."))
+        }
         if let hit = cache.fresh(key, maxAge: policy.maxAge),
            hit.url == url.absoluteString || (policy.slot?.hasPrefix("nearby") == true && Self.sameNearbyRequest(savedURL: hit.url, requestedURL: url)) {
             // Decoded once per answer: back navigation and a second screen reuse the models.
@@ -472,10 +483,22 @@ final class TransitousClient: @unchecked Sendable {
         let kind = Self.requestKind(path)
         let started = Date()
         do {
-            (data, status) = try await fetchFailingOver(req, kind: kind)
+            // An extra may wait for its allowance (`PlanBudget`): nobody is waiting for it, so no timetable steps in.
+            switch try await fetchWithin(patience.current, req, kind: kind, timetable: PlanBudget.extra ? nil : timetable) {
+            case .server(let d, let s): (data, status) = (d, s)
+            case .timetable(let answer):
+                HangLog.shared.note("offline timetable \(kind), slow connection")
+                patience.ranOut()
+                if let value = answer.value as? T {
+                    await Connectivity.shared.servedOffline(by: answer.area)
+                    return value
+                }
+                throw URLError(.timedOut)
+            case .waited: throw URLError(.timedOut)
+            }
         } catch {
             HangLog.shared.error("request \(kind)", error)
-            if Self.isOffline(error), let value: T = await offlineCopy(key, url: url, policy: policy) { return value }
+            if Self.isOffline(error), let value: T = await withoutServer(key, url: url, policy: policy, timetable: timetable) { return value }
             throw error
         }
         HangLog.shared.note(String(format: "net %@ %d %.1f s", kind, status, Date().timeIntervalSince(started)))
@@ -484,7 +507,7 @@ final class TransitousClient: @unchecked Sendable {
             // The server's reason without places, IDs or times, so a refused request can be told apart in diagnostics.
             HangLog.shared.error("request \(kind)", APIError(message: "HTTP \(status)"
                 + (serverError.map { ": " + Self.diagnosticReason($0.error) } ?? "")))
-            if status >= 500, let value: T = await offlineCopy(key, url: url, policy: policy) { return value }
+            if status >= 500, let value: T = await withoutServer(key, url: url, policy: policy, timetable: timetable) { return value }
             // Still too many requests after the retry: say so in words, not as a status code.
             if status == 429 { throw APIError(message: L10n.t("Transitous is busy right now. Try again in a moment.")) }
             if let err = serverError {
@@ -509,7 +532,50 @@ final class TransitousClient: @unchecked Sendable {
         // does not need to be newer, and the flash is spared a write on every refresh.
         cache.store(key, data: data, url: url.absoluteString, persist: policy.persist, decoded: value,
                     diskInterval: policy.maxAge < 600 ? ResponseCache.minDiskInterval : 0)
+        patience.reached()
         await Connectivity.shared.reachedServer()
+        return value
+    }
+
+    private enum Reply: Sendable { case server(Data, Int), timetable(OfflineLibrary.Answer), waited }
+
+    /// The server's answer. Where a downloaded timetable knows the area and the connection is too slow to be of use
+    /// (one bar in a valley), the timetable answers after `patience`.
+    private func fetchWithin(_ patience: TimeInterval, _ req: URLRequest, kind: String, timetable: OfflineAnswers.Request?) async throws -> Reply {
+        guard let timetable else {
+            let (data, status) = try await fetchFailingOver(req, kind: kind)
+            return .server(data, status)
+        }
+        return try await withThrowingTaskGroup(of: Reply.self) { group in
+            defer { group.cancelAll() }
+            group.addTask { [self] in
+                let (data, status) = try await fetchFailingOver(req, kind: kind)
+                return .server(data, status)
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(patience))
+                return .waited
+            }
+            while let reply = try await group.next() {
+                guard case .waited = reply else { return reply }
+                if let answer = offline.answer(timetable) { return .timetable(answer) }
+            }
+            throw URLError(.timedOut)
+        }
+    }
+
+    /// Without the server: times come from the downloaded timetable first (an old copy of a board shows what has
+    /// left), names and places from the copy, which also knows addresses.
+    private func withoutServer<T: Decodable>(_ key: String, url: URL, policy: CachePolicy, timetable: OfflineAnswers.Request?) async -> T? {
+        let copyFirst = timetable?.kind == .geocode || timetable?.kind == .stops
+        if copyFirst, let value: T = await offlineCopy(key, url: url, policy: policy) { return value }
+        if let timetable, let value: T = await fromTimetable(timetable, note: true) { return value }
+        return copyFirst ? nil : await offlineCopy(key, url: url, policy: policy)
+    }
+
+    private func fromTimetable<T: Decodable>(_ request: OfflineAnswers.Request, note: Bool) async -> T? {
+        guard let answer = offline.answer(request), let value = answer.value as? T else { return nil }
+        if note { await Connectivity.shared.servedOffline(by: answer.area) }
         return value
     }
 
@@ -679,6 +745,27 @@ final class TransitousClient: @unchecked Sendable {
             return false
         }
     }
+}
+
+extension StopTimesResponse {
+    /// Worked out on the phone from a downloaded timetable.
+    var isFromOfflineTimetable: Bool { OfflineAnswers.isOffline(stopTimes.first?.tripId) }
+}
+
+/// How long a search waits for the server before a downloaded timetable answers: most answers take one to three
+/// seconds. Once a connection turned out too slow, the next searches in the same valley do not wait as long again.
+final class OfflinePatience: @unchecked Sendable {
+    static let usual: TimeInterval = 10, short: TimeInterval = 3, remembered: TimeInterval = 120
+    private let lock = NSLock()
+    private var ranOutAt: Date?
+
+    var current: TimeInterval {
+        lock.lock(); defer { lock.unlock() }
+        return ranOutAt.map { Date().timeIntervalSince($0) < Self.remembered } == true ? Self.short : Self.usual
+    }
+
+    func ranOut() { lock.lock(); ranOutAt = Date(); lock.unlock() }
+    func reached() { lock.lock(); ranOutAt = nil; lock.unlock() }
 }
 
 enum DateParsing {
