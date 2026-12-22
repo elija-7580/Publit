@@ -48,6 +48,7 @@ class PublitApplication : Application() {
         // v2: with exit names and doors without a sign (v1 kept numbered ones only).
         java.io.File(cacheDir, "station-exits-v1.json").delete()
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v2.json")
+        io.github.elija7580.publit.data.StationPlatforms.cacheFile = java.io.File(cacheDir, "station-platforms-v1.json")
         io.github.elija7580.publit.data.StationExits.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"

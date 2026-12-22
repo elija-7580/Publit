@@ -37,6 +37,7 @@ let core = [
     "Models/Reroute.swift",
     "Models/AirportTable.swift",
     "Models/FlightPlan.swift",
+    "Models/StationPlatforms.swift",
     "Models/ChangeWatch.swift",
     "Models/TripProgress.swift",
     "Models/WalkGuide.swift",

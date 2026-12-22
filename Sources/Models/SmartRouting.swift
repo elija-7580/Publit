@@ -257,8 +257,9 @@ enum SmartRouting {
             var walk = 0
             while j < legs.count, !legs[j].isTransit { walk += legs[j].duration; j += 1 }
             guard j < legs.count else { break }
-            let spare = (legs[j].startTime.timeIntervalSince(legs[i].endTime) - Double(walk)) / 60
             let tw = TransferWalk(incoming: legs[i], walks: Array(legs[(i + 1)..<j]), outgoing: legs[j])
+            // The way to the platform the router did not walk (#427) comes off the time to spare too.
+            let spare = (legs[j].startTime.timeIntervalSince(legs[i].endTime) - Double(walk) - tw.platformMeters / PlatformWalk.speed) / 60
             // Road traffic only for a bus without live times (the operator's forecast already has it).
             let jam = legs[i].realTime ? nil : traffic(legs[i])
             let est = chanceWithTraffic(incoming: legs[i], outgoing: legs[j], walk: tw, at: now, history: history,

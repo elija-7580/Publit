@@ -706,3 +706,7 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 - [x] `OfflineNote` auch in Nearby und über den Routen in Plan; `OfflineTimetablesHint` unter einer Suche ohne Netz.
 - Anders als iOS: Android kennt „sitzen bleiben“ (`interlineWithPreviousLeg`) nicht; ein im Fahrplan geteilter Zug zeigt zwei Fahrten, zählt aber nicht als Umstieg.
 - Nur kompiliert und Unit-Tests; nicht am Gerät getestet.
+
+## Weg bis zum Bahnsteig (#427, 21.12.2026)
+
+- [x] `data/StationPlatforms.kt` (iOS `StationPlatforms.swift`): `PlatformWalk` (Gleis → Bahnsteig aus OSM, Zusatzmeter), `StationPlatforms` (Overpass, Cache `station-platforms-v1.json`); `TransferWalk.platformMeters`, `SmartRouting.changes` zieht sie von „to spare“ ab; Zeile im `ChangesCard`. Test `PlatformWalkTest`.

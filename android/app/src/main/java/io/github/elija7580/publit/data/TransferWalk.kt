@@ -21,9 +21,12 @@ data class TransferWalk(
     val platformChanged: Boolean = false,
     val stationChange: Boolean = false,
     val bigStation: Boolean = false,
+    /** Metres from where the router's walk ends to the platform of the track (#427, [PlatformWalk]); in [plannedSeconds]. */
+    val platformMeters: Double = 0.0,
 ) {
     companion object {
-        fun of(incoming: Leg, walks: List<Leg>, outgoing: Leg): TransferWalk {
+        fun of(incoming: Leg, walks: List<Leg>, outgoing: Leg,
+               platformMeters: Double = StationPlatforms.extraMeters(incoming, walks, outgoing)): TransferWalk {
             var floors = 0.0; var lifts = 0
             val seen = HashSet<Double>()
             for (s in walks.flatMap { it.steps.orEmpty() }) {
@@ -32,8 +35,8 @@ data class TransferWalk(
                 if (s.relativeDirection == "ELEVATOR") lifts++
             }
             fun moved(p: Place) = p.track != null && p.scheduledTrack != null && p.track != p.scheduledTrack
-            return TransferWalk(walks.sumOf { it.duration }.toDouble(), floors, lifts, moved(incoming.to) || moved(outgoing.from),
-                incoming.to.stationId != outgoing.from.stationId, seen.size >= 3)
+            return TransferWalk(walks.sumOf { it.duration }.toDouble() + platformMeters / PlatformWalk.SPEED, floors, lifts,
+                moved(incoming.to) || moved(outgoing.from), incoming.to.stationId != outgoing.from.stationId, seen.size >= 3, platformMeters)
         }
     }
 }

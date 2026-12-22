@@ -27,8 +27,13 @@ struct TransferWalk: Equatable, Sendable {
         self.bigStation = bigStation
     }
 
-    init(incoming: Leg, walks: [Leg], outgoing: Leg) {
-        plannedSeconds = Double(walks.reduce(0) { $0 + $1.duration })
+    /// Metres from where the router's walk ends to the platform of the track (and from the arriving one), when
+    /// the feed has one point for the whole station (`PlatformWalk`, #427). Counted in `plannedSeconds`.
+    var platformMeters = 0.0
+
+    init(incoming: Leg, walks: [Leg], outgoing: Leg, platformMeters: Double? = nil) {
+        self.platformMeters = platformMeters ?? StationPlatforms.shared.extraMeters(incoming: incoming, walks: walks, outgoing: outgoing)
+        plannedSeconds = Double(walks.reduce(0) { $0 + $1.duration }) + self.platformMeters / PlatformWalk.speed
         var floors = 0.0, lifts = 0
         var seen = Set<Double>()
         for step in walks.flatMap({ $0.steps ?? [] }) {
