@@ -308,15 +308,19 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         if (!state.searched) item("calendar") { CalendarPlanSection(vm, saved) }
         if (!state.searched) item("recents") { RecentSearches(vm) }
         // Routes to an airport: "To my flight" (#381), arriving early enough for check-in and security.
+        // With a flight entered it sits above the routes (when to leave); the invitation to enter one goes under
+        // them, so the routes stay at the top of the results.
         val airport = if (state.searched && state.appointment == null) vm.destinationAirport(state) else null
-        if (airport != null) item("flight") {
-            InkCard {
+        val flight = airport?.let { a -> state.flight?.takeIf { it.from.iata == a.iata } }
+        val flightCard: @Composable () -> Unit = {
+            if (airport != null) InkCard {
                 Box(Modifier.padding(vertical = 10.dp)) {
-                    FlightBanner(airport, state.flight?.takeIf { it.from.iata == airport.iata }, state.routes,
+                    FlightBanner(airport, flight, state.routes,
                         edit = { flightFor = airport }, compareTrain = { a -> flightScope.launch { vm.trainInstead(a) } })
                 }
             }
         }
+        if (airport != null && flight != null) item("flight") { flightCard() }
         if (state.searched && state.appointment != null) item("appointment") { AppointmentBanner(state) }
         item("coverage") {
             fun pt(e: Endpoint?) = when (e) { is Endpoint.At -> e.point; Endpoint.Here -> vm.lastFix; null -> null }
@@ -324,6 +328,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             CoverageBanner(notices)
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true, onOfflineTimetables = onOfflineTimetables)
+        if (airport != null && flight == null) item("flightInvite") { flightCard() }
     }
 }
 

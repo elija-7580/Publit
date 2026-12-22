@@ -172,13 +172,9 @@ struct PlanView: View {
             // (feedback 2026-11-17): the plan shows only results once a search has started.
             if plan.to != nil && plan.searchStarted {
                 // Routes to an airport: "To my flight" (#381), arriving early enough for check-in and security.
-                if plan.appointment == nil, let airport = plan.destinationAirport {
-                    Section {
-                        FlightBanner(airport: airport, flight: plan.flight, itineraries: pick.list,
-                                     edit: { flightAirport = airport }, compareTrain: { trainInstead(to: $0) })
-                    }
-                    .inkCard()
-                }
+                // With a flight entered it sits above the routes (when to leave); the invitation to enter one goes
+                // under them, so the first route stays in view after a search.
+                if plan.flight != nil { flightSection(plan, pick: pick) }
                 // Routes to a calendar event: what it is and when to leave, above the routes.
                 if let appointment = plan.appointment {
                     Section {
@@ -187,6 +183,7 @@ struct PlanView: View {
                     .inkCard()
                 }
                 resultsSection(plan, pick: pick)
+                if plan.flight == nil { flightSection(plan, pick: pick) }
                 // Public transport next to walking, cycling and driving the whole way, each with its time:
                 // under the routes, so the first route stays in view after a search.
                 if !plan.comparisons.isEmpty {
@@ -657,6 +654,18 @@ struct PlanView: View {
     private func returnTrip(after it: Itinerary) {
         opened = nil
         app.plan.planReturn(after: it)
+    }
+
+    /// "To my flight" (#381) for routes to an airport, unless a calendar event already sets the arrival.
+    @ViewBuilder
+    private func flightSection(_ plan: PlanModel, pick: Pick) -> some View {
+        if plan.appointment == nil, let airport = plan.destinationAirport {
+            Section {
+                FlightBanner(airport: airport, flight: plan.flight, itineraries: pick.list,
+                             edit: { flightAirport = airport }, compareTrain: { trainInstead(to: $0) })
+            }
+            .inkCard()
+        }
     }
 
     @ViewBuilder
