@@ -48,6 +48,10 @@ A feed comes in as a line in `areas.json` with its credit; the credit is shown i
 | `"file"` + `"url"` | the publisher itself: feeds Transitous does not have (SNCF, Île-de-France, the Belgian railway, South Tyrol, small French networks). If the server does not answer, the country is built without it and the log says so; with `"needed": true` (the large ones) the country is not built at all and keeps last week's edition. |
 | `"file"` + `"zone"` | the trips of a feed for all of Europe (FlixBus, BlaBlaCar Bus) that call at a stop in this time zone |
 
+Two readers turn other formats into GTFS and are not used by any country yet: `cif.py` (Network Rail's schedule: open
+licence, but the file needs an account) and `netex.py` (the Italian national access point: Trenitalia and Italo, waiting
+for a confirmation that the data may be passed on).
+
 A file is a collection: every feed keeps its own licence and its own stop IDs, nothing of one is written into another. The
 same ride in two feeds is kept once (`without_copies`): line, minutes and places have to agree, for trains minutes and
 places are enough, as the region calls "C3" what the railway calls "TER".
