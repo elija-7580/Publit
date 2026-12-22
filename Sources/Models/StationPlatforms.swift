@@ -90,6 +90,8 @@ final class StationPlatforms: @unchecked Sendable {
 
     static let radius = 450.0
     static let cacheLifetime: TimeInterval = 30 * 24 * 3600
+    /// Nothing found is asked again after a day (a hiccup, or the station got mapped).
+    static let emptyLifetime: TimeInterval = 24 * 3600
     static let cacheLimit = 300
 
     private struct Entry: Codable { var platforms: [StationPlatform]; var at: Date }
@@ -158,7 +160,7 @@ final class StationPlatforms: @unchecked Sendable {
             loadCacheLocked()
             return wanted.filter { p in
                 let k = Self.areaKey(p)
-                if let e = areas[k], Date().timeIntervalSince(e.at) < Self.cacheLifetime { return false }
+                if let e = areas[k], Date().timeIntervalSince(e.at) < (e.platforms.isEmpty ? Self.emptyLifetime : Self.cacheLifetime) { return false }
                 if loading.contains(k) { return false }
                 if let f = failed[k], Date().timeIntervalSince(f) < 600 { return false }
                 loading.insert(k)
@@ -215,10 +217,14 @@ final class StationPlatforms: @unchecked Sendable {
             let tags: [String: String]?
         }
         let elements: [Element]
+        /// Overpass answers timeouts and overload with 200, `elements: []` and a remark: that is a failure, not "nothing".
+        let remark: String?
     }
 
     static func parse(_ data: Data) throws -> [StationPlatform] {
-        try JSONDecoder().decode(Response.self, from: data).elements.compactMap { e in
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        if let remark = response.remark, remark.lowercased().contains("error") { throw URLError(.badServerResponse) }
+        return response.elements.compactMap { e in
             guard let lat = e.lat ?? e.center?.lat, let lon = e.lon ?? e.center?.lon else { return nil }
             let tags = e.tags ?? [:]
             let refs = PlatformWalk.refs(tags)

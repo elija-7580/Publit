@@ -75,6 +75,8 @@ object PlatformWalk {
 object StationPlatforms {
     const val RADIUS = 450.0
     const val CACHE_LIFETIME = 30L * 24 * 3600 * 1000
+    /** Nothing found is asked again after a day (a hiccup, or the station got mapped). */
+    const val EMPTY_LIFETIME = 24L * 3600 * 1000
     const val CACHE_LIMIT = 300
     private val endpoints = listOf("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
         "https://overpass.private.coffee/api/interpreter")
@@ -112,7 +114,7 @@ object StationPlatforms {
             if (legs[j].from.track == null && legs[j].from.scheduledTrack == null && legs[i].to.track == null) continue
             val p = legs.subList(i + 1, j).lastOrNull()?.to?.coordinate ?: legs[j].from.coordinate
             val k = areaKey(p)
-            if (areas.containsKey(k) && now - (fetchedAt[k] ?: 0L) < CACHE_LIFETIME) continue
+            if (areas.containsKey(k) && now - (fetchedAt[k] ?: 0L) < (if (areas[k].isNullOrEmpty()) EMPTY_LIFETIME else CACHE_LIFETIME)) continue
             if ((failed[k] ?: 0L) > now - 600_000) continue
             val result = request(p)
             if (result == null) failed[k] = now else { areas[k] = result; fetchedAt[k] = now; found = found || result.isNotEmpty() }
@@ -128,7 +130,9 @@ object StationPlatforms {
     }
 
     fun parse(text: String): List<StationPlatform> {
-        val els = JSONObject(text).getJSONArray("elements")
+        val root = JSONObject(text)
+        if (root.optString("remark").lowercase().contains("error")) throw java.io.IOException("overpass: " + root.optString("remark"))
+        val els = root.getJSONArray("elements")
         return (0 until els.length()).mapNotNull { i ->
             val el = els.optJSONObject(i) ?: return@mapNotNull null
             val c = el.optJSONObject("center")

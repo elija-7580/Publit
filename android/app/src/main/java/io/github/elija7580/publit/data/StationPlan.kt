@@ -110,7 +110,7 @@ object StationPlans {
     suspend fun plan(near: LatLon): StationPlan? = withContext(Dispatchers.IO) {
         areas[areaKey(near)]?.let { return@withContext it }
         val items = request(near) ?: return@withContext null
-        StationPlan(items).also { areas[areaKey(near)] = it }
+        StationPlan(items).also { if (items.isNotEmpty()) areas[areaKey(near)] = it }
     }
 
     fun query(p: LatLon): String {
@@ -125,7 +125,10 @@ object StationPlans {
     }
 
     fun parse(text: String): List<StationPlanItem> {
-        val els = JSONObject(text).getJSONArray("elements")
+        val root = JSONObject(text)
+        // Overpass answers timeouts and overload with 200, no elements and a remark: a failure, not "nothing".
+        if (root.optString("remark").lowercase().contains("error")) throw java.io.IOException("overpass: " + root.optString("remark"))
+        val els = root.getJSONArray("elements")
         val out = mutableListOf<StationPlanItem>()
         val seen = HashSet<String>()
         for (i in 0 until els.length()) {

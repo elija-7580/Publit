@@ -140,6 +140,7 @@ final class StationPlans: @unchecked Sendable {
 
     static let radius = 300.0
     static let cacheLifetime: TimeInterval = 30 * 24 * 3600
+    static let emptyLifetime: TimeInterval = 24 * 3600
     static let cacheLimit = 60
     /// Stairs outside a station are everywhere: only those tagged as inside (level, indoor, tunnel) count.
     static let maxItems = 400
@@ -168,7 +169,9 @@ final class StationPlans: @unchecked Sendable {
     func cached(near p: LatLon, now: Date = Date()) -> StationPlan? {
         lock.lock(); defer { lock.unlock() }
         loadCacheLocked()
-        guard let e = areas[Self.areaKey(p)], now.timeIntervalSince(e.at) < Self.cacheLifetime else { return nil }
+        // An empty plan is kept a day only: the station may be mapped soon, or the answer was a hiccup.
+        guard let e = areas[Self.areaKey(p)],
+              now.timeIntervalSince(e.at) < (e.items.isEmpty ? Self.emptyLifetime : Self.cacheLifetime) else { return nil }
         return StationPlan(items: e.items)
     }
 
@@ -227,12 +230,16 @@ final class StationPlans: @unchecked Sendable {
             let tags: [String: String]?
         }
         let elements: [Element]
+        /// Overpass answers timeouts and overload with 200, `elements: []` and a remark: that is a failure, not "nothing".
+        let remark: String?
     }
 
     static func parse(_ data: Data) throws -> [StationPlanItem] {
         var out: [StationPlanItem] = []
         var seen: Set<String> = []
-        for e in try JSONDecoder().decode(Response.self, from: data).elements {
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        if let remark = response.remark, remark.lowercased().contains("error") { throw URLError(.badServerResponse) }
+        for e in response.elements {
             guard let lat = e.lat ?? e.center?.lat, let lon = e.lon ?? e.center?.lon else { continue }
             let point = LatLon(lat: lat, lon: lon)
             let tags = e.tags ?? [:]

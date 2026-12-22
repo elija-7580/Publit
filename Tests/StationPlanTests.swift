@@ -39,6 +39,13 @@ final class StationPlanTests: XCTestCase {
         XCTAssertFalse(items.contains { $0.id == "w5" })
     }
 
+    func testOverpassErrorRemarkIsAFailureNotAnEmptyPlan() {
+        let json = #"{"elements":[],"remark":"runtime error: Query timed out in \"query\" at line 1 after 21 seconds."}"#
+        XCTAssertThrowsError(try StationPlans.parse(Data(json.utf8)))
+        XCTAssertThrowsError(try StationPlatforms.parse(Data(json.utf8)))
+        XCTAssertEqual(try StationPlans.parse(Data(#"{"elements":[]}"#.utf8)), [])
+    }
+
     // Two platforms on different floors, a lift and a stair between them.
     let p1 = StationPlanItem(id: "w1", kind: .platform, coordinate: LatLon(lat: 48.1966, lon: 16.3385), label: "1", levels: [0])
     let u3 = StationPlanItem(id: "w2", kind: .platform, coordinate: LatLon(lat: 48.1960, lon: 16.3385), label: "U3", levels: [-2])
