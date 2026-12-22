@@ -2,6 +2,24 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 184) – 2026-12-22
+
+### Deutsch
+
+- Fährst du zum Flughafen, fragt Publit nach deinem Flug und sagt dir, wann du losmusst: zwei Stunden vorher bei Schengen-Flügen, sonst drei, mit nur Handgepäck 30 Minuten weniger.
+- Die Abfahrtstafel eines Bahnhofs führt zu einem Bahnhofsplan aus OpenStreetMap mit Bahnsteigen, Eingängen, Aufzügen, Rolltreppen und Treppen je Stockwerk und dem Weg zwischen zwei Bahnsteigen, auch stufenlos.
+- Umstiegszeiten rechnen den Weg zum Bahnsteig des nächsten Zuges mit, aus Bahnsteigdaten von OpenStreetMap.
+- Die Live-Karte sagt, wie Fahrzeugpositionen geschätzt werden, nennt die Datenquelle und zeigt, wenn Live-Daten veraltet sind.
+- Linienfarben kommen aus einer Tabelle je Stadtnetz; Wiener Straßenbahnen und Busse sind auch auf der Live-Karte farbig.
+
+### English
+
+- Going to an airport, Publit asks for your flight and tells you when to leave: two hours before for Schengen flights, three hours otherwise, 30 minutes less with hand luggage only.
+- A station’s departure board links to a station plan from OpenStreetMap with platforms, entrances, lifts, escalators and stairs per floor, and the way between two platforms, also step-free.
+- Change times include the walk to the platform of the next train, from OpenStreetMap platform data.
+- The live map says how vehicle positions are estimated, names the data source and tells you when live data is out of date.
+- Line colours come from a table per city network; Vienna’s trams and buses are coloured on the live map too.
+
 ## Publit 1.3 (build 183) – 2026-12-21
 
 ### Deutsch
