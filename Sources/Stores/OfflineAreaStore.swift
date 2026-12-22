@@ -6,7 +6,7 @@ import CryptoKit
 import Foundation
 import Observation
 
-/// Settings → Data → Offline timetables: which countries there are, getting, updating and deleting them.
+/// Settings → Offline timetables: which countries there are, getting, updating and deleting them.
 /// The files are built every week by `.github/workflows/offline-timetables.yml`; the timetables themselves
 /// are in `OfflineLibrary`.
 @MainActor

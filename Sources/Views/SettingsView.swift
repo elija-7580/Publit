@@ -282,10 +282,16 @@ struct SettingsView: View {
         }
     }
 
-    /// The page of one category: its sections as before, in one short list.
+    /// The page of one category: its sections as before, in one short list; offline timetables are a screen of their own.
+    @ViewBuilder
     private func page(_ c: SettingsCategory) -> some View {
+        if c == .offline { OfflineTimetablesView() } else { sections(c) }
+    }
+
+    private func sections(_ c: SettingsCategory) -> some View {
         List {
             switch c {
+            case .offline: EmptyView()
             case .general: generalSections
             case .travel: travelSections
             case .map: mapSections
@@ -616,10 +622,6 @@ struct SettingsView: View {
                 Label("Live data sources", systemImage: "antenna.radiowaves.left.and.right")
             }
             .accessibilityIdentifier("liveSources")
-            NavigationLink { OfflineTimetablesView() } label: {
-                Label("Offline timetables", systemImage: "arrow.down.circle")
-            }
-            .accessibilityIdentifier("offlineTimetables")
             NavigationLink { OwnTimetablesView() } label: {
                 Label("Own timetables", systemImage: "calendar.badge.plus")
             }

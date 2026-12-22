@@ -462,7 +462,7 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 
 ## 16. Einstellungen – `SettingsView` (Zahnrad in den Tabs)
 
-**Aufbau (Layout A, Nov 2026, `SettingsCategory`):** Startseite mit Suchfeld „Search settings“ (immer sichtbar), darunter die Community-Gruppe und eine Gruppe mit zehn Kategorien als Zeilen (Symbol in weicher Kachel, Name, rechts der aktuelle Wert wo sinnvoll: Start-Tab, Ortssuche, Version). Jede Kategorie öffnet eine kurze eigene Seite mit den Abschnitten unten. Die Suche findet jede einzelne Einstellung (auch über den Seitennamen; Groß-/Kleinschreibung und Akzente egal); ein Treffer zeigt Name und Seite und öffnet die Seite; ohne Treffer „No settings match your search.“.
+**Aufbau (Layout A, Nov 2026, `SettingsCategory`):** Startseite mit Suchfeld „Search settings“ (immer sichtbar), darunter die Community-Gruppe und eine Gruppe mit elf Kategorien als Zeilen (Symbol in weicher Kachel, Name, rechts der aktuelle Wert wo sinnvoll: Start-Tab, Ortssuche, Version). Jede Kategorie öffnet eine kurze eigene Seite mit den Abschnitten unten. Die Suche findet jede einzelne Einstellung (auch über den Seitennamen; Groß-/Kleinschreibung und Akzente egal); ein Treffer zeigt Name und Seite und öffnet die Seite; ohne Treffer „No settings match your search.“.
 
 | Seite | Einstellungen |
 |---|---|
@@ -477,12 +477,13 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 | Stations | „Platform map“ (Standard an), „Departures by platform“ (Standard aus), „Change guide“ (Standard an), seit dem UI-Durchgang 10.12.2026 wie alle Zeilen mit Symbol (auch die beiden Quellen-Links unter Data), ohne Erklärtext; „Station photos“ (Standard an, #240) mit Fußnote zu Wikimedia, IP-Adresse, Datensparen und Low Data Mode; „Show less in Nearby“ (Schalter je Verkehrsart, Wunsch #39) und „Hidden stops“ mit „Show again“ (Wunsch #38) und „Hidden lines“ mit „Show again“, siehe §3, §4 und §13 |
 
 | Travel preferences | „Started trips“: „Get-off alert“ (eine/zwei Stationen vorher, kurz vor der Station, nur nach Uhrzeit), Fußnote zum Standort; Routenoptionen-Zusammenfassung, „Show connection timelines“, „How to read connections“ (`ConnectionGuideView`: Ride/Walk/Wait/Time axis); Smart routing (§11); Calendar: „Suggest appointments as destinations“ (Standard aus, fragt beim Einschalten nach Kalenderzugriff), bei verweigertem Zugriff „Open Settings“ (§8a) |
+| Offline timetables | Eigener Bildschirm (`OfflineTimetablesView`): Fahrpläne je Land laden, für Routen, Abfahrten und Haltestellen ohne Netz (§16d) |
 | Map | Nearby → „Map“ (Standard an): Karte als Bild oben (§3); Map provider (Apple Maps, OpenStreetMap, Google Maps; §7), Map style, Points of interest, Lines, Vehicles, Vehicles as icons (Standard aus, §7), „Lines when zoomed out“ und „Vehicles when zoomed out“ (Standard an, §7), Bikes and scooters, „Open directions in“ (Apple Maps, Google Maps, Citymapper) |
 | Stations | „Platform map“ (Standard an), „Departures by platform“ (Standard aus), „Change guide“ (Standard an), Erklärtext; siehe §4 und §13 |
 | Search | Place search („OpenStreetMap and Apple Maps“ / Google), Google API key |
 | Tickets bzw. Apple Watch | „Tickets“ (Wallet), wenn der Tickets-Tab ausgeblendet ist; My tickets, Ticket apps per operator (wenn alte Ticketfunktion aktiv); „Tickets on Apple Watch“ (Standard an). Seite nur, wenn eins davon im Build ist |
 | Notifications | „Disruptions on saved lines“ (ohne Erklär-Fußzeile seit 10.12.2026) |
-| Data | Nur in Builds mit iCloud-Berechtigung (`ICloudSync.isAvailable`): zuerst „Sync with iCloud“ (iCloud-Symbol, Standard aus, Fußtext: was synchronisiert wird, über das eigene iCloud, nicht über Publit; Originale von Tickets bleiben auf ihrem Gerät, §24). Dann Quellen-Links, „Live data from more operators“, „Exit numbers from OpenStreetMap“ (Standard an), „Live data sources“ (`LiveSourcesView`, Liste der Quellen pro Region), „Offline timetables“ (`OfflineTimetablesView`, §16d), „Own timetables“ (`OwnTimetablesView`, §16c), „Export my data“, Fußzeile: Zusatz-Echtzeitquellen (Datenschutz), OSM-Ausgänge, Haftung (UI-Feinschliff 10.12.2026: Satz zu Live-/Fahrplanzeiten entfernt) |
+| Data | Nur in Builds mit iCloud-Berechtigung (`ICloudSync.isAvailable`): zuerst „Sync with iCloud“ (iCloud-Symbol, Standard aus, Fußtext: was synchronisiert wird, über das eigene iCloud, nicht über Publit; Originale von Tickets bleiben auf ihrem Gerät, §24). Dann Quellen-Links, „Live data from more operators“, „Exit numbers from OpenStreetMap“ (Standard an), „Live data sources“ (`LiveSourcesView`, Liste der Quellen pro Region), „Own timetables“ (`OwnTimetablesView`, §16c), „Export my data“, Fußzeile: Zusatz-Echtzeitquellen (Datenschutz), OSM-Ausgänge, Haftung (UI-Feinschliff 10.12.2026: Satz zu Live-/Fahrplanzeiten entfernt) |
 | Diagnostics | Zähler Freezes / Failed requests / Crashes, „Share diagnostics“, „Report a problem“ (GitHub-Issue mit Version/Gerät; per Mail siehe Startseite), „Delete diagnostics“ |
 | About | Kopf mit Logo und „Public transport, without the noise.“, Quellcode, Datenschutz, Version, Open-Source-Text |
 
@@ -510,7 +511,7 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 
 ### 16d. Offline-Fahrpläne – `OfflineTimetablesView`, `OfflineAreaStore`, `OfflineLibrary` (21.12.2026, Elijá: „Das integrieren bitte, das wäre sehr wichtig“)
 
-- Einstellungen → Data → „Offline timetables“. Abschnitt „Countries“: 29 Länder nach Name, das Land am eigenen Standort zuerst, mit Größe des Downloads und „Download“. Fehlen größere Betreiber, weil ihr Fahrplan nicht weitergegeben werden darf (z. B. MÁV in Ungarn), steht „Some operators are missing: …“ dabei.
+- Einstellungen → „Offline timetables“, eigener Punkt auf der ersten Seite und über die Suche dort zu finden (`SettingsCategory.offline`, seit 22.12.2026; vorher unter Data, wo es niemand fand). Abschnitt „Countries“: 29 Länder nach Name, das Land am eigenen Standort zuerst, mit Größe des Downloads und „Download“. Fehlen größere Betreiber, weil ihr Fahrplan nicht weitergegeben werden darf (z. B. MÁV in Ungarn), steht „Some operators are missing: …“ dabei.
 - Laden mit Balken und Abbrechen; die Datei wird beim Entpacken geprüft (SHA-256). Eine kaputte Datei ersetzt nie eine funktionierende; Meldungen „The download was incomplete. Try again.“ und „The download failed (HTTP 404).“.
 - Abschnitt „Downloaded“: „Valid until …“, Größe auf dem Gerät, Quellen mit Lizenz, „Update“, sobald es eine neuere Ausgabe gibt; löschen per Wischen oder Kontextmenü. Abgelaufen: rot „This timetable has run out.“
 - Neue Ausgaben gibt es jede Woche (GitHub-Release `offline-timetables`), jede gilt rund drei Monate. Ist die eigene älter als 13 Tage, lädt die App die neue beim Öffnen von selbst, nur im WLAN und nicht im Datensparmodus.
@@ -734,7 +735,7 @@ Kleinere Bausteine, die in den Abschnitten oben nicht namentlich vorkommen:
 | `TicketRoutePlanView` | Ticket-Detail → „Plan around this ticket“ (§14) |
 | `DesignSampleView`, `PassSampleView` | nur DEBUG-Demos (§26) |
 | `AccountView`, `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet` | Publit-Konto: Anmelden, Konto-Seite, Sync, Tickets, Kaufen aus dem Routendetail (§14) |
-| `OfflineTimetablesView`, `OfflineAreaRow`, `OfflineTimetablesHint` | Einstellungen → Data → „Offline timetables“: Länder für die Planung ohne Netz laden, aktualisieren, löschen; Verweis darauf unter einer Suche, die ohne Netz scheitert (§16d, §23) |
+| `OfflineTimetablesView`, `OfflineAreaRow`, `OfflineTimetablesHint` | Einstellungen → „Offline timetables“: Länder für die Planung ohne Netz laden, aktualisieren, löschen; Verweis darauf unter einer Suche, die ohne Netz scheitert (§16d, §23) |
 | `OwnTimetablesView`, `OwnFeedRow` | Einstellungen → Data → „Own timetables“: eigene GTFS-Fahrpläne hinzufügen, Liste mit Umfang und Gültigkeit, löschen (§16c, #171) |
 
 ## 27. Aktualisierung dieser Datei

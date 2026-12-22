@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// Settings → Data → Offline timetables: download a country, and routes, departures and stops work there without
+/// Settings → Offline timetables: download a country, and routes, departures and stops work there without
 /// a network (docs/offline-timetables.md).
 struct OfflineTimetablesView: View {
     @State private var store = OfflineAreaStore.shared

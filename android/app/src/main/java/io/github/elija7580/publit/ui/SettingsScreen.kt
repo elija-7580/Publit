@@ -45,6 +45,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Map
@@ -113,6 +114,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
     var page by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     if (page != null) androidx.activity.compose.BackHandler { page = null }
+    fun show(c: SettingsCategory) { if (c == SettingsCategory.OFFLINE) onOfflineTimetables() else page = c }
     var whatsNew by remember { mutableStateOf(false) }
     var reportProblem by remember { mutableStateOf(false) }
     val reportFooter = io.github.elija7580.publit.data.ProblemReport.footer(BuildConfigInfo.version,
@@ -173,7 +175,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         Group(null) {
                             SettingsCategory.entries.forEachIndexed { i, c ->
                                 if (i > 0) Line()
-                                CategoryRow(c) { page = c }
+                                CategoryRow(c) { show(c) }
                             }
                         }
                     }
@@ -184,7 +186,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             if (hits.isEmpty()) Text(L10n.t("No settings match your search."), color = ink.muted, modifier = Modifier.padding(16.dp))
                             hits.forEachIndexed { i, (title, c) ->
                                 if (i > 0) Line()
-                                Column(Modifier.fillMaxWidth().clickable { page = c }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                                Column(Modifier.fillMaxWidth().clickable { show(c) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                                     Text(title, fontSize = 15.sp)
                                     Text(c.title, color = ink.muted, fontSize = 13.sp)
                                 }
@@ -414,8 +416,6 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 }
                 item {
                     Group(null) {
-                        LinkRow(L10n.t("Offline timetables"), onOfflineTimetables)
-                        Line()
                         LinkRow(L10n.t("Export my data")) { io.github.elija7580.publit.DataExport.share(context) }
                     }
                 }
@@ -495,9 +495,11 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    /** Opens `OfflineTimetablesScreen`, a screen of its own. */
+    OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
-    DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Offline timetables", "Export my data")),
+    DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));
 
