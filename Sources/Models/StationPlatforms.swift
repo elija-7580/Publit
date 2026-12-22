@@ -240,7 +240,11 @@ final class StationPlatforms: @unchecked Sendable {
                 let (data, response) = try await session.data(for: req)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
                 return try Self.parse(data)
-            } catch { last = error }
+            } catch {
+                // Cancelled (the view went away): stop, don't try the next server.
+                if Task.isCancelled || error is CancellationError { throw error }
+                last = error
+            }
         }
         throw last
     }
