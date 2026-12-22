@@ -6,11 +6,42 @@
    "name": "Publit 1.3: one app for the whole trip across Europe",
    "type": "APP_ENHANCEMENTS",
    "publishStartDate": "2027-01-07T08:00:00Z",
-   "locales": ["en-GB", "de-DE", "en-US"],
-   "deviceFamilies": ["IPHONE", "IPAD", "APPLE_WATCH"],
+   "locales": [
+    "en-GB",
+    "de-DE",
+    "en-US"
+   ],
+   "deviceFamilies": [
+    "IPHONE",
+    "IPAD",
+    "APPLE_WATCH"
+   ],
    "hasInAppEvents": true,
    "description": "Publit is a free, open-source public transport app from Vienna for local and long-distance travel across Europe: trams, metros, buses and trains in one search, also across borders, with no ads, no account and no tracking. Version 1.3 is its first stable release. The live trip shows the ride, the change and the next ride as tiles, with a Live Activity and a reminder before your stop. Changes are checked against the real walk. Travel statistics and a year in review are computed only on the device. The app is available in 18 languages, including Croatian, Slovenian and Bulgarian. Much of 1.3 came from requests on the public wish list at publit.eu.",
    "notes": "Made independently in Vienna. In January many people travel back from the holidays and to ski resorts across borders; Publit plans the whole trip, from the tram at the door to the long-distance train. We are happy to provide artwork, a TestFlight build or a short demo."
+  },
+  {
+   "id": "asia-arabic-languages",
+   "name": "Publit: public transport in Europe for visitors from Asia and the Middle East",
+   "type": "APP_ENHANCEMENTS",
+   "publishStartDate": "2027-01-21T08:00:00Z",
+   "locales": [
+    "zh-Hant",
+    "zh-Hans",
+    "ja",
+    "ko",
+    "ar-SA",
+    "th",
+    "en-GB"
+   ],
+   "deviceFamilies": [
+    "IPHONE",
+    "IPAD",
+    "APPLE_WATCH"
+   ],
+   "hasInAppEvents": false,
+   "description": "Publit is a free, open-source public transport app from Vienna. One search covers metros, trams, buses and trains across Europe, also across borders. It now speaks Traditional and Simplified Chinese, Japanese, Korean, Arabic (with a right-to-left layout) and Thai, 24 languages in total. Visitors see departures around them, plan the way from the airport to the hotel and on to the next country, and get a reminder before their stop. Timetables of many countries can be downloaded and used without a connection, which helps travellers without a local SIM. No ads, no account, no tracking.",
+   "notes": "Made independently in Vienna. Many first-time visitors to Europe need a different transit app in every city, often without their own language. Publit replaces that with one app. We are happy to provide artwork, a TestFlight build or a short demo."
   }
  ]
 }

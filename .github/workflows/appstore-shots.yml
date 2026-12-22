@@ -14,7 +14,7 @@ on:
         description: "UI tests to run (space-separated), default all: F40 F41 F42 F43 F44"
         default: "F40 F41 F42 F43 F44"
       langs:
-        description: "Languages (comma-separated): de,en"
+        description: "Languages (comma-separated): de,en,zh-Hant,zh-Hans,ja,ko,ar,th"
         default: "de,en"
 
 permissions:
@@ -50,12 +50,14 @@ jobs:
           xcodebuild test-without-building -project Publit.xcodeproj -scheme Publit \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
             $ONLY \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | grep -E "Test Case|error:" || true
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 2>&1 | grep -E "Test Case|error:" || true
           mkdir -p shots && cp ~/publit-shots/*.png shots/ 2>/dev/null || true
           ls -la shots
       - name: Into docs/appstore/raw
         run: |
-          for l in de en; do
+          LANGS="${{ inputs.langs || 'de,en' }}"
+          for l in ${LANGS//,/ }; do
+            mkdir -p "docs/appstore/raw/iphone/$l"
             for n in as-01-nearby as-02-plan as-03-route as-04-live as-05-map as-06-dark as-08-passes as-09-widgets as-10-overview; do
               f="shots/$n-$l.png"
               test -f "$f" || { echo "::warning::no $n $l"; continue; }
@@ -76,6 +78,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/appstore/raw/iphone
-          git commit -qm "App Store screenshots retaken from the current app (DE, EN)" || exit 0
+          git commit -qm "App Store screenshots retaken from the current app (${{ inputs.langs || 'de,en' }})" || exit 0
           for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
           exit 1

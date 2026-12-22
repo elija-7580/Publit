@@ -44,7 +44,7 @@ THEMES = {  # background, ink, subtitle, rail
 
 
 def panorama(raw, bezels, lang, lines, sub, shots, out, names=("00a-banner", "00b-banner", "00c-banner"),
-             theme="light", size=118, preview=None, fit=False):
+             theme="light", size=118, preview=None, fit=False, lead=1.17):
     """One picture across three screenshots: headline lines + subtitle on the first, three phones across the joins."""
     bg, ink, grey, rail = THEMES[theme]
     c = Image.new("RGB", (3 * W, H), bg)
@@ -57,16 +57,16 @@ def panorama(raw, bezels, lang, lines, sub, shots, out, names=("00a-banner", "00
     g = compose.glyph(90, ink); c.paste(g, (260, 170), g)
     d.text((260 + g.width + 26, 170 + 45), "publit", font=compose.font(72, 700), fill=ink, anchor="lm")
     if fit:  # short lines: as large as possible while every line stays on one line
-        while size > 110 and any(d.textlength(t, font=compose.font(size, 800)) > W - 330 for t in lines): size -= 4
-    f = compose.font(size, 800)
+        while size > 110 and any(d.textlength(t, font=compose.font(size, 800, lang)) > W - 330 for t in lines): size -= 4
+    f = compose.font(size, 800, lang)
     yy = 420
     for text in lines:
         for line in compose.wrap(d, text, f, W - 330):
-            d.text((260, yy), line, font=f, fill=ink); yy += int(size * 1.17)
+            d.text((260, yy), line, font=f, fill=ink); yy += int(size * lead)
     yy += 50
-    fs = compose.font(58, 450)
+    fs = compose.font(58, 450, lang)
     for line in compose.wrap(d, sub, fs, W - 360):
-        d.text((262, yy), line, font=fs, fill=grey); yy += 82
+        d.text((262, yy), line, font=fs, fill=grey); yy += int(58 * max(1.42, lead + 0.2))
     # Phones: one under the text, one across the first join, one across the second.
     top = yy + 80
     # At least 1900 px tall: it may run off the bottom edge, like a phone held up into the picture.
@@ -83,6 +83,9 @@ def panorama(raw, bezels, lang, lines, sub, shots, out, names=("00a-banner", "00
 
 
 def banner(raw, bezels, lang, out):
+    if lang in compose.langs.BANNER:
+        head, sub = compose.langs.BANNER[lang]
+        return panorama(raw, bezels, lang, [head], sub, SHOTS, f"{out}/{lang}", lead=1.4 if lang == "th" else 1.25)
     t1, t2, t3, sub = TEXT[lang]
     panorama(raw, bezels, lang, [" ".join((t1, t2, t3))], sub, SHOTS, f"{out}/{lang}",
              preview=f"docs/appstore/banner-preview-{lang}.png")
@@ -90,5 +93,6 @@ def banner(raw, bezels, lang, out):
 
 if __name__ == "__main__":
     raw, bezels, out = sys.argv[1:4]
-    for lang in ("de", "en"): banner(raw, bezels, lang, out)
+    for lang in ("de", "en", *compose.langs.BANNER):
+        if os.path.isdir(f"{raw}/iphone/{lang}"): banner(raw, bezels, lang, out)
     print("ok")

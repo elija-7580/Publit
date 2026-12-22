@@ -431,13 +431,13 @@ final class PublitUITests: XCTestCase {
     /// Waits for real route rows and starts again after a pause when the server refuses
     /// (HTTP 429), so an error message never ends up in the App Store.
     func testF40AppStorePlanShots() {
-        for (lang, locale) in [("de", "de_AT"), ("en", "en_GB")] {
+        for lang in shotLangs {
             var done = false
             for attempt in 0..<4 where !done {
                 if attempt > 0 { sleep(30) }
                 let app = XCUIApplication()
                 app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
-                                       "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+                                       "-AppleLanguages", "(\(lang))", "-AppleLocale", Self.shotLocales[lang] ?? "en_GB"]
                 app.launchEnvironment = ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "plan", "PUBLIT_UI_DARK": "0"]
                 app.launch()
                 allowLocation()
@@ -460,12 +460,18 @@ final class PublitUITests: XCTestCase {
     private func appStoreApp(_ lang: String, _ env: [String: String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
-                               "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "de" ? "de_AT" : "en_GB"]
+                               "-AppleLanguages", "(\(lang))", "-AppleLocale", Self.shotLocales[lang] ?? "en_GB"]
         app.launchEnvironment = env
         app.launch()
         allowLocation()
         return app
     }
+
+    /// Region per screenshot language (Latin digits in Arabic) and the label of the map button.
+    private static let shotLocales = ["de": "de_AT", "en": "en_GB", "zh-Hant": "zh_TW", "zh-Hans": "zh_CN", "ja": "ja_JP", "ko": "ko_KR",
+                                      "ar": "ar_AE@numbers=latn", "th": "th_TH"]
+    private static let shotMapButton = ["de": "Haltestellenkarte", "zh-Hant": "車站地圖", "zh-Hans": "车站地图", "ja": "駅マップ", "ko": "역 지도",
+                                        "ar": "خريطة المحطات", "th": "แผนที่สถานี"]
 
     /// Languages for the App Store shots (TEST_RUNNER_SHOT_LANGS in the workflow), default German and English.
     private var shotLangs: [String] {
@@ -509,7 +515,7 @@ final class PublitUITests: XCTestCase {
         for lang in shotLangs {
             let app = appStoreApp(lang, ["PUBLIT_DEMO": "munich", "PUBLIT_TAB": "nearby", "PUBLIT_UI_DARK": "0"])
             sleep(6)
-            let map = app.buttons[lang == "de" ? "Haltestellenkarte" : "Station map"]
+            let map = app.buttons[Self.shotMapButton[lang] ?? "Station map"]
             if map.waitForExistence(timeout: 5) {
                 map.tap()
                 sleep(6)

@@ -9,7 +9,7 @@ from PIL import Image
 KEY_ID, ISSUER, P8 = os.environ["KEY_ID"], os.environ["ISSUER_ID"], os.environ["P8"]
 API = "https://api.appstoreconnect.apple.com"
 ROOT = "docs/appstore/mockups"
-SRC = {"de-DE": "de", "en-GB": "en", "en-US": "en"}
+SRC = {"de-DE": "de", "en-GB": "en", "en-US": "en", "zh-Hant": "zh-Hant", "zh-Hans": "zh-Hans", "ja": "ja", "ko": "ko", "ar-SA": "ar", "th": "th"}
 TYPE = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129", "duo": "APP_IPHONE_DUO", "watch": "APP_WATCH_ULTRA"}
 DEVICES = os.environ.get("DEVICES", "iphone ipad duo watch").split()
 out = []
@@ -29,7 +29,7 @@ try:
     app = call("GET", "/v1/apps?filter[bundleId]=io.github.elija7580.publit").json()["data"][0]["id"]
     vers = call("GET", f"/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=5").json()["data"]
     ver = vers[0]["id"]; log("version", vers[0]["attributes"].get("versionString"), vers[0]["attributes"].get("appStoreState"))
-    locs = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations").json()["data"]}
+    locs = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations?limit=50").json()["data"]}
     log("locales", list(locs))
     for dev in DEVICES:
         dtype = TYPE[dev]

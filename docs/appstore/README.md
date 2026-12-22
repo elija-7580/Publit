@@ -15,6 +15,9 @@ so the screenshots are placed 1:1.
 
 - Raw screenshots: `raw/<device>/<lang>/` (from the UI tests `testF29AppStoreShots`, the Duo shots, and the watch demo screens).
   The watch screens exist in English only; the German watch set has German captions over them.
+- Chinese (traditional, simplified), Japanese, Korean, Arabic and Thai have iPhone screenshots only (`raw/iphone/<lang>`,
+  workflow **App Store screenshots** with `langs`); their captions are in `tools/appstore/compose_langs.py`. On the other
+  devices the store shows the pictures of the primary language. Arabic has no banner.
 - Build: `tools/appstore/compose.py` (captions are in the file). The workflow **App Store mockups**
   (`.github/workflows/appstore-mockups.yml`) downloads the bezels, composes and commits everything here;
   a commit message with `[mockups]` runs it, `[mockups] [upload]` also replaces the screenshots in App Store Connect
