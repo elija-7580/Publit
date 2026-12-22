@@ -8,7 +8,7 @@
 import json, sys
 
 areas = json.load(open(sys.argv[1]))["areas"]
-print("Timetables for planning without a network in Publit (Settings → Data → Offline timetables). Nothing to install here: "
+print("Timetables for planning without a network in Publit (Settings → Offline timetables). Nothing to install here: "
       "the apps download these files themselves. Built every week by `.github/workflows/offline-timetables.yml` from open "
       "timetable data; format and limits in `docs/offline-timetables.md`.\n")
 print("The timetables were converted: calendars, running times and stop names are kept, everything else is left out. "
