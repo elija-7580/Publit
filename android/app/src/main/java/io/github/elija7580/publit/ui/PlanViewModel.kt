@@ -64,6 +64,8 @@ data class PlanState(
     val waits: Map<String, io.github.elija7580.publit.data.LongerWait.Mark> = emptyMap(),
     /** The calendar event this search goes to (its title and "Leave by" above the routes). */
     val appointment: io.github.elija7580.publit.data.CalendarAppointment? = null,
+    /** "To my flight" (#381, iOS PlanModel.flight): shown only while the destination is its airport. */
+    val flight: io.github.elija7580.publit.data.FlightInfo? = null,
     /** Stations the routes must pass through, in order, each with the time to stay there (wish #35, iOS
      *  PlanModel.vias); at most PlanVia.MAX, what the server takes. */
     val vias: List<io.github.elija7580.publit.data.PlanVia> = emptyList(),
@@ -117,18 +119,18 @@ class PlanViewModel(
         private set
 
     fun setFrom(e: Endpoint) { _state.update { it.copy(from = e, fromRadiusKm = if (it.from == e) it.fromRadiusKm else null) }; plan() }
-    fun setTo(e: Endpoint) { _state.update { it.copy(to = e, appointment = null, toRadiusKm = if (it.to == e) it.toRadiusKm else null) }; plan() }
+    fun setTo(e: Endpoint) { _state.update { it.copy(to = e, appointment = null, toRadiusKm = if (it.to == e) it.toRadiusKm else null, flight = if (it.to == e) it.flight else null) }; plan() }
     /** "Anywhere nearby": a radius (km) for the start or the destination, null = the exact place. */
     fun setRadius(destination: Boolean, km: Int?) {
         _state.update { if (destination) it.copy(toRadiusKm = km) else it.copy(fromRadiusKm = km) }
         if (_state.value.searched) plan()
     }
     /** Opens Plan with these endpoints (from a stop of a line: "Route here" / "Route from here"). */
-    fun route(from: Endpoint, to: Endpoint?) { _state.update { it.copy(from = from, to = to, opened = null, appointment = null, fromRadiusKm = null, toRadiusKm = null) }; plan() }
+    fun route(from: Endpoint, to: Endpoint?) { _state.update { it.copy(from = from, to = to, opened = null, appointment = null, flight = null, fromRadiusKm = null, toRadiusKm = null) }; plan() }
 
     /** A commute (#444): from its start to its destination, arriving by [arriveBy] (the card on Nearby). */
     fun route(from: Endpoint, to: Endpoint, arriveBy: Instant, departs: Boolean = false) {
-        _state.update { it.copy(from = from, to = to, opened = null, appointment = null, fromRadiusKm = null, toRadiusKm = null,
+        _state.update { it.copy(from = from, to = to, opened = null, appointment = null, flight = null, fromRadiusKm = null, toRadiusKm = null,
             time = if (departs) maxOf(arriveBy, Instant.now()) else maxOf(arriveBy, Instant.now().plusSeconds(60)),
             arriveBy = !departs, lastConnection = false) }
         plan()
@@ -178,16 +180,38 @@ class PlanViewModel(
         } ?: return false
         _state.update {
             it.copy(from = Endpoint.Here, to = Endpoint.At(a.placeName, point), time = a.arriveBy, arriveBy = true,
-                lastConnection = false, opened = null, appointment = a)
+                lastConnection = false, opened = null, appointment = a, flight = null)
         }
         plan()
         return true
     }
+    /** The airport this plan goes to, for "To my flight" (#381); null for any other destination. */
+    fun destinationAirport(s: PlanState = _state.value): io.github.elija7580.publit.data.Airport? =
+        (s.to as? Endpoint.At)?.let { io.github.elija7580.publit.data.FlightPlan.airportAt(it.point, it.name) }
+
+    /** "To my flight": arrive at the airport early enough for [f], then search again. */
+    fun applyFlight(f: io.github.elija7580.publit.data.FlightInfo, now: java.time.Instant = java.time.Instant.now()) {
+        _state.update { it.copy(flight = f, time = maxOf(f.arriveBy, now.plusSeconds(60)), arriveBy = true, lastConnection = false, opened = null) }
+        plan()
+    }
+
+    /** "Train to <city>" next to a short flight: the same trip by public transport, leaving when you would leave for the airport. */
+    suspend fun trainInstead(to: io.github.elija7580.publit.data.Airport) {
+        val leave = _state.value.flight?.arriveBy?.minusSeconds(3600) ?: java.time.Instant.now()
+        val hit = try {
+            client.geocode(to.city, to.point, L10n.locale.language.ifEmpty { "en" }, "STOP").firstOrNull()
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        val target = hit?.let { Endpoint.At(it.name, LatLon(it.lat, it.lon)) } ?: Endpoint.At(to.city, to.point)
+        _state.update { it.copy(to = target, flight = null, appointment = null, toRadiusKm = null, opened = null,
+            time = maxOf(leave, java.time.Instant.now().plusSeconds(60)), arriveBy = false, lastConnection = false) }
+        plan()
+    }
+
     /** "Where to now?" from Nearby: Plan opens with the destination search. */
     val searchRequest = MutableStateFlow(0)
     fun requestSearch() { searchRequest.value++ }
     // The way back passes the stops in between the other way round.
-    fun swap() { _state.update { s -> s.copy(from = s.to ?: Endpoint.Here, to = s.from, appointment = null, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm, vias = s.vias.reversed()) }; plan() }
+    fun swap() { _state.update { s -> s.copy(from = s.to ?: Endpoint.Here, to = s.from, appointment = null, flight = null, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm, vias = s.vias.reversed()) }; plan() }
     fun setTime(time: Instant?, arriveBy: Boolean) { _state.update { it.copy(time = time, arriveBy = arriveBy, lastConnection = false) }; plan() }
     /** "Last": the last connection tonight, from the same places. */
     fun setLastConnection(day: Instant? = null) { _state.update { it.copy(time = day, arriveBy = false, lastConnection = true) }; plan() }
@@ -241,7 +265,7 @@ class PlanViewModel(
     fun planReturn(outbound: Itinerary) {
         val s = _state.value
         val to = s.to ?: return
-        _state.update { it.copy(from = to, to = s.from, appointment = null, opened = null, time = outbound.endTime, arriveBy = false, lastConnection = false, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm, vias = s.vias.reversed()) }
+        _state.update { it.copy(from = to, to = s.from, appointment = null, flight = null, opened = null, time = outbound.endTime, arriveBy = false, lastConnection = false, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm, vias = s.vias.reversed()) }
         plan()
     }
 

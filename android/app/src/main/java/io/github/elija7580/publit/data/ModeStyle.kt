@@ -101,7 +101,7 @@ object ModeStyle {
 
     /** The colour for a line without its own: by train tier on the rails, else by mode. */
     fun fallbackHex(s: RouteStyled): String =
-        TrainBrand.hex(s.mode, s.lineName, s.routeId, s.brandTripId, s.brandAgency) ?: tierHex(s)
+        TrainBrand.hex(s.mode, s.lineName, s.routeId, s.brandTripId, s.brandAgency, s.brandPoint) ?: tierHex(s)
 
     private fun tierHex(s: RouteStyled): String = when (railTier(s)) {
         RailTier.HIGH_SPEED -> "9E1B32"
@@ -358,20 +358,42 @@ object TrainBrand {
     const val VIENNA_TRAM = "C00808"
     const val VIENNA_BUS = "0A295D"
 
-    fun viennaNetwork(mode: String, line: String, agency: String?): String? {
+    /** One row per city network (#434, iOS `TrainBrand.Network`): operator, area, mode, lines, colour. A new city is a row,
+     *  taken only from an official source. Lines without an operator name (live map) count inside the area only, stricter. */
+    class Network(val operatorWords: List<String>, val minLat: Double, val minLon: Double, val maxLat: Double, val maxLon: Double,
+                  val mode: String, val hex: String, val line: (String) -> Boolean, val lineWithoutOperator: (String) -> Boolean) {
+        fun contains(p: io.github.elija7580.publit.core.LatLon) = p.lat in minLat..maxLat && p.lon in minLon..maxLon
+    }
+
+    /** Vienna's city buses are "13A", "59B"; regional buses of other operators there are numbers ("200"). */
+    private fun isViennaCityBus(line: String): Boolean {
+        val u = line.uppercase().replace(" ", "")
+        return u.length in 2..3 && u.last().isLetter() && u.dropLast(1).all { it.isDigit() }
+    }
+
+    private fun isBadnerBahn(line: String): Boolean { val u = line.uppercase(); return u == "WLB" || "BADNER" in u }
+
+    val networks: List<Network> by lazy { listOf(
+        Network(listOf("wiener linien"), 48.10, 16.17, 48.33, 16.58, "TRAM", VIENNA_TRAM, { !isBadnerBahn(it) }, { !isBadnerBahn(it) }),
+        Network(listOf("wiener linien"), 48.10, 16.17, 48.33, 16.58, "BUS", VIENNA_BUS, { !it.uppercase().startsWith("N") }, ::isViennaCityBus),
+        Network(listOf("wiener lokalbahnen"), 47.98, 16.17, 48.33, 16.58, "TRAM", VIENNA_BUS, { true }, ::isBadnerBahn),
+    ) }
+
+    /** A city network's colour: by its operator, or, where the data names none (the live map), by an Austrian line in its area. */
+    fun viennaNetwork(mode: String, line: String, agency: String?, country: String? = null, at: io.github.elija7580.publit.core.LatLon? = null): String? {
         val a = (agency ?: "").lowercase()
-        if ("wiener linien" in a) {
-            if (mode == "TRAM") return VIENNA_TRAM
-            if (mode == "BUS" && !line.uppercase().startsWith("N")) return VIENNA_BUS
+        for (n in networks) {
+            if (n.mode != mode) continue
+            if (a.isNotEmpty()) { if (n.operatorWords.any { it in a } && n.line(line)) return n.hex }
+            else if (country == "at" && at != null && n.contains(at) && n.lineWithoutOperator(line)) return n.hex
         }
-        if ("wiener lokalbahnen" in a && mode == "TRAM") return VIENNA_BUS
         return null
     }
 
     /** Null: no brand colour known, the usual fallback by train tier or mode applies. */
-    fun hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?): String? {
+    fun hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?, at: io.github.elija7580.publit.core.LatLon? = null): String? {
         if (mode == "SUBWAY") return if (country(routeId, tripId) == "at") VIENNA_U_BAHN[line.uppercase().replace(" ", "")] else null
-        viennaNetwork(mode, line, agency)?.let { return it }
+        viennaNetwork(mode, line, agency, if (at == null) null else country(routeId, tripId), at)?.let { return it }
         if (mode !in trainModes) return null
         val country = country(routeId, tripId)
         val compact = line.uppercase().replace(" ", "")

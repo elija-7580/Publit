@@ -106,6 +106,22 @@ class VehicleTrack(val id: String, val name: String, val mode: String, val color
 
 /** Turns /map/trips segments into line shapes and vehicle tracks (LiveMap on iOS). */
 object LiveMap {
+    /** Live data this much older than the refresh interval is said on the map (#445, iOS LiveMap.staleGrace). */
+    const val STALE_GRACE_SECONDS = 90L
+
+    /** "Live data from 14:02. Not updated since." once the last good load is a refresh plus the grace old; null while fresh. */
+    fun staleNotice(loadedAt: Instant?, refreshSeconds: Long, now: Instant = Instant.now()): String? {
+        if (loadedAt == null || now.epochSecond - loadedAt.epochSecond < refreshSeconds + STALE_GRACE_SECONDS) return null
+        return io.github.elija7580.publit.core.L10n.f("Live data from %@. Not updated since.", io.github.elija7580.publit.core.Fmt.time(loadedAt))
+    }
+
+    /** Under a vehicle: there is no GPS position, only times; and whose data it is (#455). */
+    fun sourceNote(agency: String?): String {
+        val parts = mutableListOf(io.github.elija7580.publit.core.L10n.t("No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times."))
+        agency?.trim()?.takeIf { it.isNotEmpty() }?.let { parts += io.github.elija7580.publit.core.L10n.f("Data: %@ via Transitous", it) }
+        return parts.joinToString(" ")
+    }
+
     private val excluded = setOf("AIRPLANE")
     private const val MAX_SEGMENT = 200_000.0
     /** 2500 since Dec 2026 (was 1500): buses over a whole city (iOS LiveMap.maxShapes). */
@@ -133,9 +149,9 @@ object LiveMap {
      * Until build 145 trains without a feed colour were one railway blue zoomed out and the mode's colour close
      * in, so the same train was teal in the list and blue on the map. Over a city trams and buses stay grey.
      */
-    fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null): String {
+    fun colorHex(routeColor: String?, mode: String, tier: Tier, line: String? = null, tripId: String? = null, at: LatLon? = null): String {
         // Dec 2026 (after build 146): trams and buses keep their colour over a city too (iOS LiveMap.colorHex).
-        return MapLineStyle(mode, routeColor, line, tripId).lineColors.background
+        return MapLineStyle(mode, routeColor, line, tripId, at).lineColors.background
     }
 
     /** A map segment's line as [RouteStyled], so the map resolves colours like the badges. */
@@ -144,6 +160,7 @@ object LiveMap {
         override val routeColor: String?,
         override val routeShortName: String?,
         override val brandTripId: String?,
+        override val brandPoint: LatLon? = null,
     ) : RouteStyled {
         override val routeTextColor: String? get() = null
         override val displayName: String? get() = null
@@ -361,7 +378,8 @@ object LiveMap {
         for (s in segments) {
             if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || !shows(s.mode, tier, buses)) continue
             val trip = s.trips.firstOrNull() ?: continue
-            val color = colorHex(s.routeColor, s.mode, tier, TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName), trip.tripId)
+            val color = colorHex(s.routeColor, s.mode, tier, TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName), trip.tripId,
+                LatLon(s.from.lat, s.from.lon))
             val way = trackPoints(s, Polyline.decode(s.polyline, precision))
             // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
             // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).

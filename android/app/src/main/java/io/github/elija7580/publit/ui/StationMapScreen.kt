@@ -4,6 +4,7 @@ import androidx.compose.material.icons.filled.Close
 import io.github.elija7580.publit.core.Fmt
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -148,6 +149,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     }
     var layers by remember { mutableStateOf(false) }
     var tracks by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.VehicleTrack>()) }
+    // When the live layer last loaded and how often it refreshes: old live data is said on the map (#445).
+    var liveLoadedAt by remember { mutableStateOf<java.time.Instant?>(null) }
+    var liveRefreshSeconds by remember { mutableStateOf(30L) }
     var shapes by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.LineShape>()) }
     var hubs by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.MapHub>()) }
     var liveHidden by remember { mutableStateOf(false) }
@@ -183,7 +187,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 val tier = if (!overview) io.github.elija7580.publit.data.LiveMap.Tier.DETAIL
                     else if (r.latSpan <= CITY_SPAN) io.github.elija7580.publit.data.LiveMap.Tier.CITY else io.github.elija7580.publit.data.LiveMap.Tier.OVERVIEW
                 val city = tier == io.github.elija7580.publit.data.LiveMap.Tier.CITY
-                if (r.latSpan > MAX_OVERVIEW_SPAN || !wanted) { liveHidden = r.latSpan > MAX_OVERVIEW_SPAN; tracks = emptyList(); shapes = emptyList(); hubs = emptyList(); localLines = 0 }
+                if (r.latSpan > MAX_OVERVIEW_SPAN || !wanted) { liveHidden = r.latSpan > MAX_OVERVIEW_SPAN; tracks = emptyList(); shapes = emptyList(); hubs = emptyList(); localLines = 0; liveLoadedAt = null }
                 else {
                     liveHidden = false
                     val dl = r.latSpan * 0.75; val dn = r.lonSpan * 0.75
@@ -203,6 +207,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                                     (if (overview && r.latSpan <= OVERVIEW_HUB_SPAN) io.github.elija7580.publit.data.LiveMap.hubs(segs, filter, r.latSpan * 111_000, tier) else emptyList())
                             }
                             tracks = snap.tracks; shapes = snap.shapes; hubs = found
+                            liveLoadedAt = java.time.Instant.now()
                             localLines = if (overview) 0 else io.github.elija7580.publit.data.CoverageGuide.localLines(segs)
                             val notice = io.github.elija7580.publit.data.CoverageGuide.notice(r.center)
                             if (!overview && notice != null && io.github.elija7580.publit.data.CoverageGuide.isContradicted(notice, localLines))
@@ -210,7 +215,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                         }
                 }
                 // Zoomed out a dot moves a pixel in minutes: fetch less often, it saves battery and data.
-                delay(if (wide) 120_000 else if (overview) 60_000 else 30_000)
+                liveRefreshSeconds = if (wide) 120L else if (overview) 60L else 30L
+                delay(liveRefreshSeconds * 1000)
             }
         }
     }
@@ -381,6 +387,10 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 }
             } else {
                 ModeChips(ModeGroup.entries.filter { it != ModeGroup.OTHER }, filter.included, filter.isActive, onMap = true) { filter = filter.toggleOnly(it) }
+                if (!liveHidden) io.github.elija7580.publit.data.LiveMap.staleNotice(liveLoadedAt, liveRefreshSeconds, tick)?.let { text ->
+                    Text(text, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally)
+                        .background(ink.surface, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp).testTag("liveStale"))
+                }
                 io.github.elija7580.publit.data.CoverageGuide.notice(region?.center)?.takeIf { n -> !io.github.elija7580.publit.data.CoverageGuide.isContradicted(n, localLines) }?.let { n -> Box(Modifier.align(Alignment.CenterHorizontally)) { CoverageMapNote(n) } }
                 category?.let { c ->
                     val moved = categoryRegion?.let { a -> region?.let { b -> a.center.distanceTo(b.center) > 300 || kotlin.math.abs(a.latSpan - b.latSpan) > a.latSpan * 0.3 } } == true
@@ -434,6 +444,9 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                             Text(L10n.f("Next: %@", v.nextStop), color = ink.muted)
                             Text(if (!v.realTime) L10n.t("Position estimated from the timetable.") else if (v.delayMinutes > 0) L10n.f("+%lld min", v.delayMinutes) else L10n.t("On time"),
                                 color = if (v.delayMinutes > 0) ink.delay else ink.muted, fontSize = 13.sp)
+                            // Never a GPS position: Transitous gives times, Publit places the vehicle between stops (#455, #445).
+                            if (v.realTime) Text(L10n.t("Position estimated from live stop times."), color = ink.muted, fontSize = 13.sp)
+                            Text(io.github.elija7580.publit.data.LiveMap.sourceNote(null), color = ink.muted, fontSize = 12.sp)
                             // You sit in this vehicle: plan on from it. Only while it has not arrived.
                             val ride = vehicleRide?.takeIf { it.first == v.id }?.second
                             if (ride != null) androidx.compose.material3.TextButton({ onPlanFromVehicle?.invoke(ride, v.name) }) {

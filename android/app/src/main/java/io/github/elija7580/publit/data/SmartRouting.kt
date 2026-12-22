@@ -379,8 +379,9 @@ object SmartRouting {
             var j = i + 1; var walk = 0
             while (j < legs.size && !legs[j].isTransit) { walk += legs[j].duration; j++ }
             if (j >= legs.size) break
-            val spare = (legs[j].startTime.epochSecond - legs[i].endTime.epochSecond - walk) / 60.0
             val tw = TransferWalk.of(legs[i], legs.subList(i + 1, j), legs[j])
+            // The way to the platform the router did not walk (#427) comes off the time to spare too.
+            val spare = (legs[j].startTime.epochSecond - legs[i].endTime.epochSecond - walk - tw.platformMeters / PlatformWalk.SPEED) / 60.0
             val (p, src) = chance(legs[i], legs[j], tw, now, history, walkModel, extra)
             var c = Change(legs[i].to.name, legs[i], legs[j], j, walk, spare, p, src, tw)
             if (learned != null && src != Change.Source.ThroughRun) c = c.copy(chance = TripLearning.adjusted(p, TripLearning.key(c), learned))

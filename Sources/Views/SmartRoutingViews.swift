@@ -73,6 +73,8 @@ struct SmartChangesSection: View {
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: RoadTrafficStore.changed)) { _ in trafficReadings += 1 }
+            // Platforms where the change walk ends at the station's middle point (#427): the changes are judged again.
+            .task(id: itinerary.id) { if await StationPlatforms.shared.load(itinerary) { trafficReadings += 1 } }
         }
     }
 }
@@ -127,6 +129,11 @@ struct ChangeChanceRow: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Text(Self.sourceText(change.source))
                 .font(.footnote).foregroundStyle(.secondary)
+            // The feed ends the walk in the middle of the station; the platform is further (#427).
+            if let meters = change.walk?.platformMeters, meters >= PlatformWalk.minimumMeters {
+                Label(L10n.f("About %@ more to the platform than the planned walk (counted)", Fmt.distance(meters: meters)), systemImage: "figure.walk")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             if let minutes = change.trafficMinutes {
                 Label(L10n.f("Traffic on the road: the bus may be up to %lld min late (estimate)", minutes), systemImage: "car.side")
                     .font(.footnote).foregroundStyle(Color.delay)

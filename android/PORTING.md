@@ -686,6 +686,16 @@ So läuft es:
 
 Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, `Views/LiveTripView.swift` (Karte) und `SmartRoutingViews.swift` (Schalter). Android: `data/Reroute.kt` (Grund, Suchorte, Auswahl, Sperrzeit, Texte), `notify/ChangeAlerts.kt` (`RerouteStore`, `RerouteNotifier`; `ChangeRiskNotifier.follow(skip=)` und `changes()`), Aufruf bei jedem Live-Refresh in `TripSession.refresh` vor der Umstiegswarnung, Karte über `AlternativesCard(note=, onKeep=)` in `LiveTrip.kt`, Schalter „Suggest other ways“ in den Smart-Routing-Einstellungen, Test `RerouteTest.kt`. Status: fertig, nur in CI gebaut.
 
+## Zu meinem Flug (#381, 21.12.2026, Thread „Offene Publit-Issues abarbeiten“)
+
+- [x] `data/AirportTable.kt` (erzeugt von `tools/airports/make_airports.py`, wie iOS `AirportTable.swift`), `data/FlightPlan.kt` (iOS `FlightPlan.swift`: `Airport`, `FlightInfo`, Flughafen am Ziel, Vorlaufzeit Schengen/außerhalb/Handgepäck, Suche, Zug-Vergleich, DuckDuckGo-Link). Test `FlightPlanTest`.
+- [x] `ui/FlightViews.kt` (iOS `FlightViews.swift`): `FlightBanner` über den Routen (in `PlanForm`), `FlightSheet`; `PlanViewModel.destinationAirport`/`applyFlight`/`trainInstead`, `PlanState.flight`.
+
+## Live-Daten ehrlich kennzeichnen (#455, #445, 21.12.2026)
+
+- [x] `data/LiveMap.kt`: `staleNotice` (Live-Ebene zu alt), `sourceNote` (kein GPS, Betreiber); `StationMapScreen`: Hinweis oben, Fahrzeug-Karte sagt „Position estimated from live stop times.“ + Hinweis. Test `LiveSourceTest`.
+- [x] #434: `TrainBrand.networks` (Tabelle Betreiber · Gebiet · Verkehrsmittel · Linien · Farbe, iOS gleich), `RouteStyled.brandPoint`; Live-Karte färbt Wiener Tram/Stadtbus/Badner Bahn nach Gebiet. Test `TrainBrandTest`.
+
 ## Offline-Fahrpläne (21.12.2026, Thread „Offline-Routenplanung in Publit einbauen“, Publit PR #479)
 
 Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/OfflineTimetablesView.swift`; Technik in `docs/offline-timetables.md`.
@@ -697,6 +707,14 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 - Anders als iOS: Android kennt „sitzen bleiben“ (`interlineWithPreviousLeg`) nicht; ein im Fahrplan geteilter Zug zeigt zwei Fahrten, zählt aber nicht als Umstieg.
 - Nur kompiliert und Unit-Tests; nicht am Gerät getestet.
 
+## Weg bis zum Bahnsteig (#427, 21.12.2026)
+
+- [x] `data/StationPlatforms.kt` (iOS `StationPlatforms.swift`): `PlatformWalk` (Gleis → Bahnsteig aus OSM, Zusatzmeter), `StationPlatforms` (Overpass, Cache `station-platforms-v1.json`); `TransferWalk.platformMeters`, `SmartRouting.changes` zieht sie von „to spare“ ab; Zeile im `ChangesCard`. Test `PlatformWalkTest`.
+
+## Bahnhofsplan (#443, 22.12.2026, Thread „Offene Publit-Issues abarbeiten“)
+
+- iOS `StationPlanView` ↔ Android `StationPlanSheet` (Bottom Sheet aus `StopScreen`, Zeile `StationPlanRow` nur bei Stationen). Logik `StationPlan`/`StationPlans`/`StationLevels` gleich (data/StationPlan.kt, Test `StationPlanTest` wie iOS `StationPlanTests`).
+- Unterschiede: Android cacht nur im Speicher (pro App-Lauf), From/To als `TextChips` statt Picker, kein Schalter (Android hat keinen „Exit numbers“-Schalter), Aufzug-Marke „⇅“.
 ## Wear OS: Standort auf der Uhr (2026-12-15, Tester-Feedback)
 - [x] `wear/WearActivity.kt`: Die Uhr zeigte „Location is off“, obwohl die App-Berechtigung (auch „Use precise location“) an war. Zwei Ursachen: (1) Auf der Xiaomi Watch 2 Pro war der globale Standort-Schalter der Uhr aus; die App-Berechtigung bleibt dabei erteilt, alle Provider sind aber aus. (2) `locate()` gab nach Zeitüberschreitung `null` zurück und setzte denselben Text wie bei fehlender Freigabe/ausgeschaltetem Standort; außerdem liefen Googles fused provider (bis 13 s) und die eigenen Provider (15 s) nacheinander, und auf Wear OS gibt es keinen `network`-Provider.
 - [x] Jetzt laufen fused und die eigenen Provider gleichzeitig (GPS bei „genau“, dazu der Fused-Provider des Systems; zusammen höchstens 20 s), `getLastKnownLocation` liest je Provider mit `runCatching` (nur grobe Freigabe warf bei GPS und verwarf auch die anderen). „Location is off“ steht bei fehlender Freigabe oder wenn der Standort-Schalter aus ist und kein Provider läuft; sonst zeigt ein fehlender Fix „Try again“. Nur in Debug-Builds (`debuggable`, nicht im Release für Fahrgäste) steht unter „Location is off“ / „Try again“ klein und bei jedem erneuten Versuch aktualisiert, warum es nicht ging (`reason=global location off`, `permission` oder `no fix`, dazu `fine`, `coarse`, `enabled`, `gps`, `fused`, `net`), und während der Suche steht „Waiting for your location…“ unter dem Kreisel.

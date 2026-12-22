@@ -105,6 +105,8 @@ interface RouteStyled {
     val brandAgency: String? get() = null
     /** MOTIS trip ID; it names the feed ("…_at-Railway-…"), so the country of a train without colours. */
     val brandTripId: String? get() = null
+    /** Where the line runs, for a city network's colour when the data names no operator (live map, #434). */
+    val brandPoint: io.github.elija7580.publit.core.LatLon? get() = null
 
     /** The compact, operator-defined line identifier. Never a destination. */
     val lineName: String

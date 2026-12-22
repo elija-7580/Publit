@@ -218,6 +218,12 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                      onMap: (() -> Unit)? = null, onDay: (() -> Unit)? = null, onSections: () -> Unit = {}, onOfflineTimetables: () -> Unit = {}) {
     val ink = LocalInk.current
     val timelines = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean("showTimelines", true)
+    // "To my flight" (#381): the airport whose flight sheet is open.
+    var flightFor by remember { mutableStateOf<io.github.elija7580.publit.data.Airport?>(null) }
+    val flightScope = androidx.compose.runtime.rememberCoroutineScope()
+    flightFor?.let { a ->
+        FlightSheet(a, state.flight?.takeIf { it.from.iata == a.iata }, onSave = { vm.applyFlight(it); flightFor = null }, onClose = { flightFor = null })
+    }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,6 +307,20 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // Upcoming calendar events with a clear place (CalendarPlanSection on iOS).
         if (!state.searched) item("calendar") { CalendarPlanSection(vm, saved) }
         if (!state.searched) item("recents") { RecentSearches(vm) }
+        // Routes to an airport: "To my flight" (#381), arriving early enough for check-in and security.
+        // With a flight entered it sits above the routes (when to leave); the invitation to enter one goes under
+        // them, so the routes stay at the top of the results.
+        val airport = if (state.searched && state.appointment == null) vm.destinationAirport(state) else null
+        val flight = airport?.let { a -> state.flight?.takeIf { it.from.iata == a.iata } }
+        val flightCard: @Composable () -> Unit = {
+            if (airport != null) InkCard {
+                Box(Modifier.padding(vertical = 10.dp)) {
+                    FlightBanner(airport, flight, state.routes,
+                        edit = { flightFor = airport }, compareTrain = { a -> flightScope.launch { vm.trainInstead(a) } })
+                }
+            }
+        }
+        if (airport != null && flight != null) item("flight") { flightCard() }
         if (state.searched && state.appointment != null) item("appointment") { AppointmentBanner(state) }
         item("coverage") {
             fun pt(e: Endpoint?) = when (e) { is Endpoint.At -> e.point; Endpoint.Here -> vm.lastFix; null -> null }
@@ -308,6 +328,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
             CoverageBanner(notices)
         }
         routeResults(state, vm, ink, timelines, onOptions, onMap, onDay = onDay, modeTiles = true, onOfflineTimetables = onOfflineTimetables)
+        if (airport != null && flight == null) item("flightInvite") { flightCard() }
     }
 }
 
@@ -616,6 +637,9 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
     // Exit numbers of the stations the trip leaves on foot ("Take exit B2"); rows redraw when they arrive.
     LaunchedEffect(it.routeKey) { io.github.elija7580.publit.data.StationExits.load(it) }
+    // Platforms where a change walk ends at the station's middle point (#427): the changes are judged again.
+    var platformsLoaded by remember(it.routeKey) { mutableStateOf(0) }
+    LaunchedEffect(it.routeKey) { if (io.github.elija7580.publit.data.StationPlatforms.load(it)) platformsLoaded++ }
     LazyColumn(Modifier.weight(1f).statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -629,7 +653,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         item("map") { MapHero(L10n.t("Route"), title ?: L10n.t("Route")) { m, _ -> RouteMap(it, m) } }
         item("coverage") { CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(it)) }
         item("top") { top() }
-        val changes = io.github.elija7580.publit.data.SmartRouting.changes(it)
+        val changes = if (platformsLoaded >= 0) io.github.elija7580.publit.data.SmartRouting.changes(it) else emptyList()
         if (io.github.elija7580.publit.data.SmartRouting.isEnabled && !it.isDirect) item("felt") {
             val felt = io.github.elija7580.publit.data.SmartRouting.feltMinutes(it).roundToInt()
             Text(L10n.f("Feels like %@", Fmt.duration(felt * 60)) + if (changes.isEmpty()) " · " + L10n.t("No change: nothing to miss") else "",
@@ -843,6 +867,10 @@ private fun ChangesCard(changes: List<io.github.elija7580.publit.data.SmartRouti
                     val v = if (c.source == io.github.elija7580.publit.data.SmartRouting.Change.Source.ThroughRun) L10n.t("Stay on board") else verdict
                     Text("$v · $spare", color = ink.muted, fontSize = 13.sp)
                     Text(changeSource(c.source), color = ink.muted, fontSize = 11.sp)
+                    // The feed ends the walk in the middle of the station; the platform is further (#427).
+                    c.walk?.platformMeters?.takeIf { it >= io.github.elija7580.publit.data.PlatformWalk.MINIMUM_METERS }?.let { m ->
+                        Text(L10n.f("About %@ more to the platform than the planned walk (counted)", Fmt.distance(m)), color = ink.muted, fontSize = 13.sp)
+                    }
                     val b = io.github.elija7580.publit.data.SmartRouting.backup(c.outgoing)
                     if (b != null) {
                         val then = if (i == changes.lastIndex) L10n.f("Arrive %@", Fmt.time(b.arrival, c.outgoing.to.tz)) else L10n.t("still makes the next change")

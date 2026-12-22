@@ -57,6 +57,26 @@ struct PolylineRuler: Sendable {
     }
 }
 
+/// How fresh and where from the live layer is (#445 confidence indicators, #455 positions far off in Tbilisi).
+extension LiveMap {
+    /// Live data this much older than the refresh interval is said on the map (two refreshes missed, or more).
+    static let staleGrace: TimeInterval = 90
+
+    /// "Live data from 14:02. Not updated since." once the last good load is a refresh plus `staleGrace` old
+    /// (the layer refreshes every 30 s close in, every 1–2 min zoomed out); nil while fresh.
+    static func staleNotice(loadedAt: Date?, refreshEvery: TimeInterval, now: Date = .now) -> String? {
+        guard let loadedAt, now.timeIntervalSince(loadedAt) >= refreshEvery + staleGrace else { return nil }
+        return L10n.f("Live data from %@. Not updated since.", Fmt.time(loadedAt))
+    }
+
+    /// Under a vehicle: there is no GPS position, only times; and whose data it is.
+    static func sourceNote(agency: String?) -> String {
+        var parts = [L10n.t("No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.")]
+        if let agency = agency?.trimmingCharacters(in: .whitespaces), !agency.isEmpty { parts.append(L10n.f("Data: %@ via Transitous", agency)) }
+        return parts.joined(separator: " ")
+    }
+}
+
 /// A vehicle drawn on the map at its estimated position.
 struct LiveVehicle: Identifiable, Hashable, Sendable {
     let id: String
@@ -107,6 +127,7 @@ private struct MapLineStyle: RouteStyled {
     let routeShortName: String?
     var displayName: String? { nil }
     let brandTripId: String?
+    var brandPoint: LatLon? = nil
 }
 
 /// The way one vehicle takes through the visible area, stop to stop.
@@ -201,8 +222,8 @@ enum LiveMap {
     /// in, so the same train was teal in the list and blue on the map.
     /// Every tier, trams and buses included: since Dec 2026 (after build 146) the city view no longer
     /// greys them out, Elijá wants the coloured network with its vehicles moving.
-    static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil) -> String {
-        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId).lineColors.background
+    static func colorHex(_ routeColor: String?, mode: String, tier: Tier, line: String? = nil, tripId: String? = nil, at point: LatLon? = nil) -> String {
+        return MapLineStyle(mode: mode, routeColor: routeColor, routeShortName: line, brandTripId: tripId, brandPoint: point).lineColors.background
     }
 
     /// What a tier draws: zoomed out trains (and in a city view metros, trams and, closer in, buses).
@@ -379,7 +400,8 @@ enum LiveMap {
                   s.to.coordinate.isValidCoordinate, s.arrival >= s.departure,
                   let trip = s.trips.first else { continue }
             let color = colorHex(s.routeColor, mode: s.mode, tier: tier,
-                                 line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId)
+                                 line: TransitLabels.clean(trip.routeShortName) ?? TransitLabels.clean(trip.displayName), tripId: trip.tripId,
+                                 at: s.from.coordinate)
             let raw = way.points
             if raw.count <= 2, s.from.coordinate.distance(to: s.to.coordinate) > maxSegmentMeters { continue }
             if isStrayStraight(s, followsTracks: way.followsTracks, tier: tier) { continue }

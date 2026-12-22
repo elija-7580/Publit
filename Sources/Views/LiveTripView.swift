@@ -234,7 +234,10 @@ struct LiveTripView: View {
         }
         .task(id: fasterKey) { await faster.look(key: fasterKey, from: here, trip: trip, options: app.routeOptions) }
         // Exit numbers of the underground stations on the way ("Take exit B2"), from OpenStreetMap.
-        .task(id: it.id) { if await StationExits.shared.load(it) { now = Date() } }
+        .task(id: it.id) {
+            if await StationExits.shared.load(it) { now = Date() }
+            if await StationPlatforms.shared.load(it) { now = Date() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in now = Date() }
         // At the destination the trip ends by itself.
         .onChange(of: finished) { _, done in
