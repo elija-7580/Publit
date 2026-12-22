@@ -8,7 +8,7 @@
 
 Which feeds an area uses, and under which licence, stands in areas.json. Only feeds whose licence allows passing the
 data on are listed there. The feeds come from Transitous' public copies (https://api.transitous.org/gtfs/), and from the
-publisher itself where an entry names a "url".
+publisher itself where an entry names a "url" (with "reader": in another format, see netex.py and cif.py).
 The file format is described in docs/offline-timetables.md; readers: Sources/Offline/OfflinePack.swift and
 android/.../offline/OfflinePack.kt. Needs polars and numpy.
 """
@@ -70,6 +70,36 @@ def download(name, cache, url=None, needed=True):
     if not needed:              # a small publisher's server that is down must not cost the whole country its timetable
         raise ValueError(f"cannot download {url}")
     raise SystemExit(f"cannot download {name}")
+
+
+def timetable(src, name, cache, first, days):
+    """The GTFS file `name` of an entry in areas.json. "reader": the publisher has another format, translated here;
+    "stations": the address of a second file with the places, where the timetable has none."""
+    url, reader = src.get("url"), src.get("reader")
+    needed = not url or src.get("needed", False)
+    if not reader:
+        return download(name, cache, url, needed)
+    target = os.path.join(cache, "read-" + name.replace("/", "_"))
+    if os.path.exists(target):
+        return target
+    raw = download(name + "." + reader, cache, url, needed)
+    try:
+        if reader == "netex":
+            import netex
+            count = netex.convert(raw, target + ".part")
+        elif reader == "cif":
+            import cif
+            count, unknown = cif.convert(raw, download(name + ".stations", cache, src["stations"], needed), target + ".part", first, days)
+            log(name, len(unknown), "places without a position:", sorted(unknown.items(), key=lambda x: -x[1])[:20])
+        else:
+            raise SystemExit(f"{name}: no reader called {reader}")
+        if not count:
+            raise ValueError("no trips")
+    except Exception as e:      # whatever a changed format breaks: write() goes on without this feed, unless it is a large one
+        raise (SystemExit if needed else ValueError)(f"{name}: {reader}: {type(e).__name__} {e}") from e
+    os.replace(target + ".part", target)
+    log(name, count, "trips read from", reader)
+    return target
 
 
 def column_names(head):
@@ -539,7 +569,7 @@ def write(area, out, cache, first, days):
             # As in the routing API's stop IDs: "at_Name.gtfs.zip" → "at-Name_<stop ID>".
             tag = name[:-len(".gtfs.zip")].replace("_", "-", 1)
             try:
-                feed = read_feed(download(name, cache, url, not url or src.get("needed", False)), tag, first, days, area["timezone"], src.get("zone"))
+                feed = read_feed(timetable(src, name, cache, first, days), tag, first, days, area["timezone"], src.get("zone"))
             except (zipfile.BadZipFile, pl.exceptions.PolarsError, AttributeError, ValueError) as e:
                 # One broken feed among hundreds must not cost the whole country its timetable.
                 log(area["id"], tag, "WARNING unreadable:", type(e).__name__, str(e)[:200])
