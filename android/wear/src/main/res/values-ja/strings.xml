@@ -3,7 +3,7 @@
     <string name="refresh">更新</string>
     <string name="waiting_location">位置情報を待っています…</string>
     <string name="location_off">位置情報がオフです</string>
-    <string name="no_departures">近くに発車はありません</string>
+    <string name="no_departures">近くに発車便はありません</string>
     <string name="try_again">再試行</string>
     <string name="updated">%1$s に更新</string>
     <string name="now">今</string>

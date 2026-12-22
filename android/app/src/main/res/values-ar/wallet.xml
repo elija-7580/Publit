@@ -1,6 +1,6 @@
 <resources>
     <string name="wallet_add">إضافة إلى Google Wallet</string>
     <string name="wallet_continue">متابعة</string>
-    <string name="wallet_consent">سيُرسل العنوان والمشغّل والمسار وتواريخ الصلاحية ورمز التذكرة الثابت إلى خدمة التوقيع المُعدّة. تتلقى Google النسخة عند حفظها. احتفظ بالتذكرة الأصلية.</string>
+    <string name="wallet_consent">سيُرسل العنوان والشركة والمسار وتواريخ الصلاحية ورمز التذكرة الثابت إلى خدمة التوقيع المُعدّة. تتلقى Google النسخة عند حفظها. احتفظ بالتذكرة الأصلية.</string>
     <string name="wallet_error">Google Wallet غير متاح الآن. يُرجى المحاولة لاحقًا.</string>
 </resources>
