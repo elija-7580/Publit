@@ -93,7 +93,6 @@ struct OfflineCard: View {
                 .padding(8)
                 .accessibilityIdentifier("offlineCardDismiss")
         }
-        .accessibilityIdentifier("offlineCard")
     }
 
     private var size: String { ByteCountFormatter.string(fromByteCount: Int64(suggestion.bytes), countStyle: .file) }
