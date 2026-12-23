@@ -30,6 +30,11 @@ jobs:
           done
           find . -path "*PNG*" -name "*.png" | head -50
           curl -sL -o "$RUNNER_TEMP/NotoSans-VF.ttf" "https://github.com/google/fonts/raw/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+          # Chinese, Japanese, Korean, Arabic and Thai captions (tools/appstore/compose_langs.py)
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for l in SC TC JP KR; do curl -sfL -o "$RUNNER_TEMP/NotoSans$l-VF.ttf" "$G/notosans${l,,}/NotoSans$l%5Bwght%5D.ttf"; done
+          for l in Arabic Thai; do curl -sfL -o "$RUNNER_TEMP/NotoSans$l-VF.ttf" "$G/notosans${l,,}/NotoSans$l%5Bwdth%2Cwght%5D.ttf"; done
+          sudo apt-get install -qy libfribidi0 > /dev/null
           python3 -m pip install -q pillow pyjwt cryptography requests
       - name: Raw screenshots into docs/appstore/raw
         run: |

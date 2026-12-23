@@ -11,6 +11,8 @@ Each bezel's transparent screen opening is found by flood fill and matches the r
 """
 import sys, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compose_langs as langs  # noqa: E402
 FONT = os.environ.get("FONT", "NotoSans-VF.ttf")
 BEZEL = {
  "iphone": "Bezel-iPhone-18/PNG/iPhone 18 Pro Max/iPhone 18 Pro Max - Black - Portrait.png",
@@ -66,8 +68,14 @@ PLANS = {  # device: [(scene, raw file, bezel kind)]
             ("w-nearby", "nearby"), ("w-gap", "gap")],
 }
 
-def font(size, w):
-    f = ImageFont.truetype(FONT, size); f.set_variation_by_axes([w, 100]); return f
+def font(size, w, lang=None):
+    path = os.path.join(os.path.dirname(FONT), langs.FONTS[lang]) if lang in langs.FONTS else FONT
+    f = ImageFont.truetype(path, size)
+    f.set_variation_by_axes([w, 100][:len(f.get_variation_axes())]); return f
+
+def caption(scene, lang):
+    if lang in langs.CAP: return langs.CAP[lang][scene]
+    return CAP[scene][0:2] if lang == "de" else CAP[scene][2:4]
 
 def glyph(height, ink):
     """The publit P with the yellow dot (docs/brand/glyph.svg)."""
@@ -106,8 +114,9 @@ def device(root, kind, shot):
 
 def wrap(d, text, f, maxw):
     lines, cur = [], ""
-    for word in text.split():
-        t = (cur + " " + word).strip()
+    cjk = "|" in text   # no spaces between words: break only at the marks
+    for word in (text.split("|") if cjk else text.split()):
+        t = cur + word if cjk else (cur + " " + word).strip()
         if d.textlength(t, font=f) <= maxw: cur = t
         else: lines.append(cur); cur = word
     return lines + ([cur] if cur else [])
@@ -120,22 +129,28 @@ def compose(root, src, scene, lang, kind, out):
     k = (W / 1398) if not land else 1.0
     if kind == "watch": k = W / 1398 * 1.25
     c = Image.new("RGB", (W, H), bg); d = ImageDraw.Draw(c)
-    t, s = CAP[scene][0:2] if lang == "de" else CAP[scene][2:4]
+    t, s = caption(scene, lang)
+    rtl = lang in langs.RTL
+    def side(x, w=0): return W - x - w if rtl else x   # mirrored for right-to-left languages
+    def line(x, y, text, f, fill): d.text((side(x), y), text, font=f, fill=fill, anchor="ra" if rtl else "la", **({"direction": "rtl"} if rtl else {}))
     if land: x0, hs, ss, ws, gs, railx, gy, dot_y = 150, 124, 46, 48, 60, 96, 84, 300
     else: x0, hs, ss, ws, gs, railx, gy, dot_y = int(104*k), int(98*k), int(40*k), int(40*k), int(52*k), int(58*k), int(80*k), int(262*k)
     if kind == "watch": gy, dot_y = int(50*k), int(200*k)
+    railx = side(railx)
     d.line([(railx, 0), (railx, dot_y)], fill=ink, width=max(3, int(5*k)))
     rd = max(8, int(17*k)); d.ellipse([railx-rd, dot_y-rd, railx+rd, dot_y+rd], fill=(255, 197, 49))
-    g = glyph(gs, ink); c.paste(g, (x0, gy), g)
-    d.text((x0 + g.width + int(18*k), gy + gs//2), "publit", font=font(ws, 700), fill=ink, anchor="lm")
-    hf, sf = font(hs, 800), font(ss, 450)
+    g = glyph(gs, ink); gap = int(18*k); mark = g.width + gap + int(d.textlength("publit", font=font(ws, 700)))
+    lx = side(x0, mark); c.paste(g, (lx, gy), g)
+    d.text((lx + g.width + gap, gy + gs//2), "publit", font=font(ws, 700), fill=ink, anchor="lm")
+    hf, sf = font(hs, 800, lang), font(ss, 450, lang)
+    lead = 1.35 if lang in ("ar", "th") else 1.2 if lang in langs.CAP else 1.1   # room for marks above and below
     maxw = W - x0 - (int(60*k) if not land else 150)
     y = (gy + int(110*k)) if not land else 210
     if kind == "watch": y = gy + int(90*k)
-    for ln in wrap(d, t, hf, maxw): d.text((x0, y), ln, font=hf, fill=ink); y += int(hs * 1.1)
+    for ln in wrap(d, t, hf, maxw): line(x0, y, ln, hf, ink); y += int(hs * lead)
     if s:
         y += int(38*k) if not land else 30
-        for ln in wrap(d, s, sf, maxw): d.text((x0 + 3, y), ln, font=sf, fill=sub); y += int(ss * 1.42)
+        for ln in wrap(d, s, sf, maxw): line(x0 + 3, y, ln, sf, sub); y += int(ss * max(1.42, lead + 0.2))
     top = y + (int(44*k) if not land else 60)
     dev = device(root, kind, Image.open(src))
     if kind == "watch":
@@ -168,7 +183,8 @@ if __name__ == "__main__":
     raw, root, outdir = sys.argv[1:4]
     only = sys.argv[4:] or list(PLANS)
     for dev in only:
-        for lang in ("en", "de"):
+        for lang in ("en", "de") + (tuple(langs.CAP) if dev == "iphone" else ()):
+            if lang in langs.CAP and not os.path.isdir(f"{raw}/{dev}/{lang}"): continue
             od = f"{outdir}/{dev}/{lang}"; os.makedirs(od, exist_ok=True)
             for i, item in enumerate(PLANS[dev], 1):
                 if item is None: continue
