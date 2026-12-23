@@ -1233,16 +1233,17 @@ final class PublitUITests: XCTestCase {
         nudge(app)
         let offer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Download Cyprus once")).firstMatch
         if !offer.waitForExistence(timeout: timeout) { snap("offline-card-fail"); XCTFail("the card does not offer Cyprus"); return }
-        // Below the search form; with a live trip of an earlier test the bar covers half of it.
+        // Below the search form: with a live trip of an earlier test its bar covers the button, which still counts as
+        // hittable there, and the tap opened the trip.
         let download = app.buttons["offlineCardDownload"].firstMatch
-        if !reveal(download, in: app) { snap("offline-card-fail"); XCTFail("no Download on the card"); return }
+        if !bringUp(download, in: app) { snap("offline-card-fail"); XCTFail("no Download on the card"); return }
         snap("offline-card")
         download.tap()
         let done = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Cyprus is downloaded")).firstMatch
         if !done.waitForExistence(timeout: timeout) { snap("offline-card-download-fail"); XCTFail("Cyprus was not downloaded"); return }
         snap("offline-card-done")
         let all = app.buttons["offlineCardAll"].firstMatch
-        XCTAssertTrue(reveal(all, in: app), "no All countries on the card")
+        XCTAssertTrue(bringUp(all, in: app), "no All countries on the card")
         all.tap()
         XCTAssertTrue(app.navigationBars["Offline timetables"].waitForExistence(timeout: 5), "All countries does not open the list")
     }
