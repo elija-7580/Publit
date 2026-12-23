@@ -281,6 +281,8 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                 }
             }
         }
+        // The timetable of the country you are in, until it is on the phone or the card is closed.
+        if (!state.searched) item("offlineCard") { OfflineCard(vm.lastFix, onAll = onOfflineTimetables) }
         // Saved connections one tap away before a search (iOS PlanStartSections).
         if (!state.searched && favorites != null) item("connections") {
             val fav by favorites.state.collectAsStateWithLifecycle()

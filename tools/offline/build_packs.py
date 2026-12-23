@@ -7,7 +7,8 @@
     python3 build_packs.py --catalog dist/ [--previous old/catalog.json]
 
 Which feeds an area uses, and under which licence, stands in areas.json. Only feeds whose licence allows passing the
-data on are listed there. The feeds come from Transitous' public copies (https://api.transitous.org/gtfs/).
+data on are listed there. The feeds come from Transitous' public copies (https://api.transitous.org/gtfs/), and from the
+publisher itself where an entry names a "url" (with "reader": in another format, see netex.py and cif.py).
 The file format is described in docs/offline-timetables.md; readers: Sources/Offline/OfflinePack.swift and
 android/.../offline/OfflinePack.kt. Needs polars and numpy.
 """
@@ -26,6 +27,7 @@ UNIT = 10                       # seconds per step of a trip's running times
 TRANSFER_METRES = 500           # changes between stops on foot, as the crow flies
 TRANSFER_NEIGHBOURS = 24
 KEEP_SHARE = 0.6                # an edition with fewer trips than this share of the last one is not published
+RAILWAY = ["RAIL", "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN"]
 MODES = ["WALK", "TRAM", "SUBWAY", "RAIL", "BUS", "FERRY", "CABLE_CAR", "AERIAL_LIFT", "FUNICULAR", "HIGHSPEED_RAIL",
          "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN", "COACH", "AIRPLANE", "OTHER"]
 
@@ -48,14 +50,15 @@ def feed_index():
     return {nfc(urllib.parse.unquote(html.unescape(h))): (int(size), date) for h, date, size in found}
 
 
-def download(name, cache):
+def download(name, cache, url=None, needed=True):
+    """The timetable `name` from Transitous, or from the publisher's own address."""
     os.makedirs(cache, exist_ok=True)
-    path = os.path.join(cache, name.replace("/", "_"))
+    path = os.path.join(cache, ("own-" if url else "") + name.replace("/", "_"))
     if os.path.exists(path):
         return path
-    for attempt in range(4):
+    for attempt in range(4 if needed else 2):
         try:
-            req = urllib.request.Request(BASE + urllib.parse.quote(name), headers={"User-Agent": AGENT})
+            req = urllib.request.Request(url or BASE + urllib.parse.quote(name), headers={"User-Agent": AGENT})
             with urllib.request.urlopen(req, timeout=120) as res, open(path + ".part", "wb") as fh:
                 while chunk := res.read(1 << 20):
                     fh.write(chunk)
@@ -64,7 +67,39 @@ def download(name, cache):
         except OSError as e:
             log("retry", name, e)
             time.sleep(5 * (attempt + 1))
+    if not needed:              # a small publisher's server that is down must not cost the whole country its timetable
+        raise ValueError(f"cannot download {url}")
     raise SystemExit(f"cannot download {name}")
+
+
+def timetable(src, name, cache, first, days):
+    """The GTFS file `name` of an entry in areas.json. "reader": the publisher has another format, translated here;
+    "stations": the address of a second file with the places, where the timetable has none."""
+    url, reader = src.get("url"), src.get("reader")
+    needed = not url or src.get("needed", False)
+    if not reader:
+        return download(name, cache, url, needed)
+    target = os.path.join(cache, "read-" + name.replace("/", "_"))
+    if os.path.exists(target):
+        return target
+    raw = download(name + "." + reader, cache, url, needed)
+    try:
+        if reader == "netex":
+            import netex
+            count = netex.convert(raw, target + ".part")
+        elif reader == "cif":
+            import cif
+            count, unknown = cif.convert(raw, download(name + ".stations", cache, src["stations"], needed), target + ".part", first, days)
+            log(name, len(unknown), "places without a position:", sorted(unknown.items(), key=lambda x: -x[1])[:20])
+        else:
+            raise SystemExit(f"{name}: no reader called {reader}")
+        if not count:
+            raise ValueError("no trips")
+    except Exception as e:      # whatever a changed format breaks: write() goes on without this feed, unless it is a large one
+        raise (SystemExit if needed else ValueError)(f"{name}: {reader}: {type(e).__name__} {e}") from e
+    os.replace(target + ".part", target)
+    log(name, count, "trips read from", reader)
+    return target
 
 
 def column_names(head):
@@ -148,8 +183,9 @@ def utc_offset(tz, day):
     return int(dt.datetime(day.year, day.month, day.day, 12, tzinfo=ZoneInfo(tz)).utcoffset().total_seconds())
 
 
-def read_feed(path, tag, first, days, area_tz):
-    """One feed as (stops, routes, trips, times), with times in seconds after the service day began in `area_tz`."""
+def read_feed(path, tag, first, days, area_tz, only_zone=None):
+    """One feed as (stops, routes, trips, times), with times in seconds after the service day began in `area_tz`.
+    `only_zone`: of a feed for all of Europe, only the trips that call at a stop in this time zone."""
     z = zipfile.ZipFile(path)
     services = service_days(z, first, days)
     active = [s for s, b in services.items() if b.any()]
@@ -173,12 +209,18 @@ def read_feed(path, tag, first, days, area_tz):
     trips = table(z, "trips.txt", ["trip_id", "route_id", "service_id", "trip_headsign", "trip_short_name"])
     trips = trips.filter(pl.col("service_id").is_in(active)).unique("trip_id", keep="first", maintain_order=True)
     trips = trips.join(routes.select("route_id", "mode"), on="route_id", how="inner", maintain_order="left").with_row_index("t")
-    stops = table(z, "stops.txt", ["stop_id", "stop_name", "stop_lat", "stop_lon", "parent_station", "platform_code"])
+    stops = table(z, "stops.txt", ["stop_id", "stop_name", "stop_lat", "stop_lon", "parent_station", "platform_code", "stop_timezone"])
     names = dict(zip(stops["stop_id"], stops["stop_name"]))
     stops = stops.filter(pl.col("stop_id").is_not_null()).unique("stop_id", keep="first", maintain_order=True).with_columns(
         pl.col("stop_lat").cast(pl.Float64, strict=False), pl.col("stop_lon").cast(pl.Float64, strict=False),
         pl.coalesce("stop_name", pl.col("parent_station").replace_strict(names, default=None, return_dtype=pl.String), "stop_id").alias("stop_name")).with_row_index("i")
     st = stop_times(z, trips, stops)
+    if only_zone:
+        here = st.join(stops.filter(pl.col("stop_timezone") == only_zone).select("i"), on="i", how="semi").select("t").unique()
+        st = st.join(here, on="t", how="semi", maintain_order="left")
+        trips = trips.join(here, on="t", how="semi", maintain_order="left")
+        if not len(trips):
+            return None
     # Stops without a time lie between two timed ones: spread evenly.
     if st["arr"].null_count():
         st = st.with_columns(pl.col("arr").interpolate().over("t"), pl.col("dep").interpolate().over("t")).drop_nulls(["arr", "dep"])
@@ -220,7 +262,7 @@ def expand_frequencies(trips, st, freq, shift):
     if not len(f):
         return trips, st
     starts = f.select("t", pl.int_ranges("a", "b", pl.col("h")).alias("start")).explode("start").drop_nulls()
-    starts = starts.with_columns((pl.int_range(pl.len(), dtype=pl.UInt32) + len(trips)).cast(pl.UInt32).alias("new"))
+    starts = starts.with_columns((pl.int_range(pl.len(), dtype=pl.UInt32) + trips["t"].max() + 1).cast(pl.UInt32).alias("new"))
     first = st.group_by("t").agg(pl.col("dep").first().alias("d0"))
     more = starts.join(first, on="t").join(st, on="t").with_columns(
         (pl.col("arr") - pl.col("d0") + pl.col("start") + shift).cast(pl.Int32).alias("arr"),
@@ -326,11 +368,13 @@ def build(area, feeds, first, days, built=None):
 
 def without_copies(trips, times, stops, service_list):
     """Regional feeds repeat each other's rides (and the railway's). The same line leaving and arriving at the same
-    minutes at the same places is one ride: later copies only keep the days the first one does not run."""
+    minutes at the same places is one ride: later copies only keep the days the first one does not run. A train is
+    called "C3" by the region and "TER" by the railway: for trains, times and places are enough."""
     ends = times.group_by("trip", maintain_order=True).agg(pl.col("dep").first(), pl.col("arr").last(), pl.col("stop").first().alias("a"), pl.col("stop").last().alias("b"))
     t = trips.join(ends, on="trip", maintain_order="left")
     lat, lon = stops["stop_lat"].to_numpy(), stops["stop_lon"].to_numpy()
     name = t["route_short_name"].fill_null("").str.to_lowercase().str.replace_all(r"[^\p{L}\p{N}]", "")
+    name = pl.select(pl.when(t["mode"].is_in(RAILWAY)).then(pl.lit("railway")).otherwise(name)).to_series()
     keys = t.select("dep", "arr", name.alias("name"))
     groups = keys.with_row_index("row").group_by("dep", "arr", "name").agg("row").filter(pl.col("row").list.len() > 1)["row"].to_list()
     a, b, service = t["a"].to_numpy(), t["b"].to_numpy(), t["service"].to_numpy().copy()
@@ -516,7 +560,8 @@ def write(area, out, cache, first, days):
     index = feed_index()
     feeds, sources = [], []
     for src in area["feeds"]:
-        names = sorted(n for n in index if fnmatch.fnmatchcase(n, nfc(src["file"]) + ".gtfs.zip"))
+        url = src.get("url")
+        names = [src["file"] + ".gtfs.zip"] if url else sorted(n for n in index if fnmatch.fnmatchcase(n, nfc(src["file"]) + ".gtfs.zip"))
         if not names:
             log(area["id"], "WARNING no feed matches", src["file"])
         got = False
@@ -524,7 +569,7 @@ def write(area, out, cache, first, days):
             # As in the routing API's stop IDs: "at_Name.gtfs.zip" → "at-Name_<stop ID>".
             tag = name[:-len(".gtfs.zip")].replace("_", "-", 1)
             try:
-                feed = read_feed(download(name, cache), tag, first, days, area["timezone"])
+                feed = read_feed(timetable(src, name, cache, first, days), tag, first, days, area["timezone"], src.get("zone"))
             except (zipfile.BadZipFile, pl.exceptions.PolarsError, AttributeError, ValueError) as e:
                 # One broken feed among hundreds must not cost the whole country its timetable.
                 log(area["id"], tag, "WARNING unreadable:", type(e).__name__, str(e)[:200])

@@ -51,6 +51,7 @@ jobs:
       - run: |
           pip install -r tools/offline/requirements.txt
           python tools/offline/tests/make_fixture.py
+          python tools/offline/tests/readers.py
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - working-directory: feeds/amtab-gtfsrt/worker

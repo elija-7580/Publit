@@ -18,6 +18,8 @@ struct PlanView: View {
     @State private var comparing = false
     /// "Plan in sections" opened from its tile.
     @State private var planningSections = false
+    /// "All countries" on the card that offers a timetable for offline use.
+    @State private var choosingOffline = false
     /// Every connection of the day (`DayOverviewView`).
     @State private var showingDay = false
     /// "Save as commute" from a route (#444): the connection with the route's time and first line.
@@ -194,6 +196,8 @@ struct PlanView: View {
                     }
                 }
             } else {
+                // The timetable of the country you are in, until it is on the phone or the card is closed.
+                OfflineCardSection { choosingOffline = true }
                 // Home, Work, shortcuts and saved connections, one tap from their routes.
                 PlanStartSections()
                 // Upcoming events with a place, one tap to routes that arrive on time (when turned on).
@@ -258,6 +262,7 @@ struct PlanView: View {
             if route.fromRow { detail(route.itinerary).expands(from: route.id, in: routeRows) } else { detail(route.itinerary) }
         }
         // Stops in between, each section its own way to travel (#144).
+        .navigationDestination(isPresented: $choosingOffline) { OfflineTimetablesView() }
         .navigationDestination(isPresented: $planningSections) {
             // "Arrive by" carries over as "Be there by" at the destination.
             SectionPlanView(model: SectionPlanModel.fromPlan(from: plan.from, vias: plan.vias, to: plan.to,

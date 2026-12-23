@@ -704,6 +704,7 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 - [x] `data/TransitousClient.kt`: ohne Netz, bei HTTP ≥ 500 oder nach `OfflinePatience` antwortet der geladene Fahrplan. Die Antwort geht als JSON zurück, alle Aufrufer bleiben gleich (`OfflineClientTest`).
 - [x] `offline/OfflineAreaStore.kt`, `ui/OfflineTimetablesScreen.kt`: eigener Punkt auf der ersten Seite der Einstellungen (`SettingsCategory.OFFLINE`, seit 22.12.2026); Dateien in `noBackupFilesDir`, entpackt wird schon beim Laden. Löschen über eine Taste statt Wischen.
 - [x] `OfflineNote` auch in Nearby und über den Routen in Plan; `OfflineTimetablesHint` unter einer Suche ohne Netz.
+- [x] `offline/OfflineSuggestion.kt`, `ui/OfflineCard.kt` (22.12.2026, iOS `OfflineSuggestion`, `OfflineCard`): Karte in „Plan“ vor der Suche mit dem Fahrplan des Landes, in dem man ist; „Download“ lädt gleich dort, „All countries“ öffnet die Liste, ✕ schließt sie für dieses Land. Länder und Größen aus `assets/OfflineAreas.json` (gleiche Datei wie iOS). Test `OfflineSuggestionTest`. Wartet bis zu 3 s auf einen Standort, sonst zählt die Region des Handys.
 - Anders als iOS: Android kennt „sitzen bleiben“ (`interlineWithPreviousLeg`) nicht; ein im Fahrplan geteilter Zug zeigt zwei Fahrten, zählt aber nicht als Umstieg.
 - Nur kompiliert und Unit-Tests; nicht am Gerät getestet.
 

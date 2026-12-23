@@ -156,6 +156,7 @@ let core = [
     "Offline/OfflineLibrary.swift",
     "Offline/OfflinePack.swift",
     "Offline/OfflineRouter.swift",
+    "Models/OfflineSuggestion.swift",
     "Stores/OwnTimetableStore.swift",
     "Tickets/WalletPassImport.swift",
     "Tickets/WalletPassUpdates.swift",
@@ -166,7 +167,7 @@ let package = Package(
     name: "Publit",
     platforms: [.macOS(.v14), .iOS(.v17)],
     targets: [
-        .target(name: "Publit", path: "Sources", sources: core, resources: [.copy("Shared/ReleaseNotes.json")]),
+        .target(name: "Publit", path: "Sources", sources: core, resources: [.copy("Shared/ReleaseNotes.json"), .copy("Models/OfflineAreas.json")]),
         .testTarget(
             name: "PublitTests",
             dependencies: ["Publit"],

@@ -1,6 +1,147 @@
 {
  "entries": [
   {
+   "build": 185,
+   "version": "1.3",
+   "date": "2026-12-22",
+   "notes": {
+    "en": [
+     "Plan offers the offline timetable of the country you are in; one tap downloads it, and routes, departures and stop search work there without a network.",
+     "Offline timetables for 36 countries instead of 29: the United Kingdom (buses, trams and the London Underground), Türkiye (Istanbul), Ukraine, Serbia, Albania, Montenegro and Monaco are new.",
+     "More operators offline: SNCF trains, Paris, Lyon and Rennes in France, the Belgian railway, Barcelona and Valencia, Kraków, South Tyrol, Tuscany and Venice, FlixBus, BlaBlaCar Bus and European Sleeper.",
+     "The list of countries starts with the one that has the most departures around you.",
+     "Downloaded countries update themselves every week on Wi-Fi instead of every two weeks."
+    ],
+    "de": [
+     "„Planen“ bietet den Offline-Fahrplan des Landes an, in dem du bist; ein Tipp lädt ihn, und Routen, Abfahrten und Haltestellensuche gehen dort ohne Netz.",
+     "Offline-Fahrpläne für 36 statt 29 Länder: Neu sind das Vereinigte Königreich (Busse, Straßenbahnen und die Londoner U-Bahn), die Türkei (Istanbul), die Ukraine, Serbien, Albanien, Montenegro und Monaco.",
+     "Mehr Betreiber offline: SNCF-Züge, Paris, Lyon und Rennes in Frankreich, die belgische Bahn, Barcelona und Valencia, Krakau, Südtirol, die Toskana und Venedig, FlixBus, BlaBlaCar Bus und European Sleeper.",
+     "Die Länderliste beginnt mit dem Land, das rund um dich die meisten Abfahrten hat.",
+     "Geladene Länder aktualisieren sich im WLAN jede Woche statt alle zwei Wochen."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "arrow.down.circle",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Offline with one tap",
+      "de": "Offline mit einem Tipp",
+      "fr": "Hors ligne en un geste",
+      "it": "Offline con un tocco",
+      "es": "Sin conexión con un toque",
+      "pt-PT": "Offline com um toque",
+      "nl": "Offline met één tik",
+      "pl": "Offline jednym dotknięciem",
+      "uk": "Офлайн одним дотиком",
+      "ro": "Offline dintr-o atingere",
+      "cs": "Offline jedním klepnutím",
+      "sv": "Offline med ett tryck",
+      "el": "Εκτός σύνδεσης με ένα άγγιγμα",
+      "hu": "Offline egy koppintással",
+      "tr": "Tek dokunuşla çevrimdışı",
+      "hr": "Izvan mreže jednim dodirom",
+      "sl": "Brez povezave z enim dotikom",
+      "bg": "Офлайн с едно докосване",
+      "zh-Hans": "一键离线",
+      "zh-Hant": "一鍵離線",
+      "ja": "ワンタップでオフライン",
+      "ko": "한 번 탭으로 오프라인",
+      "ar": "دون اتصال بنقرة واحدة",
+      "th": "ใช้ออฟไลน์ได้ในแตะเดียว"
+     },
+     "text": {
+      "en": "Plan now offers the timetable of the country you are in; once it is downloaded, routes there work without reception.",
+      "de": "„Planen“ bietet dir jetzt den Fahrplan des Landes an, in dem du bist; einmal geladen, gehen Routen dort auch ohne Empfang.",
+      "fr": "L’onglet de planification propose désormais l’horaire du pays où vous êtes ; une fois téléchargé, les trajets y fonctionnent sans réseau.",
+      "it": "La pianificazione ora ti propone l’orario del paese in cui ti trovi; una volta scaricato, i percorsi funzionano lì anche senza rete.",
+      "es": "La planificación te ofrece ahora los horarios del país en el que estás; una vez descargados, las rutas funcionan allí sin cobertura.",
+      "pt-PT": "O planeamento propõe agora o horário do país onde está; depois de transferido, os percursos funcionam lá sem rede.",
+      "nl": "Plannen biedt je nu de dienstregeling aan van het land waar je bent; eenmaal gedownload werken routes daar zonder bereik.",
+      "pl": "Planowanie proponuje teraz rozkład kraju, w którym jesteś; po pobraniu trasy działają tam bez zasięgu.",
+      "uk": "Планування тепер пропонує розклад країни, де ви перебуваєте; після завантаження маршрути там працюють без зв’язку.",
+      "ro": "Planificarea îți oferă acum orarul țării în care te afli; odată descărcat, rutele funcționează acolo fără semnal.",
+      "cs": "Plánování teď nabízí jízdní řád země, ve které jste; po stažení tam trasy fungují i bez signálu.",
+      "sv": "Planeraren erbjuder nu tidtabellen för landet du är i; när den är hämtad fungerar resor där utan täckning.",
+      "el": "Ο σχεδιασμός προτείνει πλέον τα δρομολόγια της χώρας όπου βρίσκεστε· αφού τα κατεβάσετε, οι διαδρομές λειτουργούν εκεί χωρίς σήμα.",
+      "hu": "A tervező most felajánlja annak az országnak a menetrendjét, ahol vagy; letöltés után az útvonalak ott térerő nélkül is működnek.",
+      "tr": "Planlama artık bulunduğunuz ülkenin tarifesini öneriyor; bir kez indirince rotalar orada çekim olmadan da çalışır.",
+      "hr": "Planiranje sada nudi vozni red zemlje u kojoj si; kad ga preuzmeš, rute ondje rade i bez signala.",
+      "sl": "Načrtovanje zdaj ponudi vozni red države, v kateri ste; ko ga prenesete, poti tam delujejo tudi brez signala.",
+      "bg": "Планирането вече предлага разписанието на държавата, в която сте; след изтегляне маршрутите там работят и без обхват.",
+      "zh-Hans": "“规划”现在会提供您所在国家的时刻表；下载一次后，没有信号也能在当地查路线。",
+      "zh-Hant": "「規劃」現在會提供您所在國家的時刻表；下載一次後，沒有訊號也能在當地查路線。",
+      "ja": "経路検索の画面で、今いる国の時刻表をすすめるようになりました。一度ダウンロードすれば圏外でも経路を調べられます。",
+      "ko": "이제 경로 화면에서 지금 있는 나라의 시간표를 권해 드립니다. 한 번 다운로드하면 신호가 없어도 그곳의 경로를 찾을 수 있습니다.",
+      "ar": "يعرض عليك التخطيط الآن جدول مواعيد البلد الذي أنت فيه؛ وبعد تنزيله مرة واحدة تعمل المسارات هناك دون تغطية.",
+      "th": "หน้าวางแผนจะเสนอตารางเวลาของประเทศที่คุณอยู่ ดาวน์โหลดครั้งเดียวแล้วค้นหาเส้นทางที่นั่นได้แม้ไม่มีสัญญาณ"
+     }
+    },
+    {
+     "symbol": "map",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "36 countries, more operators",
+      "de": "36 Länder, mehr Betreiber",
+      "fr": "36 pays, plus d’exploitants",
+      "it": "36 paesi, più operatori",
+      "es": "36 países, más operadores",
+      "pt-PT": "36 países, mais operadores",
+      "nl": "36 landen, meer vervoerders",
+      "pl": "36 krajów, więcej przewoźników",
+      "uk": "36 країн, більше перевізників",
+      "ro": "36 de țări, mai mulți operatori",
+      "cs": "36 zemí, více dopravců",
+      "sv": "36 länder, fler trafikbolag",
+      "el": "36 χώρες, περισσότεροι φορείς",
+      "hu": "36 ország, több szolgáltató",
+      "tr": "36 ülke, daha çok işletmeci",
+      "hr": "36 zemalja, više prijevoznika",
+      "sl": "36 držav, več prevoznikov",
+      "bg": "36 държави, повече превозвачи",
+      "zh-Hans": "36 个国家，更多运营商",
+      "zh-Hant": "36 個國家，更多營運商",
+      "ja": "36か国、さらに多くの事業者",
+      "ko": "36개국, 더 많은 운영사",
+      "ar": "36 بلدًا ومشغّلون أكثر",
+      "th": "36 ประเทศ ผู้ให้บริการมากขึ้น"
+     },
+     "text": {
+      "en": "New offline are British buses, Istanbul, Kyiv, Belgrade, Tirana, Montenegro’s trains and Monaco, plus SNCF trains and Paris in France and the railway in Belgium.",
+      "de": "Neu offline: die Busse in Großbritannien, Istanbul, Kyjiw, Belgrad, Tirana, Montenegros Züge und Monaco, dazu SNCF-Züge und Paris in Frankreich und die Bahn in Belgien.",
+      "fr": "Nouveau hors ligne : les bus britanniques, Istanbul, Kyiv, Belgrade, Tirana, les trains du Monténégro et Monaco, ainsi que les trains SNCF et Paris en France et le rail en Belgique.",
+      "it": "Novità offline: gli autobus britannici, Istanbul, Kyiv, Belgrado, Tirana, i treni del Montenegro e Monaco, oltre ai treni SNCF e Parigi in Francia e alla ferrovia in Belgio.",
+      "es": "Nuevo sin conexión: los autobuses británicos, Estambul, Kyiv, Belgrado, Tirana, los trenes de Montenegro y Mónaco, además de los trenes SNCF y París en Francia y el ferrocarril en Bélgica.",
+      "pt-PT": "Novidades offline: os autocarros britânicos, Istambul, Kyiv, Belgrado, Tirana, os comboios do Montenegro e o Mónaco, além dos comboios SNCF e Paris em França e da ferrovia na Bélgica.",
+      "nl": "Nieuw offline: Britse bussen, Istanbul, Kyiv, Belgrado, Tirana, de treinen van Montenegro en Monaco, plus SNCF-treinen en Parijs in Frankrijk en het spoor in België.",
+      "pl": "Nowe offline: autobusy w Wielkiej Brytanii, Stambuł, Kijów, Belgrad, Tirana, pociągi Czarnogóry i Monako oraz pociągi SNCF i Paryż we Francji i kolej w Belgii.",
+      "uk": "Нове офлайн: автобуси Великої Британії, Стамбул, Київ, Белград, Тирана, потяги Чорногорії та Монако, а також потяги SNCF і Париж у Франції та залізниця в Бельгії.",
+      "ro": "Nou offline: autobuzele britanice, Istanbul, Kiev, Belgrad, Tirana, trenurile din Muntenegru și Monaco, plus trenurile SNCF și Parisul în Franța și calea ferată din Belgia.",
+      "cs": "Nově offline: autobusy ve Velké Británii, Istanbul, Kyjev, Bělehrad, Tirana, vlaky v Černé Hoře a Monako, k tomu vlaky SNCF a Paříž ve Francii a železnice v Belgii.",
+      "sv": "Nytt offline: brittiska bussar, Istanbul, Kyiv, Belgrad, Tirana, Montenegros tåg och Monaco, samt SNCF-tåg och Paris i Frankrike och järnvägen i Belgien.",
+      "el": "Νέα εκτός σύνδεσης: τα βρετανικά λεωφορεία, η Κωνσταντινούπολη, το Κίεβο, το Βελιγράδι, τα Τίρανα, τα τρένα του Μαυροβουνίου και το Μονακό, καθώς και τα τρένα SNCF και το Παρίσι στη Γαλλία και ο σιδηρόδρομος στο Βέλγιο.",
+      "hu": "Új offline: a brit buszok, Isztambul, Kijev, Belgrád, Tirana, Montenegró vonatai és Monaco, továbbá az SNCF vonatai és Párizs Franciaországban, valamint a belga vasút.",
+      "tr": "Çevrimdışı yenilikler: Britanya otobüsleri, İstanbul, Kyiv, Belgrad, Tiran, Karadağ trenleri ve Monako; ayrıca Fransa’da SNCF trenleri ve Paris, Belçika’da demiryolu.",
+      "hr": "Novo izvan mreže: britanski autobusi, Istanbul, Kijev, Beograd, Tirana, vlakovi Crne Gore i Monako, uz vlakove SNCF-a i Pariz u Francuskoj te željeznicu u Belgiji.",
+      "sl": "Novo brez povezave: britanski avtobusi, Istanbul, Kijev, Beograd, Tirana, vlaki Črne gore in Monako ter vlaki SNCF in Pariz v Franciji in železnica v Belgiji.",
+      "bg": "Ново офлайн: британските автобуси, Истанбул, Киев, Белград, Тирана, влаковете на Черна гора и Монако, както и влаковете на SNCF и Париж във Франция и железницата в Белгия.",
+      "zh-Hans": "新增离线数据：英国公交、伊斯坦布尔、基辅、贝尔格莱德、地拉那、黑山火车和摩纳哥，还有法国的 SNCF 列车与巴黎，以及比利时铁路。",
+      "zh-Hant": "新增離線資料：英國公車、伊斯坦堡、基輔、貝爾格勒、地拉那、蒙特內哥羅火車和摩納哥，還有法國的 SNCF 列車與巴黎，以及比利時鐵路。",
+      "ja": "オフラインに、英国のバス、イスタンブール、キーウ、ベオグラード、ティラナ、モンテネグロの鉄道、モナコ、フランスのSNCFの列車とパリ、ベルギーの鉄道が加わりました。",
+      "ko": "영국 버스, 이스탄불, 키이우, 베오그라드, 티라나, 몬테네그로 열차, 모나코와 프랑스의 SNCF 열차 및 파리, 벨기에 철도를 새로 오프라인으로 쓸 수 있습니다.",
+      "ar": "الجديد دون اتصال: حافلات بريطانيا وإسطنبول وكييف وبلغراد وتيرانا وقطارات الجبل الأسود وموناكو، إضافة إلى قطارات SNCF وباريس في فرنسا والسكك الحديدية في بلجيكا.",
+      "th": "ใหม่แบบออฟไลน์: รถบัสในสหราชอาณาจักร อิสตันบูล เคียฟ เบลเกรด ติรานา รถไฟมอนเตเนโกร และโมนาโก รวมถึงรถไฟ SNCF กับปารีสในฝรั่งเศส และรถไฟในเบลเยียม"
+     }
+    }
+   ]
+  },
+  {
    "build": 184,
    "version": "1.3",
    "date": "2026-12-22",
