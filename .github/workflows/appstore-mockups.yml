@@ -38,7 +38,7 @@ jobs:
           set -e
           mkdir -p "$RUNNER_TEMP/bz" && cd "$RUNNER_TEMP/bz"
           curl -sL https://www.7-zip.org/a/7z2301-linux-x64.tar.xz | tar xJ 7zz
-          for n in iPhone-18 iPhone-Duo "iPad-Pro-(M5)" Apple-Watch-Ultra-3-2025; do
+          for n in iPhone-18 iPhone-Duo "iPad-Pro-(M5)" Apple-Watch-Ultra-4-2026; do
             curl -sfL -o b.dmg "https://devimages-cdn.apple.com/design/resources/download/Bezel-$n.dmg"
             ./7zz x -y b.dmg -ir'!*PNG*' > /dev/null; rm b.dmg
           done
