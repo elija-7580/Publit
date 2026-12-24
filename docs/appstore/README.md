@@ -8,7 +8,7 @@ https://developer.apple.com/design/resources/). No drawn or imitated frames, for
 | `mockups/iphone` | iPhone 18 Pro Max, Black | 1320×2868 | 6.9″ iPhone |
 | `mockups/ipad` | iPad Pro (M5) 13″, Space Black, landscape | 2752×2064 | 13″ iPad |
 | `mockups/duo` | iPhone Duo, Night Sky (cover display and unfolded inner display) | 1398×2034, 2853×2007, 2007×2853 | iPhone Duo |
-| `mockups/watch` | Apple Watch Ultra 3, Black, Ocean Band | 422×514 | Apple Watch Ultra |
+| `mockups/watch` | Apple Watch Ultra 4, Black, Ocean Band | 422×514 | Apple Watch Ultra |
 
 Each folder has `en/` and `de/`. The screen opening of every bezel PNG matches the raw screenshot size exactly,
 so the screenshots are placed 1:1.

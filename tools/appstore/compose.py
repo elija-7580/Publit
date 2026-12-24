@@ -20,7 +20,7 @@ BEZEL = {
  "outer":  "Bezel-iPhone-Duo/PNG/iPhone Duo - Night Sky - Outer Closed Portrait.png",
  "innerp": "Bezel-iPhone-Duo/PNG/iPhone Duo - Night Sky - Inner Open Portrait.png",
  "innerl": "Bezel-iPhone-Duo/PNG/iPhone Duo - Night Sky - Inner Open Landscape.png",
- "watch":  "Bezel-Apple-Watch-Ultra-3-2025/PNG/Ocean Band/AW Ultra 3 - Black + Ocean Band Black.png",
+ "watch":  "Bezel-Apple-Watch-Ultra-4-2026/PNG/AW Ultra 4 - Black + Ocean Band Translucent Black.png",
 }
 CANVAS = {"iphone": (1320, 2868), "ipad": (2752, 2064), "outer": (1398, 2034), "innerp": (2007, 2853),
           "innerl": (2853, 2007), "watch": (422 * 3, 514 * 3)}   # watch drawn at 3x, saved at 422x514
@@ -189,6 +189,7 @@ if __name__ == "__main__":
             for i, item in enumerate(PLANS[dev], 1):
                 if item is None: continue
                 scene, name = item[0], item[1]
+                if scene == "passes" and lang in langs.CAP: continue   # the store takes ten, and the banner and seven scenes fill them
                 kind = item[2] if len(item) > 2 else dev
                 p = f"{raw}/{dev}/{lang}/{name}.png"
                 if not os.path.exists(p) and dev == "watch": p = f"{raw}/{dev}/en/{name}.png"  # watch shots are English only
