@@ -61,6 +61,9 @@ try:
         vl = cu.call("GET", f"/v1/appStoreVersions/{nxt['id']}/appStoreVersionLocalizations?limit=50").json().get("data", [])
         have = {l["attributes"]["locale"]: l["id"] for l in vl}
         news = {l["attributes"]["locale"]: l["attributes"].get("whatsNew") for l in vl}
+        # A language another tool created (e.g. the screenshot upload) can lack the support URL,
+        # which App Review requires: fill it there too, never overwrite a link that is set.
+        missing = {l["attributes"]["locale"] for l in vl if not l["attributes"].get("supportUrl")}
         # New languages need a support URL (and get the marketing URL), copied from the existing English page.
         base = next((l["attributes"] for l in vl if l["attributes"]["locale"] in ("en-GB", "en-US")), {})
         links = {k: base.get(k) or d for k, d in (("supportUrl", "https://github.com/elija-7580/Publit/issues"),
@@ -69,9 +72,14 @@ try:
             attrs = {"keywords": t["keywords"], "description": t["description"], "promotionalText": t["promo"]}
             if loc not in have:  # existing languages keep their own links
                 attrs.update(links)
+            elif loc in missing:
+                attrs["supportUrl"] = links["supportUrl"]
             if loc not in have and (news.get("en-GB") or news.get("en-US")):
                 attrs["whatsNew"] = news.get("en-GB") or news.get("en-US")
             upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", nxt["id"], have, loc, attrs)
+        for loc in sorted(missing - set(cfg)):  # languages without aso.json texts still need the link
+            upsert("appStoreVersionLocalizations", "appStoreVersion", "appStoreVersions", nxt["id"], have, loc,
+                   {"supportUrl": links["supportUrl"]})
 except SystemExit as ex:
     cu.log("STOP", str(ex))
 except Exception as ex:
