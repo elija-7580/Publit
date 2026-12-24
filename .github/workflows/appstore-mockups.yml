@@ -6,6 +6,15 @@ name: App Store mockups
 # Runs by hand or on a push whose message contains [mockups].
 on:
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Also replace the screenshots of the version in preparation in App Store Connect"
+        type: boolean
+        default: false
+      locales:
+        description: "Upload only these store languages (space-separated, e.g. ja ko ar-SA; empty = all)"
+        type: string
+        default: ""
   push:
     branches: ["feature/watch**", "main"]
 
@@ -76,11 +85,12 @@ jobs:
           for l in de en; do test -f "$RUNNER_TEMP/keep/$l-08-europe.png" && [ ! -f docs/appstore/mockups/iphone/$l/08-europe.png ] && cp "$RUNNER_TEMP/keep/$l-08-europe.png" docs/appstore/mockups/iphone/$l/08-europe.png; done
           find docs/appstore/mockups -name "*.png" | sort
       - name: Upload to App Store Connect
-        if: ${{ contains(github.event.head_commit.message, '[upload]') }}
+        if: ${{ inputs.upload || contains(github.event.head_commit.message, '[upload]') }}
         env:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
+          LOCALES: ${{ inputs.locales }}
         run: python3 tools/appstore/upload.py; mkdir -p docs/appstore && cp report.txt docs/appstore/upload-report.txt
       - name: Commit mockups and sources
         if: always()

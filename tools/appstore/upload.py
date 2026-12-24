@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replace the App Store screenshots of the current iOS version with docs/appstore/mockups/<device>/<lang>/*.png.
 
-env: KEY_ID, ISSUER_ID, P8 (App Store Connect API key), DEVICES (default: all). Writes report.txt.
+env: KEY_ID, ISSUER_ID, P8 (App Store Connect API key), DEVICES and LOCALES (space-separated, default: all). Writes report.txt.
 """
 import hashlib, io, os, time
 import jwt, requests
@@ -12,6 +12,7 @@ ROOT = "docs/appstore/mockups"
 SRC = {"de-DE": "de", "en-GB": "en", "en-US": "en", "zh-Hant": "zh-Hant", "zh-Hans": "zh-Hans", "ja": "ja", "ko": "ko", "ar-SA": "ar", "th": "th"}
 TYPE = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129", "duo": "APP_IPHONE_DUO", "watch": "APP_WATCH_ULTRA"}
 DEVICES = os.environ.get("DEVICES", "iphone ipad duo watch").split()
+LOCALES = os.environ.get("LOCALES", "").split() or list(SRC)
 out = []
 def log(*a):
     s = " ".join(str(x) for x in a); print(s, flush=True); out.append(s)
@@ -34,6 +35,7 @@ try:
     for dev in DEVICES:
         dtype = TYPE[dev]
         for loc, lang in SRC.items():
+            if loc not in LOCALES: continue
             d = f"{ROOT}/{dev}/{lang}"
             if loc not in locs or not os.path.isdir(d): log("skip", dev, loc); continue
             files = sorted(f for f in os.listdir(d) if f.endswith(".png"))[:10]
