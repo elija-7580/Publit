@@ -147,7 +147,7 @@ fun DepartureTime(st: StopTime, now: Instant, offline: Boolean = false) {
                 minutes < 60 -> {
                     Text(minutes.toString(), fontWeight = FontWeight.Bold, fontSize = 22.sp, color = color, maxLines = 1,
                         style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
-                    Text("min", color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
+                    Text(L10n.t("min"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
                 }
                 else -> Text(Fmt.time(st.departureTime, st.place.tz), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color, maxLines = 1)
             }
