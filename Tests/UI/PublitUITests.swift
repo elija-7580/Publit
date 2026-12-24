@@ -524,7 +524,8 @@ final class PublitUITests: XCTestCase {
                 sleep(6)
                 snap("as-05-map-\(lang)")   // the new map, even if the café filter below gets stuck
                 let field = app.searchFields.firstMatch
-                if field.waitForExistence(timeout: 5) {
+                // The café filter can hang until the test is cut off: only German and English wait for it.
+                if ["de", "en"].contains(lang), field.waitForExistence(timeout: 5) {
                     field.tap()
                     let cafe = app.buttons["category-cafe"]
                     if cafe.waitForExistence(timeout: 5) { cafe.tap(); sleep(8); snap("as-05-map-\(lang)") }

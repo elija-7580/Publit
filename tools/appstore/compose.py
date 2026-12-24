@@ -189,6 +189,7 @@ if __name__ == "__main__":
             for i, item in enumerate(PLANS[dev], 1):
                 if item is None: continue
                 scene, name = item[0], item[1]
+                if scene == "passes" and lang in langs.CAP: continue   # the store takes ten, and the banner and seven scenes fill them
                 kind = item[2] if len(item) > 2 else dev
                 p = f"{raw}/{dev}/{lang}/{name}.png"
                 if not os.path.exists(p) and dev == "watch": p = f"{raw}/{dev}/en/{name}.png"  # watch shots are English only
