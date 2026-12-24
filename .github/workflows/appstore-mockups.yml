@@ -15,6 +15,10 @@ on:
         description: "Upload only these store languages (space-separated, e.g. ja ko ar-SA; empty = all)"
         type: string
         default: ""
+      render:
+        description: "Build the mockups again first (off: upload the committed ones)"
+        type: boolean
+        default: true
   push:
     branches: ["feature/watch**", "main"]
 
@@ -29,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Apple's product bezels, 7-Zip, font
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.render }}
         run: |
           set -e
           mkdir -p "$RUNNER_TEMP/bz" && cd "$RUNNER_TEMP/bz"
@@ -46,6 +51,7 @@ jobs:
           sudo apt-get install -qy libfribidi0 > /dev/null
           python3 -m pip install -q pillow pyjwt cryptography requests
       - name: Raw screenshots into docs/appstore/raw
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.render }}
         run: |
           set -e
           R=docs/appstore/raw
@@ -66,6 +72,7 @@ jobs:
           fi
           find $R -name "*.png" | wc -l
       - name: Compose
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.render }}
         run: |
           set -e
           # The Europe coverage slide has no device: keep it across the rebuild.
@@ -91,7 +98,7 @@ jobs:
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
           LOCALES: ${{ inputs.locales }}
-        run: python3 tools/appstore/upload.py; mkdir -p docs/appstore && cp report.txt docs/appstore/upload-report.txt
+        run: python3 -m pip install -q pillow pyjwt cryptography requests && python3 tools/appstore/upload.py; mkdir -p docs/appstore && cp report.txt docs/appstore/upload-report.txt
       - name: Commit mockups and sources
         if: always()
         run: |
