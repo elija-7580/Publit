@@ -95,7 +95,7 @@ struct NextChangeCard: View {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(verbatim: "\(max(0, info.spareSeconds / 60))").font(.title2.weight(.heavy).monospacedDigit())
                             .foregroundStyle(tint == .secondary ? Color.ink : tint)
-                        Text(verbatim: "min").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        Text("min").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
                     }
                     .accessibilityHidden(true)
                 }

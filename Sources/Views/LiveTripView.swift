@@ -1682,7 +1682,7 @@ private struct TilePager: View {
                 Text(verbatim: "\(left)").font(.system(size: 34, weight: .heavy).monospacedDigit())
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.snappy, value: left)
-                Text(verbatim: "min").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                Text("min").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
             }
         }
     }

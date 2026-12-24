@@ -52,7 +52,7 @@ struct RideGlanceCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text(verbatim: "\(minutesLeft)").font(.title3.weight(.heavy).monospacedDigit())
                             .contentTransition(.numericText(countsDown: true))
-                        Text(verbatim: "min").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                        Text("min").font(.caption.weight(.bold)).foregroundStyle(.secondary)
                     }
                     .fixedSize()
                 }

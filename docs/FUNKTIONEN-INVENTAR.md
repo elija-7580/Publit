@@ -257,11 +257,11 @@
 
 ## `Sources/Views/LiveTripChanges.swift`
 - Views: `NextChangeCard`, `LiveChangeRow`
-- Sichtbare Texte: Stay on board · Safe change · Change should work · Risky change · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Change at %@
+- Sichtbare Texte: Stay on board · Safe change · Change should work · Risky change · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · Change at %@ · min
 
 ## `Sources/Views/LiveTripView.swift`
 - Views: `LiveTripView`, `GuideStopRow`, `ExitMark`, `GuideMap`, `TurnCard`, `HeadingRow`, `PlatformChangeLabel`, `AlternativeRow`, `TilePager`
-- Sichtbare Texte: Trip · No connections found. · You seem to be off the route. · Missed it? · Connection cancelled · Got off · Kept on this ride because you are still on board. · Still on board · Late and the trip moved on? Keep the ride on screen until you get off. · Get off at %@ · Faster · Trip overview · Route details · Board here · Show on map · Walk faster to make it. · At the stop, Publit switches to the ride by itself. · In %@ · Directions · +%lld min · On time · Rail replacement bus · This trip is cancelled. · Next stop · in %@ · Line %@: all stops and map · You have arrived · Arrive at %@ · Destination in %@ · End trip · Map style · 3D terrain and buildings · More · Turn off spoken directions · Turn on spoken directions · Backup: %@ at %@ · Your change at %@ may not work. · Your change at %@ may not work (%lld %%). · Departs in %lld min · Departs now · Departed %@ · Board at %@ · Now at %@ · Next: %@ · Take %@ towards %@ · Take %@ · Get off here · Pl. %@ · Stop turning the map · Turn the map with you · Back to now · Follow my location · Take exit %@ · No compass: the arrow has north at the top. · Your trip: arrive %@ · Looking for the next connection… · No other connection found right now. · Keep my trip · Fewer connections · Other connections · New route from here · Walk · Arrive %@ · Switch · Switch to this connection · Earlier connections · Change at %@ · now
+- Sichtbare Texte: Trip · No connections found. · You seem to be off the route. · Missed it? · Connection cancelled · Got off · Kept on this ride because you are still on board. · Still on board · Late and the trip moved on? Keep the ride on screen until you get off. · Get off at %@ · Faster · Trip overview · Route details · Board here · Show on map · Walk faster to make it. · At the stop, Publit switches to the ride by itself. · In %@ · Directions · +%lld min · On time · Rail replacement bus · This trip is cancelled. · Next stop · in %@ · Line %@: all stops and map · You have arrived · Arrive at %@ · Destination in %@ · End trip · Map style · 3D terrain and buildings · More · Turn off spoken directions · Turn on spoken directions · Backup: %@ at %@ · Your change at %@ may not work. · Your change at %@ may not work (%lld %%). · Departs in %lld min · Departs now · Departed %@ · Board at %@ · Now at %@ · Next: %@ · Take %@ towards %@ · Take %@ · Get off here · Pl. %@ · Stop turning the map · Turn the map with you · Back to now · Follow my location · Take exit %@ · No compass: the arrow has north at the top. · Your trip: arrive %@ · Looking for the next connection… · No other connection found right now. · Keep my trip · Fewer connections · Other connections · New route from here · Walk · Arrive %@ · Switch · Switch to this connection · Earlier connections · Change at %@ · now · min
 
 ## `Sources/Views/LostTimeSection.swift`
 - Views: `LostTimeSection`
@@ -351,7 +351,7 @@
 
 ## `Sources/Views/RideGlanceCard.swift`
 - Views: `RideGlanceCard`
-- Sichtbare Texte: Next stop · Board at %@ · Now at %@ · Next: %@
+- Sichtbare Texte: Next stop · min · Board at %@ · Now at %@ · Next: %@
 
 ## `Sources/Views/RouteMapFocus.swift`
 - Views: `ChangePointMark`, `RouteMapScreen`, `RouteStepCard`
