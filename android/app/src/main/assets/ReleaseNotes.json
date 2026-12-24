@@ -1,6 +1,140 @@
 {
  "entries": [
   {
+   "build": 186,
+   "version": "1.3",
+   "date": "2026-12-24",
+   "notes": {
+    "en": [
+     "During a trip, “Earlier connections” lists connections that left in the last minutes, for when you caught an earlier train than planned.",
+     "Android: offline timetables can be downloaded again; before, every country stopped with “The download was incomplete”."
+    ],
+    "de": [
+     "Während der Fahrt zeigt „Frühere Verbindungen“ Verbindungen, die in den letzten Minuten abgefahren sind, falls du einen früheren Zug erwischt hast als geplant.",
+     "Android: Offline-Fahrpläne lassen sich wieder herunterladen; vorher brach jedes Land mit „Der Download war unvollständig“ ab."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "clock.arrow.circlepath",
+     "platforms": [
+      "ios",
+      "android"
+     ],
+     "title": {
+      "en": "Earlier connections",
+      "de": "Frühere Verbindungen",
+      "fr": "Correspondances plus tôt",
+      "it": "Collegamenti precedenti",
+      "es": "Conexiones anteriores",
+      "pt-PT": "Ligações anteriores",
+      "nl": "Eerdere verbindingen",
+      "pl": "Wcześniejsze połączenia",
+      "uk": "Раніші сполучення",
+      "ro": "Legături mai devreme",
+      "cs": "Dřívější spoje",
+      "sv": "Tidigare förbindelser",
+      "el": "Προηγούμενες συνδέσεις",
+      "hu": "Korábbi járatok",
+      "tr": "Daha erken bağlantılar",
+      "hr": "Raniji spojevi",
+      "sl": "Zgodnejše povezave",
+      "bg": "По-ранни връзки",
+      "zh-Hans": "更早的车次",
+      "zh-Hant": "更早的班次",
+      "ja": "早い便",
+      "ko": "이전 연결편",
+      "ar": "رحلات أبكر",
+      "th": "เที่ยวที่เร็วกว่า"
+     },
+     "text": {
+      "en": "Caught an earlier train than planned? During the trip you can now pick a connection that left a few minutes ago.",
+      "de": "Einen früheren Zug erwischt als geplant? Während der Fahrt kannst du jetzt auch eine Verbindung wählen, die vor ein paar Minuten abgefahren ist.",
+      "fr": "Vous avez pris un train plus tôt que prévu ? Pendant le trajet, vous pouvez désormais choisir une correspondance partie il y a quelques minutes.",
+      "it": "Hai preso un treno prima del previsto? Durante il viaggio ora puoi scegliere un collegamento partito pochi minuti fa.",
+      "es": "¿Has cogido un tren antes de lo previsto? Durante el viaje ya puedes elegir una conexión que salió hace unos minutos.",
+      "pt-PT": "Apanhou um comboio mais cedo do que o previsto? Durante a viagem já pode escolher uma ligação que partiu há poucos minutos.",
+      "nl": "Een eerdere trein gehaald dan gepland? Tijdens de reis kun je nu ook een verbinding kiezen die een paar minuten geleden vertrok.",
+      "pl": "Złapałeś wcześniejszy pociąg niż planowałeś? W trakcie podróży możesz teraz wybrać połączenie, które odjechało kilka minut temu.",
+      "uk": "Сіли на раніший поїзд, ніж планували? Під час поїздки тепер можна вибрати сполучення, що вирушило кілька хвилин тому.",
+      "ro": "Ai prins un tren mai devreme decât plănuiai? În timpul călătoriei poți alege acum o legătură plecată acum câteva minute.",
+      "cs": "Stihli jste dřívější vlak, než jste plánovali? Během cesty teď můžete vybrat i spoj, který odjel před pár minutami.",
+      "sv": "Hann du ett tidigare tåg än planerat? Under resan kan du nu välja en förbindelse som gick för några minuter sedan.",
+      "el": "Προλάβατε νωρίτερο τρένο από το προγραμματισμένο; Κατά τη διαδρομή μπορείτε πλέον να επιλέξετε σύνδεση που έφυγε πριν από λίγα λεπτά.",
+      "hu": "Korábbi vonatot értél el a tervezettnél? Utazás közben most már olyan járatot is választhatsz, amely néhány perce indult.",
+      "tr": "Planladığınızdan daha erken bir trene mi bindiniz? Yolculuk sırasında artık birkaç dakika önce kalkmış bir bağlantıyı da seçebilirsiniz.",
+      "hr": "Uhvatio si raniji vlak nego što si planirao? Tijekom putovanja sada možeš odabrati i spoj koji je krenuo prije nekoliko minuta.",
+      "sl": "Si ujel zgodnejši vlak, kot si načrtoval? Med potjo lahko zdaj izbereš tudi povezavo, ki je odpeljala pred nekaj minutami.",
+      "bg": "Хванахте по-ранен влак от планираното? По време на пътуването вече можете да изберете връзка, тръгнала преди няколко минути.",
+      "zh-Hans": "赶上了比计划更早的列车？行程中现在也可以选择几分钟前已出发的车次。",
+      "zh-Hant": "趕上了比計畫更早的列車？行程中現在也可以選擇幾分鐘前已出發的班次。",
+      "ja": "予定より早い列車に乗れたときは、移動中に数分前に出発した便も選べるようになりました。",
+      "ko": "계획보다 이른 열차를 탔나요? 이제 이동 중에 몇 분 전에 출발한 연결편도 고를 수 있습니다.",
+      "ar": "ركبت قطارًا أبكر مما خططت؟ يمكنك الآن أثناء الرحلة اختيار رحلة غادرت قبل بضع دقائق.",
+      "th": "ขึ้นรถไฟได้เร็วกว่าที่วางแผนไว้ใช่ไหม ตอนนี้ระหว่างเดินทางคุณเลือกเที่ยวที่เพิ่งออกไปเมื่อไม่กี่นาทีก่อนได้แล้ว"
+     }
+    },
+    {
+     "symbol": "arrow.down.circle",
+     "platforms": [
+      "android"
+     ],
+     "title": {
+      "en": "Offline timetables download again",
+      "de": "Offline-Fahrpläne laden wieder",
+      "fr": "Les horaires hors ligne se téléchargent à nouveau",
+      "it": "Gli orari offline si scaricano di nuovo",
+      "es": "Los horarios sin conexión vuelven a descargarse",
+      "pt-PT": "Os horários offline voltam a transferir",
+      "nl": "Offline dienstregelingen downloaden weer",
+      "pl": "Rozkłady offline znów się pobierają",
+      "uk": "Офлайн-розклади знову завантажуються",
+      "ro": "Orarele offline se descarcă din nou",
+      "cs": "Offline jízdní řády se znovu stahují",
+      "sv": "Offline-tidtabeller laddas ner igen",
+      "el": "Τα δρομολόγια εκτός σύνδεσης κατεβαίνουν ξανά",
+      "hu": "Az offline menetrendek újra letölthetők",
+      "tr": "Çevrimdışı tarifeler yeniden iniyor",
+      "hr": "Izvanmrežni vozni redovi opet se preuzimaju",
+      "sl": "Vozni redi brez povezave se spet prenašajo",
+      "bg": "Офлайн разписанията отново се изтеглят",
+      "zh-Hans": "离线时刻表又能下载了",
+      "zh-Hant": "離線時刻表又能下載了",
+      "ja": "オフライン時刻表を再びダウンロード可能",
+      "ko": "오프라인 시간표 다시 다운로드 가능",
+      "ar": "الجداول دون اتصال تُنزَّل من جديد",
+      "th": "ดาวน์โหลดตารางเวลาออฟไลน์ได้อีกครั้ง"
+     },
+     "text": {
+      "en": "On Android no country could be downloaded; that is fixed.",
+      "de": "Auf Android ließ sich kein Land herunterladen; das ist behoben.",
+      "fr": "Sur Android, aucun pays ne pouvait être téléchargé ; c’est corrigé.",
+      "it": "Su Android non si poteva scaricare nessun Paese; ora è risolto.",
+      "es": "En Android no se podía descargar ningún país; ya está solucionado.",
+      "pt-PT": "No Android não era possível transferir nenhum país; já está corrigido.",
+      "nl": "Op Android kon geen enkel land worden gedownload; dat is opgelost.",
+      "pl": "Na Androidzie nie dało się pobrać żadnego kraju; to już naprawione.",
+      "uk": "На Android не вдавалося завантажити жодної країни; це виправлено.",
+      "ro": "Pe Android nu se putea descărca nicio țară; problema e rezolvată.",
+      "cs": "Na Androidu nešlo stáhnout žádnou zemi; to je opraveno.",
+      "sv": "På Android gick det inte att ladda ner något land; det är åtgärdat.",
+      "el": "Στο Android δεν κατέβαινε καμία χώρα· αυτό διορθώθηκε.",
+      "hu": "Androidon egyetlen országot sem lehetett letölteni; ez javítva van.",
+      "tr": "Android’de hiçbir ülke indirilemiyordu; bu düzeltildi.",
+      "hr": "Na Androidu se nije mogla preuzeti nijedna zemlja; to je popravljeno.",
+      "sl": "Na Androidu ni bilo mogoče prenesti nobene države; to je odpravljeno.",
+      "bg": "На Android не можеше да се изтегли нито една държава; това е поправено.",
+      "zh-Hans": "在 Android 上之前无法下载任何国家，现已修复。",
+      "zh-Hant": "在 Android 上先前無法下載任何國家，現已修正。",
+      "ja": "Android でどの国もダウンロードできなかった問題を修正しました。",
+      "ko": "Android에서 어떤 국가도 다운로드되지 않던 문제를 고쳤습니다.",
+      "ar": "على Android لم يكن بالإمكان تنزيل أي بلد؛ تم إصلاح ذلك.",
+      "th": "บน Android ดาวน์โหลดประเทศใดไม่ได้เลย ตอนนี้แก้ไขแล้ว"
+     }
+    }
+   ]
+  },
+  {
    "build": 185,
    "version": "1.3",
    "date": "2026-12-22",

@@ -310,6 +310,24 @@ enum TripAlternative {
             .prefix(limit))
     }
 
+    /// How far back "Earlier connections" looks (#486): long enough for the run before the planned one.
+    static let earlierLookBack: TimeInterval = 20 * 60
+
+    /// Searched from this long before now when asked for earlier connections (#486).
+    static func earlierSearchTime(at now: Date) -> Date { now.addingTimeInterval(-earlierLookBack) }
+
+    /// Connections whose first ride left in the last minutes or leaves now (#486): you may already sit in an
+    /// earlier vehicle than planned, which the search for those you can still catch leaves out. The most recent
+    /// departure first, each route once.
+    static func earlierChoices(_ options: [Itinerary], at now: Date, limit: Int = 5) -> [Itinerary] {
+        let from = earlierSearchTime(at: now), until = now.addingTimeInterval(30)
+        func leaves(_ it: Itinerary) -> Date { it.firstTransitLeg?.startTime ?? it.startTime }
+        return Array(options.uniqueRoutes
+            .filter { !$0.isCancelled && $0.firstTransitLeg != nil && leaves($0) >= from && leaves($0) <= until }
+            .sorted { leaves($0) > leaves($1) }
+            .prefix(limit))
+    }
+
     /// A better stop is only worth a word when it gets you there at least this much earlier.
     static let fasterMustSave: TimeInterval = 3 * 60
     /// In the last minutes before the vehicle leaves nobody turns round for another stop.

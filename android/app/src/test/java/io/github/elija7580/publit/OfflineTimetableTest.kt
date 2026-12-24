@@ -292,6 +292,18 @@ class OfflineTimetableTest {
         refused("<html>not found</html>".toByteArray())
     }
 
+    /** #487: country ids have two letters, and the file a download goes to must still be made, next to the others. */
+    @Test fun downloadFileForATwoLetterCountry() {
+        val dir = Files.createTempDirectory("offline-part").toFile().also { it.deleteOnExit() }
+        val first = OfflineDownload.partFile(dir, "al")
+        val second = OfflineDownload.partFile(dir, "al")
+        assertEquals(dir, first.parentFile)
+        assertEquals("part", first.extension)
+        assertTrue(first.name.startsWith("al-"))
+        assertNotEquals(first, second)
+        first.delete(); second.delete()
+    }
+
     @Test fun catalogueEntry() {
         val text = """{"id":"at","name":"Austria","country":"AT","timezone":"Europe/Vienna","firstDay":"2026-12-20","days":92,"validUntil":"2027-03-21","built":"2026-12-21T21:08:23Z","stops":5,"lines":4,"trips":3,"sources":["A"],"partial":false,"box":[46.5,9.4,50.2,16.9],"file":"at-20261221.pot","format":1,"bytes":10,"unpacked":20,"sha256":"ab"}"""
         val at = Json.decodeFromString(OfflineArea.serializer(), text)
