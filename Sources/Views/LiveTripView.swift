@@ -1436,10 +1436,11 @@ struct AlternativeRow: View {
     private func searchEarlier() async {
         guard let from, let dest = trip.itinerary.legs.last?.to else { earlierTried = true; return }
         searchingEarlier = true
-        defer { searchingEarlier = false; earlierTried = true }
+        let tripId = trip.itinerary.id
+        // After a switch mid-search the new trip starts afresh (`.task(id:)`), with its own button.
+        defer { if tripId == trip.itinerary.id { searchingEarlier = false; earlierTried = true } }
         // From the same place and time as the search above: the stop of a shaky change at its time, else here now.
         let now = time ?? .now
-        let tripId = trip.itinerary.id
         guard let res = try? await TransitousClient.shared.plan(from: from, to: dest.coordinate,
                                                                  time: TripAlternative.earlierSearchTime(at: now), arriveBy: false,
                                                                  options: app.routeOptions,
