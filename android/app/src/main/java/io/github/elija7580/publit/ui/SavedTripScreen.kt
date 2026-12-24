@@ -178,8 +178,9 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
     var options by remember { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
     var showAll by remember { mutableStateOf(false) }
     // #486: connections that left in the last minutes, for when you caught an earlier vehicle than planned.
-    var earlier by remember { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
-    var searchingEarlier by remember { mutableStateOf(false) }
+    // Keyed on the trip as it is: after "Switch" the earlier ones were found for the one before.
+    var earlier by remember(trip.id, trip.itinerary.routeKey) { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
+    var searchingEarlier by remember(trip.id, trip.itinerary.routeKey) { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val dest = trip.itinerary.legs.lastOrNull()?.to
     LaunchedEffect(here == null, trip.id, offered == null) {
@@ -212,9 +213,9 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                         searchingEarlier = true
                         scope.launch {
                             val now = java.time.Instant.now()
-                            val found = runCatching {
+                            val found = try {
                                 client.plan(here, dest.coordinate, io.github.elija7580.publit.data.TripAlternative.earlierSearchTime(now), false).itineraries
-                            }.getOrDefault(emptyList())
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
                             earlier = io.github.elija7580.publit.data.TripAlternative.earlierChoices(found, now).filter { it.routeKey !in known }
                             searchingEarlier = false
                         }

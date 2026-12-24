@@ -1357,7 +1357,11 @@ struct AlternativeRow: View {
             if offered == nil { earlierSection }
         }
         .padding(.vertical, 4)
-        .task(id: trip.itinerary.id) { if offered == nil { await search() } }
+        .task(id: trip.itinerary.id) {
+            // Another trip (after "Switch"): the earlier ones were found for the one before.
+            earlier = []; earlierTried = false; searchingEarlier = false
+            if offered == nil { await search() }
+        }
     }
 
     @ViewBuilder private func choice(_ option: Itinerary, primary: Bool) -> some View {
@@ -1433,13 +1437,16 @@ struct AlternativeRow: View {
         guard let from, let dest = trip.itinerary.legs.last?.to else { earlierTried = true; return }
         searchingEarlier = true
         defer { searchingEarlier = false; earlierTried = true }
-        let now = Date.now
+        // From the same place and time as the search above: the stop of a shaky change at its time, else here now.
+        let now = time ?? .now
+        let tripId = trip.itinerary.id
         guard let res = try? await TransitousClient.shared.plan(from: from, to: dest.coordinate,
                                                                  time: TripAlternative.earlierSearchTime(at: now), arriveBy: false,
                                                                  options: app.routeOptions,
                                                                  stops: PlanStops(from: nil, to: dest.stopId)) else { return }
         let known = Set(choices.map(\.routeKey))
         let enriched = await LiveOverlay.apply(res.itineraries, budget: 3)
+        guard tripId == trip.itinerary.id else { return }
         earlier = TripAlternative.earlierChoices(enriched, at: now).filter { !known.contains($0.routeKey) }
     }
 
