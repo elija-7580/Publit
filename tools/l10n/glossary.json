@@ -716,5 +716,27 @@
       "https://support.apple.com/uk-ua/guide/shortcuts/apd096cd65c6/ios",
       "https://support.apple.com/uk-ua/guide/iphone/iph28f50d10d/27/ios/27"
     ]
+  },
+  "pt-PT": {
+    "transfer / change": "transbordo",
+    "track": "linha",
+    "platform": "cais",
+    "bus bay": "cais de embarque",
+    "stop": "paragem",
+    "departure": "partida",
+    "delay": "atraso",
+    "cancelled": "suprimido (comboio) / cancelado",
+    "onward connection": "ligação",
+    "ticket": "bilhete",
+    "route / connection": "percurso",
+    "live / real-time": "em tempo real",
+    "_sources": [
+      "https://www.cp.pt/StaticFiles/Passageiros/5_informacao/informacao_util/condicoes_gerais_transporte/condicoes-gerais-transporte.pdf",
+      "https://www.metrolisboa.pt/viajar/campo-grande-linha-verde/",
+      "https://www.carris.pt/viaje/informacao/aplicacoes/",
+      "https://support.apple.com/pt-pt/111112"
+    ],
+    "Wallet pass": "cartão da Carteira",
+    "commute": "trajeto habitual"
   }
 }
