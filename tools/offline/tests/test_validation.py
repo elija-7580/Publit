@@ -11,9 +11,9 @@ import unittest
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from oracle import Network, Query, start
+from oracle import Network, Query, Stop, start
 from validate import invalid
-from compare import classify, rounded_source, unsafe
+from compare import classify, limited_walks, rounded_source, unsafe
 
 
 class ValidationTests(unittest.TestCase):
@@ -92,6 +92,23 @@ class ValidationTests(unittest.TestCase):
             self.assertTrue(unsafe({**counts, key: 1}))
         self.assertTrue(unsafe(dict(reachable=60)))
         self.assertTrue(unsafe(dict(checked=120)))
+
+    def test_diagnostic_neighbour_limit_does_not_change_raw_graph(self):
+        class Crowd:
+            stops = [Stop(str(i), 48.0 + (i // 25)*.003, 16, '', '') for i in range(50)]
+
+            def walks(self, i):
+                return [(j, 400) for j in range(len(self.stops)) if j != i]
+
+            def changes(self, i, back):
+                return [(i, 0), *self.walks(i)]
+
+        crowd = Crowd()
+        limited = limited_walks(crowd)
+        self.assertIn(25, dict(crowd.changes(0, False)))
+        self.assertNotIn(25, dict(limited.changes(0, False)))
+        self.assertNotIn(0, dict(limited.changes(25, True)))
+        self.assertIn(1, dict(limited.changes(0, False)))
 
     def test_unequal_routes_with_same_optimum_do_not_pass_parity(self):
         row = dict(journeys=[self.good], missing_stops=False)

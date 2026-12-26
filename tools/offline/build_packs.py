@@ -14,6 +14,7 @@ android/.../offline/OfflinePack.kt. Needs polars and numpy.
 """
 import argparse, datetime as dt, fnmatch, hashlib, html, io, json, os, re, shutil, struct, sys, tempfile, time, unicodedata, urllib.parse
 import urllib.request, zipfile, zlib
+from collections import Counter
 import numpy as np
 import polars as pl
 
@@ -27,7 +28,7 @@ UNIT = 10                       # seconds per step of a trip's running times
 TRANSFER_METRES = 500           # changes between stops on foot, as the crow flies
 TRANSFER_NEIGHBOURS = 24
 KEEP_SHARE = 0.6                # an edition with fewer trips than this share of the last one is not published
-RAILWAY = ["RAIL", "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN"]
+
 MODES = ["WALK", "TRAM", "SUBWAY", "RAIL", "BUS", "FERRY", "CABLE_CAR", "AERIAL_LIFT", "FUNICULAR", "HIGHSPEED_RAIL",
          "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN", "COACH", "AIRPLANE", "OTHER"]
 
@@ -434,19 +435,16 @@ def build(area, feeds, first, days, built=None):
 
 
 def without_copies(trips, times, stops, service_list):
-    """Deduplicate copies across feeds on overlapping days. Matching endpoints are candidates only:
-    intermediate calls, times and usable pickup/drop-off rights must agree, even on a ring."""
+    """Remove a redundant feed only when one earlier feed covers every trip on every service date.
+    A partially overlapping feed must keep its own stop IDs, including through services and changes."""
     ends = times.group_by("trip", maintain_order=True).agg(pl.col("dep").first(), pl.col("arr").last(),
         pl.col("stop").first().alias("a"), pl.col("stop").last().alias("b"), pl.len().alias("calls"))
     t = trips.join(ends, on="trip", maintain_order="left")
     lat, lon = stops["stop_lat"].to_numpy(), stops["stop_lon"].to_numpy()
     name = t["route_short_name"].fill_null("").str.to_lowercase().str.replace_all(r"[^\p{L}\p{N}]", "")
-    name = pl.select(pl.when(t["mode"].is_in(RAILWAY)).then(pl.lit("railway")).otherwise(name)).to_series()
-    keys = t.select("dep", "arr", name.alias("name"))
-    groups = keys.with_row_index("row").group_by("dep", "arr", "name").agg("row").filter(pl.col("row").list.len() > 1)["row"].to_list()
-    a, b, service = t["a"].to_numpy(), t["b"].to_numpy(), t["service"].to_numpy().copy()
-    index = {s.tobytes(): i for i, s in enumerate(service_list)}
-    keep = np.ones(len(t), bool)
+    keys = t.select("dep", "arr", "mode", name.alias("name"))
+    groups = keys.with_row_index("row").group_by("dep", "arr", "mode", "name").agg("row").filter(pl.col("row").list.len() > 1)["row"].to_list()
+    a, b, service = t["a"].to_numpy(), t["b"].to_numpy(), t["service"].to_numpy()
     near = lambda p, q: abs(lat[p] - lat[q]) < 0.004 and abs(lon[p] - lon[q]) < 0.006
     tags, raw = stops["tag"].to_numpy(), stops["raw"].to_numpy()
     cuts = np.cumsum(t["calls"].to_numpy(), dtype=np.int64)
@@ -471,27 +469,35 @@ def without_copies(trips, times, stops, service_list):
                 np.array_equal(nodrop[lo+1:hi], nodrop[start+1:end]) and
                 all(near(p, q) for p, q in zip(calls[lo+1:hi-1], calls[start+1:end-1])))
 
-    dropped = 0
+    # Each trip contributes at most one vote per possible covering feed. Intersect implicitly
+    # by counting against the full feed size, so distinct feeds cannot jointly erase a network.
+    sources = tags[a]
+    sizes, covered = Counter(sources), Counter()
     for rows in groups:
         rows.sort()
         for k, row in enumerate(rows[1:], 1):
-            days = service_list[service[row]]
+            carriers = set()
             for other in rows[:k]:
-                if keep[other] and same(row, other):
-                    days = days & ~service_list[service[other]]
-            if days is service_list[service[row]]:
-                continue
-            if not days.any():
-                keep[row] = False
-                dropped += 1
-            else:
-                key = days.tobytes()
-                if key not in index:
-                    index[key] = len(service_list)
-                    service_list.append(days)
-                service[row] = index[key]
-    trips = trips.with_columns(pl.Series("service", service)).filter(pl.Series(keep))
-    return trips, times.join(trips.select("trip"), on="trip", how="semi", maintain_order="left"), service_list, dropped
+                tag = sources[other]
+                if tag not in carriers and same(row, other):
+                    if not (service_list[service[row]] & ~service_list[service[other]]).any():
+                        carriers.add(tag)
+            covered.update((sources[row], tag) for tag in carriers)
+    # Never use an already removed provider as the only evidence for a later removal.
+    # Order is the same as the input feed list and independent of group_by's order.
+    replacements = {}
+    for (source, carrier), n in covered.items():
+        if n == sizes[source]:
+            replacements.setdefault(source, set()).add(carrier)
+    redundant = set()
+    for source in sizes:
+        if replacements.get(source, set()) - redundant:
+            redundant.add(source)
+    if not redundant:
+        return trips, times, service_list, 0
+    keep = np.fromiter((source not in redundant for source in sources), bool, count=len(sources))
+    trips = trips.filter(pl.Series(keep))
+    return trips, times.join(trips.select("trip"), on="trip", how="semi", maintain_order="left"), service_list, int((~keep).sum())
 
 
 def pack(area, strings, stops, routes, trips, times, service_list, first, days, built):

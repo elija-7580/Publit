@@ -6,6 +6,7 @@ from collections import Counter
 from copy import copy
 from datetime import date
 import fnmatch
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ import zlib
 import numpy as np
 
 from measure import measure
-from oracle import Network
+from oracle import Network, distance
 from probes import sample
 from validate import invalid, witnesses
 
@@ -91,12 +92,37 @@ def rounded_source(net):
     return diagnostic
 
 
-def audit(net, queries, runners, pack, pages):
+def limited_walks(net):
+    """Diagnostic counterfactual on GTFS stops. Leave the actual oracle and validation untouched."""
+    limited = copy(net)
+
+    @lru_cache(maxsize=50000)
+    def nearest(i):
+        s = net.stops[i]
+        choices = sorted((distance(s, net.stops[j]), j) for j, _ in net.walks(i))
+        return {j for d, j in choices[:24] if d <= 500}
+
+    def retained(i, j):
+        if i == j or (net.stops[i].parent and net.stops[i].parent == net.stops[j].parent):
+            return True
+        return j in nearest(i) or i in nearest(j)
+
+    @lru_cache(maxsize=50000)
+    def changes(i, back):
+        return [(j, seconds) for j, seconds in net.changes(i, back) if retained(i, j)]
+
+    limited.changes = changes
+    return limited
+
+
+def audit(net, queries, runners, pack, pages, first_pages=False):
     native, timings = measure(runners, pack, net, queries)
     # Cover the full batch, including targeted cases at the end. Include an expired file and
     # at least one successful query if there is one, even when both platforms lose every page.
     selected = list(map(int, np.linspace(0, len(queries)-1, min(pages, len(queries)), dtype=int)))
-    if not any(native['swift'][i]['journeys'] for i in selected):
+    if first_pages:
+        selected = list(range(min(pages, len(queries))))
+    elif not any(native['swift'][i]['journeys'] for i in selected):
         selected[-1] = next((i for i, row in enumerate(native['swift']) if row['journeys']), selected[-1])
     page_batch, page_timings = measure(runners, pack, net, [queries[i] for i in selected], pages=True)
     page_results = {name: dict(zip(selected, rows, strict=True)) for name, rows in page_batch.items()}
@@ -109,7 +135,7 @@ def audit(net, queries, runners, pack, pages):
         complete, _ = measure(runners, pack, net, [queries[i] for i in differing], pages=True, full=True)
         for k, i in enumerate(differing):
             full[i] = {p: complete[p][k]['journeys'] for p in complete}
-    rounded = None
+    rounded = limited = combined = None
     stats, reasons, discrepancies = Counter(), Counter(), []
     for i, q in enumerate(queries):
         expected = net.solve(q)
@@ -158,7 +184,16 @@ def audit(net, queries, runners, pack, pages):
             if rounded.solve(q) == actual:
                 reason = 'v1: result reproduced by applying only 10 s rounding to GTFS'
             else:
-                reason = 'unresolved: ' + result
+                if limited is None:
+                    limited = limited_walks(net)
+                    combined = copy(rounded)
+                    combined.changes = limited.changes
+                if limited.solve(q) == actual:
+                    reason = 'v1: result reproduced by limiting footpaths to 24 neighbours'
+                elif combined.solve(q) == actual:
+                    reason = 'v1: result reproduced by 24 neighbours plus 10 s rounding'
+                else:
+                    reason = 'unresolved: ' + result
         stats[result] += 1
         reasons[reason] += 1
         if result != 'agree':
@@ -181,6 +216,8 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--count', type=int, default=300)
     parser.add_argument('--pages', type=int, default=20)
+    parser.add_argument('--first-pages', action='store_true',
+                        help='replay the original benchmark page indices instead of spanning the batch')
     parser.add_argument('--seed', type=int, default=20261226)
     args = parser.parse_args()
     if args.count < 2 or args.pages < 1:
@@ -198,7 +235,7 @@ def main():
             raise ValueError('candidate checksum mismatch')
         pack.write_bytes(data)
         del data
-        report = audit(net, [q for kind, q in cases], args.runners, pack, args.pages)
+        report = audit(net, [q for kind, q in cases], args.runners, pack, args.pages, args.first_pages)
     report.update(area=area['id'], first=entry['firstDay'], days=entry['days'], lookback=net.lookback, seed=args.seed, sha256=entry['sha256'],
                   os=platform.system(), skipped=net.skipped, unmatched=unmatched,
                   kinds=Counter(k for k, _ in cases), arrive_by=sum(q.back for _, q in cases))

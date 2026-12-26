@@ -101,6 +101,20 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual(meta["trips"], 2)
         self.assertIn(b"region_local-platform", bytes(dict(sections)[2]))
 
+    def test_partial_copy_keeps_the_local_feed_connected(self):
+        first = read(ride("a"))
+        second = read(ride("a") + ride("b", middle="tb"), "a,1,all,,\nb,2,all,,\n", tag="region")
+        meta, sections = b.build(AREA, [first, second], mini.FIRST, mini.DAYS)
+        self.assertEqual(meta["trips"], 3)
+        self.assertIn(b"region_mue", bytes(dict(sections)[2]))
+
+    def test_two_partial_feeds_cannot_jointly_erase_a_through_network(self):
+        first = read(ride("a"))
+        second = read(ride("b", middle="tb"), "b,2,all,,\n", tag="other")
+        both = read(ride("a") + ride("b", middle="tb"), "a,1,all,,\nb,2,all,,\n", tag="region")
+        meta, _ = b.build(AREA, [first, second, both], mini.FIRST, mini.DAYS)
+        self.assertEqual(meta["trips"], 4)
+
     def test_phone_only_stops_are_not_unconditional(self):
         for rule, expected in [("1", 3), ("2", 3), ("3", 0)]:
             data = read(ride("a", pickup=rule, drop=rule))

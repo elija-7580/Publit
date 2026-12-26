@@ -59,10 +59,10 @@ jobs:
           ids = [a["id"] for a in json.load(open("tools/offline/areas.json"))["areas"]]
           wanted = os.environ["WANTED"].replace(",", " ").split() or ids
           if os.environ["GITHUB_EVENT_NAME"] == "push":
-              wanted = ['at', 'ch', 'si']
+              wanted = ['be', 'de', 'ee', 'es', 'fi', 'fr', 'gb', 'lv']
           assert set(wanted) <= set(ids)
           # One cache per runner. Spread the largest files across runners and reuse European feeds.
-          order = ['de', 'fr', 'gb', 'it', 'es', 'pl', 'ch', 'at']
+          order = ['de', 'fr', 'gb', 'es', 'ee', 'lv', 'fi', 'be']
           ids = sorted(dict.fromkeys(wanted), key=lambda x: order.index(x) if x in order else len(order))
           # France has hundreds of archives. Give it its own runner in a full audit.
           groups = []
@@ -108,7 +108,7 @@ jobs:
       - name: Compare native searches and pages with cached GTFS
         run: |
           # Preserve the report even when one country's checks reject its candidate.
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then FIRST=2027-03-22; DAYS=14; fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then FIRST=2026-12-25; DAYS=92; fi
           [[ "$DAYS" =~ ^([1-9]|[1-8][0-9]|9[0-2])$ ]]
           period=(--days "$DAYS")
           if [[ -n "$FIRST" ]]; then period+=(--first "$FIRST"); fi
@@ -119,7 +119,7 @@ jobs:
             echo "::group::Country $area"
             if ! (python3 tools/offline/build_packs.py --area "$area" "${period[@]}" --out dist --cache "$cache" &&
                   python3 tools/offline/compare.py --entry "dist/$area.json" --cache "$cache" \
-                    --runners runners --report "reports/$area.json" --count 360 --pages 20); then
+                    --runners runners --report "reports/$area.json" --count 360 --pages 20 --first-pages); then
               echo "::error::Failed to verify $area"
               failed=1
             fi
