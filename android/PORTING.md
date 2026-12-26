@@ -6,6 +6,10 @@ Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and 
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
 
+## Offline routing verification (26 December 2026)
+
+Android and Swift handle overlapping service days, overnight runs and itinerary revalidation together. The Linux comparison builds both routers directly from production sources. See [offline timetables](../docs/offline-timetables.md) for scope and measured coverage.
+
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).

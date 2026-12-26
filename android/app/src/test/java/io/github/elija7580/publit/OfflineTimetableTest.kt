@@ -92,6 +92,71 @@ class OfflineTimetableTest {
 
     // Routes
 
+    /** Modify 32-bit words in a private copy. Sections 40 / 41 are starts / profile offsets, 50 holds the two
+     * 14-day calendars (weekday first). The fixture itself stays identical for both apps. */
+    private fun variant(vararg changes: Triple<Int, Int, Int>): OfflinePack {
+        val data = ByteBuffer.wrap(bytes.copyOf()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        for ((section, index, value) in changes) {
+            val entry = (0 until data.getInt(12)).map { 16 + 12 * it }.first { data.getInt(it) == section }
+            data.putInt(data.getInt(entry + 4) + index * 4, value)
+        }
+        return OfflinePack(data).also { it.check() }
+    }
+
+    private fun atStop(stop: Int) = listOf(OfflineRouter.Access(stop, 0, 0.0))
+
+    @Test fun overtakingBetweenServiceDays() {
+        // Bus 9: Monday's last bus leaves at 30:00, duration 90 min. Tuesday's first at 06:05 takes only 25.
+        val p = variant(Triple(40, 41, 30 * 3600), Triple(41, 28, 6))
+        val router = OfflineRouter(p)
+        val six = p.startOfDay(1) + 6 * 3600
+        val q = OfflineRouter.Query(atStop(0), atStop(4), six, maxTransfers = 0)
+        assertEquals(six + 30 * 60, router.search(q).first().arrival)
+        assertEquals(six + 5 * 60, router.search(q.copy(arriveBy = true, time = six + 90 * 60)).first().departure)
+    }
+
+    @Test fun serviceDayOverlapsAndCalendarGap() {
+        val late = variant(Triple(40, 42, 48 * 3600 + 1800))
+        val q = OfflineRouter.Query(atStop(0), atStop(2), late.startOfDay(2), maxTransfers = 0)
+        assertEquals(0, OfflineRouter(late).search(q).first().rides.first().day)
+        // Sunday 00:10 by GTFS is still Saturday in Vienna on the spring transition.
+        val early = variant(Triple(40, 42, 600))
+        val back = q.copy(time = early.startOfDay(6) + 1800, arriveBy = true)
+        assertEquals(6, OfflineRouter(early).search(back).first().rides.first().day)
+        // Only Monday buses and Wednesday trains. Advancing the search to Wednesday loses the first leg.
+        val gap = variant(Triple(50, 0, 1 or (4 shl 16)))
+        val transfer = OfflineRouter.Query(atStop(1), atStop(4), gap.startOfDay(0) + 7 * 3600)
+        assertEquals(listOf(0, 2), OfflineRouter(gap).list(transfer, count = 1).journeys.first().rides.map { it.day })
+    }
+
+    @Test fun lastNightBusThenExpiry() {
+        val places = arrayOf("fromPlace" to "at-valley_alm", "toPlace" to "at-valley_tb")
+        val result = answers.answer(request("plan", *places, "time" to "2027-04-04T22:29:00Z")) as PlanResponse
+        assertEquals(time("2027-04-04T22:30:00Z"), result.itineraries.first().firstDeparture)
+        assertNull(answers.answer(request("plan", *places, "time" to "2027-04-04T22:51:00Z", "arriveBy" to "true")))
+    }
+
+    @Test fun walkCannotOverlapTheNextRide() {
+        // The first train leaves just 30 seconds after the bus. A walking leg lasts at least a minute.
+        val p = variant(Triple(40, 14, 6 * 3600 + 20 * 60 + 30))
+        val six = p.startOfDay(0) + 6 * 3600
+        val q = OfflineRouter.Query(atStop(0), atStop(4), six, minTransfer = 0, pace = 0.1)
+        assertEquals(six + 95 * 60, OfflineRouter(p).search(q).last().arrival)
+    }
+
+    @Test fun refreshRejectsBrokenChainsAndTripsOnDaysOff() {
+        val route = plan(morning, from = "at-valley_alm", to = "at-valley_bh").itineraries.first { it.transfers == 1 }
+        val trip = route.transitLegs.first().tripId!!
+        assertNull("Saturday has no bus", answers.answer(request("trip", "tripId" to trip.dropLast(1) + "5")))
+        val parts = route.id.split(';').toMutableList()
+        val rides = parts[1].split('_')
+        for (chain in listOf(rides[0] + "_broken_" + rides[1], rides[0].replace(".0.0.2", ".5.0.2") + "_" + rides[1],
+            rides[0].replace(".0.0.2", ".1.0.2") + "_" + rides[1])) {
+            parts[1] = chain
+            assertNull(answers.answer(request("refresh-itinerary", "itineraryId" to parts.joinToString(";"))))
+        }
+    }
+
     @Test fun plansWithAChange() {
         val res = plan(morning)
         val first = res.itineraries.first()

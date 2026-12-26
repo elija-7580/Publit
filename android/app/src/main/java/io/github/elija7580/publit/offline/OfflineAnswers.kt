@@ -130,12 +130,15 @@ class OfflineAnswers(private val pack: OfflinePack) {
             val parts = cursor.removePrefix(stamp).split(':')
             q = q.copy(arriveBy = parts[0] == "L", time = parts.getOrNull(1)?.toLongOrNull() ?: return null)
         }
-        if (!pack.covers(pack.day(q.time))) return null
+        val day = pack.day(q.time)
+        val spill = !pack.covers(day)
         val page = router.list(q, r.int("numItineraries") ?: 5)
+        val journeys = if (spill) page.journeys.filter { pack.day(it.arrival - it.egress.seconds) >= day } else page.journeys
+        if (spill && journeys.isEmpty()) return null
         val later = if (q.arriveBy) page.edge?.plus(1) else page.frontier
         val earlier = if (q.arriveBy) page.frontier else page.edge?.minus(1)
         var direct = emptyList<Itinerary>()
-        if (cursor == null && "WALK" in (r["directModes"] ?: "WALK").split(',') && (from.stopId == null || from.stopId != to.stopId)) {
+        if (!spill && cursor == null && "WALK" in (r["directModes"] ?: "WALK").split(',') && (from.stopId == null || from.stopId != to.stopId)) {
             val metres = from.point.distanceTo(to.point)
             val seconds = (metres * pace).toInt()
             if (metres > 0 && seconds <= (r.int("maxDirectTime") ?: 1800)) {
@@ -143,7 +146,7 @@ class OfflineAnswers(private val pack: OfflinePack) {
                 direct = listOf(Itinerary("", seconds, at(start), at(start + seconds), 0, listOf(walk(place(from), place(to), start, seconds, metres))))
             }
         }
-        return PlanResponse(direct, page.journeys.map { itinerary(it, from, to, pace) },
+        return PlanResponse(direct, journeys.map { itinerary(it, from, to, pace) },
             previousPageCursor = earlier?.let { "${stamp}L:$it" }, nextPageCursor = later?.let { "${stamp}F:$it" })
     }
 
@@ -207,12 +210,15 @@ class OfflineAnswers(private val pack: OfflinePack) {
         val legs = ArrayList<Leg>()
         var changes = -1
         if (j.access.stop !in from.own) legs += walk(place(from), place(j.access.stop), j.departure, j.access.seconds, j.access.metres)
-        for (r in j.rides) {
+        for ((index, r) in j.rides.withIndex()) {
             val leg = ride(r)
             val last = legs.lastOrNull()?.takeIf { it.isTransit }
             if (last != null && last.to.stopId != leg.from.stopId) {
                 val metres = last.to.coordinate.distanceTo(leg.from.coordinate)
-                legs += walk(last.to, leg.from, last.endTime.epochSecond, max(60, (metres * pace).toInt()), metres)
+                val previous = j.rides[index - 1]
+                val seconds = router.transfer(stop(previous.pattern, previous.alight), stop(r.pattern, r.board), pace)
+                    ?: max(60, (metres * pace).toInt())
+                legs += walk(last.to, leg.from, last.endTime.epochSecond, seconds, metres)
             }
             // The same train, cut in two in the timetable: no change.
             val same = last != null && last.to.stopId == leg.from.stopId && leg.tripShortName?.any { it.isDigit() } == true && leg.tripShortName == last.tripShortName
@@ -228,8 +234,9 @@ class OfflineAnswers(private val pack: OfflinePack) {
 
     /** The route an ID stands for, built again (a saved trip asks for its live times every minute or two). */
     private fun itinerary(id: String): Itinerary? {
+        if (!id.startsWith(stamp)) return null
         val parts = id.removePrefix(stamp).split(';')
-        val pace = (parts.getOrNull(3)?.toIntOrNull()?.takeIf { it > 0 && parts.size == 4 } ?: return null) / 1000.0
+        val pace = (parts.getOrNull(3)?.toIntOrNull()?.takeIf { it in 1..(OfflineRouter.DETOUR / 0.3 * 1000).toInt() && parts.size == 4 } ?: return null) / 1000.0
         fun end(s: String, name: String): Pair<End, OfflineRouter.Access>? {
             val v = s.split(',')
             if (v.size != 4) return null
@@ -240,23 +247,34 @@ class OfflineAnswers(private val pack: OfflinePack) {
             return End(point, if (own) pack.string(pack.stopName[stop]) else name, if (own) pack.string(pack.stopId[stop]) else null,
                 own = if (own) setOf(stop) else emptySet()) to OfflineRouter.Access(stop, (metres * pace).toInt(), metres)
         }
-        val rides = parts[1].split('_').mapNotNull { ride ->
-            val v = ride.split('.').mapNotNull { it.toIntOrNull() }
+        val rides = ArrayList<OfflineRouter.Ride>()
+        for (ride in parts[1].split('_')) {
+            val v = ride.split('.').map { it.toIntOrNull() ?: return null }
             if (v.size != 5 || v[0] !in 0 until pack.patternCount || v[1] !in pack.patternTrips[v[0]] until pack.patternTrips[v[0] + 1] ||
-                !pack.covers(v[2]) || v[3] < 0 || v[3] >= v[4] || v[4] >= length(v[0])) null
-            else OfflineRouter.Ride(v[0], v[1], v[2], v[3], v[4])
+                !pack.runs(pack.tripService[v[1]], v[2]) || v[3] < 0 || v[3] >= v[4] || v[4] >= length(v[0]) ||
+                pack.callFlags[pack.patternStops[v[0]] + v[3]] and 1 != 0 ||
+                pack.callFlags[pack.patternStops[v[0]] + v[4]] and 2 != 0) return null
+            val next = OfflineRouter.Ride(v[0], v[1], v[2], v[3], v[4])
+            val last = rides.lastOrNull()
+            if (last != null) {
+                val walk = router.transfer(stop(last.pattern, last.alight), stop(next.pattern, next.board), pace) ?: return null
+                if (router.arrival(last) + walk > router.departure(next)) return null
+            }
+            rides += next
         }
         val (from, access) = end(parts[0], "START") ?: return null
         val (to, egress) = end(parts[2], "END") ?: return null
-        if (rides.isEmpty()) return null
+        if (rides.isEmpty() || access.stop != stop(rides.first().pattern, rides.first().board) ||
+            egress.stop != stop(rides.last().pattern, rides.last().alight)) return null
         return itinerary(OfflineRouter.Journey(access, rides, egress, router.departure(rides.first()) - access.seconds,
             router.arrival(rides.last()) + egress.seconds), from, to, pace)
     }
 
     /** The whole trip of a vehicle. */
     private fun trip(id: String): Itinerary? {
-        val v = id.removePrefix(stamp).split('.').mapNotNull { it.toIntOrNull() }
-        if (v.size != 2 || v[0] !in 0 until pack.tripStart.count || !pack.covers(v[1])) return null
+        if (!id.startsWith(stamp)) return null
+        val v = id.removePrefix(stamp).split('.').map { it.toIntOrNull() ?: return null }
+        if (v.size != 2 || v[0] !in 0 until pack.tripStart.count || !pack.runs(pack.tripService[v[0]], v[1])) return null
         val pattern = pack.patternOfTrip(v[0])
         val leg = ride(OfflineRouter.Ride(pattern, v[0], v[1], 0, length(pattern) - 1))
         return Itinerary(id, leg.duration, leg.startTime, leg.endTime, 0, listOf(leg))
@@ -281,7 +299,7 @@ class OfflineAnswers(private val pack: OfflinePack) {
             stops = pack.stopsNear(center, (radius ?: 500).toDouble()).map { it.stop }
         } else return null
         val time = time(r, now)
-        if (!pack.covers(pack.day(time))) return null
+        if (!router.covers(time, pack.day(time))) return null
         val found = calls(stops, time, r.int("window"), (r.int("n") ?: 20).coerceIn(1, 1000), modes(r["mode"]))
         return StopTimesResponse(found.map { stopTime(it.ride, it.time) })
     }
@@ -292,7 +310,8 @@ class OfflineAnswers(private val pack: OfflinePack) {
     private fun calls(stops: List<Int>, time: Long, window: Int?, count: Int, modes: Set<Int>?): List<Call> {
         val day = pack.day(time)
         val end = time + (window ?: (24 * 3600))
-        val days = (day - 1..day + 1).filter { pack.covers(it) }.map { it to pack.startOfDay(it) }
+        val last = min(pack.info.days - 1, pack.day(max(time, end)) + 1)
+        val days = (max(0, day - pack.previousServiceDays)..last).map { it to pack.startOfDay(it) }
         val found = ArrayList<Call>()
         for (s in stops) for (c in pack.stopCalls[s] until pack.stopCalls[s + 1]) {
             val p = pack.atPattern[c]

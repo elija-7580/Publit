@@ -109,8 +109,12 @@ final class OfflinePack: @unchecked Sendable {
         calendar.timeZone = tz
         local = calendar
         let first = info.firstDay.split(separator: "-").compactMap { Int($0) }
-        guard first.count == 3 else { throw Failure.damaged }
+        let last = info.validUntil.split(separator: "-").compactMap { Int($0) }
+        guard first.count == 3, last.count == 3,
+              let a = Self.gregorian.date(from: DateComponents(year: first[0], month: first[1], day: first[2])),
+              let b = Self.gregorian.date(from: DateComponents(year: last[0], month: last[1], day: last[2])) else { throw Failure.damaged }
         firstDate = (first[0], first[1], first[2])
+        lastServiceDay = min(info.days - 1, Int((b.timeIntervalSince(a) / 86_400).rounded()))
         text = try column(2, UInt8.self); textStart = try column(3, UInt32.self)
         stopLat = try column(10, Int32.self); stopLon = try column(11, Int32.self)
         stopName = try column(12, UInt32.self); stopPlatform = try column(13, UInt32.self)
@@ -204,6 +208,35 @@ final class OfflinePack: @unchecked Sendable {
     /// Days in the area's own time zone.
     private let local: Calendar
 
+    // Derive the lookback once, on first use. Calls are monotonic within each pattern,
+    // so the last trip's last arrival bounds all others. Leave ordinary file opens lazy.
+    private let spanLock = NSLock()
+    private var cachedSpan: Int?
+    var previousServiceDays: Int {
+        spanLock.lock()
+        defer { spanLock.unlock() }
+        if let cachedSpan { return cachedSpan }
+        var latest = 0
+        for p in 0..<patternCount {
+            let t = Int(patternTrips[p + 1]) - 1
+            let last = Int(patternStops[p + 1]) - Int(patternStops[p]) - 1
+            guard last >= 0, t >= Int(patternTrips[p]), t < tripStart.count else { continue }
+            let at = Int(tripProfile[t]) + 2 * last
+            guard at < profiles.count else { continue }
+            latest = max(latest, Int(tripStart[t]) + Int(profiles[at]) * Int(Self.unit))
+        }
+        var days = 2
+        // At a clock change, a service day can start on the preceding civil date.
+        if latest >= 70 * 3600, lastServiceDay >= 0 {
+            for d in 0...lastServiceDay {
+                let end = Date(timeIntervalSince1970: TimeInterval(start(ofDay: d) + latest))
+                days = max(days, day(of: end) - d)
+            }
+        }
+        cachedSpan = days
+        return days
+    }
+
     /// The packed day `date` falls on in the area (may lie outside the file).
     func day(of date: Date) -> Int {
         let c = local.dateComponents([.year, .month, .day], from: date)
@@ -219,7 +252,9 @@ final class OfflinePack: @unchecked Sendable {
         return Int(noon.timeIntervalSince1970) - 43_200
     }
 
-    func covers(day: Int) -> Bool { day >= 0 && day < info.days }
+    let lastServiceDay: Int
+
+    func covers(day: Int) -> Bool { day >= 0 && day <= lastServiceDay }
 
     /// The pattern a trip belongs to.
     func pattern(ofTrip trip: Int) -> Int {

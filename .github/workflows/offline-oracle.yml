@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Offline oracle
+on:
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: 'Country IDs separated by spaces (empty for all)'
+        type: string
+        default: ''
+      first_day:
+        description: 'First service date YYYY-MM-DD (default yesterday), for example the week before a clock change'
+        type: string
+        default: ''
+      days:
+        description: 'Number of service dates (1 to 92)'
+        type: number
+        default: 92
+  workflow_call:
+    inputs:
+      verify_only:
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
+      - run: pip install -r tools/offline/requirements.txt cython setuptools
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: |
+          python3 scripts/feature_inventory.py
+          python3 scripts/feature_inventory.py --check
+          python3 tools/offline/tests/make_fixture.py
+          python3 tools/offline/tests/test_builder.py
+          python3 tools/offline/tests/test_validation.py
+          (cd tools/offline && cythonize -i -3 dijkstra.py)
+      - run: bash tools/offline/runners/build.sh "$RUNNER_TEMP/runners"
+      - run: python3 tools/offline/tests/test_edge_routes.py --runners "$RUNNER_TEMP/runners"
+
+      - id: list
+        env:
+          WANTED: ${{ inputs.areas }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ids = [a["id"] for a in json.load(open("tools/offline/areas.json"))["areas"]]
+          wanted = os.environ["WANTED"].replace(",", " ").split() or ids
+          assert set(wanted) <= set(ids)
+          # One cache per runner. Spread the largest files across runners and reuse European feeds.
+          order = ['de', 'fr', 'gb', 'it', 'es', 'pl', 'ch', 'at']
+          ids = sorted(dict.fromkeys(wanted), key=lambda x: order.index(x) if x in order else len(order))
+          # France has hundreds of archives. Give it its own runner in a full audit.
+          groups = []
+          if "fr" in ids and len(ids) > 4:
+              groups.append(["fr"])
+              ids.remove("fr")
+          n = min(len(ids), 4 - len(groups))
+          groups.extend(ids[i::n] for i in range(n))
+          print("matrix=" + json.dumps([{"slot": i, "areas": " ".join(group)}
+                                        for i, group in enumerate(groups)]))
+          PY
+      - run: tar -C "$RUNNER_TEMP/runners" -cf runners.tar .
+      - uses: actions/upload-artifact@v4
+        with: { name: oracle-runners, path: runners.tar, retention-days: 1 }
+
+  country:
+    if: ${{ !inputs.verify_only && github.event_name == 'workflow_dispatch' }}
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.verify.outputs.matrix) }}
+    env:
+      OFFLINE_TIMETABLES_AGENT: Publit-offline-timetables/1.0 (+https://publit.eu)
+      AREAS: ${{ matrix.areas }}
+      FIRST: ${{ inputs.first_day }}
+      DAYS: ${{ inputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
+      - run: pip install -r tools/offline/requirements.txt cython setuptools
+      - uses: actions/download-artifact@v4
+        with: { name: oracle-runners }
+      - run: |
+          mkdir runners && tar xf runners.tar -C runners
+          (cd tools/offline && cythonize -i -3 dijkstra.py)
+      - name: Compare native searches and pages with cached GTFS
+        run: |
+          # Preserve the report even when one country's checks reject its candidate.
+          [[ "$DAYS" =~ ^([1-9]|[1-8][0-9]|9[0-2])$ ]]
+          period=(--days "$DAYS")
+          if [[ -n "$FIRST" ]]; then period+=(--first "$FIRST"); fi
+          failed=0
+          cache="$RUNNER_TEMP/gtfs"
+          mkdir -p "$cache"
+          for area in $AREAS; do
+            echo "::group::Country $area"
+            if ! (python3 tools/offline/build_packs.py --area "$area" "${period[@]}" --out dist --cache "$cache" &&
+                  python3 tools/offline/compare.py --entry "dist/$area.json" --cache "$cache" \
+                    --runners runners --report "reports/$area.json" --count 360 --pages 20); then
+              echo "::error::Failed to verify $area"
+              failed=1
+            fi
+            # Only shared static archives need to survive across countries on this runner.
+            find "$cache" -type f ! -name 'eu_*.gtfs.zip' -delete
+            echo "::endgroup::"
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-report-${{ matrix.slot }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14
+
+  summary:
+    needs: country
+    if: ${{ always() && !cancelled() && needs.country.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: oracle-report-*
+          path: reports
+          merge-multiple: true
+      - run: |
+          python3 tools/offline/report.py reports | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, pathlib
+          for p in sorted(pathlib.Path("reports").glob("*.json")):
+              row = json.loads(p.read_text())
+              del row["discrepancies"]
+              print("ORACLE_RESULT", json.dumps(row))
+          PY
