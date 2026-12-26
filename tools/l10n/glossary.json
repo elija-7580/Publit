@@ -307,5 +307,39 @@
     "live code": "dinamički kod",
     "get-off alert": "podsjetnik za izlazak",
     "departure board": "popis polazaka"
+  },
+  "sl": {
+    "transfer / change": "prestop",
+    "change (edit)": "Spremeni",
+    "track": "tir",
+    "platform": "peron",
+    "bus bay": "peron",
+    "stop": "postajališče",
+    "station": "postaja",
+    "line": "linija",
+    "departure": "odhod",
+    "arrival": "prihod",
+    "delay": "zamuda",
+    "cancellation": "odpoved",
+    "cancelled": "odpovedano",
+    "onward connection": "zveza",
+    "connection (journey option)": "povezava",
+    "ticket": "vozovnica",
+    "pass (season ticket)": "časovna vozovnica",
+    "timetable": "vozni red",
+    "live / real-time": "v realnem času",
+    "live (short badge)": "V živo",
+    "live code": "dinamična koda",
+    "live trip": "spremljanje potovanja",
+    "commute": "vsakodnevna pot",
+    "_sources": [
+      "https://potniski.sz.si/dobro-je-vedeti/dela-na-zelezniskem-omrezju/zamuda-zaradi-zagotavljanja-veze/",
+      "https://potniski.sz.si/dobro-je-vedeti/sporazum-o-nadaljevanju-potovanja/",
+      "https://potniski.sz.si/nekateri-vlaki-vozijo-do-s-postaje-ljubljana-na-iz-zacasnega-perona-92-od-15-12-2024-dalje/",
+      "https://www.ap-ljubljana.si/pogosta-vprasanja",
+      "https://www.lpp.si/sites/default/files/upload/lpp/datoteke/navodila_za_prevoz_na_klic.pdf",
+      "https://support.apple.com/sl-si/guide/watch/apd8d0b9c582/watchos",
+      "https://support.apple.com/sl-si/guide/iphone/iph28f50d10d/27/ios/27"
+    ]
   }
 }
