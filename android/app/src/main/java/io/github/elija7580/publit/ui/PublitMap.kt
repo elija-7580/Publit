@@ -498,7 +498,7 @@ fun lineStroke(style: io.github.elija7580.publit.data.RouteStyled, dark: Boolean
 fun RouteMap(it: io.github.elija7580.publit.data.Itinerary, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
-    val content = remember(it.routeKey, ink.dark) {
+    val content = remember(it, ink.dark) {
         val dots = ArrayList<MapContent.Dot>()
         it.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
         it.legs.firstOrNull()?.let { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 16f, 4f) }
@@ -507,6 +507,6 @@ fun RouteMap(it: io.github.elija7580.publit.data.Itinerary, modifier: Modifier =
         DisruptionMarks.add(MapContent(it.legs.map { l -> MapContent.Line(l.mapPath, if (l.isTransit) lineStroke(l, ink.dark) else ahead, if (l.isTransit) 5f else 4f) }, dots),
             io.github.elija7580.publit.data.DisruptionMap.of(it), ink)
     }
-    val frame = remember(it.routeKey) { MapCamera.Fit(it.legs.flatMap { l -> l.mapPath + listOf(l.from.coordinate, l.to.coordinate) }) }
+    val frame = remember(it) { MapCamera.Fit(it.legs.flatMap { l -> l.mapPath + listOf(l.from.coordinate, l.to.coordinate) }) }
     PublitMap(content, frame, modifier, io.github.elija7580.publit.core.L10n.t("Trip overview"))
 }
