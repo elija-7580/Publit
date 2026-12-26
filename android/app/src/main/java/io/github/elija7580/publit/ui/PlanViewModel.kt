@@ -145,8 +145,19 @@ data class PlanState(
 
 internal data class PlanPage(val fromStop: String?, val toStop: String?, val vias: List<PlanVia>, val cursor: String?)
 
-data class Recent(val from: Endpoint, val to: Endpoint.At) {
-    val key get() = from.title + "|" + to.name
+data class Recent(val from: Endpoint, val to: Endpoint.At, val time: Instant? = null,
+                  val arriveBy: Boolean = false, val lastConnection: Boolean = false) {
+    private fun identity(end: Endpoint) = when (end) {
+        Endpoint.Here -> "here"
+        is Endpoint.At -> end.stopId ?: end.point.apiValue
+    }
+    val key get() = identity(from) to identity(to)
+
+    /** RecentSearch.apply: expired departures/arrivals become Now, Last stays Last. */
+    fun applyTo(state: PlanState, now: Instant): PlanState {
+        val future = time?.takeUnless { it < now }
+        return state.forRoute(from, to, future, arriveBy && !lastConnection).copy(lastConnection = lastConnection)
+    }
 }
 
 class PlanViewModel(
@@ -467,7 +478,9 @@ class PlanViewModel(
             Recent(o.optString("fromName").takeIf { n -> n.isNotEmpty() && o.has("fromLat") }?.let { n ->
                 Endpoint.At(n, LatLon(o.getDouble("fromLat"), o.getDouble("fromLon")), o.optString("fromStop").ifBlank { null })
             } ?: Endpoint.Here, Endpoint.At(o.getString("toName"), LatLon(o.getDouble("toLat"), o.getDouble("toLon")),
-                o.optString("toStop").ifBlank { null })) } }
+                o.optString("toStop").ifBlank { null }),
+                time = o.optString("time").takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it) }.getOrNull() },
+                arriveBy = o.optBoolean("arriveBy"), lastConnection = o.optBoolean("lastConnection")) } }
     }.getOrDefault(emptyList())
 
     private fun saveRecents(list: List<Recent>) {
@@ -476,14 +489,23 @@ class PlanViewModel(
             (r.from as? Endpoint.At)?.let { f -> put("fromName", f.name); put("fromLat", f.point.lat); put("fromLon", f.point.lon) }
             put("toName", r.to.name); put("toLat", r.to.point.lat); put("toLon", r.to.point.lon)
             r.from.stopId?.let { put("fromStop", it) }
-            r.to.stopId?.let { put("toStop", it) } }) }
+            r.to.stopId?.let { put("toStop", it) }
+            r.time?.let { put("time", it.toString()) }
+            if (r.arriveBy) put("arriveBy", true)
+            if (r.lastConnection) put("lastConnection", true) }) }
         prefs.edit().putString("publit.recents.v1", a.toString()).apply()
         recents.value = list
     }
 
-    private fun remember(from: Endpoint, to: Endpoint) {
-        val t = to as? Endpoint.At ?: return
-        val r = Recent(from, t)
+    fun replay(recent: Recent) {
+        _state.update { recent.applyTo(it, Instant.now()) }
+        plan()
+    }
+
+    private fun remember(state: PlanState) {
+        val to = state.to as? Endpoint.At ?: return
+        if (state.from.samePlace(to)) return
+        val r = Recent(state.from, to, state.time, state.arriveBy, state.lastConnection)
         saveRecents((listOf(r) + recents.value.filter { it.key != r.key }).take(20))
     }
 
@@ -498,7 +520,7 @@ class PlanViewModel(
             _state.update { it.withoutResults() }
             return
         }
-        remember(s.from, to)
+        remember(s)
         // Last connection: searched backwards from the end of the service day.
         val qt = if (s.lastConnection) io.github.elija7580.publit.data.PlanTime.lastDeadline(s.time) else s.time
         val qa = s.lastConnection || s.arriveBy

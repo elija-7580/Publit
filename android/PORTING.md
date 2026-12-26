@@ -49,6 +49,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 47 · Haltestellen-IDs bleiben in Suche, Verlauf, Tagesübersicht und Folgeseiten erhalten. PlanStopIdsTest prüft Krems, Umkehrung, Zwischenhalte und Zufahrtsarten.
 - 147 · Beide Routenaktionen ab der Station sind erreichbar. PlanResetTest prüft die Start- und Zielwahl mit Stations-ID.
 - 220, 245, 565 · Planung ab gespeicherter Verbindung, Termin oder geteiltem Ort übernimmt keine alte Suche. PlanResetTest prüft vier Zeitgrenzen. Tickets setzen Zeit und Ort zusammen.
+- 204 · PlanResetTest prüft Vergangenheit, Zukunft und letzte Verbindung beim Aufrufen alter Suchen. Der Verlauf speichert Modus und Zeit optional.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
