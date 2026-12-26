@@ -654,5 +654,35 @@
     "complications": "πολυπλοκότητες",
     "commute": "καθημερινή διαδρομή",
     "address": "πληθυντικός ευγενείας"
+  },
+  "tr": {
+    "transfer / change": "aktarma",
+    "change (edit)": "Değiştir",
+    "track": "yol (istasyon yolu)",
+    "platform": "peron",
+    "bus bay": "otobüs peronu",
+    "stop": "durak",
+    "station": "istasyon",
+    "departure": "kalkış",
+    "arrival": "varış",
+    "delay": "gecikme",
+    "cancelled": "iptal edildi",
+    "cancellation": "sefer iptali",
+    "onward connection": "bağlantılı sefer",
+    "connection (journey option)": "rota",
+    "ticket": "bilet",
+    "pass (season ticket)": "abonman",
+    "live / real-time": "gerçek zamanlı / anlık",
+    "ride": "sefer",
+    "trip": "yolculuk",
+    "_sources": [
+      "https://adminapi.tcddtasimacilik.gov.tr/files/pdfs/EK-1%20YOLCU%20HAKLARI.pdf",
+      "https://ebilet.tcddtasimacilik.gov.tr/yolcu-tasima-kurallari",
+      "https://metro.istanbul/Home/SikcaSorulanSorular",
+      "https://iett.istanbul/icerik/yolcu-haklari-bildirgesi",
+      "https://iett.istanbul/RouteDetail?hkod=22RE&routename=FAT%C4%B0H+SULTAN+MEHMET+-+BE%C5%9E%C4%B0KTA%C5%9E+PERONLAR",
+      "https://meslek.meb.gov.tr/upload/dersmateryali/pdf/RST2024RSB1001.pdf#page=44",
+      "https://static.tcdd.gov.tr/webfiles/userfiles/files/sebekebildirimi/2021/321.pdf"
+    ]
   }
 }

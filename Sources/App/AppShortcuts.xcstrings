@@ -1432,7 +1432,7 @@
     "tr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName} ile beni ${place} yerine götür"
+      "value": "${applicationName} ile beni ${place} konumuna götür"
      }
     },
     "hr": {

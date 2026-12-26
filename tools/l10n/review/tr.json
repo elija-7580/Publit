@@ -1,0 +1,2189 @@
+{
+  "language": "tr",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 615,
+  "changed": 275,
+  "highlights": [
+    4,
+    8,
+    16,
+    40,
+    87,
+    136,
+    138,
+    194,
+    249,
+    267
+  ],
+  "nativeReview": [
+    "“%@ durağındaki aktarmaya yetişemeyebilirsin” ifadesi büyük bir tren garı için de otobüs durağı için olduğu kadar anlaşılır mı?",
+    "“${applicationName} ile beni ${place} konumuna götür” komutu, yer adı eklendiğinde Siri için doğal geliyor mu?",
+    "“Biletindeki sefer” ile “Günlük yolculuk” arasındaki fark açık mı? Biri tek bir seferi, diğeri düzenli olarak yapılan bir yolculuğu anlatıyor."
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://adminapi.tcddtasimacilik.gov.tr/files/pdfs/EK-1%20YOLCU%20HAKLARI.pdf",
+    "https://ebilet.tcddtasimacilik.gov.tr/yolcu-tasima-kurallari",
+    "https://metro.istanbul/Home/SikcaSorulanSorular",
+    "https://iett.istanbul/icerik/yolcu-haklari-bildirgesi",
+    "https://iett.istanbul/RouteDetail?hkod=22RE&routename=FAT%C4%B0H+SULTAN+MEHMET+-+BE%C5%9E%C4%B0KTA%C5%9E+PERONLAR",
+    "https://meslek.meb.gov.tr/upload/dersmateryali/pdf/RST2024RSB1001.pdf#page=44",
+    "https://static.tcdd.gov.tr/webfiles/userfiles/files/sebekebildirimi/2021/321.pdf"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "“Varış” artık ters yöndeki rotaları göstermiyor.",
+      "new": "“En geç varış” artık ters yöndeki rotaları göstermiyor.",
+      "reason": "Exakter Name der Zeitoption."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "“Varış saati” artık biniş ve inişi karıştırmıyor.",
+      "new": "“En geç varış” artık biniş ve iniş duraklarını karıştırmıyor.",
+      "reason": "Zeitoption und vertauschte Haltestellen.",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ from %@, arrive %@.",
+      "old": "%@ saat %@, %@ durağından, varış %@.",
+      "new": "%@ · Kalkış: %@ · Durak: %@ · Varış: %@.",
+      "reason": "Eindeutige Zuordnung ohne variable Uhrzeitsuffixe.",
+      "context": "CommuteMonitor:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ is cancelled",
+      "old": "%@ saat %@ iptal edildi",
+      "new": "%@ – saat %@ kalkışlı sefer iptal edildi",
+      "reason": "Uhrzeit der Abfahrt statt Zeitpunkt der Stornierung.",
+      "context": "CommuteMonitor:94"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of the way around the Earth",
+      "old": "Dünya turunun %@ kadarı",
+      "new": "Dünya’nın çevresinin %@ kadarı",
+      "reason": "Bezugsgröße der Distanz.",
+      "context": "YearReviewView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of your kilometres",
+      "old": "Kilometrelerinin %@ kadarı",
+      "new": "Katettiğin mesafenin %@ kadarı",
+      "reason": "Anteil der zurückgelegten Strecke.",
+      "context": "YearReviewView:243"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@: get off at",
+      "old": "%@: inilecek yer",
+      "new": "%@: iniş durağı",
+      "reason": "Bezeichnung des Halts.",
+      "context": "ChangePointView:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld rides",
+      "old": "%lld yolculuk",
+      "new": "%lld biniş",
+      "reason": "Fahrten mit einer Linie getrennt von gesamten Reisen.",
+      "context": "TravelStatsSections:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1 ride",
+      "old": "1 yolculuk",
+      "new": "1 biniş",
+      "reason": "Einzahl zum Linienstatistikwert.",
+      "context": "TravelStatsSections:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1–10 min late",
+      "old": "1–10 dk geç",
+      "new": "1–10 dk gecikme",
+      "reason": "Verspätungskategorie der Statistik.",
+      "context": "TravelStatsSections:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Daha iyi bir yol, zamanında.",
+      "new": "Zamanında daha iyi bir rota.",
+      "reason": "Alternative Route statt Straße.",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "Yoğun sunucu artık rota listesini boşaltmıyor.",
+      "new": "Sunucu yoğun olduğunda rota listesi artık boşalmıyor.",
+      "reason": "Serverlast als Ursache.",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Kalkışlardan, her yolculukta inme uyarısı.",
+      "new": "Kalkış listesinden istediğin sefer için inme uyarısı ayarlayabilirsin.",
+      "reason": "Ort der Aktion und einzelne Fahrt.",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Bir yolculuğun haritadaki hattı gerçek rayları izliyor.",
+      "new": "Trenin haritadaki rotası rayların gerçek güzergâhını izliyor.",
+      "reason": "Linienführung statt wörtlicher „echter Schienen“."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Yolculuk içermeyen kayıtlı bir seyahat artık uygulamayı kapatmıyor.",
+      "new": "Hiç sefer içermeyen kayıtlı bir yolculuk artık uygulamanın kapanmasına neden olmuyor.",
+      "reason": "Gesamtreise und Einzelfahrten unterschieden.",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Perona planlanan yürüyüşten yaklaşık %@ daha fazla (hesaba katıldı)",
+      "new": "Perona kadar planlanandan yaklaşık %@ daha fazla yürümen gerekiyor (mesafeye dâhil)",
+      "reason": "Zusätzliche Gehstrecke bereits enthalten.",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Bir Wallet kartı ya da kendi biletini ekle; Publit kapsadığı yolculukları gösterir.",
+      "new": "Cüzdan’dan bir kart veya kendi biletini ekle. Publit, kartın veya biletin hangi seferlerde geçerli olduğunu gösterir.",
+      "reason": "Apple-App und Gültigkeit auf bestimmten Kursen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
+      "old": "PDF’den, fotoğraftan veya ekran görüntüsünden bilet ekle. iPhone’unda kalır, kontrollere hazır, çevrimdışı bile.",
+      "new": "PDF, fotoğraf veya ekran görüntüsünden bilet ekle. Biletin iPhone’unda kalır. İnternet bağlantın olmasa bile kontrolde gösterebilirsin.",
+      "reason": "Vorzeigbarkeit bei Offline-Kontrolle.",
+      "context": "GuidedTour:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Durak ekle, belirli bir saatte orada ol, gece kal. Her bölümün kendi yolculuğu olur.",
+      "new": "Ara duraklar ekle, en geç varış saatini belirle veya gece konakla. Her bölüm için ayrı bir sefer seçebilirsin.",
+      "reason": "Zeitgrenze und Auswahl je Abschnitt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Wallet kart dosyalarından bilet ekleyin ve yolculuğunuzu zaten sahip olduğunuz bir bilete göre planlayın.",
+      "new": "Wallet dosyalarından bilet ekle ve yolculuğunu elindeki bilete göre planla.",
+      "reason": "Du-Anrede, bestehende Fahrkarte.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Ayarlar’da Publit widget’ları için konuma izin verin.",
+      "new": "Ayarlar’dan Publit widget’larının konumuna erişmesine izin ver.",
+      "reason": "Zugriffsberechtigung und Anrede.",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Also fixed",
+      "old": "Ayrıca düzeltildi",
+      "new": "Diğer düzeltmeler",
+      "reason": "Vollständige Überschrift.",
+      "context": "ReleaseStoryView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Also new",
+      "old": "Ayrıca yeni",
+      "new": "Diğer yenilikler",
+      "reason": "Vollständige Überschrift.",
+      "context": "ReleaseStoryView:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Another place, by search or on the map",
+      "old": "Başka bir yer, arayarak veya haritada",
+      "new": "Başka bir yer ara veya haritadan seç",
+      "reason": "Auswahl über Suchfeld oder Karte.",
+      "context": "ChangePointView:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Around large stations, the line on the map no longer runs over tracks your train never takes.",
+      "old": "Büyük istasyonların çevresinde haritadaki hat artık treninizin geçmediği raylardan geçmiyor.",
+      "new": "Büyük istasyonların çevresinde haritadaki rota artık treninin kullanmadığı rayları izlemiyor.",
+      "reason": "Anrede und Gleisverlauf.",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Canlı saatlerle varış noktana varışlar. 1 dk’dan az gecikme zamanında sayılır.",
+      "new": "Yalnızca gerçek zamanlı varış bilgisi olan yolculuklar dikkate alınır. Bir dakikadan az gecikmeyle tamamlanan yolculuklar zamanında sayılır.",
+      "reason": "Pünktlichkeitsgrenze und verfügbare Echtzeitdaten.",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive back by",
+      "old": "Dönüş saati",
+      "new": "En geç dönüş",
+      "reason": "Späteste Rückkehr statt beliebiger Uhrzeit.",
+      "context": "CommuteViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive by: only routes your way",
+      "old": "En geç varış: yalnızca sizin yönünüzde",
+      "new": "En geç varış: yalnızca gideceğin yöndeki rotalar",
+      "reason": "Du-Anrede und Fahrtrichtung.",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At a change, Publit says where to board. Not right? Tap to correct it.",
+      "old": "Aktarmada Publit nereden bineceğini söyler. Doğru değil mi? Düzeltmek için dokun.",
+      "new": "Aktarma yaparken Publit sana nereden bineceğini gösterir. Bilgi yanlış mı? Düzeltmek için dokun.",
+      "reason": "Die Frage dient der Fehlerkorrektur.",
+      "context": "ReleaseStory:188"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "Durakta Publit kendiliğinden yolculuğa geçer.",
+      "new": "Durağa geldiğinde Publit otomatik olarak sefer ekranına geçer.",
+      "reason": "Automatischer Wechsel zur Fahrtansicht.",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Avusturya bölgesel trenleri hattını gösteriyor, örneğin “R 44”.",
+      "new": "Avusturya’daki bölgesel trenlerin hat numaraları da gösteriliyor, örneğin “R 44”.",
+      "reason": "Anzeige der Linienbezeichnung.",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to the planned connection",
+      "old": "Planlanan bağlantıya geri dön",
+      "new": "Planlanan rotaya dön",
+      "reason": "Gemeint ist die ursprünglich geplante Verbindung.",
+      "context": "RunSwitchRow:36"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "%lld geçmiş sefere göre",
+      "new": "Önceki %lld yolculuğuna göre",
+      "reason": "Lerndaten aus den bisherigen Reisen.",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be the first!",
+      "old": "İlk siz olun!",
+      "new": "İlk öneriyi sen yap!",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be there by",
+      "old": "Şu saatte orada ol",
+      "new": "En geç varış",
+      "reason": "Frist statt fester Uhrzeit.",
+      "context": "ReleaseStoryView:694"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Better: %@ at %@ from %@, arrive %@.",
+      "old": "Daha iyi: %3$@ durağından saat %2$@ %1$@, varış %4$@.",
+      "new": "Daha iyi seçenek: %1$@ · Kalkış: %2$@ · Durak: %3$@ · Varış: %4$@.",
+      "reason": "Uhrzeit und Halt unabhängig von der Flexion.",
+      "context": "Reroute:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Bisiklet rotaları senin hızına göre planlanır, istersen Apple Sağlık’tan alınır.",
+      "new": "Publit bisiklet rotalarını hızına göre planlar. İstersen hızını Sağlık uygulamasından alır.",
+      "reason": "Abgerufen wird das Tempo, nicht die Route.",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ against the same distance by car, with the German Environment Agency's averages per passenger kilometre (car 154 g, long-distance trains 29 g, local trains, trams and metros 54 g, buses 83 g). Computed and kept on this device only.",
+      "old": "Aynı mesafeyi arabayla gitmeye göre CO₂, Alman Federal Çevre Ajansı’nın yolcu-km başına ortalamalarıyla (araba 154 g, uzun mesafe trenleri 29 g, banliyö, tramvay ve metro 54 g, otobüs 83 g). Yalnızca bu cihazda hesaplanır ve saklanır.",
+      "new": "Aynı mesafeyi otomobille katetmeye kıyasla CO₂ salımı. Hesaplamada Almanya Federal Çevre Ajansının yolcu-kilometre başına ortalamaları kullanılır (otomobil 154 g, uzun mesafe trenleri 29 g, yerel trenler, tramvay ve metro 54 g, otobüs 83 g). Veriler yalnızca bu cihazda hesaplanır ve saklanır.",
+      "reason": "Vergleichsgröße und Nahverkehrszüge statt bloßer Vorortbahn.",
+      "context": "TravelStatsSections:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "Arabaya göre tasarruf edilen CO₂",
+      "new": "Otomobile kıyasla önlenen CO₂ salımı",
+      "reason": "Emissionsvergleich statt gespartem Gas.",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "%@ aktarması sıkışık olabilir",
+      "new": "%@ durağında aktarma için az zamanın olabilir",
+      "reason": "Wenig Zeit statt Gedränge.",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Aktarmalar yalnızca Publit’in gerçek gecikmeleri ölçtüğü yerlerde yüzde gösterir; diğer yerlerde Tahmin yazar.",
+      "new": "Publit, aktarmaya yetişme olasılığını yalnızca araçların gerçek gecikmelerini ölçtüğü yerlerde yüzde olarak gösterir. Diğer yerlerde “Tahmin” yazar.",
+      "reason": "Bedeutung des Prozentwerts.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Tutan aktarmalar: en az iki dakika, gerçek yürüme yoluyla kontrol edilir.",
+      "new": "Aktarma için en az iki dakika ayrılır. Gerçek yürüme süresi de hesaba katılır.",
+      "reason": "Mindestzeit und Gehzeit."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Check the list first: if your idea is there, vote for it instead.",
+      "old": "Önce listeye bakın: fikriniz zaten varsa ona oy verin.",
+      "new": "Önce listeye bak. Fikrin zaten listedeyse ona oy ver.",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Rota seçeneklerinden Deutschlandticket, KlimaTicket, GA ve daha fazlasını seç; rotalar geçerlilik alanında kalır.",
+      "new": "“Rota seçenekleri” bölümünden Deutschlandticket, KlimaTicket, GA veya başka bir abonman seç. Yalnızca abonmanının geçerli olduğu rotaları görürsün.",
+      "reason": "Gültigkeitsbereich des gewählten Tickets.",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Seni erkenden uyaran günlük yolculuklar, planlar değişince daha iyi bir yol ve kendi istatistiklerin. Çoğu sizin geri bildirimlerinizden geldi. Teşekkürler.",
+      "new": "Günlük yolculukların için erken uyarılar, planların değiştiğinde daha iyi bir rota ve kişisel istatistiklerin. Yeniliklerin çoğunu önerilerin sayesinde geliştirdik. Teşekkürler.",
+      "reason": "Warnungen auf dem Pendelweg.",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Bağlantı tutuldu",
+      "new": "Rota korundu",
+      "reason": "Festgelegte Verbindung im Abschnitt.",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connections",
+      "old": "Bağlantılar",
+      "new": "Rotalar",
+      "reason": "Gespeicherte Routen statt technischer Verbindungen.",
+      "context": "FavoritesView:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Countdowns are on time after the phone wakes up.",
+      "old": "Telefon uyandığında geri sayımlar doğru.",
+      "new": "Telefon uyku modundan çıktığında geri sayım artık doğru süreyi gösteriyor.",
+      "reason": "Restzeit nach Reaktivierung.",
+      "context": "ReleaseStory:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Data gaps",
+      "old": "Veri boşlukları",
+      "new": "Eksik veriler",
+      "reason": "Fehlende Fahrplandaten.",
+      "context": "StationMapView:952"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Days with a trip",
+      "old": "Yolculuk günü",
+      "new": "Yolculuk yaptığın günler",
+      "reason": "Zahl der Reisetage statt einzelner Tag.",
+      "context": "YearReviewView:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Deleted tickets stay deleted.",
+      "old": "Silinen biletler silinmiş kalıyor.",
+      "new": "Silinen biletler artık geri gelmiyor.",
+      "reason": "Wiederauftauchen gelöschter Tickets."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures at the stops closest to you.",
+      "old": "Size en yakın duraklardan kalkışlar.",
+      "new": "Sana en yakın duraklardaki kalkışlar.",
+      "reason": "Du-Anrede.",
+      "context": "ShortcutsWidget:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures at the stops closest to you. Favourite stops go first when you are near them.",
+      "old": "Size en yakın duraklardan kalkışlar. Yakınındaysanız favori duraklar önce gelir.",
+      "new": "Sana en yakın duraklardaki kalkışlar. Yakınındaki favori duraklar listenin başında görünür.",
+      "reason": "Du-Anrede, Position der Favoriten.",
+      "context": "ShortcutsWidget:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dropped pin",
+      "old": "İğne",
+      "new": "İşaretlenen konum",
+      "reason": "Markierter Ort statt Nadel.",
+      "context": "ChooseOnMapView:118"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "%@ kalkışlı uçuşunu gir, zamanında varırsın.",
+      "new": "%@ kalkışlı uçuşunun bilgilerini gir, havalimanına zamanında var.",
+      "reason": "Aufforderung statt Garantie.",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Son konumundan ve sefer saatlerinden tahmin edildi.",
+      "new": "Son konumun ve duraklardan geçiş saatleri temel alınarak tahmin edildi.",
+      "reason": "Uhrzeiten an den jeweiligen Halten.",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Yürürken daha hızlı yol",
+      "new": "Durağa yürürken daha hızlı bir rota",
+      "reason": "Alternative auf dem Weg zum Halt.",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Finds the stops within a radius you choose, nearest first. Pass them on to “Next departures” or use their name, distance and coordinates in your shortcut.",
+      "old": "Seçtiğiniz yarıçap içindeki durakları en yakından başlayarak bulur. Onları “Sonraki kalkışlar” eylemine aktarın ya da adlarını, mesafelerini ve koordinatlarını kestirmenizde kullanın.",
+      "new": "Seçtiğin yarıçap içindeki durakları en yakından başlayarak bulur. Durakları “Sonraki kalkışlar” eylemine aktarabilir veya adlarını, mesafelerini ve koordinatlarını kestirmende kullanabilirsin.",
+      "reason": "Du-Anrede und Siri-Aktion.",
+      "context": "PublitIntents:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Fold stop",
+      "old": "Durağı daralt",
+      "new": "Durak ayrıntılarını gizle",
+      "reason": "Eingeklappt werden Details, nicht die Haltestelle.",
+      "context": "NearbyView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "İstasyondan çıkış yürüyüşlerinde Publit, çıkış numarasını OpenStreetMap’ten (Overpass) sorar. Yalnızca çıkışın konumu gönderilir.",
+      "new": "Publit, istasyondan çıkarken sana yol göstermek için OpenStreetMap’ten (Overpass) çıkış numarasını ister. Yalnızca çıkışın konumu gönderilir.",
+      "reason": "Zweck der Standortübermittlung.",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From your bike rides in Apple Health",
+      "old": "Apple Sağlık’taki bisiklet sürüşlerinden",
+      "new": "Sağlık uygulamasında kayıtlı bisiklet sürüşlerinden",
+      "reason": "Name der iPhone-App.",
+      "context": "SmartRoutingViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@ · %@ from here",
+      "old": "%1$@ durağında inin · buradan %2$@",
+      "new": "%1$@ durağında in · buradan %2$@",
+      "reason": "Du-Anrede.",
+      "context": "ReleaseStoryView:968"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "%1$@ durağında inin: %2$@ saat %3$@, varış %4$@.",
+      "new": "%1$@ durağında in. %2$@ · Kalkış: %3$@ · Varış: %4$@.",
+      "reason": "Du-Anrede und Zeiten klar zugeordnet.",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "İnme uyarısı: durağından önce sesli bir bildirim, ne zaman ineceğini bilmen için.",
+      "new": "İnme uyarısı: Ne zaman ineceğini bilmen için durağına gelmeden önce sesli bildirim alırsın.",
+      "reason": "Vollständiger Satz.",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Canlı rehberlik",
+      "new": "Anlık yol tarifi",
+      "reason": "Echtzeitnavigation statt Live-Übertragung.",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home, Work, your own shortcuts and departures near you, on the Home Screen and on the Apple Watch face.",
+      "old": "Ev, İş, kendi kısayollarınız ve yakındaki kalkışlar ana ekranda ve Apple Watch kadranında.",
+      "new": "Ev, İş, kısayolların ve yakındaki kalkışlar ana ekranda ve Apple Watch kadranında.",
+      "reason": "Du-Anrede.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Dürüst aktarma olasılıkları",
+      "new": "Aktarma için gerçekçi tahminler",
+      "reason": "Realistische Einschätzung statt „ehrlicher Wahrscheinlichkeiten“.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hours on board",
+      "old": "Saat yolda",
+      "new": "Araçta geçen süre (saat)",
+      "reason": "Stunden an Bord.",
+      "context": "YearReviewView:426"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Aktarmalarının ne kadar sürdüğü, başlattığın yolculuklardan. Bu iPhone’da kalır.",
+      "new": "Publit, başlattığın yolculuklara göre aktarmalarının ne kadar sürdüğünü hesaplar. Veriler bu iPhone’da kalır.",
+      "reason": "Bezugswort der lokal gespeicherten Daten.",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Bir sefer iptal edilirse ya da bir aktarma yetişmezse, canlı yolculuk ilerideki duraklardan daha iyi bir yol önerir.",
+      "new": "Bir sefer iptal edilirse veya aktarmaya yetişemeyeceksen Publit yolculuk sırasında önündeki duraklardan daha iyi bir rota önerir.",
+      "reason": "Die Person verpasst den Anschluss.",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Bu bağlantıyı tut",
+      "new": "Bu rotayı koru",
+      "reason": "Festgelegte Route im Abschnitt.",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Hâlâ araçta olduğun için bu yolculukta kalıyor.",
+      "new": "Hâlâ araçta olduğun için Publit bu seferi göstermeye devam ediyor.",
+      "reason": "Anzeige bleibt beim aktuellen Kurs.",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "“Son” yine de varabileceğin en geç çıkış saatini gösterir; geciken tren listede kalır.",
+      "new": "“Son” seçeneği, hedefine ulaşmak için en geç ne zaman çıkman gerektiğini gösterir. Geciken trenler listede kalır.",
+      "reason": "Letzte mögliche Abfahrt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Gecikme var ve yolculuk ilerledi mi? İnene kadar yolculuğu ekranda tut.",
+      "new": "Araç gecikti ama uygulama bir sonraki aşamaya mı geçti? İnene kadar bu sefer ekranda kalsın.",
+      "reason": "Die Anzeige ist weitergesprungen.",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Geciken trenler: canlı yolculuk trende seninle kalır.",
+      "new": "Tren gecikse bile Publit sen inene kadar seferi takip eder.",
+      "reason": "Verfolgung der Fahrt trotz Verspätung.",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Daha sonraki bağlantılar da arandı. Başka bir saat dene ya da tüm rotaları göster.",
+      "new": "Daha geç saatlerdeki seferler de arandı. Başka bir saat dene ya da tüm rotaları göster.",
+      "reason": "Spätere Abfahrten.",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "%lld aktarmadan öğrenildi. Bu iPhone’da kalır.",
+      "new": "%lld aktarmaya göre hesaplandı. Veriler bu iPhone’da kalır.",
+      "reason": "Datengrundlage und lokale Speicherung.",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave %@ at %@",
+      "old": "%@ çıkışı: %@",
+      "new": "%@ noktasından ayrılış: %@",
+      "reason": "Zeitpunkt des Aufbruchs, kein Ausgang.",
+      "context": "SectionPlanStopViews:264"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave at %@: %@",
+      "old": "%@ saatinde çık: %@",
+      "new": "Yola çıkış saati: %@ · %@",
+      "reason": "Natürliches Uhrzeitformat ohne wechselnde Endungen.",
+      "context": "CommuteMonitor:123"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "En geç %@ çık",
+      "new": "En geç çıkış saati: %@",
+      "reason": "Frist ohne variablen Uhrzeitsuffix.",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave empty to use where you are.",
+      "old": "Bulunduğunuz yeri kullanmak için boş bırakın.",
+      "new": "Bulunduğun konumu kullanmak için boş bırak.",
+      "reason": "Du-Anrede.",
+      "context": "PublitIntents:83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "Haritadaki hat renkleri yeniden rozetlerle aynı.",
+      "new": "Haritadaki hat renkleri yine hat etiketlerindeki renklerle aynı.",
+      "reason": "Linienlabel statt Auszeichnung.",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live around you",
+      "old": "Çevrende canlı",
+      "new": "Çevrendeki anlık sefer bilgileri",
+      "reason": "Echtzeitdaten statt „lebendig“.",
+      "context": "ReleaseStoryView:960"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "%@ itibarıyla canlı veri. O zamandan beri güncellenmedi.",
+      "new": "Anlık verilerin son güncellenme saati: %@.",
+      "reason": "Zeitpunkt der letzten Aktualisierung.",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Canlı kalkışlar",
+      "new": "Anlık kalkış bilgileri",
+      "reason": "Echtzeitdaten statt Liveübertragung.",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live on your lock screen.",
+      "old": "Kilit ekranında canlı.",
+      "new": "Kilit ekranında anlık sefer bilgileri.",
+      "reason": "Verkehrsdaten auf dem Sperrbildschirm."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Canlı saatler doğru yönden geliyor.",
+      "new": "Güncel sefer saatleri artık doğru yöne ait.",
+      "reason": "Richtige Fahrtrichtung der aktuellen Zeiten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Lizbon çevresindeki otobüslerin canlı saatleri",
+      "new": "Lizbon çevresindeki otobüslerin güncel sefer saatleri",
+      "reason": "Echtzeitdaten des Busverkehrs.",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Canlı saatler yolculuk sırasında her 30 saniyede güncellenir.",
+      "new": "Yolculuk sırasında sefer saatleri 30 saniyede bir güncellenir.",
+      "reason": "Aktualisierung der Fahrtzeiten.",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lost to delays",
+      "old": "Gecikmelerle kaybedilen",
+      "new": "Gecikmeler nedeniyle kaybedilen süre",
+      "reason": "Verlorene Zeit als Bezugswort.",
+      "context": "YearReviewView:310"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Kayıtlı bir bağlantıyı günlük yolculuk yap: Publit ne zaman çıkman gerektiğini söyler ve gecikmeler için erkenden uyarır.",
+      "new": "Kayıtlı bir rotayı günlük yolculuk olarak ayarla. Publit ne zaman çıkman gerektiğini söyler ve gecikmeleri önceden bildirir.",
+      "reason": "Gespeicherte Route als Pendelweg einrichten.",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a shortcut",
+      "old": "Kısayol yap",
+      "new": "Kısayol oluştur",
+      "reason": "Bezeichnung der Aktion.",
+      "context": "FavoritesView:207"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make this a commute?",
+      "old": "Günlük yolculuk yapılsın mı?",
+      "new": "Günlük yolculuk olarak ayarlansın mı?",
+      "reason": "Pendelfunktion einrichten, keine Reise ausführen.",
+      "context": "CommuteViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Harita verileri © OpenStreetMap katkıda bulunanları. Yollar en yakın asansör, yürüyen merdiven veya merdivenden geçen düz çizgilerdir, koridorlardan geçen bir rota değildir.",
+      "new": "Harita verileri © OpenStreetMap’e katkıda bulunanlar. Düz çizgiler en yakın asansör, yürüyen merdiven veya merdiven üzerinden geçişi gösterir. Koridorlarda izleyeceğin güzergâhı göstermez.",
+      "reason": "Urheberangabe und schematischer Verlauf.",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map line follows your ride",
+      "old": "Haritadaki hat yolculuğunuzu izler",
+      "new": "Haritadaki çizgi aracın güzergâhını izler",
+      "reason": "Gezeichneter Linienverlauf.",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something in Publit? Suggest it or vote for other ideas. The most wanted ones come first. You find the list any time in Settings.",
+      "old": "Publit’te bir şey mi eksik? Önerin ya da başka fikirlere oy verin. En çok istenenler önce gelir. Listeyi her zaman Ayarlar’da bulabilirsiniz.",
+      "new": "Publit’te bir şey mi eksik? Önerini paylaş ya da başka fikirlere oy ver. En çok oy alanlar en üstte görünür. Listeyi her zaman Ayarlar’da bulabilirsin.",
+      "reason": "Du-Anrede und Abstimmungsreihenfolge."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something? Suggest it, or vote for what others want. No account needed.",
+      "old": "Bir şey mi eksik? Önerin ya da başkalarının isteklerine oy verin. Hesap gerekmez.",
+      "new": "Bir şey mi eksik? Önerini paylaş ya da başkalarının isteklerine oy ver. Hesap gerekmez.",
+      "reason": "Du-Anrede."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Modes, walking and changes as tiles you tap, instead of long lists.",
+      "old": "Ulaşım türleri, yürüme ve aktarmalar uzun listeler yerine dokunduğun kartlar olarak.",
+      "new": "Ulaşım türleri, yürüyüşler ve aktarmalar artık uzun listeler yerine dokunabileceğin kartlarda gösteriliyor.",
+      "reason": "Unvollständiger Satz."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "Yakında, sıradaki kalkışı başa alabilir ve hatları adıyla bulur.",
+      "new": "“Yakında” ekranında sıradaki kalkışı en üste alabilir ve hatları adlarına göre arayabilirsin.",
+      "reason": "Titel der Ansicht statt Zeitangabe „bald“.",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "Yakında artık bir harita.",
+      "new": "“Yakında” ekranında artık bir harita var.",
+      "reason": "„Yakında“ ist der Name des Bereichs.",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New: suggest features and vote",
+      "old": "Yeni: özellik önerin ve oy verin",
+      "new": "Yeni: özellik öner ve oy ver",
+      "reason": "Du-Anrede."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "GPS yok: Publit aracı saatlerine göre duraklar arasına yerleştirir; işletmecinin canlı saat göndermediği yerlerde sapabilir.",
+      "new": "GPS olmadığında Publit, aracın duraklar arasındaki konumunu duraklardan geçiş saatlerine göre tahmin eder. İşletmeci anlık veri sağlamıyorsa konum hatalı olabilir.",
+      "reason": "Schätzung bei fehlenden Echtzeitdaten.",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No account and no tracking: a random ID on this device marks your votes. The wish list does not store addresses.",
+      "old": "Hesap yok, takip yok: bu cihazdaki rastgele bir kimlik oylarınızı işaretler. Liste adres saklamaz.",
+      "new": "Hesap yok, takip yok. Oyların bu cihazdaki rastgele bir kimlikle işaretlenir. İstek listesi adres saklamaz.",
+      "reason": "Du-Anrede und Bezug der Liste.",
+      "context": "WishesView:82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No bike rides found in Apple Health yet.",
+      "old": "Apple Sağlık’ta henüz bisiklet sürüşü yok.",
+      "new": "Sağlık uygulamasında henüz kayıtlı bisiklet sürüşü yok.",
+      "reason": "Name der iPhone-App.",
+      "context": "SmartRoutingViews:260"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Hiçbir bağlantı biletlerin tarafından tamamen kapsanmıyor. Hepsini görmek için Rota seçeneklerinden değiştir.",
+      "new": "Biletlerinin yol boyunca geçerli olduğu bir rota bulunamadı. Tüm rotaları görmek için “Rota seçenekleri” bölümündeki bilet seçimini değiştir.",
+      "reason": "Gültigkeit auf der gesamten Strecke und konkrete Filteraktion.",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "%lld dk yürüme sınırınız içinde bağlantı yok. Rota seçeneklerinde daha uzun yürüyüş daha fazlasını bulabilir.",
+      "new": "En fazla %lld dk yürüyüş içeren bir rota bulunamadı. “Rota seçenekleri” bölümünden yürüme süresi sınırını artırmayı dene.",
+      "reason": "Einstellung der Gehzeit und Anrede.",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No lift between these floors is mapped. Ask staff or check the signs.",
+      "old": "Bu katlar arasında işaretli asansör yok. Görevlilere sorun veya tabelalara bakın.",
+      "new": "Haritada bu katlar arasında asansör görünmüyor. Görevlilere sor veya tabelalara bak.",
+      "reason": "Du-Anrede und fehlender Karteneintrag.",
+      "context": "StationPlanView:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Başka hiçbir bağlantı zamanında varmıyor.",
+      "new": "Zamanında varabileceğin başka bir rota yok.",
+      "reason": "Der Reisende kommt an.",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No place found in what was shared. Share a place or a pin from a map app.",
+      "old": "Paylaşılan içerikte yer bulunamadı. Bir harita uygulamasından bir yer veya iğne paylaşın.",
+      "new": "Paylaşılan içerikte yer bulunamadı. Bir harita uygulamasından bir yer veya işaretlenmiş konum paylaş.",
+      "reason": "Du-Anrede und gesetzte Kartenmarkierung.",
+      "context": "ShareViewController:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No second vehicle next to you on the live map.",
+      "old": "Canlı haritada yanında ikinci bir araç yok.",
+      "new": "Canlı haritada artık yanında ikinci bir araç görünmüyor.",
+      "reason": "Fehlerbehebung statt Momentaufnahme.",
+      "context": "ReleaseStory:255"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Uzaklaştırınca şehrin üzerinde başıboş düz çizgiler artık yok.",
+      "new": "Haritayı uzaklaştırdığında artık şehri boydan boya kesen hatalı düz çizgiler görünmüyor.",
+      "reason": "Darstellungsfehler beim Herauszoomen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Başladığın ya da beklediğin durağa yürüyüş yok.",
+      "new": "Yolculuğa başladığın veya zaten bulunduğun durağa yürüyüş eklenmiyor.",
+      "reason": "Kein zusätzlicher Fußweg zum Starthalt.",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Bu yere zamanında bir yol bulunamadı. Başka bir durak seç.",
+      "new": "Oraya zamanında ulaşabileceğin bir rota bulunamadı. Başka bir durak seç.",
+      "reason": "Ziel rechtzeitig erreichen statt rechtzeitiger Routensuche.",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Buradan hedefine bir yol yok. Başka bir durak seç.",
+      "new": "Buradan hedefine giden bir rota yok. Başka bir durak seç.",
+      "reason": "Route statt physischer Straße.",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nobody has mapped this station's platforms, lifts and stairs in OpenStreetMap yet.",
+      "old": "Bu istasyonun peronlarını, asansörlerini ve merdivenlerini henüz kimse OpenStreetMap'e eklemedi.",
+      "new": "Bu istasyonun peronları, asansörleri ve merdivenleri henüz OpenStreetMap’e eklenmemiş.",
+      "reason": "Fehlende Kartendaten und Apostroph.",
+      "context": "StationPlanView:34"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not reliable here",
+      "old": "Burada güvenilir değil",
+      "new": "Bu bölgedeki veriler güvenilir değil",
+      "reason": "Unzuverlässige Daten.",
+      "context": "CoverageBanner:22"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not right?",
+      "old": "Doğru değil mi?",
+      "new": "Bilgi yanlış mı?",
+      "reason": "Frage dient der Korrektur.",
+      "context": "ExitAdviceViews:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Publit’ten notlar, örneğin tarife değişikliği, Yakında’nın en üstünde.",
+      "new": "Tarife değişikliği gibi Publit duyurularını “Yakında” ekranının en üstünde görebilirsin.",
+      "reason": "Titel der Ansicht statt Zeitangabe.",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nothing saved yet. Save trips and stops on your iPhone or on the watch.",
+      "old": "Henüz kayıtlı bir şey yok. Yolculukları ve durakları iPhone’da veya saatte kaydedin.",
+      "new": "Henüz kayıtlı bir şey yok. Yolculukları ve durakları iPhone’da veya saatte kaydet.",
+      "reason": "Du-Anrede.",
+      "context": "WatchSavedView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Başlatılmış bir yolculukta Publit her aktarmayı canlı saatlerle yeniden kontrol eder ve olasılığı düştüğünde alternatiflerle seni uyarır.",
+      "new": "Yolculuğu başlattığında Publit her aktarmayı anlık sefer bilgilerine göre yeniden kontrol eder. Aktarmaya yetişememe riskin varsa seni uyarır ve başka rotalar önerir.",
+      "reason": "Risiko beim Umsteigen und Echtzeitprüfung.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "Durağa yürürken Publit, daha erken varan başka bir bağlantı gösterir.",
+      "new": "Durağa yürürken Publit sana daha erken varabileceğin başka bir rota gösterir.",
+      "reason": "Der Reisende kommt früher an.",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On these days Publit finds the connection that gets you there in time.",
+      "old": "Bu günlerde Publit seni zamanında ulaştıran bağlantıyı bulur.",
+      "new": "Publit, seçtiğin günlerde zamanında varabileceğin rotayı bulur.",
+      "reason": "Festgelegte Wochentage.",
+      "context": "CommuteViews:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Altta tek büyük düğme, rotalar sefer sırasına göre. Karşılaştırmak için sürükle.",
+      "new": "Altta tek bir büyük düğme var. Rotalar kalkış saatine göre sıralanıyor. Karşılaştırmak için sürükle.",
+      "reason": "Sortierung nach Fahrplan.",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Bir dakika, doğrudan uygulamada: Publit önemli yerleri gösterir, sen de denersin. İstediğin zaman atlayabilirsin.",
+      "new": "Bir dakikalık turda Publit sana önemli özellikleri gösterir, sen de bunları doğrudan uygulamada denersin. Turu istediğin zaman atlayabilirsin.",
+      "reason": "Funktionen statt Orte ausprobieren.",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Her yerden tek dokunuşla eve ya da işe. Şimdi ya da daha sonra istediğin zaman ayarla.",
+      "new": "Nerede olursan ol, tek dokunuşla eve veya işe giden rotaları bul. Adresleri şimdi veya daha sonra ayarlayabilirsin.",
+      "reason": "Gespeicherte Adressen und Routenbezug.",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Only local and regional transport: buses, trams, metro, S-Bahn, RE and RB. No ICE, IC, EC, FlixTrain, night trains or long-distance coaches.",
+      "old": "Yalnızca yerel ve bölgesel ulaşım: otobüs, tramvay, metro, S-Bahn, RE ve RB. ICE, IC, EC, FlixTrain, gece trenleri ve şehirlerarası otobüsler hariç.",
+      "new": "Yalnızca yerel ve bölgesel ulaşım: otobüs, tramvay, metro, S-Bahn, RE ve RB. ICE, IC, EC, FlixTrain, gece trenleri ve şehirler arası otobüsler hariç.",
+      "reason": "Rechtschreibung von şehirler arası."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Only routes with this line",
+      "old": "Yalnızca bu hatla rotalar",
+      "new": "Yalnızca bu hattı içeren rotalar",
+      "reason": "Klarer Linienfilter.",
+      "context": "PlanQuickFilters:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Biletlerinizin buraya gelmesi için Publit’i iPhone’unuzda bir kez açın.",
+      "new": "Biletlerini burada görmek için iPhone’unda Publit’i bir kez aç.",
+      "reason": "Du-Anrede auf der Uhr.",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Bir rotadaki yolculuğu aç ve aktarma için başka bir durak ya da herhangi bir yer seç; Publit oradan devamını planlar.",
+      "new": "Rotadaki bir seferi açıp aktarma için başka bir durak veya dilediğin bir yeri seç. Publit yolculuğun geri kalanını oradan planlar.",
+      "reason": "Einzelfahrt statt gesamter Reise.",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open this ticket on your iPhone.",
+      "old": "Bu bileti iPhone’unuzda açın.",
+      "new": "Bu bileti iPhone’unda aç.",
+      "reason": "Du-Anrede auf der Uhr.",
+      "context": "WatchTicketsView:146"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap istasyon haritasını hatları ve araçlarıyla çizer; rota ve yolculuk haritaları Apple Haritalar’da kalır. Harita görüntüleri openstreetmap.org’dan gelir; site IP adresini ve baktığın bölgeyi görür.",
+      "new": "Hatların ve araçların gösterildiği durak haritası için OpenStreetMap kullanılır. Rota ve yolculuk haritalarında Apple Haritalar kullanılmaya devam eder. Harita görüntüleri openstreetmap.org’dan gelir. Site IP adresini ve görüntülediğin bölgeyi görür.",
+      "reason": "Name der Haltestellenkarte und Datenempfänger.",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap's servers did not answer. Try again in a minute.",
+      "old": "OpenStreetMap sunucuları yanıt vermedi. Bir dakika sonra yeniden deneyin.",
+      "new": "OpenStreetMap sunucuları yanıt vermedi. Bir dakika sonra yeniden dene.",
+      "reason": "Du-Anrede.",
+      "context": "StationPlanView:33"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Over 10 min late",
+      "old": "10 dk’dan fazla geç",
+      "new": "10 dakikadan fazla gecikme",
+      "reason": "Verspätungskategorie der Statistik.",
+      "context": "TravelStatsSections:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Park & Ride artık neredeyse tüm yolu arabayla gitmiyor.",
+      "new": "Park & Ride artık yolun neredeyse tamamını arabayla gitmeni önermiyor.",
+      "reason": "Funktion schlägt Route vor.",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Bir başlangıç, bir varış yeri ve bir saat seç: bu akşam, gelecek hafta, sınırların ötesine. Trenler, otobüsler, tramvaylar ve feribotlar tek bir aramada.",
+      "new": "Nereden, nereye ve ne zaman gideceğini seç. Bu akşam da gelecek hafta da yurt dışına yolculuk planlayabilirsin. Trenleri, otobüsleri, tramvayları ve feribotları tek seferde ara.",
+      "reason": "Auslandsfahrt statt Zeitangabe.",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Picked up nearby.",
+      "old": "Yakında alınırsın.",
+      "new": "Seni yakın bir yerden alsınlar.",
+      "reason": "„Yakında“ würde bald statt in der Nähe bedeuten.",
+      "context": "ReleaseStory:183"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Bölümler halinde planla; her biri için nasıl gideceğini ve hangi kalkışa bineceğini seç.",
+      "new": "Bölüm bölüm planla. Her bölüm için nasıl gideceğini ve hangi sefere bineceğini seç.",
+      "reason": "Man steigt in einen Kurs ein, nicht in eine Abfahrt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Planla yalnızca bu hatta binen rotaları gösterir.",
+      "new": "“Planla” ekranında yalnızca bu hattı içeren rotalar gösterilir.",
+      "reason": "Routen steigen nicht ein.",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Please describe the wish in at least 6 characters.",
+      "old": "İsteği en az 6 karakterle açıklayın.",
+      "new": "İsteğini en az 6 karakterle açıkla.",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:177"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit tren türünü ve her yolculuğun nerede başlayıp bittiğini kontrol eder. Turistik ve dağ demiryolları, ek ücretler ve tekil istisnalar dahil değildir; emin değilsen işletmeciye sor.",
+      "new": "Publit tren türünü ve her seferin nerede başlayıp bittiğini kontrol eder. Turistik demir yolları, dağ demir yolları, ek ücretler ve bazı istisnalar hesaba katılmaz. Emin değilsen işletmeciye sor.",
+      "reason": "Prüfung je Fahrt statt Gesamtreise.",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit bu biletin istasyonlarını bulamadı. Biletteki Nereden ve Nereye alanlarını kontrol edin veya bölümler halinde kendiniz planlayın.",
+      "new": "Publit biletteki istasyonları bulamadı. “Nereden” ve “Nereye” alanlarını kontrol et veya yolculuğunu bölüm bölüm planla.",
+      "reason": "Exakte Feldnamen und Du-Anrede.",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Publit nerede olduğunuzu bilmiyor. Ayarlar’da konuma izin verin ya da eyleme bir konum verin.",
+      "new": "Publit konumunu belirleyemedi. Ayarlar’dan konum erişimine izin ver veya eyleme bir konum aktar.",
+      "reason": "Du-Anrede und Siri-Parameter.",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit follows your ride and alerts you one stop before yours.",
+      "old": "Publit yolculuğunu izler ve senin durağından bir önce uyarır.",
+      "new": "Publit seferini takip eder ve ineceğin duraktan bir durak önce seni uyarır.",
+      "reason": "Fehlende Einheit der Vorwarnung.",
+      "context": "ReleaseStory:237"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "CarPlay’de Publit ve iCloud cihazlarını eşit tutar.",
+      "new": "Publit artık CarPlay’de. iCloud, cihazlarındaki verileri eşzamanlı tutar.",
+      "reason": "Publit und iCloud erfüllen getrennte Funktionen.",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit bu durağın kalkışlarıyla açılır; Bitti Yakında’ya geçer.",
+      "new": "Publit açıldığında bu duraktaki kalkışları gösterir. “Yakında” ekranına geçmek için “Bitti” düğmesine dokun.",
+      "reason": "Bedienelement und Zielansicht."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit bunu burada hatırlar ve ipucunun iyileşmesi için anonim olarak gönderir.",
+      "new": "Publit seçimini bu cihazda saklar ve önerileri iyileştirmek için anonim olarak gönderir.",
+      "reason": "Gespeicherte Auswahl benannt.",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.",
+      "old": "Publit açık tarife verilerini (Transitous) kullanır. Eksik olduğu yerlerde bağlantılar eksik ya da yanlış olabilir.",
+      "new": "Publit, Transitous üzerinden sunulan açık sefer verilerini kullanır. Verilerin eksik olduğu yerlerde rotalar eksik veya hatalı olabilir.",
+      "reason": "Offene Fahrplandaten und Routenergebnisse.",
+      "context": "CoverageBanner:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Yakında listesini iyice aşağı çekip bırakın: istasyon haritası olması gerektiği gibi yeniden açılır.",
+      "new": "“Yakında” ekranındaki listeyi iyice aşağı çekip bırak. Durak haritası yine olması gerektiği gibi açılıyor.",
+      "reason": "Haltestellenkarte und Du-Anrede.",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Yakında listesini iyice aşağı çekip bırakın: istasyon haritası doğrudan üstteki haritadan açılır.",
+      "new": "“Yakında” ekranındaki listeyi iyice aşağı çekip bırak. Durak haritası doğrudan üstteki haritadan açılır.",
+      "reason": "Titel der Karte und Du-Anrede.",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Regional KlimaTickets",
+      "old": "Bölgesel KlimaTicket’lar",
+      "new": "Bölgesel KlimaTicket abonmanları",
+      "reason": "Produktname ohne fehlerhafte Pluralendung.",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Reverse journey",
+      "old": "Yolculuğu ters çevir",
+      "new": "Yolculuğun yönünü tersine çevir",
+      "reason": "Geändert wird die Richtung.",
+      "context": "SectionPlanView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Yolculuk, aktarma ve sonraki yolculuk kendi kartını alır. Kaydırarak gez; durağına ve aktarmana kalan dakikalarla.",
+      "new": "Sefer, aktarma ve sonraki sefer ayrı kartlarda gösterilir. Durağına ve bağlantılı sefere kaç dakika kaldığını görmek için kartları kaydır.",
+      "reason": "Einzelfahrten und Wartezeit auf Anschluss."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options no longer hide behind each other.",
+      "old": "Rota seçenekleri artık birbirinin arkasına gizlenmiyor.",
+      "new": "Rota seçenekleri artık üst üste gelmiyor.",
+      "reason": "Überlagerung der Optionen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Rota seçenekleri, Yakında herhangi bir yer ve Bölümlerle planla üç kutucuk olarak yan yana duruyor.",
+      "new": "“Rota seçenekleri”, “Yakında herhangi bir yer” ve “Bölüm bölüm planla” yan yana üç kartta gösteriliyor.",
+      "reason": "Exakter Name der Abschnittsplanung."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Rota seçenekleri, Yakında herhangi bir yer ve Bölüm bölüm planla yan yana duruyor.",
+      "new": "“Rota seçenekleri”, “Yakında herhangi bir yer” ve “Bölüm bölüm planla” yan yana duruyor.",
+      "reason": "Trennbare UI-Titel.",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route to a place",
+      "old": "Bir yere rota",
+      "new": "Bir yere rota bul",
+      "reason": "Vollständiger Aktionsname.",
+      "context": "PublitIntents:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Rotalar sefer sırasında, ertesi gün işaretli.",
+      "new": "Rotalar kalkış saatine göre sıralanır. Ertesi güne ait olanlar işaretlenir.",
+      "reason": "Fahrplanreihenfolge statt während der Fahrt.",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes from here",
+      "old": "Buradan rotalar",
+      "new": "Buradan başlayan rotalar",
+      "reason": "Vollständige Überschrift.",
+      "context": "ShortcutsWidget:86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Rotalar artık ara sıra sonsuza kadar yüklenmiyor.",
+      "new": "Rotalar yüklenirken artık takılma olmuyor.",
+      "reason": "Hängende Ladeanzeige.",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "Başka bir gündeki rotalar tarihini ve günün rengini gösterir.",
+      "new": "Başka bir güne ait rotalarda tarih ve haftanın o gününe ait renk gösterilir.",
+      "reason": "Datum und Farbe des Wochentags.",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "Başka bir gündeki rotalar tarihini gösterir, her gün de kendi rengine sahiptir.",
+      "new": "Başka bir güne ait rotalarda tarih gösterilir. Haftanın her gününün ayrı bir rengi vardır.",
+      "reason": "Zuordnung von Datum und Wochentag."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Rotalar yalnızca biletlerinin kapsadığı yolculukları kullanır, ör. Deutschlandticket ile ICE yok.",
+      "new": "Rotalara yalnızca biletlerinin geçerli olduğu seferler dâhil edilir. Örneğin Deutschlandticket ile ICE seferleri gösterilmez.",
+      "reason": "Gültigkeit für einzelne Kurse."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Kalkmış rotalar işaretlenir.",
+      "new": "Kalkış yapmış seferler işaretlenir.",
+      "reason": "Eine Route fährt nicht ab.",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes to Home, Work or your own places with one tap.",
+      "old": "Tek dokunuşla Ev, İş veya kendi yerlerinize rotalar.",
+      "new": "Tek dokunuşla eve, işe veya kaydettiğin yerlere giden rotaları bul.",
+      "reason": "Du-Anrede und gespeicherte Ziele.",
+      "context": "ShortcutsWidget:11"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Bir bağlantıyı veya tek yönde bir hattı kaydedin, bir sonrakinin ne zaman kalktığını hemen görün.",
+      "new": "Bir rotayı veya bir hattı istediğin yönde kaydet, sonraki seferin ne zaman kalkacağını hemen gör.",
+      "reason": "Du-Anrede und nächste Abfahrt.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a stop with the star on its departures first.",
+      "old": "Önce bir durağı kalkışlarındaki yıldızla kaydedin.",
+      "new": "Önce kalkış panosundaki yıldıza dokunarak bir durak kaydet.",
+      "reason": "Du-Anrede und Position des Sterns.",
+      "context": "SettingsView:331"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save connection",
+      "old": "Bağlantıyı kaydet",
+      "new": "Rotayı kaydet",
+      "reason": "Gespeicherte Strecke statt Link.",
+      "context": "PlanView:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save connections and lines",
+      "old": "Bağlantıları ve hatları kaydet",
+      "new": "Rotaları ve hatları kaydet",
+      "reason": "Gespeicherte Strecken.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Durakları kalkış panosundan, hatları bir seferden, bağlantıları Planla’dan kaydedin veya + ile yer ekleyin.",
+      "new": "Durakları kalkış panosundan, hatları yolculuk ekranından, rotaları “Planla” ekranından kaydet. Yer eklemek için + düğmesine dokun.",
+      "reason": "Anrede und Speicherorte.",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved connection",
+      "old": "Kayıtlı bağlantı",
+      "new": "Kayıtlı rota",
+      "reason": "Bezeichnung wie beim Speichern.",
+      "context": "PlanView:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Kayıtlı yerler, hatlar ve bağlantılar, ayarların ve biletlerin Apple Hesabınla her iPhone ve iPad’de. Publit üzerinden değil, kendi iCloud’un üzerinden gider.",
+      "new": "Kayıtlı yerlerin, hatların, rotaların, ayarların ve biletlerin Apple Hesabını kullandığın her iPhone ve iPad’de görünür. Veriler Publit’ten geçmeden kendi iCloud hesabın üzerinden eşzamanlanır.",
+      "reason": "Synchronisierung, Datenempfänger und Routen.",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Kayıtlı yürüyüşler düz çizgi yerine yolunu koruyor.",
+      "new": "Kayıtlı yürüyüş rotaları artık düz bir çizgi yerine gerçek güzergâhı gösteriyor.",
+      "reason": "Darstellung des Fußwegs.",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Arama başparmağının olduğu yerde.",
+      "new": "Arama alanı başparmağının ucunda.",
+      "reason": "Position des Suchfelds.",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Bölüm %lld: tutulan bağlantıya artık yetişilemiyor.",
+      "new": "Bölüm %lld: Seçtiğin sefere artık yetişemezsin.",
+      "reason": "Umsteigezeit reicht nicht.",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "İş ayarlamak artık Ev’i silmiyor.",
+      "new": "İş adresini ayarladığında ev adresin artık silinmiyor.",
+      "reason": "Adressverwaltung statt Arbeitsbeschaffung.",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Buradan kayıtlı yerlerinizden birine şimdi kalkan en iyi yolları gösterir.",
+      "new": "Şimdi yola çıkarsan bulunduğun yerden kayıtlı bir yere gidebileceğin en iyi rotaları gösterir.",
+      "reason": "Wege fahren nicht ab, Du-Anrede.",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Sign in on publit.eu, also with your authenticator app or a passkey (beta).",
+      "old": "publit.eu’da oturum aç; doğrulama uygulamanla veya geçiş anahtarıyla da (beta).",
+      "new": "publit.eu’da kimlik doğrulama uygulamanla veya geçiş anahtarıyla da oturum açabilirsin (beta).",
+      "reason": "Vollständige Beschreibung der Login-Optionen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Daha akıcı istasyon haritası",
+      "new": "Daha akıcı durak haritası",
+      "reason": "Titel der Haltestellenkarte.",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Bir rota başlat, Publit sana eşlik etsin: gecikmeler, peronlar, aktarmalar ve nerede ineceğin, kilit ekranında ve Apple Watch’ında da.",
+      "new": "Yolculuğu başlattığında Publit gecikmeleri, peronları, aktarmaları ve ineceğin durağı gösterir. Bu bilgileri kilit ekranında ve Apple Watch’ta da görebilirsin.",
+      "reason": "Vollständige Aufzählung der Reiseinformationen.",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "İstasyon haritası yeniden açılıyor",
+      "new": "Durak haritası yeniden açılıyor",
+      "reason": "Haltestellenkarte statt Bahnhofsplan.",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them.",
+      "old": "İstasyon planları OpenStreetMap'ten gelir. Yüklemek için Ayarlar'da “OpenStreetMap'ten çıkış numaraları”nı açın.",
+      "new": "İstasyon planları OpenStreetMap’ten alınır. Planları yüklemek için Ayarlar’da “OpenStreetMap’ten çıkış numaraları” seçeneğini aç.",
+      "reason": "Du-Anrede und exakter Titel der Einstellung.",
+      "context": "StationPlanView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "İstasyonlar, hatlar ve hareket eden araçlar canlı olarak, sokağından sınır ötesi trenlere.",
+      "new": "Sokağından sınır ötesindeki trenlere kadar durakları, hatları ve araçların anlık konumlarını haritada gör.",
+      "reason": "Nur Fahrzeuge bewegen sich in Echtzeit.",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay on board",
+      "old": "Araçta kalın",
+      "new": "Araçta kal",
+      "reason": "Du-Anrede.",
+      "context": "LiveTripChanges:46"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Duraklar Transitous’tan. Adresler ve yerler OpenStreetMap ve Apple Haritalar’dan, böylece kapı numaraları da bulunur. Yazdıklarınız ve çevreniz, haritada olduğu gibi Apple’a gider.",
+      "new": "Duraklar Transitous’tan, adresler ve yerler OpenStreetMap ile Apple Haritalar’dan alınır. Böylece kapı numaraları da bulunabilir. Haritada olduğu gibi yazdığın metin ve bulunduğun bölgeye ait bilgiler Apple’a gönderilir.",
+      "reason": "Übermittelte Daten und Anrede.",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Ara duraklar, kilit ekranında yolculuğun, uygulamaya yerleşik biletlerin. Çoğu senin bir dileğinle başladı. Teşekkürler.",
+      "new": "Ara duraklar, kilit ekranında yolculuk bilgileri ve doğrudan uygulamada biletlerin. Yeniliklerin çoğunu önerilerin sayesinde geliştirdik. Teşekkürler.",
+      "reason": "Anzeige und integrierte Fahrkarten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between.",
+      "old": "Yol üstünde duraklar.",
+      "new": "Ara duraklar.",
+      "reason": "Zwischenhalte wie in der Planung."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops nearby in Shortcuts and Siri, with a radius you choose.",
+      "old": "Kestirmeler ve Siri’de yakındaki duraklar, seçtiğin yarıçapla.",
+      "new": "Kestirmeler ve Siri’de “Yakındaki duraklar” için arama yarıçapını sen belirle.",
+      "reason": "Name der Siri-Aktion und einstellbarer Umkreis.",
+      "context": "ReleaseStory:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops on the way with their times.",
+      "old": "Yol üzerindeki duraklar saatleriyle.",
+      "new": "Yol üzerindeki duraklar ve geçiş saatleri.",
+      "reason": "Uhrzeit je Halt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops within ${radius} m",
+      "old": "${radius} m içindeki duraklar",
+      "new": "${radius} m yarıçapındaki duraklar",
+      "reason": "Eindeutiger Suchradius."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest other ways",
+      "old": "Başka yollar öner",
+      "new": "Başka rotalar öner",
+      "reason": "Alternative Routen im Planer.",
+      "context": "SmartRoutingViews:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Bir sonraki sefer ya da başka bir yol için seferi kaydır.",
+      "new": "Sonraki seferi veya başka bir rotayı görmek için sefer kartını kaydır.",
+      "reason": "Geste auf der Fahrtkarte.",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe actions are readable in dark mode.",
+      "old": "Kaydırma eylemleri karanlık modda okunabiliyor.",
+      "new": "Kaydırınca çıkan seçenekler karanlık modda da okunabiliyor.",
+      "reason": "Lesbarkeit eingeblendeter Optionen.",
+      "context": "ReleaseStory:256"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe through what's new and try each feature with one tap.",
+      "old": "Yeniliklere göz at, her özelliği tek dokunuşla dene.",
+      "new": "Yenilikleri kaydırarak incele ve her özelliği tek dokunuşla dene.",
+      "reason": "Wischgeste zum Durchblättern.",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take exit %1$@ towards %2$@",
+      "old": "%1$@ numaralı çıkışı kullan, %2$@ yönüne",
+      "new": "%2$@ yönündeki %1$@ numaralı çıkışı kullan",
+      "reason": "Vollständige Richtungsangabe mit Positionsparametern.",
+      "context": "WalkGuide:30"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap + to add one.",
+      "old": "Eklemek için +'ya dokun.",
+      "new": "Bilet eklemek için + düğmesine dokun.",
+      "reason": "Bedienelement und hinzugefügter Gegenstand.",
+      "context": "GuidedTour:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap To and enter a destination.",
+      "old": "“Nereye”ye dokun ve bir varış yeri gir.",
+      "new": "“Nereye” alanına dokun ve varış yerini gir.",
+      "reason": "Adressfeld korrekt benannt.",
+      "context": "GuidedTour:66"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Bir abonmana dokun: Publit kapsamadığı seferleri gizler.",
+      "new": "Bir abonmana dokun. Publit, abonmanın geçerli olmadığı seferleri gizler.",
+      "reason": "Gültigkeit von Zeitkarten.",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Ayarlamak için bir satıra dokun.",
+      "new": "Adresi ayarlamak için bir satıra dokun.",
+      "reason": "Gesetzter Wert genannt.",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a station to open it.",
+      "old": "Açmak için bir istasyona dokun.",
+      "new": "Ayrıntıları görmek için bir durağa dokun.",
+      "reason": "Einheitlicher Begriff im Nahbereich.",
+      "context": "GuidedTour:58"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+      "old": "“Şimdi nereye?” yanındaki tramvaya dokun, içinde oturduğun aracı seç ve oradan planla.",
+      "new": "“Şimdi nereye?” alanının yanındaki tramvay simgesine dokun, bindiğin aracı seç ve yolculuğunun kalanını planla.",
+      "reason": "Gemeint ist die Weiterfahrt im gewählten Fahrzeug.",
+      "context": "ReleaseStory:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Thanks! Your wish is in.",
+      "old": "Teşekkürler! İsteğiniz eklendi.",
+      "new": "Teşekkürler! İsteğin eklendi.",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:168"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Dynamic Island opens again on a long press.",
+      "old": "Dynamic Island uzun basınca yeniden açılıyor.",
+      "new": "Dynamic Island’a basılı tuttuğunda tekrar açılıyor.",
+      "reason": "Objekt des langen Tastendrucks."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "Yakındaki haritası her yerde",
+      "new": "“Yakında” haritası artık her yerde",
+      "reason": "Titel der Ansicht statt falscher Flexion.",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Şehir görünümü tüm otobüsleri arka planda sakin biçimde gösterir. Tarife verisi olmayan yerler neyin eksik olduğunu söyler.",
+      "new": "Şehir görünümünde tüm otobüsler arka planda görünür. Publit, sefer tarifesi bulunmayan yerlerde hangi verilerin eksik olduğunu belirtir.",
+      "reason": "Die App weist auf fehlende Daten hin."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The code is on its way from your iPhone.",
+      "old": "Kod iPhone’unuzdan geliyor.",
+      "new": "Kod iPhone’undan aktarılıyor.",
+      "reason": "Übertragung auf die Uhr und Du-Anrede.",
+      "context": "WatchTicketsView:142"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Canlı yolculuk peronunu gösterir, bir satır da saatlerin ne kadar yeni olduğunu söyler.",
+      "new": "Yolculuğunu takip ederken peronunu ve sefer saatlerinin en son ne zaman güncellendiğini görebilirsin.",
+      "reason": "Zeitpunkt der letzten Aktualisierung.",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "Harita OpenStreetMap’ten geliyor (Ayarlar → Harita). Stiller, 3B, yerler ve trafik Apple Haritalar içindir.",
+      "new": "Harita OpenStreetMap’ten alınır (Ayarlar → Harita). Harita stilleri, 3B görünüm, yerler ve trafik bilgileri yalnızca Apple Haritalar’da kullanılabilir.",
+      "reason": "Verfügbarkeit je Anbieter.",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Harita ekranı doldurur, kalkışlar yukarı çektiğiniz bir panelde durur, arama hep en üstte. Kapalı: yalnızca liste.",
+      "new": "Harita tüm ekranı kaplar. Kalkış panelini yukarı çekebilirsin. “Şimdi nereye?” alanı hep en üstte kalır. Bu seçeneği kapatırsan yalnızca liste görünür.",
+      "reason": "Suchfeld wie im Original und Du-Anrede."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map sits on top of stops, rides and lines, and opens full screen.",
+      "old": "Harita durakların, yolculukların ve hatların üstünde durur ve tam ekran açılır.",
+      "new": "Harita durak, sefer ve hat ekranlarının üst kısmında görünür ve tam ekran açılabilir.",
+      "reason": "Karte über den jeweiligen Ansichten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departure at the stop nearest to you or at a saved stop.",
+      "old": "En yakın veya kayıtlı bir duraktan bir sonraki kalkış.",
+      "new": "Sana en yakın duraktan veya kayıtlı bir duraktan sonraki kalkış.",
+      "reason": "Bezugswort des nächsten Halts."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departures at the stop nearest to you.",
+      "old": "Size en yakın duraktaki sonraki kalkışlar.",
+      "new": "Sana en yakın duraktaki sonraki kalkışlar.",
+      "reason": "Du-Anrede."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Demiryolu ağı tek haritada, yolculuğun bir bakışta ve karıştırılmayacak tarihler. Çoğu senin geri bildiriminden geldi. Teşekkürler.",
+      "new": "Demir yolu ağı tek haritada, yolculuğun tek bakışta, tarihler artık daha anlaşılır. Bu yeniliklerin çoğunu önerilerin sayesinde geliştirdik. Teşekkürler.",
+      "reason": "Rechtschreibung und Bezug des Danks.",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Bu sefer orada zamanında durmuyor, bu yüzden başka bir yol gösteriliyor.",
+      "new": "Bu seferle seçtiğin durağa zamanında varamazsın. Bu yüzden Publit başka bir rota gösteriyor.",
+      "reason": "Zu späte Ankunft am gewählten Halt.",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride on your ticket",
+      "old": "Biletinizdeki yolculuk",
+      "new": "Biletindeki sefer",
+      "reason": "Du-Anrede und Fahrt auf der Fahrkarte.",
+      "context": "SectionPlanSectionViews:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "İstasyon haritası bırakınca yeniden açılıyor.",
+      "new": "Parmağını ekrandan kaldırınca durak haritası yeniden açılıyor.",
+      "reason": "Geste und Name der Karte."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "İstasyon haritası yeniden sorunsuz açılıyor.",
+      "new": "Durak haritası yeniden sorunsuz açılıyor.",
+      "reason": "Name der Haltestellenkarte.",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "Çevrendeki istasyonlar ve sıradaki kalkışları, her zaman güncel. Tüm kalkış tablosu için bir istasyona dokun.",
+      "new": "Yakınındaki durakları ve güncel kalkış saatlerini gör. Kalkış panosunun tamamı için bir durağa dokun.",
+      "reason": "Abfahrtstafel und Haltestellen in der Umgebung.",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Bu yolculuğa kadar olan yol aynı kalır. Publit yeni duraktan devamını arar.",
+      "new": "Rotanın bu sefere kadar olan kısmı değişmez. Publit, yeni duraktan itibaren yolculuğuna nasıl devam edebileceğini araştırır.",
+      "reason": "Unveränderter Abschnitt und Weiterfahrt.",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The wish list is not reachable right now. Please try again later.",
+      "old": "İstek listesine şu anda ulaşılamıyor. Lütfen daha sonra tekrar deneyin.",
+      "new": "İstek listesine şu anda ulaşılamıyor. Lütfen daha sonra tekrar dene.",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Bu rotalarda uzun bir yürüyüş var: durağa veya duraktan en fazla %lld dk.",
+      "new": "Bu rotalarda durağa giderken veya duraktan ayrıldıktan sonra %lld dk kadar yürümen gerekebilir.",
+      "reason": "Maximaler Fußweg vor oder nach der Fahrt.",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Bu bağlantıya artık yetişilemiyor.",
+      "new": "Bu sefere artık yetişemezsin.",
+      "reason": "Zeit reicht nicht zum Erreichen dieser Fahrt.",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This wish already exists – just vote for it.",
+      "old": "Bu istek zaten var – ona oy vermeniz yeterli.",
+      "new": "Bu istek zaten listede. Oy vermen yeterli.",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tickets on the watch are turned off in the Publit settings on your iPhone.",
+      "old": "Saatteki biletler, iPhone’unuzdaki Publit ayarlarında kapatılmış.",
+      "new": "iPhone’undaki Publit ayarlarında biletleri saatte gösterme seçeneği kapalı.",
+      "reason": "Die Anzeige ist deaktiviert, nicht die Fahrkarten.",
+      "context": "WatchTicketsView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Too late at %@",
+      "old": "%@ için geç",
+      "new": "%@ noktasına varış çok geç",
+      "reason": "Zu späte Ankunft am ausgewählten Ort.",
+      "context": "SectionPlanView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Too many requests. Please wait a moment.",
+      "old": "Çok fazla istek. Lütfen biraz bekleyin.",
+      "new": "Çok fazla istek gönderildi. Lütfen biraz bekle.",
+      "reason": "Du-Anrede.",
+      "context": "WishesView:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Trenler ve hatlar istasyondaki gibi görünür: S-Bahn mavi, Railjet’ler kırmızı ve harita rozetle aynı.",
+      "new": "Trenler ve hatlar istasyondaki renkleriyle gösterilir: S-Bahn mavi, Railjet kırmızı. Haritadaki renkler hat etiketleriyle eşleşir.",
+      "reason": "Linienfarben statt Abzeichen, Markenname bleibt unverändert."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Transitous is busy right now. Try again in a moment.",
+      "old": "Transitous şu anda yoğun. Birazdan tekrar deneyin.",
+      "new": "Transitous şu anda yoğun. Birazdan tekrar dene.",
+      "reason": "Du-Anrede.",
+      "context": "TransitousClient:512"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Zaman içinde yolculuklar",
+      "new": "Yolculuk sayısının zaman içindeki değişimi",
+      "reason": "Zeitverlauf der Statistik.",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Sık yaptığın yolculuklar Kaydedilenler'de kurulacak günlük yolculuk olarak görünür. Cihazında kalır.",
+      "new": "“Kaydedilenler” bölümünde sık yaptığın yolculukları günlük yolculuk olarak ayarlayabilirsin. Veriler cihazında kalır.",
+      "reason": "Einrichtung der Pendelstrecke und lokale Datenhaltung.",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Yolculuklar, kilometreler, gecikmelerin sana kaybettirdiği zaman ve yılının özeti, sadece telefonunda.",
+      "new": "Yolculukların, katettiğin mesafe, gecikmeler yüzünden kaybettiğin zaman ve yılın özeti yalnızca telefonunda.",
+      "reason": "Jahresrückblick und durch Verspätungen verlorene Zeit.",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Seferler, hatlar ve istasyonlar seni yönünle, durakları adlarıyla ve konum düğmesini gösteriyor.",
+      "new": "Sefer, hat ve istasyon haritalarında konumunu, baktığın yönü, durak adlarını ve konum düğmesini görebilirsin.",
+      "reason": "Karte zeigt Position und Blickrichtung.",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on Learn from my trips and Publit learns how long your changes take, on your iPhone only.",
+      "old": "“Yolculuklarımdan öğren”i aç; Publit aktarmalarının ne kadar sürdüğünü yalnızca iPhone’unda öğrenir.",
+      "new": "“Yolculuklarımdan öğren” seçeneğini aç. Publit aktarmalarının ne kadar sürdüğünü yalnızca iPhone’unda öğrenir.",
+      "reason": "Bedienelement kenntlich gemacht.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Bir adres, durak veya yer yaz. Publit, bulunduğun yerden şimdi hareketle yolu bulur.",
+      "new": "Bir adres, durak veya yer adı yaz. Publit şimdi yola çıkarsan bulunduğun yerden hedefine nasıl gidebileceğini gösterir.",
+      "reason": "Sofortiger Start am aktuellen Standort.",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "İki saate kadar önce Publit bağlantıyı arar: çıkman gerekmeden on dakika önce “… saatinde çık” ve gecikirse ya da iptal edilirse bildirim. Cihazında kalır.",
+      "new": "Publit, yolculuğundan en fazla iki saat önce rota aramaya başlar. Yola çıkman gereken saatten on dakika önce “Yola çıkış saati: …” bildirimini alırsın. Sefer gecikirse veya iptal edilirse Publit sana haber verir. Veriler cihazında kalır.",
+      "reason": "Zeitpunkt und Name der Warnung sowie lokale Datenhaltung.",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Use Publit's suggestion",
+      "old": "Publit önerisini kullan",
+      "new": "Publit’in önerisini kullan",
+      "reason": "Genitiv des App-Namens.",
+      "context": "ExitAdviceViews:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Use exit %@",
+      "old": "%@ numaralı çıkışı kullanın",
+      "new": "%@ numaralı çıkışı kullan",
+      "reason": "Du-Anrede."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Viyana ve her eyaletin bileti yalnızca kendi bölgesindeki yolculukları kullanır.",
+      "new": "VOR, Viyana ve eyalet biletleri için Publit yalnızca biletin geçerli olduğu bölgedeki seferleri gösterir.",
+      "reason": "Die App filtert Fahrten nach dem Gültigkeitsbereich.",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Vehicles as icons",
+      "old": "Araçlar simge olarak",
+      "new": "Araçları simge olarak göster",
+      "reason": "Schalter zur Darstellung.",
+      "context": "SettingsView:408"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Waiting buses stay visible on the map.",
+      "old": "Bekleyen otobüsler haritada görünür kalıyor.",
+      "new": "Bekleyen otobüsler haritada görünmeye devam ediyor.",
+      "reason": "Fortdauernde Sichtbarkeit."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wallet passes and your own ticket",
+      "old": "Wallet kartları ve kendi biletiniz",
+      "new": "Wallet kartları ve kendi biletin",
+      "reason": "Du-Anrede.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Aktarma kaçmadan önce uyarı",
+      "new": "Aktarmayı kaçırmadan önce uyarı",
+      "reason": "Reisende verpassen die Fahrt.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Bir sefer iptal olduğunda, bir aktarma muhtemelen kaçtığında ya da yolculuk geciktiğinde Publit sonraki duraklardan daha iyi bir yol arar ve ne zaman varacağınızı söyler.",
+      "new": "İlerideki seferlerden biri iptal edilirse, aktarmayı kaçırma riskin varsa veya gecikme yaşarsan Publit sonraki duraklardan daha iyi bir rota arar ve bu rotayla ne zaman varacağını bildirir.",
+      "reason": "Du-Anrede und rechtzeitige Warnung.",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When you travel",
+      "old": "Ne zaman yolculuk ediyorsun",
+      "new": "Ne zaman yolculuk ediyorsun?",
+      "reason": "Interpunktion der direkten Frage.",
+      "context": "TravelStatsSections:229"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wishes not reachable",
+      "old": "İstekler şu anda erişilemiyor",
+      "new": "İstek listesine ulaşılamıyor",
+      "reason": "Erreichbar ist die Liste. Korrektur des Dativs.",
+      "context": "WishesView:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "“En geç varış” ile Planla artık varış noktanızdan başlangıca geri giden rotaları göstermiyor.",
+      "new": "“En geç varış” seçiliyken “Planla” ekranında artık varış noktasından başlangıç noktasına dönen rotalar gösterilmiyor.",
+      "reason": "Exakte Bedienelemente und Anrede.",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Canlı saatlerin eskidiğini görebilirsin.",
+      "new": "Sefer saatlerinin güncelliğini yitirdiğini görebilirsin.",
+      "reason": "Veraltete Echtzeitdaten statt „alternder Uhren“.",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Bunu %lld gün yaptın, genelde %@ saatine kadar vardın. Publit ne zaman çıkman gerektiğini ve gecikmeleri söyleyebilir.",
+      "new": "Bu rotayı %lld farklı günde kullandın. Genellikle en geç şu saatte vardın: %@. Publit ne zaman çıkman gerektiğini söyleyebilir ve gecikmeleri bildirebilir.",
+      "reason": "Anzahl der Reisetage statt Reisedauer.",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "Deutschlandticket’ınız Biletler’de kayıtlı.",
+      "new": "Deutschlandticket abonmanın “Biletler” bölümünde kayıtlı.",
+      "reason": "Du-Anrede und unveränderter Produktname."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "%@ aktarmanız muhtemelen yetişmeyecek",
+      "new": "%@ durağındaki aktarmaya muhtemelen yetişemeyeceksin",
+      "reason": "Reisende erreichen den Anschluss möglicherweise nicht.",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "%@ aktarmanız yetişmeyebilir.",
+      "new": "%@ durağındaki aktarmaya yetişemeyebilirsin.",
+      "reason": "Reisende erreichen den Anschluss möglicherweise nicht.",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your choice",
+      "old": "Seçiminiz",
+      "new": "Seçimin",
+      "reason": "Du-Anrede.",
+      "context": "ExitAdviceViews:27"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Günlük yolun takipte.",
+      "new": "Günlük yolculuğun takip altında.",
+      "reason": "Pendelfunktion eindeutig benannt.",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "%@ aktarmanız iptal edildi",
+      "new": "%@ durağındaki bağlantılı sefer iptal edildi",
+      "reason": "Ausfall der Anschlussfahrt.",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "%@ aktarma seferin iptal – diğer rotalar için dokun",
+      "new": "%@ durağındaki bağlantılı sefer iptal edildi. Diğer rotalar için dokun",
+      "reason": "Ausfall der Anschlussfahrt.",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "%@ aktarman pek olası değil – %lld alternatif",
+      "new": "%@ durağında aktarmayı kaçırabilirsin – %lld alternatif",
+      "reason": "Gefahr, die Anschlussfahrt zu verpassen.",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "%@ aktarman pek olası değil – diğer rotalar için dokun",
+      "new": "%@ durağında aktarmayı kaçırabilirsin. Diğer rotalar için dokun",
+      "reason": "Gefahr, die Anschlussfahrt zu verpassen.",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "E-postan (isteğe bağlı)",
+      "new": "E-posta adresin (isteğe bağlı)",
+      "reason": "Adresse statt Nachricht.",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "E-postan herkese açık değil: Ne demek istediğini sormak için yalnızca Elija görür. En geç 12 ay sonra silinir.",
+      "new": "E-posta adresin herkese açık değildir. İsteğinle ilgili soru sormak için adresini yalnızca Elija görebilir. Adresin en geç 12 ay içinde silinir.",
+      "reason": "Gespeicherte Adresse und Löschfrist.",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Yolculuğun kilit ekranında ve Apple Watch’ta kalır; uyarı senin durağından bir önce gelir.",
+      "new": "Yolculuğun kilit ekranında ve Apple Watch’ta görünmeye devam eder. Uyarı, ineceğin duraktan bir durak önce gelir.",
+      "reason": "Fehlende Einheit der Vorwarnung."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Bölümlü planların",
+      "new": "Bölüm bölüm planladığın yolculuklar",
+      "reason": "Name der Abschnittsplanung.",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "İstatistiklerin ve yıllık özetin, cihazında hesaplanır.",
+      "new": "İstatistiklerin ve yılın özeti cihazında hazırlanır.",
+      "reason": "Bericht und Statistik, fehlerhaftes Komma."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "Yolculukları kaydettikçe veya başlattıkça istatistiklerin dolar. Biten her yolculuk sayılır.",
+      "new": "Yolculuk kaydettikçe veya başlattıkça istatistiklerin güncellenir. Tamamlanan her yolculuk hesaba katılır.",
+      "reason": "Statistiken werden aktualisiert.",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets go to your paired Apple Watch only, so you can show the code on your wrist. Turn this off to keep them on the iPhone.",
+      "old": "Biletleriniz yalnızca eşleştirilmiş Apple Watch’unuza gönderilir; böylece kodu bileğinizde gösterebilirsiniz. Biletleri yalnızca iPhone’da tutmak için bunu kapatın.",
+      "new": "Biletlerin yalnızca eşleştirilmiş Apple Watch’una gönderilir. Böylece kodu doğrudan saatinden gösterebilirsin. Biletleri sadece iPhone’da tutmak için bu seçeneği kapat.",
+      "reason": "Du-Anrede und Anzeige auf der Uhr."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Biletlerin, yerleşik.",
+      "new": "Biletlerin doğrudan uygulamada.",
+      "reason": "Integrierte Ticketanzeige."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Yolculuğun kartlarda, haritada her otobüs ve kendi renklerinde hatlar. Çoğu senin geri bildirimlerinden geldi. Teşekkürler.",
+      "new": "Yolculuğun kartlarda, tüm otobüsler haritada, hatlar kendi renklerinde. Bu yeniliklerin çoğunu önerilerin sayesinde geliştirdik. Teşekkürler.",
+      "reason": "Einheitlicher Bezug zu Nutzervorschlägen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Yolculuğun kutucuklarda, haritada her otobüs, kendi renklerinde hatlar ve kendi istatistiklerin. Çoğu sizin geri bildirimlerinizden geldi. Teşekkürler.",
+      "new": "Yolculuğun kartlarda, tüm otobüsler haritada, hatlar kendi renklerinde. Üstelik kendi istatistiklerin de var. Bu yeniliklerin çoğunu önerilerin sayesinde geliştirdik. Teşekkürler.",
+      "reason": "Einheitliche Fahrtkarten und Anrede."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Yolculuğun artık %2$@’de kalkan %1$@ seferini izliyor. Varış: %3$@.",
+      "new": "Publit artık saat %2$@ kalkışlı %1$@ seferini takip ediyor. Varış: %3$@.",
+      "reason": "Festes Zeitsuffix entfällt, die App verfolgt den Kurs.",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip on the Apple Watch now has light text on a dark card.",
+      "old": "Apple Watch’taki yolculuğun artık koyu kartta açık renkli yazıyla görünüyor.",
+      "new": "Apple Watch’ta yolculuk bilgileri artık koyu zemin üzerinde açık renkli yazıyla gösteriliyor.",
+      "reason": "Angezeigte Informationen und Kontrast.",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip runs %lld min late",
+      "old": "Yolculuğunuz %lld dk gecikmeli",
+      "new": "Yolculuğun %lld dk gecikmeli",
+      "reason": "Du-Anrede.",
+      "context": "Reroute:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "Güncellemen, anlatıldı",
+      "new": "Güncellemede neler değişti?",
+      "reason": "Natürliche Überschrift der Aktualisierung.",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Uzaklaştır, demiryolu ağını ve şehirlerarası trenleri sınırların ötesinde canlı gör. Ayarlar → Harita hatları ya da araçları gizler.",
+      "new": "Demir yolu ağını görmek ve uzun mesafe trenlerini sınır ötesinde de anlık olarak takip etmek için haritayı uzaklaştır. Hatları veya araçları Ayarlar → Harita bölümünden gizleyebilirsin.",
+      "reason": "Echtzeitposition und Menüpfad.",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "kg CO₂ saved",
+      "old": "kg CO₂ tasarruf",
+      "new": "kg daha az CO₂",
+      "reason": "Emissionsvergleich statt grammatisch unvollständiger Ersparnis.",
+      "context": "YearReviewView:431"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "on board",
+      "old": "yolculukta",
+      "new": "araçta",
+      "reason": "Tatsächliche Zeit im Fahrzeug.",
+      "context": "TravelStatsSections:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "“Zaten araçtayım” aracını bulur, gecikse bile.",
+      "new": "“Zaten araçtayım” seçeneğiyle geciken aracını da bulabilirsin.",
+      "reason": "Eindeutiger Titel und Satzanschluss."
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me to ${place} with ${applicationName}",
+      "old": "${applicationName} ile beni ${place} yerine götür",
+      "new": "${applicationName} ile beni ${place} konumuna götür",
+      "reason": "„Yerine“ kann auch „anstelle von“ bedeuten."
+    }
+  ]
+}
