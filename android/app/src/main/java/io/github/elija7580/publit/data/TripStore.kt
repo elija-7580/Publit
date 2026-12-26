@@ -18,7 +18,7 @@ data class SavedTrip(
     val toName: String,
     val savedAt: ApiInstant,
     val refreshedAt: ApiInstant? = null,
-    /** "Remind me to leave" is on. */
+    /** Live notification requested. A leave alarm is tracked independently. */
     val followLive: Boolean? = null,
     /**
      * Arrival at the destination by the timetable when the trip was saved. Kept when the trip gets a new
@@ -144,6 +144,23 @@ class TripStore(dir: File) {
         return t
     }
 
+    /** A board follow does not start navigation or replace a manually started journey. */
+    @Synchronized fun followDeparture(ride: Itinerary): SavedTrip? {
+        if (OnBoardPlan.parseRide(ride.id) == null) return null
+        val leg = ride.legs.singleOrNull() ?: return null
+        val saved = saved(ride) ?: save(ride, leg.from.name, leg.to.name)
+        if (saved.id == state.value.activeId) return null
+        val followed = saved.copy(itinerary = ride, followLive = true)
+        set(trips.map { if (it.id == saved.id) followed else it })
+        return followed
+    }
+
+    @Synchronized fun stopFollowing(id: String, createdHere: Boolean = false) {
+        val saved = trip(id) ?: return
+        if (id == state.value.activeId || OnBoardPlan.parseRide(saved.itinerary.id) == null) return
+        if (createdHere) remove(id) else setFollowLive(id, false)
+    }
+
     @Synchronized fun remove(id: String) {
         recordLostTime()
         if (_state.value.activeId == id) stop(id)
@@ -208,6 +225,8 @@ class TripStore(dir: File) {
 
         /** Same vehicles from the same stops on the same scheduled times. */
         fun matchKey(it: Itinerary): String {
+            // Different exits on the same departure are different rides. Never reuse a planned trip.
+            if (OnBoardPlan.parseRide(it.id) != null) return it.id
             val legs = it.transitLegs.map { l -> "${l.tripId ?: l.lineName}@${l.from.name}@${(l.scheduledStartTime ?: l.startTime).epochSecond}" }
             return if (legs.isEmpty()) "walk@${it.startTime.epochSecond}@${it.legs.lastOrNull()?.to?.name ?: ""}" else legs.joinToString(">")
         }

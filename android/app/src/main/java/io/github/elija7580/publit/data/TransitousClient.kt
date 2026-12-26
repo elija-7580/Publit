@@ -203,6 +203,11 @@ class TransitousClient(
 
     /** New live times for a planned route (refresh-itinerary). */
     suspend fun refresh(itineraryId: String): Itinerary {
+        // A departure followed from a board is a slice of /trip, not an itinerary ID on the server.
+        OnBoardPlan.parseRide(itineraryId)?.let { ref ->
+            val fresh = TripLive.withExtraSources(trip(ref.tripId))
+            return OnBoardPlan.refreshed(itineraryId, fresh) ?: throw IllegalStateException("ride no longer found")
+        }
         // A route planned from a vehicle (OnBoardPlan): the ride from the vehicle's trip, the rest from its planned route.
         OnBoardPlan.decodeId(itineraryId)?.let { ref ->
             val rest = ref.rest?.let { refreshPlanned(it) }

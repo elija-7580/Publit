@@ -4,11 +4,16 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.core.Polyline
+import io.github.elija7580.publit.data.DepartureFollow
 import io.github.elija7580.publit.data.EncodedPolyline
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.StopTime
+import io.github.elija7580.publit.data.TripStore
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -108,5 +113,83 @@ class OnBoardPlanTest {
         assertEquals(1, r!!.legs.size)
         assertEquals("S4", r.legs[0].to.name)
         assertNull(OnBoardPlan.decodeId("abc"))
+    }
+
+    @Test fun rideIdsRoundTripAndRefreshFromTheTrip() {
+        val id = OnBoardPlan.rideId("20261007_10:00_de:vvo:1", 1, 4)
+        assertEquals(OnBoardPlan.Ref("20261007_10:00_de:vvo:1", 1, 4), OnBoardPlan.parseRide(id))
+        assertNull(OnBoardPlan.parseRide("abc"))
+        val fresh = OnBoardPlan.refreshed("ride:1:4:T1", route("T", listOf(tram())))!!
+        assertEquals("ride:1:4:T1", fresh.id)
+        assertEquals("S4", fresh.legs.single().to.name)
+    }
+
+    @Test fun followedDepartureRunsToTheEndOfTheLine() {
+        val trip = OnBoardPlan.follow(tram(), board = 1, now = time(1))!!
+        assertEquals("ride:1:5:T1", trip.id)
+        assertEquals("S1", trip.legs.single().from.name)
+        assertEquals("S5", trip.legs.single().to.name)
+        assertEquals(time(2), trip.startTime)
+        assertEquals(time(10), trip.endTime)
+        assertTrue(OnBoardPlan.isRide(trip.id, "T1"))
+        assertFalse(OnBoardPlan.isRide(trip.id, "T2"))
+    }
+
+    @Test fun followedDepartureEndsAtTheGetOffStop() {
+        val trip = OnBoardPlan.follow(tram(), board = 1, getOff = 3, now = time(1))!!
+        assertEquals("S3", trip.legs.single().to.name)
+        assertEquals(time(6), trip.endTime)
+        for (off in listOf(1, 9)) assertEquals("S5", OnBoardPlan.follow(tram(), 2, off, time(1))?.legs?.single()?.to?.name)
+    }
+
+    @Test fun departureThatHasLeftCannotBeFollowed() {
+        assertNull(OnBoardPlan.follow(tram(), board = 1, now = time(2)))
+        assertNull(OnBoardPlan.follow(tram(), board = 5, now = time(0)))
+        assertNull(OnBoardPlan.follow(tram(), board = 7, now = time(0)))
+        assertNull(OnBoardPlan.follow(tram().copy(tripId = null), board = 1, now = time(0)))
+    }
+
+    @Test fun secondVisitToTheSameStopUsesItsOwnScheduledTime() {
+        val again = place(1, 6)
+        val stops = listOf(place(0, 0), place(1, 2), place(2, 4), again, place(4, 8))
+        val row = StopTime(again, mode = "TRAM", tripId = "T1")
+        assertEquals(3, DepartureFollow.board(row, stops, again.name))
+    }
+
+    @Test fun followsSurviveRestartIndependentlyOfTheActiveTripAndTheThirtyMinuteBar() {
+        val dir = java.nio.file.Files.createTempDirectory("follow").toFile()
+        try {
+            val store = TripStore(dir)
+            val ride = OnBoardPlan.follow(tram(), board = 1, now = time(1))!!
+            val planned = store.save(ride.copy(id = "planned"), "S1", "S5")
+            val followed = store.followDeparture(ride)!!
+            assertFalse(planned.id == followed.id)
+            assertNull(store.state.value.activeId)
+            val restored = TripStore(dir)
+            val state = restored.state.value
+            assertNull(state.current(time(-60)))
+            assertEquals(followed.id, DepartureFollow.pending(state, time(-60)).single().id)
+            assertTrue(DepartureFollow.startsLater(followed, time(-478)))
+            assertEquals(time(-478).plusSeconds(1), DepartureFollow.nextTick(followed, time(-600)))
+            assertFalse(DepartureFollow.startsLater(followed, time(-477)))
+            // The one-minute refresh can fall exactly on boarding. A later tick follows the event instead.
+            assertEquals(time(2), DepartureFollow.nextTick(followed, time(1)))
+            assertEquals(time(2).plusSeconds(1), DepartureFollow.nextTick(followed, time(1).plusSeconds(15)))
+            assertEquals(time(13), DepartureFollow.nextTick(followed, time(10)))
+            assertTrue(DepartureFollow.pending(state, time(13)).isEmpty())
+            restored.start(planned.id)
+            assertEquals(followed.id, DepartureFollow.pending(restored.state.value, time(1)).single().id)
+            restored.stopFollowing(followed.id, createdHere = true)
+            assertNull(restored.trip(followed.id))
+            assertEquals(planned.id, restored.state.value.activeId)
+            val existing = restored.save(ride, "S1", "S5")
+            restored.followDeparture(ride)
+            restored.stopFollowing(existing.id)
+            assertEquals(false, restored.trip(existing.id)?.followLive)
+            restored.start(existing.id)
+            restored.stopFollowing(existing.id, createdHere = true)
+            assertEquals(existing.id, restored.state.value.activeId)
+            assertTrue(DepartureFollow.pending(restored.state.value, time(1)).isEmpty())
+        } finally { dir.deleteRecursively() }
     }
 }
