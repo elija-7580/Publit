@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -63,6 +64,14 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                    onPlanFromVehicle: ((Leg, String) -> Unit)? = null) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
+    if (trip.itinerary.legs.isEmpty()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+            EmptyState(L10n.t("No connections found."), Icons.Filled.Route)
+            InkButton(L10n.t("End trip"), Modifier.fillMaxWidth()) { TripSession.stop(ctx, store, trip) }
+        }
+        return
+    }
     val app = ctx.applicationContext as io.github.elija7580.publit.PublitApplication
     val prefs = remember { ctx.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE) }
     var voice by remember { mutableStateOf(prefs.getBoolean("guideVoice", false)) }
@@ -91,8 +100,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     LaunchedEffect(live, heldLeg) {
         if (TripGuide.holdOver(steps, live, heldLeg)) { io.github.elija7580.publit.data.AboardHold.release(prefs, trip.id); holdTick++ }
     }
-    var picked by remember { mutableStateOf<Int?>(null) }
-    var overview by remember { mutableStateOf(false) }
+    var picked by remember(trip.id, it.routeKey, steps) { mutableStateOf<Int?>(null) }
+    var overview by remember(trip.id, it.routeKey) { mutableStateOf(false) }
     LaunchedEffect(live) { picked?.let { p -> if (p <= live) picked = null } }
     // A stage picked by hand may no longer exist after a new route ("Switch") or a live refresh with fewer legs.
     val index = (picked ?: live).coerceIn(0, steps.lastIndex)
@@ -441,12 +450,15 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
     val pager = rememberPagerState(initialPage = (shownTile ?: -1) + 1) { tiles.size + 1 }
     val scope = rememberCoroutineScope()
     var auto by remember { mutableStateOf(false) }
-    LaunchedEffect(shownTile) {
+    LaunchedEffect(shownTile, tiles.size) {
         val wanted = (shownTile ?: -1) + 1
-        if (pager.currentPage != wanted) { auto = true; pager.animateScrollToPage(wanted); auto = false }
+        if (pager.currentPage != wanted) {
+            auto = true
+            try { pager.animateScrollToPage(wanted) } finally { auto = false }
+        }
     }
-    LaunchedEffect(pager.settledPage) {
-        if (auto) return@LaunchedEffect
+    LaunchedEffect(pager.settledPage, pager.isScrollInProgress) {
+        if (auto || pager.isScrollInProgress) return@LaunchedEffect
         val t = pager.settledPage - 1
         if (t < 0) { if (shown != null) onShow(null) }
         else if (t != shownTile) tiles.getOrNull(t)?.let { tile -> onShow(tile.step(live)) }
@@ -460,6 +472,7 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
         val border by androidx.compose.animation.animateColorAsState(if (selected) ink.ink.copy(alpha = 0.35f) else ink.hairline, label = "tileBorder")
         Row(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(ink.surface)
             .border(1.dp, border, RoundedCornerShape(22.dp))
+            .semantics { this.selected = selected }
             .clickable { scope.launch { pager.animateScrollToPage(page) } }
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .then(if (done) Modifier.alpha(0.55f) else Modifier),
