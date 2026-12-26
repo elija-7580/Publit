@@ -338,7 +338,7 @@ Bewegung reduzieren zeigt jede Demo im Endzustand. Schließen, „Continue“ od
 
 ### Gespeicherte Fahrt (`SavedTripView`)
 
-- Beim Aktualisieren bleiben neuere Fahrzeiten und eine inzwischen gewählte Ersatzverbindung erhalten. Das gilt auch bei der Synchronisierung mit der Uhr. Android übernimmt vorhandene Preislinks und Wegbeschreibungen, wenn die Aktualisierung diese Angaben für denselben Abschnitt auslässt.
+- Beim Aktualisieren bleiben neuere Fahrzeiten und eine inzwischen gewählte Ersatzverbindung erhalten. Das gilt auch bei der Synchronisierung mit der Uhr. iOS und Android übernehmen fehlende Preisangaben für dieselbe Verbindung und Wegbeschreibungen für denselben Fußweg. Ändert sich der Umstieg, wird der alte Weg nicht zum neuen Bahnsteig eingezeichnet.
 Gespeicherte Verbindung mit aktuellem Live-Status (oder „Live status unavailable. Showing saved times.“), „Trip not found“ wenn gelöscht. Abschnitt im Tab Gespeichert. Aus dem Tab Gespeichert geöffnet, zeigt eine schon laufende Fahrt die Routendetails (mit „End trip“; der Guide über die Live-Leiste); wird sie dort gestartet, wird der Bildschirm zum Guide. Aus Nearby, Live-Leiste, Mitteilungen und Kalender öffnet eine laufende Fahrt direkt den Guide.
 
 ### Fahrt starten (`TripSession`)

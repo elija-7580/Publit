@@ -239,9 +239,20 @@ final class TripStore {
         return true
     }
 
+    /// Equal leg counts can hide a changed transfer. Compare endpoints before carrying
+    /// details forward, including the coordinates of walks without stop IDs.
+    private nonisolated static func sameLeg(_ a: Leg, _ b: Leg) -> Bool {
+        func sameStop(_ x: Place, _ y: Place) -> Bool {
+            if let first = x.stopId, let second = y.stopId { return first == second }
+            return x.coordinate == y.coordinate
+        }
+        return a.mode == b.mode && a.tripId == b.tripId && sameStop(a.from, b.from) && sameStop(a.to, b.to)
+    }
+
     /// Live refreshes come without fares (smaller answers); the fares saved with the trip stay.
     nonisolated static func keepingFares(of old: Itinerary, in new: Itinerary) -> Itinerary {
-        guard new.fareTransfers == nil, old.fareTransfers != nil, old.legs.count == new.legs.count else { return new }
+        guard new.fareTransfers == nil, old.fareTransfers != nil, old.legs.count == new.legs.count,
+              new.legs.indices.allSatisfy({ sameLeg(old.legs[$0], new.legs[$0]) }) else { return new }
         var fresh = new
         fresh.fareTransfers = old.fareTransfers
         for j in fresh.legs.indices {
@@ -257,7 +268,7 @@ final class TripStore {
     nonisolated static func keepingSteps(of old: Itinerary, in new: Itinerary) -> Itinerary {
         guard old.legs.count == new.legs.count else { return new }
         var fresh = new
-        for j in fresh.legs.indices where !fresh.legs[j].isTransit {
+        for j in fresh.legs.indices where !fresh.legs[j].isTransit && sameLeg(old.legs[j], fresh.legs[j]) {
             if fresh.legs[j].steps == nil { fresh.legs[j].steps = old.legs[j].steps }
             if fresh.legs[j].legGeometry.mapPoints.count < 2, old.legs[j].legGeometry.mapPoints.count >= 2,
                !old.legs[j].isTransit {
