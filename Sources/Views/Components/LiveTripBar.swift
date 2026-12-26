@@ -9,6 +9,7 @@ struct LiveTripBar: View {
     @Environment(AppState.self) private var app
     @Environment(PassStore.self) private var passes
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.35, dampingFraction: 0.8))) private var pull: CGFloat = 0
     /// Hidden by hand for this trip only; the next trip shows again.
@@ -43,7 +44,20 @@ struct LiveTripBar: View {
         let color: Color = status.phase == .cancelled ? .danger : status.delayMinutes > 0 ? .delay : .ink
         return HStack(spacing: 10) {
             Button { app.deepLink = .trip(trip.id) } label: {
-                if started {
+                if started && typeSize.isAccessibilitySize {
+                    // The ring, badge and separate countdown can consume the whole row.
+                    // Give the next instruction the available width at accessibility sizes.
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: status.headline)
+                            .font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(verbatim: status.detail.isEmpty ? trip.title : status.detail)
+                            .font(.caption).lineLimit(1)
+                    }
+                    .foregroundStyle(Color.onInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(Text(verbatim: [L10n.t("Live trip"), status.headline, status.detail].joined(separator: ", ")))
+                } else if started {
                     liveContent(trip, status: status, leg: leg, progress: progress, now: now)
                 } else {
                     HStack(spacing: 10) {
@@ -107,6 +121,9 @@ struct LiveTripBar: View {
             Capsule().fill(started ? Color.onInk.opacity(0.35) : Color.ink.opacity(0.2))
                 .frame(width: 24, height: 3).padding(.top, 3).accessibilityHidden(true)
         }
+        #if DEBUG
+        .background { if LayoutAudit.enabled { LayoutMarker(name: "live") } }
+        #endif
         .offset(y: reduceMotion ? 0 : pull)
         .simultaneousGesture(DragGesture(minimumDistance: 12)
             .updating($pull) { value, state, transaction in
@@ -151,7 +168,7 @@ struct LiveTripBar: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
                     Circle().fill(status.phase == .cancelled ? Color.danger : Color.live).frame(width: 6, height: 6)
-                    Text("Live trip").font(.caption2.weight(.bold))
+                    Text("Live trip").font(.caption2.weight(.bold)).lineLimit(1)
                         .foregroundStyle(Color.onInk.opacity(0.7))
                     if let leg, status.phase == .riding || status.phase == .transfer {
                         LineBadge(leg, compact: true)
@@ -316,6 +333,9 @@ private struct ClearOfLiveBar: ViewModifier {
         let lift = liveInset > 0 ? liveTop.map { max(0, bottom - $0) } ?? 0 : 0
         VStack(spacing: 0) {
             content
+                #if DEBUG
+                .background { if LayoutAudit.enabled { LayoutMarker(name: "actions") } }
+                #endif
             if lift > 0.5 { fill.frame(height: lift).accessibilityHidden(true) }
         }
         .background {

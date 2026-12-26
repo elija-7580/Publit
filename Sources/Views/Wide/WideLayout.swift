@@ -69,6 +69,7 @@ private struct WideMapSceneModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .panelContent()
             .onAppear { state?.show(scene, for: owner) }
             .onDisappear { state?.remove(owner) }
             .onChange(of: scene.key) { _, _ in state?.show(scene, for: owner) }
@@ -103,6 +104,9 @@ struct WideMapScreen<Panel: View>: View {
                     .panelSafeArea()
                     .frame(width: width)
                     .frame(maxHeight: .infinity)
+                    #if DEBUG
+                    .background { if LayoutAudit.enabled { LayoutMarker(name: "panel") } }
+                    #endif
                     .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
                     .padding(WideLayout.margin)
@@ -222,6 +226,9 @@ struct WideSplitScreen<Sidebar: View>: View {
     var body: some View {
         NavigationSplitView {
             list
+                #if DEBUG
+                .background { if LayoutAudit.enabled { LayoutMarker(name: "column") } }
+                #endif
                 .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 440)
         } detail: {
             EmptyState(title: placeholder, systemImage: symbol)

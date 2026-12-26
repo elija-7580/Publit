@@ -4,37 +4,49 @@
 import SwiftUI
 import UIKit
 
-// The floating panel of the wide layout keeps its own margins (#113).
-//
-// The panel floats 12 pt inside the safe area, so no horizontal inset or margin of the screen belongs to
-// its content. Two things still reached it:
-// - Safe area. iPhone Duo, unfolded: the tab bar stands upright on the trailing edge, and its inset
-//   reached the panel's list although the panel never touches that edge. The rows were laid out about
-//   100 pt narrower than the panel: cards ended early, the date chips were cut, "Route options" wrapped
-//   letter by letter. The panel now ignores horizontal safe-area insets (top and bottom stay).
-// - Layout margins. The panel's navigation stack is a UIKit navigation controller, and UIKit lets its
-//   view take over the margins of the tab around it. Those are measured from the screen edge (and from
-//   the iPad tab sidebar when it is open), not from the panel's edge: the large title sat 8 pt from the
-//   panel's edge, and right on it with the sidebar open. Cut off from the tab's margins, the navigation
-//   controller uses its own system margins, like an iPhone screen of the panel's width.
-// - UIKit's own safe area (still seen on iPhone Duo after the two fixes above, Dec 2026). The panel's
-//   navigation controller and the list inside it (a UICollectionView) take their side insets from
-//   UIKit, not from SwiftUI, so `ignoresSafeArea` does not reach them: the list's rows still ended
-//   about 100 pt before the panel's edge, and the rest of the panel was a dead black strip. A
-//   sentinel view inside the navigation controller now measures the side safe area the controller
-//   gets and cancels it with `additionalSafeAreaInsets` (`PanelInsets`), on every screen of the
-//   stack and again after rotating or resizing.
+// The navigation controller keeps its own title margins. Its safe area is already
+// zero on Duo. The inner List still gets the tab's 84 pt on its own host (#113).
+private struct PanelKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private extension EnvironmentValues {
+    var inFloatingPanel: Bool {
+        get { self[PanelKey.self] }
+        set { self[PanelKey.self] = newValue }
+    }
+}
 
 extension View {
     /// On the panel's navigation stack: no horizontal safe-area insets inside the panel.
     func panelSafeArea() -> some View {
         ignoresSafeArea(.container, edges: .horizontal)
+            .environment(\.inFloatingPanel, true)
     }
 
-    /// On the panel's root screen, inside the navigation stack: the navigation controller keeps its
-    /// own margins and gets no side safe area from UIKit.
+    // The safe area is reintroduced *inside* the nested navigation controller.
+    // Apply this at the hosted screen boundary, including pushed destinations.
+    func panelContent() -> some View { modifier(PanelContent()) }
+
+    /// Keep the title margins independent of the iPad sidebar.
     func panelMargins() -> some View {
-        background { PanelMarginsAnchor().frame(width: 0, height: 0).accessibilityHidden(true) }
+        panelContent().background { PanelMarginsAnchor().frame(width: 0, height: 0).accessibilityHidden(true) }
+    }
+}
+
+private struct PanelContent: ViewModifier {
+    @Environment(\.inFloatingPanel) private var floating
+
+    func body(content: Content) -> some View {
+        content
+            #if DEBUG
+            .background { if floating && LayoutAudit.enabled { LayoutMarker(name: "content") } }
+            #endif
+            // A bottom safeAreaInset can insist on its ideal width during the
+            // initial, narrower proposal (263 pt here). Accept the proposal
+            // before expanding, so the stack cannot shift the list sideways.
+            .frame(minWidth: floating ? 0 : nil, maxWidth: floating ? .infinity : nil)
+            .ignoresSafeArea(.container, edges: floating ? .horizontal : [])
     }
 }
 
@@ -63,7 +75,6 @@ private struct PanelMarginsAnchor: UIViewRepresentable {
             if view.preservesSuperviewLayoutMargins {
                 view.preservesSuperviewLayoutMargins = false
             }
-            PanelSafeAreaSentinel.install(in: nav)
         }
 
         /// The nearest navigation controller above this view.
@@ -76,81 +87,5 @@ private struct PanelMarginsAnchor: UIViewRepresentable {
             }
             return nil
         }
-    }
-}
-
-/// Lives at the back of the panel's navigation controller view (so it stays when screens are pushed)
-/// and keeps the controller's side safe area at zero: whatever UIKit hands it on the left or right is
-/// cancelled with a negative `additionalSafeAreaInsets` (#113). Top and bottom are left as they are.
-private final class PanelSafeAreaSentinel: UIView {
-    private weak var navigationController: UINavigationController?
-    private var lastSize: CGSize = .zero
-    private var corrections: [Date] = []
-    private var pending = false
-
-    static func install(in nav: UINavigationController) {
-        guard let view = nav.view else { return }
-        if let existing = view.subviews.first(where: { $0 is PanelSafeAreaSentinel }) as? PanelSafeAreaSentinel {
-            existing.schedule()
-            return
-        }
-        let sentinel = PanelSafeAreaSentinel(frame: view.bounds)
-        sentinel.navigationController = nav
-        sentinel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.insertSubview(sentinel, at: 0)
-        sentinel.schedule()
-    }
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isUserInteractionEnabled = false
-        isAccessibilityElement = false
-        accessibilityElementsHidden = true
-        backgroundColor = .clear
-    }
-
-    required init?(coder: NSCoder) { nil }
-
-    override func safeAreaInsetsDidChange() {
-        super.safeAreaInsetsDidChange()
-        schedule()
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        // A new size (rotation, resizing, unfolding) may change which side the inset is on: start the
-        // correction over, so an earlier one never cuts into the panel's content.
-        if bounds.size != lastSize {
-            lastSize = bounds.size
-            if let nav = navigationController, nav.additionalSafeAreaInsets.left != 0 || nav.additionalSafeAreaInsets.right != 0 {
-                nav.additionalSafeAreaInsets.left = 0
-                nav.additionalSafeAreaInsets.right = 0
-                corrections.removeAll()
-            }
-        }
-        schedule()
-    }
-
-    /// Corrects after the current layout pass, once, however many changes came in it.
-    func schedule() {
-        guard !pending else { return }
-        pending = true
-        DispatchQueue.main.async { [weak self] in
-            self?.pending = false
-            self?.correct()
-        }
-    }
-
-    private func correct() {
-        guard window != nil, let nav = navigationController, let view = nav.view else { return }
-        let measured = PanelInsets.Sides(left: Double(view.safeAreaInsets.left), right: Double(view.safeAreaInsets.right))
-        let current = PanelInsets.Sides(left: Double(nav.additionalSafeAreaInsets.left),
-                                        right: Double(nav.additionalSafeAreaInsets.right))
-        guard let fix = PanelInsets.additional(measured: measured, current: current) else { return }
-        let now = Date()
-        guard PanelInsets.mayCorrect(at: now, after: corrections) else { return }
-        corrections = corrections.filter { now.timeIntervalSince($0) < PanelInsets.burstWindow } + [now]
-        nav.additionalSafeAreaInsets.left = CGFloat(fix.left)
-        nav.additionalSafeAreaInsets.right = CGFloat(fix.right)
     }
 }
