@@ -284,6 +284,10 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("stop?id={id}&name={name}&exact={exact}") { e ->
                     val a = e.arguments
                     StopScreen(client, favorites, a?.getString("id").orEmpty(), a?.getString("name").orEmpty(), a?.getString("exact") == "true", onBack = { nav.popBackStack() },
+                        onRoute = { place, destination ->
+                            if (destination) plan.setTo(place) else plan.setFrom(place)
+                            openPlan()
+                        },
                         onOpenTrip = { st -> openTrip(TripTarget(st, a?.getString("name").orEmpty(), a?.getString("id").orEmpty(), st.place.coordinate)) },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") })
                 }

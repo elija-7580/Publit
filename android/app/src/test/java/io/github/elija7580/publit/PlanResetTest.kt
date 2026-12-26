@@ -26,6 +26,17 @@ class PlanResetTest {
         assertEquals(Endpoint.Here, same.withEndpoint(stop, destination = true).from)
     }
 
+    @Test fun routeFromStationKeepsItsIdAndTheOtherEnd() {
+        val station = stop.copy(stopId = "stop")
+        val plan = PlanState(to = other).withEndpoint(station, destination = false)
+        assertEquals("stop", plan.from.stopId)
+        assertEquals(other, plan.to)
+        assertEquals(false, plan.searched)
+        val same = plan.withEndpoint(station.copy(name = "Stop 1"), destination = true)
+        assertEquals(Endpoint.Here, same.from)
+        assertEquals("stop", same.to?.stopId)
+    }
+
     @Test fun clearingDestinationNeedsSearchAgain() {
         val form = PlanState().withEndpoint(stop, destination = true)
         assertEquals(false, form.searched)

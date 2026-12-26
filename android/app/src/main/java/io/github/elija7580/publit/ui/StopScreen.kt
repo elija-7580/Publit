@@ -71,7 +71,7 @@ import java.time.Instant
 /** A station's departures, as StopDeparturesView on iOS: refreshed every 30 s while visible. */
 @Composable
 fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.data.FavoritesStore, stopId: String, name: String, exact: Boolean, onBack: () -> Unit,
-               onOpenTrip: (StopTime) -> Unit = {}, onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null) {
+               onRoute: (Endpoint.At, Boolean) -> Unit, onOpenTrip: (StopTime) -> Unit = {}, onOpenLine: ((io.github.elija7580.publit.data.SavedLine) -> Unit)? = null) {
     val ink = LocalInk.current
     var departures by remember { mutableStateOf<List<StopTime>>(emptyList()) }
     var alerts by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.Alert>()) }
@@ -166,6 +166,14 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     else MapCamera.Around(c, if (pins) maxOf(400.0, groups.maxOf { c.distanceTo(it.coordinate) } * 2.4) else 600.0)
                 MapHero(L10n.t("Map"), name) { m, _ ->
                     PublitMap(content, camera, m, name, onTap = if (pins) { id -> if (id != null) select(id) } else null)
+                }
+            } }
+            at?.let { coordinate -> item("route") {
+                val place = Endpoint.At(name, coordinate, stopId.takeIf { it.isNotBlank() })
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SoftButton(L10n.t("Route here")) { onRoute(place, true) }
+                    SoftButton(L10n.t("Route from here")) { onRoute(place, false) }
                 }
             } }
             item("offline") { OfflineNote(client) }
