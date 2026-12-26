@@ -393,6 +393,21 @@ final class PlanModel {
     }
 
     func search(current: LatLon?, locationDenied: Bool = false, silent: Bool = false) async {
+        #if DEBUG && os(iOS) && !SWIFT_PACKAGE
+        // Repro for #471. Both searches use the real UI. Return two departures so that
+        // the first result in Plan offers Save/Calendar/Start instead of End trip.
+        if ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_471"] == "1",
+           case .place(let work)? = to, work.id == "layout-work" {
+            let nearby = timeMode == .now
+            let sample = DesignSampleTrip.munich.replacingOccurrences(of: "design-sample",
+                                                                      with: nearby ? "layout-now" : "layout-later")
+            let base = DesignSamples.base.addingTimeInterval(nearby ? 14 * 60 : 24 * 60)
+            itineraries = [DesignSampleTrip.itinerary(sample, base: base)]
+            resultsKey = queryKey
+            updatedAt = .now
+            return
+        }
+        #endif
         guard let to else {
             itineraries = []; comparisons = []; waitingRoutes = []; errorMessage = nil; return
         }

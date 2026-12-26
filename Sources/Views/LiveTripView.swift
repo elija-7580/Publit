@@ -181,6 +181,9 @@ struct LiveTripView: View {
                         .ignoresSafeArea(edges: .bottom)
                     VStack(spacing: 0) {
                         stages
+                            #if DEBUG
+                            .background { if LayoutAudit.enabled { LayoutMarker(name: "stages") } }
+                            #endif
                             .padding(.top, 14)
                             .padding(.bottom, 10)
                         panelDetails
@@ -192,6 +195,9 @@ struct LiveTripView: View {
                     .frame(width: width)
                     .frame(maxHeight: .infinity)
                     .background(Color.ground)
+                    #if DEBUG
+                    .background { if LayoutAudit.enabled { LayoutMarker(name: "guide") } }
+                    #endif
                     .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
                     .padding(WideLayout.margin)

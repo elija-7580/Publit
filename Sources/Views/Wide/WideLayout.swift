@@ -225,6 +225,9 @@ struct WideSplitScreen<Sidebar: View>: View {
     var body: some View {
         NavigationSplitView {
             list
+                #if DEBUG
+                .background { if LayoutAudit.enabled { LayoutMarker(name: "column") } }
+                #endif
                 .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 440)
         } detail: {
             EmptyState(title: placeholder, systemImage: symbol)

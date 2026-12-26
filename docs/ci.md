@@ -39,3 +39,32 @@ Costs: the repository is public, so GitHub-hosted runners (macOS included) cost 
 
 Screenshot workflows (`design.yml`, `appstore-*.yml`) build on their own; `design.yml` retries a failed
 screenshot test once (`testF27` sometimes failed with "no process ID" on launch).
+
+## Layout audit
+
+Run **UI audit screenshots** manually with `device=layout`, or include `[layout-audit]` in a branch
+commit. Only the layout job runs. The older screenshot walks continue to use `iphone` and `ipad`.
+Use the `layout` artifact for the per-screen screenshots, UIKit hierarchies, JSON measurements and
+test logs. The job fails on missing reports, skipped profiles or failed assertions.
+
+The job lists the installed device types before boot. It uses the Xcode 27 Duo runtime on the runner.
+The host checks out [duoctl 0.2.1](https://github.com/skarol/duoctl/tree/c6ff3e961a9858fb061907448e702d7d1617dc4a)
+(MIT, pinned commit) to switch the hinge and rotate the inner screen. No helper is linked into Publit.
+Tests also check the window's width and height so the outer display cannot pass as the inner display.
+iPad uses XCUIDevice rotation. The split case constrains the real tab host to 507 pt with compact
+horizontal size class. It does not drive the iPad window manager.
+
+One job builds once and reuses the app on the small and large phones, Duo (closed and both open
+orientations), iPad (portrait, landscape and split), and iPhone 15 Pro for the Work replay. The job
+has a 59-minute limit. `LayoutMatrixTests` samples both values of language (German/Arabic), type
+(default/AX5) and trip (off/on) at each size. On Duo landscape and iPad portrait four profiles
+cover every pair of values. Every profile includes Nearby, Plan, route detail, Tickets, Saved and
+Settings. Active profiles also open the trip guide. The resulting 130 screen readings replace
+a full Cartesian product of 416. The separate `LiveBarLayoutTests` use the actual taps and check
+hit testing after a push, a late bar, rotation and a trip to the background.
+
+The DEBUG probe is opt-in. Coordinates are window points. Insets in the hierarchy are top, left,
+bottom, right. The panel marker sits outside the navigation stack and inside the 12 pt outer padding.
+Compare both visible cell edges and the content view with that independent reference. The glyph
+check counts consecutive very short lines in rendered SwiftUI text. Scrollable rows may pass behind
+a bar as they scroll. Pinned controls must remain reachable.

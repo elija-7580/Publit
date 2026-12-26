@@ -107,6 +107,9 @@ struct LiveTripBar: View {
             Capsule().fill(started ? Color.onInk.opacity(0.35) : Color.ink.opacity(0.2))
                 .frame(width: 24, height: 3).padding(.top, 3).accessibilityHidden(true)
         }
+        #if DEBUG
+        .background { if LayoutAudit.enabled { LayoutMarker(name: "live") } }
+        #endif
         .offset(y: reduceMotion ? 0 : pull)
         .simultaneousGesture(DragGesture(minimumDistance: 12)
             .updating($pull) { value, state, transaction in
@@ -316,6 +319,9 @@ private struct ClearOfLiveBar: ViewModifier {
         let lift = liveInset > 0 ? liveTop.map { max(0, bottom - $0) } ?? 0 : 0
         VStack(spacing: 0) {
             content
+                #if DEBUG
+                .background { if LayoutAudit.enabled { LayoutMarker(name: "actions") } }
+                #endif
             if lift > 0.5 { fill.frame(height: lift).accessibilityHidden(true) }
         }
         .background {

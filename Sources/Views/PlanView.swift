@@ -97,6 +97,9 @@ struct PlanView: View {
                     // places: as a row of its own it stood under a wide empty gap (tap test 11 Dec 2026).
                     addStopRow(plan)
                 }
+                #if DEBUG
+                .background { if LayoutAudit.enabled { LayoutMarker(name: "journey") } }
+                #endif
                 // The card is held together by spacing: list separators drew stray lines under "To" and "Now".
                 .listRowSeparator(.hidden)
                 // Plan is for later (tonight, next week). "From here, now" lives in Nearby.
@@ -326,6 +329,14 @@ struct PlanView: View {
                 }
             }
         }
+        #if DEBUG
+        .task {
+            guard LayoutAudit.enabled, LayoutAudit.screen == "route" else { return }
+            // Let the tab finish choosing its wide/compact stack before pushing a real destination.
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            opened = OpenedRoute(itinerary: DesignSamples.carinthia)
+        }
+        #endif
         .navigationTitle("Plan")
         // iPad: every route found on the big map, the recommended one strong.
         .wideMapScene(plan.searchStarted && plan.to != nil && !pick.list.isEmpty ? .routes(pick.list, selected: pick.key) : .explore)

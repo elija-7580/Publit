@@ -33,7 +33,6 @@ jobs:
         run: |
           xcrun simctl list devicetypes
           xcrun simctl list devices available
-          xcrun simctl help ui
           python3 scripts/feature_inventory.py
           python3 scripts/feature_inventory.py --check
           bash tools/ci/layout.sh boot
@@ -61,6 +60,7 @@ jobs:
             brew install xcodegen
           fi
           "$XG" generate
+          echo "XG=$XG" >> "$GITHUB_ENV"
       # Xcode's compilation cache (content-addressed, so the fresh checkout's file dates do not matter)
       # and the Swift packages. Saved from main only, so pull requests do not push it out of the 10 GB.
       - name: Restore the build cache
@@ -91,11 +91,16 @@ jobs:
             sed -E 's#^([^:]+):([0-9]+):([0-9]+): error: (.*)#::error file=\1,line=\2,col=\3::\4#' ci/errors.txt
             exit 1
           fi
-      - name: Measure Duo and iPad
+      - name: Run layout checks on the same runner
+        timeout-minutes: 49
         env:
           DUO: ${{ steps.devices.outputs.duo }}
           IPAD: ${{ steps.devices.outputs.ipad }}
-        run: bash tools/ci/layout.sh measure
+          PHONE: ${{ steps.devices.outputs.phone }}
+          SMALL: ${{ steps.devices.outputs.small }}
+          LARGE: ${{ steps.devices.outputs.large }}
+          BASELINE: ${{ contains(github.event.head_commit.message, '[layout-125]') }}
+        run: bash tools/ci/layout.sh test
       - name: Shut down
         if: always()
         run: tools/ci/sim.sh stop
@@ -103,7 +108,9 @@ jobs:
         if: always()
         with:
           name: layout
-          path: ci/layout
+          path: |
+            ci/layout
+            ~/publit-shots
           if-no-files-found: error
 
   shots:

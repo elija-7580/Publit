@@ -216,6 +216,9 @@ struct SettingsView: View {
             }
             .readableWidth()
             .inkList()
+            #if DEBUG
+            .background { if LayoutAudit.enabled { LayoutMarker(name: "settings") } }
+            #endif
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search settings"))
             // Once per opening, on the list: on the section it ran again each time the section scrolled
             // back in, and rows appearing and disappearing made the screen jump back and forth.
@@ -714,6 +717,13 @@ struct SettingsButton: View {
 
     var body: some View {
         Button { showing = true } label: { Label("Settings", systemImage: "gearshape") }
+            #if DEBUG
+            .task {
+                guard LayoutAudit.enabled, LayoutAudit.screen == "settings" else { return }
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                showing = true
+            }
+            #endif
             .sheet(isPresented: $showing) { SettingsView().environment(\.liveBarInset, 0) }
             .onChange(of: app.dismissToken) { showing = false }
     }

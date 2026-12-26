@@ -14,6 +14,30 @@ struct PublitApp: App {
     @State private var account = AccountStore.shared
 
     init() {
+        #if DEBUG
+        // #471 starts at Nearby with a Work address but no trip. Never reuse trips
+        // or rewrite bookmarks from a previous test (including repeat runs).
+        if ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_471"] == "1",
+           let defaults = UserDefaults(suiteName: "layout-471-" + UUID().uuidString) {
+            let places = FavoritesStore(defaults: defaults)
+            places.set(SavedPlace(id: "layout-work", name: "Flughafen München", subtitle: nil,
+                                  lat: 48.3537, lon: 11.7861, stopId: nil), as: .work)
+            _favorites = State(initialValue: places)
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            _trips = State(initialValue: TripStore(directory: directory))
+        }
+        #endif
+        #if DEBUG
+        if LayoutAudit.enabled {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let store = TripStore(directory: directory)
+            if ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_LIVE"] == "1" {
+                let sample = store.save(DesignSamples.itinerary, from: "Zuhause", to: "Flughafen München")
+                _ = store.start(sample.id)
+            }
+            _trips = State(initialValue: store)
+        }
+        #endif
         // #427: the change walk counts the way to the platform of the track (app only, not widgets/watch).
         TransferWalk.platformLookup = { StationPlatforms.shared.extraMeters(incoming: $0, walks: $1, outgoing: $2) }
         Task.detached(priority: .utility) { StationPlatforms.shared.warm() }
@@ -36,7 +60,19 @@ struct PublitApp: App {
     private var appContent: some View {
         #if DEBUG
         if ProcessInfo.processInfo.environment["PUBLIT_UI_SAMPLE"] != nil { PresentationSampleView() }
-        else { RootView() }
+        else if #available(iOS 18, *), LayoutAudit.enabled {
+            // Keep the real tabs, navigation and map. Only constrain the split-window case.
+            if LayoutAudit.split {
+                RootView()
+                    .environment(\.horizontalSizeClass, .compact)
+                    .frame(width: 507)
+                    .background { LayoutMarker(name: "root") }
+                    .clipped()
+                    .modifier(AuditRendering())
+            } else {
+                RootView().background { LayoutMarker(name: "root") }.modifier(AuditRendering())
+            }
+        } else { RootView() }
         #else
         RootView()
         #endif
@@ -83,7 +119,9 @@ struct PublitApp: App {
                             : tab == "tickets" ? .tickets : .nearby
                     }
                     #if DEBUG
-                    LayoutAudit.schedule()
+                    if LayoutAudit.enabled, LayoutAudit.screen == "live", let trip = trips.activeTrip {
+                        app.deepLink = .trip(trip.id)
+                    }
                     if let sample = ProcessInfo.processInfo.environment["PUBLIT_IMPORT_SAMPLE"],
                        let url = try? SharedTicketSamples.file(sample) { app.open(url) }
                     #endif

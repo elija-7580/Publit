@@ -22,19 +22,14 @@ struct LayoutMarker: UIViewRepresentable {
 enum LayoutAudit {
     static let enabled = ProcessInfo.processInfo.environment["PUBLIT_LAYOUT"] == "1"
 
-    static func schedule() {
-        guard enabled else { return }
-        Task {
-            try? await Task.sleep(for: .seconds(4))
-            guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
-            capture(window)
-        }
-    }
+    static let screen = ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_SCREEN"] ?? "plan"
+    static let split = ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_SPLIT"] == "1"
 
     /// All coordinates are in the same window, including scrolled cells. Insets are top,left,bottom,right.
-    private static func capture(_ window: UIWindow) {
+    static func capture() {
+        guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
         var lines = [String]()
-        var panel: CGRect?
+        var markers: [String: CGRect] = [:]
         var lists = [UICollectionView]()
         func rect(_ view: UIView) -> CGRect { view.convert(view.bounds, to: window) }
         func numbers(_ values: CGFloat...) -> String {
@@ -47,7 +42,7 @@ enum LayoutAudit {
             var line = String(repeating: " ", count: depth) + String(describing: type(of: v))
             if let id = v.accessibilityIdentifier, id.hasPrefix("layout.") {
                 line += " " + id
-                if id == "layout.panel" { panel = f }
+                if f.intersects(window.bounds) { markers[String(id.dropFirst(7))] = f }
             }
             line += " frame=\(numbers(f.minX, f.minY, f.width, f.height)) safe=\(edges(v.safeAreaInsets)) margins=\(edges(v.layoutMargins))"
             if let c = v.next as? UIViewController {
@@ -62,17 +57,99 @@ enum LayoutAudit {
         }
         walk(window, depth: 0)
         let root = window.bounds
-        let box = panel ?? root
+        let panel = markers["panel"]
+        let column = markers["column"] ?? markers["root"] ?? root
+        let box = markers["settings"] ?? markers["guide"] ?? panel ?? column
+        var gaps = [[CGFloat]]()
         lines.insert("LAYOUT window=\(numbers(root.width, root.height)) panel=\(panel != nil) box=\(numbers(box.minX, box.width))", at: 0)
         for list in lists where rect(list).intersects(box) {
             let frame = rect(list)
+            guard frame.width > box.width / 2, frame.height > box.height / 3 else { continue }
+            if screen == "settings", abs(frame.midX - box.midX) > 5 { continue }
             for cell in list.visibleCells {
                 let row = rect(cell), content = rect(cell.contentView)
+                if row.height > 8, row.intersects(box), row.width > box.width / 3 {
+                    gaps.append([row.minX - box.minX, box.maxX - row.maxX])
+                    gaps.append([content.minX - box.minX, box.maxX - content.maxX])
+                }
                 lines.append("ROW list=\(numbers(frame.minX, frame.width)) cell=\(numbers(row.minX, row.width)) body=\(numbers(content.minX, content.width)) gaps=\(numbers(row.minX - box.minX, box.maxX - row.maxX))")
             }
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("layout.txt")
+        let name = ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_ID"] ?? screen
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("layout-\(name).txt")
         try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+
+        // Publish only numbers to XCTest. Keep the full hierarchy in the simulator artifact.
+        let text = LayoutLines.shared.snapshot()
+        let report: [String: Any] = [
+            "window": [root.width, root.height], "gaps": gaps,
+            "frames": markers.mapValues { [$0.minX, $0.minY, $0.width, $0.height] },
+            "textCount": text.count, "wraps": text.wraps,
+            "rtl": window.effectiveUserInterfaceLayoutDirection == .rightToLeft,
+            "ax5": window.traitCollection.preferredContentSizeCategory == .accessibilityExtraExtraExtraLarge
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: report) else { return }
+        let status = UIView(frame: CGRect(x: root.midX, y: root.midY, width: 1, height: 1))
+        status.isUserInteractionEnabled = false
+        status.isAccessibilityElement = true
+        status.accessibilityIdentifier = "layout.ready"
+        status.accessibilityLabel = String(decoding: data, as: UTF8.self)
+        let host = window.rootViewController?.presentedViewController?.view ?? window
+        status.center = CGPoint(x: host.bounds.midX, y: host.bounds.midY)
+        host.addSubview(status)
+    }
+}
+
+/// Count the glyphs SwiftUI actually draws. Unlike height/width heuristics this also
+/// detects a narrow caption next to a large title, and works in right-to-left runs.
+private final class LayoutLines: @unchecked Sendable {
+    static let shared = LayoutLines()
+    private let lock = NSLock()
+    private var count = 0
+    private var wraps = Set<[Int]>()
+
+    func record(_ lengths: [Int]) {
+        lock.lock()
+        defer { lock.unlock() }
+        count += 1
+        var short = 0
+        for n in lengths {
+            short = (1...2).contains(n) ? short + 1 : 0
+            if short >= 3 { wraps.insert(lengths) }
+        }
+        if lengths.count >= 5, lengths.allSatisfy({ $0 <= 4 }) { wraps.insert(lengths) }
+    }
+
+    func snapshot() -> (count: Int, wraps: [[Int]]) {
+        lock.lock()
+        defer { lock.unlock() }
+        return (count, Array(wraps))
+    }
+}
+
+@available(iOS 18, *)
+struct AuditRendering: ViewModifier {
+    @State private var settled = false
+    func body(content: Content) -> some View {
+        content.textRenderer(AuditTextRenderer(record: settled))
+            .task {
+                // Ignore the splash and intermediate frames during the initial push.
+                do {
+                    try await Task.sleep(for: .milliseconds(2400))
+                    settled = true
+                    try await Task.sleep(for: .milliseconds(600))
+                    LayoutAudit.capture()
+                } catch { return }
+            }
+    }
+}
+
+@available(iOS 18, *)
+private struct AuditTextRenderer: TextRenderer {
+    let record: Bool
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        if record { LayoutLines.shared.record(layout.map { $0.reduce(0) { $0 + $1.count } }) }
+        for line in layout { context.draw(line) }
     }
 }
 #endif
