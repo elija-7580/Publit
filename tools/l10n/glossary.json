@@ -97,7 +97,13 @@
     "local transport": "市區交通",
     "follow / track": "追蹤",
     "estimate": "估算",
-    "tab": "分頁"
+    "tab": "分頁",
+    "track": "月台（股道編號依業者標示）",
+    "bus bay": "公車月台",
+    "onward connection": "接續班次",
+    "_sources": [
+      "https://tip.railway.gov.tw/tra-tip-web/tip/file/eeace988-8770-413d-aee3-aad8a0f4b17f#page=12"
+    ]
   },
   "ja": {
     "stop": "停留所",
