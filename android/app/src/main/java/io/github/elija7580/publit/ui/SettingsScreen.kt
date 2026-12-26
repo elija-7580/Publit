@@ -44,6 +44,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import io.github.elija7580.publit.data.ChangeGuide
+import io.github.elija7580.publit.data.PlatformGrouping
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChevronRight
@@ -287,7 +288,21 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     }
                     var guide by remember { mutableStateOf(prefs.getBoolean(ChangeGuide.KEY, ChangeGuide.DEFAULT)) }
                     Spacer(Modifier.height(12.dp))
+                    var platformMap by remember { mutableStateOf(prefs.getBoolean(PlatformGrouping.MAP_KEY, true)) }
+                    var byPlatform by remember { mutableStateOf(prefs.getBoolean(PlatformGrouping.BY_PLATFORM_KEY, false)) }
                     Group(L10n.t("Stations")) {
+                        Box(Modifier.testTag("settingPlatformMap")) {
+                            SwitchRow(Icons.Filled.Map, L10n.t("Platform map"), platformMap) {
+                                platformMap = it
+                                prefs.edit().putBoolean(PlatformGrouping.MAP_KEY, it).apply()
+                            }
+                        }
+                        Box(Modifier.testTag("settingByPlatform")) {
+                            SwitchRow(Icons.Filled.FormatListNumbered, L10n.t("Departures by platform"), byPlatform) {
+                                byPlatform = it
+                                prefs.edit().putBoolean(PlatformGrouping.BY_PLATFORM_KEY, it).apply()
+                            }
+                        }
                         Box(Modifier.testTag("settingChangeGuide")) {
                             SwitchRow(Icons.AutoMirrored.Filled.DirectionsWalk, L10n.t("Change guide"), guide) {
                                 guide = it
@@ -515,7 +530,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
-    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Stations", "Change guide", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
+    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Stations", "Platform map", "Departures by platform", "Change guide", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),

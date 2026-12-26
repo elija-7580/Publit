@@ -2,6 +2,7 @@ package io.github.elija7580.publit.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,7 +57,10 @@ import io.github.elija7580.publit.data.LineGrouping
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.PlatformChoice
+import io.github.elija7580.publit.data.PlatformGroup
 import io.github.elija7580.publit.data.PlatformGrouping
+import io.github.elija7580.publit.data.PlatformGrouping.Mode
+import io.github.elija7580.publit.data.PlatformWord
 import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
@@ -71,7 +78,6 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     var error by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var at by remember { mutableStateOf<io.github.elija7580.publit.core.LatLon?>(null) }
-    var showLines by rememberSaveable { mutableStateOf(false) }
     var filter by remember { mutableStateOf(ModeFilter()) }
     var available by remember { mutableStateOf(emptyList<ModeGroup>()) }
     var showPlan by rememberSaveable { mutableStateOf(false) }
@@ -107,10 +113,20 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     // One platform or bay at a time (wish #57, Publit#348; iOS PlatformChipsSection): not for a single street stop.
     val groups = remember(shown, exact) { if (exact) emptyList() else PlatformGrouping.groups(shown) }
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val choice = remember(appContext) { PlatformChoice(appContext.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)) }
-    var platform by remember(stopId) { mutableStateOf(if (exact) null else choice.get(stopId)) }
+    val prefs = remember(appContext) { appContext.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE) }
+    val choice = remember(prefs) { PlatformChoice(prefs) }
+    val platformMap = prefs.getBoolean(PlatformGrouping.MAP_KEY, true)
+    val byPlatform = prefs.getBoolean(PlatformGrouping.BY_PLATFORM_KEY, false)
+    var mode by rememberSaveable(stopId, exact) { mutableStateOf(PlatformGrouping.initial(byPlatform, exact)) }
+    LaunchedEffect(byPlatform) { if (!byPlatform && mode == Mode.PLATFORMS) mode = Mode.DEPARTURES }
+    var platform by remember(stopId, exact) { mutableStateOf(if (exact) null else choice.get(stopId)) }
     // A remembered platform with nothing leaving now means "All" until it runs again.
     val current = groups.firstOrNull { it.id == platform }
+    fun select(id: String?) {
+        val next = id?.takeUnless { it == current?.id }
+        platform = next
+        choice.set(next, stopId)
+    }
     val listed = if (exact) shown else PlatformGrouping.departures(shown, platform)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 4.dp)) {
@@ -136,33 +152,36 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             // The map at the top, as on Nearby, a trip, a line and a route (iOS StopDeparturesView + MapHero).
             at?.let { c -> item("map") {
                 // A station with several platforms: each as a named key ("A", "3"), the chosen one bigger.
-                val content = remember(c, ink.dark, groups, current?.id) {
-                    MapContent(dots = if (groups.size > 1) groups.map { g ->
+                val pins = platformMap && groups.size > 1
+                val content = remember(c, ink.dark, groups, current?.id, pins) {
+                    MapContent(dots = if (pins) groups.map { g ->
                         val on = g.id == current?.id
-                        MapContent.Dot(g.coordinate, ink.ink, if (on) Signature else Color.White, if (on) 11f else 8f, 2f, id = g.id,
+                        val stroke = g.lines.firstOrNull()?.let { lineStroke(it, ink.dark) } ?: ink.ink
+                        MapContent.Dot(g.coordinate, if (on) Signature else ink.surface, stroke, if (on) 18f else 13f, 3f, id = g.id,
                             label = g.pinText, labelSize = if (on) 13f else 11f, labelBold = true)
                     } else listOf(MapContent.Dot(c, ink.ink, Color.White, 9f, 2f, label = name)))
                 }
-                MapHero(L10n.t("Map"), name) { m, _ -> PublitMap(content, MapCamera.Around(c, 600.0), m, name) }
+                val camera = if (pins && current != null) MapCamera.Around(current.coordinate, 400.0)
+                    else MapCamera.Around(c, if (pins) maxOf(400.0, groups.maxOf { c.distanceTo(it.coordinate) } * 2.4) else 600.0)
+                MapHero(L10n.t("Map"), name) { m, _ ->
+                    PublitMap(content, camera, m, name, onTap = if (pins) { id -> if (id != null) select(id) } else null)
+                }
             } }
             item("offline") { OfflineNote(client) }
             io.github.elija7580.publit.data.CoverageGuide.notice(at)?.let { n -> item("coverage") { CoverageBanner(listOf(n)) } }
             if (alerts.isNotEmpty()) item("alerts") { AlertsCard(alerts) }
             item("mode") {
-                BevelSegmented(showLines, listOf(false to L10n.t("Departures"), true to L10n.t("Lines")),
-                    Modifier.padding(horizontal = 12.dp)) { showLines = it }
+                val options = Mode.entries.filter { it != Mode.PLATFORMS || byPlatform }.map { it to L10n.t(it.label) }
+                BevelSegmented(mode, options, Modifier.padding(horizontal = 12.dp)) { mode = it }
             }
             if (available.size > 1 || filter.isActive) item("chips") {
                 ModeChips(available, filter.included, filter.isActive) { filter = filter.toggleOnly(it) }
             }
             // "All · A · B · 1 · 2": the board narrowed to one platform, remembered for this stop (not over the line summary).
-            if (!showLines && groups.size > 1) item("platforms") {
+            if (mode != Mode.LINES && groups.size > 1) item("platforms") {
                 val choices = listOf(Choice<String?>(null, L10n.t("All"))) + groups.map { Choice<String?>(it.id, it.pinText, it.title) }
-                TextChips(choices, current?.id) { id ->
-                    val next = if (id != null && id == current?.id) null else id
-                    platform = next
-                    choice.set(next, stopId)
-                }
+                TextChips(choices, current?.id) { select(it) }
+                if (current != null) PlatformHeader(current, summary = true)
             }
             if (shown.isEmpty()) item("status") {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -178,7 +197,16 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                 Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
                     Column {
                         if (error != null) Text(L10n.t("Couldn't refresh. Times may be out of date."), color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
-                        if (showLines) {
+                        if (mode == Mode.PLATFORMS) {
+                            val blocks = if (exact) PlatformGrouping.groups(shown) else PlatformGrouping.visible(groups, current?.id)
+                            for (group in blocks) {
+                                PlatformHeader(group)
+                                group.departures.forEachIndexed { i, st ->
+                                    if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                                    DepartureRow(st, now) { onOpenTrip(st) }
+                                }
+                            }
+                        } else if (mode == Mode.LINES) {
                             LineGrouping.lines(shown).forEachIndexed { i, line ->
                                 if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                                 Box(Modifier.clickable { at?.let { c -> onOpenLine?.invoke(io.github.elija7580.publit.data.SavedLine.of(line.first, stopId, name, c)) } }) { LineRow(line, now) }
@@ -213,6 +241,24 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     if (showPlan && planAt != null) StationPlanSheet(name, planAt) { showPlan = false }
 }
 
+/** PlatformHeaderRow and the line badges on the selected platform (PlatformSummaryRow). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PlatformHeader(group: PlatformGroup, summary: Boolean = false) {
+    val ink = LocalInk.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (summary) 28.dp else 16.dp, vertical = 10.dp)
+        .testTag(if (summary) "platformSummary" else "platformHeader")
+        .semantics(mergeDescendants = true) { if (!summary) heading() },
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(group.title, fontWeight = FontWeight.Bold, fontSize = if (summary) 15.sp else 17.sp)
+        if (summary) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (line in group.lines.take(8)) LineBadge(line, compact = true)
+            if (group.lines.size > 8) Text("+${group.lines.size - 8}", color = ink.muted, fontSize = 13.sp)
+        }
+        for (way in group.ways) Text(L10n.f("Next: %@", way.joinToString(" → ")), color = ink.muted, fontSize = 13.sp)
+    }
+}
+
 /** One line: badge, then the next departures per direction ("now · 8 min · 14:35"). */
 @Composable
 private fun LineRow(line: LineAtStop, now: Instant) {
@@ -224,7 +270,15 @@ private fun LineRow(line: LineAtStop, now: Instant) {
         }
         line.byDirection(3).take(3).forEach { (direction, deps) ->
             Row {
-                Text("→ " + (direction ?: L10n.t("Direction unavailable")), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text("→ " + (direction ?: L10n.t("Direction unavailable")), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    deps.firstNotNullOfOrNull { it.nextStopName }?.let { next ->
+                        val first = deps.first()
+                        val track = first.place.track?.takeIf { it.isNotBlank() }?.let { PlatformWord.long(it, first.mode) }
+                        Text(listOfNotNull(L10n.f("Next: %@", next), track).joinToString(" · "),
+                            color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
                 Spacer(Modifier.width(8.dp))
                 Text(times(deps, now), color = ink.muted, fontSize = 15.sp, maxLines = 1)
             }

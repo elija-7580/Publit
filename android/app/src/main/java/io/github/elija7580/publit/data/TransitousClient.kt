@@ -44,6 +44,7 @@ class TransitousClient(
     /** `overlay` false: without the extra live sources; the caller adds them with LiveOverlay.applyStopTimesInStages. */
     suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
+        q += "fetchStops" to "true"
         modes?.let { q += "mode" to it }
         val body = get("/api/v6/stoptimes", q, maxAgeSeconds = 20,
             nearby = NearbyQuery(near.apiValue, radius, count, modes))
@@ -57,6 +58,7 @@ class TransitousClient(
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
                            time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("stopId" to stopId, "n" to count.toString(), "withAlerts" to "true")
+        if (time == null && window == null) q += "fetchStops" to "true"
         time?.let { q += "time" to it.toString() }
         window?.let { q += "window" to it.toString() }
         radius?.let { q += "radius" to it.toString() }
