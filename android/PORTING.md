@@ -12,6 +12,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
 - 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
 - 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
+- 386 · Unlesbare Codes zeigen einen Hinweis. TicketCodeImageTest übernimmt den EAN-Fall aus WatchCodeImageTests.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

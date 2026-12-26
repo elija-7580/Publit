@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -73,6 +74,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -104,6 +106,7 @@ import io.github.elija7580.publit.tickets.TicketField
 import io.github.elija7580.publit.tickets.TicketImportPolicy
 import io.github.elija7580.publit.tickets.TicketPass
 import io.github.elija7580.publit.tickets.TicketRecognizer
+import io.github.elija7580.publit.tickets.TicketRecognizer.CodeImage
 import io.github.elija7580.publit.tickets.TicketScan
 import io.github.elija7580.publit.tickets.TicketTextParser
 import kotlinx.coroutines.Dispatchers
@@ -258,22 +261,24 @@ private fun ValidityBadge(v: TicketPass.Validity, fg: Color) {
 @Composable
 fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: Boolean = false) {
     val code = p.barcode
-    val bmp by produceState<Bitmap?>(null, p.id, p.barcode, big) {
-        value = withContext(Dispatchers.Default) {
-            if (code == null) null
-            else if (code.format.canRedraw) TicketRecognizer.renderCode(code, if (big) 1200 else 800, if (code.format.isSquare) (if (big) 1200 else 800) else 400)
-            else {
-                val doc = p.document; val f = store.documentFile(p); val r = code.region
-                if (doc != null && f != null && r != null) TicketRecognizer.crop(f, doc.kind == TicketPass.Document.Kind.PDF, doc.page, r.padded()) else null
+    val image = key(p.id, code, p.document, big) {
+        produceState<CodeImage>(CodeImage.Loading) {
+            value = withContext(Dispatchers.Default) {
+                TicketRecognizer.codeImage(p, store.documentFile(p), if (big) 1200 else 800)
             }
         }
-    }
+    }.value
     val fg = hexColor(p.style.foreground); val label = hexColor(p.style.label)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             code == null -> Text(if (p.document != null) L10n.t("No code found. Show the original instead.") else L10n.t("No code"), color = fg, fontSize = 15.sp)
-            bmp != null -> Box(Modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(12.dp).then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
-                Image(bmp!!.asImageBitmap(), L10n.f("%@ code", code.format.title),
+            image == CodeImage.Unavailable -> {
+                Icon(Icons.Filled.Warning, null, tint = fg)
+                Text(L10n.t(if (p.document != null) "No code found. Show the original instead." else "Ticket image unavailable"),
+                    color = fg, fontSize = 15.sp)
+            }
+            image is CodeImage.Ready -> Box(Modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(12.dp).then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
+                Image(image.bitmap.asImageBitmap(), L10n.f("%@ code", code.format.title),
                     Modifier.fillMaxWidth(if (code.format.isSquare) 0.75f else 1f).heightIn(max = if (big) 600.dp else 260.dp), contentScale = ContentScale.Fit,
                     filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
             }
