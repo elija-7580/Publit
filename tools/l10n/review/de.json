@@ -1,0 +1,1294 @@
+{
+  "language": "de",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 550,
+  "changed": 161,
+  "highlights": [
+    12,
+    14,
+    30,
+    35,
+    48,
+    68,
+    81,
+    89,
+    130,
+    153
+  ],
+  "nativeReview": [
+    "Versteht man „Diese Verbindung festlegen“ als Beibehalten beim Neuberechnen des übrigen Reiseplans?",
+    "Ist „Alternativen: 1“ in der kurzen Anschlusswarnung auf der Uhr gut verständlich?",
+    "Ist „Deine Reisen in Abschnitten“ als Titel für die zuletzt erstellten Reisepläne eindeutig?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.oebb.at/de/reiseplanung-services/nach-ihrer-reise/fahrgastrechte/zugausfall-oder-verspaetung",
+    "https://www.bahn.de/service/fahrplaene/stoerungsinformationen",
+    "https://www.wienerlinien.at/route-planen",
+    "https://www.bahn.de/service/fahrplaene/reiseauskunft"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "„Ankunft“ zeigt keine Verbindungen in die falsche Richtung mehr.",
+      "new": "„Ankunft bis“ zeigt keine Verbindungen in die falsche Richtung mehr.",
+      "reason": "Name der Zeitoption"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "„Ankunft um“ vertauscht Ein- und Ausstieg nicht mehr.",
+      "new": "„Ankunft bis“ vertauscht Ein- und Ausstieg nicht mehr.",
+      "reason": "Name der Zeitoption",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ from %@, arrive %@.",
+      "old": "%@ um %@ ab %@, an %@.",
+      "new": "%@ um %@ ab %@, Ankunft um %@.",
+      "reason": "Ankunftszeit",
+      "context": "CommuteMonitor:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ here",
+      "old": "%@ hier",
+      "new": "%@ Aufenthalt",
+      "reason": "Aufenthaltsdauer",
+      "context": "SectionPlanStopViews:278"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is %lld min late.",
+      "old": "%@ hat %lld min Verspätung.",
+      "new": "%@ hat %lld Min. Verspätung.",
+      "reason": "Minuten in Verspätungsmeldungen",
+      "context": "CityGuide:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of the way around the Earth",
+      "old": "%@ des Wegs um die Erde",
+      "new": "%@ einer Erdumrundung",
+      "reason": "Anteil statt Wegbeschreibung",
+      "context": "YearReviewView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Ein besserer Weg, rechtzeitig.",
+      "new": "Mit einer Alternative rechtzeitig ans Ziel.",
+      "reason": "Vorschlag bei Störungen",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A damaged timetable or pass file no longer closes the app.",
+      "old": "Eine beschädigte Fahrplan- oder Ticketdatei schließt die App nicht mehr.",
+      "new": "Bei einer beschädigten Fahrplan- oder Ticketdatei stürzt die App nicht mehr ab.",
+      "reason": "Absturz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Aussteige-Erinnerung auf jeder Fahrt, direkt aus den Abfahrten.",
+      "new": "Aktiviere die Aussteige-Erinnerung für jede Fahrt direkt in der Abfahrtstafel.",
+      "reason": "Einstieg über die Abfahrtstafel",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Ein leichteres Planen.",
+      "new": "Ein übersichtlicheres Formular im Tab „Planen“.",
+      "reason": "Tabbezug"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Die Linie einer Fahrt folgt auf der Karte den echten Gleisen.",
+      "new": "Auf der Karte folgt die eingezeichnete Strecke dem Gleisverlauf.",
+      "reason": "Gleisverlauf"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Eine gespeicherte Fahrt ohne Fahrten schließt die App nicht mehr.",
+      "new": "Beim Öffnen einer gespeicherten Reise ohne öffentliche Verkehrsmittel stürzt die App nicht mehr ab.",
+      "reason": "Widerspruch „Fahrt ohne Fahrten“",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along.",
+      "old": "Das Original eines Tickets (PDF oder Foto) bleibt auf dem Gerät, auf dem du es hinzugefügt hast; Angaben und Code kommen mit.",
+      "new": "Das Originalticket (PDF oder Foto) bleibt auf dem Gerät, auf dem du es hinzugefügt hast. Die Ticketdaten und der Code werden synchronisiert.",
+      "reason": "Umfang der Synchronisierung",
+      "context": "SettingsView:605"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Etwa %@ mehr bis zum Bahnsteig als der geplante Weg (eingerechnet)",
+      "new": "Zum Bahnsteig sind es etwa %@ mehr als geplant (schon eingerechnet).",
+      "reason": "Zusatzstrecke in Metern",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Füge einen Wallet-Pass oder dein eigenes Ticket hinzu, und Publit zeigt die Fahrten, die es abdeckt.",
+      "new": "Füge einen Wallet-Pass oder ein eigenes Ticket hinzu. Publit zeigt dir die passenden Verbindungen.",
+      "reason": "Unklarer Pronomenbezug"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Halte hinzufügen, bis zu einer Uhrzeit da sein, über Nacht bleiben. Jeder Abschnitt bekommt seine eigene Fahrt.",
+      "new": "Füge Zwischenhalte hinzu, lege fest, bis wann du da sein musst, oder plane eine Übernachtung ein. Für jeden Abschnitt wählst du eine eigene Verbindung.",
+      "reason": "Ankunftsfrist und Abschnitt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Füge Tickets aus Wallet-Pass-Dateien hinzu und plane deine Reise rund um ein Ticket, das du schon hast.",
+      "new": "Importiere Tickets aus Wallet-Dateien und plane deine Reise passend zu einem Ticket, das du schon hast.",
+      "reason": "Geltungsbereich",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Erlaube in den Einstellungen den Standort für die Widgets von Publit.",
+      "new": "Erlaube den Publit-Widgets in den Einstellungen den Zugriff auf deinen Standort.",
+      "reason": "Standortfreigabe",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Anywhere nearby opens reliably.",
+      "old": "Irgendwo in der Nähe öffnet zuverlässig.",
+      "new": "„Irgendwo in der Nähe“ lässt sich wieder zuverlässig öffnen.",
+      "reason": "Funktionsname und Verb",
+      "context": "ReleaseStory:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Ankünfte am Ziel mit Live-Zeiten. Unter 1 min zu spät gilt als pünktlich.",
+      "new": "Ankünfte am Ziel mit Echtzeitdaten. Weniger als eine Minute Verspätung zählt als pünktlich.",
+      "reason": "Pünktlichkeitsgrenze",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive by %@, %lld min before departure: 2 hours within the Schengen area, 3 hours outside it, 30 minutes less with hand luggage only. Your airline's advice comes first.",
+      "old": "Ankunft bis %@, %lld Min. vor dem Abflug: 2 Stunden im Schengen-Raum, 3 Stunden außerhalb, 30 Minuten weniger nur mit Handgepäck. Die Angaben deiner Airline gehen vor.",
+      "new": "Sei bis %@ am Flughafen, %lld Min. vor dem Abflug. Plane für Flüge innerhalb des Schengen-Raums 2 Stunden ein, für andere Flüge 3 Stunden. Wenn du nur Handgepäck hast, sind es jeweils 30 Minuten weniger. Die Angaben deiner Fluggesellschaft haben Vorrang.",
+      "reason": "Bezugszeiten",
+      "context": "FlightViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives %@, %@ too late",
+      "old": "Ankunft %@, %@ zu spät",
+      "new": "Ankunft um %@, %@ zu spät",
+      "reason": "Präposition zur Uhrzeit",
+      "context": "SectionPlanStopViews:242"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be at the airport by %@ (%lld min before)",
+      "old": "Am Flughafen bis %@ (%lld Min. vorher)",
+      "new": "Bis %@ am Flughafen sein (%lld Min. vorher)",
+      "reason": "Frist",
+      "context": "FlightViews:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Radrouten planen mit deinem Tempo, auf Wunsch aus Apple Health.",
+      "new": "Publit plant Radrouten mit deinem Tempo. Auf Wunsch übernimmt es die Geschwindigkeit aus Apple Health.",
+      "reason": "Die App plant die Route",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Board in the right spot.",
+      "old": "Am richtigen Ende einsteigen.",
+      "new": "An der richtigen Stelle einsteigen.",
+      "reason": "Einstieg auch in der Mitte",
+      "context": "ReleaseStory:187"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Buttons, lists and loading look the same everywhere.",
+      "old": "Knöpfe, Listen und Laden sehen überall gleich aus.",
+      "new": "Schaltflächen, Listen und Ladeanzeigen sehen überall gleich aus.",
+      "reason": "Anzeige statt Vorgang"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ against the same distance by car, with the German Environment Agency's averages per passenger kilometre (car 154 g, long-distance trains 29 g, local trains, trams and metros 54 g, buses 83 g). Computed and kept on this device only.",
+      "old": "CO₂ gegenüber derselben Strecke mit dem Auto, mit den Durchschnittswerten des Umweltbundesamts je Personenkilometer (Auto 154 g, Fernzüge 29 g, Nahverkehrszüge, Straßenbahn und U-Bahn 54 g, Bus 83 g). Nur auf diesem Gerät berechnet und gespeichert.",
+      "new": "Vergleich mit den CO₂-Emissionen einer gleich langen Autofahrt. Grundlage sind die Durchschnittswerte des Umweltbundesamts pro Personenkilometer (Auto 154 g, Fernzug 29 g, Nahverkehrszug, Straßenbahn und U-Bahn 54 g, Bus 83 g). Publit berechnet und speichert den Vergleich nur auf diesem Gerät.",
+      "reason": "Vergleichsgröße",
+      "context": "TravelStatsSections:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ gespart gegenüber dem Auto",
+      "new": "CO₂-Ersparnis gegenüber dem Auto",
+      "reason": "Bezugsgröße",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change alerts",
+      "old": "Umstiegs-Warnungen",
+      "new": "Warnungen beim Umsteigen",
+      "reason": "Unnatürliche Worttrennung",
+      "context": "SmartRoutingViews:297"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Umstiege bekommen nur dort eine Prozentzahl, wo Publit gemessen hat, wie spät die Fahrzeuge wirklich fahren; sonst steht da Schätzung.",
+      "new": "Publit zeigt deine Chance auf den Anschluss nur dann in Prozent an, wenn es dazu gemessene Verspätungen gibt. Sonst steht dort „Schätzung“.",
+      "reason": "Bedeutung des Prozentwerts",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Umstiege, die klappen: mindestens zwei Minuten, geprüft mit dem echten Fußweg.",
+      "new": "Für jeden Umstieg sind mindestens zwei Minuten eingeplant. Publit prüft auch den tatsächlichen Fußweg.",
+      "reason": "Umstiegszeit und Weg"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Wähle Deutschlandticket, KlimaTicket, GA und mehr in den Routenoptionen; Routen bleiben in ihrem Geltungsbereich.",
+      "new": "Wähle in den Routenoptionen deine Tickets aus, etwa Deutschlandticket, KlimaTicket oder GA. Publit zeigt nur Verbindungen, für die deine Tickets gelten.",
+      "reason": "Geltungsbereich",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+      "old": "Wähle einen Umkreis um dein Ziel, und Publit findet die Haltestelle, an der man dich abholen kann.",
+      "new": "Lege fest, in welchem Umkreis deines Ziels du abgeholt werden kannst. Publit sucht eine passende Haltestelle.",
+      "reason": "Abholradius",
+      "context": "ReleaseStory:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Pendelstrecken, die dich früh warnen, ein besserer Weg, wenn etwas schiefgeht, und deine eigene Statistik. Das meiste kam aus eurem Feedback. Danke.",
+      "new": "Frühzeitige Warnungen für deine Pendelstrecken, Alternativen bei Störungen und deine persönliche Statistik. Die meisten Neuerungen gehen auf eure Rückmeldungen zurück. Danke!",
+      "reason": "Pendelstrecken warnen nicht selbst",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Verbindung behalten",
+      "new": "Verbindung festgelegt",
+      "reason": "Zustand statt Aufforderung",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Geschätzt aus deinem letzten Standort und den Fahrzeiten.",
+      "new": "Geschätzt anhand deines letzten Standorts und der Zeiten an den Haltestellen.",
+      "reason": "Haltezeiten statt Fahrtdauer",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Schnellerer Weg beim Gehen",
+      "new": "Schnellere Verbindung auf dem Weg zur Haltestelle",
+      "reason": "Alternative auf dem Fußweg",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "Aussteige-Wecker: eine Mitteilung mit Ton vor deiner Haltestelle, damit du weißt, wann du aussteigen musst.",
+      "new": "Aussteige-Erinnerung: Kurz vor deiner Haltestelle erhältst du eine Mitteilung mit Ton, damit du weißt, wann du aussteigen musst.",
+      "reason": "Name der Einstellung",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Live begleitet",
+      "new": "Begleitung in Echtzeit",
+      "reason": "Fahrtbegleitung",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hold the Dynamic Island during a trip to see the next step, your vehicle and when you arrive.",
+      "old": "Halte während einer Fahrt die Dynamic Island gedrückt, um den nächsten Schritt, dein Fahrzeug und deine Ankunft zu sehen.",
+      "new": "Halte die Dynamic Island während der Fahrt gedrückt. So siehst du den nächsten Schritt, dein Fahrzeug und deine Ankunftszeit.",
+      "reason": "Ankunftszeit",
+      "context": "Notes106"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Ehrliche Umstiegs-Chancen",
+      "new": "Wie sicher ist dein Anschluss?",
+      "reason": "Fahrgastsprache",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hours on board",
+      "old": "Stunden unterwegs",
+      "new": "Stunden an Bord",
+      "reason": "Reine Fahrzeit",
+      "context": "YearReviewView:426"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Wie lange deine Umstiege dauern, aus deinen gestarteten Fahrten. Bleibt auf diesem iPhone.",
+      "new": "Aus den Fahrten, die du startest, lernt Publit, wie lange du zum Umsteigen brauchst. Die Daten bleiben auf diesem iPhone.",
+      "reason": "Lernfunktion und Speicherort",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Fällt eine Fahrt aus oder klappt ein Umstieg nicht, bietet die Live-Fahrt einen besseren Weg ab den nächsten Halten an.",
+      "new": "Fällt eine Fahrt aus oder verpasst du voraussichtlich den Anschluss, schlägt dir Publit in der Live-Fahrt Alternativen ab den nächsten Haltestellen vor.",
+      "reason": "Alternativen bei Anschlussverlust",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Diese Verbindung behalten",
+      "new": "Diese Verbindung festlegen",
+      "reason": "Fixierte Auswahl",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Bleibt bei dieser Fahrt, weil du noch drin sitzt.",
+      "new": "Publit zeigt diese Etappe weiter an, weil du noch an Bord bist.",
+      "reason": "Etappe statt Gesamtfahrt",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "„Letzte“ zeigt, wann du spätestens losmusst und trotzdem ankommst, und ein verspäteter Zug bleibt in der Liste.",
+      "new": "„Letzte“ zeigt die späteste Abfahrt, mit der du dein Ziel noch erreichst. Verspätete Züge bleiben in der Liste.",
+      "reason": "Letzte erreichbare Verbindung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Verspätet und die Fahrt ist schon weiter? Die Fahrt bleibt, bis du aussteigst.",
+      "new": "Dein Fahrzeug hat Verspätung und die App zeigt schon die nächste Etappe? Lass die aktuelle Etappe bis zum Aussteigen eingeblendet.",
+      "reason": "Fahrzeug und Etappe unterscheiden",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Verspätete Züge: Die Live-Fahrt bleibt bei dir im Zug.",
+      "new": "Bei Verspätung zeigt Publit die Zugfahrt weiter an, solange du an Bord bist.",
+      "reason": "Verhalten bei Zugverspätung",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Auch spätere Verbindungen wurden durchsucht. Versuch eine andere Zeit oder zeig alle Verbindungen.",
+      "new": "Publit hat auch nach späteren Verbindungen gesucht. Versuch es zu einer anderen Uhrzeit oder lass dir alle Verbindungen anzeigen.",
+      "reason": "Suche nach Verbindungen",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Aus %lld Umstiegen gelernt. Bleibt auf diesem iPhone.",
+      "new": "Berücksichtigte Umstiege: %lld. Die Daten bleiben auf diesem iPhone.",
+      "reason": "Die Zahl kann auch 1 sein. Der Schlüssel hat keine Pluralzweige.",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learns how you change",
+      "old": "Lernt, wie du umsteigst",
+      "new": "Lernt, wie lange du zum Umsteigen brauchst",
+      "reason": "Umstiegsdauer",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "Losgehen bis %@",
+      "new": "Spätestens um %@ losgehen",
+      "reason": "Frist",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "Linienfarben auf der Karte passen wieder zu den Abzeichen.",
+      "new": "Die Linien auf der Karte haben wieder dieselben Farben wie die Liniensymbole.",
+      "reason": "Badge ist Liniensymbol",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live Activity: stops instead of time",
+      "old": "Live-Aktivität: Halte statt Zeit",
+      "new": "Live-Aktivität: Halte statt Restzeit",
+      "reason": "Restzeit",
+      "context": "SettingsView:367"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Live-Daten von %@. Seitdem nicht aktualisiert.",
+      "new": "Letzte Aktualisierung der Echtzeitdaten um %@.",
+      "reason": "Zeitpunkt auch im 12-Stunden-Format",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Live-Abfahrten",
+      "new": "Abfahrten in Echtzeit",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live notification: stops instead of time",
+      "old": "Live-Mitteilung: Halte statt Zeit",
+      "new": "Live-Mitteilung: Halte statt Restzeit",
+      "reason": "Restzeit",
+      "context": "SettingsScreenK:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Live-Zeiten kommen aus der richtigen Richtung.",
+      "new": "Die Echtzeitdaten passen wieder zur Fahrtrichtung.",
+      "reason": "Fahrtrichtung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Live-Zeiten der Busse rund um Lissabon",
+      "new": "Echtzeitdaten für Busse im Raum Lissabon",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Live-Zeiten werden während der Fahrt alle 30 Sekunden aktualisiert.",
+      "new": "Während der Fahrt werden die Echtzeitdaten alle 30 Sekunden aktualisiert.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Kartendaten © OpenStreetMap-Mitwirkende. Wege sind gerade Linien über den nächsten Aufzug, die nächste Rolltreppe oder Treppe, keine Route durch die Gänge.",
+      "new": "Kartendaten © OpenStreetMap-Mitwirkende. Die Linien verbinden die Punkte auf direktem Weg über den nächsten Aufzug, die nächste Rolltreppe oder Treppe. Sie zeigen nicht den genauen Weg durch die Gänge.",
+      "reason": "Schematischer Plan",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Maximum number of stops",
+      "old": "Maximale Anzahl Haltestellen",
+      "new": "Maximale Anzahl an Haltestellen",
+      "reason": "Grammatik",
+      "context": "PublitIntents:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing: %@",
+      "old": "Es fehlen: %@",
+      "new": "Fehlende Daten: %@",
+      "reason": "Einzahl und Mehrzahl",
+      "context": "Coverage:199"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "In der Nähe zeigt auf Wunsch die nächste Abfahrt zuerst und findet Linien per Name.",
+      "new": "Unter „In der Nähe“ kannst du die nächste Abfahrt zuerst anzeigen lassen und nach Liniennamen suchen.",
+      "reason": "Tabname",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Kein GPS: Publit setzt das Fahrzeug anhand seiner Zeiten zwischen die Haltestellen. Wo der Betreiber keine Live-Zeiten schickt, kann es danebenliegen.",
+      "new": "Ohne GPS schätzt Publit die Position zwischen den Haltestellen anhand der Fahrzeiten. Liefert der Betreiber keine Echtzeitdaten, kann die Anzeige ungenau sein.",
+      "reason": "Geschätzte Fahrzeugposition",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Keine Verbindung ist ganz von deinen Tickets abgedeckt. Ändere sie in den Routenoptionen, um alle zu sehen.",
+      "new": "Für keine der gefundenen Verbindungen gelten deine Tickets auf der gesamten Strecke. Ändere die Ticketauswahl in den Routenoptionen, um alle Verbindungen zu sehen.",
+      "reason": "Auswahl statt Tickets ändern",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Keine Verbindungen innerhalb deines Fußweg-Limits von %lld Min. Ein längerer Fußweg in den Routenoptionen findet vielleicht mehr.",
+      "new": "Keine Verbindung mit höchstens %lld Min. Fußweg gefunden. Lass in den Routenoptionen längere Fußwege zu, um mehr Verbindungen zu finden.",
+      "reason": "Fußweg findet keine Verbindung",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No place found in what was shared. Share a place or a pin from a map app.",
+      "old": "Im Geteilten wurde kein Ort gefunden. Teile einen Ort oder eine Stecknadel aus einer Karten-App.",
+      "new": "Der geteilte Inhalt enthält keinen erkennbaren Ort. Teile einen Ort oder eine Stecknadel aus einer Karten-App.",
+      "reason": "Unnatürliche Substantivierung",
+      "context": "ShareViewController:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Keine verirrten geraden Striche mehr quer durch die Stadt beim Herauszoomen.",
+      "new": "Beim Herauszoomen erscheinen keine geraden Linien mehr, die quer durch die Stadt verlaufen.",
+      "reason": "Kartendarstellung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Kein Weg rechtzeitig dorthin gefunden. Wähle einen anderen Halt.",
+      "new": "Du erreichst diesen Ort nicht rechtzeitig. Wähle einen anderen Halt.",
+      "reason": "Ankunftsfrist",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Von dort kein Weg weiter zum Ziel. Wähle einen anderen Halt.",
+      "new": "Von dort gibt es keine Verbindung zu deinem Ziel. Wähle einen anderen Halt.",
+      "reason": "Weiterfahrt",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not possible in time from here. Start earlier or stay shorter.",
+      "old": "Von hier aus nicht rechtzeitig möglich. Früher losfahren oder kürzer bleiben.",
+      "new": "Von hier aus kommst du nicht rechtzeitig an. Fahr früher los oder verkürze den Aufenthalt.",
+      "reason": "Konflikt im Abschnittsplaner",
+      "context": "SectionPlanStopViews:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Hinweise von Publit, etwa zum Fahrplanwechsel, oben in In der Nähe.",
+      "new": "Hinweise von Publit, etwa zum Fahrplanwechsel, findest du oben im Tab „In der Nähe“.",
+      "reason": "Doppeltes „in“",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Auf einer gestarteten Fahrt prüft Publit jeden Umstieg mit Live-Zeiten neu und warnt dich mit Alternativen, wenn er unwahrscheinlich wird.",
+      "new": "Während der Fahrt prüft Publit mit Echtzeitdaten, ob du deine Anschlüsse erreichst. Wird es knapp, bekommst du eine Warnung und siehst Alternativen.",
+      "reason": "Anschlussrisiko",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On board",
+      "old": "Unterwegs",
+      "new": "An Bord",
+      "reason": "Zeit im Fahrzeug",
+      "context": "YearReviewView:165"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Eine Minute, direkt in der App: Publit zeigt dir die wichtigen Stellen und du probierst sie aus. Jederzeit überspringbar.",
+      "new": "In einer Minute zeigt dir Publit die wichtigsten Funktionen. Du kannst sie direkt ausprobieren oder die Tour jederzeit überspringen.",
+      "reason": "Funktionen statt Orte",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Ein Tipp nach Hause oder zur Arbeit, von überall. Leg sie jetzt fest oder jederzeit später.",
+      "new": "Mit einem Tipp findest du von überall den Weg nach Hause oder zur Arbeit. Lege die Adressen jetzt oder später fest.",
+      "reason": "Fehlender Bezug auf Adressen",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Öffne Publit einmal auf deinem iPhone, um deine Tickets hierher zu holen.",
+      "new": "Öffne Publit einmal auf deinem iPhone, damit deine Tickets auf der Watch erscheinen.",
+      "reason": "Zielgerät",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Öffne eine Fahrt in einer Route und wähle einen anderen Halt oder irgendeinen Ort zum Umsteigen; Publit plant ab dort weiter.",
+      "new": "Öffne einen Fahrtabschnitt und wähle einen anderen Halt oder einen beliebigen Ort zum Umsteigen. Publit plant von dort aus weiter.",
+      "reason": "Umstieg innerhalb der Verbindung",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap zeichnet die Stationskarte mit ihren Linien und Fahrzeugen; Routen- und Fahrtkarten bleiben bei Apple Karten. Die Kartenbilder kommen von openstreetmap.org, das deine IP-Adresse und den angesehenen Ausschnitt sieht.",
+      "new": "Für die Haltestellenkarte mit Linien und Fahrzeugen nutzt Publit OpenStreetMap. Routen und Fahrten werden weiterhin in Apple Karten angezeigt. Beim Laden der Kartenbilder erhält openstreetmap.org deine IP-Adresse und den angezeigten Kartenausschnitt.",
+      "reason": "Fahrtkarten bezeichnet Tickets",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Wähle Start, Ziel und Zeit: heute Abend, nächste Woche, über Grenzen hinweg. Züge, Busse, Straßenbahnen und Fähren in einer Suche.",
+      "new": "Wähle Start, Ziel und Zeit, ob für heute Abend oder nächste Woche. Eine Suche für Züge, Busse, Straßenbahnen und Fähren, auch über Landesgrenzen hinweg.",
+      "reason": "Zeit und grenzüberschreitende Suche",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Picked up nearby.",
+      "old": "In der Nähe abgeholt.",
+      "new": "Abholung in Zielnähe.",
+      "reason": "Abholradius",
+      "context": "ReleaseStory:183"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Rund um dieses Ticket planen",
+      "new": "Mit diesem Ticket planen",
+      "reason": "Geltungsbereich",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Planen zeigt nur Verbindungen, die diese Linie fahren.",
+      "new": "„Planen“ zeigt nur Verbindungen mit dieser Linie.",
+      "reason": "Verbindungen fahren keine Linie",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit prüft die Zugart und wo jede Fahrt beginnt und endet. Tourismus- und Bergbahnen, Zuschläge und einzelne Ausnahmen sind nicht berücksichtigt; frag im Zweifel beim Verkehrsunternehmen nach.",
+      "new": "Publit prüft die Zugart sowie Start und Ziel jeder Fahrt. Touristische Bahnen, Bergbahnen, Zuschläge und einzelne Ausnahmen sind nicht berücksichtigt. Frag im Zweifel beim Verkehrsunternehmen nach.",
+      "reason": "Prüfumfang",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit hat die Bahnhöfe dieses Tickets nicht gefunden. Prüfe Von und Nach am Ticket oder plane selbst in Abschnitten.",
+      "new": "Publit hat die Bahnhöfe auf deinem Ticket nicht gefunden. Prüfe die Felder „Von“ und „Nach“ oder plane selbst in Abschnitten.",
+      "reason": "Feldnamen",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Publit weiß nicht, wo du bist. Erlaube den Standort in den Einstellungen oder gib der Aktion einen Ort mit.",
+      "new": "Publit kennt deinen Standort nicht. Erlaube in den Einstellungen den Standortzugriff oder gib der Aktion einen Ort mit.",
+      "reason": "Standortfreigabe",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "Publit in CarPlay, und iCloud hält deine Geräte gleich.",
+      "new": "Publit ist in CarPlay verfügbar. iCloud hält deine Geräte auf dem gleichen Stand.",
+      "reason": "Synchronisierung",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit startet mit den Abfahrten dieser Haltestelle; „Fertig“ führt weiter zu In der Nähe.",
+      "new": "Publit öffnet die Abfahrtstafel dieser Haltestelle. Mit „Fertig“ kommst du zum Tab „In der Nähe“.",
+      "reason": "Tabname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit merkt sich das hier und schickt es anonym, damit der Hinweis besser wird.",
+      "new": "Publit speichert deine Korrektur auf diesem Gerät und sendet sie anonym, um den Hinweis zu verbessern.",
+      "reason": "Speicherort und Übermittlung",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Zieh die Liste in „In der Nähe“ weit nach unten und lass los: Die Stationskarte öffnet sich wieder, wie sie soll.",
+      "new": "Zieh die Liste im Tab „In der Nähe“ weit nach unten und lass sie los. Die Haltestellenkarte öffnet sich wieder.",
+      "reason": "Kartenname",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Zieh die Liste in „In der Nähe“ weit nach unten und lass los: Die Stationskarte öffnet sich direkt aus der Karte oben.",
+      "new": "Zieh die Liste im Tab „In der Nähe“ weit nach unten und lass sie los. Die kleine Karte oben wird zur großen Haltestellenkarte.",
+      "reason": "Kartenname und Geste",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Reverse journey",
+      "old": "Reise umdrehen",
+      "new": "Reiserichtung umkehren",
+      "reason": "Reihenfolge der Halte",
+      "context": "SectionPlanView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Fahrt, Umstieg und die nächste Fahrt bekommen je eine eigene Karte. Wische durch, mit den Minuten bis zu deinem Halt und deinem Anschluss.",
+      "new": "Für jede Fahrt und jeden Umstieg gibt es eine eigene Karte. Wische durch die Karten und sieh, wie viele Minuten dir bis zu deinem Halt oder Anschluss bleiben.",
+      "reason": "Restzeit und Geste"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Routenoptionen, Irgendwo in der Nähe und In Abschnitten planen stehen als drei Kacheln nebeneinander.",
+      "new": "„Routenoptionen“, „Irgendwo in der Nähe“ und „In Abschnitten planen“ stehen als drei Kacheln nebeneinander.",
+      "reason": "Funktionsnamen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Routenoptionen, Irgendwo in der Nähe und In Abschnitten planen stehen nebeneinander.",
+      "new": "„Routenoptionen“, „Irgendwo in der Nähe“ und „In Abschnitten planen“ stehen nebeneinander.",
+      "reason": "Funktionsnamen",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Routen laden nicht mehr ab und zu endlos.",
+      "new": "Die Verbindungssuche bleibt beim Laden nicht mehr hängen.",
+      "reason": "Widersprüchliche Zeitangaben",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Routen nutzen nur Fahrten, die deine Tickets abdecken, z. B. kein ICE mit dem Deutschlandticket.",
+      "new": "Publit zeigt nur Fahrten, für die deine Tickets gelten. Mit dem Deutschlandticket siehst du zum Beispiel keine ICE-Verbindungen.",
+      "reason": "Geltungsbereich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes to Home, Work or your own places with one tap.",
+      "old": "Routen nach Hause, zur Arbeit oder zu eigenen Orten mit einem Tippen.",
+      "new": "Mit einem Tipp nach Hause, zur Arbeit oder zu deinen gespeicherten Orten.",
+      "reason": "Widget-Beschreibung",
+      "context": "ShortcutsWidget:11"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Speichere eine Verbindung oder eine Linie in einer Richtung und sieh sofort, wann die nächste fährt.",
+      "new": "Speichere eine Verbindung oder eine Linie für eine Fahrtrichtung. So siehst du sofort die nächste Abfahrt.",
+      "reason": "Richtung und nächste Abfahrt",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a stop with the star on its departures first.",
+      "old": "Speichere zuerst eine Haltestelle mit dem Stern bei ihren Abfahrten.",
+      "new": "Tippe zuerst auf den Stern in der Abfahrtstafel, um eine Haltestelle zu speichern.",
+      "reason": "Ort der Aktion",
+      "context": "SettingsView:331"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Speichere Haltestellen über ihre Abfahrtstafel, Linien über eine Fahrt, Verbindungen in Planen, oder füge Orte mit + hinzu.",
+      "new": "Speichere Haltestellen über die Abfahrtstafel, Linien über eine Fahrt und Verbindungen im Tab „Planen“. Mit + fügst du Orte hinzu.",
+      "reason": "Bedienorte",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Gespeicherte Orte, Linien und Verbindungen, deine Einstellungen und deine Tickets auf jedem iPhone und iPad mit deinem Apple Account. Das läuft über dein eigenes iCloud, nicht über Publit.",
+      "new": "Deine gespeicherten Orte, Linien und Verbindungen, deine Einstellungen und Tickets sind auf allen iPhones und iPads mit deinem Apple Account verfügbar. Sie werden über deine iCloud synchronisiert. Publit erhält die Daten dabei nicht.",
+      "reason": "Grammatik und Übertragungsweg",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Abschnitt %lld: Die behaltene Verbindung ist nicht mehr erreichbar.",
+      "new": "Abschnitt %lld: Du erreichst die festgelegte Verbindung nicht mehr rechtzeitig.",
+      "reason": "Auswahl im Abschnittsplaner",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Kurzbefehle gibt es auch unter In der Nähe, in Widgets und in der Kurzbefehle-App.",
+      "new": "Kurzbefehle findest du auch im Tab „In der Nähe“, in Widgets und in der App „Kurzbefehle“.",
+      "reason": "Tab- und App-Name"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Zeigt die besten Wege von hier zu einem deiner gespeicherten Orte, Abfahrt jetzt.",
+      "new": "Zeigt dir die besten Verbindungen von deinem Standort zu einem deiner gespeicherten Orte, wenn du jetzt losfährst.",
+      "reason": "Zeitbezug",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother animations when screens change.",
+      "old": "Weichere Animationen beim Wechsel der Bildschirme.",
+      "new": "Flüssigere Übergänge zwischen den Ansichten.",
+      "reason": "Animation beim Ansichtswechsel"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Stationskarte flüssiger",
+      "new": "Flüssigere Haltestellenkarte",
+      "reason": "Kartenname",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Starte eine Route und Publit begleitet dich: Verspätungen, Gleise, Umstiege und wo du aussteigst, auch auf dem Sperrbildschirm und deiner Apple Watch.",
+      "new": "Starte eine Route. Publit zeigt dir Verspätungen, Gleise und Umstiege und sagt dir, wo du aussteigen musst. Das siehst du auch auf dem Sperrbildschirm und der Apple Watch.",
+      "reason": "Satzbau",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "Stationskarte geht wieder auf",
+      "new": "Haltestellenkarte öffnet sich wieder",
+      "reason": "Kartenname",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plan is off",
+      "old": "Bahnhofsplan ist aus",
+      "new": "Bahnhofsplan deaktiviert",
+      "reason": "Einstellung",
+      "context": "StationPlanView:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Stationen, Linien und Fahrzeuge in Bewegung, live, von deiner Straße bis zu Zügen über Grenzen hinweg.",
+      "new": "Sieh Haltestellen und Linien auf der Karte und verfolge Fahrzeuge in Echtzeit, vom Bus in deiner Straße bis zum Zug über die Grenze.",
+      "reason": "Fahrzeuge bewegen sich, Haltestellen nicht",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Haltestellen von Transitous. Adressen und Orte aus OpenStreetMap und Apple Karten, damit auch Hausnummern gefunden werden. Was du eingibst und die Gegend um dich gehen an Apple, wie bei der Karte.",
+      "new": "Haltestellen kommen von Transitous, Adressen und Orte von OpenStreetMap und Apple Karten. So findet Publit auch Hausnummern. Wie bei der Karte erhält Apple deine Eingabe und den Bereich um deinen Standort.",
+      "reason": "Übermittelte Daten",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops on the way with their times.",
+      "old": "Halte unterwegs mit ihren Zeiten.",
+      "new": "Zwischenhalte mit Uhrzeiten.",
+      "reason": "Uhrzeiten statt Fahrtdauer"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest other ways",
+      "old": "Andere Wege vorschlagen",
+      "new": "Andere Verbindungen vorschlagen",
+      "reason": "Alternativen bei Störungen",
+      "context": "SmartRoutingViews:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Eine Fahrt wischen für die nächste oder einen anderen Weg.",
+      "new": "Wische über eine Fahrt, um die nächste Abfahrt oder eine andere Verbindung zu sehen.",
+      "reason": "Wischgeste",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Tippe auf eine Zeile, um sie festzulegen.",
+      "new": "Tippe auf eine Zeile, um die Adresse festzulegen.",
+      "reason": "Bezug zur Adresse",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a station to open it.",
+      "old": "Tippe auf eine Station, um sie zu öffnen.",
+      "new": "Tippe auf eine Haltestelle, um ihre Abfahrten zu sehen.",
+      "reason": "Abfahrtstafel",
+      "context": "GuidedTour:58"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Tippe auf die Kartentaste, um sie zu öffnen.",
+      "new": "Tippe auf das Kartensymbol, um die Karte zu öffnen.",
+      "reason": "Bezug statt Kartentaste",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+      "old": "Tipp auf die Straßenbahn neben „Wohin jetzt?“, wähl das Fahrzeug, in dem du sitzt, und plane von dort aus.",
+      "new": "Tippe neben „Wohin jetzt?“ auf das Straßenbahnsymbol. Wähle dein Fahrzeug aus und plane von dort aus weiter.",
+      "reason": "Bedienelement",
+      "context": "ReleaseStory:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Die Stadtansicht zeigt alle Busse ruhig im Hintergrund. Orte ohne Fahrplandaten sagen, was fehlt.",
+      "new": "In der Stadtansicht siehst du alle Busse dezent im Hintergrund. Wo Fahrplandaten fehlen, zeigt Publit die Lücken an.",
+      "reason": "Orte sprechen nicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The code is on its way from your iPhone.",
+      "old": "Der Code ist unterwegs von deinem iPhone.",
+      "new": "Dein iPhone überträgt gerade den Code.",
+      "reason": "Übertragung auf die Uhr",
+      "context": "WatchTicketsView:142"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Die Live-Fahrt zeigt dein Gleis, und eine Zeile sagt dir, wie frisch die Zeiten sind.",
+      "new": "In der Live-Fahrt siehst du dein Gleis und den Zeitpunkt der letzten Aktualisierung.",
+      "reason": "Aktualität statt Frische",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Die Karte füllt den Bildschirm, die Abfahrten liegen in einem Panel zum Hochziehen, mit „Wohin jetzt?“ immer oben. Aus: nur die Liste.",
+      "new": "Die Karte füllt den Bildschirm. Zieh die Abfahrtstafel nach oben, um mehr Abfahrten zu sehen. „Wohin jetzt?“ bleibt oben sichtbar. Ist die Option aus, siehst du nur die Liste.",
+      "reason": "Bedienung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map sits on top of stops, rides and lines, and opens full screen.",
+      "old": "Die Karte steht oben bei Haltestellen, Fahrten und Linien und öffnet sich im Vollbild.",
+      "new": "Bei Haltestellen, Fahrten und Linien siehst du oben eine Karte, die du im Vollbild öffnen kannst.",
+      "reason": "Ort der Karte"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The nearest departures are %@ away, about %lld min on foot.",
+      "old": "Die nächsten Abfahrten sind %@ entfernt, etwa %lld Min. zu Fuß.",
+      "new": "Bis zur nächsten Haltestelle mit Abfahrten sind es %@, etwa %lld Min. zu Fuß.",
+      "reason": "Entfernung zum Halt",
+      "context": "Reach:110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Das Bahnnetz auf einer Karte, deine Fahrt auf einen Blick und Daten, die man nicht verwechselt. Vieles davon kam aus deinem Feedback. Danke.",
+      "new": "Das Bahnnetz auf einer Karte, deine Fahrt auf einen Blick und eindeutig erkennbare Reisetage. Viele Ideen stammen aus euren Rückmeldungen. Danke!",
+      "reason": "Daten meint Kalendertage",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Die Fahrt hält dort nicht rechtzeitig, daher wird ein anderer Weg dorthin gezeigt.",
+      "new": "Mit dieser Fahrt kommst du dort nicht rechtzeitig an. Publit zeigt dir deshalb eine andere Verbindung.",
+      "reason": "Ankunftsfrist",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Der Stationsplan öffnet sich wieder, wenn du loslässt.",
+      "new": "Wenn du die Liste loslässt, öffnet sich wieder die Haltestellenkarte.",
+      "reason": "Verwechslung mit Bahnhofsplan"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "Die Stationskarte öffnet sich wieder zuverlässig.",
+      "new": "Die Haltestellenkarte öffnet sich wieder zuverlässig.",
+      "reason": "Kartenname",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "Die Stationen um dich herum mit ihren nächsten Abfahrten, immer aktuell. Tippe auf eine Station für ihre ganze Abfahrtstafel.",
+      "new": "Du siehst die nächsten Abfahrten an den Haltestellen in deiner Nähe, immer aktuell. Tippe auf eine Haltestelle, um die ganze Abfahrtstafel zu sehen.",
+      "reason": "Haltestelle und Tafel",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Der Weg bis zur Fahrt bleibt, wie er ist. Ab dem neuen Halt sucht Publit den Weg weiter.",
+      "new": "Bis zum Einstieg bleibt deine Route unverändert. Ab dem neuen Halt plant Publit die Weiterfahrt.",
+      "reason": "Unveränderter Abschnitt",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "There is no timetable for this date. Choose a date closer to today.",
+      "old": "Für dieses Datum gibt es keinen Fahrplan. Wähle ein Datum näher an heute.",
+      "new": "Für diesen Tag gibt es keinen Fahrplan. Wähle ein Datum, das näher am heutigen Tag liegt.",
+      "reason": "Grammatik",
+      "context": "TransitousClient:516"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Diese Verbindung ist nicht mehr erreichbar.",
+      "new": "Du erreichst diese Verbindung nicht mehr rechtzeitig.",
+      "reason": "Zeit statt Erreichbarkeit im Netz",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Züge und Linien sehen aus wie am Bahnhof: die S-Bahn blau, Railjets rot, und die Karte passt zum Abzeichen.",
+      "new": "Die Linienfarben sind wie am Bahnhof, etwa Blau für die S-Bahn und Rot für Railjets. Auf der Karte stimmt die Farbe mit dem Liniensymbol überein.",
+      "reason": "Badge ist Liniensymbol"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Fahrten, die du oft machst, erscheinen unter Gespeichert als Pendelstrecke zum Einrichten. Bleibt auf deinem Gerät.",
+      "new": "Unter „Gespeichert“ schlägt dir Publit häufig gefahrene Strecken als Pendelstrecken vor. Die Daten bleiben auf deinem Gerät.",
+      "reason": "Vorschlag und Datenhaltung",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Fahrten, Kilometer, die Zeit, die dich Verspätungen gekostet haben, und dein Jahresrückblick, nur auf deinem Handy.",
+      "new": "Deine Fahrten, Kilometer, Zeitverluste durch Verspätungen und dein Jahresrückblick – nur auf deinem Handy.",
+      "reason": "Aufzählung",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Gib eine Adresse, Haltestelle oder einen Ort ein. Publit findet den Weg von dort, wo du bist, mit Abfahrt jetzt.",
+      "new": "Gib eine Adresse, eine Haltestelle oder einen Ort ein. Publit sucht eine Verbindung, mit der du jetzt von deinem Standort aus losfahren kannst.",
+      "reason": "Startbezug",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Bis zu zwei Stunden vorher sucht Publit die Verbindung: „Um … losgehen“ zehn Minuten bevor du losmusst, und eine Mitteilung, wenn sie sich verspätet oder ausfällt. Bleibt auf deinem Gerät.",
+      "new": "Publit sucht bis zu zwei Stunden im Voraus nach deiner Verbindung. Zehn Minuten, bevor du losmusst, siehst du „Um … losgehen“. Bei Verspätung oder Ausfall bekommst du eine Mitteilung. Die Daten bleiben auf deinem Gerät.",
+      "reason": "Zeitpunkt und Datenhaltung",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Wien und die Tickets der Bundesländer nutzen nur Fahrten in ihrer Region.",
+      "new": "Bei Tickets für den VOR, für Wien oder für einzelne Bundesländer zeigt Publit nur Fahrten im jeweiligen Geltungsbereich.",
+      "reason": "Tickets fahren nicht",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Vehicles as icons",
+      "old": "Fahrzeuge als Bilder",
+      "new": "Fahrzeuge als Symbole",
+      "reason": "Icons",
+      "context": "SettingsView:408"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Gewarnt, bevor ein Umstieg platzt",
+      "new": "Warnung bei gefährdetem Anschluss",
+      "reason": "Fahrgastsprache",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Fällt eine Fahrt aus, klappt ein Umstieg wohl nicht oder ist die Fahrt verspätet, sucht Publit ab den nächsten Halten einen besseren Weg und sagt dir, wann du damit ankommst.",
+      "new": "Bei Ausfall, Verspätung oder einem gefährdeten Anschluss sucht Publit ab den nächsten Haltestellen nach einer besseren Verbindung und zeigt dir die neue Ankunftszeit.",
+      "reason": "Anschlussrisiko",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wishes not reachable",
+      "old": "Wünsche nicht erreichbar",
+      "new": "Wunschliste nicht erreichbar",
+      "reason": "Name der Ansicht",
+      "context": "WishesView:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "Mit „Ankunft bis“ zeigt Planen keine Route mehr, die vom Ziel zurück zum Start führt.",
+      "new": "Wenn du „Ankunft bis“ wählst, zeigt „Planen“ keine Verbindung mehr in der Gegenrichtung vom Ziel zum Start.",
+      "reason": "Tabname",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Du siehst, wenn Live-Zeiten veraltet sind.",
+      "new": "Du siehst, wenn die Echtzeitdaten veraltet sind.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Du bist sie an %lld Tagen gefahren, meist mit Ankunft bis %@. Publit kann dir sagen, wann du losmusst und wann sie sich verspätet.",
+      "new": "Du bist diese Strecke an %lld Tagen gefahren und meist bis %@ angekommen. Publit kann dich ans Losgehen erinnern und bei Verspätungen warnen.",
+      "reason": "Bezug zur Pendelstrecke",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "Dein %@ ist in Tickets gespeichert.",
+      "new": "Unter „Tickets“ gespeichert: %@.",
+      "reason": "Frei gewählter Ticketname ohne festes Genus",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "Dein Deutschlandticket ist in Tickets gespeichert.",
+      "new": "Dein Deutschlandticket ist unter „Tickets“ gespeichert.",
+      "reason": "Bereichsname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Dein Umstieg in %@ klappt wohl nicht",
+      "new": "Du verpasst wahrscheinlich deinen Anschluss in %@",
+      "reason": "Anschlussrisiko",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Dein Umstieg in %@ klappt vielleicht nicht.",
+      "new": "Du könntest deinen Anschluss in %@ verpassen.",
+      "reason": "Anschlussrisiko",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Dein Anschluss in %@ wird knapp – %lld Alternativen",
+      "new": "Dein Anschluss in %@ ist gefährdet. Alternativen: %lld",
+      "reason": "Auch bei genau einer Alternative korrekt",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Dein Anschluss in %@ wird knapp – tippen für andere Verbindungen",
+      "new": "Dein Anschluss in %@ ist gefährdet. Tippe für andere Verbindungen.",
+      "reason": "Anschlussrisiko",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Deine Fahrt bleibt am Sperrbildschirm und auf der Apple Watch, und der Hinweis kommt eine Station vor deiner.",
+      "new": "Deine Fahrt bleibt auf dem Sperrbildschirm und der Apple Watch sichtbar. Eine Haltestelle vor dem Aussteigen bekommst du einen Hinweis.",
+      "reason": "Aussteigehinweis"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Deine Abschnittspläne",
+      "new": "Deine Reisen in Abschnitten",
+      "reason": "Gespeicherte Reisepläne",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "Deine Statistik füllt sich, wenn du Fahrten speicherst oder startest. Jede Fahrt, die vorbei ist, zählt.",
+      "new": "Wenn du Fahrten speicherst oder startest, wächst deine Statistik. Jede abgeschlossene Fahrt zählt.",
+      "reason": "Abgeschlossene Fahrten",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Deine Tickets, eingebaut.",
+      "new": "Deine Tickets direkt in der App.",
+      "reason": "Ticketintegration"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip on the Apple Watch now has light text on a dark card.",
+      "old": "Deine Fahrt zeigt auf der Apple Watch jetzt helle Schrift auf dunklem Grund.",
+      "new": "Auf der Apple Watch siehst du deine Fahrt jetzt in heller Schrift auf einer dunklen Karte.",
+      "reason": "Darstellung",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip runs %lld min late",
+      "old": "Deine Fahrt hat %lld min Verspätung",
+      "new": "Deine Fahrt hat %lld Min. Verspätung",
+      "reason": "Minuten in Verspätungsmeldungen",
+      "context": "Reroute:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Zoom heraus und sieh das Bahnnetz und Fernzüge live über Grenzen hinweg. Unter Einstellungen → Karte blendest du Linien oder Fahrzeuge aus.",
+      "new": "Zoome heraus, um das Bahnnetz zu sehen und Fernzüge über Landesgrenzen hinweg in Echtzeit zu verfolgen. Unter Einstellungen → Karte kannst du Linien oder Fahrzeuge ausblenden.",
+      "reason": "Echtzeit und Bedienung",
+      "context": "ReleaseStory:175"
+    }
+  ]
+}

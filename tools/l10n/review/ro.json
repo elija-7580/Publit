@@ -1,0 +1,1988 @@
+{
+  "language": "ro",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 615,
+  "changed": 249,
+  "highlights": [
+    15,
+    37,
+    56,
+    57,
+    63,
+    99,
+    127,
+    189,
+    201,
+    206
+  ],
+  "nativeReview": [
+    "În „Salvate”, denumirea „Trasee de navetă” se potrivește atât pentru drumul la serviciu, cât și pentru cel spre școală?",
+    "Fila se numește „Planificați”, dar instrucțiunile noi folosesc persoana a doua singular. Ar fi mai potrivit „Planifică”?",
+    "La import, se înțelege „tichet în format Wallet” și pe Android, având în vedere că aplicația pentru iPhone se numește „Portofel”?",
+    "Verificați „erori remediate” și „noutăți” când numărul afișat separat este 20 sau 21. Cum putem include prepoziția „de” acolo unde este necesară?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.cfrcalatori.ro/intrebari-frecvente/",
+    "https://www.cfrcalatori.ro/wp-content/uploads/2024/02/Manual-restituirii-2024.pdf",
+    "https://mersultrenurilor.infofer.ro/ro-RO/Itineraries/DirectTrains",
+    "https://cfr.ro/2017-11-08-precizari-cfr-sa/",
+    "https://www.autogari.ro/bucuresti",
+    "https://buslink.ro/ghid/unde-pleaca-autocarul/",
+    "https://support.apple.com/ro-ro/111112",
+    "https://support.apple.com/ro-ro/guide/iphone/iph47e1c9d7d/ios"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "„Sosire” nu mai arată rute în sens invers.",
+      "new": "„Sosire până la” nu mai afișează rute în sens invers.",
+      "reason": "Genauer Titel der Zeitoption."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "„Sosire la” nu mai inversează urcarea și coborârea.",
+      "new": "„Sosire până la” nu mai inversează stațiile de urcare și de coborâre.",
+      "reason": "Tatsächliche Haltestellen und Bedienelement.",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ is cancelled",
+      "old": "%@ de la %@ este anulat",
+      "new": "Cursa %@ de la %@ a fost anulată",
+      "reason": "Kongruenz unabhängig vom Fahrzeugtyp.",
+      "context": "CommuteMonitor:94"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of the way around the Earth",
+      "old": "%@ din drumul în jurul Pământului",
+      "new": "%@ din circumferința Pământului",
+      "reason": "Bezugsgröße der Distanzstatistik.",
+      "context": "YearReviewView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of your kilometres",
+      "old": "%@ din kilometrii tăi",
+      "new": "%@ din kilometrii parcurși",
+      "reason": "Zurückgelegte Kilometer statt Besitz.",
+      "context": "YearReviewView:243"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ on time",
+      "old": "%@ punctual",
+      "new": "%@ la timp",
+      "reason": "Pünktlichkeitsquote ohne falsche Flexion.",
+      "context": "TravelStatsSections:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld bugs fixed",
+      "old": "%lld erori reparate",
+      "new": "Erori remediate: %lld",
+      "reason": "Grammatisch für 1 und ab 20 auch ohne zusätzliche Pluralformen.",
+      "context": "ReleaseStoryView:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld days",
+      "old": "%lld zile",
+      "new": "Zile: %lld",
+      "reason": "Plural und Zahlwortanschluss ab 20.",
+      "context": "SectionPlanScreenK:394"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld tickets",
+      "old": "%lld bilete",
+      "new": "Bilete: %lld",
+      "reason": "Plural und Zahlwortanschluss ab 20.",
+      "context": "OwnTicket:208"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "O cale mai bună, la timp.",
+      "new": "O rută mai bună, la timp.",
+      "reason": "Alternative Route im Verkehrsplaner.",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "Un server aglomerat nu mai golește lista de rute.",
+      "new": "Lista de rute nu se mai golește când serverul este suprasolicitat.",
+      "reason": "Serverlast als Ursache.",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "O alertă de coborâre pe orice cursă, din plecări.",
+      "new": "Poți seta o alertă de coborâre pentru orice cursă direct din lista de plecări.",
+      "reason": "Ort der Aktion klar benannt.",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Un formular mai simplu.",
+      "new": "Un formular mai simplu pentru planificarea călătoriei.",
+      "reason": "Bezug zur Reiseplanung fehlt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Linia unei călătorii pe hartă urmează șinele reale.",
+      "new": "Pe hartă, traseul trenului urmează calea ferată.",
+      "reason": "Verlauf der Strecke statt „echter Schienen“."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Cu aproximativ %@ mai mult până la peron decât traseul pe jos planificat (inclus)",
+      "new": "Până la peron ai de mers cu aproximativ %@ mai mult decât era prevăzut (distanța este deja inclusă)",
+      "reason": "Bereits eingerechnete zusätzliche Gehstrecke.",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Adaugă un card Wallet sau propriul bilet, iar Publit arată călătoriile pe care le acoperă.",
+      "new": "Adaugă un tichet din Portofel sau un bilet pe care îl ai deja, iar Publit îți arată pentru ce curse este valabil.",
+      "reason": "Apple-App und Gültigkeit von Fahrkarten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Adaugă opriri, ajungi până la o oră, rămâi peste noapte. Fiecare secțiune are propria călătorie.",
+      "new": "Adaugă opriri, stabilește ora limită de sosire sau planifică o oprire peste noapte. Poți alege câte o cursă pentru fiecare secțiune.",
+      "reason": "Zeitgrenze und Auswahl pro Abschnitt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Adaugă bilete din fișiere de card Wallet și planifică-ți călătoria în jurul unui bilet pe care îl ai deja.",
+      "new": "Importă bilete din fișiere în format Wallet și planifică-ți călătoria în funcție de biletul pe care îl ai deja.",
+      "reason": "Dateiformat und Planung mit vorhandenem Ticket.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Permite locația pentru widgeturile Publit în Configurări.",
+      "new": "În Configurări, permite widgeturilor Publit accesul la localizarea ta.",
+      "reason": "Zugriff auf Standort.",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
+      "old": "Aproape tot din această actualizare a pornit de la un mesaj, un vot sau un raport de eroare. Mulțumesc.",
+      "new": "Aproape toate noutățile din această actualizare au pornit de la un mesaj, un vot sau o eroare semnalată. Mulțumim!",
+      "reason": "Natürlicher Bezug und gemeinsame Dankesform.",
+      "context": "ReleaseStory:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Also fixed",
+      "old": "Reparat și",
+      "new": "Alte erori remediate",
+      "reason": "Vollständige Überschrift.",
+      "context": "ReleaseStoryView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Also new",
+      "old": "Tot nou",
+      "new": "Alte noutăți",
+      "reason": "Wiedergabe der weiteren Neuerungen.",
+      "context": "ReleaseStoryView:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "And many smaller ones. Thanks to everyone who reported them.",
+      "old": "Și multe mai mici. Mulțumesc tuturor celor care le-au raportat.",
+      "new": "Și multe alte erori minore. Mulțumim tuturor celor care le-au semnalat!",
+      "reason": "Bezugswort und Stimme im Änderungsprotokoll.",
+      "context": "ReleaseStoryView:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Areas without timetable data are hatched instead of grey.",
+      "old": "Zonele fără orare sunt hașurate în loc de gri.",
+      "new": "Zonele fără date despre orare sunt acum hașurate în loc să fie marcate cu gri.",
+      "reason": "Parallelität der beiden Darstellungsformen.",
+      "context": "ReleaseStory:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Around large stations, the line on the map no longer runs over tracks your train never takes.",
+      "old": "Lângă gările mari, linia de pe hartă nu mai trece pe șine pe care trenul tău nu circulă.",
+      "new": "În apropierea gărilor mari, traseul de pe hartă nu mai urmează linii pe care trenul tău nu circulă.",
+      "reason": "Gleis und gezeichneter Linienverlauf unterschieden.",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Sosiri la destinație cu ore live. Sub 1 min întârziere contează ca punctual.",
+      "new": "Sosiri la destinație pentru care există date în timp real. O întârziere de mai puțin de un minut se consideră sosire la timp.",
+      "reason": "Pünktlichkeitsgrenze bei Echtzeitankünften.",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "La stație, Publit trece singur la călătorie.",
+      "new": "La stație, Publit trece automat la afișarea cursei.",
+      "reason": "Automatischer Wechsel zur Fahrtanzeige.",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Trenurile regionale austriece își arată linia, ca „R 44”.",
+      "new": "Pentru trenurile regionale din Austria apare acum și indicativul liniei, de exemplu „R 44”.",
+      "reason": "Anzeige der Linienbezeichnung.",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to the planned connection",
+      "old": "Înapoi la legătura planificată",
+      "new": "Revino la ruta planificată",
+      "reason": "Geplante Route statt Anschluss.",
+      "context": "RunSwitchRow:36"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "Pe baza a %lld curse anterioare",
+      "new": "Călătorii anterioare luate în calcul: %lld",
+      "reason": "Anzahl der Reisen ohne Zahlwortproblem ab 20.",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be the first!",
+      "old": "Fii primul!",
+      "new": "Adaugă prima sugestie!",
+      "reason": "Anrede unabhängig vom Geschlecht.",
+      "context": "WishesView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Traseele cu bicicleta urmează ritmul tău, preluat din Apple Sănătate dacă vrei.",
+      "new": "Publit calculează traseele cu bicicleta în funcție de viteza ta. Dacă vrei, poate prelua această valoare din aplicația Sănătate.",
+      "reason": "Tempo der Fahrt und Apple-App.",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "By mode",
+      "old": "După mijloc de transport",
+      "new": "După mijlocul de transport",
+      "reason": "Bestimmter Artikel.",
+      "context": "TravelStatsSections:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ against the same distance by car, with the German Environment Agency's averages per passenger kilometre (car 154 g, long-distance trains 29 g, local trains, trams and metros 54 g, buses 83 g). Computed and kept on this device only.",
+      "old": "CO₂ față de aceeași distanță cu mașina, cu mediile Agenției Federale de Mediu din Germania pe pasager-kilometru (mașină 154 g, trenuri de lung parcurs 29 g, trenuri regionale, tramvai și metrou 54 g, autobuz 83 g). Calculat și păstrat doar pe acest dispozitiv.",
+      "new": "Emisiile de CO₂ în comparație cu parcurgerea aceleiași distanțe cu mașina. Se folosesc valorile medii pe pasager-kilometru ale Agenției Federale de Mediu din Germania (mașină 154 g, trenuri de lung parcurs 29 g, trenuri regionale, tramvaie și metrou 54 g, autobuze 83 g). Datele se calculează și se păstrează doar pe acest dispozitiv.",
+      "reason": "Bezug der Emissionen und lokale Verarbeitung.",
+      "context": "TravelStatsSections:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ economisit față de mașină",
+      "new": "Emisii de CO₂ evitate față de mersul cu mașina",
+      "reason": "Emissionsvergleich statt gespartem Gas.",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change alerts",
+      "old": "Alerte de schimbare",
+      "new": "Alerte pentru legături",
+      "reason": "Warnungen bei gefährdetem Anschluss statt Änderungsmeldungen.",
+      "context": "SmartRoutingViews:297"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Schimbarea la %@ poate fi strânsă",
+      "new": "S-ar putea să ai puțin timp pentru schimbare la %@",
+      "reason": "Knapp ist die Umsteigezeit.",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Schimbările primesc un procent doar unde Publit a măsurat întârzierile reale; în rest scrie Estimare.",
+      "new": "Publit afișează în procente șansele de a prinde legătura doar acolo unde a măsurat întârzierile reale ale vehiculelor. În rest, apare „Estimare”.",
+      "reason": "Welche Wahrscheinlichkeit angezeigt wird.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Schimbări care reușesc: cel puțin două minute, verificate cu drumul real pe jos.",
+      "new": "Ai cel puțin două minute pentru schimbare. Publit ține cont de timpul real de mers pe jos.",
+      "reason": "Tatsächlicher Zeitbedarf beim Umsteigen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Alege Deutschlandticket, KlimaTicket, GA și altele în opțiunile rutei; rutele rămân în aria lor de valabilitate.",
+      "new": "În „Opțiuni traseu”, alege Deutschlandticket, KlimaTicket, GA sau un alt abonament. Vei vedea doar rutele pe care este valabil.",
+      "reason": "Bedienelement und Gültigkeit.",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+      "old": "Alege o rază în jurul destinației, iar Publit găsește stația unde poți fi luat.",
+      "new": "Alege o rază în jurul destinației, iar Publit găsește stația de unde te poate lua cineva.",
+      "reason": "Vollständiger Satz ohne männliche Zuschreibung.",
+      "context": "ReleaseStory:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes",
+      "old": "Navete",
+      "new": "Trasee de navetă",
+      "reason": "Mehrere Pendelstrecken statt Shuttlefahrzeuge.",
+      "context": "FavoritesView:390"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Navete care te avertizează din timp, o cale mai bună când se schimbă planurile și propriile statistici. Cele mai multe au venit din feedbackul vostru. Mulțumim.",
+      "new": "Alerte din timp pentru navetă, o rută mai bună când se schimbă planurile și statistici personale. Cele mai multe noutăți au apărut datorită sugestiilor voastre. Mulțumim!",
+      "reason": "Pendlerwarnungen und Dank klar zugeordnet.",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Legătură păstrată",
+      "new": "Rută păstrată",
+      "reason": "Festgelegte Verbindung im Abschnitt.",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connections",
+      "old": "Conexiuni",
+      "new": "Rute",
+      "reason": "Gespeicherte Strecken, keine technischen Verbindungen.",
+      "context": "FavoritesView:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Countdowns are on time after the phone wakes up.",
+      "old": "Numărătorile inverse sunt corecte când telefonul se trezește.",
+      "new": "Timpul rămas este afișat corect după reactivarea telefonului.",
+      "reason": "Restzeit nach Reaktivierung des Telefons.",
+      "context": "ReleaseStory:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Coverage map",
+      "old": "Harta acoperirii",
+      "new": "Hartă de acoperire",
+      "reason": "Übliche Bezeichnung der Abdeckungskarte.",
+      "context": "CoverageBanner:40"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Data gaps",
+      "old": "Lacune în date",
+      "new": "Date lipsă",
+      "reason": "Knappes Kartenlabel für fehlende Daten.",
+      "context": "StationMapView:952"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dates, not \"Yesterday\".",
+      "old": "Date, nu „Ieri”.",
+      "new": "Data în loc de „Ieri”.",
+      "reason": "Kalenderdatum statt Datenbeständen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Deleted tickets stay deleted.",
+      "old": "Biletele șterse rămân șterse.",
+      "new": "Biletele șterse nu mai reapar.",
+      "reason": "Fehlerbehebung statt Tautologie."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dropped pin",
+      "old": "Reper",
+      "new": "Loc marcat",
+      "reason": "Vom Nutzer markierter Ort.",
+      "context": "ChooseOnMapView:118"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "Introdu zborul tău de la %@ și ajungi la timp.",
+      "new": "Introdu datele zborului din %@ ca să ajungi la timp.",
+      "reason": "Daten des Flugs und Zweck des Formulars.",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Estimată din ultima ta locație și din orar.",
+      "new": "Poziție estimată pe baza ultimei tale localizări și a orelor de trecere prin stații.",
+      "reason": "Eindeutiger Bezug der Schätzung.",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Mai rapid în timp ce mergi",
+      "new": "O rută mai rapidă în drum spre stație",
+      "reason": "Alternativroute auf dem Weg zum Halt.",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Finds the stops within a radius you choose, nearest first. Pass them on to “Next departures” or use their name, distance and coordinates in your shortcut.",
+      "old": "Găsește stațiile din raza aleasă, cea mai apropiată prima. Transmite-le către „Următoarele plecări” sau folosește numele, distanța și coordonatele în scurtătura ta.",
+      "new": "Găsește stațiile din raza aleasă, începând cu cea mai apropiată. Trimite-le acțiunii „Următoarele plecări” sau folosește în scurtătură numele, distanța și coordonatele fiecărei stații.",
+      "reason": "Daten pro Station in der Kurzbefehlsaktion.",
+      "context": "PublitIntents:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "First",
+      "old": "Primul",
+      "new": "Prima",
+      "reason": "Kongruenz mit scurtătură im Widget.",
+      "context": "ShortcutsWidget:13"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "Pentru ieșirea dintr-o stație, Publit întreabă OpenStreetMap (Overpass) numărul ieșirii. Primește doar locul ieșirii.",
+      "new": "Ca să te îndrume spre ieșirea din stație, Publit solicită numărul ieșirii de la OpenStreetMap (Overpass). Trimite doar poziția ieșirii.",
+      "reason": "Übermittlung statt Empfang des Standorts.",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Fourth",
+      "old": "Al patrulea",
+      "new": "A patra",
+      "reason": "Kongruenz mit scurtătură im Widget.",
+      "context": "ShortcutsWidget:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From your bike rides in Apple Health",
+      "old": "Din turele tale cu bicicleta din Apple Sănătate",
+      "new": "Din traseele cu bicicleta înregistrate în aplicația Sănătate",
+      "reason": "Name der Apple-App.",
+      "context": "SmartRoutingViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Coboară în %1$@: %2$@ la %3$@, sosire %4$@.",
+      "new": "Coboară la %1$@: %2$@ la %3$@, sosire la %4$@.",
+      "reason": "Präposition bei Stationsnamen und Uhrzeit.",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Ghidat în timp real",
+      "new": "Ghidare în timp real",
+      "reason": "Titel ohne Geschlechtsbezug.",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Adresele cu număr sunt găsite.",
+      "new": "Publit găsește acum și adresele de domiciliu cu număr.",
+      "reason": "Vollständige Adresssuche.",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Șanse de schimbare oneste",
+      "new": "Șanse reale de a prinde legătura",
+      "reason": "Erreichbarkeit des Anschlusses statt „ehrlicher Änderungen“.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Cât durează schimbările tale, din călătoriile pornite. Rămâne pe acest iPhone.",
+      "new": "Pe baza călătoriilor începute, Publit estimează cât timp îți ia să schimbi mijlocul de transport. Datele rămân pe acest iPhone.",
+      "reason": "Umsteigezeit und Speicherort.",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Dacă o cursă e anulată sau o legătură nu va merge, călătoria live îți oferă o cale mai bună de la următoarele stații.",
+      "new": "Dacă se anulează o cursă sau riști să pierzi legătura, Publit îți propune în timpul călătoriei o rută mai bună de la una dintre următoarele stații.",
+      "reason": "Gefährdeter Anschluss während der Fahrt.",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Păstrează această legătură",
+      "new": "Păstrează această rută",
+      "reason": "Bezeichnung wie bei der gespeicherten Route.",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Rămâne la această cursă pentru că încă ești la bord.",
+      "new": "Publit afișează în continuare această cursă pentru că nu ai coborât încă.",
+      "reason": "Die Anzeige bleibt bei der aktuellen Fahrt.",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "„Ultima” arată cel mai târziu când poți pleca și tot ajungi, iar un tren întârziat rămâne în listă.",
+      "new": "Opțiunea „Ultima” îți arată ora la care poți pleca cel mai târziu ca să ajungi la destinație. Trenurile cu întârziere rămân în listă.",
+      "reason": "Letzte mögliche Abfahrt und verspätete Züge."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Întârziere și călătoria a trecut mai departe? Păstrează cursa pe ecran până cobori.",
+      "new": "Ai întârziere și aplicația afișează deja etapa următoare? Păstrează cursa pe ecran până cobori.",
+      "reason": "Die Anzeige ist weitergesprungen.",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Trenuri întârziate: călătoria live rămâne cu tine în tren.",
+      "new": "Dacă trenul are întârziere, Publit urmărește în continuare cursa până când cobori.",
+      "reason": "Die App verfolgt den Kurs.",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Au fost căutate și legături mai târzii. Încearcă altă oră sau arată toate rutele.",
+      "new": "Publit a căutat și rute cu plecare mai târziu. Încearcă altă oră sau afișează toate rutele.",
+      "reason": "Zeitpunkt und Suche nach alternativen Routen.",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Învățat din %lld schimbări. Rămâne pe acest iPhone.",
+      "new": "Schimbări luate în calcul: %lld. Datele rămân pe acest iPhone.",
+      "reason": "Schätzgrundlage und Zahlen über 19.",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learns how you change",
+      "old": "Învață cum schimbi",
+      "new": "Învață cât timp îți ia să schimbi mijlocul de transport",
+      "reason": "Gemeint ist der Lernwert für Umsteigezeiten.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "Pleacă până la %@",
+      "new": "Pleacă cel târziu la %@",
+      "reason": "Späteste Uhrzeit.",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave empty to use where you are.",
+      "old": "Lasă gol pentru a folosi locația ta.",
+      "new": "Lasă câmpul gol pentru a folosi locația ta actuală.",
+      "reason": "Eindeutiger Feldbezug.",
+      "context": "PublitIntents:83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "Culorile liniilor de pe hartă se potrivesc din nou cu insignele.",
+      "new": "Culorile liniilor de pe hartă corespund din nou celor din etichete.",
+      "reason": "Grafische Linienlabels statt Abzeichen.",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live around you",
+      "old": "Live în jurul tău",
+      "new": "În timp real în apropierea ta",
+      "reason": "Echtzeitdaten statt Übertragung.",
+      "context": "ReleaseStoryView:960"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Date în timp real de la %@. Neactualizate de atunci.",
+      "new": "Ultima actualizare a datelor în timp real: %@.",
+      "reason": "Zeitpunkt der letzten Aktualisierung.",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live on your lock screen.",
+      "old": "Live pe ecranul blocat.",
+      "new": "În timp real pe ecranul de blocare.",
+      "reason": "Name des Sperrbildschirms."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Orele live vin din direcția corectă.",
+      "new": "Orele afișate în timp real corespund sensului de mers corect.",
+      "reason": "Korrekte Fahrtrichtung der Echtzeitangaben."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Ore în timp real ale autobuzelor din jurul Lisabonei",
+      "new": "Plecările autobuzelor din zona Lisabonei în timp real",
+      "reason": "Verkehrsdaten und Ort.",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Orele live se actualizează la fiecare 30 de secunde pe drum.",
+      "new": "În timpul călătoriei, orele de trecere prin stații se actualizează la fiecare 30 de secunde.",
+      "reason": "Echtzeitangaben im Fahrtverlauf.",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lost to delays",
+      "old": "Pierdut din cauza întârzierilor",
+      "new": "Timp pierdut din cauza întârzierilor",
+      "reason": "Verlorene Zeit unabhängig von Zahlenwert.",
+      "context": "YearReviewView:310"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Fă dintr-o conexiune salvată o navetă: Publit îți spune când să pleci și te avertizează din timp despre întârzieri.",
+      "new": "Setează o rută salvată ca traseu de navetă. Publit îți spune când să pleci și te anunță din timp dacă apar întârzieri.",
+      "reason": "Gespeicherte Route statt technischer Verbindung.",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a shortcut",
+      "old": "Fă o scurtătură",
+      "new": "Creează o scurtătură",
+      "reason": "Aktion zum Erstellen.",
+      "context": "FavoritesView:207"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make this a commute?",
+      "old": "O setezi ca navetă?",
+      "new": "Setezi această rută pentru navetă?",
+      "reason": "Bezugswort der Einstellung.",
+      "context": "CommuteViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Date hartă © contribuitorii OpenStreetMap. Traseele sunt linii drepte prin cel mai apropiat lift, scară rulantă sau scară, nu un traseu prin coridoare.",
+      "new": "Date cartografice © contribuitorii OpenStreetMap. Liniile drepte indică trecerea pe la cel mai apropiat lift sau pe la cele mai apropiate scări rulante ori fixe. Nu reprezintă traseul exact prin coridoare.",
+      "reason": "Kongruenz und schematische Wegführung.",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map line follows your ride",
+      "old": "Linia de pe hartă urmează călătoria ta",
+      "new": "Linia de pe hartă urmează traseul cursei",
+      "reason": "Linie folgt dem Fahrtverlauf.",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something in Publit? Suggest it or vote for other ideas. The most wanted ones come first. You find the list any time in Settings.",
+      "old": "Îți lipsește ceva în Publit? Propune sau votează alte idei. Cele mai dorite vin primele. Găsești lista oricând în Setări.",
+      "new": "Îți lipsește ceva în Publit? Propune o funcție sau votează ideile altora. Cele mai votate apar primele. Găsești lista oricând în Configurări.",
+      "reason": "Fehlendes Objekt und Name der Einstellungen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something? Suggest it, or vote for what others want. No account needed.",
+      "old": "Îți lipsește ceva? Propune sau votează ce vor alții. Fără cont.",
+      "new": "Îți lipsește ceva? Propune o funcție sau votează ideile altora. Nu ai nevoie de cont.",
+      "reason": "Wahl zwischen eigenem Vorschlag und Abstimmung."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Modes, walking and changes as tiles you tap, instead of long lists.",
+      "old": "Mijloace de transport, mers pe jos și schimbări ca plăci pe care le atingi, în loc de liste lungi.",
+      "new": "Mijloacele de transport, porțiunile de mers pe jos și schimbările apar pe carduri interactive în locul listelor lungi.",
+      "reason": "Interaktive Kacheln statt Platten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "În apropiere poate pune prima plecarea următoare și găsește liniile după nume.",
+      "new": "În secțiunea „În apropiere” poți afișa următoarea plecare în capul listei și poți căuta linii după nume.",
+      "reason": "Name der Ansicht und Reihenfolge der Abfahrten.",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "În apropiere e o hartă.",
+      "new": "În secțiunea „În apropiere” găsești acum o hartă.",
+      "reason": "Name der Ansicht.",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Navetă nouă",
+      "new": "Traseu nou de navetă",
+      "reason": "Pendelstrecke statt Shuttlefahrzeug.",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Next one",
+      "old": "Următorul",
+      "new": "Următoarea cursă",
+      "reason": "Genus und Bezug zur Folgefahrt.",
+      "context": "ItineraryDetailView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Fără GPS: Publit plasează vehiculul între stații după orele sale, deci poate fi decalat unde operatorul nu trimite ore în timp real.",
+      "new": "Fără GPS, Publit estimează poziția vehiculului între stații pe baza orelor de trecere. Poziția poate fi imprecisă dacă operatorul nu furnizează date în timp real.",
+      "reason": "Echtzeitdaten und geschätzte Position.",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No bike rides found in Apple Health yet.",
+      "old": "Nicio tură cu bicicleta găsită încă în Apple Sănătate.",
+      "new": "În aplicația Sănătate nu apar încă ture cu bicicleta.",
+      "reason": "Name der Apple-App.",
+      "context": "SmartRoutingViews:260"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Nicio legătură nu este acoperită complet de biletele tale. Schimbă-le în opțiunile rutei ca să le vezi pe toate.",
+      "new": "Biletele tale nu sunt valabile pe nicio rută de la un capăt la altul. Modifică selecția din „Opțiuni traseu” ca să vezi toate rutele.",
+      "reason": "Gültigkeit und exakte Auswahl der Option.",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Nicio legătură în limita ta de mers pe jos de %lld min. Un drum mai lung pe jos în Opțiuni traseu poate găsi mai multe.",
+      "new": "Nu s-au găsit rute cu cel mult %lld min de mers pe jos. Încearcă să mărești limita în „Opțiuni traseu”.",
+      "reason": "Konkrete Änderung der Gehzeit.",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No lift between these floors is mapped. Ask staff or check the signs.",
+      "old": "Nu este cartografiat niciun lift între aceste niveluri. Întreabă personalul sau urmează indicatoarele.",
+      "new": "Pe hartă nu apare niciun lift între aceste niveluri. Întreabă personalul sau urmează indicatoarele.",
+      "reason": "Nicht kartiert ist nicht gleich nicht vorhanden.",
+      "context": "StationPlanView:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Nicio altă legătură nu ajunge la timp.",
+      "new": "Nu există altă rută pe care să ajungi la timp.",
+      "reason": "Der Reisende kommt an.",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No place found in what was shared. Share a place or a pin from a map app.",
+      "old": "Nu s-a găsit niciun loc în ce s-a partajat. Partajează un loc sau un pin dintr-o aplicație de hărți.",
+      "new": "Nu s-a găsit niciun loc în conținutul partajat. Partajează un loc sau un punct marcat dintr-o aplicație de hărți.",
+      "reason": "Auf der Karte markierter Ort.",
+      "context": "ShareViewController:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No second vehicle next to you on the live map.",
+      "old": "Niciun al doilea vehicul lângă tine pe harta live.",
+      "new": "Pe harta în timp real nu mai apare un al doilea vehicul lângă tine.",
+      "reason": "Behobener Anzeigefehler.",
+      "context": "ReleaseStory:255"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Nu mai apar linii drepte rătăcite peste oraș la micșorare.",
+      "new": "Când micșorezi harta, nu mai apar linii drepte trasate greșit de-a curmezișul orașului.",
+      "reason": "Fehlerhafte Linien beim Herauszoomen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Fără mers pe jos la stația de unde pleci sau unde stai.",
+      "new": "Dacă pleci dintr-o stație sau ești deja acolo, Publit nu mai adaugă un traseu pe jos până la stație.",
+      "reason": "Unnötiger Fußweg zum Starthalt.",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Nu s-a găsit niciun drum la timp până aici. Alege altă stație.",
+      "new": "Nu poți ajunge acolo la timp. Alege altă stație.",
+      "reason": "Ankunft im gewählten Zeitrahmen.",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Nu există drum de aici la destinație. Alege altă stație.",
+      "new": "Nu există nicio rută de aici până la destinație. Alege altă stație.",
+      "reason": "Verbindung statt physischer Straße.",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not reliable here",
+      "old": "Nefiabil aici",
+      "new": "Datele din zonă pot fi inexacte",
+      "reason": "Unzuverlässige Fahrplandaten.",
+      "context": "CoverageBanner:22"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Notificări de la Publit, de exemplu schimbarea orarului, sus în În apropiere.",
+      "new": "În partea de sus a secțiunii „În apropiere” găsești anunțuri de la Publit, de exemplu despre schimbarea orarului.",
+      "reason": "Ankündigungen und Titel der Ansicht.",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nothing saved yet. Save trips and stops on your iPhone or on the watch.",
+      "old": "Încă nu e nimic salvat. Salvați călătorii și stații pe iPhone sau pe ceas.",
+      "new": "Încă nu ai salvat nimic. Salvează călătorii și stații pe iPhone sau pe ceas.",
+      "reason": "Einheitliche Du-Anrede.",
+      "context": "WatchSavedView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a later %@",
+      "old": "Într-un %@ mai târziu",
+      "new": "Cursă ulterioară: %@",
+      "reason": "Genusunabhängiger Linienname.",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Într-o călătorie pornită, Publit reverifică fiecare schimbare cu orele în timp real și te avertizează, cu alternative, când devine puțin probabilă.",
+      "new": "După ce începi călătoria, Publit verifică din nou fiecare schimbare pe baza datelor în timp real. Dacă riști să pierzi legătura, te avertizează și îți propune alte rute.",
+      "reason": "Konkrete Anschlusswarnung.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On an earlier %@",
+      "old": "Într-un %@ mai devreme",
+      "new": "Cursă anterioară: %@",
+      "reason": "Genusunabhängiger Linienname.",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "În drum spre stație, Publit îți arată altă legătură care ajunge mai devreme.",
+      "new": "În drum spre stație, Publit îți arată o altă rută pe care ajungi mai devreme.",
+      "reason": "Frühere Ankunft auf anderer Route.",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On these days Publit finds the connection that gets you there in time.",
+      "old": "În aceste zile Publit găsește legătura cu care ajungi la timp.",
+      "new": "În zilele selectate, Publit caută o rută pe care să ajungi la timp.",
+      "reason": "Ausgewählte Wochentage.",
+      "context": "CommuteViews:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Un buton mare jos și rute în ordinea orarului. Trage pentru a compara.",
+      "new": "Un buton mare în partea de jos și rute în ordinea plecărilor. Trage pentru a le compara.",
+      "reason": "Fahrplanreihenfolge.",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Un minut, direct în aplicație: Publit îți arată locurile importante și tu le încerci. Poți sări oricând.",
+      "new": "Într-un minut, Publit îți arată funcțiile principale și le poți încerca direct în aplicație. Poți sări peste tur oricând.",
+      "reason": "Funktionen ausprobieren und Tour überspringen statt „springen“.",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "O atingere până acasă sau la serviciu, de oriunde. Setează-le acum sau oricând mai târziu.",
+      "new": "Cu o atingere găsești drumul spre casă sau spre serviciu, de oriunde. Poți seta adresele acum sau mai târziu.",
+      "reason": "Einrichten der Adressen.",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Deschideți o dată Publit pe iPhone pentru a aduce biletele aici.",
+      "new": "Deschide Publit o dată pe iPhone ca să vezi biletele aici.",
+      "reason": "Einheitliche Anrede auf der Uhr.",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open this ticket on your iPhone.",
+      "old": "Deschideți acest bilet pe iPhone.",
+      "new": "Deschide acest bilet pe iPhone.",
+      "reason": "Einheitliche Anrede auf der Uhr.",
+      "context": "WatchTicketsView:146"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap desenează harta stațiilor cu liniile și vehiculele; hărțile de rute și călătorii rămân în Apple Hărți. Imaginile hărții vin de la openstreetmap.org, care vede adresa ta IP și zona la care te uiți.",
+      "new": "Harta stațiilor, cu liniile și vehiculele, folosește OpenStreetMap. Pentru hărțile rutelor și ale călătoriilor, Publit folosește în continuare Hărți Apple. Imaginile provin de la openstreetmap.org, care primește adresa ta IP și informații despre zona afișată.",
+      "reason": "Name des Kartendienstes und übermittelte Daten.",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Options for this section",
+      "old": "Opțiuni pentru acest segment",
+      "new": "Opțiuni pentru această secțiune",
+      "reason": "Bezug zur Abschnittsplanung.",
+      "context": "SectionPlanSectionViews:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "PDF, image or Wallet pass",
+      "old": "PDF, imagine sau card Wallet",
+      "new": "PDF, imagine sau tichet în format Wallet",
+      "reason": "Ticketdatei statt Zahlungskarte.",
+      "context": "PassImportView:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Park & Ride nu mai merge cu mașina aproape tot drumul.",
+      "new": "În modul Park & Ride, Publit nu mai propune să parcurgi aproape tot drumul cu mașina.",
+      "reason": "Es geht um Routenvorschläge.",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Alege un punct de plecare, o destinație și o oră: diseară, săptămâna viitoare, peste granițe. Trenuri, autobuze, tramvaie și feriboturi într-o singură căutare.",
+      "new": "Alege punctul de plecare, destinația și ora. Poți pleca diseară, săptămâna viitoare sau chiar peste graniță. Trenuri, autobuze, tramvaie și feriboturi într-o singură căutare.",
+      "reason": "Zeit und Auslandsziel getrennt.",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Picked up nearby.",
+      "old": "Luat de aproape.",
+      "new": "Te ia cineva din apropiere.",
+      "reason": "Abholung statt idiomatisch falschem „Luat de aproape“.",
+      "context": "ReleaseStory:183"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Planifică în jurul acestui bilet",
+      "new": "Planifică o călătorie cu acest bilet",
+      "reason": "Planung mit vorhandenem Ticket.",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Planifică pe secțiuni și alege pentru fiecare cum călătorești și ce plecare iei.",
+      "new": "Planifică pe secțiuni și alege mijlocul de transport și ora plecării pentru fiecare secțiune.",
+      "reason": "Auswahl je Abschnitt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Planificarea arată doar rutele care folosesc această linie.",
+      "new": "În „Planificați” vezi doar rutele care includ această linie.",
+      "reason": "Tatsächlicher Titel des Planers.",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit verifică tipul de tren și unde începe și se termină fiecare călătorie. Trenurile turistice și montane, suplimentele și excepțiile nu sunt incluse; dacă ai dubii, întreabă operatorul.",
+      "new": "Publit verifică tipul trenului și punctele de plecare și de sosire ale fiecărei curse. Nu ia în calcul căile ferate turistice și montane, suplimentele tarifare și anumite excepții. Dacă ai dubii, întreabă operatorul.",
+      "reason": "Prüfung je Fahrt statt Gesamtstrecke.",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit nu a găsit stațiile acestui bilet. Verifică De la și Până la pe bilet sau planifică singur pe secțiuni.",
+      "new": "Publit nu a găsit stațiile indicate pe bilet. Verifică rubricile „De la” și „Spre” sau planifică manual călătoria pe secțiuni.",
+      "reason": "Zielangabe wie auf der Oberfläche.",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit se deschide cu plecările acestei stații; Gata duce la În apropiere.",
+      "new": "La deschidere, Publit afișează plecările din această stație. Atinge „Gata” ca să treci la „În apropiere”.",
+      "reason": "Schaltflächen korrekt gekennzeichnet."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit reține acest lucru aici și îl trimite anonim, ca indicația să devină mai bună.",
+      "new": "Publit salvează alegerea pe acest dispozitiv și o trimite anonim pentru a îmbunătăți recomandările.",
+      "reason": "Gespeicherte Wahl benannt.",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.",
+      "old": "Publit folosește date de orar deschise (Transitous). Unde lipsesc, legăturile pot fi incomplete sau greșite.",
+      "new": "Publit folosește date deschise despre orare (Transitous). Acolo unde lipsesc, rutele pot fi incomplete sau greșite.",
+      "reason": "Offene Fahrplandaten und betroffene Routen.",
+      "context": "CoverageBanner:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Trage lista din În apropiere mult în jos și eliberează: harta stațiilor se deschide din nou, cum trebuie.",
+      "new": "În secțiunea „În apropiere”, trage lista mult în jos și ridică degetul. Harta stațiilor se deschide din nou așa cum trebuie.",
+      "reason": "Geste des Loslassens und UI-Titel.",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Trage lista din „În apropiere” mult în jos și dă drumul: harta stațiilor se deschide direct din harta de sus.",
+      "new": "În secțiunea „În apropiere”, trage lista mult în jos și ridică degetul. Harta de sus se extinde și afișează harta stațiilor.",
+      "reason": "Geste des Loslassens und Kartenübergang.",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Regional KlimaTickets",
+      "old": "KlimaTicket-uri regionale",
+      "new": "Abonamente regionale KlimaTicket",
+      "reason": "Produktname unverändert.",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Remove commute",
+      "old": "Elimină naveta",
+      "new": "Elimină traseul de navetă",
+      "reason": "Gemeint ist die gespeicherte Strecke.",
+      "context": "CommuteViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Reverse journey",
+      "old": "Inversează călătoria",
+      "new": "Inversează sensul călătoriei",
+      "reason": "Richtung wird umgekehrt.",
+      "context": "SectionPlanView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Călătoria, schimbarea și următoarea călătorie au fiecare cardul lor. Glisează prin ele, cu minutele până la stația ta și la legătură.",
+      "new": "Cursa, schimbarea și cursa următoare au fiecare câte un card. Glisează pentru a vedea câte minute mai ai până la stația ta și până la plecarea cursei de legătură.",
+      "reason": "Kurs, Umstieg und Anschluss mit Restzeiten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options no longer hide behind each other.",
+      "old": "Opțiunile de traseu nu se mai ascund una în spatele alteia.",
+      "new": "Opțiunile de traseu nu se mai suprapun.",
+      "reason": "Keine Überlagerung der Bedienelemente."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Opțiunile de rută, Oriunde în apropiere și Planificare pe etape stau alături ca trei dale.",
+      "new": "Cele trei carduri „Opțiuni traseu”, „Oriunde în apropiere” și „Planifică pe secțiuni” apar unul lângă altul.",
+      "reason": "Exakte Namen und interaktive Karten statt Fliesen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Opțiuni traseu, Oriunde în apropiere și Planifică pe secțiuni stau unul lângă altul.",
+      "new": "Butoanele „Opțiuni traseu”, „Oriunde în apropiere” și „Planifică pe secțiuni” apar unul lângă altul.",
+      "reason": "Namen der drei Schaltflächen.",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Rutele sunt în ordinea orarului, ziua următoare e marcată.",
+      "new": "Rutele sunt afișate în ordinea plecărilor. Cele pentru ziua următoare sunt marcate.",
+      "reason": "Fahrplanreihenfolge.",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Rutele nu se mai încarcă uneori la nesfârșit.",
+      "new": "Încărcarea rutelor nu se mai blochează.",
+      "reason": "Blockierender Ladevorgang.",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "Traseele din altă zi își arată data și culoarea zilei.",
+      "new": "Pentru rutele din altă zi apar data și culoarea asociată zilei săptămânii.",
+      "reason": "Farbe des Wochentags.",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "Rutele din altă zi își arată data, iar fiecare zi a săptămânii are culoarea ei.",
+      "new": "Pentru rutele din altă zi apare data, iar fiecare zi a săptămânii are propria culoare.",
+      "reason": "Anzeige des Datums."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Rutele folosesc doar călătoriile acoperite de biletele tale, de ex. fără ICE cu Deutschlandticket.",
+      "new": "Rutele includ doar cursele pentru care sunt valabile biletele tale. De exemplu, cu Deutschlandticket nu apar trenuri ICE.",
+      "reason": "Filterung nach Gültigkeitsbereich."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Rutele care au plecat deja sunt marcate.",
+      "new": "Cursele care au plecat deja sunt marcate.",
+      "reason": "Kurse fahren ab, keine Routen.",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Same vehicle continues",
+      "old": "Același vehicul continuă",
+      "new": "Continui cu același vehicul",
+      "reason": "Weiterfahrt ohne Umstieg.",
+      "context": "SmartRoutingViews:99"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Salvează o conexiune sau o linie într-o direcție și vezi imediat când pleacă următoarea.",
+      "new": "Salvează o rută sau o linie în direcția dorită ca să vezi imediat ora următoarei plecări.",
+      "reason": "Genauer Bezug des nächsten Kurses.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a stop with the star on its departures first.",
+      "old": "Salvează mai întâi o stație cu steaua de la plecările ei.",
+      "new": "Salvează mai întâi o stație atingând steaua de pe panoul de plecări.",
+      "reason": "Position des Sterns.",
+      "context": "SettingsView:331"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save connection",
+      "old": "Salvează conexiunea",
+      "new": "Salvează ruta",
+      "reason": "Gespeicherte Strecke.",
+      "context": "PlanView:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save connections and lines",
+      "old": "Salvează conexiuni și linii",
+      "new": "Salvează rute și linii",
+      "reason": "Bezeichnung gespeicherter Strecken.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Salvează stații din panoul de plecări, linii dintr-o cursă, conexiuni din Planifică sau adaugă locuri cu +.",
+      "new": "Salvează stații de pe panoul de plecări, linii dintr-o călătorie și rute din „Planificați”. Pentru a adăuga locuri, atinge +.",
+      "reason": "Titel der Ansicht und Funktion des Pluszeichens.",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved connection",
+      "old": "Conexiune salvată",
+      "new": "Rută salvată",
+      "reason": "Gleicher Begriff wie beim Speichern.",
+      "context": "PlanView:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Locuri, linii și legături salvate, setările și biletele tale pe fiecare iPhone și iPad cu contul tău Apple. Trece prin propriul tău iCloud, nu prin Publit.",
+      "new": "Locurile, liniile și rutele salvate, configurările și biletele sunt disponibile pe toate dispozitivele iPhone și iPad asociate contului tău Apple. Sincronizarea se face prin contul tău iCloud, fără a trece prin Publit.",
+      "reason": "Synchronisierung und Empfänger.",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved trips show their line with all stops.",
+      "old": "Călătoriile salvate își arată linia cu toate stațiile.",
+      "new": "La călătoriile salvate vezi linia cu toate stațiile.",
+      "reason": "Linie und Fahrtdetails."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Traseele pe jos salvate își păstrează drumul, nu o linie dreaptă.",
+      "new": "Traseele pietonale salvate păstrează parcursul real în locul unei linii drepte.",
+      "reason": "Kartendarstellung der gespeicherten Fußwege.",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search places, sights and stops",
+      "old": "Căutați locuri, obiective și stații",
+      "new": "Caută locuri, obiective și stații",
+      "reason": "Einheitliche Anrede.",
+      "context": "StationMapView:558"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search settings",
+      "old": "Caută în setări",
+      "new": "Caută în configurări",
+      "reason": "Bezeichnung wie im Menü.",
+      "context": "SettingsView:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Căutarea acolo unde e degetul tău.",
+      "new": "Căutarea la îndemână.",
+      "reason": "Erreichbarkeit des Suchfelds.",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Second",
+      "old": "Al doilea",
+      "new": "A doua",
+      "reason": "Kongruenz mit scurtătură im Widget.",
+      "context": "ShortcutsWidget:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Segmentul %lld: legătura păstrată nu mai poate fi prinsă.",
+      "new": "Secțiunea %lld: nu mai poți ajunge la timp pentru ruta aleasă.",
+      "reason": "Zeit für die festgelegte Verbindung reicht nicht.",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Set up a commute",
+      "old": "Configurează o navetă",
+      "new": "Configurează un traseu de navetă",
+      "reason": "Gespeicherter Arbeitsweg.",
+      "context": "FavoritesView:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "Setarea Serviciului nu mai șterge Acasă.",
+      "new": "Când setezi adresa pentru „Serviciu”, adresa de „Acasă” nu se mai șterge.",
+      "reason": "Exakte Bezeichnung gespeicherter Orte.",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Scurtăturile apar și în În apropiere, în widgeturi și în aplicația Scurtături.",
+      "new": "Scurtăturile apar și pe ecranul „În apropiere”, în widgeturi și în aplicația Scurtături.",
+      "reason": "Wiederholung der Präposition vor dem Titel."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Hartă a stațiilor mai fluidă",
+      "new": "Harta stațiilor se mișcă mai fluid",
+      "reason": "Flüssige Darstellung der Haltestellenkarte.",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Pornește un traseu și Publit te însoțește: întârzieri, linii, schimbări și unde cobori, și pe ecranul de blocare și pe Apple Watch.",
+      "new": "Începe o călătorie și Publit îți arată întârzierile, liniile de plecare, stațiile de schimb și locul unde cobori. Vezi toate acestea și pe ecranul de blocare și pe Apple Watch.",
+      "reason": "Abfahrtsgleise und Umsteigeorte.",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plan is off",
+      "old": "Planul gării este oprit",
+      "new": "Planul gării este dezactivat",
+      "reason": "Einstellung deaktiviert.",
+      "context": "StationPlanView:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them.",
+      "old": "Planurile gărilor vin din OpenStreetMap. Activează „Numerele ieșirilor din OpenStreetMap” în Setări pentru a le încărca.",
+      "new": "Planurile gărilor provin din OpenStreetMap. Activează „Numerele ieșirilor din OpenStreetMap” în Configurări pentru a le încărca.",
+      "reason": "Exakter Name der Einstellungen.",
+      "context": "StationPlanView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Stații, linii și vehicule în mișcare în timp real, de pe strada ta până la trenuri peste granițe.",
+      "new": "Pe hartă vezi stațiile, liniile și poziția vehiculelor în timp real, de la strada ta până la trenurile de peste graniță.",
+      "reason": "Nur Fahrzeuge bewegen sich.",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Stații de la Transitous. Adrese și locuri din OpenStreetMap și Hărți Apple, ca să fie găsite și numerele. Ce tastezi și zona din jurul tău ajung la Apple, ca la hartă.",
+      "new": "Stațiile provin de la Transitous, iar adresele și locurile din OpenStreetMap și Hărți Apple. Astfel găsești și numerele imobilelor. La fel ca pentru hartă, Apple primește textul introdus și informații despre zona în care te afli.",
+      "reason": "Hausnummern und übertragene Ortsangaben.",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Opriri intermediare, călătoria ta pe ecranul blocat, biletele tale integrate. Aproape totul a pornit de la o dorință a ta. Mulțumim.",
+      "new": "Opriri intermediare, călătoria pe ecranul de blocare și biletele direct în aplicație. Cele mai multe noutăți au apărut datorită sugestiilor voastre. Mulțumim!",
+      "reason": "Begriff des Sperrbildschirms und integrierte Tickets."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between.",
+      "old": "Opriri pe drum.",
+      "new": "Opriri intermediare.",
+      "reason": "Zwischenhalte wie in der Planung."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops nearby in Shortcuts and Siri, with a radius you choose.",
+      "old": "Stații din apropiere în Comenzi rapide și Siri, pe o rază aleasă de tine.",
+      "new": "„Stații din apropiere” în Scurtături și Siri, pe o rază aleasă de tine.",
+      "reason": "Offizieller Name der Kurzbefehle-App.",
+      "context": "ReleaseStory:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops on the way with their times.",
+      "old": "Opririle de pe drum, cu orele lor.",
+      "new": "Stații de pe traseu și orele de trecere.",
+      "reason": "Zeit je Halt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest commutes",
+      "old": "Sugerează navete",
+      "new": "Sugerează trasee de navetă",
+      "reason": "Pendelstrecken statt Shuttlefahrzeuge.",
+      "context": "SmartRoutingViews:290"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Glisează o cursă pentru următoarea sau alt drum.",
+      "new": "Glisează pe o cursă pentru a vedea cursa următoare sau o altă rută.",
+      "reason": "Wischgeste auf dem Kurs.",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe actions are readable in dark mode.",
+      "old": "Acțiunile prin glisare se citesc în modul întunecat.",
+      "new": "Opțiunile afișate la glisare se văd clar și în modul întunecat.",
+      "reason": "Lesbarkeit der eingeblendeten Optionen.",
+      "context": "ReleaseStory:256"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the next one",
+      "old": "Ia-l pe următorul",
+      "new": "Ia următoarea cursă",
+      "reason": "Genus und eindeutiger Bezug zur Fahrt.",
+      "context": "ItineraryDetailView:1160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the tour",
+      "old": "Fă turul",
+      "new": "Începe turul aplicației",
+      "reason": "Zweck der Führung.",
+      "context": "SettingsView:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Atinge un rând ca să îl setezi.",
+      "new": "Atinge un rând pentru a seta adresa.",
+      "reason": "Adresse statt Zeile wird gesetzt.",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+      "old": "Atinge tramvaiul de lângă „Unde acum?”, alege vehiculul în care stai și planifică de acolo.",
+      "new": "Atinge pictograma tramvaiului de lângă „Unde acum?”, alege vehiculul în care te afli și planifică restul călătoriei.",
+      "reason": "Weiterfahrt aus dem gewählten Fahrzeug.",
+      "context": "ReleaseStory:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Testers asked",
+      "old": "Testerii au cerut",
+      "new": "La cererea testerilor",
+      "reason": "Vollständiges Label.",
+      "context": "ReleaseStoryView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "Harta din În apropiere peste tot",
+      "new": "Harta din „În apropiere” în toată aplicația",
+      "reason": "Titel der Ansicht.",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Vederea orașului arată toate autobuzele discret, în fundal. Locurile fără date de orar spun ce lipsește.",
+      "new": "Pe harta orașului, toate autobuzele apar discret în fundal. În zonele fără orare, Publit îți arată ce date lipsesc.",
+      "reason": "Die App weist auf fehlende Daten hin."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The code is on its way from your iPhone.",
+      "old": "Codul este pe drum de la iPhone.",
+      "new": "Codul se transferă de pe iPhone.",
+      "reason": "Übertragungsstatus auf der Uhr.",
+      "context": "WatchTicketsView:142"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Călătoria live îți arată peronul, iar un rând îți spune cât de proaspete sunt orele.",
+      "new": "În timpul călătoriei vezi linia de plecare și când au fost actualizate ultima dată orele afișate.",
+      "reason": "Gleis und Aktualisierungszeit statt „frische Stunden“.",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "Harta vine de la OpenStreetMap (Setări → Hartă). Stilurile, 3D, locurile și traficul sunt pentru Apple Hărți.",
+      "new": "Harta provine de la OpenStreetMap (Configurări → Hartă). Stilurile hărții, vizualizarea 3D, locurile și informațiile despre trafic sunt disponibile doar în Hărți Apple.",
+      "reason": "Exakte Namen und Verfügbarkeit der Optionen.",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Harta umple ecranul, iar plecările stau într-un panou pe care îl tragi în sus, cu căutarea mereu deasupra. Oprit: doar lista.",
+      "new": "Harta ocupă tot ecranul. Trage în sus panoul cu plecări. Câmpul „Unde acum?” rămâne mereu sus. Dacă dezactivezi opțiunea, vezi doar lista.",
+      "reason": "Suchfeld und ausgeschaltete Option klar benannt."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map sits on top of stops, rides and lines, and opens full screen.",
+      "old": "Harta stă deasupra stațiilor, călătoriilor și liniilor și se deschide pe tot ecranul.",
+      "new": "Harta apare în partea de sus a ecranelor pentru stații, curse și linii și se poate deschide pe tot ecranul.",
+      "reason": "Position in den jeweiligen Ansichten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Rețeaua feroviară pe o hartă, călătoria ta dintr-o privire și date pe care nu le confunzi. Multe au venit din feedbackul tău. Mulțumim.",
+      "new": "Rețeaua feroviară pe o singură hartă, călătoria dintr-o privire și date calendaristice ușor de deosebit. Multe dintre noutăți au apărut datorită sugestiilor voastre. Mulțumim!",
+      "reason": "Kalenderdaten und konsistente Ansprache.",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Cursa nu oprește acolo la timp, așa că este afișat alt drum.",
+      "new": "Cu această cursă nu ajungi la timp în stația aleasă, așa că Publit îți arată o altă rută.",
+      "reason": "Alternative wegen zu später Ankunft.",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride on your ticket",
+      "old": "Călătoria de pe biletul tău",
+      "new": "Cursa de pe bilet",
+      "reason": "Einzelner Kurs und nicht gesamte Reise.",
+      "context": "SectionPlanSectionViews:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Harta stației se deschide din nou când eliberezi.",
+      "new": "Harta stațiilor se deschide din nou când ridici degetul de pe ecran.",
+      "reason": "Loslassen des Bildschirms und Name der Karte."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Drumul până la această cursă rămâne la fel. De la noua stație, Publit caută continuarea.",
+      "new": "Traseul până la această cursă nu se schimbă. De la noua stație, Publit caută o rută spre destinație.",
+      "reason": "Neue Route ab dem gewählten Halt.",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Aceste trasee includ un drum lung pe jos: până la %lld min până la sau de la stație.",
+      "new": "Pe aceste rute ai de mers mult pe jos: cel mult %lld min până la stație sau de la stație.",
+      "reason": "Doppelte Präposition vermieden.",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Third",
+      "old": "Al treilea",
+      "new": "A treia",
+      "reason": "Kongruenz mit scurtătură im Widget.",
+      "context": "ShortcutsWidget:17"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Această legătură nu mai poate fi prinsă.",
+      "new": "Nu mai ajungi la timp pentru această cursă.",
+      "reason": "Zeit reicht nicht zum Erreichen der Fahrt.",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This departure has already left.",
+      "old": "Această plecare a plecat deja.",
+      "new": "Vehiculul a plecat deja.",
+      "reason": "Tautologie „plecare a plecat“.",
+      "context": "TripView:236"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This file is not a Wallet pass Publit can read.",
+      "old": "Acest fișier nu este un card Wallet pe care Publit îl poate citi.",
+      "new": "Publit nu poate citi acest fișier ca tichet în format Wallet.",
+      "reason": "Wallet-Datei statt Zahlungskarte.",
+      "context": "WalletPassImport:12"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tickets on the watch are turned off in the Publit settings on your iPhone.",
+      "old": "Biletele de pe ceas sunt dezactivate în setările Publit de pe iPhone.",
+      "new": "Afișarea biletelor pe ceas este dezactivată în configurările Publit de pe iPhone.",
+      "reason": "Anzeige deaktiviert, nicht die Fahrkarten.",
+      "context": "WatchTicketsView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Trenurile și liniile arată ca în gară: S-Bahn albastru, Railjet roșu, iar harta se potrivește cu insigna.",
+      "new": "Trenurile și liniile au culorile din gară: albastru pentru S-Bahn și roșu pentru Railjet. Culorile de pe hartă corespund celor din etichete.",
+      "reason": "Farbkodierung der Linien statt Abzeichen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trip overview",
+      "old": "Prezentare călătorie",
+      "new": "Rezumatul călătoriei",
+      "reason": "Vollständige Überschrift.",
+      "context": "LiveTripView:371"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Călătorii în timp",
+      "new": "Evoluția numărului de călătorii",
+      "reason": "Statistik statt Zeitreisen.",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Călătoriile pe care le faci des apar în Salvate ca navetă de configurat. Rămâne pe dispozitivul tău.",
+      "new": "În „Salvate” găsești rutele pe care le parcurgi des și le poți configura pentru navetă. Datele rămân pe dispozitivul tău.",
+      "reason": "Gespeicherte Pendelstrecken und lokale Datenhaltung.",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Călătorii, kilometri, timpul pierdut din cauza întârzierilor și anul tău în rezumat, doar pe telefonul tău.",
+      "new": "Călătorii, kilometri, timp pierdut din cauza întârzierilor și „Anul pe scurt”, doar pe telefonul tău.",
+      "reason": "Titel des Jahresrückblicks.",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Cursele, liniile și stațiile te arată cu direcția ta, stațiile după nume și butonul de locație.",
+      "new": "Pe hărțile curselor, liniilor și stațiilor vezi poziția ta, direcția în care privești, numele stațiilor și butonul de localizare.",
+      "reason": "Blickrichtung und Standort.",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on Learn from my trips and Publit learns how long your changes take, on your iPhone only.",
+      "old": "Activează „Învață din călătoriile mele” și Publit învață cât durează schimbările tale, doar pe iPhone-ul tău.",
+      "new": "Activează „Învață din călătoriile mele” ca să-i permiți aplicației Publit să estimeze cât timp îți ia să schimbi mijlocul de transport. Datele rămân pe iPhone.",
+      "reason": "Umsteigezeit und lokale Datenhaltung.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Scrie o adresă, o stație sau un loc. Publit găsește drumul de unde ești, cu plecare acum.",
+      "new": "Introdu o adresă, numele unei stații sau al unui loc. Publit găsește o rută cu plecare acum din locul în care te afli.",
+      "reason": "Namen der Eingaben und Abfahrtszeitpunkt.",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Cu până la două ore înainte, Publit caută legătura: „Pleacă la …” cu zece minute înainte să pleci și o notificare dacă întârzie sau e anulată. Rămâne pe dispozitivul tău.",
+      "new": "Publit caută o rută cu până la două ore înainte. Cu zece minute înainte să pornești, primești notificarea „Pleacă la …”. Publit te anunță și dacă o cursă întârzie sau se anulează. Datele rămân pe dispozitivul tău.",
+      "reason": "Reihenfolge der Warnungen und lokale Verarbeitung.",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Viena și biletul fiecărui land folosesc doar călătorii din regiunea lor.",
+      "new": "Pentru biletele VOR, cele pentru Viena și cele ale fiecărui land, Publit propune doar curse din zona de valabilitate a biletului.",
+      "reason": "Die App filtert Kurse nach Ticketgültigkeit.",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wallet passes and your own ticket",
+      "old": "Carduri Wallet și biletul tău",
+      "new": "Tichete în format Wallet și biletul tău",
+      "reason": "Dateiformat statt Zahlungskarten.",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Avertizat înainte să pierzi o schimbare",
+      "new": "Alertă când riști să pierzi legătura",
+      "reason": "Gefahr, den Anschluss zu verpassen.",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Când o cursă este anulată, o schimbare probabil nu reușește sau călătoria întârzie, Publit caută o rută mai bună din stațiile următoare și îți spune când ajungi.",
+      "new": "Dacă se anulează o cursă, dacă riști să pierzi legătura sau dacă ai întârziere, Publit caută o rută mai bună de la una dintre următoarele stații și îți spune la ce oră ai ajunge.",
+      "reason": "Anschlusswarnung und voraussichtliche Ankunft per Alternative.",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wherever there's open timetable data, Publit works like at home. Where data is missing, it says so.",
+      "old": "Oriunde există date deschise de orar, Publit merge ca acasă. Unde lipsesc, îți spune.",
+      "new": "Oriunde există date deschise despre orare, Publit funcționează ca acasă. Dacă lipsesc date, te anunță.",
+      "reason": "Begriff für offene Fahrplandaten.",
+      "context": "ReleaseStory:241"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wishes not reachable",
+      "old": "Dorințele nu sunt disponibile",
+      "new": "Lista de dorințe nu este disponibilă",
+      "reason": "Liste ist nicht erreichbar.",
+      "context": "WishesView:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With a Deutschlandticket you get all regional routes.",
+      "old": "Cu Deutschlandticket primești toate rutele regionale.",
+      "new": "Cu Deutschlandticket vezi toate rutele regionale.",
+      "reason": "Angezeigte Suchergebnisse.",
+      "context": "ReleaseStory:252"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "Cu „Sosire până la”, Planificare nu mai arată rute care merg de la destinație înapoi la punctul de plecare.",
+      "new": "Când alegi „Sosire până la”, în „Planificați” nu mai apar rute de la destinație înapoi la punctul de plecare.",
+      "reason": "Tatsächliche Titel der Bedienelemente.",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You asked",
+      "old": "Ați cerut",
+      "new": "La cererea voastră",
+      "reason": "Vollständige Bezeichnung analog zum Testerhinweis.",
+      "context": "ReleaseStoryView:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Vezi când orele live nu mai sunt actuale.",
+      "new": "Vezi când orele afișate în timp real nu mai sunt de actualitate.",
+      "reason": "Aktualität der Echtzeitdaten.",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Ai făcut-o în %lld zile, de obicei cu sosire până la %@. Publit îți poate spune când să pleci și când întârzie.",
+      "new": "Zile în care ai parcurs această rută: %lld. De obicei ajungi până la %@. Publit îți poate spune când să pleci și te poate anunța dacă apar întârzieri.",
+      "reason": "Anzahl der Reisetage, keine Dauer. Auch ab 20 grammatisch korrekt.",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "%@ este salvat în Bilete.",
+      "new": "Găsești „%@” în fila Bilete.",
+      "reason": "Der frei gewählte Ticketname hat kein festes grammatisches Geschlecht.",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "Deutschlandticket-ul tău e salvat în Bilete.",
+      "new": "Abonamentul tău Deutschlandticket este salvat în „Bilete”.",
+      "reason": "Unveränderter Produktname."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Schimbarea ta din %@ probabil nu reușește",
+      "new": "Probabil nu vei prinde legătura la %@",
+      "reason": "Anschluss erreichen statt „Änderung gelingt nicht“.",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Schimbarea ta la %@ s-ar putea să nu reușească.",
+      "new": "S-ar putea să pierzi legătura la %@.",
+      "reason": "Gefahr des Anschlussverlusts.",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Naveta ta, urmărită.",
+      "new": "Naveta ta, sub control.",
+      "reason": "Reiseübersicht statt Überwachung.",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "Legătura ta din %@ este anulată",
+      "new": "Cursa de legătură de la %@ a fost anulată",
+      "reason": "Konkrete Anschlussfahrt.",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "Legătura ta din %@ este anulată – atinge pentru alte rute",
+      "new": "Cursa de legătură de la %@ a fost anulată. Atinge pentru alte rute",
+      "reason": "Konkrete Anschlussfahrt.",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Legătura ta din %@ e puțin probabilă – %lld alternative",
+      "new": "Riști să pierzi legătura la %@. Alternative: %lld",
+      "reason": "Verpasster Anschluss und Grammatik aller Anzahlen.",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Legătura ta din %@ e puțin probabilă – atinge pentru alte rute",
+      "new": "Riști să pierzi legătura la %@. Atinge pentru alte rute",
+      "reason": "Risiko, den Anschluss zu verpassen.",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "E-mailul tău (opțional)",
+      "new": "Adresa ta de e-mail (opțional)",
+      "reason": "Adressfeld statt Nachricht.",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "E-mailul tău nu este public: îl vede doar Elija, ca să te întrebe ce ai vrut să spui. Șters după cel mult 12 luni.",
+      "new": "Adresa ta de e-mail nu este publică. Doar Elija o poate vedea pentru a-ți cere lămuriri. Va fi ștearsă în cel mult 12 luni.",
+      "reason": "Gespeicherte Adresse und Löschfrist.",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Călătoria ta rămâne pe ecranul blocat și pe Apple Watch, iar alerta vine cu o stație înaintea ta.",
+      "new": "Cursa rămâne vizibilă pe ecranul de blocare și pe Apple Watch. Primești alerta cu o stație înainte de a coborî.",
+      "reason": "Sperrbildschirm und Ankündigung der Ausstiegsstation."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Planurile tale pe segmente",
+      "new": "Călătoriile tale planificate pe secțiuni",
+      "reason": "Gleicher Begriff wie in der Abschnittsplanung.",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "Statisticile tale și anul tău în retrospectivă, calculate pe dispozitivul tău.",
+      "new": "Statisticile tale și rezumatul „Anul pe scurt” sunt generate pe dispozitivul tău.",
+      "reason": "Jahresrückblick kann nicht als Jahr berechnet werden."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets go to your paired Apple Watch only, so you can show the code on your wrist. Turn this off to keep them on the iPhone.",
+      "old": "Biletele dvs. ajung doar pe Apple Watch-ul asociat, pentru a putea arăta codul la încheietura mâinii. Dezactivați opțiunea pentru a le păstra pe iPhone.",
+      "new": "Biletele tale sunt trimise doar pe ceasul Apple Watch asociat, ca să poți arăta codul direct pe ceas. Dezactivează această opțiune pentru a păstra biletele doar pe iPhone.",
+      "reason": "Konsistente Du-Anrede und Anzeige am Handgelenk."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Biletele tale, integrate.",
+      "new": "Biletele tale direct în aplicație.",
+      "reason": "Integrierte Ticketanzeige."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Călătoria ta în carduri, fiecare autobuz pe hartă și liniile în culorile lor. Cele mai multe au venit din feedbackul tău. Mulțumim.",
+      "new": "Călătoria ta pe carduri, fiecare autobuz pe hartă și liniile în culorile lor. Cele mai multe noutăți au apărut datorită sugestiilor voastre. Mulțumim!",
+      "reason": "Einheitlicher Bezug zu Nutzervorschlägen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Călătoria ta în plăci, fiecare autobuz pe hartă, liniile în culorile lor și propriile tale statistici. Cele mai multe au venit din feedbackul vostru. Mulțumim.",
+      "new": "Călătoria ta pe carduri, fiecare autobuz pe hartă, liniile în culorile lor și propriile tale statistici. Cele mai multe noutăți au apărut datorită sugestiilor voastre. Mulțumim!",
+      "reason": "Interaktive Karten statt Platten."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles.",
+      "old": "Călătoria ta în carduri.",
+      "new": "Călătoria ta pe carduri.",
+      "reason": "Bezeichnung wie in den anderen Hinweisen."
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Călătoria ta urmează acum %1$@ plecat la %2$@. Sosire: %3$@.",
+      "new": "Publit urmărește acum cursa %1$@ care a plecat la %2$@. Sosire: %3$@.",
+      "reason": "Die App verfolgt den Kurs.",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip on the Apple Watch now has light text on a dark card.",
+      "old": "Călătoria ta pe Apple Watch are acum text deschis pe un card închis.",
+      "new": "Pe Apple Watch, detaliile călătoriei apar acum cu text de culoare deschisă pe un fundal închis.",
+      "reason": "Hell und dunkel statt offen und geschlossen.",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "Actualizarea ta, explicată",
+      "new": "Noutățile pe înțelesul tău",
+      "reason": "Funktion des Update-Rundgangs.",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Micșorează harta ca să vezi rețeaua feroviară și trenurile de lung parcurs live peste granițe. Setări → Hartă ascunde liniile sau vehiculele.",
+      "new": "Micșorează harta ca să vezi rețeaua feroviară și să urmărești trenurile de lung parcurs în timp real și dincolo de granițe. Poți ascunde liniile sau vehiculele din Configurări → Hartă.",
+      "reason": "Grenzüberschreitende Echtzeitdaten und Menüpfad.",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "bugs fixed",
+      "old": "erori reparate",
+      "new": "erori remediate",
+      "reason": "Bezeichnung wie in der Gesamtzahl.",
+      "context": "ReleaseStoryView:104"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "kg CO₂ saved",
+      "old": "kg CO₂ economisiți",
+      "new": "kg de CO₂ în minus",
+      "reason": "Emissionsvergleich statt gespartem Gas.",
+      "context": "YearReviewView:431"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "„Sunt deja în vehicul” îți găsește vehiculul, și când întârzie.",
+      "new": "„Sunt deja în vehicul” găsește cursa chiar dacă are întârziere.",
+      "reason": "Korrekte Zeichensetzung ohne Wortwiederholung."
+    }
+  ]
+}

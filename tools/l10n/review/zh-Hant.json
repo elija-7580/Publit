@@ -1,0 +1,35 @@
+{
+  "language": "zh-Hant",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 4,
+  "changed": 2,
+  "highlights": [
+    1,
+    2
+  ],
+  "nativeReview": [
+    "「搜尋車站」用來搜尋公車站和火車站時，是否需要改成「搜尋站點」？"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://tip.railway.gov.tw/tra-tip-web/tip/file/eeace988-8770-413d-aee3-aad8a0f4b17f#page=12"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is downloaded. Publit now plans routes there without a network, too.",
+      "old": "%@已下載。現在沒有網路也能在當地規劃路線。",
+      "new": "已下載%@的時刻表。現在即使沒有網路，也能用 Publit 規劃當地的路線。",
+      "reason": "Fahrplan statt Land als Download",
+      "context": "OfflineCard:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "下載一次%1$@（%2$@），之後在當地離線也能查路線、發車時間和車站。",
+      "new": "只要下載一次%1$@的時刻表（%2$@），就能離線規劃當地的路線、查詢發車時間和搜尋車站。",
+      "reason": "Fahrplan und Dateigröße zugeordnet",
+      "context": "OfflineCard:61"
+    }
+  ]
+}

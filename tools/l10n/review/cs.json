@@ -1,0 +1,2090 @@
+{
+  "language": "cs",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 617,
+  "changed": 262,
+  "highlights": [
+    106,
+    242,
+    216,
+    169,
+    26,
+    87,
+    225,
+    173,
+    97,
+    192
+  ],
+  "nativeReview": [
+    "Je „Už jsem venku“ srozumitelné na tlačítku, jímž cestující potvrzuje, že už vystoupil?",
+    "Je pro hlášení na přestupu vhodné „Přípoj na zastávce %@“, i když se jedná o velké vlakové nádraží?",
+    "Pro letiště je vhodné označení „Salcburk“, pro spolkovou zemi „Salcbursko“. Lze tyto názvy v aplikaci odlišit?"
+  ],
+  "unclearEnglish": [
+    "Salzburg – AirportTable:470 bezeichnet die Stadt, OwnTicket:95 das Bundesland. Getrennte Schlüssel für Salcburk und Salcbursko nötig."
+  ],
+  "sources": [
+    "https://www.cd.cz/assets/info/cim-se-ridime/sppo_zmena-4.pdf#page=52",
+    "https://www.cd.cz/assets/info/cim-se-ridime/tppm_zmena3_final.pdf#page=125",
+    "https://www.spravazeleznic.cz/documents/50004227/50158371/Grafick%C3%BD%2Bmanu%C3%A1l%2Borienta%C4%8Dn%C3%ADho%2Ba%2Binforma%C4%8Dn%C3%ADho%2Bsyst%C3%A9mu%2BSpr%C3%A1vy%2B%C5%BEeleznic.pdf/1a75e37b-9d11-4182-a40b-da5581d96ec8?version=1.0#page=115",
+    "https://pid.cz/wp-content/uploads/system/sk_stavby/SK_dopravni_stavby_prehled_informacnich_obrazovek_2026-04-14-1.pdf#page=4"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "„Příjezd“ už neukazuje spoje opačným směrem.",
+      "new": "„Příjezd do“ už nenabízí spojení opačným směrem.",
+      "reason": "Optionsname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "„Příjezd v“ už nezaměňuje nástup a výstup.",
+      "new": "„Příjezd do“ už nezaměňuje místo nástupu a výstupu.",
+      "reason": "Optionsname",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ from %@, arrive %@.",
+      "old": "%@ v %@ z %@, příjezd %@.",
+      "new": "%@ v %@ ze zastávky %@, příjezd v %@.",
+      "reason": "Haltestellenname bleibt im Nominativ",
+      "context": "CommuteMonitor:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@: get off at",
+      "old": "%@: vystoupit v",
+      "new": "%@: vystoupit na zastávce",
+      "reason": "Ortsname ohne Beugung",
+      "context": "ChangePointView:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld bugs fixed",
+      "old": "%lld opravených chyb",
+      "new": "Opravené chyby: %lld",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "ReleaseStoryView:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1–10 min late",
+      "old": "1–10 min zpoždění",
+      "new": "Zpoždění 1–10 min",
+      "reason": "Zeitangabe",
+      "context": "TravelStatsSections:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Lepší cesta, včas.",
+      "new": "Lepší spojení, abyste dorazili včas.",
+      "reason": "Pünktliche Ankunft",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "Přetížený server už nevyprázdní seznam spojů.",
+      "new": "Při přetížení serveru už seznam spojení nezmizí.",
+      "reason": "Route",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A damaged timetable or pass file no longer closes the app.",
+      "old": "Poškozený soubor jízdního řádu nebo jízdenky už aplikaci nezavře.",
+      "new": "Kvůli poškozenému souboru s jízdním řádem nebo jízdenkou už aplikace nespadne.",
+      "reason": "Absturz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Upozornění na výstup na každé jízdě, přímo z odjezdů.",
+      "new": "Upozornění na výstup si u každého spoje nastavíte přímo v přehledu odjezdů.",
+      "reason": "Abfahrtstafel",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Lehčí plánování.",
+      "new": "Jednodušší formulář na kartě „Plánovat“.",
+      "reason": "Fehlender Tab"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Čára jízdy na mapě vede po skutečných kolejích.",
+      "new": "Trasa vlaku na mapě kopíruje skutečný průběh kolejí.",
+      "reason": "Streckenverlauf"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Uložená cesta bez jízd už aplikaci nezavře.",
+      "new": "Uložená cesta bez spojů už nezpůsobí pád aplikace.",
+      "reason": "Absturz",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Asi o %@ dál k nástupišti než plánovaná cesta (započteno)",
+      "new": "K nástupišti je to pěšky asi o %@ dál, než se plánovalo (už započítáno)",
+      "reason": "Mehrweg",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Přidej kartu z Wallet nebo vlastní jízdenku a Publit ukáže jízdy, které pokrývá.",
+      "new": "Přidejte kartu z Peněženky nebo vlastní jízdenku a Publit vám ukáže spoje, ve kterých platí.",
+      "reason": "Anrede und Gültigkeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a stop here",
+      "old": "Přidat zastávku sem",
+      "new": "Přidat sem zastávku",
+      "reason": "Wortstellung",
+      "context": "SectionPlanSectionViews:49"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
+      "old": "Přidej jízdenku z PDF, fotky nebo snímku obrazovky. Zůstane v tvém iPhonu, připravená na kontrolu, i offline.",
+      "new": "Přidejte jízdenku z PDF, fotky nebo snímku obrazovky. Zůstane v iPhonu a při kontrole ji můžete ukázat i bez připojení.",
+      "reason": "Anrede",
+      "context": "GuidedTour:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Přidej zastávky, buď na místě včas, přespi cestou. Každý úsek dostane vlastní spoj.",
+      "new": "Přidejte zastávky, nastavte nejzazší čas příjezdu nebo cestou přenocujte. Pro každý úsek si zvolte spoj.",
+      "reason": "Anrede und Frist"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Přidávejte jízdenky ze souborů karet Wallet a plánujte cestu kolem jízdenky, kterou už máte.",
+      "new": "Přidejte jízdenky ze souborů pro Peněženku a naplánujte si cestu podle jízdenky, kterou už máte.",
+      "reason": "Ticket als Grundlage",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All your tickets",
+      "old": "Všechny tvoje jízdenky",
+      "new": "Všechny vaše jízdenky",
+      "reason": "Anrede",
+      "context": "GuidedTour:72"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Povolte polohu pro widgety Publit v Nastavení.",
+      "new": "V Nastavení povolte widgetům aplikace Publit přístup k poloze.",
+      "reason": "Standortzugriff",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
+      "old": "Skoro všechno v této aktualizaci začalo jako zpráva, hlas nebo hlášení chyby. Děkuji.",
+      "new": "Skoro všechno v této aktualizaci začalo jako zpráva, hlas nebo hlášení chyby. Děkujeme.",
+      "reason": "Absender wie übrige Hinweise",
+      "context": "ReleaseStory:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Already on board?",
+      "old": "Už sedíš uvnitř?",
+      "new": "Už jste nastoupili?",
+      "reason": "Anrede und Einstieg",
+      "context": "ReleaseStory:144"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Another place, by search or on the map",
+      "old": "Jiné místo, vyhledáním nebo na mapě",
+      "new": "Jiné místo z vyhledávání nebo z mapy",
+      "reason": "Auswahl",
+      "context": "ChangePointView:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Areas without timetable data are hatched instead of grey.",
+      "old": "Oblasti bez jízdních řádů jsou šrafované místo šedé.",
+      "new": "Oblasti bez údajů o jízdních řádech jsou místo šedého vybarvení vyšrafované.",
+      "reason": "Kasus und Datengrundlage",
+      "context": "ReleaseStory:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Příjezdy do cíle s živými časy. Zpoždění pod 1 min se počítá jako včas.",
+      "new": "Příjezdy do cíle s údaji v reálném čase. Při zpoždění kratším než minutu se příjezd počítá jako včasný.",
+      "reason": "Echtzeit",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives %@, %@ too late",
+      "old": "Příjezd %@, o %@ pozdě",
+      "new": "Příjezd v %@, o %@ později, než potřebujete",
+      "reason": "Verfehltes Zeitlimit",
+      "context": "SectionPlanStopViews:242"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "Na zastávce Publit sám přepne na jízdu.",
+      "new": "Na zastávce Publit automaticky přepne na jízdu.",
+      "reason": "Automatischer Wechsel",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Rakouské regionální vlaky ukazují linku, např. „R 44“.",
+      "new": "U rakouských regionálních vlaků se zobrazuje označení linky, např. „R 44“.",
+      "reason": "Fahrzeugbezeichnung",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "Podle %lld dřívějších jízd",
+      "new": "Počet předchozích jízd pro výpočet: %lld",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be there by",
+      "old": "Být tam do",
+      "new": "Příjezd do",
+      "reason": "Ankunftsfrist",
+      "context": "ReleaseStoryView:694"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Better: %@ at %@ from %@, arrive %@.",
+      "old": "Lépe: %1$@ v %2$@ z %3$@, příjezd %4$@.",
+      "new": "Lepší spojení: %1$@ v %2$@ ze zastávky %3$@, příjezd v %4$@.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "Reroute:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Trasy na kole se plánují vaším tempem, pokud chcete, z Apple Zdraví.",
+      "new": "Při plánování cyklotras Publit zohlední vaši rychlost. Pokud chcete, načte ji z aplikace Zdraví.",
+      "reason": "Tempo und App-Name",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Buttons, lists and loading look the same everywhere.",
+      "old": "Tlačítka, seznamy a načítání vypadají všude stejně.",
+      "new": "Tlačítka, seznamy a ukazatele načítání vypadají všude stejně.",
+      "reason": "Ladeanzeige"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ against the same distance by car, with the German Environment Agency's averages per passenger kilometre (car 154 g, long-distance trains 29 g, local trains, trams and metros 54 g, buses 83 g). Computed and kept on this device only.",
+      "old": "CO₂ oproti stejné vzdálenosti autem, podle průměrů německého Spolkového úřadu pro životní prostředí na osobokilometr (auto 154 g, dálkové vlaky 29 g, regionální vlaky, tramvaje a metro 54 g, autobusy 83 g). Počítá se a ukládá jen v tomto zařízení.",
+      "new": "Porovnání emisí CO₂ s jízdou autem na stejné trase vychází z průměrných hodnot německého Spolkového úřadu pro životní prostředí na osobokilometr (auto 154 g, dálkové vlaky 29 g, regionální vlaky, tramvaje a metro 54 g, autobusy 83 g). Výsledky se počítají a ukládají jen v tomto zařízení.",
+      "reason": "Emissionsvergleich",
+      "context": "TravelStatsSections:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ ušetřeno oproti autu",
+      "new": "Úspora CO₂ oproti jízdě autem",
+      "reason": "Genitiv",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at",
+      "old": "Přestoupit v",
+      "new": "Místo přestupu",
+      "reason": "Feld ohne lose Präposition",
+      "context": "ChangePointView:79"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Přestup v %@ může být těsný",
+      "new": "Na zastávce %@ možná budete mít na přestup málo času",
+      "reason": "Ortsname und Zeitreserve",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at…",
+      "old": "Přestoupit v…",
+      "new": "Přestoupit na zastávce…",
+      "reason": "Ortsname ohne Beugung",
+      "context": "SectionPlanSectionViews:147"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change where you want",
+      "old": "Přestupuj, kde chceš",
+      "new": "Přestupte, kde chcete",
+      "reason": "Anrede",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Přestupy mají procenta jen tam, kde Publit změřil skutečná zpoždění; jinde uvidíte Odhad.",
+      "new": "Pravděpodobnost, že stihnete přestup, ukazuje Publit v procentech jen tam, kde změřil skutečná zpoždění spojů. Jinde uvidíte „Odhad“.",
+      "reason": "Messwerte",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Přestupy, které vyjdou: aspoň dvě minuty, ověřené skutečnou chůzí.",
+      "new": "Na přestup máte aspoň dvě minuty. Počítá se i se skutečnou délkou pěší trasy.",
+      "reason": "Fußweg"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Vyber Deutschlandticket, KlimaTicket, GA a další v možnostech trasy; trasy zůstanou v jejich platnosti.",
+      "new": "V nabídce „Možnosti trasy“ si vyberte jízdenku, třeba Deutschlandticket, KlimaTicket nebo GA. Uvidíte jen spojení, pro která platí.",
+      "reason": "Anrede und Gültigkeit",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+      "old": "Zvol okruh kolem cíle a Publit najde zastávku, kde tě můžou vyzvednout.",
+      "new": "Zvolte okruh kolem cíle a Publit najde zastávku, kde vás může někdo vyzvednout.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes",
+      "old": "Dojíždění",
+      "new": "Pravidelné cesty",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:390"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Dojíždění, které tě včas varuje, lepší cesta, když se plány změní, a vlastní statistiky. Většina vzešla z vaší zpětné vazby. Děkujeme.",
+      "new": "Včasná upozornění na pravidelných cestách, lepší spojení při změně plánů a vaše vlastní statistiky. Většina novinek vznikla díky vašim podnětům. Děkujeme.",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "DB trains and local transport in Germany",
+      "old": "Vlaky DB a městská doprava v Německu",
+      "new": "Vlaky DB a místní doprava v Německu",
+      "reason": "Nahverkehr auch außerhalb der Stadt",
+      "context": "OwnTicket:89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dates, not \"Yesterday\".",
+      "old": "Data místo „Včera“.",
+      "new": "Datum místo „Včera“.",
+      "reason": "Datum statt Daten"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departed",
+      "old": "Odjel",
+      "new": "Spoj odjel",
+      "reason": "Bezug für Genus",
+      "context": "PlanView:966"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Disruption at %@: %@",
+      "old": "Mimořádnost: %@: %@",
+      "new": "Mimořádnost u %@: %@",
+      "reason": "Doppelter Doppelpunkt",
+      "context": "DisruptionMarks:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dropped pin",
+      "old": "Špendlík",
+      "new": "Označené místo",
+      "reason": "Kartenmarkierung",
+      "context": "ChooseOnMapView:118"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "Zadejte svůj let z %@ a dorazte včas.",
+      "new": "Zadejte svůj let z letiště %@ a dorazte včas.",
+      "reason": "Flughafenname",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Odhadnuto z tvé poslední polohy a jízdních časů.",
+      "new": "Odhad podle vaší poslední polohy a časů na jednotlivých zastávkách.",
+      "reason": "Anrede und Haltezeiten",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Rychlejší cesta během chůze",
+      "new": "Rychlejší spojení cestou na zastávku",
+      "reason": "Alternative statt Gehtempo",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow it on the lock screen and in the Dynamic Island.",
+      "old": "Sledujte ho na zamčené obrazovce a v Dynamic Island.",
+      "new": "Sledujte cestu na zamčené obrazovce a v Dynamic Island.",
+      "reason": "Unklarer Bezug",
+      "context": "TripView:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "Pro cestu ze stanice se Publit ptá OpenStreetMap (Overpass) na číslo východu. Předává se jen poloha východu.",
+      "new": "Při odchodu ze stanice Publit zjišťuje číslo východu přes OpenStreetMap (Overpass). Odesílá jen polohu východu.",
+      "reason": "Datenrichtung",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Fourth",
+      "old": "Čtvrtý",
+      "new": "Čtvrtá",
+      "reason": "Ordnungszahl passend zum weiblichen Begriff für den Kurzbefehl im Widget",
+      "context": "ShortcutsWidget:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Vystupte v %1$@: %2$@ v %3$@, příjezd %4$@.",
+      "new": "Vystupte na zastávce %1$@. Pokračujte spojem %2$@ v %3$@, příjezd v %4$@.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "Upozornění na výstup: oznámení se zvukem před tvou zastávkou, abys věděl, kdy vystoupit.",
+      "new": "Upozornění na výstup: před vaší zastávkou se ozve zvukové upozornění, abyste věděli, kdy vystoupit.",
+      "reason": "Anrede und Genus",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Got off",
+      "old": "Vystoupil jsem",
+      "new": "Už jsem venku",
+      "reason": "Schaltfläche ohne Genus",
+      "context": "LiveTripView:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Živé navádění",
+      "new": "Navádění v reálném čase",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hide a line you never take.",
+      "old": "Skryj linku, kterou nikdy nejezdíš.",
+      "new": "Skryjte linku, kterou nikdy nejezdíte.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Domácí adresy s číslem domu se najdou.",
+      "new": "Svou adresu najdete i podle čísla domu.",
+      "reason": "Hausnummer",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Poctivé šance na přestup",
+      "new": "Reálná šance na přestup",
+      "reason": "Unnatürliche Lehnübersetzung",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Jak dlouho vám trvají přestupy, ze spuštěných cest. Zůstává v tomto iPhonu.",
+      "new": "Ze zahájených cest Publit zjišťuje, jak dlouho vám trvají přestupy. Údaje zůstávají v tomto iPhonu.",
+      "reason": "Satzbau und Daten",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Když spoj odpadne nebo přestup nevyjde, živá cesta nabídne lepší cestu z dalších zastávek.",
+      "new": "Když je spoj zrušený nebo nestihnete přípoj, Publit vám při sledování cesty nabídne lepší spojení z dalších zastávek.",
+      "reason": "Anschluss und Echtzeit",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Zůstává u této jízdy, protože ještě jedete.",
+      "new": "Publit dál zobrazuje tento spoj, protože jste ještě nevystoupili.",
+      "reason": "Fahrtanzeige",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "„Poslední“ ukáže, kdy nejpozději můžeš vyrazit a přesto dojet, a zpožděný vlak zůstane v seznamu.",
+      "new": "Volba „Poslední“ ukáže, kdy nejpozději můžete vyrazit, abyste dorazili do cíle. Zpožděný vlak zůstane v seznamu.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Zpoždění a cesta už pokročila? Nechte jízdu na obrazovce, dokud nevystoupíte.",
+      "new": "Máte zpoždění a Publit už ukazuje další úsek? Nechte si aktuální spoj na obrazovce, dokud nevystoupíte.",
+      "reason": "Abschnittswechsel",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Zpožděné vlaky: živá jízda zůstává s tebou ve vlaku.",
+      "new": "I když má vlak zpoždění, Publit sleduje vaši jízdu až do výstupu.",
+      "reason": "Anrede und Echtzeit",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Hledali jsme i pozdější spoje. Zkuste jiný čas, nebo zobrazte všechny spoje.",
+      "new": "Hledali jsme i pozdější spojení. Zkuste jiný čas nebo zobrazte všechna spojení.",
+      "reason": "Verbindung statt einzelner Fahrt",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Naučeno z %lld přestupů. Zůstává v tomto iPhonu.",
+      "new": "Počet přestupů pro výpočet: %lld. Údaje zůstávají v tomto iPhonu.",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave %@ at %@",
+      "old": "Odjet z %@ v %@",
+      "new": "Odjezd ze zastávky %@ v %@",
+      "reason": "Ortsname ohne Beugung",
+      "context": "SectionPlanStopViews:264"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave empty to use where you are.",
+      "old": "Nechte prázdné pro vaši polohu.",
+      "new": "Pokud pole necháte prázdné, použije se vaše aktuální poloha.",
+      "reason": "Standort",
+      "context": "PublitIntents:83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Živá data z %@. Od té doby neaktualizováno.",
+      "new": "Poslední aktualizace údajů v reálném čase proběhla v %@. Od té doby se údaje neobnovily.",
+      "reason": "Echtzeit",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Odjezdy živě",
+      "new": "Odjezdy v reálném čase",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live notification: stops instead of time",
+      "old": "Živé oznámení: zastávky místo času",
+      "new": "Průběžné oznámení: zastávky místo času",
+      "reason": "Android-Benachrichtigung",
+      "context": "SettingsScreenK:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live on your lock screen.",
+      "old": "Živě na zamčené obrazovce.",
+      "new": "V reálném čase na zamčené obrazovce.",
+      "reason": "Echtzeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Živé časy jsou ze správného směru.",
+      "new": "Aktuální časy spojů odpovídají správnému směru jízdy.",
+      "reason": "Fahrtrichtung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Živé časy autobusů v okolí Lisabonu",
+      "new": "Aktuální časy odjezdů autobusů v okolí Lisabonu",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Živé časy se během jízdy obnovují každých 30 sekund.",
+      "new": "Aktuální časy spojů se během jízdy obnovují každých 30 sekund.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Local and regional transport in Germany",
+      "old": "Městská a regionální doprava v Německu",
+      "new": "Místní a regionální doprava v Německu",
+      "reason": "Nahverkehr",
+      "context": "OwnTicket:88"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Location needed",
+      "old": "Je potřeba poloha",
+      "new": "Je potřeba znát vaši polohu",
+      "reason": "Standort",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Longer wait: %lld min at %@",
+      "old": "Delší čekání: %lld min v %@",
+      "new": "Delší čekání: %lld min na zastávce %@",
+      "reason": "Ortsname ohne Beugung",
+      "context": "LongerWait:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lost to delays",
+      "old": "Ztraceno zpožděním",
+      "new": "Čas ztracený kvůli zpoždění",
+      "reason": "Zeitverlust",
+      "context": "YearReviewView:310"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Made for every day.",
+      "old": "Udělaná pro každý den.",
+      "new": "Pro každodenní cestování.",
+      "reason": "Unklarer Genusbezug",
+      "context": "ReleaseStory:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Udělej z uloženého spojení dojíždění: Publit ti řekne, kdy vyrazit, a včas varuje před zpožděním.",
+      "new": "Nastavte si uložené spojení jako pravidelnou cestu. Publit vám řekne, kdy vyrazit, a včas vás upozorní na zpoždění.",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Mapová data © přispěvatelé OpenStreetMap. Cesty jsou přímé čáry přes nejbližší výtah, eskalátor nebo schody, ne trasa chodbami.",
+      "new": "Mapová data © přispěvatelé OpenStreetMap. Přímé čáry vedou přes nejbližší výtah, eskalátor nebo schody. Nezobrazují skutečnou trasu chodbami.",
+      "reason": "Wegführung",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something? Suggest it, or vote for what others want. No account needed.",
+      "old": "Něco chybí? Navrhněte to nebo hlasujte pro přání ostatních. Bez účtu.",
+      "new": "Chybí vám něco? Navrhněte to nebo hlasujte pro návrhy ostatních. Účet nepotřebujete.",
+      "reason": "Funktionsvorschläge"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Modes, walking and changes as tiles you tap, instead of long lists.",
+      "old": "Druhy dopravy, chůze a přestupy jako dlaždice na klepnutí místo dlouhých seznamů.",
+      "new": "Dopravní prostředky, pěší úseky a přestupy vyberete klepnutím na dlaždici místo procházení dlouhých seznamů.",
+      "reason": "Verkehrsmittel"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "V okolí umí dát první nejbližší odjezd a najde linky podle názvu.",
+      "new": "Na kartě „V okolí“ si můžete nechat zobrazit nejbližší odjezd jako první a hledat linky podle názvu.",
+      "reason": "Tab",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "V okolí je mapa.",
+      "new": "Na kartě „V okolí“ je teď mapa.",
+      "reason": "Tab",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Nové dojíždění",
+      "new": "Nová pravidelná cesta",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Next departure first",
+      "old": "Nejbližší odjezd první",
+      "new": "Nejdřív nejbližší odjezd",
+      "reason": "Wortstellung",
+      "context": "ModeFilterBar:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Bez GPS: Publit umisťuje vozidlo mezi zastávky podle jeho časů, takže tam, kde dopravce neposílá živé časy, může být mimo.",
+      "new": "Bez GPS odhaduje Publit polohu vozidla mezi zastávkami podle časů jízdy. Pokud dopravce neposílá údaje v reálném čase, může být poloha nepřesná.",
+      "reason": "Echtzeit und Position",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No account and no tracking: a random ID on this device marks your votes. The wish list does not store addresses.",
+      "old": "Bez účtu a bez sledování: vaše hlasy označuje náhodné ID v tomto zařízení. Seznam neukládá adresy.",
+      "new": "Bez účtu a bez sledování. Vaše hlasy označuje náhodné ID v tomto zařízení. Seznam návrhů neukládá adresy.",
+      "reason": "Funktionsvorschläge",
+      "context": "WishesView:82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Žádné spojení není plně pokryté tvými jízdenkami. Změň je v možnostech trasy, abys viděl(a) všechna.",
+      "new": "Nenašli jsme spojení, na kterém by vaše jízdenky platily po celou cestu. Pokud chcete zobrazit všechna spojení, změňte výběr jízdenek v nabídce „Možnosti trasy“.",
+      "reason": "Anrede und Gültigkeit",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Žádná spojení v rámci vašeho limitu chůze %lld min. Delší chůze v Možnostech trasy může najít víc.",
+      "new": "Nenašli jsme spojení, kde by vám cesta pěšky zabrala nanejvýš %lld min. Zkuste v nabídce „Možnosti trasy“ prodloužit čas na chůzi.",
+      "reason": "Fußweggrenze",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No lift between these floors is mapped. Ask staff or check the signs.",
+      "old": "Mezi těmito podlažími není zmapován žádný výtah. Zeptejte se personálu nebo sledujte značení.",
+      "new": "Na plánku není mezi těmito podlažími vyznačený žádný výtah. Zeptejte se personálu nebo sledujte značení.",
+      "reason": "Fehlender Eintrag",
+      "context": "StationPlanView:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Žádné jiné spojení nedorazí včas.",
+      "new": "S žádným jiným spojením nedorazíte včas.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No route with line %@ found.",
+      "old": "Nenalezen žádný spoj s linkou %@.",
+      "new": "Nenašli jsme spojení s linkou %@.",
+      "reason": "Verbindung",
+      "context": "PlanModel:562"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No second vehicle next to you on the live map.",
+      "old": "Žádné druhé vozidlo vedle vás na živé mapě.",
+      "new": "Na mapě v reálném čase se vedle vás už nezobrazuje druhé vozidlo.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:255"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No settings match your search.",
+      "old": "Hledání neodpovídá žádné nastavení.",
+      "new": "Hledanému výrazu neodpovídá žádné nastavení.",
+      "reason": "Wortstellung",
+      "context": "SettingsView:204"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Při oddálení už přes město nevedou zbloudilé rovné čáry.",
+      "new": "Při oddálení mapy se už přes město nezobrazují chybné rovné čáry.",
+      "reason": "Kartenfehler"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Žádná chůze k zastávce, kde začínáte nebo stojíte.",
+      "new": "Pokud už jste na výchozí zastávce, trasa nezahrnuje cestu pěšky na tuto zastávku.",
+      "reason": "Sinn des Fußwegs",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Na toto místo nebyla včas nalezena žádná cesta. Vyber jinou zastávku.",
+      "new": "Nenašli jsme spojení, se kterým na toto místo dorazíte včas. Vyberte jinou zastávku.",
+      "reason": "Rechtzeitige Ankunft statt rechtzeitiger Suche",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Odsud nevede žádná cesta do cíle. Vyber jinou zastávku.",
+      "new": "Z tohoto místa nevede žádná trasa do cíle. Vyberte jinou zastávku.",
+      "reason": "Anrede",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No wishes yet",
+      "old": "Zatím žádná přání",
+      "new": "Zatím žádné návrhy",
+      "reason": "Funktionsvorschläge",
+      "context": "WishesView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not possible in time from here. Start earlier or stay shorter.",
+      "old": "Odsud to včas nestihnete. Vyrazte dřív nebo zůstaňte kratší dobu.",
+      "new": "Odsud to nestihnete. Vyrazte dřív nebo zkraťte zastávku.",
+      "reason": "Doppelung",
+      "context": "SectionPlanStopViews:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not reliable here",
+      "old": "Tady nespolehlivé",
+      "new": "Zde nejsou údaje spolehlivé",
+      "reason": "Datenabdeckung",
+      "context": "CoverageBanner:22"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Oznámení od Publitu, třeba o změně jízdního řádu, nahoře v Poblíž.",
+      "new": "Nahoře na kartě „V okolí“ najdete oznámení od Publitu, třeba o změně jízdního řádu.",
+      "reason": "Tab",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Na spuštěné cestě Publit znovu kontroluje každý přestup podle živých časů a upozorní vás i s alternativami, když začne být nepravděpodobný.",
+      "new": "Po zahájení cesty Publit znovu prověří každý přestup podle údajů v reálném čase. Pokud vám přípoj pravděpodobně ujede, upozorní vás a nabídne jiné spojení.",
+      "reason": "Anschluss und Echtzeit",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "Cestou na zastávku Publit ukáže jiné spojení, které dorazí dříve.",
+      "new": "Cestou na zastávku vám Publit ukáže jiné spojení, se kterým dorazíte dřív.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Jedno velké tlačítko dole a spoje podle jízdního řádu. Táhněte pro porovnání.",
+      "new": "Dole je jedno velké tlačítko a spojení jsou seřazená podle času odjezdu. Porovnáte je tažením prstu.",
+      "reason": "Sortierung und Geste",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Jedna minuta přímo v aplikaci: Publit ti ukáže důležitá místa a ty si je vyzkoušíš. Kdykoli můžeš přeskočit.",
+      "new": "Během minuty vám Publit ukáže nejdůležitější funkce přímo v aplikaci a vy si je vyzkoušíte. Prohlídku můžete kdykoli přeskočit.",
+      "reason": "Anrede und Onboarding",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Jedno klepnutí domů nebo do práce, odkudkoli. Nastav je teď nebo kdykoli později.",
+      "new": "Jedním klepnutím najdete odkudkoli cestu domů nebo do práce. Obě adresy můžete nastavit hned nebo kdykoli později.",
+      "reason": "Anrede und Adressen",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Only routes with this line",
+      "old": "Jen spoje s touto linkou",
+      "new": "Jen spojení s touto linkou",
+      "reason": "Verbindung",
+      "context": "PlanQuickFilters:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Jednou otevřete Publit na iPhonu, aby se sem dostaly vaše jízdenky.",
+      "new": "Otevřete Publit na iPhonu, aby se jízdenky přenesly do hodinek.",
+      "reason": "Uhr",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Otevři jízdu v trase a vyber jinou zastávku nebo libovolné místo k přestupu; Publit odtud naplánuje další cestu.",
+      "new": "V trase otevřete spoj a zvolte jinou zastávku nebo libovolné místo k přestupu. Publit odtud naplánuje zbytek cesty.",
+      "reason": "Anrede",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap kreslí mapu stanic s linkami a vozidly; mapy tras a jízd zůstávají v Mapách Apple. Obrázky mapy přicházejí z openstreetmap.org, který vidí vaši IP adresu a oblast, na kterou se díváte.",
+      "new": "Mapa zastávek s linkami a vozidly využívá OpenStreetMap. Mapy tras a jízd dál používají Mapy Apple. Mapové podklady se načítají ze serveru openstreetmap.org, který vidí vaši IP adresu a zobrazenou oblast.",
+      "reason": "Kartenname und Daten",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Over 10 min late",
+      "old": "Přes 10 min zpoždění",
+      "new": "Zpoždění přes 10 min",
+      "reason": "Zeitangabe",
+      "context": "TravelStatsSections:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "PDF, image or Wallet pass",
+      "old": "PDF, obrázek nebo karta Wallet",
+      "new": "PDF, obrázek nebo karta z Peněženky",
+      "reason": "App-Name",
+      "context": "PassImportView:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Park & Ride už nejede autem skoro celou cestu.",
+      "new": "S Park & Ride už nepojedete autem skoro celou cestu.",
+      "reason": "Fahrgast statt Funktion fährt",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Vyber start, cíl a čas: dnes večer, příští týden, přes hranice. Vlaky, autobusy, tramvaje a trajekty v jednom hledání.",
+      "new": "Vyberte výchozí místo, cíl a čas. Cestu si naplánujete na dnešní večer i na příští týden, třeba i přes hranice. Vlaky, autobusy, tramvaje a trajekty najdete v jednom vyhledávání.",
+      "reason": "Anrede und Satzbau",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Naplánovat kolem této jízdenky",
+      "new": "Plánovat podle této jízdenky",
+      "reason": "Ticket als Grundlage",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan for later",
+      "old": "Plánuj dopředu",
+      "new": "Naplánujte si cestu na později",
+      "reason": "Anrede",
+      "context": "GuidedTour:64"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Plánuj po úsecích a u každého vyber, jak pojedeš a který spoj vezmeš.",
+      "new": "Plánujte po úsecích a pro každý si vyberte způsob dopravy i konkrétní spoj.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections.",
+      "old": "Plánuj po úsecích.",
+      "new": "Plánujte po úsecích.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Plán ukáže jen spoje, které jedou touto linkou.",
+      "new": "Na kartě „Plánovat“ uvidíte jen spojení s touto linkou.",
+      "reason": "Tab",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Please describe the wish in at least 6 characters.",
+      "old": "Popište přání aspoň 6 znaky.",
+      "new": "Popište svůj návrh alespoň šesti znaky.",
+      "reason": "Funktionsvorschläge und Kasus",
+      "context": "WishesView:177"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit kontroluje druh vlaku a kde každá jízda začíná a končí. Turistické a horské dráhy, příplatky a jednotlivé výjimky nejsou zahrnuty; v případě pochybností se zeptej dopravce.",
+      "new": "Publit ověřuje druh vlaku a výchozí i cílovou stanici každého spoje. Nezohledňuje turistické a horské dráhy, příplatky ani jednotlivé výjimky. V případě pochybností se zeptejte dopravce.",
+      "reason": "Anrede",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit nenašel stanice této jízdenky. Zkontrolujte Odkud a Kam na jízdence nebo plánujte po úsecích sami.",
+      "new": "Publit nenašel stanice uvedené na jízdence. Zkontrolujte na ní údaje „Odkud“ a „Kam“ nebo si cestu naplánujte sami po úsecích.",
+      "reason": "Feldnamen",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Publit neví, kde jste. Povolte polohu v Nastavení nebo zadejte místo v akci.",
+      "new": "Publit neví, kde jste. V Nastavení povolte přístup k poloze nebo zadejte místo přímo v akci.",
+      "reason": "Standortzugriff",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "Publit v CarPlay a iCloud udržuje tvá zařízení v souladu.",
+      "new": "Publit v CarPlay a synchronizace vašich zařízení přes iCloud.",
+      "reason": "Anrede und Synchronisierung",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit se otevře s odjezdy této zastávky; Hotovo pokračuje do V okolí.",
+      "new": "Po spuštění ukáže Publit odjezdy z této zastávky. Klepnutím na „Hotovo“ přejdete na kartu „V okolí“.",
+      "reason": "Tab und Schaltfläche"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit si to zde zapamatuje a anonymně odešle, aby byl tip přesnější.",
+      "new": "Publit uloží vaši odpověď v tomto zařízení a anonymně ji odešle, aby mohl doporučení zpřesnit.",
+      "reason": "Datenweitergabe",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Stáhněte seznam v Okolí hodně dolů a pusťte: mapa stanic se zase otevře, jak má.",
+      "new": "Na kartě „V okolí“ stáhněte seznam hodně dolů a pusťte ho. Mapa zastávek se zase otevře, jak má.",
+      "reason": "Tab und Kartenname",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Stáhněte seznam v části „V okolí“ hodně dolů a pusťte: mapa stanic se otevře přímo z mapy nahoře.",
+      "new": "Na kartě „V okolí“ stáhněte seznam hodně dolů a pusťte ho. Mapa zastávek se otevře přímo z horní mapy.",
+      "reason": "Tab und Kartenname",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Radius (m)",
+      "old": "Okruh (m)",
+      "new": "Poloměr (m)",
+      "reason": "Radius",
+      "context": "PublitIntents:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Regional KlimaTickets",
+      "old": "Regionální KlimaTickety",
+      "new": "Regionální jízdenky KlimaTicket",
+      "reason": "Produktname",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Jízda, přestup a další jízda mají každá svou kartu. Listuj tahem prstu, s minutami do tvé zastávky a k přípoji.",
+      "new": "Každý spoj i přestup má vlastní kartu. Přejetím prstem zjistíte, kolik minut zbývá do vaší zastávky i do odjezdu přípoje.",
+      "reason": "Anrede und Kongruenz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route to %@",
+      "old": "Trasa do %@",
+      "new": "Trasa do cíle %@",
+      "reason": "Ortsname ohne Beugung",
+      "context": "PublitIntents:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Spoje jsou podle jízdního řádu, další den je označen.",
+      "new": "Spojení jsou seřazená podle jízdního řádu. Spojení na další den jsou označená.",
+      "reason": "Sortierung",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes for your ticket",
+      "old": "Trasy pro tvou jízdenku",
+      "new": "Spojení pro vaši jízdenku",
+      "reason": "Anrede",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes for your ticket.",
+      "old": "Spoje pro vaši jízdenku.",
+      "new": "Spojení pro vaši jízdenku.",
+      "reason": "Verbindung",
+      "context": "ReleaseStory:232"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Trasy se už občas nenačítají donekonečna.",
+      "new": "Načítání tras už se nezasekává.",
+      "reason": "Ladevorgang",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "Spoje v jiný den ukazují datum a barvu dne v týdnu.",
+      "new": "U spojení na jiný den uvidíte datum i barvu příslušného dne v týdnu.",
+      "reason": "Verbindung",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "Spojení v jiný den ukazují datum a každý den v týdnu má svou barvu.",
+      "new": "U spojení na jiný den uvidíte datum. Každý den v týdnu má vlastní barvu.",
+      "reason": "Verbindung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Trasy používají jen jízdy, které tvé jízdenky pokrývají, např. žádný ICE s Deutschlandticketem.",
+      "new": "V trase jsou jen spoje, ve kterých platí vaše jízdenky. Například s jízdenkou Deutschlandticket se vlaky ICE nezobrazí.",
+      "reason": "Anrede und Gültigkeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Spojení, která už odjela, jsou označená.",
+      "new": "Spojení, u kterých už první spoj odjel, jsou označená.",
+      "reason": "Fahrzeug statt Route fährt ab",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save as commute",
+      "old": "Uložit jako dojíždění",
+      "new": "Uložit jako pravidelnou cestu",
+      "reason": "Pendelstrecke",
+      "context": "ItineraryDetailView:329"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Ukládejte zastávky z tabule odjezdů, linky z jízdy, spojení z Plánování nebo přidejte místa přes +.",
+      "new": "Zastávky uložíte z odjezdové tabule, linky z detailu jízdy a spojení z karty „Plánovat“. Místa přidáte tlačítkem +.",
+      "reason": "Tab",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Uložená místa, linky a spojení, vaše nastavení a jízdenky na každém iPhonu a iPadu s vaším Apple účtem. Jde to přes váš vlastní iCloud, ne přes Publit.",
+      "new": "Uložená místa, linky a spojení, vaše nastavení a jízdenky na každém iPhonu a iPadu s vaším účtem Apple. Synchronizace probíhá přes váš vlastní iCloud, nikoli přes Publit.",
+      "reason": "Kontoname und Synchronisierung",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Uložené pěší trasy si drží cestu místo přímky.",
+      "new": "Uložené pěší úseky se místo přímky zobrazují se skutečným průběhem trasy.",
+      "reason": "Wegführung",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Hledání tam, kde máte palec.",
+      "new": "Vyhledávání na dosah palce.",
+      "reason": "Daumenreichweite",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Second",
+      "old": "Druhý",
+      "new": "Druhá",
+      "reason": "Ordnungszahl passend zum weiblichen Begriff für den Kurzbefehl im Widget",
+      "context": "ShortcutsWidget:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Úsek %lld: ponechané spojení už nestihnete.",
+      "new": "Úsek %lld: spojení, které jste si ponechali, už nestihnete.",
+      "reason": "Satzbau",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Send wish",
+      "old": "Odeslat přání",
+      "new": "Odeslat návrh",
+      "reason": "Funktionsvorschlag",
+      "context": "WishesView:39"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Set up a commute",
+      "old": "Nastavit dojíždění",
+      "new": "Nastavit pravidelnou cestu",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Zkratky jsou také v Okolí, ve widgetech a v aplikaci Zkratky.",
+      "new": "Zkratky najdete také na kartě „V okolí“, ve widgetech a v aplikaci Zkratky.",
+      "reason": "Tab"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show all routes",
+      "old": "Zobrazit všechny spoje",
+      "new": "Zobrazit všechna spojení",
+      "reason": "Verbindung",
+      "context": "PlanQuickFilters:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Provázej mě",
+      "new": "Ukázat aplikaci",
+      "reason": "Onboarding",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show routes",
+      "old": "Zobrazit spoje",
+      "new": "Zobrazit spojení",
+      "reason": "Verbindung",
+      "context": "PlanQuickFilters:49"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show the wishes",
+      "old": "Zobrazit přání",
+      "new": "Zobrazit návrhy",
+      "reason": "Funktionsvorschläge"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Ukáže nejlepší cesty odsud na jedno z uložených míst s odjezdem hned.",
+      "new": "Ukáže nejlepší spojení z vaší aktuální polohy na jedno z uložených míst, pokud vyrazíte hned.",
+      "reason": "Abfahrt jetzt",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Plynulejší mapa stanic",
+      "new": "Plynulejší mapa zastávek",
+      "reason": "Kartenname",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Spusť trasu a Publit tě provede: zpoždění, nástupiště, přestupy a kde vystoupit, i na zamčené obrazovce a na Apple Watch.",
+      "new": "Spusťte trasu a Publit vám ukáže zpoždění, čísla kolejí, přestupy i místo výstupu, a to i na zamčené obrazovce a na Apple Watch.",
+      "reason": "Anrede und Gleis",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "Mapa stanic se znovu otevírá",
+      "new": "Mapa zastávek se znovu otevírá",
+      "reason": "Kartenname",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them.",
+      "old": "Plány stanic pocházejí z OpenStreetMap. Zapněte v Nastavení „Čísla výstupů z OpenStreetMap“, aby se načetly.",
+      "new": "Plány stanic pocházejí z OpenStreetMap. Aby se načetly, zapněte v Nastavení volbu „Čísla východů z OpenStreetMap“.",
+      "reason": "Optionsname",
+      "context": "StationPlanView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations around you, and a beam that shows which way you're facing.",
+      "old": "Stanice kolem vás a paprsek, který ukazuje, kam se díváte.",
+      "new": "Zastávky ve vašem okolí a paprsek, který ukazuje, kam se díváte.",
+      "reason": "Kartenbegriff",
+      "context": "ReleaseStory:229"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Stanice, linky a vozidla v pohybu živě, od tvé ulice po vlaky přes hranice.",
+      "new": "Zastávky, linky a pohyb vozidel v reálném čase, od vaší ulice až po mezinárodní vlaky.",
+      "reason": "Anrede und Echtzeit",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay on board",
+      "old": "Zůstaňte sedět",
+      "new": "Zůstaňte ve vozidle",
+      "reason": "Auch für stehende Fahrgäste",
+      "context": "LiveTripChanges:46"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Step-free (lifts only)",
+      "old": "Bezbariérově (jen výtahy)",
+      "new": "Bez schodů (jen výtahy)",
+      "reason": "Stufenfrei statt pauschal barrierefrei",
+      "context": "StationPlanView:98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Zastávky z Transitous. Adresy a místa z OpenStreetMap a Map Apple, takže se najdou i čísla domů. Co napíšete a okolí jdou do Applu, stejně jako u mapy.",
+      "new": "Zastávky pocházejí z Transitous, adresy a místa z OpenStreetMap a Map Apple. Najdete tak i čísla domů. Stejně jako u mapy se společnosti Apple odesílá zadaný text a oblast kolem vás.",
+      "reason": "Datenweitergabe",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Zastávky po cestě, tvoje jízda na zamčené obrazovce, tvoje jízdenky přímo v aplikaci. Většina začala jako tvoje přání. Děkujeme.",
+      "new": "Zastávky po cestě, vaše jízda na zamčené obrazovce a jízdenky přímo v aplikaci. Většina novinek vznikla z vašich návrhů. Děkujeme.",
+      "reason": "Anrede und Funktionsvorschläge"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops nearby in Shortcuts and Siri, with a radius you choose.",
+      "old": "Zastávky v okolí ve Zkratkách a Siri, v okruhu podle vás.",
+      "new": "Ve Zkratkách a Siri najdete zastávky v okruhu, který si sami zvolíte.",
+      "reason": "Umkreis",
+      "context": "ReleaseStory:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Přetáhni jízdu pro další nebo jinou cestu.",
+      "new": "Přejeďte prstem po spoji a zobrazí se další spoj nebo jiná trasa.",
+      "reason": "Anrede und Wischgeste",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take exit %1$@ towards %2$@",
+      "old": "Použijte východ %1$@ směr %2$@",
+      "new": "Použijte východ %1$@ (směr %2$@)",
+      "reason": "Richtung",
+      "context": "WalkGuide:30"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the next one",
+      "old": "Jet dalším",
+      "new": "Jet dalším spojem",
+      "reason": "Fehlender Bezug",
+      "context": "ItineraryDetailView:1160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap + to add one.",
+      "old": "Klepni na + a přidej jízdenku.",
+      "new": "Klepnutím na + přidáte jízdenku.",
+      "reason": "Anrede",
+      "context": "GuidedTour:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap To and enter a destination.",
+      "old": "Klepni na „Kam“ a zadej cíl.",
+      "new": "Klepněte na „Kam“ a zadejte cíl.",
+      "reason": "Anrede",
+      "context": "GuidedTour:66"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Klepněte na jízdenku: Publit skryje jízdy, které nepokrývá.",
+      "new": "Klepněte na jízdenku a Publit skryje spoje, ve kterých neplatí.",
+      "reason": "Gültigkeit",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Klepni na řádek a nastav ho.",
+      "new": "Klepnutím na řádek nastavíte adresu.",
+      "reason": "Anrede und Bezugswort",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a station to open it.",
+      "old": "Klepni na stanici a otevři ji.",
+      "new": "Klepnutím na zastávku otevřete její přehled.",
+      "reason": "Anrede",
+      "context": "GuidedTour:58"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the field to try it.",
+      "old": "Klepni na pole a vyzkoušej to.",
+      "new": "Klepněte na pole a vyzkoušejte si to.",
+      "reason": "Anrede",
+      "context": "GuidedTour:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Klepni na tlačítko mapy a otevři ji.",
+      "new": "Mapu otevřete klepnutím na tlačítko mapy.",
+      "reason": "Anrede",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+      "old": "Klepni na tramvaj vedle „Kam teď?“, vyber vozidlo, ve kterém sedíš, a plánuj odtud.",
+      "new": "Klepněte na ikonu tramvaje vedle „Kam teď?“, vyberte vozidlo, kterým jedete, a naplánujte si cestu odtud.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Testers asked",
+      "old": "Přání testerů",
+      "new": "Na návrh testerů",
+      "reason": "Funktionsvorschläge",
+      "context": "ReleaseStoryView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Thanks! Your wish is in.",
+      "old": "Díky! Vaše přání je zapsané.",
+      "new": "Děkujeme! Váš návrh jsme zaznamenali.",
+      "reason": "Funktionsvorschlag",
+      "context": "WishesView:168"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "Mapa z okolí všude",
+      "new": "Mapa z karty „V okolí“ v celé aplikaci",
+      "reason": "Tab",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Pohled na město ukazuje všechny autobusy klidně v pozadí. Místa bez dat o jízdních řádech řeknou, co chybí.",
+      "new": "V městském zobrazení jsou všechny autobusy nenápadně na pozadí. V místech bez jízdních řádů se dozvíte, jaké údaje chybějí.",
+      "reason": "Satzbau"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Živá jízda ukazuje tvoje nástupiště a řádek říká, jak čerstvé jsou časy.",
+      "new": "Při sledování cesty uvidíte číslo koleje i údaj o tom, kdy se časy naposledy aktualizovaly.",
+      "reason": "Anrede und Gleis",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "Mapa je z OpenStreetMap (Nastavení → Mapa). Styly, 3D, místa a doprava jsou pro Mapy Apple.",
+      "new": "Mapa pochází z OpenStreetMap (Nastavení → Mapa). Styly mapy, 3D zobrazení, místa a dopravní situace jsou dostupné jen v Mapách Apple.",
+      "reason": "Verfügbarkeit",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Mapa vyplní obrazovku a odjezdy jsou v panelu, který vytáhnete nahoru, s vyhledáváním vždy nahoře. Vypnuto: jen seznam.",
+      "new": "Mapa zabírá celou obrazovku. Panel s odjezdy vytáhnete nahoru. Pole „Kam teď?“ zůstává vždy nahoře. Po vypnutí této volby se zobrazí jen seznam.",
+      "reason": "Feldname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The nearest departures are %@ away, about %lld min on foot.",
+      "old": "Nejbližší odjezdy jsou %@ daleko, asi %lld min pěšky.",
+      "new": "K nejbližšímu spoji je to %@, asi %lld min pěšky.",
+      "reason": "Entfernung",
+      "context": "Reach:110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departure at the stop nearest to you or at a saved stop.",
+      "old": "Nejbližší odjezd z nejbližší nebo uložené zastávky.",
+      "new": "Příští odjezd z nejbližší nebo uložené zastávky.",
+      "reason": "Doppelung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departures at the stop nearest to you.",
+      "old": "Nejbližší odjezdy z nejbližší zastávky.",
+      "new": "Příští odjezdy z nejbližší zastávky.",
+      "reason": "Doppelung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Železniční síť na jedné mapě, tvoje cesta na první pohled a data, která nespleteš. Hodně z toho vzešlo z tvé zpětné vazby. Díky.",
+      "new": "Železniční síť na jedné mapě, vaše cesta na první pohled a přehledná data odjezdů. Řada novinek vznikla díky vašim podnětům. Děkujeme.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Tento spoj tam nestaví včas, proto je zobrazena jiná cesta.",
+      "new": "Tento spoj tam nedorazí včas, proto se zobrazuje jiná trasa.",
+      "reason": "Ankunft",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride on your ticket",
+      "old": "Jízda na vaší jízdence",
+      "new": "Spoj uvedený na jízdence",
+      "reason": "Fahrkarteneintrag",
+      "context": "SectionPlanSectionViews:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Plán stanice se znovu otevře, když pustíš.",
+      "new": "Když seznam pustíte, mapa zastávek se znovu otevře.",
+      "reason": "Anrede und Kartenname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "Mapa stanic se opět spolehlivě otevírá.",
+      "new": "Mapa zastávek se opět spolehlivě otevírá.",
+      "reason": "Kartenname",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "Stanice kolem tebe s nejbližšími odjezdy, vždy aktuální. Klepni na stanici pro celou odjezdovou tabuli.",
+      "new": "Zastávky ve vašem okolí s aktuálními odjezdy. Klepnutím na zastávku zobrazíte celou odjezdovou tabuli.",
+      "reason": "Anrede und Haltestellen",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Cesta až k této jízdě zůstává, jak je. Od nové zastávky Publit hledá další cestu.",
+      "new": "Trasa až k nástupu do tohoto spoje se nemění. Z nově zvolené zastávky Publit vyhledá spojení dál.",
+      "reason": "Umstieg",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The wish list is not reachable right now. Please try again later.",
+      "old": "Seznam přání teď není dostupný. Zkuste to později.",
+      "new": "Seznam návrhů teď není dostupný. Zkuste to později.",
+      "reason": "Funktionsvorschläge",
+      "context": "WishesView:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Tyto trasy obsahují dlouhou chůzi: až %lld min na zastávku nebo ze zastávky.",
+      "new": "Na těchto trasách vás čeká delší cesta pěšky, až %lld min na zastávku nebo ze zastávky.",
+      "reason": "Fußweg",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This e-mail address does not look right. Leave the field empty or check it, please.",
+      "old": "Tato e-mailová adresa nevypadá správně. Nech pole prázdné, nebo ji prosím zkontroluj.",
+      "new": "Tato e-mailová adresa nevypadá správně. Nechte pole prázdné nebo adresu zkontrolujte.",
+      "reason": "Anrede",
+      "context": "WishesView:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This file is not a Wallet pass Publit can read.",
+      "old": "Tento soubor není karta Wallet, kterou Publit umí přečíst.",
+      "new": "Publit nedokáže z tohoto souboru načíst kartu pro Peněženku.",
+      "reason": "App-Name",
+      "context": "WalletPassImport:12"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This wish already exists – just vote for it.",
+      "old": "Toto přání už existuje – stačí pro něj hlasovat.",
+      "new": "Tento návrh už v seznamu je. Stačí pro něj hlasovat.",
+      "reason": "Funktionsvorschlag",
+      "context": "WishesView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tickets on Apple Watch",
+      "old": "Jízdenky v Apple Watch",
+      "new": "Jízdenky na Apple Watch",
+      "reason": "Präposition",
+      "context": "SettingsCategory:60"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tickets on the watch are turned off in the Publit settings on your iPhone.",
+      "old": "Jízdenky na hodinkách jsou vypnuté v nastavení Publit na iPhonu.",
+      "new": "V nastavení aplikace Publit na iPhonu jsou jízdenky na hodinkách vypnuté.",
+      "reason": "Kasus",
+      "context": "WatchTicketsView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "To my flight",
+      "old": "K mému letu",
+      "new": "Cesta na letiště",
+      "reason": "Weg zum Flug",
+      "context": "FlightViews:60"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Too late at %@",
+      "old": "Pozdě v %@",
+      "new": "%@ – dorazíte příliš pozdě",
+      "reason": "Ortsname ohne Beugung",
+      "context": "SectionPlanView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Train to %@",
+      "old": "Vlak do %@",
+      "new": "Vlak směr %@",
+      "reason": "Ortsname ohne Beugung",
+      "context": "FlightViews:47"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Vlaky a linky vypadají jako na nádraží: S-Bahn modře, Railjety červeně a mapa sedí s označením linky.",
+      "new": "Vlaky a linky mají stejné barvy jako na nádraží. S-Bahn je modrý a vlaky Railjet červené. Barvy na mapě odpovídají označení linek.",
+      "reason": "Farbbezug"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Cesty v čase",
+      "new": "Vývoj počtu cest",
+      "reason": "Statistik statt Zeitreisen",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Cesty, které jezdíte často, se objeví v Uložených jako pravidelná cesta k nastavení. Zůstává ve vašem zařízení.",
+      "new": "Časté cesty najdete na kartě „Uložené“, kde je můžete nastavit jako pravidelné. Údaje zůstávají ve vašem zařízení.",
+      "reason": "Tab und Daten",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Cesty, kilometry, čas, který tě stála zpoždění, a tvůj rok v kostce, jen v tvém telefonu.",
+      "new": "Cesty, kilometry, čas ztracený kvůli zpoždění a váš rok v kostce, jen ve vašem telefonu.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Jízdy, linky a stanice ukazují vás se směrem pohledu, zastávky podle jména a tlačítko polohy.",
+      "new": "Na mapách jízd, linek a zastávek uvidíte svou polohu a směr pohledu, názvy zastávek i tlačítko polohy.",
+      "reason": "Blickrichtung",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Zadej adresu, zastávku nebo místo. Publit najde cestu odtud, kde jsi, s odjezdem hned teď.",
+      "new": "Zadejte adresu, zastávku nebo místo. Publit najde spojení z vaší aktuální polohy s odjezdem hned teď.",
+      "reason": "Anrede",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Až dvě hodiny předem Publit hledá spojení: „Vyrazte v …“ deset minut před odchodem a oznámení, když má zpoždění nebo nejede. Zůstává ve vašem zařízení.",
+      "new": "Publit vyhledá spojení až dvě hodiny předem. Deset minut před odchodem vám pošle upozornění „Vyrazte v …“. Upozorní vás také na zpoždění nebo zrušení spoje. Údaje zůstávají ve vašem zařízení.",
+      "reason": "Hinweise und Daten",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Vídeň a jízdenky spolkových zemí používají jen jízdy ve svém regionu.",
+      "new": "S jízdenkami VOR, Vídně a jednotlivých spolkových zemí se zobrazí jen spoje v příslušném regionu.",
+      "reason": "Gültigkeit",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wallet passes and your own ticket",
+      "old": "Karty Wallet a vlastní jízdenka",
+      "new": "Karty z Peněženky a vlastní jízdenka",
+      "reason": "App-Name",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Varování dřív, než přestup uteče",
+      "new": "Upozornění, že vám hrozí zmeškání přípoje",
+      "reason": "Anschluss",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Welcome to Publit",
+      "old": "Vítej v Publitu",
+      "new": "Vítejte v Publitu",
+      "reason": "Anrede",
+      "context": "OnboardingView:52"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Když je spoj před vámi zrušen, přestup asi nevyjde nebo cesta nabírá zpoždění, Publit hledá lepší cestu z dalších zastávek a řekne vám, kdy s ní dorazíte.",
+      "new": "Když je některý z dalších spojů zrušený, hrozí vám zmeškání přípoje nebo máte zpoždění, Publit vyhledá lepší spojení z dalších zastávek a ukáže vám čas příjezdu.",
+      "reason": "Anschluss und Satzbezug",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wishes",
+      "old": "Přání",
+      "new": "Návrhy",
+      "reason": "Funktionsvorschläge",
+      "context": "WishesView:79"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wishes not reachable",
+      "old": "Přání nejsou dostupná",
+      "new": "Návrhy nejsou dostupné",
+      "reason": "Funktionsvorschläge",
+      "context": "WishesView:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With a Deutschlandticket you get all regional routes.",
+      "old": "S Deutschlandticketem dostanete všechny regionální spoje.",
+      "new": "S jízdenkou Deutschlandticket uvidíte všechna regionální spojení.",
+      "reason": "Gültigkeit und Produktname",
+      "context": "ReleaseStory:252"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "S volbou „Příjezd do“ už Plánování neukáže trasu, která vede z cíle zpět na start.",
+      "new": "S volbou „Příjezd do“ už karta „Plánovat“ nenabízí spojení opačným směrem z cíle zpět do výchozího místa.",
+      "reason": "Tab",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Uvidíš, když jsou živé časy zastaralé.",
+      "new": "Poznáte, když údaje v reálném čase přestanou být aktuální.",
+      "reason": "Anrede und Echtzeit",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can take this tour again any time in Settings.",
+      "old": "Tuto prohlídku můžeš kdykoli zopakovat v Nastavení.",
+      "new": "Tuto prohlídku můžete kdykoli zopakovat v Nastavení.",
+      "reason": "Anrede",
+      "context": "GuidedTour:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Jeli jste tudy %lld dní, obvykle s příjezdem do %@. Publit vám řekne, kdy vyrazit a kdy je zpoždění.",
+      "new": "Počet dní, kdy jste tudy jeli: %lld. Obvykle přijíždíte do %@. Publit vám může říct, kdy vyrazit, a upozornit vás na zpoždění.",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "Tvůj %@ je uložený v Jízdenkách.",
+      "new": "Jízdenku %@ najdete na kartě „Jízdenky“.",
+      "reason": "Anrede und Genus",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your address, found.",
+      "old": "Vaše adresa, nalezena.",
+      "new": "Vaše adresa se našla.",
+      "reason": "Satzbau",
+      "context": "ReleaseStory:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Váš přestup v %@ asi nestihnete",
+      "new": "Přestup na zastávce %@ nejspíš nestihnete",
+      "reason": "Ortsname ohne Beugung",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Přestup v %@ možná nestihnete.",
+      "new": "Přestup na zastávce %@ možná nestihnete.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute",
+      "old": "Tvoje dojíždění",
+      "new": "Vaše pravidelná cesta",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "CommuteViews:299"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Tvé dojíždění pod dohledem.",
+      "new": "Vaše pravidelná cesta pod kontrolou.",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "Váš spoj v %@ je zrušen",
+      "new": "Přípoj na zastávce %@ je zrušený",
+      "reason": "Anschluss",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "Váš spoj v %@ je zrušen – klepněte pro jiná spojení",
+      "new": "Přípoj na zastávce %@ je zrušený. Klepnutím zobrazíte jiná spojení.",
+      "reason": "Anschluss",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Spoj v %@ asi nestihnete – %lld alternativ",
+      "new": "Přípoj na zastávce %@ nejspíš nestihnete. Další možnosti: %lld",
+      "reason": "Anschluss und Zahlenform",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Spoj v %@ asi nestihnete – klepněte pro jiná spojení",
+      "new": "Přípoj na zastávce %@ nejspíš nestihnete. Klepnutím zobrazíte jiná spojení.",
+      "reason": "Anschluss",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "Tvůj e-mail (nepovinné)",
+      "new": "Váš e-mail (nepovinné)",
+      "reason": "Anrede",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "Tvůj e-mail není veřejný: vidí ho jen Elija, aby se mohl doptat, jak to myslíš. Smaže se nejpozději po 12 měsících.",
+      "new": "Váš e-mail není veřejný. Vidí ho jen Elija, aby se vás mohl zeptat na podrobnosti. Adresa se smaže nejpozději po 12 měsících.",
+      "reason": "Anrede",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own statistics.",
+      "old": "Tvoje vlastní statistiky.",
+      "new": "Vaše vlastní statistiky.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own town comes first in the place search.",
+      "old": "Tvoje vlastní město je ve vyhledávání míst první.",
+      "new": "Při hledání míst se jako první zobrazí vaše město.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Tvoje jízda zůstává na zamčené obrazovce i na Apple Watch a upozornění přijde zastávku před tou tvou.",
+      "new": "Vaše jízda zůstává na zamčené obrazovce i na Apple Watch. Upozornění přijde jednu zastávku před výstupem.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "Tvoje statistika a tvůj rok v kostce, spočítané v tvém zařízení.",
+      "new": "Vaše statistiky a váš rok v kostce se počítají ve vašem zařízení.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "Statistiky se plní, když ukládáte nebo spouštíte cesty. Počítá se každá skončená cesta.",
+      "new": "Statistiky se aktualizují, když ukládáte nebo spouštíte cesty. Počítá se každá dokončená cesta.",
+      "reason": "Statistik",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Tvoje jízdenky, vestavěné.",
+      "new": "Vaše jízdenky přímo v aplikaci.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip at a glance.",
+      "old": "Tvoje cesta na první pohled.",
+      "new": "Vaše cesta na první pohled.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Tvoje cesta v dlaždicích, každý autobus na mapě a linky ve svých barvách. Většina vznikla z tvé zpětné vazby. Děkujeme.",
+      "new": "Vaše cesta na dlaždicích, každý autobus na mapě a linky ve svých barvách. Většina novinek vznikla díky vašim podnětům. Děkujeme.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Tvoje jízda v dlaždicích, každý autobus na mapě, linky ve vlastních barvách a tvoje vlastní statistika. Většina vzešla z vaší zpětné vazby. Díky.",
+      "new": "Vaše cesta na dlaždicích, každý autobus na mapě, linky ve svých barvách a vaše vlastní statistiky. Většina novinek vznikla díky vašim podnětům. Děkujeme.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles.",
+      "old": "Tvoje cesta v dlaždicích.",
+      "new": "Vaše cesta na dlaždicích.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Tvoje cesta teď sleduje %1$@, který odjel v %2$@. Příjezd: %3$@.",
+      "new": "Publit teď sleduje spoj %1$@ s odjezdem v %2$@. Příjezd v %3$@.",
+      "reason": "Verfolgter Zug und Anrede",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "Vaše aktualizace, vysvětlená",
+      "new": "Přehled novinek v aktualizaci",
+      "reason": "Satzbau",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Oddal mapu a uvidíš železniční síť a dálkové vlaky živě přes hranice. Nastavení → Mapa skryje linky nebo vozidla.",
+      "new": "Oddalte mapu a uvidíte železniční síť a pohyb dálkových vlaků v reálném čase i za hranicemi. Linky nebo vozidla můžete skrýt v Nastavení → Mapa.",
+      "reason": "Anrede und Echtzeit",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "iPad: map reaches the top",
+      "old": "iPad: mapa až nahoru",
+      "new": "iPad: mapa až k hornímu okraji",
+      "reason": "Bildschirmrand",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "„Už sedím uvnitř“ najde tvé vozidlo, i když má zpoždění.",
+      "new": "Funkce „Už sedím uvnitř“ najde váš spoj, i když má zpoždění.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to ${place} in ${applicationName}",
+      "old": "Trasa do ${place} v ${applicationName}",
+      "new": "Trasa do cíle ${place} v aplikaci ${applicationName}",
+      "reason": "Orts- und App-Name"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me to ${place} with ${applicationName}",
+      "old": "Dovez mě do ${place} s ${applicationName}",
+      "new": "Naplánuj mi cestu do cíle ${place} v aplikaci ${applicationName}",
+      "reason": "Orts- und App-Name"
+    }
+  ]
+}
