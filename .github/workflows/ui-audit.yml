@@ -17,6 +17,19 @@ on:
         required: false
 
 jobs:
+  devices:
+    if: contains(github.event.head_commit.message, '[layout-devices]')
+    name: Simulator device types
+    runs-on: xcode-27
+    timeout-minutes: 5
+    steps:
+      - name: Check Xcode for iPhone Duo and available runtimes
+        run: |
+          xcodebuild -version
+          xcrun simctl list devicetypes
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+          xcrun simctl help
   shots:
     name: UI audit (${{ matrix.device }}, ${{ matrix.scheme }})
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ui-audit]')
