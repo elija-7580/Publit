@@ -9,6 +9,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 ## Paritätsprüfung vom 26.12.2026
 
 [Matrix und Reihenfolge](../docs/android-parity.md), Basis 28fca84. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Offene Fälle stehen in Zeilen 355–379. Noch kein Freigabetest auf Handy oder Uhr.
+- 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

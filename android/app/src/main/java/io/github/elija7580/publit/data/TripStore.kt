@@ -50,7 +50,13 @@ class TripStore(dir: File) {
         val lostTime: List<LostTime.Entry> = emptyList(),
         /** "Your statistics": every trip that is over (rides, distance, country), on the device only. */
         val travelLog: List<TravelLog.Entry> = emptyList(),
-    )
+    ) {
+        fun current(now: Instant): SavedTrip? {
+            val eligible = trips.filter { it.endTime.plusSeconds(300) >= now }
+            return eligible.firstOrNull { it.id == activeId }
+                ?: eligible.filter { it.startTime.minusSeconds(LIVE_LEAD) <= now }.minByOrNull { it.startTime }
+        }
+    }
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
     private val ser = ListSerializer(SavedTrip.serializer())
@@ -122,16 +128,11 @@ class TripStore(dir: File) {
     fun past(now: Instant = Instant.now()) = trips.filter { it.endTime < now }.sortedByDescending { it.startTime }
 
     /** The trip for the live bar: the one started by hand, otherwise one under way or leaving within 30 min. */
-    fun current(now: Instant = Instant.now()): SavedTrip? {
-        _state.value.activeId?.let(::trip)?.let { t ->
-            if (t.endTime.plusSeconds(300) >= now && t.startTime.minusSeconds(3 * 3600) <= now) return t
-        }
-        return trips.filter { it.startTime.minusSeconds(LIVE_LEAD) <= now && it.endTime.plusSeconds(300) >= now }.minByOrNull { it.startTime }
-    }
+    fun current(now: Instant = Instant.now()): SavedTrip? = state.value.current(now)
 
     fun saved(it: Itinerary): SavedTrip? {
         val key = matchKey(it)
-        return trips.firstOrNull { t -> t.itinerary.id == it.id || matchKey(t.itinerary) == key }
+        return trips.firstOrNull { t -> (it.id.isNotEmpty() && t.itinerary.id == it.id) || matchKey(t.itinerary) == key }
     }
 
     @Synchronized fun save(it: Itinerary, from: String, to: String): SavedTrip {

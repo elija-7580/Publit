@@ -800,11 +800,9 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
     var hiddenId by remember { mutableStateOf(prefs.getString("liveBarHiddenTrip", "") ?: "") }
     val state by store.state.collectAsStateWithLifecycle()
     val now by androidx.compose.runtime.produceState(java.time.Instant.now()) { while (true) { kotlinx.coroutines.delay(15_000); value = java.time.Instant.now() } }
-    val active = state.activeId?.let { id -> state.trips.firstOrNull { it.id == id } }
-        ?.takeIf { it.endTime.plusSeconds(300) >= now && it.startTime.minusSeconds(3 * 3600) <= now }
     // A started trip always shows, also when its bar was hidden before it was started (iOS build 99).
     val trip = io.github.elija7580.publit.data.LiveBar.shown(
-        active ?: state.trips.filter { t -> t.startTime.minusSeconds(1800) <= now && t.endTime.plusSeconds(300) >= now }.minByOrNull { it.startTime },
+        state.current(now),
         state.activeId, hiddenId) ?: return
     // Live times every 90 s while the app is open.
     if (client != null) LaunchedEffect(trip.id) {
@@ -816,7 +814,7 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
         }
     }
     val it = trip.itinerary
-    val started = active?.id == trip.id
+    val started = state.activeId == trip.id
     val status = io.github.elija7580.publit.data.TripStatus.at(now, it, countdown = !started)
     val leg = it.transitLegs.firstOrNull { l -> l.endTime > now }
     val total = maxOf(it.endTime.epochSecond - it.startTime.epochSecond, 60).toFloat()
