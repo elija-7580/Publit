@@ -283,6 +283,17 @@ final class WatchSyncTests: XCTestCase {
         XCTAssertEqual(state.snapshot.trips.first?.endTime, it.endTime)
     }
 
+    func testLateRefreshDoesNotReplaceAReroutedTripOnTheWatch() throws {
+        let old = try XCTUnwrap(plan("plan_muc").itineraries.first)
+        let new = try XCTUnwrap(plan("plan").itineraries.first)
+        let now = Date(timeIntervalSince1970: 1000)
+        var state = WatchState(received: WatchSnapshot(sentAt: now, trips: [trip("a", old)]))
+        XCTAssertTrue(state.receive(WatchSnapshot(sentAt: now.addingTimeInterval(5), trips: [trip("a", new)])))
+        state.update(tripId: "a", itinerary: old, at: now.addingTimeInterval(10))
+        XCTAssertEqual(state.snapshot.trip("a")?.itinerary.routeKey, new.routeKey)
+        XCTAssertNil(state.snapshot.trip("a")?.refreshedAt)
+    }
+
     func testRefreshOfATripSavedOnTheWatchUpdatesTheRequest() throws {
         let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
         var delayed = it
@@ -292,6 +303,35 @@ final class WatchSyncTests: XCTestCase {
         state.update(tripId: "w", itinerary: delayed, at: .now)
         XCTAssertEqual(state.pending.first?.trip?.itinerary.endTime, delayed.endTime)
         XCTAssertEqual(state.snapshot.trips.first?.endTime, delayed.endTime)
+    }
+
+    func testLateRefreshDoesNotReplaceNewerTimesForTheSameRoute() throws {
+        let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let original = trip("a", it, saved: now)
+        var state = WatchState(received: WatchSnapshot(sentAt: now, trips: [original]))
+        var newer = original
+        newer.itinerary.endTime.addTimeInterval(120)
+        newer.refreshedAt = now.addingTimeInterval(5)
+        XCTAssertTrue(state.receive(WatchSnapshot(sentAt: now.addingTimeInterval(6), trips: [newer])))
+        state.update(tripId: "a", itinerary: it, replacing: original, at: now.addingTimeInterval(10))
+        XCTAssertEqual(state.snapshot.trip("a")?.endTime, newer.endTime)
+        XCTAssertEqual(state.snapshot.trip("a")?.refreshedAt, newer.refreshedAt)
+    }
+
+    func testPhoneConfirmationKeepsNewerTimesFromPendingWatchSave() throws {
+        let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let original = trip("a", it, saved: now)
+        let save = WatchIntent.saveTrip(original, now: now)
+        var state = WatchState(pending: [save])
+        var delayed = it
+        delayed.endTime.addTimeInterval(120)
+        state.update(tripId: "a", itinerary: delayed, at: now.addingTimeInterval(5))
+        XCTAssertTrue(state.receive(WatchSnapshot(sentAt: now.addingTimeInterval(6), trips: [original], acks: [save.id])))
+        XCTAssertTrue(state.pending.isEmpty)
+        XCTAssertEqual(state.snapshot.trip("a")?.endTime, delayed.endTime)
+        XCTAssertEqual(state.snapshot.trip("a")?.refreshedAt, now.addingTimeInterval(5))
     }
 
     func testStateSurvivesTheFile() throws {

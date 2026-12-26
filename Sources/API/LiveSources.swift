@@ -85,6 +85,7 @@ extension LiveSource {
 
     /// Covers the ride and is worth asking about it now.
     func asks(_ ride: LiveRide, now: Date) -> Bool {
+        guard !OfflineAnswers.isOffline(ride.tripId) else { return false }
         let nothingToAdd = onlyWithoutLive && ride.live && !(fillsTracks && ride.noTrack)
         return !nothingToAdd && ride.scheduled < now.addingTimeInterval(horizon) && covers(ride)
     }
@@ -208,6 +209,16 @@ enum LiveMatch {
 // MARK: Merging
 
 enum LiveMerge {
+    /// Keep a live platform from Transitous. When accepting a correction, take the
+    /// timetable platform along so the board and the route can both show the change.
+    static func applyPlatform(_ current: String?, planned: String?, to place: inout Place, replacing: Bool) {
+        guard let track = TransitLabels.clean(current), replacing || TransitLabels.clean(place.track) == nil else { return }
+        place.track = track
+        if TransitLabels.clean(place.scheduledTrack) == nil {
+            place.scheduledTrack = TransitLabels.clean(planned)
+        }
+    }
+
     static func merge(_ leg: Leg, _ fix: LiveFix) -> Leg {
         var l = leg
         if !leg.realTime {
@@ -235,14 +246,8 @@ enum LiveMerge {
                 l.cancelled = true
                 l.liveSource = fix.source
             }
-            if fix.hasTimes, let t = fix.track, !t.isEmpty { l.from.track = t }
         }
-        // A platform where Transitous has none, also beside its own live time.
-        if TransitLabels.clean(l.from.track) == nil, let t = fix.track, !t.isEmpty {
-            l.from.track = t
-            // With the planned one beside it, a change of platform shows as one ("Platform changed (was 7)").
-            if TransitLabels.clean(l.from.scheduledTrack) == nil, let p = TransitLabels.clean(fix.plannedTrack) { l.from.scheduledTrack = p }
-        }
+        applyPlatform(fix.track, planned: fix.plannedTrack, to: &l.from, replacing: !leg.realTime && fix.hasTimes)
         l.alerts = adding(fix.alerts, to: leg.alerts)
         return l
     }
@@ -310,12 +315,8 @@ enum LiveMerge {
                 s.liveSource = fix.source
             }
             if fix.cancelled { s.cancelled = true; s.liveSource = fix.source }
-            if fix.hasTimes, let t = fix.track, !t.isEmpty { s.place.track = t }
         }
-        if TransitLabels.clean(s.place.track) == nil, let t = fix.track, !t.isEmpty {
-            s.place.track = t
-            if TransitLabels.clean(s.place.scheduledTrack) == nil, let p = TransitLabels.clean(fix.plannedTrack) { s.place.scheduledTrack = p }
-        }
+        applyPlatform(fix.track, planned: fix.plannedTrack, to: &s.place, replacing: !st.realTime && fix.hasTimes)
         s.place.alerts = adding(fix.alerts, to: st.place.alerts)
         return s
     }
@@ -462,6 +463,7 @@ enum LiveOverlay {
     /// answer within milliseconds), then, only if some rides were still being asked, again within
     /// `budget` with theirs. Before, the whole board waited up to `budget` on every load in Austria.
     static func applyInStages(_ res: StopTimesResponse, now: Date = Date(), budget: TimeInterval = 2,
+                              lookup: ([LiveRide], Date, TimeInterval) async -> (fixes: [LiveRide: LiveFix], complete: Bool) = lookupChecked,
                               show: @MainActor (StopTimesResponse) async -> Void) async {
         guard enabled else { await show(res); return }
         var rides: [LiveRide] = []
@@ -471,13 +473,16 @@ enum LiveOverlay {
             if wanted(r, now: now), rides.count < 40, seen.insert(r).inserted { rides.append(r) }
         }
         guard !rides.isEmpty else { await show(res); return }
-        let first = await lookupChecked(rides, now: now, budget: min(quickBudget, budget))
+        let first = await lookup(rides, now, min(quickBudget, budget))
         await show(merged(res, first.fixes, now: now))
         guard !first.complete, !Task.isCancelled else { return }
-        // The same rides again: finished ones come from the sources' caches, running ones join their request.
-        let rest = await lookupChecked(rides, now: now, budget: max(budget - quickBudget, 0.5))
-        guard !Task.isCancelled, rest.fixes.count > first.fixes.count else { return }
-        await show(merged(res, rest.fixes, now: now))
+        // Keep the first corrections even if the second lookup only returns other rides.
+        let remaining = rides.filter { first.fixes[$0] == nil }
+        guard !remaining.isEmpty else { return }
+        let rest = await lookup(remaining, now, max(budget - quickBudget, 0.5))
+        guard !Task.isCancelled, !rest.fixes.isEmpty else { return }
+        let all = first.fixes.merging(rest.fixes) { early, _ in early }
+        await show(merged(res, all, now: now))
     }
 
     private static func merged(_ res: StopTimesResponse, _ fixes: [LiveRide: LiveFix], now: Date) -> StopTimesResponse {

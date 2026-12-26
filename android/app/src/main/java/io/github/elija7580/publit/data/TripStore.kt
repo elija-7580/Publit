@@ -172,16 +172,41 @@ class TripStore(dir: File) {
 
     @Synchronized fun setFollowLive(id: String, on: Boolean) = set(trips.map { if (it.id == id) it.copy(followLive = on) else it })
 
-    /** Replace the stored route with a fresh real-time version. */
-    @Synchronized fun update(id: String, with: Itinerary) = set(trips.map { if (it.id == id) it.copy(itinerary = with, refreshedAt = Instant.now()) else it })
+    /** A refresh may omit fares and walking instructions. Only borrow them for matching legs. */
+    private fun mergeRefresh(old: Itinerary, fresh: Itinerary): Itinerary {
+        if (old.legs.size != fresh.legs.size) return fresh
+        fun sameStop(a: Place, b: Place) = if (a.stopId != null && b.stopId != null) a.stopId == b.stopId
+            else a.coordinate == b.coordinate
+        fun matches(a: Leg, b: Leg) = a.mode == b.mode && a.tripId == b.tripId &&
+            sameStop(a.from, b.from) && sameStop(a.to, b.to)
+        val keepFares = fresh.fareTransfers == null && old.fareTransfers != null &&
+            fresh.legs.indices.all { matches(old.legs[it], fresh.legs[it]) }
+        val legs = fresh.legs.mapIndexed { i, leg ->
+            val previous = old.legs[i]
+            val keepWalk = !leg.isTransit && matches(previous, leg)
+            leg.copy(
+                fareTransferIndex = if (keepFares) previous.fareTransferIndex else leg.fareTransferIndex,
+                effectiveFareLegIndex = if (keepFares) previous.effectiveFareLegIndex else leg.effectiveFareLegIndex,
+                steps = if (keepWalk) leg.steps ?: previous.steps else leg.steps,
+                legGeometry = if (keepWalk && (leg.legGeometry?.mapPoints?.size ?: 0) < 2 &&
+                    (previous.legGeometry?.mapPoints?.size ?: 0) >= 2) previous.legGeometry else leg.legGeometry
+            )
+        }
+        return fresh.copy(legs = legs, fareTransfers = if (keepFares) old.fareTransfers else fresh.fareTransfers)
+    }
 
-    /**
-     * The same, but only while the trip still holds the route with the ID `expected` (the one a live refresh was asked
-     * for). False when the trip is gone or holds another route by now (rerouted, or refreshed meanwhile).
-     */
+    /** The same vehicle may already have newer times, even under the same itinerary ID. */
+    @Synchronized fun updateIfCurrent(requested: SavedTrip, with: Itinerary): Boolean {
+        val current = trip(requested.id) ?: return false
+        if (current.refreshedAt != requested.refreshedAt || current.itinerary.routeKey != requested.itinerary.routeKey) return false
+        return updateIfCurrent(requested.id, requested.itinerary.id, with)
+    }
+
     @Synchronized fun updateIfCurrent(id: String, expected: String, with: Itinerary): Boolean {
-        if (trip(id)?.itinerary?.id != expected) return false
-        update(id, with)
+        val current = trip(id) ?: return false
+        if (current.itinerary.id != expected) return false
+        val updated = current.copy(itinerary = mergeRefresh(current.itinerary, with), refreshedAt = Instant.now())
+        set(trips.map { if (it.id == id) updated else it })
         return true
     }
 

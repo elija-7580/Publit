@@ -13,6 +13,22 @@ import Foundation
 enum ActivityCue: Equatable, Sendable {
     case leave, departs, getOff, arrive
 
+    /// What fits even in the minimal island, where there is no headline to explain the time.
+    enum Display: Equatable {
+        case cancelled, stops(Int), timer(ActivityCue, Date), clock(Date)
+    }
+
+    static func display(phase: String, nextEvent: Date, legTime: Date?, boarding: Bool, arrival: Date,
+                        stopsLeft: Int?, now: Date) -> Display {
+        if phase == "cancelled" { return .cancelled }
+        if let target = pick(phase: phase, nextEvent: nextEvent, legTime: legTime, boarding: boarding,
+                             arrival: arrival, now: now) {
+            if target.cue == .getOff, let stopsLeft { return .stops(stopsLeft) }
+            return .timer(target.cue, target.at)
+        }
+        return .clock(arrival)
+    }
+
     /// The countdown at `now`: the first of the planned event, the vehicle's time and the arrival that is
     /// still ahead. Nil once all are over (the clock time is shown then).
     static func pick(phase: String, nextEvent: Date, legTime: Date?, boarding: Bool, arrival: Date,

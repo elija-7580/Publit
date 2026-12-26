@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit
 
+import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.LiveMap
 import io.github.elija7580.publit.data.LiveTripMemory
@@ -10,6 +11,9 @@ import io.github.elija7580.publit.data.SegmentStop
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TripLive
 import io.github.elija7580.publit.data.TripSegment
+import io.github.elija7580.publit.live.LiveFix
+import io.github.elija7580.publit.live.LiveOverlay
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -97,6 +101,81 @@ class TripLiveTest {
         assertEquals("2", out.from.track)
         assertEquals(at(0), out.from.departure)
         assertFalse(out.realTime)
+    }
+
+    @Test fun openingBoardDeparturePreservesBothPlatformsAndProtectsLiveTracks() {
+        val board = departure("A", "a", 0, 3, "4", "11", "VRR")
+        val trip = leg(listOf(stop("A", "a", 0), stop("B", "b", 30)))
+        val corrected = TripLive.merge(trip, board, LiveTripMemory())
+        assertEquals("4", corrected.from.track)
+        assertEquals("11", corrected.from.scheduledTrack)
+        val live = leg(listOf(stop("A", "a", 0, 2, "PREDICTED", "5", "8"), stop("B", "b", 30)))
+        val own = TripLive.merge(live, board, LiveTripMemory())
+        assertEquals("5", own.from.track)
+        assertEquals("8", own.from.scheduledTrack)
+    }
+
+    @Test fun wholeTripCancellationSurvivesOpeningTheDeparture() {
+        val trip = leg(listOf(stop("A", "a", 0), stop("B", "b", 30)))
+        val board = departure("A", "a", 0, null)
+        val out = TripLive.merge(trip, board.copy(tripCancelled = true), LiveTripMemory())
+        assertEquals(true, out.from.cancelled)
+        assertEquals(true, out.cancelled)
+        val skipped = board.copy(place = board.place.copy(cancelled = true))
+        val local = TripLive.merge(trip, skipped, LiveTripMemory())
+        assertEquals(true, local.from.cancelled)
+        assertFalse(local.cancelled == true)
+    }
+
+    @Test fun lateLookupCannotReplaceNewerTripOrMapDelay() {
+        val memory = LiveTripMemory()
+        val fresh = TripLive.Known(stopName = "B", scheduled = at(10), expected = at(15))
+        memory.note(fresh, "trip", at(6))
+        memory.note(TripLive.Known(stopName = "B", scheduled = at(10), expected = at(11)), "trip", at(5))
+        memory.note(TripLive.Known(stopName = "A", scheduled = at(0), expected = at(2)), "trip", at(4))
+        assertEquals(fresh, memory.known("trip", at(7)).first())
+        assertEquals(fresh, memory.delays(at(7))["trip"])
+    }
+
+    @Test fun earlierStopEstimateDoesNotEraseLaterStopCorrection() {
+        val trip = leg(listOf(stop("A", "a", 0), stop("B", "b", 10), stop("C", "c", 30)))
+        val newer = TripLive.Known(stopName = "B", scheduled = at(10), expected = at(15))
+        val earlier = TripLive.Known(stopName = "A", scheduled = at(0), expected = at(2))
+        val out = TripLive.merge(trip, listOf(newer, earlier))
+        assertEquals(at(2), out.from.departure)
+        assertEquals(at(15), out.allStops[1].departure)
+        assertEquals(at(35), out.to.arrival)
+    }
+
+    @Test fun secondBoardStageKeepsEarlyFixesAndAddsLateOnes() = runBlocking {
+        val rows = listOf(10L, 20L).map { departure("Essen", "de-DELFI_de:05113:9289", it, null) }
+        val times = mutableListOf<List<Instant>>()
+        LiveOverlay.applyStopTimesInStages(rows, now = t0, lookup = { rides, _, budget ->
+            val first = budget == LiveOverlay.QUICK_BUDGET
+            val ride = if (first) rides.first() else rides.last()
+            mapOf(ride to LiveFix(departure = ride.scheduled.plusSeconds(60), source = "")) to !first
+        }) { board -> times += board.map { it.departureTime } }
+        assertEquals(listOf(listOf(at(11), at(20)), listOf(at(11), at(21))), times)
+    }
+
+    @Test fun extraSourcesAcceptCancellationAndPlatformWithoutLiveTime() = runBlocking {
+        val ride = leg(listOf(stop("Essen", "de-DELFI_de:05113:9289", 0), stop("B", "b", 30)))
+        val trip = Itinerary(duration = 1800, startTime = at(0), endTime = at(30), legs = listOf(ride))
+        val memory = LiveTripMemory()
+        memory.note(TripLive.Known(stopName = "Essen", scheduled = at(0), expected = at(4)), "trip-1", at(0))
+        val platform = TripLive.withExtraSources(trip, at(1), memory) { r, _ ->
+            if (r.noTrack) LiveFix(track = "4", plannedTrack = "11", source = "VRR") else null
+        }.legs.first()
+        assertEquals("4", platform.from.track)
+        assertEquals("11", platform.from.scheduledTrack)
+        assertEquals(at(4), platform.from.departure)
+        val cancelled = TripLive.withExtraSources(trip, at(2), memory) { _, _ ->
+            LiveFix(cancelled = true, source = "VRR")
+        }.legs.first()
+        assertEquals(true, cancelled.from.cancelled)
+        assertFalse(cancelled.cancelled == true)
+        assertFalse(cancelled.realTime)
+        assertNull(memory.delays(at(2))["trip-1"])
     }
 
     @Test fun memoryCarriesBoardFixToTrip() {

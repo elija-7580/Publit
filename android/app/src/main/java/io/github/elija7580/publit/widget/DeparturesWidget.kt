@@ -74,6 +74,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import io.github.elija7580.publit.core.Fmt
+import io.github.elija7580.publit.data.WidgetDepartures
 import io.github.elija7580.publit.core.L10n
 
 // The departures widget (the iOS `DeparturesWidget`): next departures at a stop of your choice.
@@ -123,9 +124,9 @@ object DroidWidgets {
     /** Next departures as rows: line, colours, direction, time text. */
     suspend fun departures(context: Context, stopId: String): JSONObject? = try {
         val client = app(context).client
-        val list = io.github.elija7580.publit.data.StopTime.upcoming(client.departures(stopId, 20, 150).stopTimes)
+        val list = WidgetDepartures.upcoming(client.departures(stopId, 20, 150).stopTimes)
         val rows = JSONArray()
-        for (st in list.take(12)) {
+        for (st in list) {
             // The clock time, not "in 4 min": a widget is drawn again only every half hour or so, and a countdown
             // written at load time was wrong a minute later.
             val text = Fmt.time(st.departureTime, st.place.tz)
@@ -196,7 +197,7 @@ private fun WidgetContent(context: Context, widgetId: Int, stop: JSONObject?, da
             return@Column
         }
         val now = System.currentTimeMillis()
-        val upcoming = (0 until (rows?.length() ?: 0)).map { rows!!.getJSONObject(it) }.filter { it.optDouble("time") > now - 30_000 }
+        val upcoming = (0 until (rows?.length() ?: 0)).map { rows!!.getJSONObject(it) }.filter { WidgetDepartures.visible(it.optLong("time"), now) }
         val narrow = size.width < 180.dp
         val rowHeight = if (narrow) 40 else 26
         val room = ((size.height.value - 44) / rowHeight).toInt().coerceIn(1, 8)

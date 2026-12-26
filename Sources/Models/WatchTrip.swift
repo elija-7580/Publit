@@ -1,5 +1,23 @@
 import Foundation
 
+/// Rows for the watch's saved stop and nearby boards at a timeline tick.
+enum WatchBoard {
+    static func saved(_ times: [StopTime], at date: Date) -> [StopTime] {
+        Array(StopTime.upcoming(times, now: date).prefix(12))
+    }
+
+    static func nearby(_ groups: [StopGroup], at date: Date) -> [StopGroup] {
+        let current = groups.compactMap { group -> StopGroup? in
+            let upcoming = StopTime.upcoming(group.departures, now: date)
+            guard !upcoming.isEmpty else { return nil }
+            var shown = group
+            shown.departures = Array(upcoming.prefix(4))
+            return shown
+        }
+        return Array(current.prefix(6))
+    }
+}
+
 // What the Apple Watch needs of a trip, and how a trip is split into screens.
 // Pure logic, so it is tested with the rest of the core (Tests/WatchSyncTests.swift).
 

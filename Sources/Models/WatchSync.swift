@@ -204,9 +204,10 @@ struct WatchSnapshot: Codable, Sendable {
             return ComplicationStop(stopId: id, name: place.name, lat: place.lat, lon: place.lon,
                                     lines: Array((lines[id] ?? []).prefix(ComplicationData.lineLimit)))
         }
-        let started = activeTrip.map { [$0] } ?? []
-        let next = upcoming(now: now).filter { $0.id != activeTripId }
-        let trips = (started + next).prefix(ComplicationData.tripLimit).map { trip in
+        // A countdown cannot explain a cancelled connection. Keep it in the library, not on the face.
+        let started = activeTrip.flatMap { $0.itinerary.isCancelled ? nil : $0 }
+        let next = upcoming(now: now).filter { $0.id != activeTripId && !$0.itinerary.isCancelled }
+        let trips = ((started.map { [$0] } ?? []) + next).prefix(ComplicationData.tripLimit).map { trip in
             ComplicationTrip(id: trip.id, toName: trip.toName, start: trip.startTime, end: trip.endTime,
                              legs: trip.itinerary.legs.filter(\.isTransit).map { leg in
                                  ComplicationLeg(line: leg.lineName, mode: leg.mode, headsign: leg.shownDirection,
@@ -215,7 +216,7 @@ struct WatchSnapshot: Codable, Sendable {
                              })
         }
         return ComplicationData(stops: Array(stops.prefix(ComplicationData.stopLimit)), trips: Array(trips),
-                                activeTripId: activeTrip?.id)
+                                activeTripId: started?.id)
     }
 
     // MARK: Changes made on the watch
@@ -284,10 +285,12 @@ struct WatchState: Codable, Sendable {
     @discardableResult
     mutating func receive(_ new: WatchSnapshot) -> Bool {
         guard new.sentAt >= received.sentAt else { return false }
+        // The confirmation may still carry the times from before a pending save was refreshed.
+        let local = snapshot
         var merged = new
         for i in merged.trips.indices {
             let theirs = merged.trips[i]
-            guard let mine = received.trips.first(where: { $0.id == theirs.id }), let mineAt = mine.refreshedAt,
+            guard let mine = local.trip(theirs.id), let mineAt = mine.refreshedAt,
                   mineAt > (theirs.refreshedAt ?? theirs.savedAt),
                   mine.itinerary.routeKey == theirs.itinerary.routeKey else { continue }
             merged.trips[i].itinerary = mine.itinerary
@@ -299,17 +302,26 @@ struct WatchState: Codable, Sendable {
         return true
     }
 
-    /// The watch loaded fresh times for a trip.
-    mutating func update(tripId: String, itinerary: Itinerary, at date: Date) {
+    /// The phone may have changed the connection under the same saved ID during the request.
+    @discardableResult
+    mutating func update(tripId: String, itinerary: Itinerary, replacing original: SavedTrip? = nil, at date: Date) -> Bool {
+        let key = (original?.itinerary ?? itinerary).routeKey
+        func matches(_ trip: SavedTrip) -> Bool {
+            trip.id == tripId && trip.itinerary.routeKey == key
+        }
+        guard let current = snapshot.trip(tripId), matches(current) else { return false }
+        if let original, original.refreshedAt != current.refreshedAt { return false }
+        if let last = current.refreshedAt, date < last { return false }
         let slim = itinerary.forWatch()
-        if let i = received.trips.firstIndex(where: { $0.id == tripId }) {
+        if let i = received.trips.firstIndex(where: matches) {
             received.trips[i].itinerary = slim
             received.trips[i].refreshedAt = date
         }
-        for j in pending.indices where pending[j].kind == .saveTrip && pending[j].trip?.id == tripId {
+        for j in pending.indices where pending[j].kind == .saveTrip && pending[j].trip.map(matches) == true {
             pending[j].trip?.itinerary = slim
             pending[j].trip?.refreshedAt = date
         }
+        return true
     }
 
     /// Code pictures the state refers to (for cleaning up the others).

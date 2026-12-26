@@ -3,7 +3,7 @@
 // including on Linux CI. The iOS app itself is built from project.yml with XcodeGen.
 import PackageDescription
 
-let core = [
+var core = [
     "API/TransitousClient.swift",
     "API/ResponseCache.swift",
     "API/MapStopCache.swift",
@@ -145,6 +145,7 @@ let core = [
     "Util/Energy.swift",
     "Shared/NearbyBoard.swift",
     "Shared/ActivityCue.swift",
+    "Shared/TripActivityAttributes.swift",
     "CarPlay/CarPlayBoard.swift",
     "Util/ZipReader.swift",
     "Util/ReviewPrompt.swift",
@@ -162,6 +163,12 @@ let core = [
     "Tickets/WalletPassUpdates.swift",
     "Account/PublitAccount.swift",
 ]
+
+#if os(macOS)
+// macOS also builds the tests guarded by canImport(Compression) and canImport(SwiftUI).
+core += ["Stores/OfflineAreaStore.swift", "Stores/ICloudSync.swift", "Views/SettingsCategory.swift",
+         "Views/Components/RailDots.swift"]
+#endif
 
 let package = Package(
     name: "Publit",

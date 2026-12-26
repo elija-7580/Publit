@@ -40,6 +40,12 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 | 10 | Tickets, widget, Wear OS | Tickets/*, DroidWidget.kt, Android/wear | done: tickets as passes (on-device recognition with ML Kit + the full TicketTextParser, ZXing redraw, wallet, detail at full brightness, editor with field assignment, archive, trip tickets), widget (Glance), Wear OS (module `wear/`; the trip under way from the phone over Bluetooth LE (`watch/WatchLink` → `wear/PhoneLinkService`, Publit#242; before Publit#226 via the Data Layer item `/live-trip`): live screen `LiveTripActivity` with labelled countdown, vehicle, progress and stages, map `LiveMapActivity` (MapLibre, OpenFreeMap dark, legs in line colours, walks dotted, stops, own position; opens on the leg under way), an ongoing activity on the watch face, opens by itself when a trip starts and once each time the app comes to the front), operator logos (Wikidata/Wikimedia Commons, website icon fallback), Google Wallet export via services/google-wallet-signer (hidden until the repo variable WALLET_SIGNER_URL is set) |
 | 11 | Switch app ID to `io.github.elija7580.publit`, release signing, remove Skip port | – | app ID switched, Skip Gradle project and its workflow removed; open: Play upload key as CI secret (owner), then remove `Sources/` |
 
+## Live-Daten und Offline-Kopien (2026-12-26)
+
+- App und Wear OS lassen heruntergeladene Fahrten auf dem Gerät. Beim Zusammenführen bleiben geplantes und aktuelles Gleis sowie Ausfälle erhalten, auch wenn eine Meldung keine neue Uhrzeit enthält.
+- Nur erfolgreich gelesene Antworten gelangen in den Cache. Dynamische Offline-Kopien sind höchstens 24 Stunden, statische höchstens sieben Tage gültig. Ein erneuter Abruf aus dem Cache setzt das Alter der Tafel nicht zurück.
+- Späte Live-Antworten ersetzen weder einen neueren Standort noch die inzwischen aktualisierte oder umgeplante Fahrt. Wear OS prüft vor der Übernahme den Stand vom Telefon. Bei Ausfall und nach Ankunft endet der Countdown. Abfahrtswidgets wenden die 30 Sekunden Kulanz vor dem Zeilenlimit an.
+
 ## Kurz-Link beim Teilen einer Route (2026-12-18, iOS `ShortLinks`/`ShareSheet`)
 - `data/ShareLinks.kt` → `ShortLinks.route`: POST an `https://publit.eu/r` (Publit-core `services/links`), höchstens 3 s, sonst der lange `/open/#route?…`-Link; geteilt wird `publit.eu/r/xxxxxxx` mit Vorschau (Start → Ziel, Tag, Zeiten). `TripActionBar` teilt jetzt mit Betreff „Start → Ziel“. Test `ShortLinksTest`. Nicht am Gerät getestet.
 

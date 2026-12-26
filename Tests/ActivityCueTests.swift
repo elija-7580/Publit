@@ -45,4 +45,28 @@ final class ActivityCueTests: XCTestCase {
                        at(12).addingTimeInterval(20))
         XCTAssertNil(ActivityCue.staleDate(nextEvent: at(5), legTime: nil, arrival: at(10), now: at(11)))
     }
+
+    func testCancelledActivityDoesNotShowAScheduledArrivalInTheIsland() {
+        XCTAssertEqual(ActivityCue.display(phase: "cancelled", nextEvent: at(1), legTime: nil, boarding: false,
+                                           arrival: at(10), stopsLeft: nil, now: at(0)), .cancelled)
+    }
+
+    #if canImport(ActivityKit)
+    func testActivityLinksPreserveTheEntireSavedTripID() {
+        let id = "route/part%2F2?#"
+        let attributes = TripActivityAttributes(tripId: id, title: "Work", hasTicket: true)
+        XCTAssertEqual(DeepLink(url: attributes.tripURL), .trip(id))
+        XCTAssertEqual(DeepLink(url: attributes.ticketsURL), .tripTickets(id))
+    }
+    #endif
+
+    func testStopsLeftExpireWhenTheRideEnds() {
+        func value(_ minute: Double) -> ActivityCue.Display {
+            ActivityCue.display(phase: "riding", nextEvent: at(5), legTime: at(5), boarding: false,
+                                arrival: at(10), stopsLeft: 2, now: at(minute))
+        }
+        XCTAssertEqual(value(4), .stops(2))
+        XCTAssertEqual(value(5), .timer(.arrive, at(10)))
+        XCTAssertEqual(value(11), .clock(at(10)))
+    }
 }

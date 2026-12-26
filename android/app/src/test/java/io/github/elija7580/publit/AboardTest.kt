@@ -95,6 +95,15 @@ class AboardTest {
         assertNull(Aboard.known(late, LiveFix(cancelled = true, source = "ÖBB")))
     }
 
+    @Test fun boardingLookupKeepsPlatformChangeAndCancellation() {
+        val runs = Aboard.candidates(listOf(segment("late", -3.0, -1.0)), here, t0)
+        val fix = LiveFix(departure = t0, cancelled = true, track = "4", plannedTrack = "11", source = "ÖBB")
+        val known = requireNotNull(Aboard.known(runs.first(), fix))
+        assertEquals("4", known.track)
+        assertEquals("11", known.scheduledTrack)
+        assertTrue(known.cancelled)
+    }
+
     @Test fun pickingALateRunEstimatesItsDelay() {
         val list = Aboard.candidates(listOf(segment("late", -10.0, -8.0), segment("now", -1.0, 1.0, line = "S60")), here, t0)
         val k = Aboard.estimated(list.first { it.id == "late" })

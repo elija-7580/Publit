@@ -54,7 +54,7 @@ enum TripSession {
         if lastRefresh[trip.id].map({ now.timeIntervalSince($0) > 120 }) ?? true {
             lastRefresh[trip.id] = now
             if let fresh = try? await TripRefreshCoordinator.shared.refresh(route: trip.itinerary),
-               trips.update(trip.id, with: fresh, replacing: trip.itinerary), let updated = trips.trip(trip.id) {
+               trips.update(trip, with: fresh), let updated = trips.trip(trip.id) {
                 lastActivityUpdate[trip.id] = now
                 await follow(trip, to: updated)
                 return updated

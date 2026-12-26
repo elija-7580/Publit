@@ -103,9 +103,10 @@ struct WatchStopView: View {
                 if let notice = CoverageGuide.notice(at: place.coordinate) {
                     WatchCoverageNote(notices: [notice]).listRowBackground(Color.clear)
                 }
+                let upcoming = WatchBoard.saved(times, at: context.date)
                 if !loaded {
                     HStack { Spacer(); ProgressView(); Spacer() }.listRowBackground(Color.clear)
-                } else if times.isEmpty {
+                } else if upcoming.isEmpty {
                     if failed {
                         VStack(spacing: 8) {
                             WatchMessage(symbol: "wifi.exclamationmark", text: "Departures unavailable")
@@ -116,7 +117,7 @@ struct WatchStopView: View {
                         WatchMessage(symbol: "tram", text: "No departures nearby").listRowBackground(Color.clear)
                     }
                 }
-                ForEach(times.prefix(12)) { stopTime in
+                ForEach(upcoming) { stopTime in
                     NavigationLink(value: WatchRoute.departure(DepartureRef(stopTime))) {
                         WatchDepartureRow(stopTime: stopTime, now: context.date)
                     }
