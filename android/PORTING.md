@@ -44,6 +44,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 47, 282, 372 · Zielhaltestelle für Ersatzverbindungen, mit Koordinaten als Rückfall. GuideSearchTest prüft Wien, Salzburg und das Ende des Ladezustands bei erschöpftem Budget.
 - 202, 207 · Die Stationsauswahl behält das andere Ziel. PlanResetTest prüft erste Suche, Änderungen, Zurücksetzen und Tausch mit Zwischenhalten.
 - 153 · Der geteilte Text berücksichtigt den ausgewählten Steig. PlatformGroupingTest prüft alle drei Tafeln am Karlsplatz.
+- 359 · GuideCameraTest prüft die Rückkehr aus einer verschobenen Vorschau und den Fahrtfortschritt beim Wechsel in die Übersicht.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
