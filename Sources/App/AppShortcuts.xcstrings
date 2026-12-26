@@ -109,7 +109,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Следващи тръгвания в ${applicationName}"
+      "value": "Следващи заминавания в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -258,7 +258,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Следващи тръгвания от ${stop} в ${applicationName}"
+      "value": "Следващи заминавания от ${stop} в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -407,7 +407,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Тръгвания от ${stop} в ${applicationName}"
+      "value": "Заминавания от ${stop} в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -2046,7 +2046,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Маршрут към вкъщи с ${applicationName}"
+      "value": "Маршрут към дома с ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -3685,7 +3685,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Тръгвания близо до мен в ${applicationName}"
+      "value": "Заминавания близо до мен в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -3834,7 +3834,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Тръгвания наблизо в ${applicationName}"
+      "value": "Заминавания наблизо в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -3983,7 +3983,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Кога е следващото ми тръгване в ${applicationName}"
+      "value": "Кога е следващото ми заминаване в ${applicationName}"
      }
     },
     "zh-Hans": {

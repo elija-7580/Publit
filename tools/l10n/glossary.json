@@ -341,5 +341,38 @@
       "https://support.apple.com/sl-si/guide/watch/apd8d0b9c582/watchos",
       "https://support.apple.com/sl-si/guide/iphone/iph28f50d10d/27/ios/27"
     ]
+  },
+  "bg": {
+    "transfer / change": "прекачване",
+    "change (edit)": "Промени",
+    "track": "коловоз",
+    "platform": "перон",
+    "bus bay": "сектор",
+    "stop": "спирка",
+    "station (rail)": "гара",
+    "departure": "заминаване",
+    "departures (board)": "заминавания",
+    "arrival": "пристигане",
+    "delay": "закъснение",
+    "cancelled": "отменен",
+    "onward connection": "връзка",
+    "route / connection": "маршрут",
+    "ticket": "билет",
+    "pass (season ticket)": "абонаментна карта",
+    "line": "линия",
+    "live / real-time": "в реално време",
+    "timetable": "разписание",
+    "_sources": [
+      "https://live.bdz.bg/bg/pernik/departures",
+      "https://p.bdz.bg/www/t/a/tarifa-kor-kiem-16122026-pdf-5660.pdf#page=16",
+      "https://rail-infra.bg/upload/192/Naredba_55.pdf#page=41",
+      "https://www.tikos.centralnaavtogara.bg/index.php",
+      "https://council.sofia.bg/documents/d/guest/soa24-vk66-10290-bonev-borisov#page=1",
+      "https://support.apple.com/bg-bg/guide/watch/apd8d0b9c582/27/watchos/27"
+    ],
+    "train service": "курс",
+    "commute": "ежедневен маршрут",
+    "live ticket code": "динамичен код",
+    "watch complication": "добавка за циферблата"
   }
 }
