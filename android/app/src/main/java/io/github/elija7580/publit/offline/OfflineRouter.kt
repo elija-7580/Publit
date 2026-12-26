@@ -63,6 +63,25 @@ class OfflineRouter(val pack: OfflinePack) {
         return if (forward != null && backward != null) minOf(forward, backward) else forward ?: backward
     }
 
+    /** The last 24:xx / 48:xx trips are still valid beyond the final service date. Only at that
+     * boundary inspect actual services, so an expired file cannot answer a later "arrive by" query. */
+    fun covers(time: Long, day: Int): Boolean {
+        if (pack.covers(day)) return true
+        if (day <= pack.lastServiceDay || day - pack.lastServiceDay > 2 || pack.lastServiceDay < 0) return false
+        for (d in max(0, day - 2)..pack.lastServiceDay) {
+            val since = time - pack.startOfDay(d)
+            for (p in 0 until pack.patternCount) {
+                val last = pack.patternStops[p + 1] - pack.patternStops[p] - 1
+                if (last < 0) continue
+                for (t in pack.patternTrips[p + 1] - 1 downTo pack.patternTrips[p]) {
+                    if (seconds(t, last, 0) < since) break
+                    if (pack.runs(pack.tripService[t], d)) return true
+                }
+            }
+        }
+        return false
+    }
+
     // Search
 
     private class Day(val day: Int, val start: Int)
@@ -109,9 +128,10 @@ class OfflineRouter(val pack: OfflinePack) {
         // Time runs backwards for "arrive by": every time is negated, the calls of a pattern are read from the end.
         val back = q.arriveBy
         val today = pack.day(q.time)
+        if (q.within == null && !covers(q.time, today)) return emptyList()
         // Include 48:xx trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
         val lo = max(0, today - if (back) max(2, daysAhead) else 2)
-        val hi = minOf(pack.info.days - 1, today + if (back) 1 else max(1, daysAhead))
+        val hi = minOf(pack.lastServiceDay, today + if (back) 1 else max(1, daysAhead))
         if (lo > hi) return emptyList()
         val days = (lo..hi).map { Day(it, (pack.startOfDay(it) - q.time).toInt()) }
             .let { if (back) it.asReversed() else it }

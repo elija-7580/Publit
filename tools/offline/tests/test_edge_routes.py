@@ -3,11 +3,8 @@
 
 """Check both production routers and the independent reference against hand-computed UTC answers."""
 import argparse
-import base64
 from datetime import date, datetime
-import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 from zipfile import ZipFile
@@ -15,6 +12,8 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_packs
 from oracle import Network, Query
+from measure import measure
+from validate import invalid
 
 FIRST, DAYS = date(2027, 3, 22), 14
 AREA = dict(id="xx", country="AT", name="Edges", timezone="Europe/Vienna", sources=[])
@@ -48,6 +47,8 @@ def fixture(path):
     ride("O00:10 P00:20", "spring")
     ride("T48:30 Q48:45", "first")
     ride("L24:10 M24:20", "last")
+    trips.append("1,daily,gap\n")
+    times.extend(["gap,J,1,12:00:00,12:20:00,0,0\n", "gap,K,2,,,0,0\n", "gap,N,3,12:25:00,12:25:00,0,0\n"])
 
     with ZipFile(path, "w") as z:
         z.writestr("agency.txt", "agency_id,agency_name,agency_timezone\n1,Local,Europe/Vienna\n2,Channel,UTC\n")
@@ -85,6 +86,9 @@ CASES = [
     ("LM", "04-04 22:09", False, "04-04 22:20", 0),
     ("LM", "04-04 22:11", False, None, 0),
     ("AB", "04-10 06:00", True, None, 0),
+    ("JN", "03-22 11:20", False, "03-22 11:25", 0),  # untimed K is passed through
+    ("KN", "03-22 11:20", False, None, 0),
+    ("JK", "03-22 11:25", True, None, 0),
 ]
 
 
@@ -102,29 +106,26 @@ def check(folder, runners):
     _, sections = build_packs.build(AREA, [feed], FIRST, DAYS)
     pack.write_bytes(build_packs.serialise(sections))
 
-    lines = []
+    queries = []
     for pair, when, back, expected, limit in CASES:
         keys = ["edge_" + s for s in pair]
         q = Query(*(net.lookup[key] for key in keys), epoch(when), back, 120, limit)
         found = net.solve(q)
         assert found == epoch(expected), ("oracle", pair, when, expected, found)
-        ids = [base64.b64encode(k.encode()).decode() for k in keys]
-        lines.append("\t".join([*ids, str(q.epoch), str(int(back)), "120", str(limit)]) + "\n")
+        queries.append(q)
 
+    outputs, _ = measure(runners, pack, net, queries)
     previous = None
-    for name in ("swift-router", "kotlin-router"):
-        out = subprocess.check_output([runners / name, pack], input="".join(lines), text=True, timeout=60)
-        answers = [json.loads(row)["journeys"] for row in out.splitlines()]
-        for case, journeys in zip(CASES, answers, strict=True):
+    for name in ("swift", "kotlin"):
+        answers = [row["journeys"] for row in outputs[name]]
+        for case, q, journeys in zip(CASES, queries, answers, strict=True):
             pair, when, back, expected, limit = case
             best = (max((j["departure"] for j in journeys), default=None) if back else
                     min((j["arrival"] for j in journeys), default=None))
             assert best == epoch(expected), (name, case, journeys)
             for j in journeys:
-                rides = j["rides"]
-                assert 1 <= len(rides) <= limit + 1 and j["departure"] <= j["arrival"]
-                assert rides[0]["calls"][0][0] == "edge_" + pair[0] and rides[-1]["calls"][-1][0] == "edge_" + pair[1]
-                assert all(r["short"] == ("R" if pair == "FG" else "B") for r in rides)
+                reason = invalid(net, q, j)
+                assert reason is None, (name, case, reason, j)
         assert previous is None or previous == answers, "Swift and Kotlin differ"
         previous = answers
     print(len(CASES), "edge cases passed on GTFS, Swift and Kotlin")

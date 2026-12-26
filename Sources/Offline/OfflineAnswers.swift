@@ -125,12 +125,15 @@ struct OfflineAnswers: Sendable {
             guard parts.count == 2, let time = Int(parts[1]) else { return nil }
             (q.arriveBy, q.time, isFirstPage) = (parts[0] == "L", time, false)
         }
-        guard pack.covers(day: pack.day(of: Date(timeIntervalSince1970: TimeInterval(q.time)))) else { return nil }
+        let day = pack.day(of: date(q.time))
+        let spill = !pack.covers(day: day)
         let page = router.list(q, count: r.int("numItineraries") ?? 5)
+        let journeys = spill ? page.journeys.filter { pack.day(of: date($0.arrival - $0.egress.seconds)) >= day } : page.journeys
+        if spill && journeys.isEmpty { return nil }
         let later = q.arriveBy ? page.edge.map { $0 + 1 } : page.frontier
         let earlier = q.arriveBy ? page.frontier : page.edge.map { $0 - 1 }
         var direct: [Itinerary] = []
-        if isFirstPage, (r["directModes"] ?? "WALK").split(separator: ",").contains("WALK"), from.stopId == nil || to.stopId == nil || from.stopId != to.stopId {
+        if !spill, isFirstPage, (r["directModes"] ?? "WALK").split(separator: ",").contains("WALK"), from.stopId == nil || to.stopId == nil || from.stopId != to.stopId {
             let metres = from.point.distance(to: to.point), seconds = Int(metres * pace)
             if metres > 0, seconds <= r.int("maxDirectTime") ?? 1800 {
                 let start = asked ? q.time - seconds : q.time
@@ -138,7 +141,7 @@ struct OfflineAnswers: Sendable {
                                     legs: [walk(from: place(from), to: place(to), start: start, seconds: seconds, metres: metres)])]
             }
         }
-        return PlanResponse(direct: direct, itineraries: page.journeys.map { itinerary($0, from: from, to: to, pace: pace) },
+        return PlanResponse(direct: direct, itineraries: journeys.map { itinerary($0, from: from, to: to, pace: pace) },
                             previousPageCursor: earlier.map { stamp + "L:\($0)" }, nextPageCursor: later.map { stamp + "F:\($0)" })
     }
 
@@ -253,7 +256,7 @@ struct OfflineAnswers: Sendable {
     /// The route an ID stands for, built again (a saved trip asks for its live times every minute or two).
     private func itinerary(_ id: String) -> Itinerary? {
         let parts = id.dropFirst(stamp.count).split(separator: ";", omittingEmptySubsequences: false)
-        guard id.hasPrefix(stamp), parts.count == 4, let p = Int(parts[3]), p > 0, p <= 4334 else { return nil }
+        guard id.hasPrefix(stamp), parts.count == 4, let p = Int(parts[3]), p > 0, p <= Int(OfflineRouter.detour / 0.3 * 1000) else { return nil }
         let pace = Double(p) / 1000
         func end(_ s: Substring, _ name: String) -> (End, OfflineRouter.Access)? {
             let v = s.split(separator: ",")
@@ -313,7 +316,7 @@ struct OfflineAnswers: Sendable {
             stops = pack.stops(near: center, metres: Double(radius ?? 500)).map(\.stop)
         } else { return nil }
         let time = Int((r["time"].flatMap(DateParsing.parse) ?? now).timeIntervalSince1970)
-        guard pack.covers(day: pack.day(of: date(time))) else { return nil }
+        guard router.covers(time, day: pack.day(of: date(time))) else { return nil }
         let modes = modes(r["mode"])
         let window = r.int("window"), count = max(1, min(r.int("n") ?? 20, 1000))
         let found = calls(at: stops, from: time, window: window, count: count, modes: modes)

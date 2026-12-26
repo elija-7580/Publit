@@ -77,6 +77,14 @@ class BuilderTests(unittest.TestCase):
             data = read(invalid + ride("b"), "a,1,all,,\nb,1,all,,\n")
             self.assertEqual(departures(data, 0), [("b", 8 * 3600)])
 
+    def test_untimed_calls_are_pass_through_only_and_exclude_dwell(self):
+        data = read("a,alm,1,07:55:00,08:15:00,,\na,mue,2,,,,\na,tb,3,,,,\na,bh,4,08:20:00,08:40:00,,\n")
+        times = data["times"]
+        for col in ["arr", "dep"]:
+            self.assertEqual(times[col].to_list()[1:3], [29800, 29900])
+        _, sections = b.build(AREA, [data], mini.FIRST, mini.DAYS)
+        self.assertEqual(list(dict(sections)[35]), [0, 3, 3, 0])
+
     def test_copies_have_to_agree_at_intermediate_calls(self):
         original = read(ride("a"))
         for different in [ride("a", "tb"), ride("a", time="08:11:00"), ride("a", pickup="1"), ride("a", drop="1")]:

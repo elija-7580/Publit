@@ -109,8 +109,12 @@ final class OfflinePack: @unchecked Sendable {
         calendar.timeZone = tz
         local = calendar
         let first = info.firstDay.split(separator: "-").compactMap { Int($0) }
-        guard first.count == 3 else { throw Failure.damaged }
+        let last = info.validUntil.split(separator: "-").compactMap { Int($0) }
+        guard first.count == 3, last.count == 3,
+              let a = Self.gregorian.date(from: DateComponents(year: first[0], month: first[1], day: first[2])),
+              let b = Self.gregorian.date(from: DateComponents(year: last[0], month: last[1], day: last[2])) else { throw Failure.damaged }
         firstDate = (first[0], first[1], first[2])
+        lastServiceDay = min(info.days - 1, Int((b.timeIntervalSince(a) / 86_400).rounded()))
         text = try column(2, UInt8.self); textStart = try column(3, UInt32.self)
         stopLat = try column(10, Int32.self); stopLon = try column(11, Int32.self)
         stopName = try column(12, UInt32.self); stopPlatform = try column(13, UInt32.self)
@@ -219,7 +223,9 @@ final class OfflinePack: @unchecked Sendable {
         return Int(noon.timeIntervalSince1970) - 43_200
     }
 
-    func covers(day: Int) -> Bool { day >= 0 && day < info.days }
+    let lastServiceDay: Int
+
+    func covers(day: Int) -> Bool { day >= 0 && day <= lastServiceDay }
 
     /// The pattern a trip belongs to.
     func pattern(ofTrip trip: Int) -> Int {

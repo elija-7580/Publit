@@ -17,6 +17,7 @@ def earliest(q, walks, stop, arr, dep, flags, offset, owner, by_stop, begin, ser
     best = infinity
     queue = [(sign * q.epoch, 0, origin, 1)]
     seen = np.full((2, len(begin)-1, budget+1), infinity, dtype=np.int64)
+    pending = np.full((len(begin)-1, budget+1), infinity, dtype=np.int64)
     while queue:
         when, used, here, ready = heappop(queue)
         if when >= best:
@@ -59,7 +60,8 @@ def earliest(q, walks, stop, arr, dep, flags, offset, owner, by_stop, begin, ser
                     other = stop[j]
                     if other == target:
                         best = at
-                    elif used+1 < budget and at < seen[0, other, used+1]:
+                    elif used+1 < budget and at < pending[other, used+1]:
+                        pending[other, used+1] = at
                         heappush(queue, (at, used+1, other, 0))
                 j += sign
     return None if best == infinity else sign * best

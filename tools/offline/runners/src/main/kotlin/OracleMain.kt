@@ -57,6 +57,7 @@ fun main(args: Array<String>) {
         val ms = (System.nanoTime() - start) / 1e6
         println(buildJsonObject {
             put("ms", ms)
+            put("missing_stops", query.from.isEmpty() || query.to.isEmpty())
             putJsonArray("journeys") {
                 for (j in hits) addJsonObject {
                     put("departure", j.departure)

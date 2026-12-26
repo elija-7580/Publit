@@ -3,6 +3,12 @@
 name: Offline oracle
 on:
   workflow_dispatch:
+    inputs:
+      areas:
+        description: 'Country IDs separated by spaces (empty for all)'
+        type: string
+        default: ''
+  workflow_call:
   push:
     branches: [astra/offline-oracle]
     paths: ['.github/workflows/offline-oracle.yml']
@@ -10,12 +16,16 @@ permissions:
   contents: read
 jobs:
   verify:
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
       - run: pip install -r tools/offline/requirements.txt cython setuptools
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - run: |
@@ -26,3 +36,57 @@ jobs:
           (cd tools/offline && cythonize -i -3 dijkstra.py)
       - run: bash tools/offline/runners/build.sh "$RUNNER_TEMP/runners"
       - run: python3 tools/offline/tests/test_edge_routes.py --runners "$RUNNER_TEMP/runners"
+
+      - id: list
+        env:
+          WANTED: ${{ inputs.areas }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ids = [a["id"] for a in json.load(open("tools/offline/areas.json"))["areas"]]
+          wanted = os.environ["WANTED"].replace(",", " ").split() or ids
+          if os.environ["GITHUB_EVENT_NAME"] == "push":
+              wanted = ["at", "ch", "si"]
+          assert set(wanted) <= set(ids)
+          print("matrix=" + json.dumps(wanted))
+          PY
+      - run: tar -C "$RUNNER_TEMP/runners" -cf runners.tar .
+      - uses: actions/upload-artifact@v4
+        with: { name: oracle-runners, path: runners.tar, retention-days: 1 }
+
+  country:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        area: ${{ fromJSON(needs.verify.outputs.matrix) }}
+    env:
+      OFFLINE_TIMETABLES_AGENT: Publit-offline-timetables/1.0 (+https://publit.eu)
+      AREA: ${{ matrix.area }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
+      - run: pip install -r tools/offline/requirements.txt cython setuptools
+      - uses: actions/download-artifact@v4
+        with: { name: oracle-runners }
+      - run: |
+          mkdir runners && tar xf runners.tar -C runners
+          (cd tools/offline && cythonize -i -3 dijkstra.py)
+          python3 tools/offline/build_packs.py --area "$AREA" --out dist --cache "$RUNNER_TEMP/gtfs"
+      - run: |
+          python3 tools/offline/compare.py --entry "dist/$AREA.json" --cache "$RUNNER_TEMP/gtfs" \
+            --runners runners --report "reports/$AREA.json" --count 300 --pages 20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-report-${{ matrix.area }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14

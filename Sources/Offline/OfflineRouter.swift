@@ -89,6 +89,25 @@ struct OfflineRouter {
         return forward ?? backward
     }
 
+    /// The last 24:xx / 48:xx trips are still valid beyond the final service date. Only at that
+    /// boundary inspect actual services, so an expired file cannot answer a later "arrive by" query.
+    func covers(_ time: Int, day: Int) -> Bool {
+        if pack.covers(day: day) { return true }
+        guard day > pack.lastServiceDay, day - pack.lastServiceDay <= 2, pack.lastServiceDay >= 0 else { return false }
+        for d in max(0, day - 2)...pack.lastServiceDay {
+            let since = time - pack.start(ofDay: d)
+            for p in 0..<pack.patternCount {
+                let last = Int(pack.patternStops[p + 1] - pack.patternStops[p]) - 1
+                guard last >= 0 else { continue }
+                for t in (Int(pack.patternTrips[p])..<Int(pack.patternTrips[p + 1])).reversed() {
+                    if seconds(t, last, departure: 0) < since { break }
+                    if pack.runs(service: pack.tripService[t], day: d) { return true }
+                }
+            }
+        }
+        return false
+    }
+
     // MARK: Search
 
     /// The best journeys for the time asked, one per number of rides that arrives earlier than fewer rides do
@@ -97,9 +116,10 @@ struct OfflineRouter {
         // Time runs backwards for "arrive by": every time is negated, the calls of a pattern are read from the end.
         let back = q.arriveBy
         let day = pack.day(of: Date(timeIntervalSince1970: TimeInterval(q.time)))
+        guard q.within != nil || covers(q.time, day: day) else { return [] }
         // Include 48:xx trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
         let lo = max(0, day - (back ? max(2, daysAhead) : 2))
-        let hi = min(pack.info.days - 1, day + (back ? 1 : max(1, daysAhead)))
+        let hi = min(pack.lastServiceDay, day + (back ? 1 : max(1, daysAhead)))
         guard lo <= hi else { return [] }
         var days = (lo...hi).map { (day: $0, start: pack.start(ofDay: $0) - q.time) }
         let gap = zip(days, days.dropFirst()).map { $1.start - $0.start }.min() ?? Int.max

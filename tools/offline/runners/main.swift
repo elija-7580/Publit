@@ -47,7 +47,8 @@ while let row = readLine() {
     let journeys = hits.map { j -> [String: Any] in
         ["departure": j.departure, "arrival": j.arrival, "rides": j.rides.map(ride)]
     }
-    var data = try JSONSerialization.data(withJSONObject: ["ms": ms, "journeys": journeys])
+    let missing = query.from.isEmpty || query.to.isEmpty
+    var data = try JSONSerialization.data(withJSONObject: ["ms": ms, "journeys": journeys, "missing_stops": missing])
     data.append(0x0a)
     FileHandle.standardOutput.write(data)
 }

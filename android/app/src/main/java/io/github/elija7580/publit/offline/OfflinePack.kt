@@ -69,6 +69,7 @@ class OfflinePack(source: ByteBuffer) {
     val info: Info
     val zone: ZoneId
     private val firstDate: LocalDate
+    val lastServiceDay: Int
 
     val stopLat: Ints; val stopLon: Ints; val stopName: Ints; val stopPlatform: Ints; val stopId: Ints; val stopParent: Ints
     val routeShort: Ints; val routeLong: Ints; val routeMode: Bytes; val routeColor: Ints; val routeTextColor: Ints; val routeAgency: Ints
@@ -115,6 +116,7 @@ class OfflinePack(source: ByteBuffer) {
             info = json.decodeFromString(Info.serializer(), meta.toString(Charsets.UTF_8))
             zone = ZoneId.of(info.timezone)
             firstDate = LocalDate.parse(info.firstDay)
+            lastServiceDay = minOf(info.days - 1, ChronoUnit.DAYS.between(firstDate, LocalDate.parse(info.validUntil)).toInt())
         } catch (e: IllegalArgumentException) { throw Damaged() } catch (e: java.time.DateTimeException) { throw Damaged() }
         if (info.days <= 0) throw Damaged()
         text = bytes(2); textStart = ints(3)
@@ -198,7 +200,7 @@ class OfflinePack(source: ByteBuffer) {
     /** When a packed day's times start: noon minus twelve hours, as GTFS counts (right on days with a clock change). */
     fun startOfDay(day: Int): Long = firstDate.plusDays(day.toLong()).atTime(12, 0).atZone(zone).toEpochSecond() - 43_200
 
-    fun covers(day: Int): Boolean = day >= 0 && day < info.days
+    fun covers(day: Int): Boolean = day in 0..lastServiceDay
 
     /** The pattern a trip belongs to. */
     fun patternOfTrip(trip: Int): Int {

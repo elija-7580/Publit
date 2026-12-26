@@ -217,10 +217,8 @@ def read_feed(path, tag, first, days, area_tz, only_zone=None):
         trips = trips.join(here, on="t", how="semi", maintain_order="left")
         if not len(trips):
             return None
-    # Stops without a time lie between two timed ones: spread evenly.
     if st["arr"].null_count():
-        st = st.with_columns(pl.col("arr").interpolate().over("t"), pl.col("dep").interpolate().over("t")).drop_nulls(["arr", "dep"])
-    st = st.with_columns(pl.col("arr").cast(pl.Int32), pl.col("dep").cast(pl.Int32))
+        st = fill_gaps(st)
     # Never move a broken timetable's stops forward to make it look like a usable trip.
     previous = pl.col("t") == pl.col("t").shift()
     invalid = st.filter(pl.col("seq").is_null() | (pl.col("arr") > pl.col("dep")) |
@@ -260,6 +258,21 @@ def stop_times(z, trips, stops):
                          pl.col("pickup_type").is_in(["1", "2"]).fill_null(False).alias("nopick"),
                          pl.col("drop_off_type").is_in(["1", "2"]).fill_null(False).alias("nodrop")).collect(engine="streaming")
     return st.sort("t", "seq").with_columns(pl.coalesce("arr", "dep").alias("arr"), pl.coalesce("dep", "arr").alias("dep"))
+
+
+def fill_gaps(st):
+    """Keep through rides, but never offer an interpolated call as a scheduled departure or arrival.
+    Use the running interval, excluding dwell on both sides. Trim untimed ends, never cross trips."""
+    missing = pl.col("arr").is_null()
+    known = pl.when(~missing).then(pl.col("pos")).otherwise(None)
+    bounds = st.with_columns(pl.int_range(pl.len(), dtype=pl.Int64).alias("pos")).with_columns(
+        known.forward_fill().over("t").alias("lo"), known.backward_fill().over("t").alias("hi"),
+        pl.col("dep").forward_fill().over("t").alias("before"), pl.col("arr").backward_fill().over("t").alias("after"))
+    bounds = bounds.drop_nulls(["lo", "hi"])
+    elapsed = (pl.col("after") - pl.col("before")) * (pl.col("pos") - pl.col("lo"))
+    estimate = (pl.col("before") + elapsed // (pl.col("hi") - pl.col("lo")).clip(lower_bound=1)).cast(pl.Int32)
+    return bounds.with_columns(pl.col("arr", "dep").fill_null(estimate),
+                               pl.col("nopick", "nodrop") | missing).select(st.columns)
 
 
 def local_times(trips, st, services, area_tz, first, days):

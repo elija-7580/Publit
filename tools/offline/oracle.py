@@ -182,6 +182,16 @@ class Network:
             part = calls[lo:hi, 2:].tolist()
             if zone_filter and not any(self.stops[c[0]].zone == zone_filter for c in part):
                 continue
+            if any(row[1] < 0 for row in part):
+                timed = [j for j, row in enumerate(part) if row[1] >= 0]
+                if len(timed) < 2:
+                    self.skipped['no timed endpoints'] += 1
+                    continue
+                for a, b in zip(timed, timed[1:]):
+                    for j in range(a+1, b):
+                        t = ((b-j)*part[a][2] + (j-a)*part[b][1]) // (b-a)
+                        part[j][1:] = [t, t, 3]  # no boarding or alighting on an estimated pass
+                part = part[timed[0]:timed[-1]+1]
             if any(a < 0 or d < a or (j and a < part[j-1][2]) for j, (_, a, d, _) in enumerate(part)):
                 self.skipped['incomplete or nonmonotone trip'] += 1
                 continue

@@ -131,6 +131,15 @@ final class OfflineTimetableTests: XCTestCase {
         XCTAssertEqual(OfflineRouter(pack: gap).list(q, count: 1).journeys.first?.rides.map(\.day), [0, 2])
     }
 
+    func testLastNightBusThenExpiry() throws {
+        let answers = try OfflineAnswers(pack: pack())
+        let values = ["fromPlace": "at-valley_alm", "toPlace": "at-valley_tb", "time": "2027-04-04T22:29:00Z"]
+        let result = try XCTUnwrap(answers.answer(request("plan", values)) as? PlanResponse)
+        XCTAssertEqual(result.itineraries.first?.firstDeparture, time("2027-04-04T22:30:00Z"))
+        let expired = values.merging(["time": "2027-04-04T22:51:00Z", "arriveBy": "true"]) { $1 }
+        XCTAssertNil(try answers.answer(request("plan", expired)))
+    }
+
     func testWalkCannotOverlapTheNextRide() throws {
         // The first train leaves just 30 seconds after the bus. A walking leg lasts at least a minute.
         let p = try variant((40, 14, 6 * 3600 + 20 * 60 + 30))

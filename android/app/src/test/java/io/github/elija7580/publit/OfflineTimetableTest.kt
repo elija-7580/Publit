@@ -129,6 +129,13 @@ class OfflineTimetableTest {
         assertEquals(listOf(0, 2), OfflineRouter(gap).list(transfer, count = 1).journeys.first().rides.map { it.day })
     }
 
+    @Test fun lastNightBusThenExpiry() {
+        val places = arrayOf("fromPlace" to "at-valley_alm", "toPlace" to "at-valley_tb")
+        val result = answers.answer(request("plan", *places, "time" to "2027-04-04T22:29:00Z")) as PlanResponse
+        assertEquals(time("2027-04-04T22:30:00Z"), result.itineraries.first().firstDeparture)
+        assertNull(answers.answer(request("plan", *places, "time" to "2027-04-04T22:51:00Z", "arriveBy" to "true")))
+    }
+
     @Test fun walkCannotOverlapTheNextRide() {
         // The first train leaves just 30 seconds after the bus. A walking leg lasts at least a minute.
         val p = variant(Triple(40, 14, 6 * 3600 + 20 * 60 + 30))

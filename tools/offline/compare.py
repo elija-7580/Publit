@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+"""Audit a newly built country against exactly the GTFS zips in its build cache. No network."""
+import argparse
+from collections import Counter
+from datetime import date
+import fnmatch
+import hashlib
+import json
+from pathlib import Path
+import platform
+import tempfile
+import unicodedata
+import zlib
+
+from measure import measure
+from oracle import Network
+from probes import sample
+from validate import invalid
+
+
+def source_network(area, first, days, cache):
+    net = Network(first, days, area['timezone'])
+    unmatched = []
+    for feed in area['feeds']:
+        if feed.get('reader'):
+            raise ValueError('raw GTFS oracle needs an independent reader for ' + feed['file'])
+        pattern = unicodedata.normalize('NFC', feed['file']) + '.gtfs.zip'
+        prefix = 'own-' if 'url' in feed else ''
+        files = sorted(p for p in cache.glob('*.gtfs.zip') if fnmatch.fnmatchcase(p.name, prefix + pattern))
+        if not files:
+            unmatched.append(feed['file'])
+        for path in files:
+            tag = path.name.removeprefix(prefix).removesuffix('.gtfs.zip').replace('_', '-', 1)
+            net.read(path, tag, feed.get('zone'))
+    net.index()
+    return net, unmatched
+
+
+def classify(net, q, rows, expected):
+    if rows[0]['journeys'] != rows[1]['journeys'] or rows[0]['missing_stops'] != rows[1]['missing_stops']:
+        return 'divergent', 'router: platform disagreement'
+    journeys = rows[0]['journeys']
+    if not journeys:
+        if expected is None:
+            return 'agree', 'no service'
+        return 'missing', ('v1: absent exact stop ID' if rows[0]['missing_stops'] else
+                           'investigate: reachability, copies or walk limit')
+    actual = max(j['departure'] for j in journeys) if q.back else min(j['arrival'] for j in journeys)
+    if actual == expected:
+        return 'agree', 'optimum'
+    if expected is not None and 0 < expected-actual < 10:
+        return 'rounded', 'v1: 10 second profile'
+    if expected is None or (actual > expected if q.back else actual < expected):
+        return 'unexpected', 'reference or pack: better than GTFS optimum'
+    return 'slower', 'investigate: optimum, copies or walk limit'
+
+
+def audit(net, queries, runners, pack, pages):
+    native, timings = measure(runners, pack, net, queries)
+    page_results, page_timings = measure(runners, pack, net, queries[:pages], pages=True)
+    stats, reasons, discrepancies = Counter(), Counter(), []
+    for i, q in enumerate(queries):
+        expected = net.solve(q)
+        rows = [native[p][i] for p in ('swift', 'kotlin')]
+        result, reason = classify(net, q, rows, expected)
+        if expected is not None:
+            stats['reachable'] += 1
+        errors = set()
+        for platform_name, row in zip(('swift', 'kotlin'), rows):
+            for j in row['journeys']:
+                issue = invalid(net, q, j)
+                stats['checked'] += 1
+                if issue:
+                    stats[platform_name+'_invalid'] += 1
+                    errors.add(issue)
+            if i < pages:
+                for j in page_results[platform_name][i]['journeys']:
+                    issue = invalid(net, q, j)
+                    stats['page_checked'] += 1
+                    if issue:
+                        stats[platform_name+'_page_invalid'] += 1
+                        errors.add(issue)
+        if i < pages and page_results['swift'][i]['journeys'] != page_results['kotlin'][i]['journeys']:
+            stats['page_differences'] += 1
+            if max(row[i]['ms'] for row in page_results.values()) < 3000:
+                result, reason = 'divergent', 'router: platform page disagreement within budget'
+        if errors:
+            result, reason = 'false', ', '.join(sorted(errors))
+        stats[result] += 1
+        reasons[reason] += 1
+        if result != 'agree':
+            discrepancies.append(dict(index=i, result=result, reason=reason, expected=expected,
+                                      native=[[j['departure'], j['arrival']] for j in rows[0]['journeys']]))
+    return dict(count=len(queries), stats=stats, reasons=reasons, timings=timings,
+                pages=min(pages, len(queries)), page_timings=page_timings, discrepancies=discrepancies)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--entry', type=Path, required=True)
+    parser.add_argument('--cache', type=Path, required=True)
+    parser.add_argument('--runners', type=Path, required=True)
+    parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--count', type=int, default=300)
+    parser.add_argument('--pages', type=int, default=20)
+    parser.add_argument('--seed', type=int, default=20261226)
+    args = parser.parse_args()
+    if args.count < 2 or args.pages < 1:
+        parser.error('need at least two queries and a page')
+    entry = json.loads(args.entry.read_text())
+    areas = json.loads(Path(__file__).with_name('areas.json').read_text())['areas']
+    area = next(a for a in areas if a['id'] == entry['id'])
+    first = date.fromisoformat(entry['firstDay'])
+    net, unmatched = source_network(area, first, entry['days'], args.cache)
+    cases = list(sample(net, args.count, args.seed))
+    with tempfile.TemporaryDirectory() as folder:
+        pack = Path(folder) / 'candidate.timetable'
+        data = zlib.decompress(args.entry.with_name(entry['file']).read_bytes(), -15)
+        if hashlib.sha256(data).hexdigest() != entry['sha256']:
+            raise ValueError('candidate checksum mismatch')
+        pack.write_bytes(data)
+        del data
+        report = audit(net, [q for kind, q in cases], args.runners, pack, args.pages)
+    report.update(area=area['id'], first=entry['firstDay'], seed=args.seed, sha256=entry['sha256'],
+                  os=platform.system(), skipped=net.skipped, unmatched=unmatched,
+                  kinds=Counter(k for k, _ in cases), arrive_by=sum(q.back for _, q in cases))
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, indent=2))
+    print('ORACLE_RESULT', json.dumps({k: v for k, v in report.items() if k != 'discrepancies'}))
+    stats = report['stats']
+    if not stats['checked'] or not stats['reachable'] or any(stats[k] for k in ('false', 'divergent', 'unexpected')):
+        raise SystemExit('Unsafe or inconclusive result, do not publish')
+
+
+if __name__ == '__main__':
+    main()
