@@ -133,6 +133,22 @@ object RouteBuilder {
         return checkNotNull(refreshed(route, fresh)) { "Route no longer matches" }
     }
 
+    /** Rebuild a shared connection (#145) even when a new delay has broken the change. */
+    fun assemble(parts: List<RoutePart>, fetched: Map<String, Itinerary>): Itinerary? {
+        val legs = mutableListOf<Leg>()
+        val updated = mutableListOf<RoutePart>()
+        for (part in parts) {
+            val source = fetched[part.itineraryId] ?: return null
+            if (part.legCount <= 0 || part.firstLeg !in 0..(source.legs.size - part.legCount)) return null
+            val cut = source.legs.subList(part.firstLeg, part.firstLeg + part.legCount)
+            val last = legs.lastOrNull()
+            if (last != null && last.to.coordinate.distanceTo(cut.first().from.coordinate) > JOIN_RADIUS) return null
+            legs += cut
+            updated += part.copy(itineraryId = source.id)
+        }
+        return make(legs, updated)
+    }
+
     fun firstBrokenLeg(route: Itinerary): Int? =
         (1 until route.legs.size).firstOrNull { route.legs[it].startTime < route.legs[it - 1].endTime }
 

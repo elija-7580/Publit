@@ -85,7 +85,10 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
@@ -93,7 +96,9 @@ import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.location.LocationAccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import java.time.Instant
 
 @Composable
@@ -946,17 +951,44 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
                       route: io.github.elija7580.publit.data.SharedRoute, onBack: () -> Unit, onSearch: () -> Unit,
                       onStarted: (io.github.elija7580.publit.data.SavedTrip) -> Unit) {
     val ink = LocalInk.current
-    var it by remember { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(route) {
-        failed = false
-        it = route.itineraryId?.let { id -> runCatching { client.refresh(id) }.getOrNull() }
-            // No ID (a link from the publit.eu planner) or one that no longer works: the same connection by searching.
-            ?: runCatching { route.match(client.plan(route.from, route.to, route.departure.minusSeconds(300), false).itineraries) }
-                .getOrNull()
-        if (it == null) failed = true
+    var itinerary by remember(route) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
+    var failed by remember(route) { mutableStateOf(false) }
+    val state by trips.state.collectAsStateWithLifecycle()
+    val saved = state.trips.firstOrNull { it.itinerary.id == route.itineraryId }
+        ?: itinerary?.let(trips::saved)
+        ?: state.trips.firstOrNull {
+            val departure = it.itinerary.legs.firstOrNull()?.scheduledStartTime ?: it.startTime
+            it.fromName == route.fromName && it.toName == route.toName &&
+                kotlin.math.abs(departure.epochSecond - route.departure.epochSecond) < 60
+        }
+    if (saved != null) {
+        SavedTripScreen(client, trips, saved.id, onBack, detailsFirst = true)
+        return
     }
-    val loaded = it
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(route, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            failed = false
+            while (isActive) {
+                val previous = itinerary
+                try {
+                    itinerary = if (previous != null) client.refresh(previous) else route.open(client::refresh) { time ->
+                        client.plan(route.from, route.to, time, false).itineraries
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // A later failure leaves the last connection in place.
+                }
+                val current = itinerary
+                if (current == null) { failed = true; break }
+                if (current.endTime <= Instant.now() || current.id.isEmpty()) break
+                delay(90_000)
+            }
+        }
+    }
+    val loaded = itinerary
     when {
         loaded != null -> ItineraryDetail(loaded, onBack, title = route.toName, tickets = { ConnectionTickets(loaded) },
             bar = { TripActionBar(trips, loaded, route.fromName, route.toName, onStarted) })

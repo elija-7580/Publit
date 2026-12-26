@@ -28,6 +28,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 208 · RouteNoticeTest prüft Anschlusswarnungen und Tageswechsel in Wien und UTC.
 - 296 · DirectModeTest übernimmt die drei direkten Wege aus StreetComparisonTests und prüft die Übergabe an Karten-Apps.
 - 173 · #458 als laufende Meldung pro Abfahrt mit separatem Alarm und /trip-Aktualisierung. OnBoardPlanTest prüft die Grenzen.
+- 319, 565 · Zusammengesetzte Routen behalten ihre Abschnitte auch beim Teilen. RouteBuilderTest und RunSwitchTest prüfen Wiederherstellung und Fallback.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
