@@ -54,6 +54,7 @@ import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.PlatformChoice
 import io.github.elija7580.publit.data.PlatformGrouping
+import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import kotlinx.coroutines.CancellationException
@@ -82,15 +83,17 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
             while (true) {
                 try {
                     val res = client.departures(stopId, 60, if (exact) null else 150, filter.apiValue, overlay = false)
+                    // A street stop already has an exact query. A station may have neighbours in its radius.
+                    val own = if (exact) res.stopTimes else StopGrouping.sameStation(res.stopTimes, stopId, name)
                     // Shown at once, then once more when slow extra live sources answered.
-                    io.github.elija7580.publit.live.LiveOverlay.applyStopTimesInStages(res.stopTimes) { list ->
+                    io.github.elija7580.publit.live.LiveOverlay.applyStopTimesInStages(own) { list ->
                         departures = StopTime.upcoming(list)
+                        if (at == null) at = (res.place ?: list.firstOrNull()?.place)?.coordinate
+                        if (!filter.isActive) available = ModeGroup.present(list.map { it.mode })
+                        alerts = Alerts.relevant(res.place?.alertsList.orEmpty() + list.flatMap { it.place.alertsList })
+                        error = null
                         loaded = true
                     }
-                    if (at == null) at = (res.place ?: res.stopTimes.firstOrNull()?.place)?.coordinate
-                    if (!filter.isActive) available = ModeGroup.present(res.stopTimes.map { it.mode })
-                    alerts = Alerts.relevant(res.place?.alertsList.orEmpty() + res.stopTimes.flatMap { it.place.alertsList })
-                    error = null
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
                     error = e.message ?: e.javaClass.simpleName
                 }

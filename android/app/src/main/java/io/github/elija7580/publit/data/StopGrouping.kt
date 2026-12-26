@@ -32,6 +32,17 @@ object StopGrouping {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase(java.util.Locale.ROOT).trim()
     }
 
+    /** A station board asks for 150 m to find platforms split across feeds (iOS StopDeparturesView).
+     * Keep the original answer when even the names don't identify this station in the new feed. */
+    fun sameStation(list: List<StopTime>, stopId: String, name: String): List<StopTime> {
+        val n = normalizedName(name)
+        return list.filter { st ->
+            if (st.place.stationId == stopId || st.place.stopId == stopId) return@filter true
+            val m = normalizedName(st.place.name)
+            m == n || m.startsWith("$n ") || n.startsWith("$m ")
+        }.ifEmpty { list }
+    }
+
     fun isStreetMode(mode: String) = mode in setOf("BUS", "COACH", "TRAM", "TROLLEYBUS", "CABLE_CAR")
 
     private class Building(
