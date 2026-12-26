@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -73,12 +74,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -104,6 +107,7 @@ import io.github.elija7580.publit.tickets.TicketField
 import io.github.elija7580.publit.tickets.TicketImportPolicy
 import io.github.elija7580.publit.tickets.TicketPass
 import io.github.elija7580.publit.tickets.TicketRecognizer
+import io.github.elija7580.publit.tickets.TicketRecognizer.CodeImage
 import io.github.elija7580.publit.tickets.TicketScan
 import io.github.elija7580.publit.tickets.TicketTextParser
 import kotlinx.coroutines.Dispatchers
@@ -258,22 +262,24 @@ private fun ValidityBadge(v: TicketPass.Validity, fg: Color) {
 @Composable
 fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: Boolean = false) {
     val code = p.barcode
-    val bmp by produceState<Bitmap?>(null, p.id, p.barcode, big) {
-        value = withContext(Dispatchers.Default) {
-            if (code == null) null
-            else if (code.format.canRedraw) TicketRecognizer.renderCode(code, if (big) 1200 else 800, if (code.format.isSquare) (if (big) 1200 else 800) else 400)
-            else {
-                val doc = p.document; val f = store.documentFile(p); val r = code.region
-                if (doc != null && f != null && r != null) TicketRecognizer.crop(f, doc.kind == TicketPass.Document.Kind.PDF, doc.page, r.padded()) else null
+    val image = key(p.id, code, p.document, big) {
+        produceState<CodeImage>(CodeImage.Loading) {
+            value = withContext(Dispatchers.Default) {
+                TicketRecognizer.codeImage(p, store.documentFile(p), if (big) 1200 else 800)
             }
         }
-    }
+    }.value
     val fg = hexColor(p.style.foreground); val label = hexColor(p.style.label)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             code == null -> Text(if (p.document != null) L10n.t("No code found. Show the original instead.") else L10n.t("No code"), color = fg, fontSize = 15.sp)
-            bmp != null -> Box(Modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(12.dp).then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
-                Image(bmp!!.asImageBitmap(), L10n.f("%@ code", code.format.title),
+            image == CodeImage.Unavailable -> {
+                Icon(Icons.Filled.Warning, null, tint = fg)
+                Text(L10n.t(if (p.document != null) "No code found. Show the original instead." else "Ticket image unavailable"),
+                    color = fg, fontSize = 15.sp)
+            }
+            image is CodeImage.Ready -> Box(Modifier.background(Color.White, RoundedCornerShape(10.dp)).padding(12.dp).then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier)) {
+                Image(image.bitmap.asImageBitmap(), L10n.f("%@ code", code.format.title),
                     Modifier.fillMaxWidth(if (code.format.isSquare) 0.75f else 1f).heightIn(max = if (big) 600.dp else 260.dp), contentScale = ContentScale.Fit,
                     filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
             }
@@ -285,7 +291,7 @@ fun PassCode(store: PassStore, p: TicketPass, onTap: (() -> Unit)? = null, big: 
 
 /** One pass with its code, details, original and actions (PassDetailView on iOS). Screen at full brightness for the gate. */
 @Composable
-fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: ((TicketPass, onward: Boolean) -> Unit)? = null, onEdit: (String) -> Unit) {
+fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: ((TicketPass, onward: Boolean) -> Unit)? = null, codeFirst: Boolean = false, onEdit: (String) -> Unit) {
     val ink = LocalInk.current
     val passes by store.passes.collectAsStateWithLifecycle()
     val p = passes.firstOrNull { it.id == id }
@@ -295,13 +301,14 @@ fun PassDetailScreen(store: PassStore, id: String, onBack: () -> Unit, onPlan: (
         w?.attributes = w?.attributes?.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL }
         onDispose { w?.attributes = w?.attributes?.apply { screenBrightness = old ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE } }
     }
-    var fullCode by remember { mutableStateOf(false) }
+    var fullCode by remember(id) { mutableStateOf(codeFirst && p?.barcode != null) }
     var original by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     if (p == null) { LaunchedEffect(Unit) { onBack() }; return }
     if (fullCode) {
-        BackHandler { fullCode = false }
-        Box(Modifier.fillMaxSize().background(Color.White).clickable { fullCode = false }.padding(16.dp), contentAlignment = Alignment.Center) { PassCode(store, p.copy(style = PassStyle("FFFFFF")), big = true) }
+        fun closeCode() { if (codeFirst) onBack() else fullCode = false }
+        BackHandler { closeCode() }
+        Box(Modifier.fillMaxSize().background(Color.White).clickable(onClickLabel = L10n.t("Done")) { closeCode() }.padding(16.dp), contentAlignment = Alignment.Center) { PassCode(store, p.copy(style = PassStyle("FFFFFF")), big = true) }
         return
     }
     if (original) { BackHandler { original = false }; OriginalView(store, p) { original = false }; return }
@@ -765,7 +772,48 @@ private fun <T> Choice(label: String, current: String, options: List<Pair<String
     }
 }
 
-/** Tickets for a trip (TripPassesView on iOS): its own tickets, then passes valid at its time. */
+/** Tap for the chosen ticket. Long press to change the default, see the list or add another. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun QuickTicketButton(store: PassStore, tripId: String, at: Instant, onShow: (TicketPass) -> Unit,
+                      onAll: () -> Unit, onAdd: () -> Unit) {
+    val ink = LocalInk.current
+    val all by store.passes.collectAsStateWithLifecycle()
+    val list = remember(all, tripId, at) { store.forTrip(tripId, at) }
+    val prefs = LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
+    val chosen = PassStore.choice(list, prefs.getString("defaultPassId", null))
+    var menu by remember(tripId) { mutableStateOf(false) }
+    Box {
+        Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(48.dp)) {
+            Box(Modifier.testTag("quickTicket").combinedClickable(
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = { if (chosen == null) onAdd() else onShow(chosen) },
+                onLongClickLabel = L10n.t("All tickets"), onLongClick = { menu = true }
+            ), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.ConfirmationNumber, L10n.t(if (chosen == null) "Add ticket" else "Show ticket"))
+            }
+        }
+        DropdownMenu(menu, { menu = false }) {
+            if (list.isNotEmpty()) {
+                Text(L10n.t("Default ticket"), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = ink.muted)
+                list.forEach { pass ->
+                    DropdownMenuItem(text = { Text(pass.displayTitle) },
+                        trailingIcon = { if (chosen?.id == pass.id) Icon(Icons.Filled.CheckCircle, L10n.t("Default ticket")) },
+                        onClick = {
+                            menu = false
+                            prefs.edit().putString("defaultPassId", pass.id).apply()
+                            onShow(pass)
+                        })
+                }
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text(L10n.t("All tickets")) }, onClick = { menu = false; onAll() })
+            }
+            DropdownMenuItem(text = { Text(L10n.t("Add ticket")) }, onClick = { menu = false; onAdd() })
+        }
+    }
+}
+
+/** Tickets for a trip, including undated reusable and unassigned tickets (TripPassesView). */
 @Composable
 fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) -> Unit, onAdd: () -> Unit) {
     val ink = LocalInk.current
@@ -774,15 +822,14 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
     Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(L10n.t("Tickets"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp))
         if (list.isEmpty()) Text(L10n.t("No ticket for this trip"), color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp))
-        // The default ticket when it is valid for this trip, else the trip's own, else one with a code (QuickTicketToolbar on iOS).
         val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
         var defaultId by remember { mutableStateOf(prefs.getString("defaultPassId", "") ?: "") }
-        val chosen = list.firstOrNull { it.id == defaultId } ?: list.firstOrNull { it.barcode != null } ?: list.firstOrNull()
+        val chosen = PassStore.choice(list, defaultId)
         chosen?.let { c ->
             InkButton(L10n.t("Show ticket"), Modifier.fillMaxWidth(), icon = Icons.Filled.ConfirmationNumber) { onOpen(c.id) }
         }
         list.forEach { p ->
-            Box(Modifier.clickable { onOpen(p.id) }) { PassCard(p, compact = true, store = store) }
+            Box(Modifier.clickable { onOpen(p.id) }) { PassCard(p, compact = true, store = store, now = at) }
             if (list.size > 1) Row(Modifier.fillMaxWidth().clickable { defaultId = p.id; prefs.edit().putString("defaultPassId", p.id).apply() }.padding(horizontal = 16.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = p.id == chosen?.id, onClick = { defaultId = p.id; prefs.edit().putString("defaultPassId", p.id).apply() })

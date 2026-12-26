@@ -6,6 +6,28 @@ Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and 
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
 
+## Paritätsprüfung vom 26.12.2026
+
+[Matrix und Reihenfolge](../docs/android-parity.md), Basis 28fca84. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Offene Fälle stehen in Zeilen 355–379. Noch kein Freigabetest auf Handy oder Uhr.
+- 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
+- 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
+- 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
+- 386 · Unlesbare Codes zeigen einen Hinweis. TicketCodeImageTest übernimmt den EAN-Fall aus WatchCodeImageTests.
+- 185 · Keine Fahrzeugsprünge zwischen Endstationen. ShapelessLinesTest mit map_trips und den Swift-Grenzen.
+- 282 · Proaktives Umplanen reserviert Budget für manuelle Suchen. PlanBudgetTest mit lokaler Antwort.
+- 342, 344 · Beim Wechsel enden alte Erinnerungen und Standortführung. Entfernen einer anderen Fahrt behält die aktive Fahrt und gemeinsame Alarme.
+- 447 · Gespeicherte Fahrten räumen beim Entfernen Erinnerungen auf und beachten die Zeitleistenwahl. RouteListTest und SavedTripDeviceTest.
+- 532 · Neue Gleise und Ausfälle lösen nach angenommenem Refresh lokale Meldungen aus. TripChangesTest mit plan_walk_steps.
+- 545 · Widget prüft Alter und Berechtigung vor der Standortnutzung. WidgetPositionTest prüft beide Grenzen und Cache-Zeit.
+- 314 · Nach dem Ausstieg keine veraltete Linie oder Resthalte. LiveTripTextTest mit Schlussfußweg aus plan_roma.
+- 312, 374 · Zusammengesetzte Fahrten behalten die Quellabschnitte. RouteBuilderTest, SectionPlanTest und RunSwitchTest prüfen Wechsel und Aktualisierung.
+- 601 · Antworten behalten ihr ursprüngliches Alter, bei 429 gibt es eine Meldung. Nearby trennt Filter und Standorte. RequestDeadlineTest deckt die Grenzen ab.
+- 207 · PlanResetTest prüft das Zurücksetzen unvollständiger Routen.
+- 293 · RouteMap aktualisiert Störungen bei unverändertem Schlüssel. DisruptionMapTest prüft den Wechsel.
+- 412 · Ticketzugriff im Guide und über Fahrtlink. TripTicketsTest prüft die Auswahl inklusive undatierter Pässe.
+- 208 · RouteNoticeTest prüft Anschlusswarnungen und Tageswechsel in Wien und UTC.
+- 296 · DirectModeTest übernimmt die drei direkten Wege aus StreetComparisonTests und prüft die Übergabe an Karten-Apps.
+
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).
@@ -318,7 +340,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - [x] Strings: IOS_COMMIT 9848d21, Android-eigene Texte in `tools/strings-android.json` (15 Sprachen), keine englischen Platzhalter mehr; CI läuft auch für PRs (PR #6)
 - [x] What's new Release 3, versionName 0.9.0
 
-## Weiterhin offen (ehrlich)
+## Weiterhin offen (ehrlich) – historischer Stand, siehe Paritätsprüfung oben
 1. Live-Fahrt mit der Karte im Mittelpunkt wie iOS `LiveTripView`: Android hat die Karte mit Bottom-Sheet und Etappenkarten, aber nicht StagePager/StageStrip, TripPanel, GuideStopRow und die iOS-Kamera, die beim Gehen dem Standort folgt (Android zeigt den ganzen Fußweg, folgt nur mit „Turn the map with you“).
 2. Ladezeiten: nicht untersucht (LiveOverlay-Budget pro Aufruf, MapLibre-Start auf älteren Geräten wie dem Mate 20 Lite). Neu hinzugekommen: Atlas-Download beim Start (im Hintergrund-Thread, ≤1×/20 h).
 3. Vollständiger Abgleich mit iOS: nur per Textsuche gegen `docs/FUNKTIONEN.md` (Stand #44) und die Build-Commits; kein Schirm-für-Schirm-Vergleich. Bekannt fehlend: Fußweg-Umweg über Karten-App, „Choose on map“ auch im Von-Feld von Go Now (Android-Go-Now hat kein Von-Feld).

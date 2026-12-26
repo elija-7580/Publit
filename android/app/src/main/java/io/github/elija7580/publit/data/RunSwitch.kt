@@ -4,6 +4,7 @@ package io.github.elija7580.publit.data
 
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
+import java.time.Duration
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.max
@@ -182,34 +183,46 @@ object RunSwitch {
     }
 
     /**
-     * The trip on the new run: `ride` (from its trip, refreshed through an on-board ID) and the way on. The legs
-     * before it are over and left out. `rest`: the way on found from the exit stop; null keeps the route's own legs
-     * after the ride (then a last walk moves with the arrival). Null when `rest` does not fit after the ride.
+     * Keep earlier rides, move the walk to the new departure and follow the new run through its trip ID.
+     * Shifted walks have no planned ID of their own and stay as they are on refresh (iOS RouteBuilder.otherRun).
      */
     fun follow(route: Itinerary, index: Int, ride: Leg, tripId: String, from: Int, to: Int, rest: Itinerary?): Itinerary? {
         if (index !in route.legs.indices) return null
-        val after: List<Leg>
-        val ref: OnBoardPlan.Ref
-        if (rest != null) {
-            if (!RouteBuilder.fits(rest, listOf(ride))) return null
-            after = rest.legs
-            ref = OnBoardPlan.Ref(tripId, from, to, rest.id, 0)
-        } else {
-            var own = route.legs.drop(index + 1)
-            if (own.isNotEmpty() && own.none { it.isTransit }) {
-                val shift = ride.endTime.epochSecond - route.legs[index].endTime.epochSecond
-                own = own.map { it.copy(startTime = it.startTime.plusSeconds(shift), endTime = it.endTime.plusSeconds(shift)) }
+        if (rest != null && !RouteBuilder.fits(rest, listOf(ride))) return null
+        var walkStart = index
+        while (walkStart > 0 && !route.legs[walkStart - 1].isTransit) walkStart--
+        val legs = route.legs.take(walkStart).toMutableList()
+        val parts = RouteBuilder.parts(route, end = walkStart).toMutableList()
+
+        fun addWalks(walks: List<Leg>, shift: Duration, floor: Instant? = null) {
+            for (walk in walks) {
+                val moved = walk.startTime.plus(shift)
+                val start = if (floor != null && moved < floor) floor else moved
+                val length = maxOf(Duration.ZERO, Duration.between(walk.startTime, walk.endTime))
+                legs += walk.copy(startTime = start, endTime = start.plus(length))
             }
-            after = own
-            // The route's own rest refreshes with the planned route it came from (an ID the server knows).
-            val planned = route.id.takeIf { own.isNotEmpty() && !it.startsWith(OnBoardPlan.PREFIX) && !it.startsWith("built|") }
-            ref = OnBoardPlan.Ref(tripId, from, to, planned, index + 1)
-            if (own.isNotEmpty() && planned == null) return RouteBuilder.make(listOf(ride) + own)
+            parts += RoutePart("", 0, walks.size)
         }
-        val all = listOf(ride) + after
-        val end = all.last().endTime
-        return Itinerary(id = OnBoardPlan.encodeId(ref), duration = (end.epochSecond - ride.startTime.epochSecond).toInt(),
-            startTime = ride.startTime, endTime = end, transfers = maxOf(0, all.count { it.isTransit } - 1), legs = all)
+
+        if (walkStart < index) {
+            val walks = route.legs.subList(walkStart, index)
+            addWalks(walks, Duration.between(walks.last().endTime, ride.startTime), legs.lastOrNull()?.endTime)
+        }
+        legs += ride
+        parts += RoutePart(OnBoardPlan.encodeId(OnBoardPlan.Ref(tripId, from, to)), 0, 1)
+        if (rest != null) {
+            legs += rest.legs
+            parts += RouteBuilder.parts(rest)
+        } else {
+            val after = route.legs.drop(index + 1)
+            if (after.isNotEmpty() && after.none { it.isTransit }) {
+                addWalks(after, Duration.between(route.legs[index].endTime, ride.endTime))
+            } else {
+                legs += after
+                parts += RouteBuilder.parts(route, start = index + 1)
+            }
+        }
+        return RouteBuilder.make(legs, parts)
     }
 
     fun title(kind: Kind, lineName: String): String =

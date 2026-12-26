@@ -3,11 +3,10 @@
 
 package io.github.elija7580.publit.widget
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.location.LocationManager
 import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -40,13 +39,15 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
-import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.SavedPlace
 import io.github.elija7580.publit.data.StopGroup
 import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.WidgetPosition
-import kotlinx.coroutines.flow.first
+import io.github.elija7580.publit.location.Fix
+import io.github.elija7580.publit.location.LocationAccess
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
@@ -97,29 +98,37 @@ class NearbyWidget : GlanceAppWidget() {
          * The position of the last load with a real fix. In memory only: Publit does not store where you
          * are, so it is gone with the app's process, with the last nearby widget and with the permission.
          */
-        @Volatile private var last: LatLon? = null
+        @Volatile private var last: Fix? = null
 
         fun forget() { last = null }
 
-        /** A fix from now or the system's last one; null in the background without "all the time" access. */
-        @SuppressLint("MissingPermission")
-        private suspend fun fix(context: Context): LatLon? {
-            val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
-            withTimeoutOrNull(6_000) { runCatching { app.location.fixes.first() }.getOrNull() }?.let { return it.coordinate }
-            val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            return runCatching {
-                manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time }
-            }.getOrNull()?.let { LatLon(it.latitude, it.longitude) }
-        }
-
         private suspend fun here(context: Context): WidgetPosition.Choice {
-            val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
-            val access = app.location.access()
-            val granted = access == io.github.elija7580.publit.location.LocationAccess.PRECISE || access == io.github.elija7580.publit.location.LocationAccess.APPROXIMATE
-            if (!granted) { forget(); return WidgetPosition.Choice.NoAccess }
-            val choice = WidgetPosition.choose(true, fix(context), last, servicesOn = app.location.servicesOn())
-            if (choice is WidgetPosition.Choice.Use && choice.fresh) last = choice.coordinate
-            return choice
+            val location = (context.applicationContext as io.github.elija7580.publit.PublitApplication).location
+            fun granted() = when (location.access()) {
+                LocationAccess.PRECISE, LocationAccess.APPROXIMATE -> true
+                else -> false
+            }
+            if (!granted()) { forget(); return WidgetPosition.Choice.NoAccess }
+
+            // Providers send last-known fixes first. Keep a usable one until timeout, but wait
+            // for a recent one before showing distances. Never extend the age on a later load.
+            var best = WidgetPosition.latest(SystemClock.elapsedRealtimeNanos(), last, null)
+            if (location.servicesOn() && !WidgetPosition.fresh(best, SystemClock.elapsedRealtimeNanos())) {
+                withTimeoutOrNull(WidgetPosition.WAIT_MS) {
+                    location.fixes.catch { /* Provider unavailable: keep the fallback. */ }.firstOrNull { sample ->
+                        val now = SystemClock.elapsedRealtimeNanos()
+                        best = WidgetPosition.latest(now, best, sample)
+                        WidgetPosition.fresh(best, now)
+                    }
+                }
+            }
+            if (!granted()) { forget(); return WidgetPosition.Choice.NoAccess }
+            val now = SystemClock.elapsedRealtimeNanos()
+            val usable = WidgetPosition.latest(now, best, last)
+            last = usable
+            val on = location.servicesOn()
+            val fresh = usable?.takeIf { on && WidgetPosition.fresh(it, now) }
+            return WidgetPosition.choose(true, fresh?.coordinate, usable?.coordinate, servicesOn = on)
         }
 
         private suspend fun load(context: Context): JSONObject = try {

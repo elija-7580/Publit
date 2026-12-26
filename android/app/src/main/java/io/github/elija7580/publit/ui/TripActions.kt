@@ -129,7 +129,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             val trip = ensureSaved()
                             if (reminderOn) {
                                 TripNotifications.cancelLeave(ctx, trip.id)
-                                if (state.activeId != trip.id) { store.setFollowLive(trip.id, false); TripNotifications.endLive(ctx) }
+                                if (state.activeId != trip.id) { store.setFollowLive(trip.id, false); if (state.activeId == null) TripNotifications.endLive(ctx) }
                                 reminderOn = false; note = null
                             } else withNotifications {
                                 note = when (TripNotifications.scheduleLeave(ctx, trip)) {
@@ -238,6 +238,8 @@ private fun openCalendar(ctx: Context, trip: SavedTrip) {
 /** Starting and ending a trip (TripSession on iOS): live notification, get-off reminders. */
 object TripSession {
     fun start(ctx: Context, store: TripStore, trip: SavedTrip) {
+        if (store.trip(trip.id) == null) return
+        store.state.value.previousFor(trip.id)?.let { stop(ctx, store, it) }
         store.start(trip.id)
         TripNotifications.scheduleGetOff(ctx, trip.itinerary, trip.id)
         store.trip(trip.id)?.let { TripNotifications.showLive(ctx, it) }
@@ -245,10 +247,19 @@ object TripSession {
     }
 
     fun stop(ctx: Context, store: TripStore, trip: SavedTrip) {
+        val state = store.state.value
+        val owner = state.activeId == trip.id
         store.stop(trip.id)
         TripNotifications.cancelLeave(ctx, trip.id)
-        TripNotifications.cancelGetOff(ctx, trip.itinerary)
-        TripNotifications.endLive(ctx)
+        // Get-off keys identify a ride, not a saved route. Never remove another active trip's alarm.
+        val other = state.previousFor(trip.id)
+        val keep = other?.itinerary?.transitLegs.orEmpty().map(TripNotifications::getOffKey).toSet()
+        trip.itinerary.transitLegs.filterNot { TripNotifications.getOffKey(it) in keep }
+            .forEach { TripNotifications.cancelGetOff(ctx, it) }
+        if (owner || (other == null && trip.followLive == true)) {
+            TripNotifications.endLive(ctx)
+            io.github.elija7580.publit.data.RideLead.forget()
+        }
         io.github.elija7580.publit.notify.GetOffAlerts.forget(trip.id)
         io.github.elija7580.publit.notify.RideWatch.forget(trip.id)
         io.github.elija7580.publit.notify.RunSwitchWatch.forget(trip.id)
@@ -262,14 +273,14 @@ object TripSession {
 
     /** New live times for a saved trip, also for its reminders and live notification. False on failure. */
     suspend fun refresh(ctx: Context, client: io.github.elija7580.publit.data.TransitousClient, store: TripStore, t: SavedTrip): Boolean = try {
-        val fresh = client.refresh(t.itinerary.id)
+        val fresh = client.refresh(t.itinerary)
         // Only while the trip still holds the route that was asked for: switched to another connection (or refreshed
         // by someone else) meanwhile, this answer is about an old route and must not replace the new one.
-        store.updateIfCurrent(t.id, t.itinerary.id, fresh)
-        store.trip(t.id)?.let { u ->
+        if (store.updateIfCurrent(t.id, t.itinerary.id, fresh)) store.trip(t.id)?.let { u ->
             TripNotifications.followLeave(ctx, t, u)
             TripNotifications.followGetOff(ctx, t.itinerary, u.itinerary, u.id)
             if (u.followLive == true || store.state.value.activeId == u.id) {
+                io.github.elija7580.publit.notify.TripChangeAlert.follow(ctx, t.id, t.itinerary, u.itinerary)
                 TripNotifications.showLive(ctx, u)
                 // #446: another way from the stops ahead when the rest goes wrong; replaces the general warning.
                 val offered = runCatching { io.github.elija7580.publit.notify.RerouteNotifier.follow(ctx, client, u) }.getOrDefault(emptySet())

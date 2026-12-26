@@ -391,8 +391,8 @@ object SmartRouting {
         return out
     }
 
-    /** The vehicle goes on as the next leg (same trip). */
-    fun isThroughRun(a: Leg, b: Leg) = a.tripId != null && a.tripId == b.tripId
+    /** The same vehicle may run on under a different trip ID. */
+    fun isThroughRun(a: Leg, b: Leg) = b.interlineWithPreviousLeg == true || (a.tripId != null && a.tripId == b.tripId)
 
     /** Delay of a leg at its end (arrival) or start (departure): live forecast plus its usual error, else measured history. */
     fun delay(leg: Leg, arrival: Boolean, now: Instant, table: DelayHistory.Table?, zone: java.time.ZoneId): Triple<DelayHistory.Dist, Double, Int>? {

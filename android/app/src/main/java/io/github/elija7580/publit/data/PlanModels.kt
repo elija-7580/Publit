@@ -52,10 +52,13 @@ data class Leg(
     val steps: List<StepInstruction>? = null,
     /** Train number where the feed has one ("3024" for NS), see `Crowding`. */
     val tripShortName: String? = null,
+    /** Same vehicle continuing under a new line or trip ID. */
+    val interlineWithPreviousLeg: Boolean? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId
     val isTransit: Boolean get() = ModeStyle.isTransit(mode)
+    internal val identity: String get() = "$mode~${tripId ?: from.name}~${(scheduledStartTime ?: startTime).epochSecond}"
     val allStops: List<Place> get() = listOf(from) + intermediateStops.orEmpty() + listOf(to)
     val scheduledEnd: Instant get() = scheduledEndTime ?: endTime
     /** The leg's shape for maps, or a straight line between its ends. */
@@ -75,6 +78,10 @@ data class Leg(
         get() = Alerts.relevant(alerts.orEmpty() + from.alertsList + to.alertsList, from = startTime, to = endTime)
 }
 
+/** A slice of a planned route, in the order it occurs in the saved connection. */
+@Serializable
+data class RoutePart(val itineraryId: String, val firstLeg: Int, val legCount: Int)
+
 @Serializable
 data class Itinerary(
     val id: String = "",
@@ -84,6 +91,7 @@ data class Itinerary(
     val transfers: Int = 0,
     val legs: List<Leg>,
     val fareTransfers: List<FareTransfer>? = null,
+    val builtFrom: List<RoutePart>? = null,
 ) {
     val transitLegs: List<Leg> get() = legs.filter { it.isTransit }
     val isDirect: Boolean get() = transitLegs.isEmpty()
@@ -91,7 +99,7 @@ data class Itinerary(
     val firstDeparture: Instant? get() = transitLegs.firstOrNull()?.startTime
     /** Same route across live refreshes (the server id changes with every delay update). */
     val routeKey: String
-        get() = legs.joinToString("|") { "${it.mode}~${it.tripId ?: it.from.name}~${(it.scheduledStartTime ?: it.startTime).epochSecond}" }
+        get() = legs.joinToString("|") { it.identity }
 
     /** Rides past the destination (or out and back): never the way to go. */
     val isDetour: Boolean

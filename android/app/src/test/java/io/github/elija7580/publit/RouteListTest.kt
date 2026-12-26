@@ -46,6 +46,19 @@ class RouteListTest {
     private val walkFirst = route("w", listOf(leg("WALK", "Home", "A", 0, 6), leg("BUS", "A", "B", 6, 30)))
     private val boardFirst = route("b", listOf(leg("BUS", "A", "B", 0, 24)))
 
+    /** SavedTripRow: the two AtStopTests departures, then the day outside the countdown. */
+    @Test fun savedTripCountsDownUntilDepartureOnly() {
+        val bus = leg("BUS", "A", "B", 4, 20)
+        val out = route("x", listOf(bus))
+        val across = route("x", listOf(leg("WALK", "Home", "A", 0, 1), bus))
+        assertEquals(L10n.f("Departs in %lld min", 3), Reach.savedLeaveText(out, time(1)))
+        assertEquals(L10n.t("Board here"), Reach.savedLeaveText(out, time(4)))
+        assertEquals(L10n.f("Leave in %lld min", 3), Reach.savedLeaveText(across, time(-3)))
+        assertEquals(L10n.f("Leave in %lld min", 60), Reach.savedLeaveText(across, time(-60)))
+        assertNull(Reach.savedLeaveText(across, time(-61)))
+        assertNull(Reach.savedLeaveText(out, time(5)))
+    }
+
     @Test fun leaveTextCountsDownWithinTheHour() {
         assertEquals(L10n.f("Leave in %lld min", 6), Reach.leaveText(walkFirst, 6))
         assertEquals(L10n.t("Leave now"), Reach.leaveText(walkFirst, 0))

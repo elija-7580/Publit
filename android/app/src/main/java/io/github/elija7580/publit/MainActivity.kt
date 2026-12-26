@@ -90,7 +90,8 @@ class MainActivity : ComponentActivity() {
                 val q = { n: String -> app.getQueryParameter(n).orEmpty() }
                 openTrip.value = "alt:${q("fn")}|${q("flat")}|${q("flon")}|${q("tn")}|${q("tlat")}|${q("tlon")}"; return
             }
-            "trip", "tickets" -> { app.lastPathSegment?.let { openTrip.value = it }; return }
+            "trip" -> { app.lastPathSegment?.let { openTrip.value = it }; return }
+            "tickets" -> { app.lastPathSegment?.let { openTrip.value = "tickets:$it" }; return }
             "stop" -> { app.lastPathSegment?.let { id -> openTrip.value = "stop:" + id + "|" + (app.getQueryParameter("name") ?: "") }; return }
             "place" -> {
                 val lat = app.getQueryParameter("lat")?.toDoubleOrNull(); val lon = app.getQueryParameter("lon")?.toDoubleOrNull()

@@ -11,6 +11,11 @@ import kotlin.math.roundToInt
 data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: String, val detail: String, val delayMinutes: Int) {
     enum class Phase { BEFORE_LEAVING, WALKING, RIDING, TRANSFER, ARRIVED, CANCELLED }
 
+    /** The line shown on the phone and watch. After the last ride no line is current or ahead. */
+    fun liveLeg(trip: Itinerary, now: Instant): Leg? =
+        if (phase == Phase.ARRIVED || phase == Phase.CANCELLED) null
+        else trip.legs.firstOrNull { it.isTransit && it.endTime > now }
+
     companion object {
         /** Seconds before leaving at which the leave reminder fires. */
         const val LEAVE_LEAD = 5 * 60L
@@ -27,9 +32,9 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
             val line = if (!h.isNullOrEmpty()) L10n.f("%@ to %@ from %@", leg.lineName, h, leg.from.name)
             else L10n.f("%@ from %@", leg.lineName, leg.from.name)
             val track = leg.from.track
-            val now = TransitLabels.clean(track); val planned = TransitLabels.clean(leg.from.scheduledTrack)
-            if (now != null && planned != null && TransitLabels.identity(now) != TransitLabels.identity(planned))
-                return L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", now), time)
+            leg.from.platformChange?.let { change ->
+                return L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", change.now), time)
+            }
             if (!track.isNullOrEmpty()) return L10n.f("%@, Pl. %@ at %@", line, track, time)
             return L10n.f("%@ at %@", line, time)
         }

@@ -68,6 +68,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, onBack: () -> Unit, detailsFirst: Boolean = false,
                     onPlanFromVehicle: ((io.github.elija7580.publit.data.Leg, String) -> Unit)? = null,
+                    quickTicket: @Composable (SavedTrip, Instant) -> Unit = { _, _ -> },
                     tickets: @Composable (SavedTrip) -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
@@ -114,7 +115,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     var details by remember { mutableStateOf(openedOnDetails) }
     if (state.activeId == tripId && !details) { LiveTripScreen(client, store, trip, error, onBack, onDetails = { details = true }, tickets = { tickets(trip) },
         failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } },
-        onPlanFromVehicle = onPlanFromVehicle); return }
+        quickTicket = { quickTicket(trip, it) }, onPlanFromVehicle = onPlanFromVehicle); return }
     if (details && !openedOnDetails) androidx.activity.compose.BackHandler { details = false }
     // Wish #45: the same connection at another time opens as a new route over this one, to save or start.
     var shifted by remember(tripId) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
@@ -258,7 +259,10 @@ private fun TripNotifications_cancel(ctx: android.content.Context, trip: SavedTr
 
 /** One saved trip in a list (SavedTripRow on iOS). */
 @Composable
-fun SavedTripRow(trip: SavedTrip, faded: Boolean = false) {
+fun SavedTripRow(trip: SavedTrip, faded: Boolean = false, now: Instant = Instant.now()) {
+    val timelines = LocalContext.current.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
+        .getBoolean("showTimelines", true)
+    val leave = if (faded) null else io.github.elija7580.publit.data.Reach.savedLeaveText(trip.itinerary, now)
     val ink = LocalInk.current
     val tz = trip.itinerary.legs.firstOrNull()?.from?.tz
     val day = DateTimeFormatter.ofPattern("EEE d MMM", L10n.locale).format(trip.startTime.atZone(Fmt.zone(tz)))
@@ -266,7 +270,8 @@ fun SavedTripRow(trip: SavedTrip, faded: Boolean = false) {
         val c = if (faded) ink.muted else ink.ink
         Row {
             Text(trip.toName, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(day, color = ink.muted, fontSize = 15.sp)
+            Text(leave ?: day, color = if (leave != null) c else ink.muted, fontSize = 15.sp,
+                fontWeight = if (leave != null) FontWeight.SemiBold else FontWeight.Normal)
         }
         Row {
             Text(Fmt.time(trip.startTime, tz) + " – " + Fmt.time(trip.endTime, trip.itinerary.legs.lastOrNull()?.to?.tz),
@@ -275,7 +280,7 @@ fun SavedTripRow(trip: SavedTrip, faded: Boolean = false) {
         }
         // Its lines as in Plan's route cards (chips and time strip, iOS SavedTripRow; Dec 2026: the old
         // proportional bar here looked like an earlier version of the app).
-        if (trip.itinerary.transitLegs.isNotEmpty()) RouteStrip(trip.itinerary, showsTime = true)
+        if (trip.itinerary.transitLegs.isNotEmpty()) RouteStrip(trip.itinerary, showsTime = timelines)
         else TimelineBar(trip.itinerary, trip.itinerary.startTime, trip.itinerary.endTime)
         val t = trip.itinerary.transfers
         Text(L10n.f("from %@", trip.fromName) + " · " + (if (t == 0) L10n.t("Direct") else if (t == 1) L10n.t("1 change") else L10n.f("%lld changes", t)),
