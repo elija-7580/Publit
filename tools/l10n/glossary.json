@@ -563,5 +563,38 @@
     ],
     "commute": "napi útvonal",
     "station map": "megállótérkép"
+  },
+  "ro": {
+    "transfer / change": "schimbare",
+    "change (edit)": "Modifică",
+    "track": "linie",
+    "platform": "peron",
+    "bus bay": "peron de îmbarcare",
+    "stop": "stație",
+    "station": "gară (tren) / stație (transport urban)",
+    "departure": "plecare",
+    "arrival": "sosire",
+    "delay": "întârziere",
+    "cancelled": "anulat / anulată",
+    "cancellation": "anulare",
+    "onward connection": "legătură",
+    "connection (journey option)": "rută",
+    "ticket": "bilet",
+    "pass (season ticket)": "abonament",
+    "live / real-time": "în timp real",
+    "ride": "cursă",
+    "trip": "călătorie",
+    "_sources": [
+      "https://www.cfrcalatori.ro/intrebari-frecvente/",
+      "https://www.cfrcalatori.ro/wp-content/uploads/2024/02/Manual-restituirii-2024.pdf",
+      "https://mersultrenurilor.infofer.ro/ro-RO/Itineraries/DirectTrains",
+      "https://cfr.ro/2017-11-08-precizari-cfr-sa/",
+      "https://www.autogari.ro/bucuresti",
+      "https://buslink.ro/ghid/unde-pleaca-autocarul/",
+      "https://support.apple.com/ro-ro/111112",
+      "https://support.apple.com/ro-ro/guide/iphone/iph47e1c9d7d/ios"
+    ],
+    "Shortcuts (app)": "Scurtături",
+    "Wallet (Apple app)": "Portofel"
   }
 }
