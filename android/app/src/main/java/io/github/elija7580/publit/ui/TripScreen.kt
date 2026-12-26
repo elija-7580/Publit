@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.CallSplit
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -42,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,9 +61,11 @@ import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Alert
 import io.github.elija7580.publit.data.Alerts
+import io.github.elija7580.publit.data.DepartureFollow
 import io.github.elija7580.publit.data.Itinerary
+import io.github.elija7580.publit.data.OnBoardPlan
+import io.github.elija7580.publit.notify.DepartureNotifications
 import io.github.elija7580.publit.data.Place
-import io.github.elija7580.publit.data.StopGrouping
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripProgress
@@ -94,15 +99,16 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     // "Remind me to get off here" (wish #43): the stop it is set for and what was said about it.
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val view = androidx.compose.ui.platform.LocalView.current
-    var getOffStop by remember { mutableStateOf<String?>(null) }
+    var getOffStop by rememberSaveable(stopTime.id) { mutableStateOf<Int?>(null) }
     var getOffNote by remember { mutableStateOf<String?>(null) }
     val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
-    fun remindToGetOff(ride: io.github.elija7580.publit.data.Leg, stop: Place) {
+    fun remindToGetOff(ride: io.github.elija7580.publit.data.Leg, index: Int) {
+        val stop = stops[index]
         val N = io.github.elija7580.publit.notify.TripNotifications
         val current = getOffStop
-        if (current != null) stops.firstOrNull { it.name == current }?.let { N.cancelGetOff(ctx, ride.endingAt(it)) }
+        if (current != null) stops.getOrNull(current)?.let { N.cancelGetOff(ctx, ride.endingAt(it)) }
         getOffStop = null
-        if (current == stop.name) {
+        if (current == index) {
             getOffNote = L10n.t("Reminder removed")
         } else if (!N.allowed(ctx)) {
             if (android.os.Build.VERSION.SDK_INT >= 33) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -110,7 +116,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
         } else {
             val at = N.scheduleGetOff(ctx, ride.endingAt(stop))
             if (at == null) getOffNote = L10n.t("This stop is less than two minutes away.")
-            else { getOffStop = stop.name; getOffNote = L10n.f("We'll remind you at %@ to get off at %@.", Fmt.time(at, stop.tz ?: ride.to.tz), stop.name) }
+            else { getOffStop = index; getOffNote = L10n.f("We'll remind you at %@ to get off at %@.", Fmt.time(at, stop.tz ?: ride.to.tz), stop.name) }
         }
         // TalkBack users hear the result right away (the wish came from someone riding with a screen reader).
         getOffNote?.let { view.announceForAccessibility(it) }
@@ -125,17 +131,16 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                     val fresh = client.trip(stopTime.tripId).let { t ->
                         t.copy(legs = t.legs.map { l -> if (l.isTransit) io.github.elija7580.publit.data.TripLive.merge(l, stopTime) else l })
                     }
-                    val station = StopGrouping.normalizedName(target.stationName)
                     val leg = fresh.legs.firstOrNull { it.isTransit }
                     val all = leg?.allStops.orEmpty()
-                    focus = all.indices.filter { StopGrouping.normalizedName(all[it].name) == station }.toSet()
+                    focus = setOfNotNull(DepartureFollow.board(stopTime, all, target.stationName))
                     alerts = Alerts.relevant(stopTime.serviceAlerts + leg?.serviceAlerts.orEmpty())
                     stops = all
                     trip = fresh
                     error = null
                     // A get-off reminder set here moves with the live arrival while the trip is open.
                     val set = getOffStop
-                    if (set != null && leg != null) all.firstOrNull { it.name == set }?.let {
+                    if (set != null && leg != null) all.getOrNull(set)?.let {
                         io.github.elija7580.publit.notify.TripNotifications.scheduleGetOff(ctx, leg.endingAt(it))
                     }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) {
@@ -147,6 +152,40 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     }
 
     val leg = trip?.legs?.firstOrNull { it.isTransit }
+    val store = (ctx.applicationContext as io.github.elija7580.publit.PublitApplication).trips
+    val state by store.state.collectAsStateWithLifecycle()
+    val board = focus.singleOrNull()
+    val followed = board?.let { DepartureFollow.matching(state.trips, stopTime.tripId, it, now) }
+    var createdFollowId by rememberSaveable(stopTime.id) { mutableStateOf<String?>(null) }
+    var followNote by remember(stopTime.id) { mutableStateOf<String?>(null) }
+    fun announce(key: String) {
+        followNote = L10n.t(key).also { view.announceForAccessibility(it) }
+    }
+    fun follow() {
+        if (!DepartureNotifications.enabled(ctx)) return announce("Allow notifications for Publit in Settings.")
+        // Recheck the boarding time after the permission dialog too.
+        val current = Instant.now()
+        val ride = if (leg != null && board != null) OnBoardPlan.follow(leg, board, getOffStop, current) else null
+        if (ride == null) return announce("This departure has already left.")
+        val existed = store.saved(ride) != null
+        val saved = store.followDeparture(ride) ?: return
+        createdFollowId = saved.id.takeUnless { existed }
+        announce(if (DepartureFollow.startsLater(saved, current)) "Live updates on the lock screen start 8 hours before."
+            else "Follow it on the lock screen.")
+    }
+    val followPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { follow() }
+    fun toggleFollow() {
+        if (followed != null) {
+            val remove = followed.id == createdFollowId &&
+                !io.github.elija7580.publit.notify.TripNotifications.isLeaveScheduled(ctx, followed.id)
+            store.stopFollowing(followed.id, createdHere = remove)
+            createdFollowId = null
+            announce("No longer on the lock screen.")
+        } else if (android.os.Build.VERSION.SDK_INT >= 33 && !io.github.elija7580.publit.notify.TripNotifications.allowed(ctx)) {
+            followPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else follow()
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 16.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.t("Back")) }
@@ -215,6 +254,22 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                                 Text(L10n.t("Track vehicle"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                             }
                         }
+                        // The board follow has a countdown of its own. Tracking the vehicle opens the map.
+                        val canFollow = board != null && board < stops.lastIndex && !leg.tripId.isNullOrBlank() &&
+                            (stops[board].departure ?: stops[board].arrival ?: leg.startTime) > now
+                        if (if (followed != null) followed.id != state.activeId else canFollow) {
+                            HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                            Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { toggleFollow() }
+                                .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(if (followed != null) Icons.Filled.LockOpen else Icons.Filled.Lock, null, Modifier.size(20.dp))
+                                Spacer(Modifier.size(10.dp))
+                                Text(L10n.t(if (followed != null) "Stop following" else "Follow on lock screen"),
+                                    fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            }
+                        }
+                        followNote?.let { text ->
+                            Text(text, color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+                        }
                         // On board: plan from this vehicle, the ride so far counts (idea: BudapestGO, BKK; iOS Publit#192).
                         if (onPlanFromVehicle != null && progress != TripProgress.Finished) {
                             HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
@@ -256,8 +311,8 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                                     // Wish #43: on the bus without a planned trip, an alert before your stop.
                                     val board = focus.minOrNull() ?: 0
                                     if (i > board && !isPast(i, progress) && stop.cancelled != true)
-                                        DropdownMenuItem(text = { Text(if (getOffStop == stop.name) L10n.t("Reminder set") else L10n.t("Remind me to get off here")) },
-                                            onClick = { menu = false; remindToGetOff(leg, stop) })
+                                        DropdownMenuItem(text = { Text(if (getOffStop == i) L10n.t("Reminder set") else L10n.t("Remind me to get off here")) },
+                                            onClick = { menu = false; remindToGetOff(leg, i) })
                                     // The stop's own departure board; back returns to this trip (iOS Publit#130).
                                     if (onDepartures != null && stop.boardId != null)
                                         DropdownMenuItem(text = { Text(L10n.t("Departures")) }, onClick = { menu = false; onDepartures(stop) })
