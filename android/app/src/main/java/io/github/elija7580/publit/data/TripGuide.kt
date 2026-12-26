@@ -33,6 +33,7 @@ object TripGuide {
     const val MIN_WALK = 45
 
     fun steps(it: Itinerary): List<GuideStep> {
+        if (it.legs.isEmpty()) return emptyList()
         val out = ArrayList<GuideStep>()
         it.legs.forEachIndexed { i, leg ->
             if (leg.isTransit) { out += GuideStep(GuideStep.Kind.WAIT, i); out += GuideStep(GuideStep.Kind.RIDE, i) }
