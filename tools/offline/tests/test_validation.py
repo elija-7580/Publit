@@ -13,7 +13,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from oracle import Network, Query, start
 from validate import invalid
-from compare import classify
+from compare import classify, rounded_source, unsafe
 
 
 class ValidationTests(unittest.TestCase):
@@ -60,6 +60,38 @@ class ValidationTests(unittest.TestCase):
         for required in (-1, 125):
             self.net.rules['s_C', 's_C'] = [('', '', 'x', 'y', required)]
             self.assertIsNotNone(invalid(self.net, self.q, self.good))
+
+    def test_rounded_transfer_cannot_validate_itself(self):
+        # 119 seconds in the input, 120 seconds on the v1 clock.
+        self.net.arr[2] += 1
+        self.net.dep[2] += 1
+        self.assertIsNone(self.net.solve(self.q))
+        self.assertEqual(rounded_source(self.net).solve(self.q), self.good['arrival'])
+        self.assertEqual(invalid(self.net, self.q, self.good), 'v1 limit: rounding violates raw transfer time')
+        self.assertIsNone(self.net.solve(self.q))
+
+    def test_rounded_arrival_can_miss_a_deadline(self):
+        self.net.arr[4] += 7
+        self.net.dep[4] += 7
+        deadline = Query(0, 3, self.good['arrival'], back=True)
+        self.assertIsNone(self.net.solve(deadline))
+        self.assertEqual(invalid(self.net, deadline, self.good), 'v1 limit: rounding misses arrival deadline')
+
+    def test_reference_detects_a_service_older_than_two_days(self):
+        for pos in range(3):
+            self.net.arr[pos] += 3*86400
+            self.net.dep[pos] += 3*86400
+        self.net.index()
+        departure = self.q.epoch + 3*86400
+        self.assertEqual(self.net.solve(Query(0, 2, departure)), departure + 600)
+
+    def test_one_invalid_response_stops_publication_even_if_platforms_agree(self):
+        counts = dict(checked=120, reachable=60, agree=59)
+        self.assertFalse(unsafe(counts))
+        for key in ('false', 'divergent', 'unexpected', 'swift_empty_page', 'kotlin_empty_page'):
+            self.assertTrue(unsafe({**counts, key: 1}))
+        self.assertTrue(unsafe(dict(reachable=60)))
+        self.assertTrue(unsafe(dict(checked=120)))
 
     def test_unequal_routes_with_same_optimum_do_not_pass_parity(self):
         row = dict(journeys=[self.good], missing_stops=False)

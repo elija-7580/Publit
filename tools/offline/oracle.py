@@ -235,8 +235,15 @@ class Network:
         self.stop, self.arr, self.dep, self.flags = self.columns
         last = [max(service) for service in self.services]
         self.last_service = max(last[t.service] for t in self.trips)
-        self.last_arrival = max(self.services[t.service][last[t.service]] + self.arr[self.offset[i+1]-1]
-                                for i, t in enumerate(self.trips))
+        # A previous service date may still have active vehicles, even for GTFS times >= 72:00.
+        # Derive the lookback from the actual calls and agency calendars.
+        latest = {}
+        for i, trip in enumerate(self.trips):
+            v = self.arr[self.offset[i+1] - 1]
+            latest[trip.service] = max(v, latest.get(trip.service, v))
+        self.last_arrival = max(self.services[s][last[s]] + v for s, v in latest.items())
+        self.lookback = max(2, max(self.day(base + v) - day for s, v in latest.items()
+                                   for day, base in self.services[s].items()))
         self.lookup = {s.key: i for i, s in enumerate(self.stops)}
         self.by_stop = np.argsort(np.frombuffer(self.stop, dtype=np.int32), kind='stable').astype(np.int32)
         self.begin = np.cumsum(np.bincount(self.stop, minlength=len(self.stops)), dtype=np.int32)
@@ -297,7 +304,7 @@ class Network:
         today = self.day(q.epoch)
         if today < 0 or (today > self.last_service and q.epoch > self.last_arrival):
             return None
-        days = range(max(0, today-2), min(self.days, today+2))
+        days = range(max(0, today-self.lookback), min(self.days, today+2))
         if not days:
             return None
         # Absolute agency service times, even on a day when noon and midnight have different offsets.

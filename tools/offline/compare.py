@@ -4,7 +4,6 @@
 import argparse
 from collections import Counter
 from copy import copy
-import numpy as np
 from datetime import date
 import fnmatch
 import hashlib
@@ -14,6 +13,8 @@ import platform
 import tempfile
 import unicodedata
 import zlib
+
+import numpy as np
 
 from measure import measure
 from oracle import Network
@@ -92,10 +93,16 @@ def rounded_source(net):
 
 def audit(net, queries, runners, pack, pages):
     native, timings = measure(runners, pack, net, queries)
-    page_results, page_timings = measure(runners, pack, net, queries[:pages], pages=True)
+    # Cover the full batch, including targeted cases at the end. Include an expired file and
+    # at least one successful query if there is one, even when both platforms lose every page.
+    selected = list(map(int, np.linspace(0, len(queries)-1, min(pages, len(queries)), dtype=int)))
+    if not any(native['swift'][i]['journeys'] for i in selected):
+        selected[-1] = next((i for i, row in enumerate(native['swift']) if row['journeys']), selected[-1])
+    page_batch, page_timings = measure(runners, pack, net, [queries[i] for i in selected], pages=True)
+    page_results = {name: dict(zip(selected, rows, strict=True)) for name, rows in page_batch.items()}
     # The wall-clock budget can shorten one page. Only attribute this to latency when
     # the complete deterministic pages agree and the short pages really are subsets.
-    differing = [i for i in range(min(pages, len(queries)))
+    differing = [i for i in selected
                  if page_results['swift'][i]['journeys'] != page_results['kotlin'][i]['journeys']]
     full = {}
     if differing:
@@ -118,7 +125,10 @@ def audit(net, queries, runners, pack, pages):
                 if issue:
                     stats[platform_name+'_invalid'] += 1
                     errors.add(issue)
-            if i < pages:
+            if i in page_results[platform_name]:
+                if row['journeys'] and not page_results[platform_name][i]['journeys']:
+                    stats[platform_name+'_empty_page'] += 1
+                    result, reason = 'divergent', 'router: empty page despite successful search'
                 for j in page_results[platform_name][i]['journeys']:
                     issue = invalid(net, q, j)
                     stats['page_checked'] += 1
@@ -155,7 +165,12 @@ def audit(net, queries, runners, pack, pages):
             discrepancies.append(dict(index=i, result=result, reason=reason, expected=expected,
                                       native=[[j['departure'], j['arrival']] for j in rows[0]['journeys']]))
     return dict(count=len(queries), stats=stats, reasons=reasons, timings=timings,
-                pages=min(pages, len(queries)), page_timings=page_timings, discrepancies=discrepancies)
+                pages=len(selected), page_indices=selected, page_timings=page_timings, discrepancies=discrepancies)
+
+
+def unsafe(stats):
+    return not stats.get('checked') or not stats.get('reachable') or any(
+        stats.get(k) for k in ('false', 'divergent', 'unexpected', 'swift_empty_page', 'kotlin_empty_page'))
 
 
 def main():
@@ -184,14 +199,14 @@ def main():
         pack.write_bytes(data)
         del data
         report = audit(net, [q for kind, q in cases], args.runners, pack, args.pages)
-    report.update(area=area['id'], first=entry['firstDay'], seed=args.seed, sha256=entry['sha256'],
+    report.update(area=area['id'], first=entry['firstDay'], days=entry['days'], lookback=net.lookback, seed=args.seed, sha256=entry['sha256'],
                   os=platform.system(), skipped=net.skipped, unmatched=unmatched,
                   kinds=Counter(k for k, _ in cases), arrive_by=sum(q.back for _, q in cases))
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2))
     print('ORACLE_RESULT', json.dumps({k: v for k, v in report.items() if k != 'discrepancies'}))
     stats = report['stats']
-    if not stats['checked'] or not stats['reachable'] or any(stats[k] for k in ('false', 'divergent', 'unexpected')):
+    if unsafe(stats):
         raise SystemExit('Unsafe or inconclusive result, do not publish')
 
 
