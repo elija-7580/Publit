@@ -422,7 +422,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("sharedroute") {
                     val r = sharedRoute
                     if (r == null) LaunchedEffect(Unit) { nav.popBackStack() } else
-                    SharedRouteScreen(client, trips, r, onBack = { nav.popBackStack() },
+                    SharedRouteScreen(client, trips, r, onOpenTrip = openTrip, onBack = { nav.popBackStack() },
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
@@ -949,7 +949,7 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
 /** A route someone shared (SharedRouteView on iOS): fetched again with its live state. */
 @Composable
 fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, trips: io.github.elija7580.publit.data.TripStore,
-                      route: io.github.elija7580.publit.data.SharedRoute, onBack: () -> Unit, onSearch: () -> Unit,
+                      route: io.github.elija7580.publit.data.SharedRoute, onOpenTrip: (TripTarget) -> Unit, onBack: () -> Unit, onSearch: () -> Unit,
                       onStarted: (io.github.elija7580.publit.data.SavedTrip) -> Unit) {
     val ink = LocalInk.current
     var itinerary by remember(route) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
@@ -963,7 +963,7 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
                 kotlin.math.abs(departure.epochSecond - route.departure.epochSecond) < 60
         }
     if (saved != null) {
-        SavedTripScreen(client, trips, saved.id, onBack, detailsFirst = true)
+        SavedTripScreen(client, trips, saved.id, onBack, detailsFirst = true, onOpenTrip = onOpenTrip)
         return
     }
 

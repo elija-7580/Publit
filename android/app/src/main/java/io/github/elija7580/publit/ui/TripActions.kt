@@ -249,6 +249,7 @@ object TripSession {
     fun stop(ctx: Context, store: TripStore, trip: SavedTrip) {
         val state = store.state.value
         val owner = state.activeId == trip.id
+        if (!owner) store.stopFollowing(trip.id)
         store.stop(trip.id)
         TripNotifications.cancelLeave(ctx, trip.id)
         // Get-off keys identify a ride, not a saved route. Never remove another active trip's alarm.
