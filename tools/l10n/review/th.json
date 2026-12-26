@@ -1,0 +1,35 @@
+{
+  "language": "th",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 4,
+  "changed": 2,
+  "highlights": [
+    1,
+    2
+  ],
+  "nativeReview": [
+    "คำว่า “ป้ายหรือสถานี” ชัดเจนไหมเมื่อค้นหาทั้งป้ายรถเมล์และสถานีรถไฟ?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.railway.co.th/RailwayMiddleFile/NewsAndActImg/63/G08.pdf#page=61"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is downloaded. Publit now plans routes there without a network, too.",
+      "old": "ดาวน์โหลด%@แล้ว ตอนนี้ Publit วางแผนเส้นทางที่นั่นได้แม้ไม่มีเครือข่าย",
+      "new": "ดาวน์โหลดตารางเดินรถของ%@แล้ว ตอนนี้ใช้ Publit วางแผนเส้นทางในพื้นที่นั้นได้แม้ไม่มีอินเทอร์เน็ต",
+      "reason": "Fahrplan statt Land als Download",
+      "context": "OfflineCard:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "ดาวน์โหลด%1$@ครั้งเดียว (%2$@) จากนั้นเส้นทาง เวลาออก และการค้นหาป้ายหยุดจะใช้แบบออฟไลน์ได้ที่นั่น",
+      "new": "ดาวน์โหลดตารางเดินรถของ%1$@ (%2$@) เพียงครั้งเดียว ก็วางแผนเส้นทาง ดูเวลาออกเดินทาง และค้นหาป้ายหรือสถานีในพื้นที่นั้นได้แบบออฟไลน์",
+      "reason": "Parallele Verben und Unterscheidung Haltestelle und Bahnhof",
+      "context": "OfflineCard:61"
+    }
+  ]
+}

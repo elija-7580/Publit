@@ -298,7 +298,13 @@
     "metro": "รถไฟใต้ดิน",
     "tram": "รถราง",
     "coach": "รถทัวร์",
-    "Park & Ride": "จอดแล้วจร"
+    "Park & Ride": "จอดแล้วจร",
+    "track": "หมายเลขทาง",
+    "bus bay": "ช่องจอดรถโดยสาร",
+    "onward connection": "เที่ยวรถที่ต้องต่อ",
+    "_sources": [
+      "https://www.railway.co.th/RailwayMiddleFile/NewsAndActImg/63/G08.pdf#page=61"
+    ]
   },
   "hr": {
     "transfer / change": "presjedanje",
