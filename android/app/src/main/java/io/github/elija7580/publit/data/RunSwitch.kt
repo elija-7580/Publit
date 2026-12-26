@@ -209,7 +209,7 @@ object RunSwitch {
             addWalks(walks, Duration.between(walks.last().endTime, ride.startTime), legs.lastOrNull()?.endTime)
         }
         legs += ride
-        parts += RoutePart(OnBoardPlan.encodeId(OnBoardPlan.Ref(tripId, from, to)), 0, 1)
+        parts += RoutePart(OnBoardPlan.rideId(tripId, from, to), 0, 1)
         if (rest != null) {
             legs += rest.legs
             parts += RouteBuilder.parts(rest)

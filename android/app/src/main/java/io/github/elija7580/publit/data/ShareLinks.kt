@@ -5,10 +5,12 @@ import io.github.elija7580.publit.core.LatLon
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLDecoder
 import java.time.Instant
 import java.util.Base64
 import java.util.zip.Deflater
 import java.util.zip.Inflater
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -23,11 +25,15 @@ import kotlinx.serialization.json.jsonPrimitive
  * `publit://route?i=…&f=…&fl=…&t=…&tl=…&d=…`. `i` is the MOTIS itinerary ID, packed as on iOS
  * (`z` + base64url of raw DEFLATE, `b` + base64url, `s` + plain).
  */
-data class SharedRoute(val itineraryId: String?, val fromName: String, val from: LatLon, val toName: String, val to: LatLon, val departure: Instant) {
+data class SharedRoute(val itineraryId: String?, val fromName: String, val from: LatLon, val toName: String, val to: LatLon,
+                       val departure: Instant, val parts: List<RoutePart>? = null) {
     val query: String get() {
         val items = ArrayList<Pair<String, String>>()
         itineraryId?.let { items += "i" to ShareLinks.pack(it) }
         items += listOf("f" to fromName, "fl" to from.apiValue, "t" to toName, "tl" to to.apiValue, "d" to departure.epochSecond.toString())
+        parts?.forEachIndexed { index, p ->
+            items += "p$index" to "${ShareLinks.pack(p.itineraryId)}~${p.firstLeg}~${p.legCount}"
+        }
         return items.joinToString("&") { (k, v) -> k + "=" + ShareLinks.encode(v) }
     }
 
@@ -44,11 +50,48 @@ data class SharedRoute(val itineraryId: String?, val fromName: String, val from:
         return list.filter { gap(it) <= 120 }.minByOrNull { gap(it) }
     }
 
+    /** Old links and expired route IDs fall back to one search, five minutes before departure. */
+    internal suspend fun open(refresh: suspend (String) -> Itinerary, search: suspend (Instant) -> List<Itinerary>): Itinerary? {
+        val loaded = try {
+            if (parts != null) {
+                val fetched = parts.map { it.itineraryId }.distinct().associateWith { refresh(it) }
+                RouteBuilder.assemble(parts, fetched)
+            } else itineraryId?.let { refresh(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        return loaded ?: match(search(departure.minusSeconds(300)))
+    }
+
     companion object {
+        private const val MAX_PARTS = 6
+
         fun of(it: Itinerary, fromName: String, toName: String): SharedRoute {
             val start = it.legs.firstOrNull()?.from; val end = it.legs.lastOrNull()?.to
-            return SharedRoute(it.id.ifEmpty { null }, fromName.ifEmpty { start?.name.orEmpty() }, LatLon(start?.lat ?: 0.0, start?.lon ?: 0.0),
-                toName.ifEmpty { end?.name.orEmpty() }, LatLon(end?.lat ?: 0.0, end?.lon ?: 0.0), it.legs.firstOrNull()?.scheduledStartTime ?: it.startTime)
+            val id = it.id.takeIf { id -> it.builtFrom == null && id.isNotEmpty() && !id.startsWith("built|") }
+            val parts = it.builtFrom?.takeIf { list ->
+                list.size in 1..MAX_PARTS && list.all { p -> p.itineraryId.isNotBlank() && !p.itineraryId.startsWith("built|") }
+            }
+            return SharedRoute(id, fromName.ifEmpty { start?.name.orEmpty() }, LatLon(start?.lat ?: 0.0, start?.lon ?: 0.0),
+                toName.ifEmpty { end?.name.orEmpty() }, LatLon(end?.lat ?: 0.0, end?.lon ?: 0.0), it.legs.firstOrNull()?.scheduledStartTime ?: it.startTime, parts)
+        }
+
+        private fun readParts(v: Map<String, String>): List<RoutePart>? {
+            val parts = mutableListOf<RoutePart>()
+            while (parts.size < MAX_PARTS) {
+                val raw = v["p${parts.size}"] ?: break
+                // Plain IDs can contain '~', so only split off the last two fields.
+                val last = raw.lastIndexOf('~')
+                val before = raw.lastIndexOf('~', last - 1)
+                if (before < 1) return null
+                val first = raw.substring(before + 1, last).toIntOrNull()?.takeIf { it >= 0 } ?: return null
+                val count = raw.substring(last + 1).toIntOrNull()?.takeIf { it in 1..99 } ?: return null
+                val id = ShareLinks.unpack(raw.substring(0, before))?.takeIf { it.isNotBlank() } ?: return null
+                parts += RoutePart(id, first, count)
+            }
+            return parts.takeIf { it.isNotEmpty() }
         }
 
         private fun latLon(s: String?): LatLon? = s?.split(",")?.takeIf { it.size == 2 }?.let { p ->
@@ -60,14 +103,15 @@ data class SharedRoute(val itineraryId: String?, val fromName: String, val from:
             val v = HashMap<String, String>()
             query.split("&").forEach { pair ->
                 val kv = pair.split("=", limit = 2)
-                if (kv.size == 2) v[kv[0]] = Uri.decode(kv[1])
+                if (kv.size == 2) v[kv[0]] = runCatching {
+                    URLDecoder.decode(kv[1].replace("+", "%2B"), "UTF-8")
+                }.getOrNull() ?: return null
             }
             val from = latLon(v["fl"]) ?: return null
             val to = latLon(v["tl"]) ?: return null
-            val d = v["d"]?.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
-            // A time outside what Instant can hold (a mangled or made-up link) is no route, not a crash.
-            val when_ = runCatching { Instant.ofEpochSecond(d.toLong()) }.getOrNull() ?: return null
-            return SharedRoute(v["i"]?.let(ShareLinks::unpack), v["f"].orEmpty(), from, v["t"].orEmpty(), to, when_)
+            val d = v["d"]?.toDoubleOrNull()?.takeIf { it >= 0 && it < 4_102_444_800.0 } ?: return null
+            return SharedRoute(v["i"]?.let(ShareLinks::unpack), v["f"].orEmpty(), from, v["t"].orEmpty(), to,
+                Instant.ofEpochSecond(d.toLong()), readParts(v))
         }
     }
 }
@@ -107,6 +151,7 @@ object ShareLinks {
 
     fun pack(id: String): String {
         val data = runCatching { Base64.getDecoder().decode(id) }.getOrNull() ?: return "s$id"
+        if (Base64.getEncoder().encodeToString(data) != id) return "s$id"
         val d = Deflater(Deflater.DEFAULT_COMPRESSION, true).apply { setInput(data); finish() }
         val out = ByteArrayOutputStream(); val buf = ByteArray(4096)
         while (!d.finished()) out.write(buf, 0, d.deflate(buf))

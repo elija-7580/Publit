@@ -7,13 +7,17 @@ import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.RouteBuilder
 import io.github.elija7580.publit.data.RoutePart
+import io.github.elija7580.publit.data.SectionPlan
+import io.github.elija7580.publit.data.SharedRoute
 import io.github.elija7580.publit.data.SkipRide
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -149,6 +153,48 @@ class RouteBuilderTest {
         val old = repeated.copy(builtFrom = null)
         assertNull(runCatching { RouteBuilder.refresh(old) { requests += it; planned } }.getOrNull())
         assertEquals(listOf("A"), requests)
+    }
+
+    @Test fun aBuiltRouteTravelsInALinkAndIsPutTogetherAgain() = runBlocking {
+        val link = SharedRoute.of(built, "Home", "Work")
+        assertNull(link.itineraryId)
+        assertEquals(built.builtFrom, link.parts)
+        val read = SharedRoute.parse(link.query)!!
+        assertEquals(built.builtFrom, read.parts)
+        assertEquals("Home", read.fromName)
+        val parts = read.parts!!
+        val replies = mapOf("A" to planned, "B" to subway)
+        val again = read.open(replies::getValue) { error("Live parts need no new search") }!!
+        assertEquals(built.routeKey, again.routeKey)
+        assertEquals(built.endTime, again.endTime)
+        assertNull(RouteBuilder.assemble(parts, mapOf("A" to planned)))
+        val plain = SharedRoute.of(planned, "Home", "Work")
+        assertNull(plain.parts)
+        assertFalse(plain.query.contains("p0="))
+        assertTrue(link.query.contains("f=Home") && link.query.contains("t=Work") && link.query.contains("&d="))
+    }
+
+    @Test fun aBuiltRouteWithAPartOnTheStreetSharesTheSearchOnly() {
+        val drive = route("", listOf(leg("WALK", 0, 2, 0, 20)))
+        val link = SharedRoute.of(SectionPlan.chain(listOf(drive, subway))!!, "", "")
+        assertNull(link.parts)
+        assertNull(link.itineraryId)
+    }
+
+    @Test fun aBrokenPartInALinkIsIgnored() {
+        val read = SharedRoute.parse("f=A&fl=48.0,16.0&t=B&tl=48.1,16.0&d=1791360000&p0=sA~x~2")!!
+        assertNull(read.parts)
+    }
+
+    @Test fun missingPartFallsBackToOneSearchAtTheSharedDeparture() = runBlocking {
+        val link = SharedRoute.of(built, "Home", "Work")
+        val searches = mutableListOf<Instant>()
+        val result = link.open({ error("expired part") }) {
+            searches += it
+            listOf(planned)
+        }
+        assertEquals(listOf(time(-5)), searches)
+        assertEquals(planned, result)
     }
 
     @Test fun theChangeMovesToAnotherStopOfTheRide() {
