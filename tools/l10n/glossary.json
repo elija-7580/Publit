@@ -374,5 +374,24 @@
     "commute": "ежедневен маршрут",
     "live ticket code": "динамичен код",
     "watch complication": "добавка за циферблата"
+  },
+  "fr": {
+    "transfer / change": "correspondance",
+    "track": "voie",
+    "platform": "quai",
+    "bus bay": "quai (bus) / point d’arrêt",
+    "stop": "arrêt",
+    "departure": "départ",
+    "delay": "retard",
+    "cancelled": "supprimé",
+    "onward connection": "correspondance",
+    "ticket": "billet",
+    "route / connection": "itinéraire",
+    "live / real-time": "en temps réel",
+    "_sources": [
+      "https://www.sncf-connect.com/aide/droits-des-voyageurs-ferroviaires",
+      "https://www.ratp.fr/horaires-bus",
+      "https://www.garesetconnexions.sncf/sites/default/files/field_files/2015-08/2017_annexe_b1.pdf"
+    ]
   }
 }
