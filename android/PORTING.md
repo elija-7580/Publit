@@ -20,6 +20,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 532 · Neue Gleise und Ausfälle lösen nach angenommenem Refresh lokale Meldungen aus. TripChangesTest mit plan_walk_steps.
 - 545 · Widget prüft Alter und Berechtigung vor der Standortnutzung. WidgetPositionTest prüft beide Grenzen und Cache-Zeit.
 - 314 · Nach dem Ausstieg keine veraltete Linie oder Resthalte. LiveTripTextTest mit Schlussfußweg aus plan_roma.
+- 312, 374 · Zusammengesetzte Fahrten behalten die Quellabschnitte. RouteBuilderTest, SectionPlanTest und RunSwitchTest prüfen Wechsel und Aktualisierung.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

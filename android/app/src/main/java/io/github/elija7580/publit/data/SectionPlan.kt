@@ -193,7 +193,7 @@ object SectionPlan {
             if (!RouteBuilder.fits(s, legs)) return null
             legs += s.legs
         }
-        return RouteBuilder.make(legs)
+        return RouteBuilder.make(legs, sections.flatMap { RouteBuilder.parts(it) })
     }
 }
 

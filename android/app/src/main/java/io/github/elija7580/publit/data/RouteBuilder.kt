@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit.data
 
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -28,13 +29,26 @@ object RouteBuilder {
         return !first.startTime.isBefore(last.endTime) && last.to.coordinate.distanceTo(first.from.coordinate) <= JOIN_RADIUS
     }
 
-    fun make(legs: List<Leg>): Itinerary? {
+    /** Keep the original route IDs and leg offsets, even for a cut within a previously built route. */
+    internal fun parts(route: Itinerary, start: Int = 0, end: Int = route.legs.size): List<RoutePart> {
+        val all = route.builtFrom ?: listOf(RoutePart(route.id, 0, route.legs.size))
+        if (start == 0 && end == route.legs.size) return all
+        var offset = 0
+        return all.mapNotNull { part ->
+            val skip = maxOf(0, start - offset)
+            val take = minOf(part.legCount, end - offset) - skip
+            offset += part.legCount
+            if (take <= 0) null else part.copy(firstLeg = part.firstLeg + skip, legCount = take)
+        }
+    }
+
+    internal fun make(legs: List<Leg>, parts: List<RoutePart>, id: String? = null): Itinerary? {
         val first = legs.firstOrNull() ?: return null
         val last = legs.last()
         val changes = legs.filter { it.isTransit }.drop(1).count { it.interlineWithPreviousLeg != true }
-        return Itinerary(id = "built|" + legs.joinToString("|") { "${it.mode}~${it.tripId ?: it.from.name}~${(it.scheduledStartTime ?: it.startTime).epochSecond}" },
+        return Itinerary(id = id ?: "built|" + legs.joinToString("|") { it.identity },
             duration = (last.endTime.epochSecond - first.startTime.epochSecond).toInt(),
-            startTime = first.startTime, endTime = last.endTime, transfers = changes, legs = legs)
+            startTime = first.startTime, endTime = last.endTime, transfers = changes, legs = legs, builtFrom = parts)
     }
 
     /** `route` up to (not including) leg `index`, continued with `rest`; null when it does not fit. */
@@ -42,7 +56,7 @@ object RouteBuilder {
         if (index !in route.legs.indices) return null
         val kept = route.legs.subList(0, index)
         if (!fits(rest, kept)) return null
-        return make(kept + rest.legs)
+        return make(kept + rest.legs, parts(route, end = index) + parts(rest))
     }
 
     /**
@@ -54,8 +68,73 @@ object RouteBuilder {
         val end = way.legs.lastOrNull() ?: return null
         val rest = route.legs.subList(index, route.legs.size)
         if (rest[0].startTime.isBefore(end.endTime) || end.to.coordinate.distanceTo(rest[0].from.coordinate) > JOIN_RADIUS) return null
-        return make(way.legs + rest)
+        return make(way.legs + rest, parts(way) + parts(route, start = index))
     }
+
+    /** Locate each source slice in the current route. Reject inconsistent saved offsets before loading. */
+    private fun partLegs(route: Itinerary): List<Pair<RoutePart, List<Leg>>>? {
+        val parts = route.builtFrom?.takeIf { it.isNotEmpty() } ?: return null
+        var at = 0
+        val slices = parts.map { part ->
+            if (part.firstLeg < 0 || part.legCount !in 1..(route.legs.size - at)) return null
+            val start = at
+            at += part.legCount
+            part to route.legs.subList(start, at)
+        }
+        return slices.takeIf { at == route.legs.size }
+    }
+
+    /** Street-only sections carry no live times. A planned route may contribute several slices. */
+    fun refreshIds(route: Itinerary): List<String> {
+        if (route.builtFrom == null) return listOf(route.id)
+        return partLegs(route).orEmpty().filter { (_, legs) -> legs.any { it.isTransit } }
+            .map { it.first.itineraryId }.distinct()
+    }
+
+    /** Same scheduled ride after a timetable update changed the feed's trip IDs (#437). */
+    private fun sameRide(fresh: Leg, old: Leg): Boolean {
+        if (fresh.identity == old.identity) return true
+        if (fresh.mode != old.mode) return false
+        val moved = Duration.between(old.scheduledStartTime ?: old.startTime, fresh.scheduledStartTime ?: fresh.startTime).abs()
+        if (!fresh.isTransit) return moved <= Duration.ofSeconds(90)
+        fun sameStop(a: Place, b: Place) = a.stationId == b.stationId || a.name == b.name
+        return moved <= Duration.ofSeconds(60) && fresh.lineName == old.lineName &&
+            sameStop(fresh.from, old.from) && sameStop(fresh.to, old.to)
+    }
+
+    /** Only replace the route if every slice still matches. Keep its local ID and renew the source IDs. */
+    fun refreshed(route: Itinerary, fresh: Map<String, Itinerary>): Itinerary? {
+        val slices = partLegs(route) ?: return null
+        val legs = mutableListOf<Leg>()
+        val updated = mutableListOf<RoutePart>()
+        for ((part, current) in slices) {
+            val source = fresh[part.itineraryId]
+            if (source == null) {
+                if (current.any { it.isTransit }) return null
+                legs += current
+                updated += part
+                continue
+            }
+            if (part.firstLeg > source.legs.size - part.legCount) return null
+            val cut = source.legs.subList(part.firstLeg, part.firstLeg + part.legCount)
+            if (!cut.indices.all { sameRide(cut[it], current[it]) }) return null
+            legs += cut
+            updated += part.copy(itineraryId = source.id)
+        }
+        return make(legs, updated, id = route.id)
+    }
+
+    internal suspend fun refresh(route: Itinerary, load: suspend (String) -> Itinerary): Itinerary {
+        val ids = refreshIds(route)
+        // Older saved connections have a local ID but no parts. Keep their times without asking the server.
+        check(ids.none { it.isBlank() || it.startsWith("built|") }) { "Missing source route" }
+        if (route.builtFrom == null) return load(route.id)
+        val fresh = ids.associateWith { load(it) }
+        return checkNotNull(refreshed(route, fresh)) { "Route no longer matches" }
+    }
+
+    fun firstBrokenLeg(route: Itinerary): Int? =
+        (1 until route.legs.size).firstOrNull { route.legs[it].startTime < route.legs[it - 1].endTime }
 
     private fun sorted(list: List<Itinerary>): List<Itinerary> {
         val seen = HashSet<String>()
@@ -97,7 +176,7 @@ object RouteBuilder {
     fun changeAt(route: Itinerary, index: Int, way: Itinerary, rest: Itinerary): Itinerary? {
         val first = splice(route, index, way) ?: return null
         if (!fits(rest, first.legs)) return null
-        return make(first.legs + rest.legs)
+        return make(first.legs + rest.legs, parts(first) + parts(rest))
     }
 
     fun choices(route: Itinerary, index: Int, way: Itinerary, found: List<Itinerary>): List<Itinerary> =

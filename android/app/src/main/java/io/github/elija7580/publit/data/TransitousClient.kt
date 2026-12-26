@@ -197,6 +197,9 @@ class TransitousClient(
         return off { json.decodeFromString(RentalsResponse.serializer(), body) }
     }
 
+    /** A combined route has no server ID of its own. Refresh its planned parts (#437). */
+    suspend fun refresh(route: Itinerary): Itinerary = RouteBuilder.refresh(route) { refresh(it) }
+
     /** New live times for a planned route (refresh-itinerary). */
     suspend fun refresh(itineraryId: String): Itinerary {
         // A route planned from a vehicle (OnBoardPlan): the ride from the vehicle's trip, the rest from its planned route.
@@ -209,6 +212,7 @@ class TransitousClient(
     }
 
     private suspend fun refreshPlanned(itineraryId: String): Itinerary {
+        require(itineraryId.isNotBlank() && !itineraryId.startsWith("built|")) { "Missing source route" }
         val body = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
         val tidy = off { TransferTime.natural(LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)), SmartRouting.ownWalkSpeed()) }
         return if (OfflineAnswers.isOffline(itineraryId)) tidy else io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
