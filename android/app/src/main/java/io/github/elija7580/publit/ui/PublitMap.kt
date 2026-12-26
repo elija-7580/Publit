@@ -81,6 +81,7 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
               compassBottom: androidx.compose.ui.unit.Dp? = null) {
     val context = LocalContext.current
     val dark = LocalInk.current.dark
+    val appearance = remember(base, dark) { MapAppearance(base, dark) }
     val holder = remember { MapHolder(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -99,8 +100,8 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         holder.inset((bottomInset.value * holder.density).toInt())
         holder.compass(compassBottom?.let { (it.value * holder.density).toInt() })
-        holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
-        holder.update(content, camera, dark, moving)
+        holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion
+        holder.update(content, camera, appearance, moving)
         holder.showRailNetwork(railNetwork)
     }
 }
@@ -126,6 +127,16 @@ private val SATELLITE = """{"version":8,"glyphs":"https://tiles.openfreemap.org/
    "attribution":"Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020)"}},
  "layers":[{"id":"background","type":"background","paint":{"background-color":"#0b1a24"}},{"id":"eox","type":"raster","source":"eox"}]}""".trimIndent()
 
+/** Changing the base alone must refresh the map even when camera, data and night mode stay the same. */
+internal data class MapAppearance(val base: String, val dark: Boolean) {
+    val url = when {
+        base == "satellite" -> SATELLITE
+        dark -> "https://tiles.openfreemap.org/styles/dark"
+        base == "standard" -> "https://tiles.openfreemap.org/styles/liberty"
+        else -> "https://tiles.openfreemap.org/styles/positron"
+    }
+}
+
 private class MapHolder(ctx: Context) {
     val view: MapView
     private var map: MapLibreMap? = null
@@ -136,7 +147,8 @@ private class MapHolder(ctx: Context) {
     private var moving: List<MapContent.Dot> = emptyList()
     private var camera: MapCamera? = null
     private var shownCamera: MapCamera? = null
-    private var dark = false
+    private var appearance = MapAppearance("muted", false)
+    private val dark get() = appearance.dark
     private var destroyed = false
     /** A finger moves the map: the vehicles wait (they were redrawn twice a second mid-pan, which stuttered). */
     private var gesture = false
@@ -221,9 +233,6 @@ private class MapHolder(ctx: Context) {
         s.getLayer("pub-rail")?.setProperties(P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
     }
 
-    /** "muted" (pale Transit look), "standard" (OSM Liberty) or "satellite" (Sentinel-2 imagery), as MapBase on iOS. */
-    var base = "muted"
-
     init {
         MapLibre.getInstance(ctx)
         // OpenGL ES build of MapLibre (android-sdk-opengl), not Vulkan (Publit#187): taking a map away blocks the
@@ -294,22 +303,17 @@ private class MapHolder(ctx: Context) {
         map = null; style = null
     }
 
-    fun update(content: MapContent, camera: MapCamera, dark: Boolean, moving: List<MapContent.Dot> = emptyList()) {
-        val changed = content != this.content || dark != this.dark
+    fun update(content: MapContent, camera: MapCamera, appearance: MapAppearance, moving: List<MapContent.Dot> = emptyList()) {
+        val changed = appearance != this.appearance || content != this.content
         val moved = moving !== this.moving
-        this.content = content; this.camera = camera; this.dark = dark; this.moving = moving
+        this.content = content; this.camera = camera; this.appearance = appearance; this.moving = moving
         if (changed || camera != shownCamera) refresh()
         else if (moved && !gesture) style?.let { s -> runCatching { drawMoving(s) } }
     }
 
     private fun refresh() {
         val m = map ?: return
-        val url = when {
-            base == "satellite" -> SATELLITE
-            dark -> "https://tiles.openfreemap.org/styles/dark"
-            base == "standard" -> "https://tiles.openfreemap.org/styles/liberty"
-            else -> "https://tiles.openfreemap.org/styles/positron"
-        }
+        val url = appearance.url
         if (url != styleUrl) {
             styleUrl = url
             style = null
