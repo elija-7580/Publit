@@ -36,6 +36,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 565 · StabilityTest prüft parallel eintreffende Aktualisierungen sowie fehlende Schritte und Preise im Guide und in geteilten Routen.
 - 358 · LiveTripTextTest prüft Auffrischung, Energiesparmodus und die Grenze von 25 s.
 - 362–365, 379 · GuideDetailsTest prüft Einstiegsdistanz, Ausgang, Erinnerung und markierten Ausstieg. Der Guide öffnet Fahrt- und Fahrzeugdetails.
+- 379 · Fahrtaktionen bleiben aus geteilten Routen erreichbar. OnBoardPlanTest prüft das Beenden ohne Einfluss auf eine andere aktive Fahrt.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

@@ -360,7 +360,7 @@ Der Ausgangsvergleich ist statisch. Die Datentests verwenden lokale Beispiele un
 | 376 | Sitze noch drin | `TripGuide.swift` | `TripGuide.kt` | teilweise | holdable, holdOver und AboardHold, 80 m und 30 min. StillOnBoardCard und Löschen der Wahl bei Ankunft auf Gerät prüfen. | 7 · 0,25 T |
 | 377 | Andere Verbindung wählen | `LiveTripView.swift` | `SavedTripScreen.kt` | teilweise | Wie AlternativeRow filtert choices erneut bei fortschreitender Zeit. Anzeige mit früher, später oder gleich und Wechselknopf. GuideSearchTest übernimmt die Eingaben und Zeitdifferenzen aus Build48Tests. Lange Texte prüfen. | 7 · 0,25 T |
 | 378 | Schnellerer Weg | `CityGuide.swift` | `TripGuide.kt` | teilweise | Wie FasterWay prüft worthLooking die 180 s. GuideSearch.routes läuft für beide Zusatzsuchen mit Optionen in PlanBudget.extra. FasterWayTest prüft Zeitgrenzen, GuideSearchTest die Reihenfolge. Auf Gerät mit Bewegung prüfen. | 7 · 0,25 T |
-| 379 | Guide-Aktionen | `LiveTripView.swift` | `ui/LiveTrip.kt` | teilweise | Wie LiveTripView bietet die Kopfzeile Minimieren, Ticketzugriff, Routendetails und Ende. TripTicketsTest prüft den Schnellzugriff. TalkBack und große Schrift im Menü prüfen. | 7 · 0,25 T |
+| 379 | Guide-Aktionen | `LiveTripView.swift` | `ui/LiveTrip.kt` | teilweise | Wie LiveTripView bietet die Kopfzeile Minimieren, Ticketzugriff, Routendetails und Ende. Auch aus geteilten Fahrten öffnet sich der Fahrzeuglauf. TripTicketsTest und OnBoardPlanTest prüfen Schnellzugriff und getrenntes Beenden. TalkBack im Menü prüfen. | 7 · 0,25 T |
 
 ## 14. Tab „Tickets“
 
