@@ -479,5 +479,33 @@
       "https://www.nsinternational.com/nl/reisinformatie/tijdens-uw-reis/verstoorde-reis"
     ],
     "commute": "woon-werkroute"
+  },
+  "pl": {
+    "transfer / change": "przesiadka",
+    "change (edit)": "Zmień",
+    "track": "tor",
+    "platform": "peron",
+    "bus bay": "stanowisko odjazdowe",
+    "stop": "przystanek",
+    "station": "stacja",
+    "departure": "odjazd",
+    "arrival": "przyjazd",
+    "delay": "opóźnienie",
+    "cancelled": "odwołany / odwołana",
+    "cancellation": "odwołanie kursu",
+    "onward connection": "następne połączenie",
+    "guaranteed connection": "skomunikowanie",
+    "connection (journey option)": "połączenie",
+    "ticket": "bilet",
+    "pass (season ticket)": "bilet okresowy",
+    "live / real-time": "w czasie rzeczywistym",
+    "ride": "kurs",
+    "trip": "podróż",
+    "_sources": [
+      "https://portalpasazera.pl/Poradnik",
+      "https://portalpasazera.pl/Wyszukiwarka/Index",
+      "https://www.mda.malopolska.pl/index.html%3Fp%3D150.html",
+      "https://regulamin-eic.intercity.pl/files/Regulamin_e-IC_17052023.pdf"
+    ]
   }
 }
