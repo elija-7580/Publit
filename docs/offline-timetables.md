@@ -32,7 +32,7 @@ bikes on board, driving or shared bikes to the stop, stops in between, prices, d
 lines × 1.3, there is no street map in the file. A route has to lie within one country's file (the files reach across the
 border as far as the feeds do). Widgets, Watch and Siri outside the app have no access to the files.
 
-A downloaded file is unpacked while its size and checksum are checked, and `check()` then looks at every reference inside it before it replaces the edition there. Names from the catalogue are only used when they stay in the folder (`isUsable`). A page of routes ends after three seconds when it has at least one; the next page goes on from there.
+A downloaded file is unpacked while its size and checksum are checked, and `check()` then looks at every reference inside it before it replaces the edition there. Names from the catalogue are only used when they stay in the folder (`isUsable`). Once there is a result, the router checks the three-second budget between iterations and reserves the cost of the last iteration before starting another. A long first iteration can exceed the budget. The next page continues at the last completed frontier.
 
 ## Countries and licences
 
@@ -53,10 +53,11 @@ No country uses the two readers yet: `cif.py` (Network Rail's schedule: open
 licence, but the file needs an account) and `netex.py` (the Italian national access point: Trenitalia and Italo, waiting
 for a confirmation that the data may be passed on).
 
-A file is a collection: every feed keeps its own licence and its own stop IDs, nothing of one is written into another. The
-same ride in two feeds is kept once (`without_copies`): across feeds the times, positions and passenger rights of the whole call sequence
-must agree. Trains can have different names, as the region calls "C3" what the railway calls "TER".
-The eliminated feed's exact stop ID may consequently disappear. A trip with decreasing times or ambiguous call
+Each feed retains its licence and its own stop IDs. The builder removes a feed only when one retained feed already
+contains every scheduled trip on every active day, with matching raw stop IDs, nearby positions,
+passenger times and boarding rights at each relevant call. Mode and normalized line label must also agree,
+except that trains may use different regional and national rail designations. A partially overlapping feed keeps
+all its trips so that local services stay connected. A wholly redundant feed's qualified ID can still disappear. A trip with decreasing times or ambiguous call
 order is rejected. Untimed calls inside a ride are through-only. Phone reservations (type 2) and frequency windows
 without exact scheduled departures cannot be offered as unconditional trips.
 
@@ -126,7 +127,8 @@ The weekly workflow compiles both native readers and routers once. After each bu
 the actual candidate against the cached source ZIPs used for that build. It never uses live routing services.
 An invalid answer, divergent result, unexplained improvement over the reference, missing test input or broken
 runner fails the job. A failed gate leaves all published files alone. The read-only **Offline oracle** workflow
-supports a full run or a space-separated list of area IDs with `workflow_dispatch`.
+supports a full run or a space-separated list of area IDs with `workflow_dispatch`. To test the spring clock change,
+set the first day to `2027-03-22` and the duration to 14 days. The default is yesterday and 92 days.
 
 From the repository root, on Linux with JDK 21, Gradle 8.14.3, Swift 6 and Python 3.13:
 
@@ -143,7 +145,7 @@ python3 tools/offline/tests/test_edge_routes.py --runners "$work/runners"
 for area in at ch si; do
   python3 tools/offline/build_packs.py --area "$area" --cache "$work/gtfs" --out "$work/dist"
   python3 tools/offline/compare.py --entry "$work/dist/$area.json" --cache "$work/gtfs" \
-    --runners "$work/runners" --count 300 --pages 20 --seed 20261226 --report "$work/reports/$area.json"
+    --runners "$work/runners" --count 360 --pages 20 --seed 20261226 --report "$work/reports/$area.json"
 done
 python3 tools/offline/report.py "$work/reports"
 ```

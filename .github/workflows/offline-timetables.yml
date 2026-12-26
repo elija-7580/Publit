@@ -1,6 +1,6 @@
 # Offline timetables for the apps (docs/offline-timetables.md): every week one file per country from open timetable
 # data, as assets of the release "offline-timetables". The apps read catalog.json there and download what a person
-# asks for. A country that fails or shrinks a lot keeps last week's edition.
+# asks for. An unsafe or failed build stops publication. The catalogue retains the prior edition for a large shrink.
 name: Offline timetables
 
 on:
