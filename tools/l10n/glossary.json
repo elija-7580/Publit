@@ -507,5 +507,33 @@
       "https://www.mda.malopolska.pl/index.html%3Fp%3D150.html",
       "https://regulamin-eic.intercity.pl/files/Regulamin_e-IC_17052023.pdf"
     ]
+  },
+  "cs": {
+    "transfer / change": "přestup",
+    "change (edit)": "Změnit",
+    "track": "kolej",
+    "platform": "nástupiště",
+    "bus bay": "stanoviště",
+    "stop": "zastávka",
+    "station": "stanice",
+    "departure": "odjezd",
+    "arrival": "příjezd",
+    "delay": "zpoždění",
+    "cancelled": "odřeknutý (vlak), zrušený (spoj)",
+    "cancellation": "odřeknutí vlaku, zrušení spoje",
+    "onward connection": "přípoj",
+    "route / connection (itinerary)": "spojení",
+    "ticket": "jízdenka",
+    "pass (season ticket)": "časová jízdenka",
+    "timetable": "jízdní řád",
+    "line": "linka",
+    "operator": "dopravce",
+    "live / real-time": "v reálném čase",
+    "_sources": [
+      "https://www.cd.cz/assets/info/cim-se-ridime/sppo_zmena-4.pdf#page=52",
+      "https://www.cd.cz/assets/info/cim-se-ridime/tppm_zmena3_final.pdf#page=125",
+      "https://www.spravazeleznic.cz/documents/50004227/50158371/Grafick%C3%BD%2Bmanu%C3%A1l%2Borienta%C4%8Dn%C3%ADho%2Ba%2Binforma%C4%8Dn%C3%ADho%2Bsyst%C3%A9mu%2BSpr%C3%A1vy%2B%C5%BEeleznic.pdf/1a75e37b-9d11-4182-a40b-da5581d96ec8?version=1.0#page=115",
+      "https://pid.cz/wp-content/uploads/system/sk_stavby/SK_dopravni_stavby_prehled_informacnich_obrazovek_2026-04-14-1.pdf#page=4"
+    ]
   }
 }

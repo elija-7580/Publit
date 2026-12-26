@@ -1259,7 +1259,7 @@
     "cs": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Trasa do ${place} v ${applicationName}"
+      "value": "Trasa do cíle ${place} v aplikaci ${applicationName}"
      }
     },
     "sv": {
@@ -1408,7 +1408,7 @@
     "cs": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Dovez mě do ${place} s ${applicationName}"
+      "value": "Naplánuj mi cestu do cíle ${place} v aplikaci ${applicationName}"
      }
     },
     "sv": {
