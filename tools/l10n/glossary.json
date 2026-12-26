@@ -738,5 +738,25 @@
     ],
     "Wallet pass": "cartão da Carteira",
     "commute": "trajeto habitual"
+  },
+  "de": {
+    "transfer / change": "Umstieg",
+    "track": "Gleis",
+    "platform": "Bahnsteig",
+    "bus bay": "Steig",
+    "stop": "Haltestelle",
+    "departure": "Abfahrt",
+    "delay": "Verspätung",
+    "cancelled": "fällt aus",
+    "onward connection": "Anschluss",
+    "ticket": "Ticket / Fahrkarte",
+    "route / connection": "Verbindung",
+    "live / real-time": "Echtzeit",
+    "_sources": [
+      "https://www.oebb.at/de/reiseplanung-services/nach-ihrer-reise/fahrgastrechte/zugausfall-oder-verspaetung",
+      "https://www.bahn.de/service/fahrplaene/stoerungsinformationen",
+      "https://www.wienerlinien.at/route-planen",
+      "https://www.bahn.de/service/fahrplaene/reiseauskunft"
+    ]
   }
 }
