@@ -278,7 +278,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         if (pinned.isNotEmpty()) item("pinned") {
             Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pinned.forEach { p ->
-                    AssistChip(onClick = { vm.setTo(Endpoint.At(p.keyTitle, p.coordinate)) },
+                    AssistChip(onClick = { vm.setTo(Endpoint.At.of(p, p.keyTitle)) },
                         label = { Text(p.keyTitle, maxLines = 1) }, leadingIcon = { Icon(ShortcutSymbol.of(p), null, Modifier.size(18.dp)) })
                 }
             }
@@ -1369,7 +1369,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
                 // The keyboard's search key takes the first suggestion, like tapping it.
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                     matches.firstOrNull()?.let { m ->
-                        if (onMatch != null) onMatch(m) else onPick(Endpoint.At(m.name, LatLon(m.lat, m.lon)))
+                        if (onMatch != null) onMatch(m) else onPick(Endpoint.At.of(m))
                     }
                 }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus))
@@ -1383,7 +1383,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
                     val p = saved.firstOrNull { it.role == role }
                     item("role-" + role.name) {
                         Row(Modifier.fillMaxWidth().clickable {
-                            if (p != null) onPick(Endpoint.At(role.title, p.coordinate)) else if (onSetRole != null) { setting = role; focus.requestFocus() }
+                            if (p != null) onPick(Endpoint.At.of(p, role.title)) else if (onSetRole != null) { setting = role; focus.requestFocus() }
                         }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (role == io.github.elija7580.publit.data.PlaceRole.WORK) Icons.Filled.Work else Icons.Filled.Home, null,
                                 Modifier.size(34.dp).background(ink.fill, androidx.compose.foundation.shape.CircleShape).padding(7.dp))
@@ -1418,7 +1418,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
             if (text.isBlank() && onMatch == null && others.isNotEmpty()) {
                 item("savedHead") { Text(L10n.t("Saved"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)) }
                 items(others, key = { "s" + it.id }) { f ->
-                    Row(Modifier.fillMaxWidth().clickable { onPick(Endpoint.At(f.name, f.coordinate)) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { onPick(Endpoint.At.of(f)) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (f.isStop) modeIcon("BUS") else Icons.Filled.Star, null, tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column {
@@ -1431,8 +1431,8 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
             items(matches, key = { it.id + it.lat + it.lon }) { m ->
                 Row(Modifier.fillMaxWidth().clickable {
                     val role = setting
-                    if (role != null && onSetRole != null) { onSetRole(role, io.github.elija7580.publit.data.SavedPlace.of(m)); setting = null; onPick(Endpoint.At(role.title, LatLon(m.lat, m.lon))) }
-                    else if (onMatch != null) onMatch(m) else onPick(Endpoint.At(m.name, LatLon(m.lat, m.lon))) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    if (role != null && onSetRole != null) { onSetRole(role, io.github.elija7580.publit.data.SavedPlace.of(m)); setting = null; onPick(Endpoint.At.of(m, role.title)) }
+                    else if (onMatch != null) onMatch(m) else onPick(Endpoint.At.of(m)) }.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (m.isStop) modeIcon("BUS") else Icons.Filled.Place, null, tint = ink.muted)
                     Spacer(Modifier.width(12.dp))
