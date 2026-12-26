@@ -8,6 +8,7 @@ import io.github.elija7580.publit.data.PlanVia
 import io.github.elija7580.publit.ui.Endpoint
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.ui.PlanState
+import io.github.elija7580.publit.ui.Recent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -63,6 +64,19 @@ class PlanResetTest {
         val appointment = old.timedRoute(Endpoint.Here, other, stale, false, now)
         assertEquals(PlanState(to = other, time = now.plusSeconds(60), arriveBy = true), appointment)
         assertEquals(future, old.timedRoute(Endpoint.Here, other, future, false, now).time)
+    }
+
+    /** TransitEnhancementTests.testReplayingAnOldSearchGetsFreshDepartures. */
+    @Test fun oldSearchUsesNowButFutureArrivalAndLastConnectionKeepTheirMode() {
+        val now = Instant.ofEpochSecond(1_800_000_000)
+        val old = Recent(Endpoint.Here, stop, now.minusSeconds(86400), arriveBy = true)
+        val form = PlanState(from = other, lastConnection = true)
+        assertEquals(PlanState(to = stop), old.applyTo(form, now))
+        assertEquals(PlanState(to = stop, lastConnection = true), old.copy(lastConnection = true).applyTo(form, now))
+        val future = now.plusSeconds(86400)
+        assertEquals(PlanState(to = stop, time = future, arriveBy = true), old.copy(time = future).applyTo(form, now))
+        assertEquals(PlanState(to = stop), Recent(Endpoint.Here, stop).applyTo(form, now))
+        assertEquals(false, old.key == old.copy(to = stop.copy(point = other.point)).key)
     }
 
     @Test fun swapNeedsDestinationAndReversesStopsWithTheirStay() {

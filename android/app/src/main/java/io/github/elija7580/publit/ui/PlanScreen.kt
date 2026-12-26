@@ -1461,7 +1461,7 @@ fun RecentSearches(vm: PlanViewModel) {
             Column {
                 recents.take(8).forEachIndexed { i, r ->
                     if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 52.dp))
-                    Row(Modifier.fillMaxWidth().clickable { vm.route(r.from, r.to) }.padding(start = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { vm.replay(r) }.padding(start = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.History, null, tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
