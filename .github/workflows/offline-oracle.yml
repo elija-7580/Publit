@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Offline oracle
+on:
+  workflow_dispatch:
+  push:
+    branches: [astra/offline-oracle]
+    paths: ['.github/workflows/offline-oracle.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
+      - run: pip install -r tools/offline/requirements.txt
+      - run: |
+          swiftc --version
+          java -version
+          python3 scripts/feature_inventory.py
+          python3 scripts/feature_inventory.py --check
+          python3 tools/offline/tests/make_fixture.py
+      - name: Check pilot feed availability
+        env:
+          OFFLINE_TIMETABLES_AGENT: Publit-offline-timetables/1.0 (+https://publit.eu)
+        working-directory: tools/offline
+        run: |
+          python3 - <<'PY'
+          import build_packs as b, fnmatch, json
+          index = b.feed_index()
+          for area in json.load(open('areas.json'))['areas']:
+              if area['id'] in ('at', 'ch', 'si'):
+                  for source in area['feeds']:
+                      if 'url' not in source:
+                          key = source['file'] + '.gtfs.zip'
+                          print(key, len(fnmatch.filter(index, key)), 'matches')
+          PY
