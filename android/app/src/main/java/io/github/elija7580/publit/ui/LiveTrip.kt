@@ -139,7 +139,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // Nothing wrong and walking to a ride: one quiet look from here whether another stop or an earlier
     // vehicle arrives clearly sooner (iOS FasterWay, Publit#110). Asked once per walk, not as you move;
     // what is shown is decided on every redraw, so a route that has left or no longer beats the trip drops out.
-    val fasterKey = if (index == live && wrongMessage == null && here != null && TripAlternative.worthLooking(step, it, now)) "${trip.id}|${step.id}" else ""
+    val fasterKey = if (index == live && wrongMessage == null && here != null && TripAlternative.worthLooking(step, it, now)) "${trip.id}|${it.routeKey}|${step.id}" else ""
     var fasterLook by remember { mutableStateOf("" to emptyList<Itinerary>()) }
     LaunchedEffect(fasterKey) {
         if (fasterKey.isEmpty() || fasterKey == fasterLook.first) return@LaunchedEffect
@@ -148,7 +148,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         fasterLook = fasterKey to emptyList()
         val found = try {
             val o = RouteOptions.load(prefs)
-            client.plan(from, dest.coordinate, null, false, o.maxWalkMinutes * 60, options = o).itineraries
+            GuideSearch.routes(client, GuideSearch(from, null, null), dest.coordinate, o)
         } catch (e: kotlinx.coroutines.CancellationException) {
             // The walk ended meanwhile: the next walk, or this one again, may ask anew.
             fasterLook = "" to emptyList()
@@ -245,7 +245,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             note = if (r.origin.getOff) L10n.f("Get off at %@", r.origin.name) else null,
                             onKeep = { io.github.elija7580.publit.notify.RerouteStore.dismiss(trip.id) })
                     } else if (wrongMessage != null) item("wrong") {
-                        AlternativesCard(client, store, trip, wrongMessage, risk?.incoming?.to?.coordinate ?: here)
+                        AlternativesCard(client, store, trip, wrongMessage, here,
+                            incoming = risk?.incoming?.takeIf { check == TripGuide.Check.FINE && !cancelled })
                     } else if (fasterWays.isNotEmpty()) item("faster") {
                         AlternativesCard(client, store, trip, L10n.t("Faster"), here, offered = fasterWays)
                     }

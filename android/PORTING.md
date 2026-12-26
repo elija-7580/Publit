@@ -32,6 +32,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 360, 375 · RideEstimateTest prüft gezählte Halte und GPS-Alter. Ein geschätzter Hinweis lässt den Zeitalarm bestehen. Tunnel und gesperrtes Display sind Gerätetests.
 - 355 · TilePager löst die Sperre auch bei Abbruch. TripTilesTest prüft leere und kombinierte Etappen.
 - 367, 482 · Umstiegshilfe mit Schalter und Karte. ChangeGuideTest prüft drei aufgezeichnete Routen.
+- 372, 377, 378 · GuideSearchTest prüft Umstieg und Ersatzwege. Zusatzsuchen nutzen PlanBudget.extra, Wechsel zeigt den Zeitvergleich.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
