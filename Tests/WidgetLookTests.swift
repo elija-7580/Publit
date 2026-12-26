@@ -12,6 +12,18 @@ final class WidgetLookTests: XCTestCase {
         return try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
     }
 
+    /// The watch redraws once per minute even when a refresh failed. Expired rows must
+    /// make room for later departures instead of saying "now" until the next successful load.
+    func testWatchBoardsExpireRowsAtTheTimelineDateBeforeLimiting() throws {
+        let nearby = try source("Watch/WatchNearbyView.swift")
+        XCTAssertTrue(nearby.contains("StopTime.upcoming(group.departures, now: context.date)"))
+        XCTAssertFalse(nearby.contains("ForEach(model.groups)"))
+        let saved = try source("Watch/WatchSavedView.swift")
+        XCTAssertTrue(saved.contains("let upcoming = StopTime.upcoming(times, now: context.date)"))
+        XCTAssertTrue(saved.contains("if upcoming.isEmpty"))
+        XCTAssertTrue(saved.contains("ForEach(upcoming.prefix(12))"))
+    }
+
     func testComplicationsStayInTheirSlots() throws {
         let s = try source("WatchWidgets/PublitComplications.swift")
         XCTAssertTrue(s.contains(".dynamicTypeSize(...DynamicTypeSize.large)"))

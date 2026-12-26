@@ -58,6 +58,19 @@ final class WatchComplicationTests: XCTestCase {
 
     // MARK: Line and direction filter
 
+    /// Only the rectangular board marks cancellations. The small slots and their tap
+    /// targets must use the same filtered departures, in both preview and timeline.
+    func testCompactBoardsNeverCountDownToACancelledDeparture() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("WatchWidgets/PublitComplications.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("await load(configuration, now: .now, family: context.family)"))
+        XCTAssertTrue(source.contains("await load(configuration, now: now, family: context.family)"))
+        XCTAssertTrue(source.contains("guard family == .accessoryRectangular || !d.cancelled else { return false }"))
+        XCTAssertTrue(source.contains("departures: $0.departures.filter(keep)"))
+        XCTAssertTrue(source.contains(".map(WidgetDeparture.init).filter(keep)"))
+        XCTAssertTrue(source.contains(".strikethrough(d.cancelled)"))
+    }
+
     func testFilterByLineIgnoresCaseAndSpaces() {
         XCTAssertTrue(ComplicationFilter.matches(line: "S 1", direction: "Airport", wantLine: "s  1", wantDirection: nil))
         XCTAssertFalse(ComplicationFilter.matches(line: "S2", direction: "Airport", wantLine: "S1", wantDirection: nil))
@@ -82,6 +95,13 @@ final class WatchComplicationTests: XCTestCase {
         XCTAssertEqual(ref.url.scheme, "publit")
         XCTAssertEqual(ref.url.host, "departure")
         XCTAssertNil(DeepLink(url: ref.url), "the iPhone's links do not take it for one of theirs")
+    }
+
+    func testDepartureLinkPreservesSlashesAndLiteralPercentEscapes() {
+        for id in ["route/part/2", "x%20y", "A/B%2FC ?#"] {
+            let ref = DepartureRef(tripId: id, stopId: nil, stopName: "A", lat: 48, lon: 16, time: nil)
+            XCTAssertEqual(DepartureRef(url: ref.url), ref)
+        }
     }
 
     func testDepartureLinkWithoutStopOrTime() throws {

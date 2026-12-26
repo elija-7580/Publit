@@ -283,6 +283,17 @@ final class WatchSyncTests: XCTestCase {
         XCTAssertEqual(state.snapshot.trips.first?.endTime, it.endTime)
     }
 
+    func testLateRefreshDoesNotReplaceAReroutedTripOnTheWatch() throws {
+        let old = try XCTUnwrap(plan("plan_muc").itineraries.first)
+        let new = try XCTUnwrap(plan("plan").itineraries.first)
+        let now = Date(timeIntervalSince1970: 1000)
+        var state = WatchState(received: WatchSnapshot(sentAt: now, trips: [trip("a", old)]))
+        XCTAssertTrue(state.receive(WatchSnapshot(sentAt: now.addingTimeInterval(5), trips: [trip("a", new)])))
+        state.update(tripId: "a", itinerary: old, at: now.addingTimeInterval(10))
+        XCTAssertEqual(state.snapshot.trip("a")?.itinerary.routeKey, new.routeKey)
+        XCTAssertNil(state.snapshot.trip("a")?.refreshedAt)
+    }
+
     func testRefreshOfATripSavedOnTheWatchUpdatesTheRequest() throws {
         let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
         var delayed = it

@@ -38,6 +38,13 @@ final class StabilityAuditTests: XCTestCase {
                  headsign: headsign, scheduled: date(10), mode: "SUBWAY")
     }
 
+    func testDownloadedTimetableNeverTriggersLiveLookups() {
+        let local = LiveRide(point: LatLon(lat: 48.2, lon: 16.37), stopId: nil, stopName: "A", lines: ["U4"],
+                             headsign: nil, scheduled: date(10), mode: "SUBWAY", tripId: "offline:at:1")
+        XCTAssertTrue(LiveOverlay.wanted(ride(nil), now: date(0)))
+        XCTAssertFalse(LiveOverlay.wanted(local, now: date(0)))
+    }
+
     /// Both directions of a line leave a station in the same minute: the ride gets its own train's delay.
     func testLiveTimeComesFromTheRidesDirection() {
         let board = [LiveDeparture(lines: ["U4"], destination: "HEILIGENSTADT", scheduled: date(10), expected: date(17)),
@@ -158,6 +165,22 @@ final class StabilityAuditTests: XCTestCase {
     }
 
     // MARK: Numbers no clock shows
+
+    func testLiveTimeAndPlatformChangeArriveTogether() throws {
+        let fix = LiveFix(departure: date(9), track: "7", plannedTrack: "9", source: "VRR")
+        let train = try XCTUnwrap(route("train", mode: "REGIONAL_RAIL", start: 5, end: 15).legs.first)
+        let change = PlatformChange(scheduled: "9", now: "7")
+        XCTAssertEqual(LiveMerge.merge(train, fix).from.platformChange, change)
+        var stop = try TransitousClient.makeDecoder().decode(StopTime.self, from: Data("""
+        {"mode":"REGIONAL_RAIL","tripId":"t","realTime":false,"headsign":"B","place":{"name":"A","lat":48,"lon":16}}
+        """.utf8))
+        XCTAssertEqual(LiveMerge.merge(stop, fix).place.platformChange, change)
+        stop.place.scheduledTrack = "3"
+        XCTAssertEqual(LiveMerge.merge(stop, fix).place.scheduledTrack, "3")
+        stop.realTime = true
+        stop.place.track = "5"
+        XCTAssertEqual(LiveMerge.merge(stop, fix).place.track, "5")
+    }
 
     func testAbsurdCountdownsAndDelaysAreIgnored() throws {
         let now = date(0)
