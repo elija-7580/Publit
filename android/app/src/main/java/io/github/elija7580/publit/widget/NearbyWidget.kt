@@ -39,6 +39,7 @@ import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.github.elija7580.publit.core.Fmt
+import io.github.elija7580.publit.data.WidgetDepartures
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.SavedPlace
@@ -137,7 +138,7 @@ class NearbyWidget : GlanceAppWidget() {
                 val app = context.applicationContext as io.github.elija7580.publit.PublitApplication
                 var res = io.github.elija7580.publit.data.StopTimesResponse()
                 for (r in io.github.elija7580.publit.data.Reach.nearbyRadii) {
-                    if (res.stopTimes.isNotEmpty()) break
+                    if (WidgetDepartures.upcoming(res.stopTimes).isNotEmpty()) break
                     res = app.client.departures(here, r, 60)
                 }
                 val now = Instant.now()
@@ -146,10 +147,10 @@ class NearbyWidget : GlanceAppWidget() {
                 val byStation = prefs.getBoolean(BY_STATION_KEY, false)
                 val hidden = io.github.elija7580.publit.data.NearbyPrefs.hidden(prefs.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_KEY, null))
                 val groups = io.github.elija7580.publit.data.NearbyPrefs.visible(
-                    StopGrouping.group(StopTime.upcoming(res.stopTimes, now), here, separatePoles = !byStation), hidden)
+                    StopGrouping.group(WidgetDepartures.upcoming(res.stopTimes, now), here, separatePoles = !byStation), hidden)
                 val list = JSONArray()
                 for ((g, fav) in ordered(groups, app.favorites.state.value.items).take(3)) {
-                    val rows = departureRows(g.departures.take(4))
+                    val rows = departureRows(g.departures)
                     list.put(JSONObject().put("name", g.name).put("stopId", g.id).put("favorite", fav)
                         .put("distance", g.distance?.takeIf { position.fresh }?.let { Fmt.distance(it) } ?: "").put("rows", rows))
                 }
@@ -173,13 +174,12 @@ class NearbyWidget : GlanceAppWidget() {
         /** The next departures at the saved stops, in the order chosen in the app. */
         private suspend fun savedStopsBoard(app: io.github.elija7580.publit.PublitApplication,
                                             stops: List<io.github.elija7580.publit.data.SavedPlace>): JSONObject {
-            val now = Instant.now()
             val list = JSONArray()
             for (s in stops) {
                 val id = s.stopId ?: continue
                 val res = runCatching { app.client.departures(id, 20, if (s.exact == true) null else 150) }.getOrNull() ?: continue
                 list.put(JSONObject().put("name", s.name).put("stopId", id).put("favorite", true).put("distance", "")
-                    .put("rows", departureRows(StopTime.upcoming(res.stopTimes, now).take(4))))
+                    .put("rows", departureRows(WidgetDepartures.upcoming(res.stopTimes))))
             }
             return if (list.length() == 0) JSONObject().put("state", "failed") else JSONObject().put("state", "ok").put("stops", list)
         }
@@ -216,8 +216,16 @@ private fun Content(context: Context, data: JSONObject, texts: JSONObject) {
     Column(GlanceModifier.fillMaxSize().background(ground).cornerRadius(18.dp).padding(12.dp)
         .clickable(actionStartActivity(NearbyWidget.open(context, null)))) {
         val state = data.optString("state")
-        val stops = data.optJSONArray("stops")
-        if (state != "ok" || stops == null || stops.length() == 0) {
+        val now = System.currentTimeMillis()
+        val stops = data.optJSONArray("stops") ?: JSONArray()
+        val visible = (0 until stops.length()).mapNotNull { i ->
+            val stop = stops.getJSONObject(i)
+            val rows = stop.optJSONArray("rows") ?: return@mapNotNull null
+            val shown = (0 until rows.length()).map { rows.getJSONObject(it) }
+                .filter { WidgetDepartures.visible(it.optLong("time"), now) }
+            if (shown.isEmpty()) null else stop to shown
+        }
+        if (state != "ok" || visible.isEmpty()) {
             Text("●", style = TextStyle(color = color(context, "publit_signature", Color(0xFFFFC531)), fontSize = 18.sp))
             Text(texts.optString(when (state) { "noLocation" -> "noLocation"; "waiting" -> "waitingTitle"; "locationOff" -> "locationOff"; else -> "title" }), maxLines = 2,
                 style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold))
@@ -228,9 +236,8 @@ private fun Content(context: Context, data: JSONObject, texts: JSONObject) {
         // Each stop takes a name line and its rows; as many as fit.
         val perStop = if (size.height < 200.dp) 2 else 3
         val room = maxOf(1, ((size.height.value - 24) / (22 + perStop * 22)).toInt())
-        val now = System.currentTimeMillis()
-        for (i in 0 until minOf(room, stops.length())) {
-            val stop = stops.getJSONObject(i)
+        for ((i, entry) in visible.take(room).withIndex()) {
+            val (stop, shown) = entry
             if (i > 0) Spacer(GlanceModifier.height(8.dp))
             Column(GlanceModifier.fillMaxWidth().clickable(actionStartActivity(NearbyWidget.open(context, stop)))) {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -239,9 +246,7 @@ private fun Content(context: Context, data: JSONObject, texts: JSONObject) {
                         style = TextStyle(color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold))
                     Text(stop.optString("distance"), maxLines = 1, style = TextStyle(color = ink, fontSize = 11.sp))
                 }
-                val rows = stop.optJSONArray("rows") ?: JSONArray()
-                val shown = (0 until rows.length()).map { rows.getJSONObject(it) }.filter { it.optDouble("time") > now - 30_000 }.take(perStop)
-                for (d in shown) {
+                for (d in shown.take(perStop)) {
                     Spacer(GlanceModifier.height(4.dp))
                     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         LineBadge(d)

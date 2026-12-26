@@ -10,17 +10,12 @@ final class WatchNearbyModel {
 
     private(set) var status: Status = .idle
     private(set) var groups: [StopGroup] = []
-    private(set) var farDistance: Double?
     private(set) var updated: Date?
 
     /// Where the list is for: Nearby shows a note when this place has little or no timetable data.
     private(set) var position: LatLon?
 
     @ObservationIgnored private var loading = false
-
-    /// Stops shown at once; the watch screen is small.
-    static let maxStops = 6
-    static let perStop = 4
 
     func refresh() async {
         guard !loading else { return }
@@ -39,8 +34,7 @@ final class WatchNearbyModel {
                 res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40)
             }
             let found = StopGrouping.group(StopTime.upcoming(res.stopTimes), around: here)
-            groups = Array(found.sorted { ($0.distance ?? 0) < ($1.distance ?? 0) }.prefix(Self.maxStops))
-            farDistance = groups.compactMap(\.distance).min().flatMap { $0 >= Reach.farDistance ? $0 : nil }
+            groups = found
             updated = Date()
             status = .loaded
         } catch {

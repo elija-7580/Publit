@@ -19,14 +19,32 @@ import io.github.elija7580.publit.location.LocationRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
+
+/** Coordinates the cache preview, periodic reload and manual refresh on the ViewModel's main thread. */
+internal class NearbyRefresh {
+    private val gate = Mutex()
+    private var current: Job? = null
+
+    fun cancel() { current?.cancel() }
+
+    suspend fun run(load: suspend () -> Unit) = coroutineScope {
+        // Cancel only the work for the old board, not the loop that requested it. Wait for its
+        // cleanup before setting the new loading state or publishing either stage of the new board.
+        cancel()
+        current = launch { gate.withLock { load() } }
+    }
+}
 
 data class NearbyState(
     val access: LocationAccess = LocationAccess.NOT_ASKED,
@@ -87,6 +105,7 @@ class NearbyViewModel(
         soonestFirst = prefs?.getBoolean(io.github.elija7580.publit.data.NearbyPrefs.SOONEST_KEY, false) ?: false))
     val state: StateFlow<NearbyState> = _state.asStateFlow()
 
+    private val refreshes = NearbyRefresh()
     private var tracking: Job? = null
     private var loop: Job? = null
     private var lastStopTimes: List<StopTime> = emptyList()
@@ -100,12 +119,12 @@ class NearbyViewModel(
     /** Call when the screen appears/disappears or the permission changes. */
     fun setActive(active: Boolean) {
         log.note("nearby active=$active")
-        if (!active) { tracking?.cancel(); loop?.cancel(); tracking = null; loop = null; return }
+        if (!active) { tracking?.cancel(); loop?.cancel(); refreshes.cancel(); tracking = null; loop = null; return }
         reloadPrefs()
         refreshAccess()
         if (_state.value.access == LocationAccess.NOT_ASKED || _state.value.access == LocationAccess.DENIED) return
         if (tracking == null) startTracking()
-        if (loop == null) loop = viewModelScope.launch { showLastBoard(); runLoop() }
+        if (loop == null) loop = viewModelScope.launch { refreshes.run { showLastBoard() }; runLoop() }
     }
 
     fun refreshAccess() {
@@ -116,7 +135,7 @@ class NearbyViewModel(
     fun permissionResult() {
         refreshAccess()
         log.note("permission result: ${_state.value.access}")
-        tracking?.cancel(); loop?.cancel(); tracking = null; loop = null
+        tracking?.cancel(); loop?.cancel(); refreshes.cancel(); tracking = null; loop = null
         setActive(true)
     }
 
@@ -237,9 +256,9 @@ class NearbyViewModel(
         if (_state.value.groups.isNotEmpty()) return
         val modes = _state.value.filter.apiValue
         val (res, center) = client.lastNearby(1800, modes) ?: return
-        lastStopTimes = res.stopTimes
         val here = _state.value.fix?.coordinate ?: center
         if (here.distanceTo(center) > 400) return
+        lastStopTimes = res.stopTimes
         _state.update { it.copy(seen = ModeGroup.present(res.stopTimes.map { s -> s.mode }).toSet()) }
         regroup(here)
     }
@@ -273,6 +292,10 @@ class NearbyViewModel(
         val c = loadedCenter
         if (!force && loadedModes == modes && c != null && here.distanceTo(c) < RELOAD_DISTANCE &&
             System.currentTimeMillis() - loadedAt < REFRESH_MS) return
+        refreshes.run { loadBoard(here, modes) }
+    }
+
+    private suspend fun loadBoard(here: LatLon, modes: String?) {
         _state.update { it.copy(loading = true) }
         try {
             var res = io.github.elija7580.publit.data.StopTimesResponse()

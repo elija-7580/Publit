@@ -123,6 +123,65 @@ final class TripLiveTests: XCTestCase {
         XCTAssertFalse(out.realTime)
     }
 
+    func testOpeningBoardDeparturePreservesBothPlatformsAndProtectsLiveTracks() throws {
+        let board = try departure("A", "a", at: 0, live: 3, track: "4", scheduledTrack: "11", source: "VRR")
+        let trip = try leg([stop("A", "a", at: 0), stop("B", "b", at: 30)])
+        let corrected = TripLive.merge(trip, opened: board, memory: LiveTripMemory())
+        XCTAssertEqual(corrected.from.platformChange, PlatformChange(scheduled: "11", now: "4"))
+        let live = try leg([stop("A", "a", at: 0, live: 2, reason: "PREDICTED", track: "5", scheduledTrack: "8"),
+                            stop("B", "b", at: 30)])
+        let own = TripLive.merge(live, opened: board, memory: LiveTripMemory())
+        XCTAssertEqual(own.from.platformChange, PlatformChange(scheduled: "8", now: "5"))
+    }
+
+    func testWholeTripCancellationSurvivesOpeningTheDeparture() throws {
+        let trip = try leg([stop("A", "a", at: 0), stop("B", "b", at: 30)])
+        let board = StopTime(place: trip.from, mode: trip.mode, realTime: false, headsign: "B",
+                             agencyName: nil, routeId: nil, tripId: "trip-1", routeShortName: "S1",
+                             displayName: nil, routeColor: nil, routeTextColor: nil, cancelled: nil, tripCancelled: true)
+        let out = TripLive.merge(trip, opened: board, memory: LiveTripMemory())
+        XCTAssertEqual(out.from.cancelled, true)
+        XCTAssertEqual(out.cancelled, true)
+        var skipped = try departure("A", "a", at: 0, live: nil)
+        skipped.place.cancelled = true
+        let local = TripLive.merge(trip, opened: skipped, memory: LiveTripMemory())
+        XCTAssertEqual(local.from.cancelled, true)
+        XCTAssertNotEqual(local.cancelled, true)
+    }
+
+    func testLateLookupCannotReplaceNewerTripOrMapDelay() {
+        let memory = LiveTripMemory()
+        let fresh = TripLive.Known(stopName: "B", scheduled: date(10), expected: date(15))
+        memory.note(fresh, tripId: "trip", now: date(6))
+        memory.note(TripLive.Known(stopName: "B", scheduled: date(10), expected: date(11)), tripId: "trip", now: date(5))
+        memory.note(TripLive.Known(stopName: "A", scheduled: date(0), expected: date(2)), tripId: "trip", now: date(4))
+        XCTAssertEqual(memory.known(for: "trip", now: date(7)).first, fresh)
+        XCTAssertEqual(memory.delays(now: date(7))["trip"], fresh)
+    }
+
+    func testEarlierStopEstimateDoesNotEraseLaterStopCorrection() throws {
+        let trip = try leg([stop("A", "a", at: 0), stop("B", "b", at: 10), stop("C", "c", at: 30)])
+        let newer = TripLive.Known(stopName: "B", scheduled: date(10), expected: date(15))
+        let earlier = TripLive.Known(stopName: "A", scheduled: date(0), expected: date(2))
+        let out = TripLive.merge(trip, known: [newer, earlier])
+        XCTAssertEqual(out.from.departure, date(2))
+        XCTAssertEqual(out.allStops[1].departure, date(15))
+        XCTAssertEqual(out.to.arrival, date(35))
+    }
+
+    @MainActor
+    func testSecondBoardStageKeepsEarlyFixesAndAddsLateOnes() async throws {
+        let rows = try [10.0, 20.0].map { try departure("Essen", "de-DELFI_de:05113:9289", at: $0, live: nil) }
+        let board = StopTimesResponse(stopTimes: rows, place: nil, nextPageCursor: nil)
+        var times: [[Date]] = []
+        await LiveOverlay.applyInStages(board, now: date(0), lookup: { rides, _, budget in
+            let first = budget == LiveOverlay.quickBudget
+            let ride = first ? rides.first! : rides.last!
+            return ([ride: LiveFix(departure: ride.scheduled.addingTimeInterval(60), source: "")], !first)
+        }) { times.append($0.stopTimes.map(\.departureTime)) }
+        XCTAssertEqual(times, [[date(11), date(20)], [date(11), date(21)]])
+    }
+
     /// The board's corrections are remembered by trip and reach a trip opened later (map vehicle).
     func testMemoryCarriesBoardFixToTrip() throws {
         let memory = LiveTripMemory()
@@ -139,6 +198,37 @@ final class TripLiveTests: XCTestCase {
         XCTAssertEqual(out.to.arrival, date(20))
         memory.note(TripLive.known(st)!, tripId: "trip-1")
         XCTAssertEqual(TripLive.merge(l, opened: nil, memory: memory).to.arrival, date(23))
+    }
+
+    func testExtraSourcesAcceptCancellationAndPlatformWithoutLiveTime() async throws {
+        let ride = try leg([stop("Essen", "de-DELFI_de:05113:9289", at: 0), stop("B", "b", at: 30)])
+        let trip = Itinerary(id: "train", duration: 1800, startTime: date(0), endTime: date(30), transfers: 0, legs: [ride])
+        let memory = LiveTripMemory()
+        memory.note(TripLive.Known(stopName: "Essen", scheduled: date(0), expected: date(4)), tripId: "trip-1", now: date(0))
+        let platform = await TripLive.withExtraSources(trip, now: date(1), memory: memory) { r, _ in
+            r.noTrack ? LiveFix(track: "4", plannedTrack: "11", source: "VRR") : nil
+        }.legs[0]
+        XCTAssertEqual(platform.from.platformChange, PlatformChange(scheduled: "11", now: "4"))
+        XCTAssertEqual(platform.from.departure, date(4))
+        let cancelled = await TripLive.withExtraSources(trip, now: date(2), memory: memory) { _, _ in
+            LiveFix(cancelled: true, source: "VRR")
+        }.legs[0]
+        XCTAssertEqual(cancelled.from.cancelled, true)
+        XCTAssertNotEqual(cancelled.cancelled, true)
+        XCTAssertFalse(cancelled.realTime)
+        XCTAssertNil(memory.delays(now: date(2))["trip-1"])
+    }
+
+    func testExtraSourcesExpireRememberedDelaysAtTheLookupTime() async throws {
+        let ride = try leg([stop("A", "a", at: 0), stop("B", "b", at: 90)], end: 90)
+        let trip = Itinerary(id: "long", duration: 5400, startTime: date(0), endTime: date(90), transfers: 0, legs: [ride])
+        let memory = LiveTripMemory()
+        memory.note(TripLive.Known(stopName: "A", scheduled: date(0), expected: date(5)), tripId: "trip-1", now: date(44))
+        // The last departure is outside the 30-minute lookup window, so only memory can answer.
+        let recent = await TripLive.withExtraSources(trip, now: date(45), memory: memory)
+        let expired = await TripLive.withExtraSources(trip, now: date(65), memory: memory)
+        XCTAssertEqual(recent.legs[0].to.arrival, date(95))
+        XCTAssertEqual(expired.legs[0].to.arrival, date(90))
     }
 
     /// The map moves a vehicle without live data from Transitous by the board's delay, from that stop on.

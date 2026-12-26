@@ -530,7 +530,7 @@ final class TransitousClient: @unchecked Sendable {
         }
         // Live answers (fresh for seconds) go to disk at most every two minutes; the offline copy
         // does not need to be newer, and the flash is spared a write on every refresh.
-        cache.store(key, data: data, url: url.absoluteString, persist: policy.persist, decoded: value,
+        cache.store(key, data: data, url: url.absoluteString, persist: policy.persist, now: started, decoded: value,
                     diskInterval: policy.maxAge < 600 ? ResponseCache.minDiskInterval : 0)
         patience.reached()
         await Connectivity.shared.reachedServer()
@@ -727,11 +727,7 @@ final class TransitousClient: @unchecked Sendable {
     static func sameOfflineRequest(savedURL: String, requestedURL: URL, slot: String?) -> Bool {
         if savedURL == requestedURL.absoluteString { return true }
         guard slot?.hasPrefix("nearby") == true else { return false }
-        func center(_ url: String) -> LatLon? {
-            URLComponents(string: url)?.queryItems?.first { $0.name == "center" }?.value.flatMap(LatLon.init(apiValue:))
-        }
-        guard let a = center(savedURL), let b = center(requestedURL.absoluteString) else { return false }
-        return a.distance(to: b) < 400
+        return sameNearbyRequest(savedURL: savedURL, requestedURL: requestedURL, maxDistance: 400)
     }
 
     /// No connection (as opposed to a cancelled request or a server answer).

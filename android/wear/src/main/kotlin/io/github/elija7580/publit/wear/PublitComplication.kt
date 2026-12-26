@@ -45,7 +45,7 @@ class PublitComplicationService : SuspendingComplicationDataSourceService() {
 
         fun build(ctx: Context, type: ComplicationType, trip: LiveTrip?, preview: Boolean): ComplicationData? {
             val icon = MonochromaticImage.Builder(Icon.createWithResource(ctx, R.drawable.ic_notification)).build()
-            val live = trip?.takeIf { it.next > System.currentTimeMillis() }
+            val live = trip?.takeIf { it.target.countsDown(System.currentTimeMillis()) }
             val tap = PendingIntent.getActivity(ctx, 3,
                 Intent(ctx, if (live != null) LiveTripActivity::class.java else WearActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),

@@ -11,14 +11,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 class ApiException(message: String) : IOException(message)
 
@@ -33,10 +37,14 @@ class TransitousClient(
     private val deadlineMs: Long = HttpDeadline.ROUTER_MS,
     /** Downloaded timetables: they answer when the server cannot be reached (docs/offline-timetables.md). */
     private val offline: OfflineLibrary? = null,
+    /** Overrides only the HTTP exchange. Tests exercise the normal retry, coalescing, decoder and caches. */
+    private val transport: ((String) -> Pair<Int, String>)? = null,
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
-    private class Entry(val url: String, val body: String, val at: Long)
+    private class Entry(val order: Long, val body: String, val at: Long)
+    private val requestOrder = AtomicLong()
+    private var nearbyOrder = 0L
     private val memory = ConcurrentHashMap<String, Entry>()
 
     /** Departures around a point; `modes` from ModeFilter.apiValue, null for all. */
@@ -44,10 +52,10 @@ class TransitousClient(
     suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
         modes?.let { q += "mode" to it }
-        val body = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
+        val reply = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
         return off {
-            val res = json.decodeFromString(StopTimesResponse.serializer(), body)
-            if (res.stopTimes.isNotEmpty()) saveLastNearby(body, near, modes)
+            val res = reply.decode(StopTimesResponse.serializer())
+            if (res.stopTimes.isNotEmpty()) saveLastNearby(reply, near, modes)
             if (!overlay || res.isFromOfflineTimetable) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
@@ -60,9 +68,9 @@ class TransitousClient(
         window?.let { q += "window" to it.toString() }
         radius?.let { q += "radius" to it.toString() }
         modes?.let { q += "mode" to it }
-        val body = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
+        val reply = get("/api/v6/stoptimes", q, maxAgeSeconds = maxAge)
         return off {
-            val res = json.decodeFromString(StopTimesResponse.serializer(), body)
+            val res = reply.decode(StopTimesResponse.serializer())
             if (!overlay || res.isFromOfflineTimetable) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
@@ -72,8 +80,8 @@ class TransitousClient(
         val q = mutableListOf("text" to text, "numResults" to "15", "language" to language)
         type?.let { q += "type" to it }
         near?.let { q += "place" to LatLon.format(it.lat, 2) + "," + LatLon.format(it.lon, 2); q += "placeBias" to "5" }
-        val body = get("/api/v1/geocode", q, 3600)
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
+        val reply = get("/api/v1/geocode", q, 3600)
+        return off { reply.decode(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer())) }
     }
 
     /** `found` with the stops round the corner on top when a bare word ("Campus") brought none of them:
@@ -89,9 +97,9 @@ class TransitousClient(
 
     /** What lies at a point (ChooseOnMapView on iOS): nearest addresses and places first. */
     suspend fun reverseGeocode(at: LatLon, language: String): List<GeocodeMatch> {
-        val body = get("/api/v1/reverse-geocode",
+        val reply = get("/api/v1/reverse-geocode",
             listOf("place" to LatLon.format(at.lat, 5) + "," + LatLon.format(at.lon, 5), "language" to language), 86_400)
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer()), body) }
+        return off { reply.decode(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer())) }
     }
 
     /** Routes; `maxWalk` (s) to the first and from the last stop. `time` null = now. */
@@ -124,8 +132,8 @@ class TransitousClient(
         q += SmartRouting.queryItems(arriveBy, legAlternatives)
         // "Anywhere nearby" (Publit#223): the area ends' street legs in place of the usual walk.
         area?.let { q = AreaPlan.query(q, it).toMutableList() }
-        val body = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch || area != null) 45_000 else 20_000)
-        val res = off { json.decodeFromString(PlanResponse.serializer(), body).facing(from, to) }
+        val reply = get("/api/v6/plan", q, if (time == null) 20 else 60, if (options.isSlowSearch || area != null) 45_000 else 20_000)
+        val res = off { reply.decode(PlanResponse.serializer()).facing(from, to) }
         // Own tickets: rides they do not cover (an IC filed as plain RAIL, a train abroad) come out here;
         // so do long-distance trains by name with "Without long-distance trains".
         val covered = if (!options.filtersRides) res.itineraries else res.itineraries.filter(options::allows)
@@ -147,11 +155,11 @@ class TransitousClient(
         time?.let { q += "time" to it.toString() }
         // "Use my cycling speed": the bike comparison at your own pace.
         if (mode == "BIKE") SmartRouting.ownCyclingSpeed()?.let { q += "cyclingSpeed" to it.toString() }
-        var direct = off { json.decodeFromString(PlanResponse.serializer(), get("/api/v6/plan", q, 900)).direct }
+        var direct = off { get("/api/v6/plan", q, 900).decode(PlanResponse.serializer()).direct }
         // An answer that cannot be true (tester feedback 12.12.2026: 1 min by car for a 15 min drive, right
         // again half an hour later) is asked once more past the cache, and never shown.
         if (direct.any { !plausibleStreetRoute(it.duration, from, to, mode) }) {
-            direct = off { json.decodeFromString(PlanResponse.serializer(), get("/api/v6/plan", q, 0)).direct }
+            direct = off { get("/api/v6/plan", q, 0).decode(PlanResponse.serializer()).direct }
         }
         return direct.filter { plausibleStreetRoute(it.duration, from, to, mode) }
     }
@@ -169,8 +177,8 @@ class TransitousClient(
 
     /** Stops in a box, for the station map. */
     suspend fun mapStops(min: LatLon, max: LatLon, zoom: Int): List<MapStop> {
-        val body = get("/api/v6/map/stops", listOf("min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString()), 3600)
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(MapStop.serializer()), body) }
+        val reply = get("/api/v6/map/stops", listOf("min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString()), 3600)
+        return off { reply.decode(kotlinx.serialization.builtins.ListSerializer(MapStop.serializer())) }
     }
 
     /** Vehicle segments in a box and time window, for the live map. */
@@ -183,18 +191,18 @@ class TransitousClient(
         }
 
     private suspend fun mapTripsOnce(min: LatLon, max: LatLon, zoom: Int, start: java.time.Instant, end: java.time.Instant): List<TripSegment> {
-        val body = get("/api/v6/map/trips", listOf(
+        val reply = get("/api/v6/map/trips", listOf(
             "min" to min.apiValue, "max" to max.apiValue, "zoom" to zoom.toString(), "startTime" to start.toString(), "endTime" to end.toString(),
             "precision" to if (zoom >= 14) "5" else "4"), 15)
         // Zoomed out over several countries the answer is about 1 MB: never parsed on the main thread.
-        return off { json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(TripSegment.serializer()), body) }
+        return off { reply.decode(kotlinx.serialization.builtins.ListSerializer(TripSegment.serializer())) }
     }
 
     /** Bike and scooter sharing stations and free vehicles in a box. */
     suspend fun rentals(min: LatLon, max: LatLon): RentalsResponse {
-        val body = get("/api/v1/rentals", listOf(
+        val reply = get("/api/v1/rentals", listOf(
             "min" to min.apiValue, "max" to max.apiValue, "withProviders" to "false", "withStations" to "true", "withVehicles" to "true", "withZones" to "false"), 60)
-        return off { json.decodeFromString(RentalsResponse.serializer(), body) }
+        return off { reply.decode(RentalsResponse.serializer()) }
     }
 
     /** New live times for a planned route (refresh-itinerary). */
@@ -209,15 +217,15 @@ class TransitousClient(
     }
 
     private suspend fun refreshPlanned(itineraryId: String): Itinerary {
-        val body = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
-        val tidy = off { TransferTime.natural(LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)), SmartRouting.ownWalkSpeed()) }
+        val reply = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
+        val tidy = off { TransferTime.natural(LegShape.tidy(reply.decode(Itinerary.serializer())), SmartRouting.ownWalkSpeed()) }
         return if (OfflineAnswers.isOffline(itineraryId)) tidy else io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
     }
 
     /** One vehicle's whole trip, with live stop times. */
     suspend fun trip(id: String): Itinerary {
-        val body = get("/api/v6/trip", listOf("tripId" to id), 15)
-        return off { LegShape.tidy(json.decodeFromString(Itinerary.serializer(), body)) }
+        val reply = get("/api/v6/trip", listOf("tripId" to id), 15)
+        return off { LegShape.tidy(reply.decode(Itinerary.serializer())) }
     }
 
     /**
@@ -240,12 +248,15 @@ class TransitousClient(
         }.getOrNull()
     }
 
-    private fun saveLastNearby(body: String, center: LatLon, modes: String?) {
+    @Synchronized private fun saveLastNearby(reply: Reply, center: LatLon, modes: String?) {
         val dir = cacheDir ?: return
+        // A replay must keep its original age. A newer location may already have answered.
+        val order = reply.serverOrder ?: return
+        if (order <= nearbyOrder) return
         runCatching {
             val tmp = File(dir, "last-nearby.json.tmp")
-            tmp.writeText(json.encodeToString(LastNearby.serializer(), LastNearby(center.lat, center.lon, modes, System.currentTimeMillis(), body)))
-            tmp.renameTo(File(dir, "last-nearby.json"))
+            tmp.writeText(json.encodeToString(LastNearby.serializer(), LastNearby(center.lat, center.lon, modes, System.currentTimeMillis(), reply.body)))
+            if (tmp.renameTo(File(dir, "last-nearby.json"))) nearbyOrder = order
         }
     }
 
@@ -273,11 +284,41 @@ class TransitousClient(
         for (f in files) { total += f.length(); if (total > 60L * 1024 * 1024 || f.lastModified() < weekAgo) f.delete() }
     }
 
+    /** Only the endpoint knows how to decode its answer. Publish it once, after that succeeds,
+     * even if several callers shared the download. Failed or abandoned replies change no cache. */
+    private inner class Reply(val body: String, val serverOrder: Long? = null, onDecoded: () -> Unit = {}) {
+        private val publication = lazy(onDecoded)
+
+        fun <T> decode(type: DeserializationStrategy<T>): T {
+            val value = json.decodeFromString(type, body)
+            // Default empty lists are useful in local models but can hide a 200 error object.
+            // Check the wire envelope only for empty server answers, preserving lossy row decoding.
+            if (serverOrder != null) {
+                val required = when {
+                    value is StopTimesResponse && value.stopTimes.isEmpty() -> "stopTimes"
+                    value is PlanResponse && value.itineraries.isEmpty() && value.direct.isEmpty() -> "itineraries"
+                    else -> null
+                }
+                if (required != null) {
+                    val fields = json.parseToJsonElement(body).jsonObject
+                    val rows = fields[required] as? JsonArray
+                    // A nonempty array reduced to zero by the tolerant decoder was entirely unreadable.
+                    val lostDirect = required == "itineraries" && (fields["direct"] as? JsonArray)?.isNotEmpty() == true
+                    if (rows == null || rows.isNotEmpty() || lostDirect) {
+                        throw ApiException(L10n.t("Unexpected response from the routing service."))
+                    }
+                }
+            }
+            publication.value
+            return value
+        }
+    }
+
     /** Identical requests that overlap share one download (two screens, a quick reload; RequestCoalescer on iOS). */
-    private val running = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<String>>()
+    private val running = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<Reply>>()
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
-    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): String {
+    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): Reply {
         val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
         val url = "$base$path?$qs"
         val timetable = offline?.request(url)
@@ -286,14 +327,17 @@ class TransitousClient(
             return timetable?.let { fromTimetable(it, note = false) }
                 ?: throw ApiException(L10n.t("The offline timetable was updated or deleted. Search again."))
         }
-        memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return it.body }
+        if (maxAgeSeconds > 0) memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return Reply(it.body) }
         val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
         // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
-        val key = if (extra && PlanBudget.isLimited(url)) "$url#extra" else url
+        // A live-only caller must not inherit another caller's fallback policy.
+        val policy = when { maxAgeSeconds <= 0 -> "#live"; maxAgeSeconds >= 3600 -> "#static"; else -> "" }
+        val key = url + (if (extra && PlanBudget.isLimited(url)) "#extra" else "") + policy
         val job = running.computeIfAbsent(key) {
+            val order = requestOrder.incrementAndGet()
             scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, maxAgeSeconds, readTimeoutMs, extra, timetable) } finally { running.remove(key) }
+                try { download(url, order, maxAgeSeconds, readTimeoutMs, extra, timetable) } finally { running.remove(key) }
             }
         }
         job.start()
@@ -306,45 +350,45 @@ class TransitousClient(
         return job.await()
     }
 
-    private suspend fun fromTimetable(request: OfflineAnswers.Request, note: Boolean): String? = withContext(Dispatchers.Default) {
+    private suspend fun fromTimetable(request: OfflineAnswers.Request, note: Boolean): Reply? = withContext(Dispatchers.Default) {
         val answer = offline?.answer(request) ?: return@withContext null
-        val body = answer.body(request.kind)
-        if (note) { offlineFrom.value = null; offlineArea.value = answer.area }
-        body
+        Reply(answer.body(request.kind)) {
+            if (note) { offlineFrom.value = null; offlineArea.value = answer.area }
+        }
     }
 
     /**
      * Without the server: times come from the downloaded timetable first (an old copy of a board shows what has
      * left), names and places from the copy, which also knows addresses.
      */
-    private suspend fun withoutServer(disk: File?, timetable: OfflineAnswers.Request?): String? {
+    private suspend fun withoutServer(timetable: OfflineAnswers.Request?, copy: () -> Reply?): Reply? {
         val copyFirst = timetable == null || timetable.kind == OfflineAnswers.Kind.GEOCODE || timetable.kind == OfflineAnswers.Kind.STOPS
-        if (copyFirst) offlineCopy(disk)?.let { return it }
+        if (copyFirst) copy()?.let { return it }
         timetable?.let { fromTimetable(it, note = true) }?.let { return it }
-        return if (copyFirst) null else offlineCopy(disk)
+        return if (copyFirst) null else copy()
     }
 
-    private suspend fun download(url: String, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean = false,
-                                 timetable: OfflineAnswers.Request? = null): String {
+    private suspend fun download(url: String, order: Long, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean,
+                                 timetable: OfflineAnswers.Request?): Reply {
         val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
+        val copy = { if (maxAgeSeconds > 0) offlineCopy(memory[url], disk, maxAgeSeconds) else null }
         // Route searches and map vehicles: Transitous' allowance per IP (PlanBudget).
         val limited = PlanBudget.isLimited(url)
         val (status, body) = try {
             withRetry {
                 if (limited) PlanBudget.shared.enter(extra)
                 var answer: Int? = null
-                try { gate.withPermit { fetch(url, readTimeoutMs) }.also { answer = it.first } }
+                try { gate.withPermit { transport?.invoke(url) ?: fetch(url, readTimeoutMs) }.also { answer = it.first } }
                 finally { if (limited) PlanBudget.shared.leave(answer) }
             }
         } catch (e: IOException) {
-            // No connection: a downloaded timetable or the last copy on disk, however old, with a note on screen.
-            return withoutServer(disk, timetable) ?: throw e
+            // No connection: a downloaded timetable or a recent copy, with a note on screen.
+            return withoutServer(timetable, copy) ?: throw e
         }
         if (status !in 200..299) {
             // Busy (429) or down (5xx) even after the retry: the last copy rather than an empty screen (as iOS).
             if (status == 429 || status >= 500) {
-                memory[url]?.let { return it.body }
-                (if (status == 429) offlineCopy(disk) else withoutServer(disk, timetable))?.let { return it }
+                (if (status == 429) copy() else withoutServer(timetable, copy))?.let { return it }
             }
             if (status == 429) throw ApiException(L10n.t("Transitous is busy right now. Try again in a moment."))
             val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
@@ -354,25 +398,37 @@ class TransitousClient(
             }
             throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
         }
+        return Reply(body, order) { store(url, body, disk, order) }
+    }
+
+    @Synchronized private fun store(url: String, body: String, disk: File?, order: Long) {
+        if ((memory[url]?.order ?: 0L) >= order) return
         if (memory.size > 40) memory.clear()
         val now = System.currentTimeMillis()
-        memory[url] = Entry(url, body, now)
+        memory[url] = Entry(order, body, now)
         patience.reached()
         offlineFrom.value = null
         offlineArea.value = null
         // Offline copy, at most every 2 min per request (live boards change every few seconds).
         if (disk != null && now - (diskWritten[url] ?: 0) > 120_000) {
-            diskWritten[url] = now
-            runCatching { val tmp = File(disk.path + ".tmp"); tmp.writeText(body); tmp.renameTo(disk) }
+            runCatching {
+                val tmp = File(disk.path + ".tmp")
+                tmp.writeText(body)
+                if (tmp.renameTo(disk)) diskWritten[url] = now
+            }
         }
-        return body
     }
 
-    private fun offlineCopy(disk: File?): String? {
-        val copy = disk?.takeIf { it.exists() } ?: return null
-        offlineFrom.value = copy.lastModified()
-        offlineArea.value = null
-        return runCatching { copy.readText() }.getOrNull()
+    private fun offlineCopy(cached: Entry?, disk: File?, maxAgeSeconds: Long): Reply? {
+        val at = cached?.at ?: disk?.lastModified() ?: return null
+        // Match iOS: a day for live data, a week for static data like addresses.
+        val maxAgeMs = (if (maxAgeSeconds >= 3600) 7 else 1) * 24 * 3600_000L
+        if (System.currentTimeMillis() - at !in 0L..maxAgeMs) return null
+        val body = cached?.body ?: disk?.let { runCatching { it.readText() }.getOrNull() } ?: return null
+        return Reply(body) {
+            offlineFrom.value = at
+            offlineArea.value = null
+        }
     }
 
     /** One request; the status and body, whatever the status. */

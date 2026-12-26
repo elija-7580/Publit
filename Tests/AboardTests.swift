@@ -102,6 +102,15 @@ final class AboardTests: XCTestCase {
         XCTAssertNil(Aboard.known(late, LiveFix(cancelled: true, source: "ÖBB")))
     }
 
+    func testBoardingLookupKeepsPlatformChangeAndCancellation() throws {
+        let runs = Aboard.candidates(try [segment("late", dep: -3, arr: -1)], here: here, now: t0)
+        let fix = LiveFix(departure: t0, cancelled: true, track: "4", plannedTrack: "11", source: "ÖBB")
+        let known = try XCTUnwrap(Aboard.known(try XCTUnwrap(runs.first), fix))
+        XCTAssertEqual(known.track, "4")
+        XCTAssertEqual(known.scheduledTrack, "11")
+        XCTAssertTrue(known.cancelled)
+    }
+
     func testPickingALateRunEstimatesItsDelay() throws {
         let list = Aboard.candidates(try [segment("late", dep: -10, arr: -8), segment("now", dep: -1, arr: 1, line: "S60")],
                                      here: here, now: t0)

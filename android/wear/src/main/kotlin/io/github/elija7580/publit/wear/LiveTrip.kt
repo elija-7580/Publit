@@ -54,6 +54,7 @@ data class LiveTrip(
     data class Shape(val walk: Boolean, val color: String, val points: List<Pair<Double, Double>>)
 
     val riding get() = phase == "RIDING"
+    val target get() = TripFollow.Target(id, phase, cue, refs, lineLeg, TripFollow.Times(next, legTime, end, delay))
 
     companion object {
         fun parse(json: String): LiveTrip? = runCatching {
@@ -111,7 +112,7 @@ object LiveTripStore {
     private var loaded = false
 
     /** The trip, as long as it is not more than ten minutes past its arrival. */
-    fun trip(ctx: Context): StateFlow<LiveTrip?> {
+    @Synchronized fun trip(ctx: Context): StateFlow<LiveTrip?> {
         if (!loaded) {
             loaded = true
             state.value = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)?.let(LiveTrip::parse)
@@ -121,7 +122,7 @@ object LiveTripStore {
     }
 
     /** Returns true for a trip that was not shown before (just started on the phone). */
-    fun update(ctx: Context, json: String): Boolean {
+    @Synchronized fun update(ctx: Context, json: String): Boolean {
         val trip = LiveTrip.parse(json) ?: return false
         val isNew = trip(ctx).value?.id != trip.id
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json).apply()
@@ -145,20 +146,24 @@ object LiveTripStore {
      * The phone's last state with the times the watch got from Transitous while the phone is out of reach
      * (TripFollower). Not stored: the phone's own state stays the base, and its next one replaces this.
      */
-    fun follow(ctx: Context, tripId: String, times: TripFollow.Times, at: Long) {
-        val base = phoneState(ctx)?.takeIf { it.id == tripId } ?: return
+    @Synchronized fun follow(ctx: Context, started: TripFollow.Target,
+                             observed: Map<TripFollow.LegRef, Pair<Long, Long>?>, at: Long): Boolean {
+        val base = phoneState(ctx) ?: return false
+        val times = base.target.refreshed(started, observed) ?: return false
         val moved = base.copy(next = times.next, legTime = times.legTime, end = times.end, delay = times.delay)
         refreshed.value = at
-        if (moved == state.value) return
-        state.value = moved
-        show(ctx, moved)
-        PublitComplicationService.refresh(ctx)
+        if (moved != state.value) {
+            state.value = moved
+            show(ctx, moved)
+            PublitComplicationService.refresh(ctx)
+        }
+        return true
     }
 
     /** Shows the stored trip again, e.g. on the notification of the Bluetooth link to the phone (PhoneLinkService). */
     fun reshow(ctx: Context) { trip(ctx).value?.let { show(ctx, it) } }
 
-    fun clear(ctx: Context) {
+    @Synchronized fun clear(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
         state.value = null
         refreshed.value = null
@@ -195,8 +200,9 @@ object LiveTripStore {
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open)
-        if (trip.next > now) builder.setWhen(trip.next).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-        val status = if (trip.next > now && cue.isNotEmpty()) {
+        val countsDown = trip.target.countsDown(now)
+        if (countsDown) builder.setWhen(trip.next).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+        val status = if (countsDown && cue.isNotEmpty()) {
             Status.Builder()
                 .addTemplate("#cue# #timer#")
                 .addPart("cue", Status.TextPart(cue))

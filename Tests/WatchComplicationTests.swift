@@ -61,14 +61,18 @@ final class WatchComplicationTests: XCTestCase {
     /// Only the rectangular board marks cancellations. The small slots and their tap
     /// targets must use the same filtered departures, in both preview and timeline.
     func testCompactBoardsNeverCountDownToACancelledDeparture() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let source = try String(contentsOf: root.appendingPathComponent("WatchWidgets/PublitComplications.swift"), encoding: .utf8)
-        XCTAssertTrue(source.contains("await load(configuration, now: .now, family: context.family)"))
-        XCTAssertTrue(source.contains("await load(configuration, now: now, family: context.family)"))
-        XCTAssertTrue(source.contains("guard family == .accessoryRectangular || !d.cancelled else { return false }"))
-        XCTAssertTrue(source.contains("departures: $0.departures.filter(keep)"))
-        XCTAssertTrue(source.contains(".map(WidgetDeparture.init).filter(keep)"))
-        XCTAssertTrue(source.contains(".strikethrough(d.cancelled)"))
+        var cancelled = try XCTUnwrap(StopTime(leg: leg("BUS", line: "13A", start: 1, end: 9)))
+        cancelled.cancelled = true
+        var skipped = try XCTUnwrap(StopTime(leg: leg("BUS", line: "13A", start: 2, end: 10)))
+        skipped.place.cancelled = true
+        let other = try XCTUnwrap(StopTime(leg: leg("BUS", line: "42", start: 3, end: 11)))
+        let next = try XCTUnwrap(StopTime(leg: leg("BUS", line: "13A", start: 4, end: 12)))
+        let rows = [cancelled, skipped, other, next].map(WidgetDeparture.init)
+        let compact = ComplicationFilter(line: "13A", direction: "Airport", showsCancellations: false)
+        let board = ComplicationFilter(line: "13A", direction: "Airport", showsCancellations: true)
+        XCTAssertEqual(rows.filter(compact.includes).map(\.tripId), [next.tripId])
+        XCTAssertTrue(rows.dropLast().filter(compact.includes).isEmpty)
+        XCTAssertEqual(rows.filter(board.includes).map(\.cancelled), [true, true, false])
     }
 
     func testFilterByLineIgnoresCaseAndSpaces() {
@@ -76,6 +80,45 @@ final class WatchComplicationTests: XCTestCase {
         XCTAssertFalse(ComplicationFilter.matches(line: "S2", direction: "Airport", wantLine: "S1", wantDirection: nil))
         XCTAssertTrue(ComplicationFilter.matches(line: "S2", direction: nil, wantLine: nil, wantDirection: nil), "no filter: everything")
         XCTAssertTrue(ComplicationFilter.matches(line: "S2", direction: nil, wantLine: "  ", wantDirection: ""), "blank fields do not filter")
+    }
+
+    func testNearestComplicationFiltersBeforeItsTenRowLimit() throws {
+        let rows = try (1...11).map { minute -> StopTime in
+            let ride = try leg("BUS", line: minute == 11 ? "13A" : "42", start: minute, end: minute + 10)
+            return try XCTUnwrap(StopTime(leg: ride))
+        }
+        let here = LatLon(lat: 48.2, lon: 16.37)
+        let groups = [StopGroup(id: "A", name: "A", coordinate: here, stopIds: ["A"], departures: rows, distance: 0)]
+        let filter = ComplicationFilter(line: "13A", direction: nil, showsCancellations: false)
+        let board = NearbyBoard.merge(favorites: [], nearby: groups, here: here, limit: 1, now: time(0), keep: filter.includes)
+        XCTAssertEqual(board.first?.departures.map(\.tripId), ["trip-11"])
+    }
+
+    func testWidgetGraceEndsBeforeLimitingAndSchedulesEveryExpiry() throws {
+        let rows = try (0...30).map { minute in
+            try XCTUnwrap(StopTime(leg: leg("BUS", line: "13A", start: minute, end: minute + 10)))
+        }
+        let now = time(0).addingTimeInterval(30)
+        let here = LatLon(lat: 48.2, lon: 16.37)
+        let groups = [StopGroup(id: "A", name: "A", coordinate: here, stopIds: ["A"], departures: rows, distance: 0)]
+        let board = NearbyBoard.merge(favorites: [], nearby: groups, here: here, limit: 1, now: now)
+        XCTAssertEqual(board.first?.departures.first?.tripId, "trip-1")
+        XCTAssertEqual(board.first?.departures.last?.tripId, "trip-10")
+        let dates = WidgetDeparture.expiries(rows.map(WidgetDeparture.init), after: now.addingTimeInterval(-1))
+        XCTAssertEqual(dates.first, now, "the first departure was still visible at load time")
+        XCTAssertEqual(dates.last, time(30).addingTimeInterval(30), "the last entry must also expire without a reload")
+    }
+
+    func testWatchReplacesExpiredGroupsBeforeLimitingStops() throws {
+        let rows = try (1...7).map { minute in
+            try XCTUnwrap(StopTime(leg: leg("BUS", line: "13A", start: minute, end: minute + 10)))
+        }
+        let groups = rows.map {
+            StopGroup(id: $0.tripId, name: $0.place.name, coordinate: $0.place.coordinate,
+                      stopIds: [], departures: [$0], distance: nil)
+        }
+        XCTAssertEqual(WatchBoard.nearby(groups, at: time(0)).count, 6)
+        XCTAssertEqual(WatchBoard.nearby(groups, at: time(7)).map(\.id), ["trip-7"])
     }
 
     func testFilterByDirectionNamesItAnywhere() {
@@ -107,6 +150,17 @@ final class WatchComplicationTests: XCTestCase {
     func testDepartureLinkWithoutStopOrTime() throws {
         let ref = DepartureRef(tripId: "T1", stopId: nil, stopName: "Karlsplatz", lat: 48.2, lon: 16.37, time: nil)
         XCTAssertEqual(DepartureRef(url: ref.url), ref)
+    }
+
+    func testWidgetStopAndSavedTripLinksDecodeOpaqueIDsOnce() throws {
+        for id in ["route/part/2", "x%20y", "A/B%2FC ?#"] {
+            for link in [DeepLink.stop(id: id, name: "A", lat: 48, lon: 16), .trip(id), .tripTickets(id), .ticket(id)] {
+                XCTAssertEqual(DeepLink(url: link.url), link)
+                XCTAssertEqual(DeepLink(url: ShareLinks.web(link)), link)
+            }
+        }
+        let oldStop = try XCTUnwrap(URL(string: "publit://stop/legacy/a?lat=48&lon=16"))
+        XCTAssertEqual(DeepLink(url: oldStop), .stop(id: "legacy/a", name: "legacy/a", lat: 48, lon: 16))
     }
 
     func testBrokenDepartureLinksAreIgnored() throws {
@@ -162,6 +216,18 @@ final class WatchComplicationTests: XCTestCase {
     }
 
     // MARK: From the iPhone's snapshot
+
+    func testCancelledTripCannotTakeOverTheComplication() throws {
+        var cancelled = try leg("BUS", line: "13A", start: 5, end: 15)
+        cancelled.cancelled = true
+        let trip = savedTrip("a", [cancelled])
+        let next = savedTrip("b", [try leg("BUS", line: "42", start: 10, end: 20)])
+        let snap = WatchSnapshot(sentAt: time(0), trips: [trip, next], activeTripId: trip.id)
+        let data = snap.complicationData(lines: [:], now: time(0))
+        XCTAssertEqual(data.trips.map(\.id), [next.id])
+        XCTAssertNil(data.activeTripId)
+        XCTAssertEqual(data.tripUnderWay(now: time(0))?.id, next.id)
+    }
 
     func testSnapshotGivesStopsLinesAndTrips() throws {
         let walk = try leg("WALK", line: nil, start: 0, end: 4)

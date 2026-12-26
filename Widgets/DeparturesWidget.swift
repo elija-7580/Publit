@@ -20,7 +20,7 @@ struct DeparturesEntry: TimelineEntry {
     var savedDataFrom: Date? = nil
 
     /// Departures not yet gone at this entry's time.
-    var upcoming: [WidgetDeparture] { departures.filter { $0.time > date.addingTimeInterval(-30) } }
+    var upcoming: [WidgetDeparture] { departures.filter { $0.expiresAt > date } }
 }
 
 struct DeparturesProvider: AppIntentTimelineProvider {
@@ -42,22 +42,22 @@ struct DeparturesProvider: AppIntentTimelineProvider {
         guard first.state == .ok else {
             return Timeline(entries: [first], policy: .after(now.addingTimeInterval(10 * 60)))
         }
-        // One entry per minute so the countdowns move; WidgetKit asks again after 15 minutes.
-        let entries = (0..<20).map { i in
-            DeparturesEntry(date: now.addingTimeInterval(Double(i) * 60), stop: stop, departures: first.departures, savedDataFrom: first.savedDataFrom)
+        // Even when WidgetKit delays its next request, every row must disappear on time.
+        let later = WidgetDeparture.expiries(first.departures, after: now).map {
+            DeparturesEntry(date: $0, stop: stop, departures: first.departures, savedDataFrom: first.savedDataFrom)
         }
         // A busy stop is through its departures in a few minutes: ask again before fewer than a
         // handful are left, or the widget says "No departures soon" while trains keep coming.
         let times = first.departures.map(\.time).sorted()
         let runsLow = times.count > 6 ? times[times.count - 6] : now.addingTimeInterval(15 * 60)
         let reload = min(now.addingTimeInterval(15 * 60), max(runsLow, now.addingTimeInterval(3 * 60)))
-        return Timeline(entries: entries.filter { $0.date <= reload }, policy: .after(reload))
+        return Timeline(entries: [first] + later, policy: .after(reload))
     }
 
     private func load(_ stop: StopEntity, now: Date) async -> DeparturesEntry {
         do {
             let res = try await TransitousClient.shared.departures(stopId: stop.stopId, count: 30, radius: 150)
-            let list = StopTime.upcoming(res.stopTimes, now: now).prefix(30).map(WidgetDeparture.init)
+            let list = WidgetDeparture.upcoming(res.stopTimes, at: now).prefix(30)
             let from = await Connectivity.shared.offlineDataFrom
             return DeparturesEntry(date: now, stop: stop, departures: Array(list), savedDataFrom: from)
         } catch {

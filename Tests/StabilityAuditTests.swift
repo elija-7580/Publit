@@ -135,6 +135,22 @@ final class StabilityAuditTests: XCTestCase {
         XCTAssertThrowsError(try TransitousClient.makeDecoder().decode(StopTimesResponse.self, from: Data(#"{"stopTimes":{}}"#.utf8)))
     }
 
+    func testUnreadableDeparturesAreNotAnEmptyBoard() throws {
+        let decoder = TransitousClient.makeDecoder()
+        XCTAssertThrowsError(try decoder.decode(StopTimesResponse.self, from: Data(#"{"stopTimes":[null,{"mode":"BUS"}]}"#.utf8)))
+        XCTAssertTrue(try decoder.decode(StopTimesResponse.self, from: Data(#"{"stopTimes":[]}"#.utf8)).stopTimes.isEmpty)
+    }
+
+    func testUnreadableRoutesAreNotAnEmptyPlan() throws {
+        let decoder = TransitousClient.makeDecoder()
+        XCTAssertThrowsError(try decoder.decode(PlanResponse.self, from: Data(#"{"itineraries":[{"id":"broken"}]}"#.utf8)))
+        XCTAssertThrowsError(try decoder.decode(PlanResponse.self, from: Data(#"{"itineraries":[],"direct":[1]}"#.utf8)))
+        XCTAssertTrue(try decoder.decode(PlanResponse.self, from: Data(#"{"itineraries":[]}"#.utf8)).itineraries.isEmpty)
+        let walk = routeJSON("walk", mode: "WALK", start: 5, end: 15)
+        let mixed = Data(#"{"itineraries":[null],"direct":[\#(walk)]}"#.utf8)
+        XCTAssertEqual(try decoder.decode(PlanResponse.self, from: mixed).direct.first?.id, "walk")
+    }
+
     func testPlanFixtureStillDecodesCompletely() throws {
         let res = try TransitousClient.makeDecoder().decode(PlanResponse.self, from: Fixtures.data("plan"))
         XCTAssertEqual(res.itineraries.count, 2)
@@ -235,6 +251,23 @@ final class StabilityAuditTests: XCTestCase {
     }
 
     // MARK: A late answer does not undo a switch to another connection
+
+    func testOlderRefreshCannotUndoNewTimesForTheSameVehicle() async throws {
+        let dir = try tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let old = try route("same", start: 5, end: 25)
+        let delayed = LiveMerge.merge(old.legs[0], LiveFix(departure: date(12), source: "VRR"))
+        await MainActor.run {
+            let trips = TripStore(directory: dir)
+            let before = trips.save(old, from: "A", to: "B")
+            var newer = old
+            newer.legs[0] = delayed
+            XCTAssertTrue(trips.update(before, with: newer))
+            XCTAssertFalse(trips.update(before, with: old))
+            XCTAssertEqual(trips.trip(before.id)?.itinerary.legs[0].startTime, delayed.startTime)
+            if let current = trips.trip(before.id) { XCTAssertTrue(trips.update(current, with: old)) }
+        }
+    }
 
     func testRefreshOfTheOldRouteDoesNotReplaceTheNewOne() async throws {
         let dir = try tempDirectory()

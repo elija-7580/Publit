@@ -265,8 +265,7 @@ object TripSession {
         val fresh = client.refresh(t.itinerary.id)
         // Only while the trip still holds the route that was asked for: switched to another connection (or refreshed
         // by someone else) meanwhile, this answer is about an old route and must not replace the new one.
-        store.updateIfCurrent(t.id, t.itinerary.id, fresh)
-        store.trip(t.id)?.let { u ->
+        if (store.updateIfCurrent(t, fresh)) store.trip(t.id)?.let { u ->
             TripNotifications.followLeave(ctx, t, u)
             TripNotifications.followGetOff(ctx, t.itinerary, u.itinerary, u.id)
             if (u.followLive == true || store.state.value.activeId == u.id) {

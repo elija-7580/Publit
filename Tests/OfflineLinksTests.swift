@@ -127,6 +127,28 @@ final class OfflineLinksTests: XCTestCase {
         XCTAssertEqual(LatLon(apiValue: p.apiValue), p)
         XCTAssertNil(LatLon(apiValue: "nonsense"))
     }
+    func testOfflineNearbyMatchesTheRequestedBoard() {
+        let saved = "https://example.org/stoptimes?center=48.137,11.575&radius=500&mode=BUS&n=40"
+        func matches(_ requested: String) -> Bool {
+            TransitousClient.sameOfflineRequest(savedURL: saved, requestedURL: URL(string: requested)!, slot: "nearby|BUS")
+        }
+        XCTAssertTrue(matches(saved.replacingOccurrences(of: "48.137", with: "48.139")))
+        for (old, new) in [("BUS", "TRAM"), ("500", "1000"), ("40", "80"), ("example.org", "other.org"), ("stoptimes", "plan")] {
+            XCTAssertFalse(matches(saved.replacingOccurrences(of: old, with: new)), old)
+        }
+    }
+
+    func testLateBoardCannotReplaceANewerMemoryOrDiskResponse() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let cache = ResponseCache(directory: dir)
+        let now = Date()
+        cache.store("nearby", data: Data("new".utf8), url: "new", persist: true, now: now)
+        cache.store("nearby", data: Data("old".utf8), url: "old", persist: true, now: now.addingTimeInterval(-5))
+        XCTAssertEqual(cache.stale("nearby")?.url, "new")
+        XCTAssertEqual(ResponseCache(directory: dir).stale("nearby")?.url, "new")
+    }
+
     func testOfflineNearbyNeverReturnsAnotherCity() {
         let a = "https://example.org/nearby?center=48.137,11.575"
         XCTAssertTrue(TransitousClient.sameOfflineRequest(savedURL: a,

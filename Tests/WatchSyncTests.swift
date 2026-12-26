@@ -305,6 +305,35 @@ final class WatchSyncTests: XCTestCase {
         XCTAssertEqual(state.snapshot.trips.first?.endTime, delayed.endTime)
     }
 
+    func testLateRefreshDoesNotReplaceNewerTimesForTheSameRoute() throws {
+        let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let original = trip("a", it, saved: now)
+        var state = WatchState(received: WatchSnapshot(sentAt: now, trips: [original]))
+        var newer = original
+        newer.itinerary.endTime.addTimeInterval(120)
+        newer.refreshedAt = now.addingTimeInterval(5)
+        XCTAssertTrue(state.receive(WatchSnapshot(sentAt: now.addingTimeInterval(6), trips: [newer])))
+        state.update(tripId: "a", itinerary: it, replacing: original, at: now.addingTimeInterval(10))
+        XCTAssertEqual(state.snapshot.trip("a")?.endTime, newer.endTime)
+        XCTAssertEqual(state.snapshot.trip("a")?.refreshedAt, newer.refreshedAt)
+    }
+
+    func testPhoneConfirmationKeepsNewerTimesFromPendingWatchSave() throws {
+        let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let original = trip("a", it, saved: now)
+        let save = WatchIntent.saveTrip(original, now: now)
+        var state = WatchState(pending: [save])
+        var delayed = it
+        delayed.endTime.addTimeInterval(120)
+        state.update(tripId: "a", itinerary: delayed, at: now.addingTimeInterval(5))
+        XCTAssertTrue(state.receive(WatchSnapshot(sentAt: now.addingTimeInterval(6), trips: [original], acks: [save.id])))
+        XCTAssertTrue(state.pending.isEmpty)
+        XCTAssertEqual(state.snapshot.trip("a")?.endTime, delayed.endTime)
+        XCTAssertEqual(state.snapshot.trip("a")?.refreshedAt, now.addingTimeInterval(5))
+    }
+
     func testStateSurvivesTheFile() throws {
         let it = try XCTUnwrap(plan("plan_muc").itineraries.first)
         var state = WatchState(received: WatchSnapshot(sentAt: Date(timeIntervalSince1970: 500), trips: [trip("a", it)]))

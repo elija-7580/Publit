@@ -70,3 +70,24 @@ enum NearbyStops {
         return within(stops, of: here, radius: r, limit: clampedLimit(limit))
     }
 }
+
+/// The board may be refreshed by a timer or by hand while the previous reply is still being grouped.
+@MainActor
+final class BoardRefresh {
+    private(set) var current = UUID()
+
+    func begin() -> UUID {
+        current = UUID()
+        return current
+    }
+
+    func accepts(_ request: UUID) -> Bool {
+        current == request && !Task.isCancelled
+    }
+
+    func result<T: Sendable>(for request: UUID, _ work: () async -> T) async -> T? {
+        guard accepts(request) else { return nil }
+        let value = await work()
+        return accepts(request) ? value : nil
+    }
+}

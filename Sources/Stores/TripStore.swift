@@ -215,6 +215,14 @@ final class TripStore {
         persist()
     }
 
+    /// Other screens can refresh the very same vehicle while a request is in flight.
+    @discardableResult
+    func update(_ requested: SavedTrip, with itinerary: Itinerary, at date: Date = .now) -> Bool {
+        guard let current = trip(requested.id), current.refreshedAt == requested.refreshedAt,
+              current.itinerary.id == requested.itinerary.id else { return false }
+        return update(requested.id, with: itinerary, replacing: requested.itinerary, at: date)
+    }
+
     /// Replace the stored route with a fresh real-time version.
     /// - Parameter old: the route the refresh was asked for. When the trip holds another route by now
     ///   (switched to a new connection while the request ran), the answer belongs to the old route and

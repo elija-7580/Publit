@@ -101,19 +101,19 @@ private struct Countdown: View {
     /// False in the compact island: "60:56" instead of "1:00:56".
     var showsHours = true
     var body: some View {
-        // Wish #65: on board, the stops to go in place of the time, when chosen and known from the location.
-        if let n = state.stopsLeft { StopsLeft(count: n) } else {
         // One reading of the clock: with two, the event could fall between them and the range trap.
         let now = Date.now
-        if let target = state.cue(at: now) {
+        switch state.display(at: now) {
+        case .cancelled: Image(systemName: "exclamationmark.triangle.fill").accessibilityLabel(Text("Connection cancelled"))
+        // Wish #65: on board, the stops to go in place of the time, when chosen and known from the location.
+        case .stops(let n): StopsLeft(count: n)
+        case .timer(_, let target):
             // Always a live timer (an activity is not redrawn as time passes). Without hours it reads "99:59"
             // at most; 100 min or more away it keeps the hours ("1:40:00"), never "480:12".
-            Text(timerInterval: now...target.at, countsDown: true,
-                 showsHours: showsHours || target.at.timeIntervalSince(now) >= 100 * 60)
+            Text(timerInterval: now...target, countsDown: true,
+                 showsHours: showsHours || target.timeIntervalSince(now) >= 100 * 60)
                 .monospacedDigit()
-        } else {
-            Text(state.arrival, style: .time)
-        }
+        case .clock(let time): Text(time, style: .time)
         }
     }
 }
@@ -136,6 +136,11 @@ private struct StopsLeft: View {
 }
 
 extension TripActivityAttributes.ContentState {
+    func display(at now: Date) -> ActivityCue.Display {
+        ActivityCue.display(phase: phase, nextEvent: nextEvent, legTime: legTime, boarding: boardAt != nil,
+                            arrival: arrival, stopsLeft: stopsLeft, now: now)
+    }
+
     func cue(at now: Date) -> (cue: ActivityCue, at: Date)? {
         ActivityCue.pick(phase: phase, nextEvent: nextEvent, legTime: legTime, boarding: boardAt != nil,
                          arrival: arrival, now: now)
@@ -364,6 +369,7 @@ struct TripLiveActivity: Widget {
                             Text(verbatim: context.state.destination ?? context.attributes.title).font(.caption).lineLimit(1)
                                 .layoutPriority(-1)
                             Text(context.state.arrival, style: .time).font(.caption.weight(.semibold)).monospacedDigit()
+                                .strikethrough(context.state.phase == "cancelled")
                                 .fixedSize()
                             Spacer(minLength: 4)
                             if context.attributes.hasTicket {
@@ -445,6 +451,7 @@ private struct LockScreenView: View {
                     Image(systemName: "flag.checkered").font(.caption2).foregroundStyle(.secondary)
                     Text(verbatim: state.destination ?? attributes.title).font(.caption).lineLimit(1)
                     Text(state.arrival, style: .time).font(.caption.weight(.semibold)).monospacedDigit()
+                        .strikethrough(state.phase == "cancelled")
                     Spacer(minLength: 4)
                     if attributes.hasTicket {
                         Link(destination: attributes.ticketsURL) {

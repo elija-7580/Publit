@@ -33,7 +33,7 @@ final class LiveTripRefresher {
         do {
             let fresh = try await TripRefreshCoordinator.shared.refresh(route: trip.itinerary)
             failedAt = nil
-            if trips.update(trip.id, with: fresh, replacing: trip.itinerary), let updated = trips.trip(trip.id) {
+            if trips.update(trip, with: fresh), let updated = trips.trip(trip.id) {
                 await TripSession.follow(trip, to: updated)
             }
         } catch {
