@@ -169,6 +169,7 @@ class OfflineRouter(val pack: OfflinePack) {
         val patterns = Numbers()
         val reached = Numbers()
         val next = Trip()
+        var lastPatterns = BooleanArray(0)
         for (round in 0..max(0, q.maxTransfers)) {
             // Patterns that call at a stop reached in the last round, each from its earliest such call.
             patterns.clear()
@@ -176,6 +177,7 @@ class OfflineRouter(val pack: OfflinePack) {
                 val s = marked[m]
                 for (c in pack.stopCalls[s] until pack.stopCalls[s + 1]) {
                     val p = pack.atPattern[c]
+                    if (lastPatterns.isNotEmpty() && !lastPatterns[p]) continue
                     val position = if (back) pack.patternStops[p + 1] - pack.patternStops[p] - 1 - pack.atPosition[c] else pack.atPosition[c]
                     if (queued[p] < 0) {
                         if (q.modes != null && pack.routeMode[pack.patternRoute[p]] !in q.modes) continue
@@ -245,6 +247,21 @@ class OfflineRouter(val pack: OfflinePack) {
 
             if (round >= q.maxTransfers) break
 
+            // With one ride left only patterns serving a target can finish. Retain every call
+            // and walk to them, preserving marked-stop order and ties in both directions.
+            val lastBoard = if (round + 1 == q.maxTransfers) BooleanArray(n) else null
+            if (lastBoard != null) {
+                lastPatterns = BooleanArray(pack.patternCount)
+                for (target in targets) {
+                    for (c in pack.stopCalls[target.stop] until pack.stopCalls[target.stop + 1]) {
+                        val p = pack.atPattern[c]
+                        if (lastPatterns[p]) continue
+                        lastPatterns[p] = true
+                        for (j in pack.patternStops[p] until pack.patternStops[p + 1]) lastBoard[pack.callStop[j]] = true
+                    }
+                }
+            }
+
             // Changing: at the same stop, or on foot to one nearby.
             for (m in 0 until marked.size) isMarked[marked[m]] = false
             marked.clear()
@@ -253,7 +270,7 @@ class OfflineRouter(val pack: OfflinePack) {
                 val label = reachedLabel[s]
                 val t = arrived[s]
                 fun reach(other: Int, at: Int) {
-                    if (at >= ready[other] || at >= best) return
+                    if (at >= ready[other] || at >= best || (lastBoard != null && !lastBoard[other])) return
                     ready[other] = at
                     readyLabel[other] = label
                     if (!isMarked[other]) { isMarked[other] = true; marked.add(other) }

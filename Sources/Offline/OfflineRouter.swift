@@ -159,12 +159,14 @@ struct OfflineRouter {
         var best = q.within.map { $0 + 1 } ?? far
         var found: [(label: Int32, target: Int, time: Int)] = []
         var queued = [Int32](repeating: -1, count: pack.patternCount)
+        var lastPatterns = [Bool]()
         for round in 0...max(0, q.maxTransfers) {
             // Patterns that call at a stop reached in the last round, each from its earliest such call.
             var patterns: [Int] = []
             for s in marked {
                 for c in Int(pack.stopCalls[s])..<Int(pack.stopCalls[s + 1]) {
                     let p = Int(pack.atPattern[c])
+                    if !lastPatterns.isEmpty && !lastPatterns[p] { continue }
                     let calls = Int(pack.patternStops[p + 1] - pack.patternStops[p])
                     let position = Int32(back ? calls - 1 - Int(pack.atPosition[c]) : Int(pack.atPosition[c]))
                     if queued[p] < 0 {
@@ -237,6 +239,25 @@ struct OfflineRouter {
 
             if round >= q.maxTransfers { break }
 
+            // With one ride left, only a pattern calling at a target can finish the journey.
+            // Retain every position on those patterns, including repeated calls and walks to them.
+            // Keeping the existing marked-stop order preserves tie breaking in both directions.
+            var lastBoard = [Bool]()
+            if round + 1 == q.maxTransfers {
+                lastPatterns = [Bool](repeating: false, count: pack.patternCount)
+                lastBoard = [Bool](repeating: false, count: n)
+                for target in targets {
+                    for c in Int(pack.stopCalls[target.stop])..<Int(pack.stopCalls[target.stop + 1]) {
+                        let p = Int(pack.atPattern[c])
+                        if lastPatterns[p] { continue }
+                        lastPatterns[p] = true
+                        for j in Int(pack.patternStops[p])..<Int(pack.patternStops[p + 1]) {
+                            lastBoard[Int(pack.callStop[j])] = true
+                        }
+                    }
+                }
+            }
+
             // Changing: at the same stop, or on foot to one nearby.
             for s in marked { isMarked[s] = false }
             marked.removeAll(keepingCapacity: true)
@@ -245,7 +266,7 @@ struct OfflineRouter {
                 reachedLabel[s] = -1
                 let t = arrived[s]
                 func reach(_ other: Int, _ time: Int) {
-                    guard time < ready[other], time < best else { return }
+                    guard time < ready[other], time < best, lastBoard.isEmpty || lastBoard[other] else { return }
                     ready[other] = time
                     readyLabel[other] = label
                     if !isMarked[other] { isMarked[other] = true; marked.append(other) }
