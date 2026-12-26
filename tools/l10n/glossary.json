@@ -202,7 +202,13 @@
     "tight change": "빠듯한 환승",
     "wish": "요청",
     "shortcut": "단축어",
-    "tap": "누르다"
+    "tap": "누르다",
+    "track": "타는 곳",
+    "bus bay": "버스 승차장",
+    "onward connection": "환승할 교통편",
+    "_sources": [
+      "https://www.korail.com/file/cubedata/COMMON/jfile/202504/18/2025041819647fb8f38770.pdf#page=4"
+    ]
   },
   "ar": {
     "stop / station": "محطة",
