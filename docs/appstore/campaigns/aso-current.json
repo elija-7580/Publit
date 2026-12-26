@@ -71,6 +71,14 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
+    "cs": {
+     "locale": "cs",
+     "name": "Publit: Veřejná doprava",
+     "subtitle": "Tramvaj i vlak přes hranice",
+     "privacyPolicyUrl": "https://publit.eu/privacy/",
+     "privacyChoicesUrl": null,
+     "privacyPolicyText": null
+    },
     "hu": {
      "locale": "hu",
      "name": "Publit: Tömegközlekedés",
@@ -119,14 +127,6 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "cs": {
-     "locale": "cs",
-     "name": "Publit: Veřejná doprava",
-     "subtitle": "Tramvaj i vlak přes hranice",
-     "privacyPolicyUrl": "https://publit.eu/privacy/",
-     "privacyChoicesUrl": null,
-     "privacyPolicyText": null
-    },
     "es-ES": {
      "locale": "es-ES",
      "name": "Publit: Transporte público",
@@ -139,14 +139,6 @@
      "locale": "nl-NL",
      "name": "Publit: Openbaar vervoer",
      "subtitle": "Tram en trein over de grens",
-     "privacyPolicyUrl": "https://publit.eu/privacy/",
-     "privacyChoicesUrl": null,
-     "privacyPolicyText": null
-    },
-    "ko": {
-     "locale": "ko",
-     "name": "Publit: 유럽 대중교통",
-     "subtitle": "국경을 넘어, 트램부터 기차까지",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
@@ -199,6 +191,14 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
+    "ko": {
+     "locale": "ko",
+     "name": "Publit: 유럽 대중교통",
+     "subtitle": "국경을 넘어, 트램부터 기차까지",
+     "privacyPolicyUrl": "https://publit.eu/privacy/",
+     "privacyChoicesUrl": null,
+     "privacyPolicyText": null
+    },
     "th": {
      "locale": "th",
      "name": "Publit: ขนส่งสาธารณะยุโรป",
@@ -215,18 +215,10 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "sv": {
-     "locale": "sv",
-     "name": "Publit: Kollektivtrafik",
-     "subtitle": "Spårvagn och tåg över gränser",
-     "privacyPolicyUrl": "https://publit.eu/privacy/",
-     "privacyChoicesUrl": null,
-     "privacyPolicyText": null
-    },
-    "ar-SA": {
-     "locale": "ar-SA",
-     "name": "Publit: مواصلات أوروبا",
-     "subtitle": "من الترام للقطار عبر الحدود",
+    "hr": {
+     "locale": "hr",
+     "name": "Publit: Javni prijevoz",
+     "subtitle": "Tramvaj i vlak preko granica",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
@@ -239,10 +231,18 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "hr": {
-     "locale": "hr",
-     "name": "Publit: Javni prijevoz",
-     "subtitle": "Tramvaj i vlak preko granica",
+    "sv": {
+     "locale": "sv",
+     "name": "Publit: Kollektivtrafik",
+     "subtitle": "Spårvagn och tåg över gränser",
+     "privacyPolicyUrl": "https://publit.eu/privacy/",
+     "privacyChoicesUrl": null,
+     "privacyPolicyText": null
+    },
+    "ar-SA": {
+     "locale": "ar-SA",
+     "name": "Publit: مواصلات أوروبا",
+     "subtitle": "من الترام للقطار عبر الحدود",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
@@ -295,15 +295,6 @@
      "keywords": "horaires,départs,itinéraire,tramway,RER,trajet,temps réel,nuit,navette,correspondance",
      "marketingUrl": "https://publit.eu/",
      "promotionalText": "Une app pour les transports locaux et grandes lignes dans toute l'Europe : départs à proximité, trajets transfrontaliers et votre voyage en direct. Gratuite, sans pub.",
-     "supportUrl": "https://github.com/elija-7580/Publit/issues",
-     "whatsNew": "• Offline with one tap: Plan now offers the timetable of the country you are in; once it is downloaded, routes there work without reception.\n• 36 countries, more operators: New offline are British buses, Istanbul, Kyiv, Belgrade, Tirana, Montenegro’s trains and Monaco, plus SNCF trains and Paris in France and the railway in Belgium.\n• To my flight: Going to an airport? Enter your flight and Publit tells you when to leave so you are there in time.\n• Station plan: See a station’s platforms, lifts, escalators and stairs floor by floor, and the way from one platform to another.\n• Walk to the right platform: Change times now include the walk along the station to the platform your next train leaves from.\n• Routes without a network: Download a country’s timetable, and Publit plans routes there and shows departures even with no reception.\n• 29 countries to choose from: You find them in Settings under “Offline timetables”; downloaded countries update themselves on Wi-Fi.\n• Publit in Chinese, Japanese, Korean, Arabic and Thai: The app now also speaks Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai, for visitors from far away; if a word reads oddly, tell us in the wish list.\n• Arrive by or leave at: A commute can now go by when you want to arrive or when you leave, and on the line you take; the sheet shows the connection Publit picks.\n• Commutes: Saved has its own section for commutes, each with the next connections live, and “New commute” sets one up between any two places.\n• Any route as a commute: “Save as commute” on a route takes its time and first line along.\n• Your commute on Nearby: The next commute sits at the top: when to leave, which ride and whether it is late; a tap opens the connection.\n• Reminder set the evening before: Publit plans your commute the evening before, so “Leave at …” comes even if you don’t open the app in the morning.\n• The way back in one go: Turn on “Way back” when setting up a commute and pick when you want to be back.\n• Commute from Home and Work: With Home and Work set, Saved now offers “Set up a commute” right below them, and a long press on Home or Work does it too.\n• Only what's new: The update screen now shows only features that are new since 1.2, such as commutes, a better way when plans change and your statistics.\n• Tidier Dynamic Island: When you open it during a trip, the countdown sits under its label and nothing is cut off at the edges.\n• Commutes: Make a saved connection a commute: Publit tells you when to leave and warns you early about delays or cancellations.\n• A better way when plans change: If a ride is cancelled, a change won’t work or your trip runs late, the live trip offers a better way from the stops ahead.\n• Next departure first: Nearby can sort stops by what you can still catch, and the search there finds lines by name, such as U6.\n• Smoother keys: Cards on the live trip, platform pins and every close key now give way under your finger and are easier to hit.\n• Route steps as one line: A route’s steps stand on one line with the times on the left, with changes and exits in between.\n• Easier to read: Text is a little larger, the same sizes as on iPhone, and settings rows have symbols.\n• No “off the route” before you leave: A trip you start hours ahead no longer warns that you are off the route while its first walk is not yet due.\n• Long trips show every line: The trip overview tile of a live trip keeps line names whole and counts the rides that do not fit instead of cutting them off.\n• Find your stop from any word: Type one word of a stop’s name, such as “Campus”, and the stop in your town comes first instead of stops elsewhere in Europe.\n• Change alerts only when something happens: A short change that is running on time no longer triggers “Change at risk”; you are warned when a delay really eats into it or the connection is cancelled."
-    },
-    "zh-Hant": {
-     "description": "Publit 是一個涵蓋全歐洲市區交通與長途火車的 App。附近的班次、從 A 到 B 的最佳路線（也能跨國），以及即時的行程導航。免費、開源，沒有廣告、不用註冊、不追蹤。\n\n歐洲自由行\n巴黎、羅馬、倫敦、維也納、布拉格等數百個城市，用同一個 App：從機場到市區、從地鐵到博物館，再搭火車到下一個國家。不必每到一座城市就下載新的 App。\n\n附近班次\n身邊的公車、路面電車、地鐵和火車，附月台與即時時間。\n\n全歐洲路線規劃\n長途火車、區域火車和市區交通整合在同一趟行程中，清楚顯示在哪裡轉乘、哪個轉乘比較趕。\n\n即時行程\n到目的地還有幾分鐘、在哪一站下車，下車前會提醒你。錯過轉乘？點一下就能找到下一個最佳路線。\n\n票券集中管理\n從 PDF、照片或截圖加入車票，只在手機上讀取，不會上傳。\n\n隱私\n你的地點、行程和車票都只留在你的裝置上。\n\n語言：App 介面提供繁體中文，另有簡體中文、日文、韓文、阿拉伯文、泰文，以及包含英文在內的 18 種歐洲語言，共 24 種語言。\n\n時刻表與即時資訊來自 Transitous，以各地交通業者的開放資料為基礎，涵蓋程度依各地區公開的資料而定。\n\nPublit 是開源軟體：github.com/elija-7580/Publit\n使用條款（EULA）：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n隱私權政策：https://publit.eu/privacy/",
-     "locale": "zh-Hant",
-     "keywords": "地鐵,公車,時刻表,自由行,旅遊,巴黎,倫敦,羅馬,維也納,布拉格,機場,捷運",
-     "marketingUrl": null,
-     "promotionalText": "一個 App 搞定全歐洲的地鐵、公車、路面電車和火車：附近班次、跨國路線、即時行程。免費、無廣告、免註冊。",
      "supportUrl": "https://github.com/elija-7580/Publit/issues",
      "whatsNew": "• Offline with one tap: Plan now offers the timetable of the country you are in; once it is downloaded, routes there work without reception.\n• 36 countries, more operators: New offline are British buses, Istanbul, Kyiv, Belgrade, Tirana, Montenegro’s trains and Monaco, plus SNCF trains and Paris in France and the railway in Belgium.\n• To my flight: Going to an airport? Enter your flight and Publit tells you when to leave so you are there in time.\n• Station plan: See a station’s platforms, lifts, escalators and stairs floor by floor, and the way from one platform to another.\n• Walk to the right platform: Change times now include the walk along the station to the platform your next train leaves from.\n• Routes without a network: Download a country’s timetable, and Publit plans routes there and shows departures even with no reception.\n• 29 countries to choose from: You find them in Settings under “Offline timetables”; downloaded countries update themselves on Wi-Fi.\n• Publit in Chinese, Japanese, Korean, Arabic and Thai: The app now also speaks Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai, for visitors from far away; if a word reads oddly, tell us in the wish list.\n• Arrive by or leave at: A commute can now go by when you want to arrive or when you leave, and on the line you take; the sheet shows the connection Publit picks.\n• Commutes: Saved has its own section for commutes, each with the next connections live, and “New commute” sets one up between any two places.\n• Any route as a commute: “Save as commute” on a route takes its time and first line along.\n• Your commute on Nearby: The next commute sits at the top: when to leave, which ride and whether it is late; a tap opens the connection.\n• Reminder set the evening before: Publit plans your commute the evening before, so “Leave at …” comes even if you don’t open the app in the morning.\n• The way back in one go: Turn on “Way back” when setting up a commute and pick when you want to be back.\n• Commute from Home and Work: With Home and Work set, Saved now offers “Set up a commute” right below them, and a long press on Home or Work does it too.\n• Only what's new: The update screen now shows only features that are new since 1.2, such as commutes, a better way when plans change and your statistics.\n• Tidier Dynamic Island: When you open it during a trip, the countdown sits under its label and nothing is cut off at the edges.\n• Commutes: Make a saved connection a commute: Publit tells you when to leave and warns you early about delays or cancellations.\n• A better way when plans change: If a ride is cancelled, a change won’t work or your trip runs late, the live trip offers a better way from the stops ahead.\n• Next departure first: Nearby can sort stops by what you can still catch, and the search there finds lines by name, such as U6.\n• Smoother keys: Cards on the live trip, platform pins and every close key now give way under your finger and are easier to hit.\n• Route steps as one line: A route’s steps stand on one line with the times on the left, with changes and exits in between.\n• Easier to read: Text is a little larger, the same sizes as on iPhone, and settings rows have symbols.\n• No “off the route” before you leave: A trip you start hours ahead no longer warns that you are off the route while its first walk is not yet due.\n• Long trips show every line: The trip overview tile of a live trip keeps line names whole and counts the rides that do not fit instead of cutting them off.\n• Find your stop from any word: Type one word of a stop’s name, such as “Campus”, and the stop in your town comes first instead of stops elsewhere in Europe.\n• Change alerts only when something happens: A short change that is running on time no longer triggers “Change at risk”; you are warned when a delay really eats into it or the connection is cancelled."
     },
@@ -385,6 +376,15 @@
      "keywords": "地铁,公交,时刻表,自由行,旅游,巴黎,伦敦,罗马,维也纳,布拉格,机场,柏林",
      "marketingUrl": null,
      "promotionalText": "一个 App 搞定全欧洲的地铁、公交、有轨电车和火车：附近班次、跨国路线、实时行程。免费、无广告、无需注册。",
+     "supportUrl": "https://github.com/elija-7580/Publit/issues",
+     "whatsNew": "• Offline with one tap: Plan now offers the timetable of the country you are in; once it is downloaded, routes there work without reception.\n• 36 countries, more operators: New offline are British buses, Istanbul, Kyiv, Belgrade, Tirana, Montenegro’s trains and Monaco, plus SNCF trains and Paris in France and the railway in Belgium.\n• To my flight: Going to an airport? Enter your flight and Publit tells you when to leave so you are there in time.\n• Station plan: See a station’s platforms, lifts, escalators and stairs floor by floor, and the way from one platform to another.\n• Walk to the right platform: Change times now include the walk along the station to the platform your next train leaves from.\n• Routes without a network: Download a country’s timetable, and Publit plans routes there and shows departures even with no reception.\n• 29 countries to choose from: You find them in Settings under “Offline timetables”; downloaded countries update themselves on Wi-Fi.\n• Publit in Chinese, Japanese, Korean, Arabic and Thai: The app now also speaks Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai, for visitors from far away; if a word reads oddly, tell us in the wish list.\n• Arrive by or leave at: A commute can now go by when you want to arrive or when you leave, and on the line you take; the sheet shows the connection Publit picks.\n• Commutes: Saved has its own section for commutes, each with the next connections live, and “New commute” sets one up between any two places.\n• Any route as a commute: “Save as commute” on a route takes its time and first line along.\n• Your commute on Nearby: The next commute sits at the top: when to leave, which ride and whether it is late; a tap opens the connection.\n• Reminder set the evening before: Publit plans your commute the evening before, so “Leave at …” comes even if you don’t open the app in the morning.\n• The way back in one go: Turn on “Way back” when setting up a commute and pick when you want to be back.\n• Commute from Home and Work: With Home and Work set, Saved now offers “Set up a commute” right below them, and a long press on Home or Work does it too.\n• Only what's new: The update screen now shows only features that are new since 1.2, such as commutes, a better way when plans change and your statistics.\n• Tidier Dynamic Island: When you open it during a trip, the countdown sits under its label and nothing is cut off at the edges.\n• Commutes: Make a saved connection a commute: Publit tells you when to leave and warns you early about delays or cancellations.\n• A better way when plans change: If a ride is cancelled, a change won’t work or your trip runs late, the live trip offers a better way from the stops ahead.\n• Next departure first: Nearby can sort stops by what you can still catch, and the search there finds lines by name, such as U6.\n• Smoother keys: Cards on the live trip, platform pins and every close key now give way under your finger and are easier to hit.\n• Route steps as one line: A route’s steps stand on one line with the times on the left, with changes and exits in between.\n• Easier to read: Text is a little larger, the same sizes as on iPhone, and settings rows have symbols.\n• No “off the route” before you leave: A trip you start hours ahead no longer warns that you are off the route while its first walk is not yet due.\n• Long trips show every line: The trip overview tile of a live trip keeps line names whole and counts the rides that do not fit instead of cutting them off.\n• Find your stop from any word: Type one word of a stop’s name, such as “Campus”, and the stop in your town comes first instead of stops elsewhere in Europe.\n• Change alerts only when something happens: A short change that is running on time no longer triggers “Change at risk”; you are warned when a delay really eats into it or the connection is cancelled."
+    },
+    "zh-Hant": {
+     "description": "Publit 是一個涵蓋全歐洲市區交通與長途火車的 App。附近的班次、從 A 到 B 的最佳路線（也能跨國），以及即時的行程導航。免費、開源，沒有廣告、不用註冊、不追蹤。\n\n歐洲自由行\n巴黎、羅馬、倫敦、維也納、布拉格等數百個城市，用同一個 App：從機場到市區、從地鐵到博物館，再搭火車到下一個國家。不必每到一座城市就下載新的 App。\n\n附近班次\n身邊的公車、路面電車、地鐵和火車，附月台與即時時間。\n\n全歐洲路線規劃\n長途火車、區域火車和市區交通整合在同一趟行程中，清楚顯示在哪裡轉乘、哪個轉乘比較趕。\n\n即時行程\n到目的地還有幾分鐘、在哪一站下車，下車前會提醒你。錯過轉乘？點一下就能找到下一個最佳路線。\n\n票券集中管理\n從 PDF、照片或截圖加入車票，只在手機上讀取，不會上傳。\n\n隱私\n你的地點、行程和車票都只留在你的裝置上。\n\n語言：App 介面提供繁體中文，另有簡體中文、日文、韓文、阿拉伯文、泰文，以及包含英文在內的 18 種歐洲語言，共 24 種語言。\n\n時刻表與即時資訊來自 Transitous，以各地交通業者的開放資料為基礎，涵蓋程度依各地區公開的資料而定。\n\nPublit 是開源軟體：github.com/elija-7580/Publit\n使用條款（EULA）：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n隱私權政策：https://publit.eu/privacy/",
+     "locale": "zh-Hant",
+     "keywords": "地鐵,公車,時刻表,自由行,旅遊,巴黎,倫敦,羅馬,維也納,布拉格,機場,捷運",
+     "marketingUrl": null,
+     "promotionalText": "一個 App 搞定全歐洲的地鐵、公車、路面電車和火車：附近班次、跨國路線、即時行程。免費、無廣告、免註冊。",
      "supportUrl": "https://github.com/elija-7580/Publit/issues",
      "whatsNew": "• Offline with one tap: Plan now offers the timetable of the country you are in; once it is downloaded, routes there work without reception.\n• 36 countries, more operators: New offline are British buses, Istanbul, Kyiv, Belgrade, Tirana, Montenegro’s trains and Monaco, plus SNCF trains and Paris in France and the railway in Belgium.\n• To my flight: Going to an airport? Enter your flight and Publit tells you when to leave so you are there in time.\n• Station plan: See a station’s platforms, lifts, escalators and stairs floor by floor, and the way from one platform to another.\n• Walk to the right platform: Change times now include the walk along the station to the platform your next train leaves from.\n• Routes without a network: Download a country’s timetable, and Publit plans routes there and shows departures even with no reception.\n• 29 countries to choose from: You find them in Settings under “Offline timetables”; downloaded countries update themselves on Wi-Fi.\n• Publit in Chinese, Japanese, Korean, Arabic and Thai: The app now also speaks Simplified and Traditional Chinese, Japanese, Korean, Arabic (right to left) and Thai, for visitors from far away; if a word reads oddly, tell us in the wish list.\n• Arrive by or leave at: A commute can now go by when you want to arrive or when you leave, and on the line you take; the sheet shows the connection Publit picks.\n• Commutes: Saved has its own section for commutes, each with the next connections live, and “New commute” sets one up between any two places.\n• Any route as a commute: “Save as commute” on a route takes its time and first line along.\n• Your commute on Nearby: The next commute sits at the top: when to leave, which ride and whether it is late; a tap opens the connection.\n• Reminder set the evening before: Publit plans your commute the evening before, so “Leave at …” comes even if you don’t open the app in the morning.\n• The way back in one go: Turn on “Way back” when setting up a commute and pick when you want to be back.\n• Commute from Home and Work: With Home and Work set, Saved now offers “Set up a commute” right below them, and a long press on Home or Work does it too.\n• Only what's new: The update screen now shows only features that are new since 1.2, such as commutes, a better way when plans change and your statistics.\n• Tidier Dynamic Island: When you open it during a trip, the countdown sits under its label and nothing is cut off at the edges.\n• Commutes: Make a saved connection a commute: Publit tells you when to leave and warns you early about delays or cancellations.\n• A better way when plans change: If a ride is cancelled, a change won’t work or your trip runs late, the live trip offers a better way from the stops ahead.\n• Next departure first: Nearby can sort stops by what you can still catch, and the search there finds lines by name, such as U6.\n• Smoother keys: Cards on the live trip, platform pins and every close key now give way under your finger and are easier to hit.\n• Route steps as one line: A route’s steps stand on one line with the times on the left, with changes and exits in between.\n• Easier to read: Text is a little larger, the same sizes as on iPhone, and settings rows have symbols.\n• No “off the route” before you leave: A trip you start hours ahead no longer warns that you are off the route while its first walk is not yet due.\n• Long trips show every line: The trip overview tile of a live trip keeps line names whole and counts the rides that do not fit instead of cutting them off.\n• Find your stop from any word: Type one word of a stop’s name, such as “Campus”, and the stop in your town comes first instead of stops elsewhere in Europe.\n• Change alerts only when something happens: A short change that is running on time no longer triggers “Change at risk”; you are warned when a delay really eats into it or the connection is cancelled."
     },
