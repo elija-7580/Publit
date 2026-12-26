@@ -8,9 +8,9 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 
 ## Paritätsprüfung vom 26.12.2026
 
-> Separater Prüfzweig für 34ca94a3. Die Gradle-Tests laufen ohne Signatur. Die Vorschaubilder stammen aus der München-Demo des Android-UI-Audits 51938454516. Diesen Zweig nicht zusammenführen.
+> Separater Prüfzweig. Der Workflow checkt für die Tests den PR-Stand 9f55c91bfbefc2c3f0ba03c065e75e4bbff901a9 aus. Diesen Zweig nicht zusammenführen.
 
-[Matrix und Reihenfolge](../docs/android-parity.md), Basis 28fca84. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Offene Fälle stehen in Zeilen 355–379. Noch kein Freigabetest auf Handy oder Uhr.
+[Matrix und Reihenfolge](../docs/android-parity.md), Ausgangsvergleich 28fca84, zuletzt abgeglichen mit 98ba79f. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Die Zeilen 355–379 erklären die Änderungen am Guide und die verbleibenden Gerätetests. Die Nummern entsprechen FUNKTIONEN.md auf dem genannten Stand.
 - 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
 - 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
 - 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
@@ -52,6 +52,11 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 147 · Beide Routenaktionen ab der Station sind erreichbar. PlanResetTest prüft die Start- und Zielwahl mit Stations-ID.
 - 220, 245, 565 · Planung ab gespeicherter Verbindung, Termin oder geteiltem Ort übernimmt keine alte Suche. PlanResetTest prüft vier Zeitgrenzen. Tickets setzen Zeit und Ort zusammen.
 - 204 · PlanResetTest prüft Vergangenheit, Zukunft und letzte Verbindung beim Aufrufen alter Suchen. Der Verlauf speichert Modus und Zeit optional.
+- 377 · Frühere Verbindungen (#486) stammen aus main. GuideSearch nutzt für sie die Ankunft am Umstieg oder den aktuellen Standort, berücksichtigt die Routenoptionen und das Budget. GuideSearchTest prüft auch den ausgefallenen Zug aus Build48Tests.
+
+### Prüfung der Entwürfe
+
+Reihenfolge [#492](https://github.com/elija-7580/Publit/pull/492), [#494](https://github.com/elija-7580/Publit/pull/494), [#496](https://github.com/elija-7580/Publit/pull/496). Die ersten 23 und 15 priorisierten Einträge sind in der Matrix oben aufgeschlüsselt. Bei alten zusammengesetzten Fahrten ohne Teil-IDs bleibt der ursprüngliche Zeitplan erhalten. Für die Orterfassung im Widget gelten weiter die vorhandenen Berechtigungen.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
@@ -767,3 +772,8 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 - [x] `wear/WearActivity.kt`: Die Uhr zeigte „Location is off“, obwohl die App-Berechtigung (auch „Use precise location“) an war. Zwei Ursachen: (1) Auf der Xiaomi Watch 2 Pro war der globale Standort-Schalter der Uhr aus; die App-Berechtigung bleibt dabei erteilt, alle Provider sind aber aus. (2) `locate()` gab nach Zeitüberschreitung `null` zurück und setzte denselben Text wie bei fehlender Freigabe/ausgeschaltetem Standort; außerdem liefen Googles fused provider (bis 13 s) und die eigenen Provider (15 s) nacheinander, und auf Wear OS gibt es keinen `network`-Provider.
 - [x] Jetzt laufen fused und die eigenen Provider gleichzeitig (GPS bei „genau“, dazu der Fused-Provider des Systems; zusammen höchstens 20 s), `getLastKnownLocation` liest je Provider mit `runCatching` (nur grobe Freigabe warf bei GPS und verwarf auch die anderen). „Location is off“ steht bei fehlender Freigabe oder wenn der Standort-Schalter aus ist und kein Provider läuft; sonst zeigt ein fehlender Fix „Try again“. Nur in Debug-Builds (`debuggable`, nicht im Release für Fahrgäste) steht unter „Location is off“ / „Try again“ klein und bei jedem erneuten Versuch aktualisiert, warum es nicht ging (`reason=global location off`, `permission` oder `no fix`, dazu `fine`, `coarse`, `enabled`, `gps`, `fused`, `net`), und während der Suche steht „Waiting for your location…“ unter dem Kreisel.
 - Geprüft im Wear-OS-5-Emulator (Freigabe fein/grob, Standort aus, GPS-Fix während der Suche) und auf der Xiaomi Watch 2 Pro des Testers (mit ausgeschaltetem Standort-Schalter zeigte die Diagnose `enabled=false gps=false fused=false net=false`; nach dem Einschalten lädt „In der Nähe“ die Abfahrten).
+
+## Frühere Verbindungen in der Live-Fahrt (#486) und Offline-Download (#487), 24.12.2026
+
+- #486: `AlternativesCard` (Alternativen bei „off the route“, „Missed it?“, Ausfall) hat unter den Verbindungen von hier „Earlier connections“: Suche ab 20 min vor jetzt, `TripAlternative.earlierChoices` in `data/TripGuide.kt` (Port aus `CityGuide.swift`) behält bis zu fünf Verbindungen, deren erste Fahrt in den letzten 20 min abfuhr oder gerade abfährt, die jüngste zuerst; „Switch“ wie sonst. Die Zeile je Verbindung ist jetzt `AlternativeChoice`. Test: `FasterWayTest.earlierConnectionsHoldTheRunsThatJustLeft`. Kein neuer Text. Nicht am Gerät getestet.
+- #487: Kein Land ließ sich laden: `File.createTempFile` verlangt ein Präfix aus mindestens drei Zeichen, die Länder-IDs haben zwei, jeder Download endete mit „The download was incomplete“. Jetzt `OfflineDownload.partFile` mit Präfix `<id>-download-`. Test: `OfflineTimetableTest.downloadFileForATwoLetterCountry`.

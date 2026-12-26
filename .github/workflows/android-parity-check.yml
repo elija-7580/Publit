@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, ref: '9f55c91bfbefc2c3f0ba03c065e75e4bbff901a9' }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -37,8 +37,6 @@ jobs:
   demo:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: verify
-    if: always()
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -49,12 +47,33 @@ jobs:
       - name: Review thumbnails of the Munich demo only
         run: |
           set -euo pipefail
+          cat > DemoPreview.java <<'JAVA'
+          // SPDX-License-Identifier: AGPL-3.0-only
+          // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+          import java.io.*;
+          import java.awt.*;
+          import java.awt.image.BufferedImage;
+          import javax.imageio.ImageIO;
+          class DemoPreview {
+              public static void main(String[] args) throws Exception {
+                  var image = ImageIO.read(new File(args[0]));
+                  int width = 384;
+                  int height = image.getHeight() * width / image.getWidth();
+                  var thumb = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+                  var g = thumb.createGraphics();
+                  g.drawImage(image.getScaledInstance(width, height, Image.SCALE_AREA_AVERAGING), 0, 0, null);
+                  g.dispose();
+                  if (!ImageIO.write(thumb, "jpg", System.out)) throw new IOException("Missing JPEG writer");
+              }
+          }
+          JAVA
+          javac DemoPreview.java
           for shot in demo/audit/{de,en}-{light,dark}-[0-9][0-9]-*.png; do
             test -f "$shot" || continue
             case "${shot##*/}" in
-              de-*-live.png|de-*-live-2.png|de-*-stop.png|de-*-plan-results.png|de-*-nearby.png|de-*-route.png|en-*-live.png) ;;
+              de-*-live.png|de-*-live-2.png|de-*-stop.png|de-*-plan-results.png|de-*-nearby.png|de-*-route.png|en-*-live.png|en-light-*-stop.png|de-*-tickets.png|de-*-saved.png) ;;
               *) continue ;;
             esac
             echo "DEMO-SCREEN ${shot##*/}"
-            convert "$shot" -thumbnail 360x -quality 76 webp:- | base64 -w 3000 | sed 's/^/DEMO-WEBP /'
+            java -Djava.awt.headless=true DemoPreview "$shot" | base64 -w 3000 | sed 's/^/DEMO-JPEG /'
           done
