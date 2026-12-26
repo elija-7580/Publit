@@ -32,15 +32,17 @@ jobs:
           path: capture
       - name: Compare visible rows, anchors and actions
         run: |
+          sudo apt-get -qq update && sudo apt-get -qq install imagemagick || true
           cd capture
           for name in landscape-de-default-off-plan landscape-de-default-off-route landscape-de-ax5-on-plan landscape-de-ax5-on-route landscape-de-ax5-on-live closed-de-default-off-plan closed-de-default-off-settings closed-ar-ax5-on-plan; do
             echo "FRAME $name"
             file="$(find . -name "layout-duo-$name.txt" | head -1)"
             if test -f "$file"; then
-              grep -E 'LAYOUT|layout\.|Anchor|ViewHost<List|NavigationController|TabBarController|UpdateCoalescingCollectionView|ROW list|HostingController|ViewHost<.*Representable.*Anchor' "$file" | head -38 || true
+              head -34 "$file" || true
+              grep -E 'layout\.|ROW list|UpdateCoalescingCollectionView' "$file" | head -24 || true
             fi
             shot="$(find . -name "duo-$name.png" | head -1)"
-            if test -n "$shot"; then
+            if test -n "$shot" && command -v convert >/dev/null; then
               convert "$shot" -resize '960x960>' -quality 75 shot.jpg
               echo "PREVIEW $name $(base64 -w0 shot.jpg)"
             fi
