@@ -40,6 +40,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 370, 371 · GuideCueDelayTest und GuideCueSpeakerTest prüfen Abbiegen, Priorität und Abbruch der Ansage.
 - 361, 369 · TripTraceTest und StationExitsTest prüfen Linienfortschritt, GPS-Abstand und identischen Ausgang auf Karte und Weg.
 - 359 · GuideCameraTest prüft Folgen, Schwenken und Rückkehr. Zusätzliche Fußwege nutzen PlanBudget.extra. Die Übersichtstaste steht bei den Kartentasten, damit der Titel Platz behält.
+- 121, 150, 152–154, 482 · Gleisübersicht, Kartenauswahl und nächste Halte. PlatformGroupingTest verwendet die aufgezeichnete Prager Tafel und eine ältere Antwort ohne Halte.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

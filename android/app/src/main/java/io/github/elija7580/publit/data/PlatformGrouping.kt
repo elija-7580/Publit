@@ -17,6 +17,7 @@ data class PlatformGroup(
     val departures: List<StopTime>,
     /** One departure per line, in line order (train first, "2" before "10"). */
     val lines: List<StopTime>,
+    val ways: List<List<String>>,
 ) {
     val title: String get() = label?.let { L10n.f("Platform %@", it) } ?: name
     /** The key on the chip and the map: the platform name, else its first line. */
@@ -25,6 +26,29 @@ data class PlatformGroup(
 
 /** A station's departures by platform, and one platform at a time (wish #57, Publit#348; port of iOS `PlatformGrouping`). */
 object PlatformGrouping {
+    const val MAP_KEY = "stationPlatformMap"
+    const val BY_PLATFORM_KEY = "stationBoardByPlatform"
+
+    enum class Mode(val label: String) { DEPARTURES("Departures"), LINES("Lines"), PLATFORMS("Platforms") }
+
+    fun initial(byPlatform: Boolean, exact: Boolean) = if (byPlatform && !exact) Mode.PLATFORMS else Mode.DEPARTURES
+
+    /** First two ways out by frequency, ties in departure order (iOS PlatformGrouping.ways). */
+    fun ways(list: List<StopTime>): List<List<String>> {
+        val byNext = linkedMapOf<String, MutableList<List<String>>>()
+        for (st in list) {
+            val own = TransitLabels.identity(st.place.name)
+            val chain = st.nextStops.filter { TransitLabels.identity(it) != own }
+            val first = chain.firstOrNull() ?: continue
+            byNext.getOrPut(TransitLabels.identity(first)) { mutableListOf() }.add(chain)
+        }
+        return byNext.values.sortedByDescending { it.size }.take(2).map { it.first() }
+    }
+
+    /** A remembered but empty platform must not leave the board blank. */
+    fun visible(groups: List<PlatformGroup>, selection: String?): List<PlatformGroup> =
+        groups.firstOrNull { it.id == selection }?.let { listOf(it) } ?: groups
+
     /** Platforms with the same name but different stop IDs (one per track side) are one platform; stops without a platform name are one per stop. */
     fun groups(stopTimes: List<StopTime>): List<PlatformGroup> {
         val buckets = LinkedHashMap<String, MutableList<StopTime>>()
@@ -33,7 +57,7 @@ object PlatformGrouping {
             val list = raw.sortedBy { it.departureTime }
             val first = list.first()
             val center = LatLon(list.map { it.place.lat }.average(), list.map { it.place.lon }.average())
-            PlatformGroup(k, TransitLabels.clean(first.place.track), first.place.name, center, list, lines(list))
+            PlatformGroup(k, TransitLabels.clean(first.place.track), first.place.name, center, list, lines(list), ways(list))
         }
         return groups.sortedWith { a, b ->
             val la = a.label; val lb = b.label
