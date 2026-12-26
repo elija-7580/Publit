@@ -6,6 +6,10 @@ Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and 
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
 
+## Paritätsprüfung vom 26.12.2026
+
+[Matrix und Reihenfolge](../docs/android-parity.md), Basis 28fca84. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Offene Fälle stehen in Zeilen 355–379. Noch kein Freigabetest auf Handy oder Uhr.
+
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).
@@ -318,7 +322,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - [x] Strings: IOS_COMMIT 9848d21, Android-eigene Texte in `tools/strings-android.json` (15 Sprachen), keine englischen Platzhalter mehr; CI läuft auch für PRs (PR #6)
 - [x] What's new Release 3, versionName 0.9.0
 
-## Weiterhin offen (ehrlich)
+## Weiterhin offen (ehrlich) – historischer Stand, siehe Paritätsprüfung oben
 1. Live-Fahrt mit der Karte im Mittelpunkt wie iOS `LiveTripView`: Android hat die Karte mit Bottom-Sheet und Etappenkarten, aber nicht StagePager/StageStrip, TripPanel, GuideStopRow und die iOS-Kamera, die beim Gehen dem Standort folgt (Android zeigt den ganzen Fußweg, folgt nur mit „Turn the map with you“).
 2. Ladezeiten: nicht untersucht (LiveOverlay-Budget pro Aufruf, MapLibre-Start auf älteren Geräten wie dem Mate 20 Lite). Neu hinzugekommen: Atlas-Download beim Start (im Hintergrund-Thread, ≤1×/20 h).
 3. Vollständiger Abgleich mit iOS: nur per Textsuche gegen `docs/FUNKTIONEN.md` (Stand #44) und die Build-Commits; kein Schirm-für-Schirm-Vergleich. Bekannt fehlend: Fußweg-Umweg über Karten-App, „Choose on map“ auch im Von-Feld von Go Now (Android-Go-Now hat kein Von-Feld).
