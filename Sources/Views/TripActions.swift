@@ -81,6 +81,7 @@ struct TripActionBar: View {
                 }
             }
             .labelStyle(.iconOnly)
+            .frame(minWidth: 0, maxWidth: .infinity)
         }
         .padding(.horizontal, pinned ? 16 : 0)
         .padding(.top, pinned ? 10 : 4)
@@ -298,6 +299,9 @@ struct BarIconButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.title3.weight(.semibold))
+            // The symbols share a row of fixed 46 pt keys. At AX5 the
+            // calendar otherwise draws over Share. Text keeps its full size.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(Color.ink)
             .frame(width: 46, height: 46)
             .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

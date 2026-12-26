@@ -17,37 +17,6 @@ on:
         required: false
 
 jobs:
-  inspect:
-    if: contains(github.event.head_commit.message, '[layout-review]')
-    name: Compare captured layout tests
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 51955279606
-          pattern: layout-*
-          path: capture
-      - run: |
-          cd capture
-          find layout-ipad -type f | head -80
-          for log in $(find layout-ipad -name '*.log'); do
-            echo "LOG $log"
-            grep -E 'Test Case|error:|failed|skipped|EXECUTE' "$log" | head -20 || true
-            tail -15 "$log"
-          done
-          grep -E 'LAYOUT window|ROW list|layout.panel|UpdateCoalescingCollectionView frame' "$(find layout-ipad -name 'ipad.txt' | head -1)" | head -14 || true
-          for f in $(find layout-ipad -name '*.json'); do echo "LAYOUT $(basename "$f") $(cat "$f")"; done
-          sudo apt-get -qq update && sudo apt-get -qq install imagemagick
-          for name in ipad duo-landscape-de-default-off-route duo-landscape-de-ax5-on-tickets duo-landscape-de-ax5-on-route duo-landscape-de-ax5-on-plan; do
-            shot="$(find . -name "$name.png" | head -1)"
-            if test -n "$shot"; then
-              convert "$shot" -resize '960x960>' -quality 75 shot.jpg
-              echo "PREVIEW $name $(base64 -w0 shot.jpg)"
-            fi
-          done
   layout:
     name: Panel and bar geometry (${{ matrix.group }})
     if: contains(github.event.head_commit.message, '[layout-audit]') || inputs.device == 'layout'

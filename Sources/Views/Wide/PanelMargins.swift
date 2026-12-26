@@ -42,6 +42,10 @@ private struct PanelContent: ViewModifier {
             #if DEBUG
             .background { if floating && LayoutAudit.enabled { LayoutMarker(name: "content") } }
             #endif
+            // A bottom safeAreaInset can insist on its ideal width during the
+            // initial, narrower proposal (263 pt here). Accept the proposal
+            // before expanding, so the stack cannot shift the list sideways.
+            .frame(minWidth: floating ? 0 : nil, maxWidth: floating ? .infinity : nil)
             .ignoresSafeArea(.container, edges: floating ? .horizontal : [])
     }
 }

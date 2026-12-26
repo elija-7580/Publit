@@ -13,7 +13,7 @@ final class LiveBarLayoutTests: XCTestCase {
     private var window: XCUIElement { app.windows.firstMatch }
 
     override func setUpWithError() throws {
-        try XCTSkipIf(device == "device", "Run the iPhone 15 Pro / iPad layout audit")
+        try XCTSkipIf(device == "device", "Run the iPhone 15 Pro layout audit")
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         addUIInterruptionMonitor(withDescription: "Location or notifications") { alert in
@@ -130,13 +130,8 @@ final class LiveBarLayoutTests: XCTestCase {
         let portrait = window.frame
         XCTAssertGreaterThan(portrait.height, portrait.width)
         XCUIDevice.shared.orientation = .landscapeLeft
-        // The shipping iPhone app only supports portrait. On iPad we require a
-        // real window resize, not just an orientation change on the device.
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let landscape = NSPredicate { _, _ in self.window.frame.width > self.window.frame.height }
-            let changed = XCTNSPredicateExpectation(predicate: landscape, object: nil)
-            XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed, "iPad did not rotate")
-        }
+        // iPhone stays portrait. LayoutMatrixTests also verifies a genuine
+        // change of window dimensions with this detail still open on iPad.
         checkActions(name + "-rotate", started: started)
         XCUIDevice.shared.orientation = .portrait
         let restored = NSPredicate { _, _ in abs(self.window.frame.width - portrait.width) <= 1 }

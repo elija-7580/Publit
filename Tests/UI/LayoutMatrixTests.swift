@@ -182,31 +182,45 @@ final class LayoutMatrixTests: XCTestCase {
             if let bar { XCTAssertFalse(visible.intersects(bar), "Pinned area intersects the live bar on \(name)") }
             for tab in tabs { XCTAssertFalse(visible.intersects(tab), "Pinned area intersects tabs on \(name)") }
         }
-        if screen == "tickets", ax {
-            // The accessibility layout scrolls as a unit. Check the reachable
-            // button after bringing it clear of the overlay.
-            let key = app.buttons["addFirstTicket"].firstMatch
-            for _ in 0..<4 {
-                let f = key.frame
-                if f.maxY <= (bar?.minY ?? h), !tabs.contains(where: { $0.intersects(f) }), key.isHittable { break }
-                let origin = app.coordinate(withNormalizedOffset: .zero)
-                origin.withOffset(CGVector(dx: box.midX, dy: h * 0.55)).press(forDuration: 0.1,
-                    thenDragTo: origin.withOffset(CGVector(dx: box.midX, dy: h * 0.33)))
-            }
-            XCTAssertTrue(key.isHittable, "Ticket action unreachable on \(name)")
-            if let bar { XCTAssertFalse(bar.intersects(key.frame), name) }
-            for tab in tabs { XCTAssertFalse(tab.intersects(key.frame), name) }
-        }
         for key in buttons {
             let f = key.frame
             guard pinned.contains(key.identifier) else { continue }
-            if key.identifier == "addFirstTicket" && ax { continue }
             let reason = "\(name) \(key.identifier) \(f)"
             XCTAssertFalse(f.isEmpty, reason)
             XCTAssertTrue(CGRect(x: 0, y: 0, width: w, height: h).insetBy(dx: -1, dy: -1).contains(f), reason)
             if let bar { XCTAssertFalse(bar.intersects(f.insetBy(dx: 0, dy: 0.5)), reason) }
             if !modal { for tab in tabs { XCTAssertFalse(tab.intersects(f), reason) } }
-            if screen == "route" { XCTAssertTrue(box.insetBy(dx: -1, dy: -1).contains(f), reason) }
+            if screen == "route" || key.identifier == "addFirstTicket" {
+                XCTAssertTrue(box.insetBy(dx: -1, dy: -1).contains(f), reason)
+            }
+        }
+        if kind == "ipad-portrait", screen == "route", active, ax {
+            rotateWithLiveBar(name)
+        }
+    }
+
+    /// The iPhone 15 Pro replays the taps, but its window stays portrait. On iPad
+    /// rotate the already pushed detail while both bars are visible. Read new
+    /// screen coordinates after each transition, not the initial JSON sample.
+    private func rotateWithLiveBar(_ name: String) {
+        for orientation: UIDeviceOrientation in [.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            let changed = NSPredicate { _, _ in
+                let frame = self.app.windows.firstMatch.frame
+                return orientation == .portrait ? frame.height > frame.width : frame.width > frame.height
+            }
+            let wait = XCTNSPredicateExpectation(predicate: changed, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 15), .completed, name)
+            let live = app.descendants(matching: .any)["liveTripBar"].firstMatch
+            let end = app.buttons["liveTripBarEnd"].firstMatch
+            XCTAssertTrue(live.waitForExistence(timeout: 10) && end.exists, name)
+            let top = live.frame.union(end.frame).minY - 10
+            for id in ["saveTrip", "addToCalendar", "startTrip", "shareArrival", "leaveReminder"] {
+                let key = app.buttons[id].firstMatch
+                XCTAssertTrue(key.exists && key.isHittable, "\(name) after rotation: \(id)")
+                XCTAssertLessThanOrEqual(key.frame.maxY, top + 1, "\(name) after rotation: \(id)")
+            }
+            save(name + (orientation == .portrait ? "-restored" : "-rotated"))
         }
     }
 

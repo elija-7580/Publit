@@ -64,7 +64,12 @@ cover every pair of values. Plan and route detail run on every profile. All size
 Settings. On iPad these four tabs alternate between the two profiles of each size. Active
 profiles also open the trip guide. The resulting 110 screen readings replace a full
 Cartesian product of 416. The separate `LiveBarLayoutTests` use the actual taps and check
-hit testing after a push, a late bar, rotation and a trip to the background.
+hit testing after a push, a late bar, rotation and a trip to the background on the iPhone 15 Pro.
+Its window stays portrait. On iPad the matrix also rotates the open route with a live trip
+at AX5 and checks each action again in landscape and on returning to portrait.
+The [Duo before](design/layout/duo-before.jpg) and [after](design/layout/duo-after.jpg)
+show the 84 pt lost to the tab strip. The [iPad before](design/layout/ipad-before.jpg)
+and [after](design/layout/ipad-after.jpg) are the control pair.
 
 The DEBUG probe is opt-in. Coordinates are window points. Insets in the hierarchy are top, left,
 bottom, right. The panel marker sits outside the navigation stack and inside the 12 pt outer padding.

@@ -84,13 +84,22 @@ struct PassWalletView: View {
 
     @ViewBuilder private var empty: some View {
         if typeSize.isAccessibilitySize {
-            // VoiceOver and large text need the whole card to remain reachable
-            // when the empty state and the banner exceed the available height.
-            ScrollView { emptyContent }
-                .clearOfLiveBar(fill: .ground)
+            // The instructions can exceed the remaining height. Keep the action
+            // outside the scroll view so it always stays above the live bar.
+            VStack(spacing: 0) {
+                ScrollView { emptyContent }
+                addTicket.padding(.horizontal).padding(.vertical, 8)
+            }
+            .clearOfLiveBar(fill: .ground)
         } else {
             emptyContent.clearOfLiveBar(fill: .ground)
         }
+    }
+
+    private var addTicket: some View {
+        Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
+            .buttonStyle(.ink)
+            .accessibilityIdentifier("addFirstTicket")
     }
 
     private var emptyContent: some View {
@@ -99,9 +108,7 @@ struct PassWalletView: View {
         VStack(spacing: 0) {
             EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
                        message: L10n.t("PDF, image or Wallet pass")) {
-                Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
-                    .buttonStyle(.ink)
-                    .accessibilityIdentifier("addFirstTicket")
+                if !typeSize.isAccessibilitySize { addTicket }
             }
             .frame(maxHeight: .infinity)
             SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart")

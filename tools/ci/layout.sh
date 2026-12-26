@@ -114,10 +114,6 @@ measure() {
   cp "$data/tmp/layout-plan.txt" "$out.txt" || { echo "::error::Missing $name measurement"; failed=1; return; }
   echo "MEASURE $name"
   grep -E 'LAYOUT|ROW |layout\.|TabBarController|NavigationController|CollectionView|HostingScroll|ListCollection|SafeAreaSentinel' "$out.txt" | head -65 || true
-  if [[ "$name" != duo-portrait ]]; then
-    sips -Z 720 -s format jpeg -s formatOptions 72 "$out.png" --out "$RUNNER_TEMP/preview.jpg" >/dev/null
-    echo "PREVIEW $name $(base64 < "$RUNNER_TEMP/preview.jpg")"
-  fi
 }
 case "$GROUP" in
   duo)
@@ -135,7 +131,6 @@ case "$GROUP" in
   ipad)
     prepare "$IPAD"
     measure ipad
-    tests ipad LiveBarLayoutTests
     tests ipad LayoutMatrixTests
     xcrun simctl shutdown "$IPAD"
     prepare "$SMALL"
