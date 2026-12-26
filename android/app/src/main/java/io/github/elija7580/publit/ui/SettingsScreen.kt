@@ -1,6 +1,7 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -227,6 +228,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var getOff by remember { mutableStateOf(io.github.elija7580.publit.data.GetOffAlert.current(prefs)) }
                     var rideCheck by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, true)) }
                     var stopsInLive by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, false)) }
+                    var estimateUnderground by remember { mutableStateOf(prefs.getBoolean("estimateUnderground", true)) }
                     val askLocation = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
                         io.github.elija7580.publit.notify.GetOffService.sync(context)
                     }
@@ -250,6 +252,11 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                                 rideCheck = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, it).apply()
                             }
                             // Wish #65: stops to go instead of the countdown in the live notification.
+                            Line()
+                            SwitchRow(Icons.Filled.LocationOff, L10n.t("Estimate the position underground"), estimateUnderground, enabled = getOff.usesLocation) {
+                                estimateUnderground = it
+                                prefs.edit().putBoolean("estimateUnderground", it).apply()
+                            }
                             Line()
                             SwitchRow(androidx.compose.material.icons.Icons.Filled.FormatListNumbered, L10n.t("Live notification: stops instead of time"), stopsInLive, enabled = getOff.usesLocation) {
                                 stopsInLive = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, it).apply()
@@ -494,7 +501,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
-    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
     MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),

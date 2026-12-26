@@ -99,11 +99,14 @@ object TripNotifications {
         return fire
     }
     /** The get-off alert by location: now, under the same key as the clock reminder, which it replaces. */
-    fun postGetOffNow(ctx: Context, leg: Leg, body: String, tripId: String?) {
-        cancel(ctx, getOffKey(leg))
+    fun postGetOffNow(ctx: Context, leg: Leg, body: String, tripId: String?, estimated: Boolean = false) {
+        // A signal stop can fool the count. Its early alert must not replace the clock or a later GPS alert.
+        val key = getOffKey(leg)
+        if (!estimated) cancel(ctx, key)
         if (!allowed(ctx)) return
         val n = builder(ctx, REMINDERS, io.github.elija7580.publit.data.GetOffWatch.title(leg.to.name), body, tripId).build()
-        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(getOffKey(leg).hashCode(), n) }
+        val id = if (estimated) "$key.estimated" else key
+        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(id.hashCode(), n) }
     }
     fun isGetOffSet(ctx: Context, leg: Leg) = pending(ctx).contains(getOffKey(leg))
 
