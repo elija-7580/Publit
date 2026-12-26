@@ -347,6 +347,7 @@ class OfflineRouter(val pack: OfflinePack) {
         var all = emptyList<Journey>()
         var step = q
         for (i in 0 until count * 4) {
+            val iteration = System.nanoTime()
             var hits = search(step)
             // Do not advance the start: the first leg might leave tonight and connect after the gap.
             if (hits.isEmpty() && all.isEmpty() && daysAhead > (if (q.arriveBy) 2 else 1)) {
@@ -360,7 +361,9 @@ class OfflineRouter(val pack: OfflinePack) {
             all = best(all + tight)
             val enough = ready(all, step).size
             if (enough >= count) break
-            if (enough > 0 && (abs(step.time - q.time) > 24 * 3600 || System.nanoTime() - began > patience * 1_000_000)) break
+            // Reserve the last iteration’s cost before starting another group of reverse searches.
+            val now = System.nanoTime()
+            if (enough > 0 && (abs(step.time - q.time) > 24 * 3600 || (now - began) + (now - iteration) >= patience * 1_000_000)) break
         }
         return Page(ready(all, step).sortedWith(compareBy({ it.departure }, { it.arrival })), frontier, edge)
     }

@@ -9,6 +9,10 @@ on:
         type: string
         default: ''
   workflow_call:
+    inputs:
+      verify_only:
+        type: boolean
+        default: true
   push:
     branches: [astra/offline-oracle]
     paths: ['.github/workflows/offline-oracle.yml']
@@ -33,6 +37,7 @@ jobs:
           python3 scripts/feature_inventory.py --check
           python3 tools/offline/tests/make_fixture.py
           python3 tools/offline/tests/test_builder.py
+          python3 tools/offline/tests/test_validation.py
           (cd tools/offline && cythonize -i -3 dijkstra.py)
       - run: bash tools/offline/runners/build.sh "$RUNNER_TEMP/runners"
       - run: python3 tools/offline/tests/test_edge_routes.py --runners "$RUNNER_TEMP/runners"
@@ -46,16 +51,20 @@ jobs:
           ids = [a["id"] for a in json.load(open("tools/offline/areas.json"))["areas"]]
           wanted = os.environ["WANTED"].replace(",", " ").split() or ids
           if os.environ["GITHUB_EVENT_NAME"] == "push":
-              wanted = ["at", "ch", "si"]
+              wanted = ids
           assert set(wanted) <= set(ids)
-          print("matrix=" + json.dumps(wanted))
+          # One cache per runner. Spread the largest files across runners and reuse European feeds.
+          order = ['de', 'fr', 'gb', 'it', 'es', 'pl', 'ch', 'at']
+          ids = sorted(dict.fromkeys(wanted), key=lambda x: order.index(x) if x in order else len(order))
+          n = min(len(ids), 4)
+          print("matrix=" + json.dumps([{"slot": i, "areas": " ".join(ids[i::n])} for i in range(n)]))
           PY
       - run: tar -C "$RUNNER_TEMP/runners" -cf runners.tar .
       - uses: actions/upload-artifact@v4
         with: { name: oracle-runners, path: runners.tar, retention-days: 1 }
 
   country:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: ${{ !inputs.verify_only && (github.event_name == 'workflow_dispatch' || github.event_name == 'push') }}
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -63,10 +72,10 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        area: ${{ fromJSON(needs.verify.outputs.matrix) }}
+        include: ${{ fromJSON(needs.verify.outputs.matrix) }}
     env:
       OFFLINE_TIMETABLES_AGENT: Publit-offline-timetables/1.0 (+https://publit.eu)
-      AREA: ${{ matrix.area }}
+      AREAS: ${{ matrix.areas }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -79,14 +88,49 @@ jobs:
       - run: |
           mkdir runners && tar xf runners.tar -C runners
           (cd tools/offline && cythonize -i -3 dijkstra.py)
-          python3 tools/offline/build_packs.py --area "$AREA" --out dist --cache "$RUNNER_TEMP/gtfs"
-      - run: |
-          python3 tools/offline/compare.py --entry "dist/$AREA.json" --cache "$RUNNER_TEMP/gtfs" \
-            --runners runners --report "reports/$AREA.json" --count 300 --pages 20
+      - name: Compare native searches and pages with cached GTFS
+        run: |
+          failed=0
+          cache="$RUNNER_TEMP/gtfs"
+          mkdir -p "$cache"
+          for area in $AREAS; do
+            echo "::group::Country $area"
+            if ! (python3 tools/offline/build_packs.py --area "$area" --out dist --cache "$cache" &&
+                  python3 tools/offline/compare.py --entry "dist/$area.json" --cache "$cache" \
+                    --runners runners --report "reports/$area.json" --count 360 --pages 20); then
+              echo "::error::Failed to verify $area"
+              failed=1
+            fi
+            # Only shared static archives need to survive across countries on this runner.
+            find "$cache" -type f ! -name 'eu_*.gtfs.zip' -delete
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: oracle-report-${{ matrix.area }}
+          name: oracle-report-${{ matrix.slot }}
           path: reports/
           if-no-files-found: error
           retention-days: 14
+
+  summary:
+    needs: country
+    if: ${{ always() && !cancelled() && needs.country.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: oracle-report-*
+          path: reports
+          merge-multiple: true
+      - run: |
+          python3 tools/offline/report.py reports | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, pathlib
+          for p in sorted(pathlib.Path("reports").glob("*.json")):
+              row = json.loads(p.read_text())
+              del row["discrepancies"]
+              print("ORACLE_RESULT", json.dumps(row))
+          PY

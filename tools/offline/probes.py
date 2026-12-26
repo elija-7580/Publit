@@ -17,6 +17,8 @@ def sample(net, count, seed):
         lo, hi = net.offset[t:t+2]
         a, b = net.stop[lo], net.stop[hi-1]
         span = distance(net.stops[a], net.stops[b])
+        if net.trips[t].rail:
+            pool['last-train'].append(t)
         if span >= 80000:
             pool['long'].append(t)
         if net.dep[hi-1] >= 86400:
@@ -42,20 +44,48 @@ def sample(net, count, seed):
                           'repeated', 'random') if pool[s]] + ['transfer', 'disconnected', 'exception', 'last']
     if transition:
         kinds.append('DST')
+    # Keep the initial 300 pilot probes reproducible. Supplement them with targeted
+    # cases including last trains and blocked calls, also used in the short weekly run.
+    focused = kinds + (['last-train'] if pool['last-train'] else [])
     seen = set()
     for attempt in range(count * 50):
-        kind = kinds[attempt % len(kinds)]
+        target = count < 300 or len(seen) >= 299
+        categories = focused if target else kinds
+        kind = categories[attempt % len(categories)]
         t = rng.choice(pool.get(kind) or pool['random'])
         lo, hi = net.offset[t:t+2]
         service = net.services[net.trips[t].service]
         day = rng.choice(list(service))
         if kind in ('DST', 'exception'):
-            choices = transition if kind == 'DST' else net.exceptions
+            choices = transition if kind == 'DST' else (net.exceptions.get(net.trips[t].service)
+                                                       if target else net.exception_dates)
             if not choices:
                 continue
             day = rng.choice(sorted(choices))
         a, b = lo, hi - 1
-        if kind in ('random', 'repeated', 'restricted', 'transfer', 'disconnected'):
+        if not target and kind in ('random', 'repeated', 'restricted', 'transfer', 'disconnected'):
+            a = rng.randrange(lo, hi-1)
+            b = rng.randrange(a+1, hi)
+        elif target and kind == 'restricted':
+            blocked = [(j, hi-1) for j in range(lo, hi-1) if net.flags[j] & 1]
+            blocked.extend((lo, j) for j in range(lo+1, hi) if net.flags[j] & 2)
+            a, b = rng.choice(blocked)
+        elif target and kind == 'border':
+            local = [c for c in range(lo, hi) if net.stops[net.stop[c]].zone == net.zone]
+            foreign = [c for c in range(lo, hi) if net.stops[net.stop[c]].zone not in ('', net.zone)]
+            if not local or not foreign:
+                continue
+            a, b = sorted((rng.choice(local), rng.choice(foreign)))
+        elif kind == 'repeated':
+            ids = net.stop[lo:hi]
+            c = rng.choice([j for j in range(lo, hi) if ids.count(net.stop[j]) > 1])
+            a, b = (c, hi-1) if net.stop[c] != net.stop[hi-1] else (lo, c)
+            if net.stop[a] == net.stop[b]:
+                ends = [j for j in range(lo, hi) if net.stop[j] != net.stop[c]]
+                if not ends:
+                    continue
+                a, b = sorted((rng.choice(ends), c))
+        elif kind in ('random', 'transfer', 'disconnected'):
             a = rng.randrange(lo, hi-1)
             b = rng.randrange(a+1, hi)
         origin, dest = net.stop[a], net.stop[b]
@@ -77,17 +107,20 @@ def sample(net, count, seed):
         elif kind == 'disconnected':
             dest = rng.choice(net.stop)
             changes = 1
-        elif kind == 'last':
-            last = max((net.dep[c] + net.services[net.trips[net.owner[c]].service][day]
+        elif kind in ('last', 'last-train'):
+            last = max(((net.dep[c] + net.services[net.trips[net.owner[c]].service][day], int(c))
                         for c in net.by_stop[net.begin[origin]:net.begin[origin+1]]
-                        if day in net.services[net.trips[net.owner[c]].service]
+                        if (kind == 'last' or net.trips[net.owner[c]].rail)
+                        and day in net.services[net.trips[net.owner[c]].service]
                         and c+1 < net.offset[net.owner[c]+1] and not net.flags[c] & 1), default=None)
             if last is None:
                 continue
-            back, base, target_time = False, last, 0
+            back, base, target_time = False, last[0], 0
+            if target:
+                dest = net.stop[net.offset[net.owner[last[1]]+1]-1]
         if origin == dest:
             continue
-        lead = rng.choice([0, 60, 300, 900, 1800, 3600])
+        lead = 0 if kind == 'last-train' else rng.choice([0, 60, 300, 900, 1800, 3600])
         epoch = base + target_time + (lead if back else -lead)
         if not seen:
             # Beyond even a multi-day service. A negative probe must never be treated as evidence of coverage.

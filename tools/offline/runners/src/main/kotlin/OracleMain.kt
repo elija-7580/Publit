@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 fun main(args: Array<String>) {
-    require(args.size == 1 || (args.size == 2 && args[1] == "--list"))
+    require(args.size == 1 || (args.size == 2 && args[1] in listOf("--list", "--full-list")))
     val pack = OfflinePack.open(File(args[0]))
     pack.check()
     val router = OfflineRouter(pack)
@@ -53,7 +53,7 @@ fun main(args: Array<String>) {
         val start = System.nanoTime()
         val query = OfflineRouter.Query(access(fields[0]), access(fields[1]), time,
             arriveBy = fields[3] == "1", maxTransfers = limit, minTransfer = change)
-        val hits = if (args.size == 2) router.list(query).journeys else router.search(query)
+        val hits = if (args.size == 2) router.list(query, patience = if (args[1] == "--list") 3000L else 3600000L).journeys else router.search(query)
         val ms = (System.nanoTime() - start) / 1e6
         println(buildJsonObject {
             put("ms", ms)

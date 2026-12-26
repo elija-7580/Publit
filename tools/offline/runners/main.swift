@@ -11,7 +11,7 @@ enum TransferTime { static let minimumMinutes = 2 }
 enum InputError: Error { case arguments, badQuery }
 
 let args = CommandLine.arguments
-guard args.count == 2 || (args.count == 3 && args[2] == "--list") else { throw InputError.arguments }
+guard args.count == 2 || (args.count == 3 && ["--list", "--full-list"].contains(args[2])) else { throw InputError.arguments }
 let pack = try OfflinePack(url: URL(fileURLWithPath: args[1]))
 try pack.check()
 let router = OfflineRouter(pack: pack)
@@ -42,7 +42,7 @@ while let row = readLine() {
     let start = DispatchTime.now().uptimeNanoseconds
     let query = try OfflineRouter.Query(from: access(fields[0]), to: access(fields[1]), time: time,
                                         arriveBy: fields[3] == "1", maxTransfers: limit, minTransfer: change)
-    let hits = args.count == 3 ? router.list(query).journeys : router.search(query)
+    let hits = args.count == 3 ? router.list(query, patience: args[2] == "--list" ? 3 : 3600).journeys : router.search(query)
     let ms = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
     let journeys = hits.map { j -> [String: Any] in
         ["departure": j.departure, "arrival": j.arrival, "rides": j.rides.map(ride)]

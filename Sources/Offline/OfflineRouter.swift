@@ -337,6 +337,7 @@ struct OfflineRouter {
         var all: [Journey] = []
         var step = q
         for _ in 0..<(count * 4) {
+            let iteration = ContinuousClock.now
             var hits = search(step)
             // Do not advance the start: the first leg might leave tonight and connect after the gap.
             if hits.isEmpty, all.isEmpty, daysAhead > (q.arriveBy ? 2 : 1) {
@@ -350,7 +351,10 @@ struct OfflineRouter {
             all = Self.best(all + tight)
             let enough = ready(all, step).count
             if enough >= count { break }
-            if enough > 0, abs(step.time - q.time) > 24 * 3600 || ContinuousClock.now - began > .seconds(patience) { break }
+            // Another iteration includes several reverse searches. Reserve its measured cost
+            // before starting it, without interrupting an iteration or losing the page frontier.
+            let now = ContinuousClock.now
+            if enough > 0, abs(step.time - q.time) > 24 * 3600 || (now - began) + (now - iteration) >= .seconds(patience) { break }
         }
         page.journeys = ready(all, step).sorted { ($0.departure, $0.arrival) < ($1.departure, $1.arrival) }
         return page

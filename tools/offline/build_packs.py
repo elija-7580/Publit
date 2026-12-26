@@ -655,7 +655,7 @@ def serialise(sections):
 
 def write(area, out, cache, first, days):
     index = feed_index()
-    feeds, sources = [], []
+    feeds, sources, inputs = [], [], {}
     for src in area["feeds"]:
         url = src.get("url")
         names = [src["file"] + ".gtfs.zip"] if url else sorted(n for n in index if fnmatch.fnmatchcase(n, nfc(src["file"]) + ".gtfs.zip"))
@@ -666,9 +666,14 @@ def write(area, out, cache, first, days):
             # As in the routing API's stop IDs: "at_Name.gtfs.zip" → "at-Name_<stop ID>".
             tag = name[:-len(".gtfs.zip")].replace("_", "-", 1)
             try:
-                feed = read_feed(timetable(src, name, cache, first, days), tag, first, days, area["timezone"], src.get("zone"))
+                path = timetable(src, name, cache, first, days)
+                feed = read_feed(path, tag, first, days, area["timezone"], src.get("zone"))
+                with open(path, "rb") as source:
+                    inputs[os.path.basename(path)] = hashlib.file_digest(source, "sha256").hexdigest()
             except (zipfile.BadZipFile, pl.exceptions.PolarsError, AttributeError, ValueError) as e:
                 # One broken feed among hundreds must not cost the whole country its timetable.
+                if src.get("needed"):
+                    raise SystemExit(f"{tag}: required source unreadable") from e
                 log(area["id"], tag, "WARNING unreadable:", type(e).__name__, str(e)[:200])
                 continue
             if feed is None:
@@ -678,6 +683,9 @@ def write(area, out, cache, first, days):
             got = True
         if got and src["credit"] not in sources:
             sources.append(src["credit"])
+    # Ephemeral provenance for the offline audit, outside both catalogue and v1 binary.
+    with open(os.path.join(cache, area["id"] + ".inputs.json"), "w") as manifest:
+        json.dump(inputs, manifest)
     meta, sections = build({**area, "sources": sources}, feeds, first, days)
     raw = serialise(sections)
     squeeze = zlib.compressobj(9, zlib.DEFLATED, -15)

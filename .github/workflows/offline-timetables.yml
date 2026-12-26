@@ -45,8 +45,13 @@ jobs:
           print("list=" + json.dumps(wanted or known))
           PY
 
+  oracle:
+    uses: ./.github/workflows/offline-oracle.yml
+    with:
+      verify_only: true
+
   build:
-    needs: areas
+    needs: [areas, oracle]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -59,8 +64,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip, cache-dependency-path: tools/offline/requirements.txt }
-      - run: pip install -r tools/offline/requirements.txt
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/download-artifact@v4
+        with: { name: oracle-runners }
+      - run: |
+          mkdir runners && tar xf runners.tar -C runners
+          pip install -r tools/offline/requirements.txt cython setuptools
+          (cd tools/offline && cythonize -i -3 dijkstra.py)
       - run: python3 tools/offline/build_packs.py --area "${{ matrix.area }}" --out dist --cache "$RUNNER_TEMP/gtfs"
+      - name: Validate this exact candidate against its cached GTFS before staging
+        env:
+          AREA: ${{ matrix.area }}
+        run: |
+          python3 tools/offline/compare.py --entry "dist/$AREA.json" --cache "$RUNNER_TEMP/gtfs" \
+            --runners runners --report "reports/$AREA.json" --count 32 --pages 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-report-${{ matrix.area }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: timetable-${{ matrix.area }}
@@ -71,8 +96,8 @@ jobs:
 
   publish:
     needs: build
-    # Also when a country failed: the others go out, that one keeps its edition.
-    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    # No release writes if any candidate failed validation or a check could not run.
+    if: ${{ success() && needs.build.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

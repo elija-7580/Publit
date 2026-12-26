@@ -54,8 +54,11 @@ licence, but the file needs an account) and `netex.py` (the Italian national acc
 for a confirmation that the data may be passed on).
 
 A file is a collection: every feed keeps its own licence and its own stop IDs, nothing of one is written into another. The
-same ride in two feeds is kept once (`without_copies`): line, minutes and places have to agree, for trains minutes and
-places are enough, as the region calls "C3" what the railway calls "TER".
+same ride in two feeds is kept once (`without_copies`): across feeds the times, positions and passenger rights of the whole call sequence
+must agree. Trains can have different names, as the region calls "C3" what the railway calls "TER".
+The eliminated feed's exact stop ID may consequently disappear. A trip with decreasing times or ambiguous call
+order is rejected. Untimed calls inside a ride are through-only. Phone reservations (type 2) and frequency windows
+without exact scheduled departures cannot be offered as unconditional trips.
 
 Around a border several files know a place: Vienna lies in the boxes of Austria and Hungary. The card on Plan and the
 order of the list therefore go by departures per quarter of a degree of latitude and longitude; the file with the most is
@@ -65,8 +68,9 @@ two `OfflineAreas.json`.
 
 An edition covers 92 days from the day before it was built. Some operators publish less far ahead (the
 Barcelona metro and Istanbul's buses a week or two): their rides end earlier, inside a file that is otherwise still valid.
-So the app replaces a downloaded country on Wi-Fi every week, once its edition is six days old (13 until Build 184). If a country fails in the weekly run or loses more than 40 % of its trips, the old edition stays
-in the catalogue and the run says so (`catalogue()` in the builder).
+So the app replaces a downloaded country on Wi-Fi every week, once its edition is six days old (13 until Build 184). If a country loses more than 40 % of its trips, the old edition stays
+in the catalogue and the run says so (`catalogue()` in the builder). If the weekly build or validation fails,
+the publication job is skipped entirely and the existing release remains as it was.
 
 Sizes on 22.12.2026 (download / on the phone, MB): Germany 45/185, the United Kingdom 39/194, France 38/192, Italy
 13/56, Spain 12/57, Poland 9/41, Switzerland 7/40, Czechia 7/31, Austria 5/27; the rest 6 or less to download. All 36
@@ -96,7 +100,11 @@ number and, as long as older apps are out there, both editions.**
 | 70–72 | per stop: stops within 500 m and how far | u32, u32, u16 |
 | 80–82 | search: folded name, busiest stop of that name, departures | u32 |
 
-Service days start at noon minus twelve hours, as in GTFS, in the country's time zone. Names are folded the same way in
+Service days start at noon minus twelve hours, as in GTFS, in the country's time zone. Agency offsets
+are calculated per service date. A trip whose offset changes has disjoint calendars in the same v1 file.
+Inter-stop transfers include the nearest 24 stops within 500 metres in either direction and platforms sharing
+a parent within 2 km. Both directions use the same distance. The phone reserves at least 60 seconds between
+different stops, and the user’s change margin if longer. Names are folded the same way in
 three places (`fold` in the builder, `OfflinePack.fold` in Swift and Kotlin); the tests hold them together.
 
 ## Tests
@@ -109,3 +117,37 @@ three places (`fold` in the builder, `OfflinePack.fold` in Swift and Kotlin); th
     python3 tools/offline/build_packs.py --area at --out dist
 
 The United Kingdom, France and Germany need 7 to 8 GB of memory and two to three minutes, once the feeds are there.
+
+
+## Independent checks on Linux
+
+The [results and scope](offline-oracle.md) distinguish valid but worse answers, missing routes and invalid journeys.
+The weekly workflow compiles both native readers and routers once. After each build, before the upload, it checks
+the actual candidate against the cached source ZIPs used for that build. It never uses live routing services.
+An invalid answer, divergent result, unexplained improvement over the reference, missing test input or broken
+runner fails the job. A failed gate leaves all published files alone. The read-only **Offline oracle** workflow
+supports a full run or a space-separated list of area IDs with `workflow_dispatch`.
+
+From the repository root, on Linux with JDK 21, Gradle 8.14.3, Swift 6 and Python 3.13:
+
+```sh
+work=$(mktemp -d)
+pip install -r tools/offline/requirements.txt cython setuptools
+bash tools/offline/runners/build.sh "$work/runners"
+python3 tools/offline/tests/make_fixture.py
+python3 tools/offline/tests/test_builder.py
+python3 tools/offline/tests/test_validation.py
+python3 tools/offline/tests/test_edge_routes.py --runners "$work/runners"
+# Optional acceleration of the same Python source with dijkstra.pxd type declarations.
+(cd tools/offline && cythonize -i -3 dijkstra.py)
+for area in at ch si; do
+  python3 tools/offline/build_packs.py --area "$area" --cache "$work/gtfs" --out "$work/dist"
+  python3 tools/offline/compare.py --entry "$work/dist/$area.json" --cache "$work/gtfs" \
+    --runners "$work/runners" --count 300 --pages 20 --seed 20261226 --report "$work/reports/$area.json"
+done
+python3 tools/offline/report.py "$work/reports"
+```
+
+A fresh cache and a recorded first service date are important. Feeds change over time, so the seed alone cannot
+reproduce a different edition. Only aggregate metrics and discrepancy indices need to leave the CI runner.
+To inspect one discrepancy, re-create `list(sample(net, count, seed))[index]` with the same cache, area and dates.

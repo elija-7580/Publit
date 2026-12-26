@@ -9,7 +9,8 @@ import math
 import os
 from pathlib import Path
 import sys
-from tempfile import TemporaryFile
+import subprocess
+from tempfile import NamedTemporaryFile, TemporaryFile
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -18,16 +19,24 @@ if TYPE_CHECKING:
 
 def _run(command, batch, count):
     # File descriptors instead of pipes: a country can produce more than a pipe buffer of calls.
-    # wait4 reports the same peak resident set as GNU time -f %M, isolated to this process
-    # (including startup, the mapped timetable and runtime), not the Python oracle or prior runs.
+    # On Linux a direct wait4 can include the Python parent's high-water mark before exec.
+    # GNU time launches the runner from a small fresh process. Include reader startup, mapped
+    # timetable and runtime in RSS, but only lookup and routing in latency.
     with TemporaryFile() as src, TemporaryFile() as dst:
         src.write(batch)
         src.seek(0)
-        pid = os.posix_spawn(command[0], command, os.environ, file_actions=[
-            (os.POSIX_SPAWN_DUP2, src.fileno(), 0), (os.POSIX_SPAWN_DUP2, dst.fileno(), 1)])
-        _, status, usage = os.wait4(pid, 0)
-        if status:
-            raise RuntimeError(f'{command[0]} exited with {os.waitstatus_to_exitcode(status)}')
+        if sys.platform == 'linux':
+            with NamedTemporaryFile() as memory:
+                subprocess.run(['/usr/bin/time', '-f', '%M', '-o', memory.name, *command],
+                               stdin=src, stdout=dst, check=True)
+                rss = int(memory.read()) / 1024
+        else:
+            pid = os.posix_spawn(command[0], command, os.environ, file_actions=[
+                (os.POSIX_SPAWN_DUP2, src.fileno(), 0), (os.POSIX_SPAWN_DUP2, dst.fileno(), 1)])
+            _, status, usage = os.wait4(pid, 0)
+            if status:
+                raise RuntimeError(f'{command[0]} exited with {os.waitstatus_to_exitcode(status)}')
+            rss = usage.ru_maxrss / 1024**2
         dst.seek(0)
         rows = [json.loads(line) for line in dst]
     if len(rows) != count:
@@ -36,7 +45,6 @@ def _run(command, batch, count):
         if not isinstance(row.get('journeys'), list) or not math.isfinite(row['ms']) or row['ms'] < 0:
             raise ValueError(f'{command[0]} invalid result at row {i+1}')
     times = sorted(row['ms'] for row in rows)  # Timed inside each runner, excluding startup and JSON.
-    rss = usage.ru_maxrss / (1024 if sys.platform == 'linux' else 1024**2)
     return rows, {
         'p50_ms': times[math.ceil(count * .50) - 1],
         'p95_ms': times[math.ceil(count * .95) - 1],
@@ -46,7 +54,7 @@ def _run(command, batch, count):
     }
 
 
-def measure(runners: Path, unpacked: Path, net: Network, queries: list[Query], pages: bool = False):
+def measure(runners: Path, unpacked: Path, net: Network, queries: list[Query], pages: bool = False, full: bool = False):
     """Return full JSON rows and nearest-rank latency statistics by platform. pages=True times list()."""
     if sys.platform not in ('linux', 'darwin'):
         raise RuntimeError('RSS units supported only on Linux and macOS')
@@ -62,6 +70,6 @@ def measure(runners: Path, unpacked: Path, net: Network, queries: list[Query], p
     for platform in ('swift', 'kotlin'):
         command = [str(runners / (platform + '-router')), str(unpacked)]
         if pages:
-            command.append('--list')
+            command.append('--full-list' if full else '--list')
         results[platform], metrics[platform] = _run(command, batch, len(queries))
     return results, metrics

@@ -16,12 +16,14 @@ import zlib
 from measure import measure
 from oracle import Network
 from probes import sample
-from validate import invalid
+from validate import invalid, witnesses
 
 
 def source_network(area, first, days, cache):
     net = Network(first, days, area['timezone'])
     unmatched = []
+    inputs = json.loads((cache / (area['id'] + '.inputs.json')).read_text())
+    loaded = set()
     for feed in area['feeds']:
         if feed.get('reader'):
             raise ValueError('raw GTFS oracle needs an independent reader for ' + feed['file'])
@@ -31,8 +33,17 @@ def source_network(area, first, days, cache):
         if not files:
             unmatched.append(feed['file'])
         for path in files:
+            if path.name not in inputs:
+                unmatched.append(path.name)
+                continue
+            with path.open('rb') as raw:
+                if hashlib.file_digest(raw, 'sha256').hexdigest() != inputs[path.name]:
+                    raise ValueError(f'GTFS changed after build: {path.name}')
+            loaded.add(path.name)
             tag = path.name.removeprefix(prefix).removesuffix('.gtfs.zip').replace('_', '-', 1)
             net.read(path, tag, feed.get('zone'))
+    if loaded != set(inputs):
+        raise ValueError('missing or unmatched cached GTFS inputs')
     net.index()
     return net, unmatched
 
@@ -50,7 +61,12 @@ def classify(net, q, rows, expected):
     if actual == expected:
         return 'agree', 'optimum'
     if expected is not None and 0 < expected-actual < 10:
-        return 'rounded', 'v1: 10 second profile'
+        for j in journeys:
+            if j['departure' if q.back else 'arrival'] != actual:
+                continue
+            edge = j['rides'][0 if q.back else -1]
+            if any((w.leave if q.back else w.arrive) == expected for w in witnesses(net, edge)):
+                return 'rounded', 'v1: 10 second profile'
     if expected is None or (actual > expected if q.back else actual < expected):
         return 'unexpected', 'reference or pack: better than GTFS optimum'
     return 'slower', 'investigate: optimum, copies or walk limit'
@@ -59,6 +75,15 @@ def classify(net, q, rows, expected):
 def audit(net, queries, runners, pack, pages):
     native, timings = measure(runners, pack, net, queries)
     page_results, page_timings = measure(runners, pack, net, queries[:pages], pages=True)
+    # The wall-clock budget can shorten one page. Only attribute this to latency when
+    # the complete deterministic pages agree and the short pages really are subsets.
+    differing = [i for i in range(min(pages, len(queries)))
+                 if page_results['swift'][i]['journeys'] != page_results['kotlin'][i]['journeys']]
+    full = {}
+    if differing:
+        complete, _ = measure(runners, pack, net, [queries[i] for i in differing], pages=True, full=True)
+        for k, i in enumerate(differing):
+            full[i] = {p: complete[p][k]['journeys'] for p in complete}
     stats, reasons, discrepancies = Counter(), Counter(), []
     for i, q in enumerate(queries):
         expected = net.solve(q)
@@ -81,10 +106,19 @@ def audit(net, queries, runners, pack, pages):
                     if issue:
                         stats[platform_name+'_page_invalid'] += 1
                         errors.add(issue)
-        if i < pages and page_results['swift'][i]['journeys'] != page_results['kotlin'][i]['journeys']:
+        if i in full:
             stats['page_differences'] += 1
-            if max(row[i]['ms'] for row in page_results.values()) < 3000:
-                result, reason = 'divergent', 'router: platform page disagreement within budget'
+            for p, journeys in full[i].items():
+                for j in journeys:
+                    issue = invalid(net, q, j)
+                    if issue:
+                        stats[p+'_full_page_invalid'] += 1
+                        errors.add(issue)
+            if (full[i]['swift'] != full[i]['kotlin'] or any(
+                    j not in full[i][p] for p in full[i] for j in page_results[p][i]['journeys'])):
+                result, reason = 'divergent', 'router: page disagreement beyond time budget'
+            else:
+                stats['time_limited_pages'] += 1
         if errors:
             result, reason = 'false', ', '.join(sorted(errors))
         stats[result] += 1

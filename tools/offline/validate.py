@@ -45,7 +45,7 @@ def witnesses(net, ride):
             yield Witness(trip, base + net.dep[i], base + net.arr[i+len(calls)-1])
 
 
-def permitted(net, left, right, a, b, change):
+def permitted(net, left, right, a, b, change, diagnostics=None):
     if right.leave < left.arrive + change:
         return False
     first, second = net.trips[left.trip], net.trips[right.trip]
@@ -62,7 +62,12 @@ def permitted(net, left, right, a, b, change):
     if not applicable:
         return True
     rank = max(k for k, _ in applicable)
-    return all(0 <= seconds <= right.leave-left.arrive for k, seconds in applicable if k == rank)
+    for k, seconds in applicable:
+        if k == rank and not 0 <= seconds <= right.leave-left.arrive:
+            if diagnostics is not None:
+                diagnostics.add((seconds, right.leave-left.arrive, 'trip' if k[0] else 'route' if k[1] else 'stop'))
+            return False
+    return True
 
 
 def invalid(net, q, j):
@@ -88,10 +93,14 @@ def invalid(net, q, j):
             minimum = max(q.change, duration)
             if r['calls'][0][2] < arrival + minimum:
                 return 'router: insufficient transfer'
-            valid = [b for b in valid if any(permitted(net, a, b, net.stops[old], net.stops[origin], minimum)
+            if not any(a.arrive+minimum <= b.leave for a in previous for b in valid):
+                return 'v1 limit: rounding violates raw transfer time'
+            diagnostics = set()
+            valid = [b for b in valid if any(permitted(net, a, b, net.stops[old], net.stops[origin], minimum, diagnostics)
                                               for a in previous)]
             if not valid:
-                return 'v1 limit: GTFS transfer restriction or unsafe rounding'
+                where = 'same stop' if old == origin else 'walk'
+                return f'v1 limit: GTFS {where} (required, available, scope) {sorted(diagnostics)}'
         elif not q.back:
             valid = [b for b in valid if b.leave >= q.epoch]
             if not valid:

@@ -17,6 +17,8 @@ import numpy as np
 
 from dijkstra import earliest
 
+csv.field_size_limit(8 * 1024**2)
+
 
 @dataclass(frozen=True)
 class Query:
@@ -44,6 +46,7 @@ class Trip(NamedTuple):
     tag: str
     route: str
     key: str
+    rail: bool
 
 
 def rows(archive, table, columns):
@@ -66,7 +69,7 @@ def clock(value):
         return -1
     try:
         h, m, s, *_ = [int(x) for x in value.split(':')] + [0]
-        if h >= 0 and 0 <= m < 60 and 0 <= s < 60:
+        if 0 <= h < 596523 and 0 <= m < 60 and 0 <= s < 60:
             return 3600*h + 60*m + s
     except ValueError:
         pass
@@ -86,7 +89,8 @@ class Network:
     def __init__(self, first, days, timezone):
         self.first, self.days, self.zone = first, days, timezone
         self.dates = [first + timedelta(days=n) for n in range(days)]
-        self.exceptions = set()
+        self.exceptions = {}
+        self.exception_dates = set()
         self.stops, self.trips, self.services = [], [], []
         self.rules = defaultdict(list)
         self.skipped = Counter()
@@ -96,7 +100,7 @@ class Network:
 
     def calendars(self, z):
         weekdays = 'monday tuesday wednesday thursday friday saturday sunday'
-        service = defaultdict(set)
+        service, exceptions = defaultdict(set), defaultdict(set)
         dates = {d.strftime('%Y%m%d'): i for i, d in enumerate(self.dates)}
         for sid, begin, end, *week in rows(z, 'calendar', 'service_id start_date end_date ' + weekdays):
             service[sid].update(i for day, i in dates.items()
@@ -104,27 +108,32 @@ class Network:
         for sid, day, kind in rows(z, 'calendar_dates', 'service_id date exception_type'):
             if day in dates:
                 i = dates[day]
-                self.exceptions.add(i)
+                exceptions[sid].add(i)
+                self.exception_dates.add(i)
                 if kind == '1':
                     service[sid].add(i)
                 elif kind == '2':
                     service[sid].discard(i)
-        return service
+        return service, exceptions
 
     def read(self, path, tag, zone_filter=None):
         with ZipFile(path) as z:
-            self._read(z, tag, zone_filter)
+            try:
+                self._read(z, tag, zone_filter)
+            except csv.Error as error:
+                raise ValueError(f'{tag}: {error}') from error
             self.feeds.append(tag)
 
     def _read(self, z, tag, zone_filter):
-        active = self.calendars(z)
+        active, exceptions = self.calendars(z)
         if not any(active.values()):
             self.skipped['no service in window'] += 1
             return
         agencies = dict(rows(z, 'agency', 'agency_id agency_timezone'))
         default = next(iter(agencies.values()), self.zone) or self.zone
-        routes = {r: (a, s, l) for r, a, s, l in
-                  rows(z, 'routes', 'route_id agency_id route_short_name route_long_name')}
+        routes = {r: (a, s, l, mode == '2' or (mode.isdigit() and 100 <= int(mode) < 200))
+                  for r, a, s, l, mode in
+                  rows(z, 'routes', 'route_id agency_id route_short_name route_long_name route_type')}
         stops = {}
         for key, lat, lon, parent, tz in rows(z, 'stops', 'stop_id stop_lat stop_lon parent_station stop_timezone'):
             try:
@@ -140,19 +149,21 @@ class Network:
         for a, b, kind, seconds, r1, r2, t1, t2 in rows(
                 z, 'transfers', 'from_stop_id to_stop_id transfer_type min_transfer_time '
                                 'from_route_id to_route_id from_trip_id to_trip_id'):
-            if kind in ('2', '3'):
-                self.rules[tag+'_'+a, tag+'_'+b].append((r1, r2, t1, t2, -1 if kind == '3' else int(seconds or 0)))
+            if a and b and kind in ('', '0', '1', '2', '3'):
+                self.rules[tag+'_'+a, tag+'_'+b].append((r1, r2, t1, t2, -1 if kind == '3' else (int(seconds) if kind == '2' and seconds.isdigit() else 0)))
         templates, ids, services = [], {}, {}
         for key, route, sid, name in rows(z, 'trips', 'trip_id route_id service_id trip_short_name'):
             if not active.get(sid) or route not in routes or key in ids:
                 continue
-            agency, short, long = routes[route]
+            agency, short, long, rail = routes[route]
             zone = agencies.get(agency) or default
             if (sid, zone) not in services:
                 services[sid, zone] = len(self.services)
+                if exceptions.get(sid):
+                    self.exceptions[len(self.services)] = sorted(exceptions[sid])
                 self.services.append({d: start(zone, self.dates[d]) for d in sorted(active[sid])})
             ids[key] = len(templates)
-            templates.append(Trip(services[sid, zone], short, long, name, tag, route, key))
+            templates.append(Trip(services[sid, zone], short, long, name, tag, route, key, rail))
         freq = defaultdict(list)
         for key, begin, end, headway, exact in rows(z, 'frequencies', 'trip_id start_time end_time headway_secs exact_times'):
             freq[key]  # Never treat a frequency template itself as a scheduled trip.
@@ -163,23 +174,37 @@ class Network:
 
         # Flat numeric buffers keep a national stop_times.txt out of the Python object heap.
         raw = array('i')
+        bad = set()
         for key, seq, stop, a, b, pick, drop in rows(
                 z, 'stop_times', 'trip_id stop_sequence stop_id arrival_time departure_time pickup_type drop_off_type'):
-            if key not in ids or stop not in stops or not seq.isdigit():
+            if key not in ids or stop not in stops:
+                continue
+            if not seq.isdecimal() or len(seq) > 10 or int(seq) > 2147483647:
+                bad.add(ids[key])
                 continue
             raw.extend((ids[key], int(seq), stops[stop], clock(a or b), clock(b or a),
                         int(pick in ('1', '2')) + 2*int(drop in ('1', '2'))))
         if not raw:
             return
+        del ids, stops, routes
         calls = np.frombuffer(raw, dtype=np.int32).reshape(-1, 6)
-        calls = calls[np.lexsort((calls[:, 1], calls[:, 0]))]
-        del raw
-        limits = np.searchsorted(calls[:, 0], np.arange(len(templates)+1)).tolist()
+        order = np.lexsort((calls[:, 1], calls[:, 0])).astype(np.int32)
+        limits = np.cumsum(np.bincount(calls[:, 0], minlength=len(templates)), dtype=np.int32)
+        limits = np.insert(limits, 0, 0)
+        # Gather sorted rows a block at a time instead of copying the entire largest feed.
+        end = 0
         for i, trip in enumerate(templates):
-            lo, hi = limits[i:i+2]
+            lo, hi = int(limits[i]), int(limits[i+1])
             if hi-lo < 2:
                 continue
-            part = calls[lo:hi, 2:].tolist()
+            if hi > end:
+                begin, end = lo, max(hi, lo + 250000)
+                block = calls[order[begin:end], 1:]
+            ordered = block[lo-begin:hi-begin]
+            if i in bad or (ordered[1:, 0] == ordered[:-1, 0]).any():
+                self.skipped['invalid sequence'] += 1
+                continue
+            part = ordered[:, 1:].tolist()
             if zone_filter and not any(self.stops[c[0]].zone == zone_filter for c in part):
                 continue
             if any(row[1] < 0 for row in part):
@@ -208,6 +233,10 @@ class Network:
         if not self.trips:
             raise ValueError('no independent scheduled trips')
         self.stop, self.arr, self.dep, self.flags = self.columns
+        last = [max(service) for service in self.services]
+        self.last_service = max(last[t.service] for t in self.trips)
+        self.last_arrival = max(self.services[t.service][last[t.service]] + self.arr[self.offset[i+1]-1]
+                                for i, t in enumerate(self.trips))
         self.lookup = {s.key: i for i, s in enumerate(self.stops)}
         self.by_stop = np.argsort(np.frombuffer(self.stop, dtype=np.int32), kind='stable').astype(np.int32)
         self.begin = np.cumsum(np.bincount(self.stop, minlength=len(self.stops)), dtype=np.int32)
@@ -242,12 +271,37 @@ class Network:
                 result.append((j, max(60, int(int(metres) * (1.3/1.2)))))
         return result
 
+    @lru_cache(maxsize=200000)
+    def changes(self, i, back):
+        # Apply unconditional stop/parent rules here. Trip-specific restrictions need an actual
+        # pair of vehicle IDs, and are checked separately against every returned chain.
+        result = []
+        for j, seconds in [(i, 0), *self.walks(i)]:
+            if self.rules:
+                a, b = (self.stops[j], self.stops[i]) if back else (self.stops[i], self.stops[j])
+                rules = []
+                for x in {a.key, a.parent} - {''}:
+                    for y in {b.key, b.parent} - {''}:
+                        for r, s, t, u, limit in self.rules.get((x, y), ()):
+                            rules.append(((x == a.key)+(y == b.key), any((r, s, t, u)), limit))
+                if rules and not any(specific for _, specific, _ in rules):
+                    rank = max(k for k, _, _ in rules)
+                    limits = [v for k, _, v in rules if k == rank]
+                    if -1 in limits:
+                        continue
+                    seconds = max(seconds, max(limits))
+            result.append((j, seconds))
+        return result
+
     def solve(self, q):
         today = self.day(q.epoch)
+        if today < 0 or (today > self.last_service and q.epoch > self.last_arrival):
+            return None
         days = range(max(0, today-2), min(self.days, today+2))
         if not days:
             return None
         # Absolute agency service times, even on a day when noon and midnight have different offsets.
         bases = np.array([[s.get(day, 0) for day in days] for s in self.services], dtype=np.int64)
-        return earliest(q, self.walks, self.stop, self.arr, self.dep, self.flags, self.offset,
+        answer = earliest(q, self.changes, self.stop, self.arr, self.dep, self.flags, self.offset,
                         self.owner, self.by_stop, self.begin, self.service, bases)
+        return None if answer is None else int(answer)

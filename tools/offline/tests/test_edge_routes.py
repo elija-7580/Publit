@@ -39,6 +39,8 @@ def fixture(path):
     ride("B08:12 C08:20")
     ride("D08:13 E08:18")  # misses the walk
     ride("D08:14 E08:22")
+    ride("B08:09 D08:14 N08:20")  # walk to D catches the faster bus despite a tied departure
+    ride("B08:12 D08:14 N08:22")
     ride("R09:00 X09:10 R09:20 Y09:30 R09:40")
     ride("U10:00 V10:10 W10:20")
     ride("F08:00 G08:20", route="2")
@@ -67,6 +69,7 @@ def fixture(path):
 # Origin/destination, time asked, arrive-by, optimum, max transfers. UTC, not the machine's time zone.
 CASES = [
     ("AC", "03-22 07:00", False, "03-22 07:20", 1),
+    ("AN", "03-22 07:00", False, "03-22 07:20", 1),
     ("AC", "03-22 07:20", True, "03-22 07:00", 1),
     ("AC", "03-22 07:00", False, None, 0),
     ("AE", "03-22 07:00", False, "03-22 07:22", 1),
@@ -86,6 +89,7 @@ CASES = [
     ("LM", "04-04 22:09", False, "04-04 22:20", 0),
     ("LM", "04-04 22:11", False, None, 0),
     ("AB", "04-10 06:00", True, None, 0),
+    ("LM", "04-04 23:06", True, None, 0),
     ("JN", "03-22 11:20", False, "03-22 11:25", 0),  # untimed K is passed through
     ("KN", "03-22 11:20", False, None, 0),
     ("JK", "03-22 11:25", True, None, 0),

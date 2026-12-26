@@ -30,8 +30,7 @@ def earliest(q, walks, stop, arr, dep, flags, offset, owner, by_stop, begin, ser
             if seen[ready, here, n] > when:
                 seen[ready, here, n] = when
         if not ready:
-            heappush(queue, (when + q.change, used, here, 1))
-            for other, seconds in walks(here):
+            for other, seconds in walks(here, reverse):
                 at = when + max(seconds, q.change)
                 if at < best and at < seen[1, other, used]:
                     heappush(queue, (at, used, other, 1))
