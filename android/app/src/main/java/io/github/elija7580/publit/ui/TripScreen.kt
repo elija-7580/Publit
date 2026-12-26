@@ -62,6 +62,7 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Alert
 import io.github.elija7580.publit.data.Alerts
 import io.github.elija7580.publit.data.DepartureFollow
+import io.github.elija7580.publit.data.GuideDetails
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.notify.DepartureNotifications
@@ -76,7 +77,8 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 
 /** A departure opened as a trip (TripTarget on iOS). */
-data class TripTarget(val stopTime: StopTime, val stationName: String, val stationId: String, val coordinate: io.github.elija7580.publit.core.LatLon)
+data class TripTarget(val stopTime: StopTime, val stationName: String, val stationId: String,
+                      val coordinate: io.github.elija7580.publit.core.LatLon, val exit: Place? = null)
 
 /**
  * One vehicle's whole trip, as TripView on iOS: every stop with live times and the estimated position.
@@ -155,6 +157,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
     val store = (ctx.applicationContext as io.github.elija7580.publit.PublitApplication).trips
     val state by store.state.collectAsStateWithLifecycle()
     val board = focus.singleOrNull()
+    val exit = remember(stops, board, target.exit) { GuideDetails.exitIndex(stops, board, target.exit) }
     val followed = board?.let { DepartureFollow.matching(state.trips, stopTime.tripId, it, now) }
     var createdFollowId by rememberSaveable(stopTime.id) { mutableStateOf<String?>(null) }
     var followNote by remember(stopTime.id) { mutableStateOf<String?>(null) }
@@ -302,7 +305,7 @@ fun TripScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                         stops.forEachIndexed { i, stop ->
                             var menu by remember { mutableStateOf(false) }
                             Box {
-                                StopTimeRow(stop, i, stops.size, i in focus, progress, leg.realTime, stroke) { menu = true }
+                                StopTimeRow(stop, i, stops.size, i in focus || i == exit, progress, leg.realTime, stroke) { menu = true }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     if (i !in focus) DropdownMenuItem(text = { Text(L10n.f("From %@ to here", target.stationName)) },
                                         onClick = { menu = false; onRoute(stopTime.place.copy(name = target.stationName), stop) })

@@ -80,6 +80,7 @@ internal object OpenTripRefresh {
 /** A saved trip with its live status (SavedTripView on iOS); a started trip shows the live guide. */
 @Composable
 fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, onBack: () -> Unit, detailsFirst: Boolean = false,
+                    onOpenTrip: (TripTarget) -> Unit,
                     onPlanFromVehicle: ((io.github.elija7580.publit.data.Leg, String) -> Unit)? = null,
                     quickTicket: @Composable (SavedTrip, Instant) -> Unit = { _, _ -> },
                     tickets: @Composable (SavedTrip) -> Unit = {}) {
@@ -129,7 +130,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     }
     if (guide) { LiveTripScreen(client, store, trip, error, onBack, onDetails = { details = true }, tickets = { tickets(trip) },
         failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } },
-        quickTicket = { quickTicket(trip, it) }, onPlanFromVehicle = onPlanFromVehicle); return }
+        quickTicket = { quickTicket(trip, it) }, onOpenTrip = onOpenTrip, onPlanFromVehicle = onPlanFromVehicle); return }
     if (details && !openedOnDetails) androidx.activity.compose.BackHandler { details = false }
     // Wish #45: the same connection at another time opens as a new route over this one, to save or start.
     var shifted by remember(tripId) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }

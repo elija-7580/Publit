@@ -314,6 +314,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
                     SavedTripScreen(client, trips, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
                         detailsFirst = e.arguments?.getBoolean("details") ?: false,
+                        onOpenTrip = openTrip,
                         quickTicket = { trip, now ->
                             QuickTicketButton(passes, trip.id, now,
                                 onShow = { p -> nav.navigate("pass?id=${Uri.encode(p.id)}&code=${p.barcode != null}") },
