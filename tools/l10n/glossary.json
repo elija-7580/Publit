@@ -48,7 +48,14 @@
     "high-speed train": "高铁",
     "ferry": "渡轮",
     "lock screen": "锁屏",
-    "pin": "图钉"
+    "pin": "图钉",
+    "track": "站台（股道编号按运营方标示）",
+    "bus bay": "公交站台",
+    "onward connection": "接续车次",
+    "_sources": [
+      "https://kyfw.12306.cn/otn/gonggao/chooseSeat_transferConnection.html",
+      "https://www.12306.cn/mwgweb/info/question_rules.jspx"
+    ]
   },
   "zh-Hant": {
     "stop / station": "車站",
