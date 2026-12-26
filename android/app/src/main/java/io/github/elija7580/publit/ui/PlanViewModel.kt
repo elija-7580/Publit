@@ -81,6 +81,19 @@ data class PlanState(
     /** No route with [line] was found, though there are routes without it: the list offers to clear it. */
     val lineNotFound: Boolean = false,
 ) {
+    /** Editing the form keeps the other end, unless that would route to the very same stop. */
+    fun withEndpoint(place: Endpoint, destination: Boolean): PlanState {
+        val start = if (!destination) place else if (place == from) Endpoint.Here else from
+        val end = if (destination) place else to?.takeUnless { it == start }
+        val updated = copy(from = start, to = end, opened = null,
+            fromRadiusKm = fromRadiusKm.takeIf { from == start }, toRadiusKm = toRadiusKm.takeIf { to == end },
+            appointment = appointment.takeIf { to == end }, flight = flight.takeIf { to == end })
+        return if (end == null) updated.withoutResults() else updated
+    }
+
+    fun swapped(): PlanState = if (to == null) this else copy(from = to, to = from,
+        appointment = null, flight = null, fromRadiusKm = toRadiusKm, toRadiusKm = fromRadiusKm, vias = vias.reversed())
+
     fun withoutResults() = copy(routes = emptyList(), walkOnly = null, opened = null, searched = false,
         loading = false, loadingMore = false, error = null, failedOffline = false, lineNotFound = false,
         note = null, noteIsWalk = false, nextCursor = null, previousCursor = null, street = emptyList(),
@@ -123,8 +136,14 @@ class PlanViewModel(
     var lastFix: LatLon? = null
         private set
 
-    fun setFrom(e: Endpoint) { _state.update { it.copy(from = e, fromRadiusKm = if (it.from == e) it.fromRadiusKm else null) }; plan() }
-    fun setTo(e: Endpoint) { _state.update { it.copy(to = e, appointment = null, toRadiusKm = if (it.to == e) it.toRadiusKm else null, flight = if (it.to == e) it.flight else null) }; plan() }
+    /** A first selection waits for Search routes. Once searched, edits update the list immediately. */
+    private fun replan() {
+        val s = _state.value
+        if (s.searched || s.to == null) plan()
+    }
+
+    fun setFrom(e: Endpoint) { _state.update { it.withEndpoint(e, destination = false) }; replan() }
+    fun setTo(e: Endpoint) { _state.update { it.withEndpoint(e, destination = true) }; replan() }
     /** "Anywhere nearby": a radius (km) for the start or the destination, null = the exact place. */
     fun setRadius(destination: Boolean, km: Int?) {
         _state.update { if (destination) it.copy(toRadiusKm = km) else it.copy(fromRadiusKm = km) }
@@ -216,10 +235,14 @@ class PlanViewModel(
     val searchRequest = MutableStateFlow(0)
     fun requestSearch() { searchRequest.value++ }
     // The way back passes the stops in between the other way round.
-    fun swap() { _state.update { s -> s.copy(from = s.to ?: Endpoint.Here, to = s.from, appointment = null, flight = null, fromRadiusKm = s.toRadiusKm, toRadiusKm = s.fromRadiusKm, vias = s.vias.reversed()) }; plan() }
-    fun setTime(time: Instant?, arriveBy: Boolean) { _state.update { it.copy(time = time, arriveBy = arriveBy, lastConnection = false) }; plan() }
+    fun swap() {
+        if (_state.value.to == null) return
+        _state.update { it.swapped() }
+        replan()
+    }
+    fun setTime(time: Instant?, arriveBy: Boolean) { _state.update { it.copy(time = time, arriveBy = arriveBy, lastConnection = false) }; replan() }
     /** "Last": the last connection tonight, from the same places. */
-    fun setLastConnection(day: Instant? = null) { _state.update { it.copy(time = day, arriveBy = false, lastConnection = true) }; plan() }
+    fun setLastConnection(day: Instant? = null) { _state.update { it.copy(time = day, arriveBy = false, lastConnection = true) }; replan() }
     /** Depart / Arrive / Last: keeps the picked day (and time where it still means something). */
     fun setMode(mode: io.github.elija7580.publit.data.TimeMode) {
         val s = _state.value
@@ -233,7 +256,7 @@ class PlanViewModel(
         io.github.elija7580.publit.data.RouteOptions.save(prefs, o)
         _state.update { it.copy(options = o) }
         // Only the order changed: the same routes, sorted again.
-        if (old.copy(sort = o.sort) != o) plan()
+        if (old.copy(sort = o.sort) != o) replan()
     }
     fun open(it: Itinerary?) { _state.update { s -> s.copy(opened = it) } }
     /** Only routes that ride this line (RouteLineFilter); null shows every route again. Searches again when searched. */
@@ -285,7 +308,7 @@ class PlanViewModel(
         val vias = io.github.elija7580.publit.data.PlanVia
         fun put(v: io.github.elija7580.publit.data.PlanVia) {
             _state.update { it.copy(vias = if (index == null) vias.added(it.vias, v) else vias.replaced(it.vias, index, v)) }
-            plan()
+            replan()
         }
         if (m.isStop && m.id.isNotBlank()) {
             viaMissing.value = null
@@ -306,14 +329,14 @@ class PlanViewModel(
     }
     fun setViaStay(index: Int, minutes: Int) {
         val v = _state.value.vias.getOrNull(index) ?: return
-        _state.update { s -> s.copy(vias = s.vias.toMutableList().also { it[index] = v.copy(stayMinutes = minutes.coerceAtLeast(0)) }) }; plan()
+        _state.update { s -> s.copy(vias = s.vias.toMutableList().also { it[index] = v.copy(stayMinutes = minutes.coerceAtLeast(0)) }) }; replan()
     }
     fun removeVia(index: Int) {
         if (index !in _state.value.vias.indices) return
-        _state.update { s -> s.copy(vias = s.vias.filterIndexed { i, _ -> i != index }) }; plan()
+        _state.update { s -> s.copy(vias = s.vias.filterIndexed { i, _ -> i != index }) }; replan()
     }
     fun moveVia(index: Int, step: Int) {
-        _state.update { s -> s.copy(vias = io.github.elija7580.publit.data.PlanVia.moved(s.vias, index, step)) }; plan()
+        _state.update { s -> s.copy(vias = io.github.elija7580.publit.data.PlanVia.moved(s.vias, index, step)) }; replan()
     }
 
     /** A search for building a route leg by leg (#142, #143): from a point onward, with the own route options. */

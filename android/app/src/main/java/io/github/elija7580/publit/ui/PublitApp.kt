@@ -290,7 +290,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("stationmap") {
                     StationMapScreen(client, vm.state.value.fix?.coordinate, onBack = { nav.popBackStack() }, onRoute = { name, at, to ->
                         val e = Endpoint.At(name, at)
-                        if (to) plan.route(Endpoint.Here, e) else plan.route(e, null)
+                        if (to) plan.setTo(e) else plan.setFrom(e)
                         openPlan()
                     }, onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }) { id, name, exact ->
                         nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(name)}&exact=$exact")
@@ -303,7 +303,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onPlanFromVehicle = { leg -> onBoard = leg to t.stopTime.lineName; nav.navigate("onboard") },
                         onDepartures = { p -> p.boardId?.let { id -> nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(p.name)}&exact=false") } }) { from, to ->
                         fun ep(p: io.github.elija7580.publit.data.Place) = Endpoint.At(p.name, p.coordinate)
-                        plan.route(from?.let(::ep) ?: Endpoint.Here, to?.let(::ep))
+                        when {
+                            from != null && to != null -> plan.route(ep(from), ep(to))
+                            from != null -> plan.setFrom(ep(from))
+                            to != null -> plan.setTo(ep(to))
+                        }
                         openPlan()
                     }
                 }
