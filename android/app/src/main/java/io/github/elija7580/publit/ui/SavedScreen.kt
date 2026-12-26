@@ -190,13 +190,16 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
         }
         item("trips") {
             val ts by trips.state.collectAsStateWithLifecycle()
-            val upcoming = remember(ts) { trips.upcoming() }
-            val past = remember(ts) { trips.past() }
+            val now by produceState(Instant.now()) {
+                while (true) { value = Instant.now(); delay(60_000 - value.toEpochMilli() % 60_000) }
+            }
+            val upcoming = remember(ts, now) { trips.upcoming(now) }
+            val past = remember(ts, now) { trips.past(now) }
             // No section while nothing is saved, and no explaining line (UI polish 10.12.2026, as iOS).
             if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Section(L10n.t("Upcoming trips")) {
                 upcoming.forEachIndexed { i, t ->
                     if (i > 0) Divider()
-                    RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
+                    RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { TripSession.forget(context, trips, t) }) { SavedTripRow(t, now = now) }
                 }
                 if (past.isNotEmpty() || ts.lostTime.isNotEmpty() || ts.travelLog.isNotEmpty()) {
                     if (upcoming.isNotEmpty()) Divider()

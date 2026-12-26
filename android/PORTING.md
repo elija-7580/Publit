@@ -16,6 +16,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 185 · Keine Fahrzeugsprünge zwischen Endstationen. ShapelessLinesTest mit map_trips und den Swift-Grenzen.
 - 282 · Proaktives Umplanen reserviert Budget für manuelle Suchen. PlanBudgetTest mit lokaler Antwort.
 - 342, 344 · Beim Wechsel enden alte Erinnerungen und Standortführung. Entfernen einer anderen Fahrt behält die aktive Fahrt und gemeinsame Alarme.
+- 447 · Gespeicherte Fahrten räumen beim Entfernen Erinnerungen auf und beachten die Zeitleistenwahl. RouteListTest und SavedTripDeviceTest.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
