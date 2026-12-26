@@ -140,6 +140,12 @@ object Reach {
         return leaveText(it, maxOf(0, minutes))
     }
 
+    /** SavedTripRow uses ItineraryRow.leave(always: false). Keep the day outside the countdown. */
+    fun savedLeaveText(it: Itinerary, now: java.time.Instant): String? {
+        val minutes = kotlin.math.ceil((it.startTime.epochSecond - now.epochSecond) / 60.0).toInt()
+        return if (minutes in 0..COUNTDOWN_MINUTES) leaveText(it, minutes) else null
+    }
+
     /** Streets add about 30 %, people walk about 80 m a minute. */
     fun walkMinutes(meters: Double): Int {
         if (!meters.isFinite() || meters <= 0) return 1
