@@ -101,6 +101,7 @@ import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.Train
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
+import io.github.elija7580.publit.data.RouteNotice
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -478,10 +479,13 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
                        wait: io.github.elija7580.publit.data.LongerWait.Mark? = null, via: String? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
     val tz = it.legs.firstOrNull()?.from?.tz
+    val warning = remember(it) { if (it.isCancelled) null else RouteNotice.first(it) }
+    val arrivalZone = it.legs.lastOrNull()?.to?.tz
+    val days = RouteNotice.days(it, arrivalZone)
     // Already gone (loaded with "Earlier connections"): said, and the card steps back (iOS, Publit#256).
     val departed = it.startTime.isBefore(java.time.Instant.now().minusSeconds(60))
     // An earlier departure that only waits longer (LongerWait) steps back a little.
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else if (wait != null) 0.8f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp).alpha(if (departed) 0.55f else if (wait != null && warning == null) 0.8f else 1f).clickable(onClick = onClick), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (departed) Text(L10n.t("Departed"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink.muted)
             // From your location, leaving now (GoNowView on iOS): when to set off is the first thing.
@@ -517,8 +521,11 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The day's colour before the times, so routes of different days stay apart while scrolling.
                 dayTint?.let { c -> Box(Modifier.size(8.dp).background(c, androidx.compose.foundation.shape.CircleShape)); Spacer(Modifier.width(8.dp)) }
-                Text(Fmt.time(it.startTime, tz) + " – " + Fmt.time(it.endTime, it.legs.lastOrNull()?.to?.tz),
-                    fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f),
+                val times = Fmt.time(it.startTime, tz) + " – " + Fmt.time(it.endTime, arrivalZone)
+                Text(times + if (days > 0) " +$days" else "",
+                    fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f).semantics {
+                        if (days > 0) contentDescription = times + ", " + Fmt.dayLabel(it.endTime, arrivalZone)
+                    },
                     color = if (it.isCancelled) ink.danger else ink.ink)
                 Text(Fmt.duration(it.duration), fontWeight = FontWeight.SemiBold)
             }
@@ -533,7 +540,9 @@ internal fun RouteCard(it: Itinerary, badges: List<io.github.elija7580.publit.da
             via?.let { v -> Text("◉ " + v, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             // "Longer wait: 17 min at Marienplatz" (iOS RouteNoteLine with an hourglass): a plain line,
             // the tint only in a small round plate behind the symbol (tester feedback Dec 2026).
-            if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (warning != null) Text(warning.message, color = if (warning.missed) ink.danger else ink.delay,
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            else if (wait != null && !it.isCancelled) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(22.dp).background(ink.muted.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
                     contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.HourglassEmpty, null, Modifier.size(12.dp), tint = ink.muted)

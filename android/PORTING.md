@@ -25,6 +25,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 207 · PlanResetTest prüft das Zurücksetzen unvollständiger Routen.
 - 293 · RouteMap aktualisiert Störungen bei unverändertem Schlüssel. DisruptionMapTest prüft den Wechsel.
 - 412 · Ticketzugriff im Guide und über Fahrtlink. TripTicketsTest prüft die Auswahl inklusive undatierter Pässe.
+- 208 · RouteNoticeTest prüft Anschlusswarnungen und Tageswechsel in Wien und UTC.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
