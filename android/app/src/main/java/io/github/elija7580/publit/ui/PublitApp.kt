@@ -973,7 +973,9 @@ fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, 
             while (isActive) {
                 val previous = itinerary
                 try {
-                    itinerary = if (previous != null) client.refresh(previous) else route.open(client::refresh) { time ->
+                    itinerary = if (previous != null) {
+                        io.github.elija7580.publit.data.TripStore.keepingSteps(previous, client.refresh(previous))
+                    } else route.open(client::refresh) { time ->
                         client.plan(route.from, route.to, time, false).itineraries
                     }
                 } catch (e: CancellationException) {

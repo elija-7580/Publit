@@ -521,7 +521,7 @@ Der Ausgangsvergleich ist statisch. Die Datentests verwenden lokale Beispiele un
 |---:|---|---|---|---|---|---|
 | 563 | Kartenlink teilen | `ShareViewController.swift` | `SharedPlace.kt` | teilweise | MapLink.parse und SharedPlace.resolve verarbeiten öffentliche Karten- und Kurzlinks. Swift zeigt einen Fehler mit Schließen, Compose einen kurz sichtbaren Toast. Fehleransage prüfen. | 6 · 0,5 T |
 | 564 | Deep Links | `DeepLink.swift` | `MainActivity.kt` | teilweise | Route, Stop, Alternativen und Plan werden weitergereicht. shared unterscheidet trip nicht von tickets und behandelt ticket nicht wie DeepLink.ticket. Ziele für Ticketlinks fehlen. | 6 · 0,75 T |
-| 565 | Geteilte Route | `SharedRouteView.swift` | `PublitApp.kt` | teilweise | SharedRouteScreen baut Abschnitte aus dem Link auf, aktualisiert im Vordergrund und öffnet gespeicherte Details. Ohne IDs bleibt die Suche. RunSwitchTest prüft die Fahrt-ID. Externe Links auf beiden Systemen testen. | 7 · 0,5 T |
+| 565 | Geteilte Route | `SharedRouteView.swift` | `PublitApp.kt` | teilweise | Wie keepingSteps und keepingFares behält SharedRouteScreen bei unvollständiger Aktualisierung Schritte und Preise. RouteBuilder.assemble lädt Linkteile, ohne IDs bleibt die Suche. StabilityTest prüft plan und plan_walk_steps. Externe Links auf Geräten prüfen. | 7 · 0,25 T |
 | 566 | Dateien aus anderen Apps | `PublitApp.swift` | `MainActivity.kt` | teilweise | Swift präsentiert sharedTicketFile und den Fahrplanimport. Android verarbeitet beim externen Öffnen in walletPass nur pkpass. PDF, Bild und GTFS-ZIP fehlen als Dateiziele. | 5 · 1 T |
 
 ## 21. Apple Watch (`Watch/`, Details in [watch.md](watch.md))
