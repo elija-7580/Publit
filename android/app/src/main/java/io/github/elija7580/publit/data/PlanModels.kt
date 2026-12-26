@@ -52,6 +52,8 @@ data class Leg(
     val steps: List<StepInstruction>? = null,
     /** Train number where the feed has one ("3024" for NS), see `Crowding`. */
     val tripShortName: String? = null,
+    /** Same vehicle continuing under a new line or trip ID. */
+    val interlineWithPreviousLeg: Boolean? = null,
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId

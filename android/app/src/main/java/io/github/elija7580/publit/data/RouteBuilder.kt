@@ -31,10 +31,10 @@ object RouteBuilder {
     fun make(legs: List<Leg>): Itinerary? {
         val first = legs.firstOrNull() ?: return null
         val last = legs.last()
-        val rides = legs.count { it.isTransit }
+        val changes = legs.filter { it.isTransit }.drop(1).count { it.interlineWithPreviousLeg != true }
         return Itinerary(id = "built|" + legs.joinToString("|") { "${it.mode}~${it.tripId ?: it.from.name}~${(it.scheduledStartTime ?: it.startTime).epochSecond}" },
             duration = (last.endTime.epochSecond - first.startTime.epochSecond).toInt(),
-            startTime = first.startTime, endTime = last.endTime, transfers = maxOf(0, rides - 1), legs = legs)
+            startTime = first.startTime, endTime = last.endTime, transfers = changes, legs = legs)
     }
 
     /** `route` up to (not including) leg `index`, continued with `rest`; null when it does not fit. */
