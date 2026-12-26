@@ -56,8 +56,15 @@ jobs:
           # One cache per runner. Spread the largest files across runners and reuse European feeds.
           order = ['de', 'fr', 'gb', 'it', 'es', 'pl', 'ch', 'at']
           ids = sorted(dict.fromkeys(wanted), key=lambda x: order.index(x) if x in order else len(order))
-          n = min(len(ids), 4)
-          print("matrix=" + json.dumps([{"slot": i, "areas": " ".join(ids[i::n])} for i in range(n)]))
+          # France has hundreds of archives. Give it its own runner in a full audit.
+          groups = []
+          if "fr" in ids and len(ids) > 4:
+              groups.append(["fr"])
+              ids.remove("fr")
+          n = min(len(ids), 4 - len(groups))
+          groups.extend(ids[i::n] for i in range(n))
+          print("matrix=" + json.dumps([{"slot": i, "areas": " ".join(group)}
+                                        for i, group in enumerate(groups)]))
           PY
       - run: tar -C "$RUNNER_TEMP/runners" -cf runners.tar .
       - uses: actions/upload-artifact@v4
@@ -67,7 +74,7 @@ jobs:
     if: ${{ !inputs.verify_only && (github.event_name == 'workflow_dispatch' || github.event_name == 'push') }}
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -90,6 +97,7 @@ jobs:
           (cd tools/offline && cythonize -i -3 dijkstra.py)
       - name: Compare native searches and pages with cached GTFS
         run: |
+          # Preserve the report even when one country's checks reject its candidate.
           failed=0
           cache="$RUNNER_TEMP/gtfs"
           mkdir -p "$cache"

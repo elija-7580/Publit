@@ -92,6 +92,15 @@ class BuilderTests(unittest.TestCase):
             meta, _ = b.build(AREA, [original, other], mini.FIRST, mini.DAYS)
             self.assertEqual(meta["trips"], 2)
 
+    def test_nearby_calls_with_distinct_stop_ids_retain_both_paths(self):
+        national = read(ride("a"))
+        regional = read(ride("b"), "b,1,all,,\n", tag="region")
+        regional["stops"] = regional["stops"].with_columns(
+            b.pl.col("stop_id").replace({"mue": "local-platform"}))
+        meta, sections = b.build(AREA, [national, regional], mini.FIRST, mini.DAYS)
+        self.assertEqual(meta["trips"], 2)
+        self.assertIn(b"region_local-platform", bytes(dict(sections)[2]))
+
     def test_phone_only_stops_are_not_unconditional(self):
         for rule, expected in [("1", 3), ("2", 3), ("3", 0)]:
             data = read(ride("a", pickup=rule, drop=rule))

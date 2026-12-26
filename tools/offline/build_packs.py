@@ -448,7 +448,7 @@ def without_copies(trips, times, stops, service_list):
     index = {s.tobytes(): i for i, s in enumerate(service_list)}
     keep = np.ones(len(t), bool)
     near = lambda p, q: abs(lat[p] - lat[q]) < 0.004 and abs(lon[p] - lon[q]) < 0.006
-    tags = stops["tag"].to_numpy()
+    tags, raw = stops["tag"].to_numpy(), stops["raw"].to_numpy()
     cuts = np.cumsum(t["calls"].to_numpy(), dtype=np.int64)
     calls, arrival, departure, nopick, nodrop = (times[c].to_numpy() for c in ("stop", "arr", "dep", "nopick", "nodrop"))
 
@@ -458,6 +458,11 @@ def without_copies(trips, times, stops, service_list):
         lo, hi = (cuts[i - 1] if i else 0), cuts[i]
         start, end = (cuts[j - 1] if j else 0), cuts[j]
         if hi - lo != end - start:
+            return False
+        # A nearby platform is not an alias. Dropping the calls would disconnect
+        # exact stop-ID queries in the regional feed, even on days when that stop
+        # is still used by a different line. v1 has no table for alternate IDs.
+        if any(raw[p] != raw[q] for p, q in zip(calls[lo:hi], calls[start:end])):
             return False
         # The first arrival and last departure have no passengers.
         return (np.array_equal(arrival[lo+1:hi], arrival[start+1:end]) and

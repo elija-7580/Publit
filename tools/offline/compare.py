@@ -3,6 +3,8 @@
 """Audit a newly built country against exactly the GTFS zips in its build cache. No network."""
 import argparse
 from collections import Counter
+from copy import copy
+import numpy as np
 from datetime import date
 import fnmatch
 import hashlib
@@ -72,6 +74,22 @@ def classify(net, q, rows, expected):
     return 'slower', 'investigate: optimum, copies or walk limit'
 
 
+def rounded_source(net):
+    """For diagnosis only. Change one variable in a copy of the raw GTFS graph.
+    A trip's first departure remains exact. Never use rounded times to validate a connection."""
+    diagnostic = copy(net)
+    origins = np.frombuffer(net.offset, dtype=np.int32)
+    departures = np.frombuffer(net.dep, dtype=np.int32)
+    for field in ('arr', 'dep'):
+        values = np.frombuffer(getattr(net, field), dtype=np.int32).copy()
+        for i in range(0, len(values), 250000):
+            block = values[i:i+250000]
+            first = departures[origins[net.owner[i:i+250000]]]
+            block -= (block-first) % 10
+        setattr(diagnostic, field, values)
+    return diagnostic
+
+
 def audit(net, queries, runners, pack, pages):
     native, timings = measure(runners, pack, net, queries)
     page_results, page_timings = measure(runners, pack, net, queries[:pages], pages=True)
@@ -84,6 +102,7 @@ def audit(net, queries, runners, pack, pages):
         complete, _ = measure(runners, pack, net, [queries[i] for i in differing], pages=True, full=True)
         for k, i in enumerate(differing):
             full[i] = {p: complete[p][k]['journeys'] for p in complete}
+    rounded = None
     stats, reasons, discrepancies = Counter(), Counter(), []
     for i, q in enumerate(queries):
         expected = net.solve(q)
@@ -121,6 +140,15 @@ def audit(net, queries, runners, pack, pages):
                 stats['time_limited_pages'] += 1
         if errors:
             result, reason = 'false', ', '.join(sorted(errors))
+        if reason.startswith('investigate:'):
+            if rounded is None:
+                rounded = rounded_source(net)
+            actual = (max((j['departure'] for j in rows[0]['journeys']), default=None) if q.back else
+                      min((j['arrival'] for j in rows[0]['journeys']), default=None))
+            if rounded.solve(q) == actual:
+                reason = 'v1: result reproduced by applying only 10 s rounding to GTFS'
+            else:
+                reason = 'unresolved: ' + result
         stats[result] += 1
         reasons[reason] += 1
         if result != 'agree':
