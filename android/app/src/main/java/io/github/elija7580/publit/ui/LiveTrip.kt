@@ -290,6 +290,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                                 liveRide, changeExits) { i -> show(i) }
                         }
                     }
+                    if (!overview) {
+                        val before = if (step.kind == GuideStep.Kind.WAIT) step.legIndex else
+                            it.legs.indices.firstOrNull { j -> j > step.legIndex && it.legs[j].isTransit }
+                        if (before != null) item("changeGuide") { ChangeGuideCard(it, before, here) }
+                    }
                     if (onDetails != null) item("details") {
                         Section(null) {
                             Row(Modifier.fillMaxWidth().clickable(onClick = onDetails).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -674,7 +679,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     }
 }
 
-private fun maneuverIcon(k: WalkManeuver.Kind) = when (k) {
+internal fun maneuverIcon(k: WalkManeuver.Kind) = when (k) {
     WalkManeuver.Kind.START -> Icons.AutoMirrored.Filled.DirectionsWalk
     WalkManeuver.Kind.STRAIGHT -> Icons.Filled.Straight
     WalkManeuver.Kind.SLIGHT_LEFT -> Icons.Filled.TurnSlightLeft
