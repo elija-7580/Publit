@@ -88,6 +88,72 @@ final class OfflineTimetableTests: XCTestCase {
 
     // MARK: Routes
 
+    /// Modify 32-bit words in a private copy. Sections 40 / 41 are starts / profile offsets, 50 holds the two
+    /// 14-day calendars (weekday first). The fixture itself stays identical for both apps.
+    private func variant(_ changes: (Int, Int, Int)...) throws -> OfflinePack {
+        var data = try Data(contentsOf: fixture())
+        func word(_ i: Int) -> Int { (0..<4).reduce(0) { $0 | Int(data[i + $1]) << (8 * $1) } }
+        for (section, index, value) in changes {
+            let entry = try XCTUnwrap((0..<word(12)).map { 16 + 12 * $0 }.first { word($0) == section })
+            let offset = word(entry + 4) + index * 4
+            data.replaceSubrange(offset..<(offset + 4), with: (0..<4).map { UInt8(truncatingIfNeeded: value >> (8 * $0)) })
+        }
+        let p = try OfflinePack(data: NSData(data: data))
+        try p.check()
+        return p
+    }
+
+    private func atStop(_ stop: Int) -> [OfflineRouter.Access] { [.init(stop: stop, seconds: 0, metres: 0)] }
+
+    func testOvertakingBetweenServiceDays() throws {
+        // Bus 9: Monday's last bus leaves at 30:00, duration 90 min. Tuesday's first at 06:05 takes only 25.
+        let p = try variant((40, 41, 30 * 3600), (41, 28, 6))
+        let router = OfflineRouter(pack: p), six = p.start(ofDay: 1) + 6 * 3600
+        var q = OfflineRouter.Query(from: atStop(0), to: atStop(4), time: six, maxTransfers: 0)
+        XCTAssertEqual(router.search(q).first?.arrival, six + 30 * 60)
+        q.arriveBy = true
+        q.time = six + 90 * 60
+        XCTAssertEqual(router.search(q).first?.departure, six + 5 * 60)
+    }
+
+    func testServiceDayOverlapsAndCalendarGap() throws {
+        let late = try variant((40, 42, 48 * 3600 + 1800))
+        var q = OfflineRouter.Query(from: atStop(0), to: atStop(2), time: late.start(ofDay: 2), maxTransfers: 0)
+        XCTAssertEqual(OfflineRouter(pack: late).search(q).first?.rides.first?.day, 0)
+        // Sunday 00:10 by GTFS is still Saturday in Vienna on the spring transition.
+        let early = try variant((40, 42, 600))
+        q.time = early.start(ofDay: 6) + 1800
+        q.arriveBy = true
+        XCTAssertEqual(OfflineRouter(pack: early).search(q).first?.rides.first?.day, 6)
+        // Only Monday buses and Wednesday trains. Advancing the search to Wednesday loses the first leg.
+        let gap = try variant((50, 0, 1 | (4 << 16)))
+        q = .init(from: atStop(1), to: atStop(4), time: gap.start(ofDay: 0) + 7 * 3600)
+        XCTAssertEqual(OfflineRouter(pack: gap).list(q, count: 1).journeys.first?.rides.map(\.day), [0, 2])
+    }
+
+    func testWalkCannotOverlapTheNextRide() throws {
+        // The first train leaves just 30 seconds after the bus. A walking leg lasts at least a minute.
+        let p = try variant((40, 14, 6 * 3600 + 20 * 60 + 30))
+        let six = p.start(ofDay: 0) + 6 * 3600
+        let q = OfflineRouter.Query(from: atStop(0), to: atStop(4), time: six, minTransfer: 0, pace: 0.1)
+        XCTAssertEqual(OfflineRouter(pack: p).search(q).last?.arrival, six + 95 * 60)
+    }
+
+    func testRefreshRejectsBrokenChainsAndTripsOnDaysOff() throws {
+        let route = try XCTUnwrap(plan(["time": "2027-03-22T06:55:00Z"], from: "at-valley_alm", to: "at-valley_bh")
+            .itineraries.first { $0.transfers == 1 })
+        let answers = try OfflineAnswers(pack: pack())
+        let trip = try XCTUnwrap(route.transitLegs.first?.tripId)
+        XCTAssertNil(try answers.answer(request("trip", ["tripId": String(trip.dropLast()) + "5"])), "Saturday has no bus")
+        var parts = route.id.components(separatedBy: ";")
+        let rides = parts[1].components(separatedBy: "_")
+        for chain in [rides[0] + "_broken_" + rides[1], rides[0].replacingOccurrences(of: ".0.0.2", with: ".5.0.2") + "_" + rides[1],
+                      rides[0].replacingOccurrences(of: ".0.0.2", with: ".1.0.2") + "_" + rides[1]] {
+            parts[1] = chain
+            XCTAssertNil(try answers.answer(request("refresh-itinerary", ["itineraryId": parts.joined(separator: ";")])))
+        }
+    }
+
     func testPlansWithAChange() throws {
         let res = try plan(["time": "2027-03-22T06:55:00Z"])
         let first = try XCTUnwrap(res.itineraries.first)

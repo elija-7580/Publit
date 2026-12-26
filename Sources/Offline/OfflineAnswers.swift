@@ -224,12 +224,14 @@ struct OfflineAnswers: Sendable {
         if !from.own.contains(j.access.stop) {
             legs.append(walk(from: place(from), to: place(j.access.stop), start: j.departure, seconds: j.access.seconds, metres: j.access.metres))
         }
-        for r in j.rides {
+        for (index, r) in j.rides.enumerated() {
             var leg = ride(r)
             if let last = legs.last, last.isTransit {
                 if last.to.stopId != leg.from.stopId {
                     let metres = last.to.coordinate.distance(to: leg.from.coordinate)
-                    let seconds = max(60, Int(metres * pace))
+                    let previous = j.rides[index - 1]
+                    let seconds = router.transfer(from: stop(previous.pattern, previous.alight), to: stop(r.pattern, r.board), pace: pace)
+                        ?? max(60, Int(metres * pace))
                     legs.append(walk(from: last.to, to: leg.from, start: Int(last.endTime.timeIntervalSince1970), seconds: seconds, metres: metres))
                 } else if let n = leg.tripShortName, n == last.tripShortName, n.contains(where: \.isNumber) {
                     // The same train, cut in two in the timetable: stay seated.
@@ -250,8 +252,8 @@ struct OfflineAnswers: Sendable {
 
     /// The route an ID stands for, built again (a saved trip asks for its live times every minute or two).
     private func itinerary(_ id: String) -> Itinerary? {
-        let parts = id.dropFirst(stamp.count).split(separator: ";")
-        guard parts.count == 4, let p = Int(parts[3]), p > 0 else { return nil }
+        let parts = id.dropFirst(stamp.count).split(separator: ";", omittingEmptySubsequences: false)
+        guard id.hasPrefix(stamp), parts.count == 4, let p = Int(parts[3]), p > 0, p <= 4334 else { return nil }
         let pace = Double(p) / 1000
         func end(_ s: Substring, _ name: String) -> (End, OfflineRouter.Access)? {
             let v = s.split(separator: ",")
@@ -260,13 +262,24 @@ struct OfflineAnswers: Sendable {
             return (End(point: point, name: own ? pack.string(pack.stopName[stop]) : name, stopId: own ? pack.string(pack.stopId[stop]) : nil,
                         access: [], own: own ? [stop] : []), .init(stop: stop, seconds: Int(metres * pace), metres: metres))
         }
-        let rides = parts[1].split(separator: "_").compactMap { ride -> OfflineRouter.Ride? in
-            let v = ride.split(separator: ".").compactMap { Int($0) }
-            guard v.count == 5, v[0] >= 0, v[0] < pack.patternCount, v[1] >= Int(pack.patternTrips[v[0]]), v[1] < Int(pack.patternTrips[v[0] + 1]),
-                  pack.covers(day: v[2]), v[3] >= 0, v[3] < v[4], v[4] < length(v[0]) else { return nil }
-            return .init(pattern: v[0], trip: v[1], day: v[2], board: v[3], alight: v[4])
+        var rides: [OfflineRouter.Ride] = []
+        for ride in parts[1].split(separator: "_", omittingEmptySubsequences: false) {
+            let fields = ride.split(separator: ".", omittingEmptySubsequences: false)
+            let v = fields.compactMap { Int($0) }
+            guard fields.count == 5, v.count == 5, v[0] >= 0, v[0] < pack.patternCount,
+                  v[1] >= Int(pack.patternTrips[v[0]]), v[1] < Int(pack.patternTrips[v[0] + 1]),
+                  pack.runs(service: pack.tripService[v[1]], day: v[2]), v[3] >= 0, v[3] < v[4], v[4] < length(v[0]),
+                  pack.callFlags[Int(pack.patternStops[v[0]]) + v[3]] & 1 == 0,
+                  pack.callFlags[Int(pack.patternStops[v[0]]) + v[4]] & 2 == 0 else { return nil }
+            let next = OfflineRouter.Ride(pattern: v[0], trip: v[1], day: v[2], board: v[3], alight: v[4])
+            if let last = rides.last {
+                guard let walk = router.transfer(from: stop(last.pattern, last.alight), to: stop(next.pattern, next.board), pace: pace),
+                      router.arrival(last) + walk <= router.departure(next) else { return nil }
+            }
+            rides.append(next)
         }
-        guard let from = end(parts[0], "START"), let to = end(parts[2], "END"), let first = rides.first, let last = rides.last else { return nil }
+        guard let from = end(parts[0], "START"), let to = end(parts[2], "END"), let first = rides.first, let last = rides.last,
+              from.1.stop == stop(first.pattern, first.board), to.1.stop == stop(last.pattern, last.alight) else { return nil }
         let j = OfflineRouter.Journey(access: from.1, rides: rides, egress: to.1, departure: router.departure(first) - from.1.seconds,
                                       arrival: router.arrival(last) + to.1.seconds)
         return itinerary(j, from: from.0, to: to.0, pace: pace)
@@ -274,8 +287,10 @@ struct OfflineAnswers: Sendable {
 
     /// The whole trip of a vehicle.
     private func trip(_ id: String) -> Itinerary? {
-        let v = id.dropFirst(stamp.count).split(separator: ".").compactMap { Int($0) }
-        guard v.count == 2, v[0] >= 0, v[0] < pack.tripStart.count, pack.covers(day: v[1]) else { return nil }
+        let fields = id.dropFirst(stamp.count).split(separator: ".", omittingEmptySubsequences: false)
+        let v = fields.compactMap { Int($0) }
+        guard id.hasPrefix(stamp), fields.count == 2, v.count == 2, v[0] >= 0, v[0] < pack.tripStart.count,
+              pack.runs(service: pack.tripService[v[0]], day: v[1]) else { return nil }
         let pattern = pack.pattern(ofTrip: v[0])
         let leg = ride(.init(pattern: pattern, trip: v[0], day: v[1], board: 0, alight: length(pattern) - 1))
         return Itinerary(id: id, duration: leg.duration, startTime: leg.startTime, endTime: leg.endTime, transfers: 0, legs: [leg])
@@ -309,7 +324,8 @@ struct OfflineAnswers: Sendable {
     private func calls(at stops: [Int], from time: Int, window: Int?, count: Int, modes: Set<UInt8>?) -> [(ride: OfflineRouter.Ride, time: Int)] {
         let day = pack.day(of: date(time))
         let end = time + (window ?? 24 * 3600)
-        let days = [day - 1, day, day + 1].filter { pack.covers(day: $0) }.map { ($0, pack.start(ofDay: $0)) }
+        let last = min(pack.info.days - 1, pack.day(of: date(max(time, end))) + 1)
+        let days = (max(0, day - 2)...last).map { ($0, pack.start(ofDay: $0)) }
         var found: [(ride: OfflineRouter.Ride, time: Int)] = []
         for s in stops {
             for c in Int(pack.stopCalls[s])..<Int(pack.stopCalls[s + 1]) {

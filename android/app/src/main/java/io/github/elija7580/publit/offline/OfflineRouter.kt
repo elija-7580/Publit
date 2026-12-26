@@ -48,6 +48,21 @@ class OfflineRouter(val pack: OfflinePack) {
     fun arrival(r: Ride): Long = pack.startOfDay(r.day) + seconds(r.trip, r.alight, 0)
     fun departure(r: Ride): Long = pack.startOfDay(r.day) + seconds(r.trip, r.board, 1)
 
+    /** Rendering and searching must reserve the same time for a walk, even with no change margin. */
+    private fun walk(edge: Int, pace: Double) = max(60, (pack.transferMetres[edge] * pace).toInt())
+
+    fun transfer(from: Int, to: Int, pace: Double): Int? {
+        if (from == to) return 0
+        // Older files could list a walk only in the reverse direction, or differ by one metre.
+        fun oneWay(a: Int, b: Int): Int? {
+            for (c in pack.transferStart[a] until pack.transferStart[a + 1]) if (pack.transferStop[c] == b) return walk(c, pace)
+            return null
+        }
+        val forward = oneWay(from, to)
+        val backward = oneWay(to, from)
+        return if (forward != null && backward != null) minOf(forward, backward) else forward ?: backward
+    }
+
     // Search
 
     private class Day(val day: Int, val start: Int)
@@ -58,12 +73,12 @@ class OfflineRouter(val pack: OfflinePack) {
         var count = 0
             private set
 
-        fun add(parent: Int, pattern: Int, trip: Int, day: Int, board: Int, alight: Int, access: Int): Int {
-            val at = count * WIDTH
+        fun add(parent: Int, pattern: Int, trip: Int, day: Int, board: Int, alight: Int, access: Int, slot: Int = -1): Int {
+            val at = (if (slot >= 0) slot else count) * WIDTH
             if (at + WIDTH > data.size) data = data.copyOf(data.size * 2)
             data[at] = parent; data[at + 1] = pattern; data[at + 2] = trip; data[at + 3] = day
             data[at + 4] = board; data[at + 5] = alight; data[at + 6] = access
-            return count++
+            return if (slot >= 0) slot else count++
         }
 
         fun parent(i: Int) = data[i * WIDTH]
@@ -90,14 +105,17 @@ class OfflineRouter(val pack: OfflinePack) {
      * The best journeys for the time asked, one per number of rides that arrives earlier than fewer rides do
      * (searching by arrival: leaves later).
      */
-    fun search(q: Query): List<Journey> {
+    fun search(q: Query, daysAhead: Int = 0): List<Journey> {
         // Time runs backwards for "arrive by": every time is negated, the calls of a pattern are read from the end.
         val back = q.arriveBy
         val today = pack.day(q.time)
-        // Yesterday's trips can still run past midnight, and a long journey goes on tomorrow (or began yesterday).
-        val days = (if (back) listOf(today, today - 1, today - 2) else listOf(today - 1, today, today + 1))
-            .filter { pack.covers(it) }.map { Day(it, (pack.startOfDay(it) - q.time).toInt()) }
-        if (days.isEmpty()) return emptyList()
+        // Include 48:xx trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
+        val lo = max(0, today - if (back) max(2, daysAhead) else 2)
+        val hi = minOf(pack.info.days - 1, today + if (back) 1 else max(1, daysAhead))
+        if (lo > hi) return emptyList()
+        val days = (lo..hi).map { Day(it, (pack.startOfDay(it) - q.time).toInt()) }
+            .let { if (back) it.asReversed() else it }
+        val gap = (1 until days.size).minOfOrNull { abs(days[it].start - days[it - 1].start) } ?: Int.MAX_VALUE
 
         val n = pack.stopCount
         val arrived = IntArray(n) { FAR }      // getting off a ride
@@ -110,7 +128,7 @@ class OfflineRouter(val pack: OfflinePack) {
         val toWalk = IntArray(n) { -1 }
         targets.forEachIndexed { i, t -> if (toWalk[t.stop] < 0 || t.seconds < targets[toWalk[t.stop]].seconds) toWalk[t.stop] = i }
 
-        var marked = Numbers()
+        val marked = Numbers()
         val isMarked = BooleanArray(n)
         sources.forEachIndexed { i, a ->
             if (a.seconds < ready[a.stop]) {
@@ -156,40 +174,60 @@ class OfflineRouter(val pack: OfflinePack) {
                 val calls = pack.patternStops[p + 1] - first
                 val from = queued[p]
                 queued[p] = -1
-                var trip = -1; var tripStart = 0; var tripDay = 0; var boarded = 0; var parent = -1
-                for (i in from until calls) {
-                    val position = if (back) calls - 1 - i else i
-                    val s = pack.callStop[first + position]
-                    val flags = pack.callFlags[first + position]
-                    if (trip >= 0 && flags and (if (back) 1 else 2) == 0) {
-                        val t = time(tripStart, trip, position, leaving = false)
-                        if (t < arrived[s] && t < best) {
-                            arrived[s] = t
-                            val label = labels.add(parent, p, trip, tripDay, if (back) position else boarded, if (back) boarded else position, -1)
-                            if (reachedLabel[s] < 0) reached.add(s)
-                            reachedLabel[s] = label
-                            val k = toWalk[s]
-                            if (k >= 0 && t + targets[k].seconds < best) {
-                                best = t + targets[k].seconds
-                                roundBest = Hit(label, k)
+                // The builder excludes overtaking *within* a service day. Across midnight, an express
+                // starting today can pass yesterday's 24:xx bus. Keep separate scans only for overlapping spans.
+                val firstTrip = pack.patternTrips[p]
+                val end = pack.patternTrips[p + 1]
+                if (firstTrip >= end || from >= calls - 1) continue
+                val begin = pack.tripStart[firstTrip]
+                val finish = seconds(end - 1, calls - 1, 0)
+                val separate = finish - begin >= gap
+                for (index in 0 until (if (separate) days.size else 1)) {
+                    if (separate) {
+                        val start = days[index].start
+                        if (if (back) start + begin > 0 || -(start + finish) >= best else start + finish < 0 || start + begin >= best) continue
+                    }
+                    var trip = -1; var tripStart = 0; var tripDay = 0; var boarded = 0; var parent = -1
+                    for (i in from until calls) {
+                        val position = if (back) calls - 1 - i else i
+                        val s = pack.callStop[first + position]
+                        val flags = pack.callFlags[first + position]
+                        if (trip >= 0 && flags and (if (back) 1 else 2) == 0) {
+                            val t = time(tripStart, trip, position, leaving = false)
+                            if (t < arrived[s] && t < best) {
+                                arrived[s] = t
+                                // Parents always belong to earlier rounds. Reuse this round's slot on improvement.
+                                val label = labels.add(parent, p, trip, tripDay, if (back) position else boarded,
+                                    if (back) boarded else position, -1, reachedLabel[s])
+                                if (reachedLabel[s] < 0) reached.add(s)
+                                reachedLabel[s] = label
+                                val k = toWalk[s]
+                                if (k >= 0 && t + targets[k].seconds < best) {
+                                    best = t + targets[k].seconds
+                                    roundBest = Hit(label, k)
+                                }
                             }
                         }
-                    }
-                    // An earlier trip of the same pattern, from here on.
-                    if (isMarked[s] && i < calls - 1 && flags and (if (back) 2 else 1) == 0 && ready[s] < best &&
-                        (trip < 0 || ready[s] <= time(tripStart, trip, position, leaving = true)) &&
-                        earliest(p, position, ready[s], days, back, next) &&
-                        (trip < 0 || next.time < time(tripStart, trip, position, leaving = true))) {
-                        trip = next.trip; tripStart = next.start; tripDay = next.day; boarded = position
-                        parent = readyLabel[s]
+                        // An earlier trip of the same pattern, from here on.
+                        if (isMarked[s] && i < calls - 1 && flags and (if (back) 2 else 1) == 0 && ready[s] < best &&
+                            (trip < 0 || ready[s] <= time(tripStart, trip, position, leaving = true)) &&
+                            earliest(p, position, ready[s], days, if (separate) index else -1, back, next) &&
+                            // Equal departure times can still have different downstream arrivals.
+                            (trip < 0 || next.time < time(tripStart, trip, position, leaving = true) ||
+                                (next.day == tripDay && (if (back) next.trip > trip else next.trip < trip)))) {
+                            trip = next.trip; tripStart = next.start; tripDay = next.day; boarded = position
+                            parent = readyLabel[s]
+                        }
                     }
                 }
             }
             roundBest?.let { found += it }
 
+            if (round >= q.maxTransfers) break
+
             // Changing: at the same stop, or on foot to one nearby.
             for (m in 0 until marked.size) isMarked[marked[m]] = false
-            marked = Numbers()
+            marked.clear()
             for (x in 0 until reached.size) {
                 val s = reached[x]
                 val label = reachedLabel[s]
@@ -200,9 +238,9 @@ class OfflineRouter(val pack: OfflinePack) {
                     readyLabel[other] = label
                     if (!isMarked[other]) { isMarked[other] = true; marked.add(other) }
                 }
-                reach(s, t + q.minTransfer)
+                reach(s, t + max(0, q.minTransfer))
                 for (c in pack.transferStart[s] until pack.transferStart[s + 1]) {
-                    reach(pack.transferStop[c], t + max(q.minTransfer, (pack.transferMetres[c] * q.pace).toInt()))
+                    reach(pack.transferStop[c], t + max(q.minTransfer, walk(c, q.pace)))
                 }
             }
             for (x in 0 until reached.size) reachedLabel[reached[x]] = -1
@@ -226,14 +264,14 @@ class OfflineRouter(val pack: OfflinePack) {
     private class Trip { var trip = 0; var day = 0; var start = 0; var time = 0 }
 
     /** The first trip of a pattern that can be boarded at a call from `notBefore` on (backwards: the last to arrive there). */
-    private fun earliest(p: Int, position: Int, notBefore: Int, days: List<Day>, back: Boolean, into: Trip): Boolean {
+    private fun earliest(p: Int, position: Int, notBefore: Int, days: List<Day>, index: Int, back: Boolean, into: Trip): Boolean {
         val first = pack.patternTrips[p]
         val count = pack.patternTrips[p + 1] - first
-        var found = false
-        for (x in days.indices) {
+        for (x in (if (index < 0) days.indices else index..index)) {
             val d = days[x]
             fun time(k: Int): Int =
                 if (back) -(d.start + seconds(first + count - 1 - k, position, 0)) else d.start + seconds(first + k, position, 1)
+            if (count > 1 && time(count - 1) < notBefore) continue
             var low = 0
             var high = count
             while (low < high) {
@@ -242,17 +280,15 @@ class OfflineRouter(val pack: OfflinePack) {
             }
             while (low < count) {
                 val t = time(low)
-                if (found && t >= into.time) break
                 val trip = if (back) first + count - 1 - low else first + low
                 if (pack.runs(pack.tripService[trip], d.day)) {
                     into.trip = trip; into.day = d.day; into.start = d.start; into.time = t
-                    found = true
-                    break
+                    return true
                 }
                 low++
             }
         }
-        return found
+        return false
     }
 
     /** The trips of a pattern that leave a call from `time` on, on one service day, in order, with their times. */
@@ -290,17 +326,13 @@ class OfflineRouter(val pack: OfflinePack) {
         var edge: Long? = null
         var all = emptyList<Journey>()
         var step = q
-        val day = pack.day(q.time)
         for (i in 0 until count * 4) {
-            val hits = search(step)
-            if (hits.isEmpty()) {
-                // A search looks to the end of the next day (back: to the start of the day before the last).
-                val next = pack.day(step.time) + if (q.arriveBy) -2 else 2
-                if (all.isNotEmpty() || abs(next - day) > daysAhead || !pack.covers(next)) break
-                step = step.copy(time = pack.startOfDay(if (q.arriveBy) next + 1 else next))
-                frontier = step.time
-                continue
+            var hits = search(step)
+            // Do not advance the start: the first leg might leave tonight and connect after the gap.
+            if (hits.isEmpty() && all.isEmpty() && daysAhead > (if (q.arriveBy) 2 else 1)) {
+                hits = search(step, daysAhead)
             }
+            if (hits.isEmpty()) break
             if (edge == null) edge = if (q.arriveBy) hits.maxOf { it.departure } else hits.minOf { it.arrival }
             val tight = hits.map { tightened(it, step) }
             step = step.copy(time = if (q.arriveBy) tight.maxOf { it.arrival } - 1 else tight.minOf { it.departure } + 1)
