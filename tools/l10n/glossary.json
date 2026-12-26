@@ -625,5 +625,34 @@
       "https://www.trafikverket.se/vara-projekt/projekt-i-orebro-lan/orebro-sodra-sakerhetshojande-atgarder/",
       "https://www.vasttrafik.se/globalassets/media/dokument/styrelsehandlingar-och-protokoll/moten-2021/mote-17-december/nr-13.1-remiss-flexibla-hallplatser.pdf#page=14"
     ]
+  },
+  "el": {
+    "transfer / change": "μετεπιβίβαση",
+    "change (edit)": "Αλλαγή",
+    "track": "γραμμή",
+    "platform": "αποβάθρα",
+    "bus bay": "διάδρομος αναχώρησης",
+    "stop": "στάση",
+    "station": "σταθμός",
+    "departure": "αναχώρηση",
+    "delay": "καθυστέρηση",
+    "cancelled": "δεν εκτελείται",
+    "cancellation": "ματαίωση δρομολογίου",
+    "onward connection": "ανταπόκριση",
+    "route / connection": "διαδρομή",
+    "ticket": "εισιτήριο",
+    "live times": "ώρες σε πραγματικό χρόνο",
+    "ride": "δρομολόγιο",
+    "_sources": [
+      "https://telematics.oasa.gr/",
+      "https://www.hellenictrain.gr/organosi-taksidiou/oroi-kanonismoi/oroi-metaforas/",
+      "https://www.hellenictrain.gr/eisitiria-kartes/eisitiria/eniaio-eisitirion/",
+      "https://www.ktelmacedonia.gr/gr/departure_lines/list/",
+      "https://www.stasy.gr/επικοινωνία/συνήθεις-ερωτήσεις-faq/",
+      "https://support.apple.com/el-gr/guide/watch/apd8d0b9c582/watchos"
+    ],
+    "complications": "πολυπλοκότητες",
+    "commute": "καθημερινή διαδρομή",
+    "address": "πληθυντικός ευγενείας"
   }
 }

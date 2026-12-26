@@ -1420,7 +1420,7 @@
     "el": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Πήγαινέ με στο ${place} με το ${applicationName}"
+      "value": "Πήγαινέ με προς ${place} με το ${applicationName}"
      }
     },
     "hu": {
