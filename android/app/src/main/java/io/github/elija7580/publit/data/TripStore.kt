@@ -192,16 +192,11 @@ class TripStore(dir: File) {
 
     @Synchronized fun setFollowLive(id: String, on: Boolean) = set(trips.map { if (it.id == id) it.copy(followLive = on) else it })
 
-    /** Replace the stored route with a fresh real-time version. */
-    @Synchronized fun update(id: String, with: Itinerary) = set(trips.map { if (it.id == id) it.copy(itinerary = with, refreshedAt = Instant.now()) else it })
-
-    /**
-     * The same, but only while the trip still holds the route with the ID `expected` (the one a live refresh was asked
-     * for). False when the trip is gone or holds another route by now (rerouted, or refreshed meanwhile).
-     */
-    @Synchronized fun updateIfCurrent(id: String, expected: String, with: Itinerary): Boolean {
-        if (trip(id)?.itinerary?.id != expected) return false
-        update(id, with)
+    /** A built trip keeps its ID when its parts change. Compare the whole requested snapshot under the lock. */
+    @Synchronized fun updateIfCurrent(id: String, expected: Itinerary, with: Itinerary): Boolean {
+        if (trip(id)?.itinerary != expected) return false
+        val fresh = keepingSteps(expected, keepingFares(expected, with))
+        set(trips.map { if (it.id == id) it.copy(itinerary = fresh, refreshedAt = Instant.now()) else it })
         return true
     }
 
@@ -222,6 +217,25 @@ class TripStore(dir: File) {
 
     companion object {
         const val LIVE_LEAD = 30 * 60L
+
+        /** A smaller live response can omit fares. Keep the saved products and their leg indices together. */
+        internal fun keepingFares(old: Itinerary, fresh: Itinerary): Itinerary {
+            if (fresh.fareTransfers != null || old.fareTransfers == null || old.legs.size != fresh.legs.size) return fresh
+            return fresh.copy(fareTransfers = old.fareTransfers, legs = fresh.legs.mapIndexed { i, leg ->
+                leg.copy(fareTransferIndex = old.legs[i].fareTransferIndex, effectiveFareLegIndex = old.legs[i].effectiveFareLegIndex)
+            })
+        }
+
+        /** Without the original shape, a refreshed walk could lead straight across a river. */
+        internal fun keepingSteps(old: Itinerary, fresh: Itinerary): Itinerary {
+            if (old.legs.size != fresh.legs.size) return fresh
+            return fresh.copy(legs = fresh.legs.mapIndexed { i, leg ->
+                val prior = old.legs[i]
+                if (leg.isTransit || prior.isTransit) return@mapIndexed leg
+                val restore = leg.legGeometry?.mapPoints.orEmpty().size < 2 && prior.legGeometry?.mapPoints.orEmpty().size >= 2
+                leg.copy(steps = leg.steps ?: prior.steps, legGeometry = if (restore) prior.legGeometry else leg.legGeometry)
+            })
+        }
 
         /** Same vehicles from the same stops on the same scheduled times. */
         fun matchKey(it: Itinerary): String {

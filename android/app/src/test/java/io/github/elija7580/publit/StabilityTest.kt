@@ -3,17 +3,25 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.data.DelayHistory
+import io.github.elija7580.publit.data.EncodedPolyline
+import io.github.elija7580.publit.data.FareTransfer
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.LastConnection
 import io.github.elija7580.publit.data.LateTrains
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.PlanResponse
+import io.github.elija7580.publit.data.RoutePart
+import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.data.TripStore
+import kotlinx.serialization.json.JsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.nio.file.Files
 import java.time.Instant
 import java.time.LocalDateTime
@@ -36,16 +44,61 @@ class StabilityTest {
         val t = s.save(ride("old"), "A", "B")
         // The live refresh was asked for "old"; meanwhile the traveller switched to another connection.
         s.reroute(t.id, ride("new"), "C")
-        assertFalse(s.updateIfCurrent(t.id, "old", ride("old", delayMin = 5)))
+        assertFalse(s.updateIfCurrent(t.id, t.itinerary, ride("old", delayMin = 5)))
         assertEquals("new", s.trip(t.id)?.itinerary?.id)
         assertEquals("C", s.trip(t.id)?.fromName)
         // Still the route that was asked for: the fresh times are taken.
-        assertTrue(s.updateIfCurrent(t.id, "new", ride("new", delayMin = 3)))
+        assertTrue(s.updateIfCurrent(t.id, ride("new"), ride("new", delayMin = 3)))
         assertEquals(t0.plusSeconds(13 * 60), s.trip(t.id)?.itinerary?.startTime)
         // A trip removed meanwhile does not come back.
         s.remove(t.id)
-        assertFalse(s.updateIfCurrent(t.id, "new", ride("new")))
+        assertFalse(s.updateIfCurrent(t.id, ride("new", delayMin = 3), ride("new")))
         assertTrue(s.trips.isEmpty())
+    }
+
+    @Test fun aSecondAnswerForTheOldPartCannotReplaceTheFirst() {
+        val s = store()
+        val route = ride("built|bus").copy(builtFrom = listOf(RoutePart("A", 0, 1)))
+        val t = s.save(route, "A", "B")
+        val fresh = route.copy(builtFrom = listOf(RoutePart("A2", 0, 1)))
+        assertTrue(s.updateIfCurrent(t.id, route, fresh))
+        assertFalse(s.updateIfCurrent(t.id, route, route))
+        assertEquals(fresh, s.trip(t.id)?.itinerary)
+    }
+
+    private fun fixture(name: String) = TransitousClient().json.decodeFromString(
+        PlanResponse.serializer(), File("../../Tests/Fixtures/$name.json").readText()).itineraries.first()
+
+    // ReliabilityTests.swift: the same simulated compact live responses.
+    @Test fun liveRefreshKeepsTheSavedFares() {
+        val route = fixture("plan")
+        val fare = FareTransfer(effectiveFareLegProducts = JsonArray(emptyList()))
+        val old = route.copy(fareTransfers = listOf(fare), legs = route.legs.map {
+            if (it.isTransit) it.copy(fareTransferIndex = 0) else it
+        })
+        val merged = TripStore.keepingFares(old, route)
+        assertEquals(1, merged.fareTransfers?.size)
+        assertEquals(old.legs.mapNotNull { it.fareTransferIndex }, merged.legs.mapNotNull { it.fareTransferIndex })
+        assertEquals(old, TripStore.keepingFares(route, old))
+    }
+
+    @Test fun liveRefreshKeepsTheWalkPath() {
+        val old = fixture("plan_walk_steps")
+        val walks = old.legs.indices.filter { !old.legs[it].isTransit }
+        assertTrue(walks.isNotEmpty())
+        val fresh = old.copy(legs = old.legs.map {
+            if (it.isTransit) it else it.copy(legGeometry = EncodedPolyline(), steps = null)
+        })
+        assertEquals(2, fresh.legs[walks.first()].mapPath.size)
+        val merged = TripStore.keepingSteps(old, fresh)
+        for (i in walks) {
+            assertEquals(old.legs[i].mapPath, merged.legs[i].mapPath)
+            assertNotNull(merged.legs[i].steps)
+        }
+        val s = store()
+        val t = s.save(old, "A", "B")
+        assertTrue(s.updateIfCurrent(t.id, old, fresh))
+        assertEquals(merged, s.trip(t.id)?.itinerary)
     }
 
     @Test fun changesFromTwoThreadsAreAllKeptAndTheFileStaysReadable() {

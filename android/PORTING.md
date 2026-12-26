@@ -33,6 +33,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 355 · TilePager löst die Sperre auch bei Abbruch. TripTilesTest prüft leere und kombinierte Etappen.
 - 367, 482 · Umstiegshilfe mit Schalter und Karte. ChangeGuideTest prüft drei aufgezeichnete Routen.
 - 372, 377, 378 · GuideSearchTest prüft Umstieg und Ersatzwege. Zusatzsuchen nutzen PlanBudget.extra, Wechsel zeigt den Zeitvergleich.
+- 565 · StabilityTest prüft parallel eintreffende Aktualisierungen sowie fehlende Schritte und Preise im Guide und in geteilten Routen.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

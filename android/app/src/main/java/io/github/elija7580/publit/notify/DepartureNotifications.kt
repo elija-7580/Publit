@@ -89,7 +89,7 @@ object DepartureNotifications {
         } catch (e: CancellationException) { throw e } catch (_: Exception) { null } ?: return
         synchronized(app.trips) {
             if (current(app, id, Instant.now()) != trip) return
-            app.trips.updateIfCurrent(id, trip.itinerary.id, fresh)
+            app.trips.updateIfCurrent(id, trip.itinerary, fresh)
         }
         TripChangeAlert.follow(app, id, trip.itinerary, fresh)
         TripNotifications.followLeave(app, trip, trip.copy(itinerary = fresh))
