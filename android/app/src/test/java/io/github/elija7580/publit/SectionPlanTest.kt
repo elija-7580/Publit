@@ -9,6 +9,7 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.PlanVia
+import io.github.elija7580.publit.data.RouteBuilder
 import io.github.elija7580.publit.data.RouteOptions
 import io.github.elija7580.publit.data.SectionMode
 import io.github.elija7580.publit.data.SectionOptions
@@ -90,6 +91,7 @@ class SectionPlanTest {
         assertEquals(listOf("CAR", "RAIL"), r.legs.map { it.mode })
         assertEquals(time(3), r.startTime)
         assertEquals(time(55), r.endTime)
+        assertEquals(listOf("T1-40"), RouteBuilder.refreshIds(r))
     }
 
     @Test fun anotherChoiceOrModeSearchesWhatFollowsAgain() = runBlocking {

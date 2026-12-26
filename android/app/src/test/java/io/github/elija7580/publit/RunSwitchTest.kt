@@ -10,6 +10,7 @@ import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.RideCheck
+import io.github.elija7580.publit.data.RouteBuilder
 import io.github.elija7580.publit.data.RunSwitch
 import io.github.elija7580.publit.data.StopTime
 import org.junit.Assert.assertEquals
@@ -101,11 +102,17 @@ class RunSwitchTest {
         assertTrue(RunSwitch.confirms(ride, s))
         assertFalse(RunSwitch.confirms(u1(13.0, "U1-13"), s))
         val new = RunSwitch.follow(it, 1, ride, "U1-4", from, to, null)!!
-        assertEquals(listOf("SUBWAY", "WALK"), new.legs.map { l -> l.mode })
-        assertEquals(time(14.0), new.legs[1].startTime)
+        assertEquals(listOf("WALK", "SUBWAY", "WALK"), new.legs.map { l -> l.mode })
+        assertEquals(time(4.0), new.legs[0].endTime)
+        assertEquals("U1-4", new.legs[1].tripId)
+        assertEquals(time(14.0), new.legs[2].startTime)
         assertEquals(time(19.0), new.endTime)
-        val ref = OnBoardPlan.decodeId(new.id)!!
-        assertEquals("U1-4", ref.tripId); assertEquals("plan-1", ref.rest); assertEquals(2, ref.first)
+        val ref = OnBoardPlan.Ref("U1-4", 0, 5)
+        val rideId = OnBoardPlan.encodeId(ref)
+        assertEquals(listOf(rideId), RouteBuilder.refreshIds(new))
+        val fresh = OnBoardPlan.refreshed(ref, route("trip", listOf(u1(4.0, "U1-4"))), null)!!
+        val again = RouteBuilder.refreshed(new, mapOf(rideId to fresh))!!
+        assertEquals(new.legs.map { l -> l.startTime }, again.legs.map { l -> l.startTime })
     }
 
     @Test fun restKeepsThePlannedChangeUnlessClearlyFaster() {
@@ -122,6 +129,7 @@ class RunSwitchTest {
         assertEquals("d", RunSwitch.rest(listOf(same, muchSooner), ride, it, 1)?.id)
         val new = RunSwitch.follow(it, 1, ride, "U1-4", 0, 5, muchSooner)!!
         assertEquals("B-16b", new.legs.last().tripId)
-        assertEquals("d", OnBoardPlan.decodeId(new.id)!!.rest)
+        assertEquals(time(26.0), new.endTime)
+        assertEquals(listOf(OnBoardPlan.encodeId(OnBoardPlan.Ref("U1-4", 0, 5)), "d"), RouteBuilder.refreshIds(new))
     }
 }
