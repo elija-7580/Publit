@@ -81,6 +81,10 @@ object PlatformGrouping {
         return stopTimes.filter { key(it) == platform }
     }
 
+    /** Share the board the rider is looking at. The lines tab deliberately spans all platforms. */
+    fun forBoard(stopTimes: List<StopTime>, selection: String?, mode: Mode) =
+        if (mode == Mode.LINES) stopTimes else departures(stopTimes, selection)
+
     fun lines(list: List<StopTime>): List<StopTime> {
         val order = ModeGroup.entries
         return list.distinctBy { SavedLine.key(it) }.sortedWith { a, b ->
