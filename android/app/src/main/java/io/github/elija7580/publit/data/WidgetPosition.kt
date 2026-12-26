@@ -4,6 +4,7 @@
 package io.github.elija7580.publit.data
 
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.location.Fix
 
 /**
  * Which position the "Departures nearby" widget uses (Publit-Android#102).
@@ -12,7 +13,7 @@ import io.github.elija7580.publit.core.LatLon
  * "only while using the app" gets no position there (Android 10 and later; Publit asks for nothing more).
  * The widget used to answer that with "Location needed", as if the permission were missing. Now that
  * text is left for the case that access really is not granted. With access and no fix, the widget uses
- * the position of its last load, as long as the app's process still has it (it is kept in memory only,
+ * a recent position from the last load for under 30 minutes (it is kept in memory only,
  * never written to disk), and otherwise asks for a tap. Pure, unit-tested (`WidgetPositionTest`).
  */
 object WidgetPosition {
@@ -29,6 +30,20 @@ object WidgetPosition {
         /** `fresh` is false for the position of an earlier load: distances from it would be wrong, so none are shown. */
         data class Use(val coordinate: LatLon, val fresh: Boolean) : Choice
     }
+
+    /** OneShotLocator: wait for a fresh fix, then allow an older one without displaying distances.
+     * Android reports elapsed time since boot, unaffected by clock or time-zone changes. */
+    const val WAIT_MS = 8_000L
+    private const val FRESH_NANOS = 120L * 1_000_000_000
+    private const val USABLE_NANOS = 30L * 60 * 1_000_000_000
+
+    fun fresh(fix: Fix?, now: Long): Boolean =
+        fix != null && fix.coordinate.isValid && fix.elapsedNanos > 0 && now - fix.elapsedNanos in 0L until FRESH_NANOS
+
+    fun latest(now: Long, first: Fix?, second: Fix?): Fix? =
+        listOfNotNull(first, second)
+            .filter { it.coordinate.isValid && it.elapsedNanos > 0 && now - it.elapsedNanos in 0L until USABLE_NANOS }
+            .maxByOrNull { it.elapsedNanos }
 
     fun choose(granted: Boolean, fresh: LatLon?, last: LatLon?, servicesOn: Boolean = true): Choice = when {
         !granted -> Choice.NoAccess

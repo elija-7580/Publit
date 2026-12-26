@@ -18,6 +18,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 342, 344 · Beim Wechsel enden alte Erinnerungen und Standortführung. Entfernen einer anderen Fahrt behält die aktive Fahrt und gemeinsame Alarme.
 - 447 · Gespeicherte Fahrten räumen beim Entfernen Erinnerungen auf und beachten die Zeitleistenwahl. RouteListTest und SavedTripDeviceTest.
 - 532 · Neue Gleise und Ausfälle lösen nach angenommenem Refresh lokale Meldungen aus. TripChangesTest mit plan_walk_steps.
+- 545 · Widget prüft Alter und Berechtigung vor der Standortnutzung. WidgetPositionTest prüft beide Grenzen und Cache-Zeit.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

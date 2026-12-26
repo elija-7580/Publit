@@ -5,6 +5,9 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.WidgetPosition
 import io.github.elija7580.publit.data.WidgetPosition.Choice
+import io.github.elija7580.publit.location.Fix
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,6 +18,19 @@ import org.junit.Test
 class WidgetPositionTest {
     private val vienna = LatLon(48.20849, 16.37208)
     private val graz = LatLon(47.07071, 15.4395)
+
+    @Test fun oneShotLocatorAgeLimitsAreExclusive() {
+        val now = 4_000_000_000_000L
+        fun ago(seconds: Long) = Fix(vienna, 10f, now - seconds * 1_000_000_000L, "last-gps")
+        assertTrue(WidgetPosition.fresh(ago(119), now))
+        assertFalse(WidgetPosition.fresh(ago(120), now))
+        assertEquals(ago(1_799), WidgetPosition.latest(now, null, ago(1_799)))
+        assertEquals(null, WidgetPosition.latest(now, ago(1_800), ago(-1)))
+        // A load at the deadline does not reset the timestamp of a cached fix.
+        assertEquals(null, WidgetPosition.latest(now + 1_000_000_000L, ago(1_799), null))
+        assertEquals(ago(1), WidgetPosition.latest(now, ago(900).copy(coordinate = graz), ago(1)))
+        assertEquals(ago(90), WidgetPosition.latest(now, ago(90), ago(1).copy(coordinate = LatLon(91.0, 0.0))))
+    }
 
     @Test fun withoutAccessTheWidgetAsksForIt() {
         assertEquals(Choice.NoAccess, WidgetPosition.choose(granted = false, fresh = null, last = null))
