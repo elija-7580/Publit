@@ -68,6 +68,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, onBack: () -> Unit, detailsFirst: Boolean = false,
                     onPlanFromVehicle: ((io.github.elija7580.publit.data.Leg, String) -> Unit)? = null,
+                    quickTicket: @Composable (SavedTrip, Instant) -> Unit = { _, _ -> },
                     tickets: @Composable (SavedTrip) -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
@@ -114,7 +115,7 @@ fun SavedTripScreen(client: TransitousClient, store: TripStore, tripId: String, 
     var details by remember { mutableStateOf(openedOnDetails) }
     if (state.activeId == tripId && !details) { LiveTripScreen(client, store, trip, error, onBack, onDetails = { details = true }, tickets = { tickets(trip) },
         failedAt = failedAt, loading = loading, onRefresh = { scope.launch { store.trip(tripId)?.let { t -> load(t) } } },
-        onPlanFromVehicle = onPlanFromVehicle); return }
+        quickTicket = { quickTicket(trip, it) }, onPlanFromVehicle = onPlanFromVehicle); return }
     if (details && !openedOnDetails) androidx.activity.compose.BackHandler { details = false }
     // Wish #45: the same connection at another time opens as a new route over this one, to save or start.
     var shifted by remember(tripId) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }

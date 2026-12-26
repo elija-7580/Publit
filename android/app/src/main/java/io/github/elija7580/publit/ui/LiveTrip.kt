@@ -58,6 +58,7 @@ import kotlin.math.*
 @Composable
 fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, error: String?, onBack: () -> Unit,
                    onDetails: (() -> Unit)? = null, tickets: (@Composable () -> Unit)? = null,
+                   quickTicket: @Composable (Instant) -> Unit = {},
                    failedAt: Instant? = null, loading: Boolean = false, onRefresh: (() -> Unit)? = null,
                    onPlanFromVehicle: ((Leg, String) -> Unit)? = null) {
     val ink = LocalInk.current
@@ -328,6 +329,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                     L10n.t(if (overview || picked != null) "Back to now" else "Trip overview")) {
                     if (overview || picked != null) { picked = null; overview = false } else overview = true
                 }
+                Spacer(Modifier.width(8.dp))
+                quickTicket(now)
                 Spacer(Modifier.width(8.dp))
                 Box {
                     RoundKey(Icons.Filled.MoreHoriz, L10n.t("More")) { menu = true }
