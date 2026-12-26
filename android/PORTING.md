@@ -15,6 +15,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 386 · Unlesbare Codes zeigen einen Hinweis. TicketCodeImageTest übernimmt den EAN-Fall aus WatchCodeImageTests.
 - 185 · Keine Fahrzeugsprünge zwischen Endstationen. ShapelessLinesTest mit map_trips und den Swift-Grenzen.
 - 282 · Proaktives Umplanen reserviert Budget für manuelle Suchen. PlanBudgetTest mit lokaler Antwort.
+- 342, 344 · Beim Wechsel enden alte Erinnerungen und Standortführung. Entfernen einer anderen Fahrt behält die aktive Fahrt und gemeinsame Alarme.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
