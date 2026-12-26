@@ -107,10 +107,9 @@ class RunSwitchTest {
         assertEquals("U1-4", new.legs[1].tripId)
         assertEquals(time(14.0), new.legs[2].startTime)
         assertEquals(time(19.0), new.endTime)
-        val ref = OnBoardPlan.Ref("U1-4", 0, 5)
-        val rideId = OnBoardPlan.encodeId(ref)
+        val rideId = OnBoardPlan.rideId("U1-4", 0, 5)
         assertEquals(listOf(rideId), RouteBuilder.refreshIds(new))
-        val fresh = OnBoardPlan.refreshed(ref, route("trip", listOf(u1(4.0, "U1-4"))), null)!!
+        val fresh = OnBoardPlan.refreshed(rideId, route("trip", listOf(u1(4.0, "U1-4"))))!!
         val again = RouteBuilder.refreshed(new, mapOf(rideId to fresh))!!
         assertEquals(new.legs.map { l -> l.startTime }, again.legs.map { l -> l.startTime })
     }
@@ -130,6 +129,6 @@ class RunSwitchTest {
         val new = RunSwitch.follow(it, 1, ride, "U1-4", 0, 5, muchSooner)!!
         assertEquals("B-16b", new.legs.last().tripId)
         assertEquals(time(26.0), new.endTime)
-        assertEquals(listOf(OnBoardPlan.encodeId(OnBoardPlan.Ref("U1-4", 0, 5)), "d"), RouteBuilder.refreshIds(new))
+        assertEquals(listOf("ride:0:5:U1-4", "d"), RouteBuilder.refreshIds(new))
     }
 }

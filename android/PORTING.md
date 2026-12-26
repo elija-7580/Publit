@@ -27,6 +27,19 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 412 · Ticketzugriff im Guide und über Fahrtlink. TripTicketsTest prüft die Auswahl inklusive undatierter Pässe.
 - 208 · RouteNoticeTest prüft Anschlusswarnungen und Tageswechsel in Wien und UTC.
 - 296 · DirectModeTest übernimmt die drei direkten Wege aus StreetComparisonTests und prüft die Übergabe an Karten-Apps.
+- 173 · #458 als laufende Meldung pro Abfahrt mit separatem Alarm und /trip-Aktualisierung. OnBoardPlanTest prüft die Grenzen.
+- 319, 565 · Zusammengesetzte Routen behalten ihre Abschnitte auch beim Teilen. RouteBuilderTest und RunSwitchTest prüfen Wiederherstellung und Fallback.
+- 360, 375 · RideEstimateTest prüft gezählte Halte und GPS-Alter. Ein geschätzter Hinweis lässt den Zeitalarm bestehen. Tunnel und gesperrtes Display sind Gerätetests.
+- 355 · TilePager löst die Sperre auch bei Abbruch. TripTilesTest prüft leere und kombinierte Etappen.
+- 367, 482 · Umstiegshilfe mit Schalter und Karte. ChangeGuideTest prüft drei aufgezeichnete Routen.
+- 372, 377, 378 · GuideSearchTest prüft Umstieg und Ersatzwege. Zusatzsuchen nutzen PlanBudget.extra, Wechsel zeigt den Zeitvergleich.
+- 565 · StabilityTest prüft parallel eintreffende Aktualisierungen sowie fehlende Schritte und Preise im Guide und in geteilten Routen.
+- 358 · LiveTripTextTest prüft Auffrischung, Energiesparmodus und die Grenze von 25 s.
+- 362–365, 379 · GuideDetailsTest prüft Einstiegsdistanz, Ausgang, Erinnerung und markierten Ausstieg. Der Guide öffnet Fahrt- und Fahrzeugdetails.
+- 379 · Fahrtaktionen bleiben aus geteilten Routen erreichbar. OnBoardPlanTest prüft das Beenden ohne Einfluss auf eine andere aktive Fahrt.
+- 370, 371 · GuideCueDelayTest und GuideCueSpeakerTest prüfen Abbiegen, Priorität und Abbruch der Ansage.
+- 361, 369 · TripTraceTest und StationExitsTest prüfen Linienfortschritt, GPS-Abstand und identischen Ausgang auf Karte und Weg.
+- 359 · GuideCameraTest prüft Folgen, Schwenken und Rückkehr. Zusätzliche Fußwege nutzen PlanBudget.extra. Die Übersichtstaste steht bei den Kartentasten, damit der Titel Platz behält.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

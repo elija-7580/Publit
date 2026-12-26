@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,9 +61,18 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                    onDetails: (() -> Unit)? = null, tickets: (@Composable () -> Unit)? = null,
                    quickTicket: @Composable (Instant) -> Unit = {},
                    failedAt: Instant? = null, loading: Boolean = false, onRefresh: (() -> Unit)? = null,
+                   onOpenTrip: (TripTarget) -> Unit,
                    onPlanFromVehicle: ((Leg, String) -> Unit)? = null) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
+    if (trip.itinerary.legs.isEmpty()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+            EmptyState(L10n.t("No connections found."), Icons.Filled.Route)
+            InkButton(L10n.t("End trip"), Modifier.fillMaxWidth()) { TripSession.stop(ctx, store, trip) }
+        }
+        return
+    }
     val app = ctx.applicationContext as io.github.elija7580.publit.PublitApplication
     val prefs = remember { ctx.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE) }
     var voice by remember { mutableStateOf(prefs.getBoolean("guideVoice", false)) }
@@ -79,7 +89,9 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
 
     val it = trip.itinerary
     // A recent, precise fix only: an old one would put you at the wrong stop.
-    val here = fix?.takeIf { f -> (f.accuracy ?: 0f) < 200f }?.coordinate
+    val age = fix?.let { io.github.elija7580.publit.location.LocationRepository.ageSeconds(it) }
+    val here = fix?.takeIf { RideEstimate.usableFix(age, it.accuracy, riding = false) }?.coordinate
+    val onBoard = fix?.takeIf { RideEstimate.usableFix(age, it.accuracy, riding = true) }?.coordinate
     val steps = remember(it) { TripGuide.steps(it) }
     // #431: a ride you said you are still in stays the stage (no fix needed); `holdTick` redraws after a tap.
     var holdTick by remember { mutableStateOf(0) }
@@ -89,15 +101,21 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     LaunchedEffect(live, heldLeg) {
         if (TripGuide.holdOver(steps, live, heldLeg)) { io.github.elija7580.publit.data.AboardHold.release(prefs, trip.id); holdTick++ }
     }
-    var picked by remember { mutableStateOf<Int?>(null) }
-    var overview by remember { mutableStateOf(false) }
+    var picked by remember(trip.id, it.routeKey, steps) { mutableStateOf<Int?>(null) }
+    var overview by remember(trip.id, it.routeKey) { mutableStateOf(false) }
     LaunchedEffect(live) { picked?.let { p -> if (p <= live) picked = null } }
     // A stage picked by hand may no longer exist after a new route ("Switch") or a live refresh with fewer legs.
     val index = (picked ?: live).coerceIn(0, steps.lastIndex)
     val step = steps[index]
     val leg = it.legs[step.legIndex]
-    // On board your own fix (laid onto the line) says where you are; else the clock does.
-    val rideFix = if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) RideLead.position(leg, now, here) else null
+    val estimate by io.github.elija7580.publit.notify.GetOffAlerts.estimate.collectAsState()
+    fun positionOf(l: Leg): RideEstimate.Result {
+        val pos = TripGuide.ridePosition(l, now, onBoard)
+        if (pos.fromGps) return RideEstimate.Result(pos.progress, RideEstimate.Basis.GPS)
+        return estimate?.takeIf { it.tripId == trip.id && it.key == RideLead.key(l) }?.result
+            ?: RideEstimate.Result(pos.progress, if (l.realTime) RideEstimate.Basis.LIVE_TIMES else RideEstimate.Basis.TIMETABLE)
+    }
+    val rideFix = if (step.kind == GuideStep.Kind.RIDE || step.kind == GuideStep.Kind.WAIT) positionOf(leg) else null
     val ride = rideFix?.progress
     val check = if (index == live) TripGuide.check(step, it, now, here, fix?.accuracy?.toDouble() ?: 50.0) else TripGuide.Check.FINE
     val risk = if (index == live && SmartRouting.isEnabled) SmartRouting.changeAtRisk(it, now) else null
@@ -122,7 +140,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // Nothing wrong and walking to a ride: one quiet look from here whether another stop or an earlier
     // vehicle arrives clearly sooner (iOS FasterWay, Publit#110). Asked once per walk, not as you move;
     // what is shown is decided on every redraw, so a route that has left or no longer beats the trip drops out.
-    val fasterKey = if (index == live && wrongMessage == null && here != null && TripAlternative.worthLooking(step, it, now)) "${trip.id}|${step.id}" else ""
+    val fasterKey = if (index == live && wrongMessage == null && here != null && TripAlternative.worthLooking(step, it, now)) "${trip.id}|${it.routeKey}|${step.id}" else ""
     var fasterLook by remember { mutableStateOf("" to emptyList<Itinerary>()) }
     LaunchedEffect(fasterKey) {
         if (fasterKey.isEmpty() || fasterKey == fasterLook.first) return@LaunchedEffect
@@ -131,7 +149,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         fasterLook = fasterKey to emptyList()
         val found = try {
             val o = RouteOptions.load(prefs)
-            client.plan(from, dest.coordinate, null, false, o.maxWalkMinutes * 60, options = o).itineraries
+            GuideSearch.routes(client, GuideSearch(from, null, null), dest.coordinate, o)
         } catch (e: kotlinx.coroutines.CancellationException) {
             // The walk ended meanwhile: the next walk, or this one again, may ask anew.
             fasterLook = "" to emptyList()
@@ -144,8 +162,31 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val fasterWays = if (fasterKey.isNotEmpty() && fasterLook.first == fasterKey) TripAlternative.faster(fasterLook.second, it, now) else emptyList()
     // Each cue once: a short vibration, and the words: read out by TalkBack when it is on (Publit#300),
     // otherwise spoken when spoken directions are on.
-    val announced = remember { HashSet<String>() }
-    val cue = if (index == live) TripGuide.cue(step, it, now, ride) else null
+    val liveWalk = index == live && !overview && step.kind == GuideStep.Kind.WALK
+    val exitVersion by StationExits.version.collectAsState()
+    val plannedWalk = remember(leg, step.kind, overview, exitVersion) {
+        if (step.kind == GuideStep.Kind.WALK && !overview) WalkRoute(leg) else null
+    }
+    val plannedPos = plannedWalk?.livePosition(here, liveWalk)
+    val detourKey = if (liveWalk && leg.mode == "WALK" && plannedPos == null && here != null)
+        GuideCamera.detourKey(here, leg.to.coordinate) else null
+    var detour by remember(trip.id, step.id, detourKey?.first) { mutableStateOf<Leg?>(null) }
+    LaunchedEffect(detourKey) {
+        val target = detourKey?.first ?: return@LaunchedEffect
+        val from = here ?: return@LaunchedEffect
+        detour = try {
+            PlanBudget.extra {
+                client.streetRoutes(from, target, null, false, "WALK").asSequence()
+                    .mapNotNull { r -> r.legs.singleOrNull() }
+                    .firstOrNull { l -> l.mode == "WALK" && l.to.coordinate.distanceTo(target) < 100 }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { null } // keep the straight-line estimate and external map action
+    }
+    val walkRoute = remember(plannedWalk, detour) { detour?.let(::WalkRoute) ?: plannedWalk }
+    val walkPos = walkRoute?.livePosition(here, liveWalk)
+    val announced = remember(trip.id, it.routeKey) { HashSet<String>() }
+    val cue = if (index == live) TripGuide.cue(step, it, now, ride, walk = walkRoute, position = walkPos) else null
     val cueView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(cue?.key) {
         val c = cue ?: return@LaunchedEffect
@@ -177,19 +218,15 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
 
     // On board (your fix lies on the line) your own dot is the vehicle: a second, estimated marker
     // beside it (straight between stops, or from the timetable) only looks like another bus (iOS 7104c05).
-    val vehicle = if (step.kind == GuideStep.Kind.RIDE && rideFix != null && !rideFix.fromGps) TripProgress.position(rideFix.progress, leg.allStops, leg.legGeometry?.mapPoints.orEmpty()) else null
+    val vehicle = if (index == live && step.kind == GuideStep.Kind.RIDE && rideFix != null && !rideFix.fromGps) TripProgress.position(rideFix.progress, leg.allStops, leg.legGeometry?.mapPoints.orEmpty()) else null
     val shown: Int? = if (overview) null else index
     fun show(i: Int?) { if (i == null) overview = true else { overview = false; picked = if (i == live) null else i } }
 
     var turnMap by remember { mutableStateOf(prefs.getBoolean("guideTurnMap", false)) }
     // On a walk you are on: the next turn over the map, and "Follow my location" after moving the map (iOS #66).
-    val liveWalk = index == live && !overview && step.kind == GuideStep.Kind.WALK
-    val walkRoute = remember(leg, liveWalk) { if (liveWalk) WalkRoute(leg) else null }
-    val walkPos = walkRoute?.livePosition(here, true)
     val nextTurn = walkPos?.let { p -> walkRoute.maneuvers.getOrNull(p.index + 1)?.let { m -> m to p.toNext } }
-    var movedByHand by remember { mutableStateOf(false) }
-    var recenter by remember { mutableStateOf(0) }
-    LaunchedEffect(index, overview) { movedByHand = false }
+    var movedByHand by remember(trip.id, it.routeKey, step.id, overview, liveWalk) { mutableStateOf(false) }
+    var requested by remember(trip.id, it.routeKey, step.id, overview, liveWalk) { mutableStateOf(false) }
     val heading by io.github.elija7580.publit.location.rememberHeading()
     // Layout A (iOS #170): the stage card and, under it, the next change, always in view; the stage strip is gone,
     // the timeline in the sheet shows every stage and change.
@@ -201,7 +238,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // Tiles (iOS Publit#353): start, each ride, each change, arrival; the ride and change cards under the stage card are gone.
     val tiles = remember(steps) { TripTile.tiles(steps) }
     val liveRide: TripProgress? = if (steps[live].kind != GuideStep.Kind.RIDE) null
-        else if (steps[live] == step) ride else RideLead.position(it.legs[steps[live].legIndex], now, here)?.progress
+        else if (steps[live] == step) ride else positionOf(it.legs[steps[live].legIndex]).progress
     val sheet = rememberBottomSheetScaffoldState()
     val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
@@ -228,7 +265,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             note = if (r.origin.getOff) L10n.f("Get off at %@", r.origin.name) else null,
                             onKeep = { io.github.elija7580.publit.notify.RerouteStore.dismiss(trip.id) })
                     } else if (wrongMessage != null) item("wrong") {
-                        AlternativesCard(client, store, trip, wrongMessage, risk?.incoming?.to?.coordinate ?: here)
+                        AlternativesCard(client, store, trip, wrongMessage, here,
+                            incoming = risk?.incoming?.takeIf { check == TripGuide.Check.FINE && !cancelled })
                     } else if (fasterWays.isNotEmpty()) item("faster") {
                         AlternativesCard(client, store, trip, L10n.t("Faster"), here, offered = fasterWays)
                     }
@@ -250,15 +288,15 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                     if (!overview) item("stage") {
                         Section(null) {
                             when (step.kind) {
-                                GuideStep.Kind.WALK -> WalkStage(it, step.legIndex, trip.toName, now, here, index == live) {
+                                GuideStep.Kind.WALK -> WalkStage(it, step.legIndex, trip.toName, now, here, index == live, detour) {
                                     // Wish #49 (Publit#322): the way on the map. On the walk you are on the map follows
                                     // you and turns with you (the menu's "Turn the map with you"); the sheet goes down.
                                     overview = false
-                                    if (index == live) { turnMap = true; prefs.edit().putBoolean("guideTurnMap", true).apply(); movedByHand = false; recenter++ }
+                                    if (index == live) { turnMap = true; prefs.edit().putBoolean("guideTurnMap", true).apply(); movedByHand = false; requested = true }
                                     sheetScope.launch { sheet.bottomSheetState.partialExpand() }
                                 }
                                 GuideStep.Kind.WAIT -> WaitStage(it, step.legIndex, now)
-                                GuideStep.Kind.RIDE -> RideStage(it, step.legIndex, now, ride ?: TripProgress.NotStarted, rideFix?.fromLastFix == true)
+                                GuideStep.Kind.RIDE -> RideStage(it, step.legIndex, now, ride ?: TripProgress.NotStarted, rideFix?.basis ?: RideEstimate.Basis.TIMETABLE, onOpenTrip)
                                 GuideStep.Kind.ARRIVE -> ArriveStage(it, trip.toName, now, here) { TripSession.stop(ctx, store, trip) }
                             }
                             if (step.kind == GuideStep.Kind.WAIT || step.kind == GuideStep.Kind.RIDE) tickets?.invoke()
@@ -272,6 +310,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             TripLineDiagram(it, steps, live, shown, trip.toName,
                                 liveRide, changeExits) { i -> show(i) }
                         }
+                    }
+                    if (!overview) {
+                        val before = if (step.kind == GuideStep.Kind.WAIT) step.legIndex else
+                            it.legs.indices.firstOrNull { j -> j > step.legIndex && it.legs[j].isTransit }
+                        if (before != null) item("changeGuide") { ChangeGuideCard(it, before, here) }
                     }
                     if (onDetails != null) item("details") {
                         Section(null) {
@@ -288,22 +331,25 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     ) { inner ->
         Box(Modifier.fillMaxSize()) {
             GuideMap(it, steps, live, shown, vehicle, if (index == live) here else null, mapBase,
-                follow = if (turnMap && index == live && here != null && heading != null && step.kind == GuideStep.Kind.WALK) here to heading!! else null, modifier = Modifier.fillMaxSize(), bottomInset = peek,
-                // Walking navigation: on the walk you are on and near its path the map goes with you;
-                // every other stage starts on its own place (the change, the ride), not on you.
-                walkWith = if (liveWalk && walkPos != null && !turnMap && !movedByHand) here else null,
-                recenter = recenter, onUserMove = { movedByHand = true })
+                exit = walkRoute?.exitDoor, detour = detour, modifier = Modifier.fillMaxSize(), bottomInset = peek,
+                tracking = here?.takeIf { liveWalk && (walkPos != null || requested || turnMap) },
+                heading = heading.takeIf { liveWalk && turnMap }, panned = movedByHand,
+                onUserMove = { if (liveWalk) movedByHand = true })
             Column(Modifier.statusBarsPadding().padding(top = 60.dp, start = 8.dp, end = 8.dp).fillMaxWidth()) {
                 nextTurn?.let { (m, meters) -> TurnCard(maneuverIcon(m.kind), meters, m.instruction(walkTarget(it, step.legIndex, trip.toName))) }
                 Column(Modifier.align(Alignment.End).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RoundKey(if (overview || picked != null) Icons.Filled.MyLocation else Icons.Filled.Route,
+                        L10n.t(if (overview || picked != null) "Back to now" else "Trip overview"), active = overview) {
+                        if (overview || picked != null) { picked = null; overview = false } else overview = true
+                    }
                     // Spoken directions, the same switch as in the menu.
                     RoundKey(if (voice) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                        L10n.t(if (voice) "Turn off spoken directions" else "Turn on spoken directions")) {
+                        L10n.t(if (voice) "Turn off spoken directions" else "Turn on spoken directions"), active = voice) {
                         voice = !voice; prefs.edit().putBoolean("guideVoice", voice).apply()
                         if (!voice) io.github.elija7580.publit.notify.GuideVoice.stop() else cue?.let { c -> io.github.elija7580.publit.notify.GuideVoice.say(ctx, c.text) }
                     }
-                    if (liveWalk && !turnMap && movedByHand && here != null)
-                        RoundKey(Icons.Filled.NearMe, L10n.t("Follow my location")) { recenter++; movedByHand = false }
+                    if (liveWalk && movedByHand && here != null)
+                        RoundKey(Icons.Filled.NearMe, L10n.t("Follow my location")) { requested = true; movedByHand = false }
                 }
             }
             // Looking at another stage or the whole trip: one tap back to where you are (as on iOS).
@@ -315,7 +361,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 }
             }
             Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RoundKey(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Minimize"), onBack)
+                RoundKey(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Minimize"), onClick = onBack)
                 Spacer(Modifier.width(8.dp))
                 // The destination takes all the room up to the keys on the right; it was cut at half the width
                 // ("Flughafen M…") because an empty spacer shared the space with it (Publit#245).
@@ -325,16 +371,14 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                RoundKey(if (overview || picked != null) Icons.Filled.MyLocation else Icons.Filled.Route,
-                    L10n.t(if (overview || picked != null) "Back to now" else "Trip overview")) {
-                    if (overview || picked != null) { picked = null; overview = false } else overview = true
-                }
-                Spacer(Modifier.width(8.dp))
                 quickTicket(now)
                 Spacer(Modifier.width(8.dp))
                 Box {
                     RoundKey(Icons.Filled.MoreHoriz, L10n.t("More")) { menu = true }
                     DropdownMenu(menu, { menu = false }) {
+                        if (onDetails != null) DropdownMenuItem(text = { Text(L10n.t("Route details")) },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
+                            onClick = { menu = false; onDetails() })
                         DropdownMenuItem(text = { Text(L10n.t(if (voice) "Turn off spoken directions" else "Turn on spoken directions")) },
                             leadingIcon = { Icon(if (voice) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, null) },
                             onClick = {
@@ -343,7 +387,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                             })
                         DropdownMenuItem(text = { Text(L10n.t(if (turnMap) "Stop turning the map" else "Turn the map with you")) },
                             leadingIcon = { Icon(Icons.Filled.Explore, null) },
-                            onClick = { menu = false; turnMap = !turnMap; prefs.edit().putBoolean("guideTurnMap", turnMap).apply() })
+                            onClick = { menu = false; turnMap = !turnMap; movedByHand = false; requested = turnMap; prefs.edit().putBoolean("guideTurnMap", turnMap).apply() })
                         listOf("muted" to "Transit", "standard" to "Standard", "satellite" to "Satellite").forEach { (k, t) ->
                             DropdownMenuItem(text = { Text(L10n.t(t)) }, leadingIcon = { Icon(Icons.Filled.Map, null) },
                                 trailingIcon = { if (mapBase == k) Icon(Icons.Filled.Check, null) },
@@ -375,9 +419,9 @@ private fun TurnCard(icon: androidx.compose.ui.graphics.vector.ImageVector, mete
 }
 
 @Composable
-private fun RoundKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun RoundKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Surface(onClick = onClick, shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(44.dp)) {
+    Surface(onClick = onClick, shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(48.dp).semantics { if (active != null) selected = active }) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, label) }
     }
 }
@@ -433,12 +477,15 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
     val pager = rememberPagerState(initialPage = (shownTile ?: -1) + 1) { tiles.size + 1 }
     val scope = rememberCoroutineScope()
     var auto by remember { mutableStateOf(false) }
-    LaunchedEffect(shownTile) {
+    LaunchedEffect(shownTile, tiles.size) {
         val wanted = (shownTile ?: -1) + 1
-        if (pager.currentPage != wanted) { auto = true; pager.animateScrollToPage(wanted); auto = false }
+        if (pager.currentPage != wanted) {
+            auto = true
+            try { pager.animateScrollToPage(wanted) } finally { auto = false }
+        }
     }
-    LaunchedEffect(pager.settledPage) {
-        if (auto) return@LaunchedEffect
+    LaunchedEffect(pager.settledPage, pager.isScrollInProgress) {
+        if (auto || pager.isScrollInProgress) return@LaunchedEffect
         val t = pager.settledPage - 1
         if (t < 0) { if (shown != null) onShow(null) }
         else if (t != shownTile) tiles.getOrNull(t)?.let { tile -> onShow(tile.step(live)) }
@@ -452,6 +499,7 @@ private fun TilePager(steps: List<GuideStep>, tiles: List<TripTile>, it: Itinera
         val border by androidx.compose.animation.animateColorAsState(if (selected) ink.ink.copy(alpha = 0.35f) else ink.hairline, label = "tileBorder")
         Row(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(ink.surface)
             .border(1.dp, border, RoundedCornerShape(22.dp))
+            .semantics { this.selected = selected }
             .clickable { scope.launch { pager.animateScrollToPage(page) } }
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .then(if (done) Modifier.alpha(0.55f) else Modifier),
@@ -573,21 +621,23 @@ private fun HeadingRow(bearing: Double, title: String) {
 }
 
 @Composable
-private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: Instant, here: LatLon?, isLive: Boolean, onShowOnMap: () -> Unit = {}) {
+private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: Instant, here: LatLon?, isLive: Boolean, detour: Leg?, onShowOnMap: () -> Unit = {}) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
-    val leg = it.legs[legIndex]
+    val leg = detour ?: it.legs[legIndex]
     val target = walkTarget(it, legIndex, destination)
     val next = it.legs.drop(legIndex + 1).firstOrNull { l -> l.isTransit }
     // Exit numbers of underground stations ("Take exit B2") arrive from OpenStreetMap a moment later.
     val exitsLoaded by produceState(false, it.id) { value = StationExits.load(it) }
-    val route = remember(leg, exitsLoaded) { WalkRoute(leg) }
+    val version by StationExits.version.collectAsState()
+    val route = remember(leg, exitsLoaded, version) { WalkRoute(leg) }
     val pos = route.livePosition(here, isLive)
     val pace = if ((leg.distance ?: 0.0) > 0) leg.duration / leg.distance!! else 1 / 1.3
-    // Away from the planned path: straight-line distance (no Apple Maps detour on Android).
+    // While a detour loads or if it fails, show the estimate to the actual stop.
     val away = isLive && here != null && pos == null
     val remaining = pos?.remaining ?: if (away) here!!.distanceTo(leg.to.coordinate) * 1.3 else leg.distance ?: route.length * route.scale
-    val walkSeconds = (remaining * pace).toInt()
+    val atStop = GuideDetails.atStop(next != null, pos != null || away, remaining)
+    val walkSeconds = if (atStop) 0 else (remaining * pace).toInt()
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // A stretch by bike or car shows and names its own way of getting there (Publit#308).
@@ -597,7 +647,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
         // A tap shows the way on the map (Publit#322, iOS `liveWalkOnMap`).
         Row(Modifier.clickable(onClickLabel = L10n.t("Show on map"), onClick = onShowOnMap).heightIn(min = 44.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(Fmt.distance(remaining) + " · " + Fmt.duration(max(60, walkSeconds)), color = ink.muted, fontWeight = FontWeight.SemiBold)
+            Text(if (atStop) L10n.t("Board here") else Fmt.distance(remaining) + " · " + Fmt.duration(max(60, walkSeconds)), color = ink.muted, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.width(6.dp))
             Icon(Icons.Filled.Map, null, Modifier.size(16.dp), tint = ink.ink)
         }
@@ -609,9 +659,9 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
             }
             platformChange(n.from)?.let { c -> Text(io.github.elija7580.publit.data.PlatformWord.f(n.mode, "Platform changed (was %@)", c.second), color = ink.delay, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             val spare = n.startTime.epochSecond - now.epochSecond - walkSeconds
-            if (spare < 60 && n.startTime > now) Text(L10n.t("Walk faster to make it."), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            if (!atStop && spare < 60 && n.startTime > now) Text(L10n.t("Walk faster to make it."), color = ink.delay, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             // No second start needed: walk, wait and ride are one trip (tester feedback, 2 Dec 2026; iOS build 132).
-            if (isLive && remaining > 50) Text(L10n.t("At the stop, Publit switches to the ride by itself."), color = ink.muted, fontSize = 13.sp)
+            if (isLive && !atStop) Text(L10n.t("At the stop, Publit switches to the ride by itself."), color = ink.muted, fontSize = 13.sp)
         }
     }
     val bearing = if (away) PathGeometry.bearing(here!!, leg.to.coordinate) else route.bearing(pos?.along ?: 0.0)
@@ -653,7 +703,7 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     }
 }
 
-private fun maneuverIcon(k: WalkManeuver.Kind) = when (k) {
+internal fun maneuverIcon(k: WalkManeuver.Kind) = when (k) {
     WalkManeuver.Kind.START -> Icons.AutoMirrored.Filled.DirectionsWalk
     WalkManeuver.Kind.STRAIGHT -> Icons.Filled.Straight
     WalkManeuver.Kind.SLIGHT_LEFT -> Icons.Filled.TurnSlightLeft
@@ -690,7 +740,7 @@ private fun WaitStage(it: Itinerary, legIndex: Int, now: Instant) {
         CrowdingLine(leg)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex == legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
-        Text(listOf(L10n.f("%lld stops", max(leg.allStops.size - 1, 1)), Fmt.duration(leg.duration), L10n.f("Get off at %@", CityPrefix.short(leg.to.name, city))).joinToString(" · "), color = ink.muted, fontSize = 15.sp)
+        WaitStageDetails(it, legIndex, now)
     }
 }
 
@@ -704,7 +754,7 @@ private fun ChangeLine(c: SmartRouting.Change) {
 }
 
 @Composable
-private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: TripProgress, fromLastFix: Boolean = false) {
+private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: TripProgress, basis: RideEstimate.Basis, onOpenTrip: (TripTarget) -> Unit) {
     val ink = LocalInk.current
     val leg = it.legs[legIndex]
     val stops = leg.allStops
@@ -727,7 +777,8 @@ private fun RideStage(it: Itinerary, legIndex: Int, now: Instant, progress: Trip
             else -> null
         }?.let { Text(it, color = ink.muted, fontSize = 15.sp) }
         LinearProgressIndicator(progress = { value.toFloat().coerceIn(0f, 1f) }, color = lineStroke(leg, ink.dark), trackColor = ink.fill, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
-        Text(L10n.t(if (fromLastFix) "Estimated from your last location and the stop times." else if (leg.realTime) "Position estimated from live stop times." else "Position estimated from the timetable."), color = ink.muted, fontSize = 13.sp)
+        RideBasisLine(basis)
+        RideStageDetails(it, legIndex, now, onOpenTrip)
         SmartRouting.changes(it).firstOrNull { c -> c.outgoingIndex > legIndex }?.let { c -> ChangeLine(c) }
         leg.alerts.orEmpty().take(2).forEach { a -> Text(a.headerText, color = ink.delay, fontSize = 13.sp) }
     }
@@ -762,42 +813,51 @@ private fun ArriveStage(it: Itinerary, destination: String, now: Instant, here: 
  * or your position as the yellow dot. Frames the stage shown, or the whole trip.
  */
 @Composable
-private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, vehicle: LatLon?, here: LatLon?, base: String, follow: Pair<LatLon, Double>? = null, modifier: Modifier,
-                     walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null,
+private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, vehicle: LatLon?, here: LatLon?, base: String, modifier: Modifier,
+                     exit: StationEntrance?, detour: Leg?, tracking: LatLon?, heading: Double?, panned: Boolean,
+                     onUserMove: (() -> Unit)? = null,
                      bottomInset: androidx.compose.ui.unit.Dp = 0.dp) {
     val ink = LocalInk.current
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
     val done = if (ink.dark) Color(0xFF5A6B80) else Color(0xFFB7CDE6)
-    val liveLeg = steps[live].legIndex
-    val content = remember(it.routeKey, ink.dark, liveLeg, vehicle, here) {
-        val lines = it.legs.mapIndexed { i, l ->
-            val color = when { i < liveLeg -> done; l.isTransit -> lineStroke(l, ink.dark); else -> ahead }
-            MapContent.Line(l.mapPath, color, if (l.isTransit) 6f else 4f)
+    val paths = remember(it) { it.legs.map { leg -> leg.mapPath } }
+    val content = remember(it, ink.dark, live, shown, vehicle, here, exit, detour) {
+        val current = steps[live]
+        val trace = TripTrace.Progress(current.legIndex, current.kind, vehicle ?: here)
+        val lines = buildList {
+            it.legs.forEachIndexed { i, l ->
+                val part = if (detour != null && current.legIndex == i) TripTrace.Parts(emptyList(), detour.mapPath)
+                    else TripTrace.split(paths[i], i, trace)
+                val width = if (l.isTransit) 6f else 4f
+                if (part.done.size > 1) add(MapContent.Line(part.done, done, width))
+                if (part.ahead.size > 1) add(MapContent.Line(part.ahead, if (l.isTransit) lineStroke(l, ink.dark) else ahead, width))
+            }
         }
         val dots = ArrayList<MapContent.Dot>()
+        val stage = shown?.let { k -> steps[k] }
+        if (stage != null && stage.kind in listOf(GuideStep.Kind.WAIT, GuideStep.Kind.RIDE)) {
+            val ride = it.legs[stage.legIndex]
+            val stops = ride.allStops
+            stops.forEachIndexed { k, stop ->
+                val edge = k == 0 || k == stops.lastIndex
+                if (stop.coordinate.isValid) dots += MapContent.Dot(stop.coordinate, Color.White, lineStroke(ride, ink.dark),
+                    if (edge) 14f else 9f, if (edge) 3.5f else 2.5f)
+            }
+        }
         it.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
         dots += MapContent.Dot(it.legs.first().from.coordinate, Color.White, ink.ink, 14f, 3f)
         dots += MapContent.Dot(it.legs.last().to.coordinate, ink.ink, Color.White, 18f, 3f)
+        exit?.let { door -> dots += MapContent.Dot(door.coordinate, ink.ink, ink.onInk, 20f, 2f,
+            label = door.label?.let { L10n.f("Take exit %@", it) }, labelBold = true) }
         here?.let { p -> dots += MapContent.Dot(p, ahead, Color.White, 16f, 3f) }
         vehicle?.let { p -> dots += MapContent.Dot(p, Color(0xFFFFC21A), ink.ink, 18f, 3f) }
         // Closed stretches and alerts on the way (Dec 2026, DisruptionMarks).
         DisruptionMarks.add(MapContent(lines, dots), io.github.elija7580.publit.data.DisruptionMap.of(it), ink)
     }
     // Moved on about 20 m: the walking camera catches up (not on every fix).
-    val walkKey = walkWith?.let { p -> Math.round(p.lat * 5000) to Math.round(p.lon * 5000) }
-    val camera = remember(it.routeKey, shown, follow, recenter, walkKey) {
-        if (follow != null) MapCamera.Follow(follow.first, follow.second)
-        else if (walkWith != null) MapCamera.Around(walkWith, 300.0)
-        // "Follow my location" after moving the map by hand on a walk: back to where you are.
-        else if (recenter > 0 && here != null) MapCamera.Around(here, 300.0)
-        else if (shown == null) MapCamera.Fit(it.legs.flatMap { l -> l.mapPath + listOf(l.from.coordinate, l.to.coordinate) })
-        else {
-            val step = steps[shown]; val l = it.legs[step.legIndex]
-            if (step.kind == GuideStep.Kind.ARRIVE) MapCamera.Around(l.to.coordinate, 300.0)
-            // A change or the first boarding: the stop where you get on, wherever you are.
-            else if (step.kind == GuideStep.Kind.WAIT) MapCamera.Around(l.from.coordinate, 400.0)
-            else MapCamera.Fit(l.mapPath + listOf(l.from.coordinate, l.to.coordinate))
-        }
+    val walkKey = tracking?.let { p -> Math.round(p.lat * 5000) to Math.round(p.lon * 5000) }
+    val camera = remember(it, shown, live, heading, panned, walkKey, detour) {
+        GuideCamera.choose(it, shown?.let { k -> steps[k] }, shown == live, tracking, heading, panned, detour)
     }
     PublitMap(content, camera, modifier, L10n.t("Trip overview"), base = base, onUserMove = onUserMove, bottomInset = bottomInset)
 }

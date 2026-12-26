@@ -18,9 +18,11 @@ import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
+import io.github.elija7580.publit.data.OnBoardPlan
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.TripStatus
 import io.github.elija7580.publit.data.platformChange
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 /**
@@ -30,7 +32,7 @@ import java.time.Instant
  */
 object TripNotifications {
     private const val REMINDERS = "reminders"
-    private const val LIVE = "live"
+    internal const val LIVE = "live"
     const val EXTRA_TRIP = "trip"
     const val EXTRA_LINK = "link"
     private const val PREFS = "publit.reminders"
@@ -97,11 +99,14 @@ object TripNotifications {
         return fire
     }
     /** The get-off alert by location: now, under the same key as the clock reminder, which it replaces. */
-    fun postGetOffNow(ctx: Context, leg: Leg, body: String, tripId: String?) {
-        cancel(ctx, getOffKey(leg))
+    fun postGetOffNow(ctx: Context, leg: Leg, body: String, tripId: String?, estimated: Boolean = false) {
+        // A signal stop can fool the count. Its early alert must not replace the clock or a later GPS alert.
+        val key = getOffKey(leg)
+        if (!estimated) cancel(ctx, key)
         if (!allowed(ctx)) return
         val n = builder(ctx, REMINDERS, io.github.elija7580.publit.data.GetOffWatch.title(leg.to.name), body, tripId).build()
-        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(getOffKey(leg).hashCode(), n) }
+        val id = if (estimated) "$key.estimated" else key
+        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(id.hashCode(), n) }
     }
     fun isGetOffSet(ctx: Context, leg: Leg) = pending(ctx).contains(getOffKey(leg))
 
@@ -129,7 +134,10 @@ object TripNotifications {
      * "Show ticket" / "End trip". On Android 16 it is a Live Update: a progress bar per leg in the
      * line colours with a point at each change, shown as a chip in the status bar.
      */
-    fun showLive(ctx: Context, trip: SavedTrip, now: Instant = Instant.now()) {
+    fun showLive(ctx: Context, trip: SavedTrip, now: Instant = Instant.now(), departure: Boolean = false) {
+        // A refreshed board follow is handled by DepartureNotifications.observe until explicitly started.
+        if (!departure && OnBoardPlan.parseRide(trip.itinerary.id) != null &&
+            (ctx.applicationContext as? PublitApplication)?.trips?.state?.value?.activeId != trip.id) return
         if (!allowed(ctx)) return
         val it = trip.itinerary
         val s = TripStatus.at(now, it, countdown = false)
@@ -190,11 +198,17 @@ object TripNotifications {
                 val app = ctx.applicationContext as? PublitApplication
                 if (app != null && app.passes.forTrip(trip.id, now).isNotEmpty())
                     addAction(Notification.Action.Builder(null, L10n.t("Show ticket"), ticketsIntent(ctx, trip.id)).build())
-                addAction(Notification.Action.Builder(null, L10n.t("End trip"),
+                if (departure) addAction(Notification.Action.Builder(null, L10n.t("Stop following"),
+                    DepartureNotifications.stopIntent(ctx, trip.id)).build())
+                else addAction(Notification.Action.Builder(null, L10n.t("End trip"),
                     PendingIntent.getBroadcast(ctx, "end".hashCode(), Intent(ctx, ReminderReceiver::class.java).setAction(ACTION_END).putExtra(EXTRA_TRIP, trip.id),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())
             }
             .build()
+        if (departure) {
+            runCatching { ctx.getSystemService(NotificationManager::class.java).notify(trip.id, LIVE_ID, n) }
+            return
+        }
         lastLive = n
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(LIVE_ID, n) }
         // The same trip on the paired Wear OS watch over Bluetooth LE (WatchLink, Publit#242; passed on only when it changed).
@@ -354,7 +368,7 @@ object TripNotifications {
         setPending(ctx, key, false)
     }
 
-    private fun alarm(ctx: Context, key: String, at: Instant, intent: Intent) {
+    internal fun alarm(ctx: Context, key: String, at: Instant, intent: Intent) {
         val pi = PendingIntent.getBroadcast(ctx, key.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val am = ctx.getSystemService(AlarmManager::class.java)
         val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
@@ -387,7 +401,9 @@ object TripNotifications {
 
     internal fun liveTick(ctx: Context) {
         val app = ctx.applicationContext as? PublitApplication ?: return
-        val trip = app.trips.current() ?: run { endLive(ctx); return }
+        val state = app.trips.state.value
+        val trip = state.copy(trips = state.trips.filter { it.id == state.activeId || OnBoardPlan.parseRide(it.itinerary.id) == null })
+            .current(Instant.now()) ?: run { endLive(ctx); return }
         if (trip.followLive == true || app.trips.activeTrip?.id == trip.id) showLive(ctx, trip) else endLive(ctx)
     }
 }
@@ -399,7 +415,9 @@ class BootReceiver : BroadcastReceiver() {
             val app = context.applicationContext as? PublitApplication ?: return
             val now = Instant.now()
             for (t in app.trips.upcoming(now)) {
-                if (t.followLive == true && t.startTime.isAfter(now.plusSeconds(30))) TripNotifications.scheduleLeave(context, t)
+                // Following a departure is not a request to be reminded to leave.
+                if (TripNotifications.isLeaveScheduled(context, t.id) && t.startTime.isAfter(now.plusSeconds(30)))
+                    TripNotifications.scheduleLeave(context, t)
             }
             app.trips.activeTrip?.let { TripNotifications.scheduleGetOff(context, it.itinerary, it.id) }
             TripNotifications.liveTick(context)
@@ -419,6 +437,19 @@ class ReminderReceiver : BroadcastReceiver() {
         val finish = { if (handed.compareAndSet(false, true)) pending.finish() }
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish() }, 8_000)
         val app = context.applicationContext
+        // A departure refresh must never hold up a reminder or an active trip's End button.
+        if (intent.action == DepartureNotifications.TICK || intent.action == DepartureNotifications.STOP) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    val id = intent.data?.lastPathSegment ?: return@launch
+                    if (app is PublitApplication) {
+                        if (intent.action == DepartureNotifications.STOP) DepartureNotifications.stop(app, id)
+                        else DepartureNotifications.tick(app, id)
+                    }
+                } finally { finish() }
+            }
+            return
+        }
         worker.execute {
             try {
                 runCatching {

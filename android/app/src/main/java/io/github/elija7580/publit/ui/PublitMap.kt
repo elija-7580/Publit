@@ -60,6 +60,8 @@ data class MapRegion(val center: LatLon, val latSpan: Double, val lonSpan: Doubl
 
 /** Where a map looks (GoogleCamera on iOS). */
 sealed class MapCamera {
+    /** Preserve the gesture's camera while map data changes. A later follow even at the same fix moves again. */
+    data object Hold : MapCamera()
     data class Fit(val points: List<LatLon>) : MapCamera()
     data class Around(val center: LatLon, val meters: Double) : MapCamera()
     /** Following you, the map turned so that ahead is up ("Turn the map with you"). */
@@ -457,6 +459,7 @@ private class MapHolder(ctx: Context) {
         }
         val update = runCatching {
             when (cam) {
+                MapCamera.Hold -> null
                 is MapCamera.Fit -> {
                     val pts = cam.points
                     when {

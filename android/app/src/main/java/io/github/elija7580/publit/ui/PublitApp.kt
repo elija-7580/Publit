@@ -85,7 +85,10 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
@@ -93,7 +96,9 @@ import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.location.LocationAccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import java.time.Instant
 
 @Composable
@@ -309,6 +314,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
                     SavedTripScreen(client, trips, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
                         detailsFirst = e.arguments?.getBoolean("details") ?: false,
+                        onOpenTrip = openTrip,
                         quickTicket = { trip, now ->
                             QuickTicketButton(passes, trip.id, now,
                                 onShow = { p -> nav.navigate("pass?id=${Uri.encode(p.id)}&code=${p.barcode != null}") },
@@ -416,7 +422,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("sharedroute") {
                     val r = sharedRoute
                     if (r == null) LaunchedEffect(Unit) { nav.popBackStack() } else
-                    SharedRouteScreen(client, trips, r, onBack = { nav.popBackStack() },
+                    SharedRouteScreen(client, trips, r, onOpenTrip = openTrip, onBack = { nav.popBackStack() },
                         onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
@@ -943,20 +949,49 @@ fun LiveTripBar(store: io.github.elija7580.publit.data.TripStore, client: io.git
 /** A route someone shared (SharedRouteView on iOS): fetched again with its live state. */
 @Composable
 fun SharedRouteScreen(client: io.github.elija7580.publit.data.TransitousClient, trips: io.github.elija7580.publit.data.TripStore,
-                      route: io.github.elija7580.publit.data.SharedRoute, onBack: () -> Unit, onSearch: () -> Unit,
+                      route: io.github.elija7580.publit.data.SharedRoute, onOpenTrip: (TripTarget) -> Unit, onBack: () -> Unit, onSearch: () -> Unit,
                       onStarted: (io.github.elija7580.publit.data.SavedTrip) -> Unit) {
     val ink = LocalInk.current
-    var it by remember { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(route) {
-        failed = false
-        it = route.itineraryId?.let { id -> runCatching { client.refresh(id) }.getOrNull() }
-            // No ID (a link from the publit.eu planner) or one that no longer works: the same connection by searching.
-            ?: runCatching { route.match(client.plan(route.from, route.to, route.departure.minusSeconds(300), false).itineraries) }
-                .getOrNull()
-        if (it == null) failed = true
+    var itinerary by remember(route) { mutableStateOf<io.github.elija7580.publit.data.Itinerary?>(null) }
+    var failed by remember(route) { mutableStateOf(false) }
+    val state by trips.state.collectAsStateWithLifecycle()
+    val saved = state.trips.firstOrNull { it.itinerary.id == route.itineraryId }
+        ?: itinerary?.let(trips::saved)
+        ?: state.trips.firstOrNull {
+            val departure = it.itinerary.legs.firstOrNull()?.scheduledStartTime ?: it.startTime
+            it.fromName == route.fromName && it.toName == route.toName &&
+                kotlin.math.abs(departure.epochSecond - route.departure.epochSecond) < 60
+        }
+    if (saved != null) {
+        SavedTripScreen(client, trips, saved.id, onBack, detailsFirst = true, onOpenTrip = onOpenTrip)
+        return
     }
-    val loaded = it
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(route, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            failed = false
+            while (isActive) {
+                val previous = itinerary
+                try {
+                    itinerary = if (previous != null) {
+                        io.github.elija7580.publit.data.TripStore.keepingSteps(previous, client.refresh(previous))
+                    } else route.open(client::refresh) { time ->
+                        client.plan(route.from, route.to, time, false).itineraries
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // A later failure leaves the last connection in place.
+                }
+                val current = itinerary
+                if (current == null) { failed = true; break }
+                if (current.endTime <= Instant.now() || current.id.isEmpty()) break
+                delay(90_000)
+            }
+        }
+    }
+    val loaded = itinerary
     when {
         loaded != null -> ItineraryDetail(loaded, onBack, title = route.toName, tickets = { ConnectionTickets(loaded) },
             bar = { TripActionBar(trips, loaded, route.fromName, route.toName, onStarted) })

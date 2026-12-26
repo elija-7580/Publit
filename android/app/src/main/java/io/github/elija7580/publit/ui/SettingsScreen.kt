@@ -1,6 +1,7 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -42,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import io.github.elija7580.publit.data.ChangeGuide
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChevronRight
@@ -226,6 +228,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     var getOff by remember { mutableStateOf(io.github.elija7580.publit.data.GetOffAlert.current(prefs)) }
                     var rideCheck by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, true)) }
+                    var estimateUnderground by remember { mutableStateOf(prefs.getBoolean("estimateUnderground", true)) }
                     var stopsInLive by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.notify.GetOffAlerts.STOPS_KEY, false)) }
                     val askLocation = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
                         io.github.elija7580.publit.notify.GetOffService.sync(context)
@@ -248,6 +251,11 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                             Line()
                             SwitchRow(androidx.compose.material.icons.Icons.Filled.Warning, L10n.t("Wrong vehicle and missed stop"), rideCheck, enabled = getOff.usesLocation) {
                                 rideCheck = it; prefs.edit().putBoolean(io.github.elija7580.publit.notify.RideWatch.ENABLED_KEY, it).apply()
+                            }
+                            Line()
+                            SwitchRow(Icons.Filled.LocationOff, L10n.t("Estimate the position underground"), estimateUnderground, enabled = getOff.usesLocation) {
+                                estimateUnderground = it
+                                prefs.edit().putBoolean("estimateUnderground", it).apply()
                             }
                             // Wish #65: stops to go instead of the countdown in the live notification.
                             Line()
@@ -276,6 +284,16 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     var nearbyMap by remember { mutableStateOf(prefs.getBoolean(NEARBY_MAP_KEY, true)) }
                     Group(L10n.t("Nearby")) {
                         SwitchRow(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
+                    }
+                    var guide by remember { mutableStateOf(prefs.getBoolean(ChangeGuide.KEY, ChangeGuide.DEFAULT)) }
+                    Spacer(Modifier.height(12.dp))
+                    Group(L10n.t("Stations")) {
+                        Box(Modifier.testTag("settingChangeGuide")) {
+                            SwitchRow(Icons.AutoMirrored.Filled.DirectionsWalk, L10n.t("Change guide"), guide) {
+                                guide = it
+                                prefs.edit().putBoolean(ChangeGuide.KEY, it).apply()
+                            }
+                        }
                     }
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
                     var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
@@ -494,10 +512,10 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
     GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
-    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
+    TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
-    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
+    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Stations", "Change guide", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
