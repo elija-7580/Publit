@@ -535,5 +535,33 @@
       "https://www.spravazeleznic.cz/documents/50004227/50158371/Grafick%C3%BD%2Bmanu%C3%A1l%2Borienta%C4%8Dn%C3%ADho%2Ba%2Binforma%C4%8Dn%C3%ADho%2Bsyst%C3%A9mu%2BSpr%C3%A1vy%2B%C5%BEeleznic.pdf/1a75e37b-9d11-4182-a40b-da5581d96ec8?version=1.0#page=115",
       "https://pid.cz/wp-content/uploads/system/sk_stavby/SK_dopravni_stavby_prehled_informacnich_obrazovek_2026-04-14-1.pdf#page=4"
     ]
+  },
+  "hu": {
+    "transfer / change": "átszállás",
+    "change (edit)": "Módosítás",
+    "track": "vágány",
+    "platform": "peron",
+    "bus bay": "kocsiállás",
+    "stop": "megálló",
+    "station": "állomás",
+    "departure": "indulás",
+    "delay": "késés",
+    "cancelled": "kimarad",
+    "cancellation": "járatkimaradás",
+    "onward connection": "csatlakozás",
+    "route / connection": "útvonal",
+    "ticket": "jegy / menetjegy",
+    "live times": "valós idejű adatok",
+    "ride": "járat",
+    "trip": "utazás",
+    "_sources": [
+      "https://www.mavcsoport.hu/mav-szemelyszallitas/gyik/utazastervezes-menetrendek-forgalmi-valtozasok",
+      "https://www.mavcsoport.hu/mav-szemelyszallitas/belfoldi-utazas/mar-zsebben-elfer-allomasi-utastajekoztatas-mikorindulhu",
+      "https://www.mavcsoport.hu/mav-szemelyszallitas/szolgaltatasok/csaladi-utazas/belfold/utazastervezes",
+      "https://bkk.hu/menetrend-utazastervezes/",
+      "https://bkk.hu/jegyek-es-berletek/budapestgo/"
+    ],
+    "commute": "napi útvonal",
+    "station map": "megállótérkép"
   }
 }
