@@ -101,6 +101,7 @@ import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.Train
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.navigationBarsPadding
 import io.github.elija7580.publit.data.RouteNotice
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.setValue
@@ -639,10 +640,13 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     onShifted: ((Itinerary) -> Unit)? = null,
                     lineDestination: String? = null) {
     val ink = LocalInk.current
+    val external = io.github.elija7580.publit.data.StreetComparison.streetMode(it)
+        ?.takeIf { mode -> mode == "CAR" || mode == "BIKE" }
+    val context = androidx.compose.ui.platform.LocalContext.current
     // A broken or unlikely change before the trip has started: an earlier way to the same connection (iOS build 109).
     var earlier by remember(it.routeKey) { mutableStateOf<io.github.elija7580.publit.data.CatchEarlier.Rescue?>(null) }
     val liveTimes = it.legs.joinToString("|") { l -> "${l.startTime.epochSecond}-${l.endTime.epochSecond}" }
-    if (findEarlier != null && onOpen != null) LaunchedEffect(it.routeKey, liveTimes) { earlier = findEarlier(it) }
+    if (external == null && findEarlier != null && onOpen != null) LaunchedEffect(it.routeKey, liveTimes) { earlier = findEarlier(it) }
     // Overview at the top, then the steps, then tickets and fares; the actions are the bar pinned to the bottom
     // (iOS route screen, layout A), so they never sit between the overview and the steps.
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
@@ -662,7 +666,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         }
         // The route as the map at the top, like Nearby, a stop, a trip and a line (iOS route screen + MapHero).
         item("map") { MapHero(L10n.t("Route"), title ?: L10n.t("Route")) { m, _ -> RouteMap(it, m) } }
-        item("coverage") { CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(it)) }
+        if (external == null) item("coverage") { CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(it)) }
         item("top") { top() }
         val changes = if (platformsLoaded >= 0) io.github.elija7580.publit.data.SmartRouting.changes(it) else emptyList()
         if (io.github.elija7580.publit.data.SmartRouting.isEnabled && !it.isDirect) item("felt") {
@@ -713,9 +717,9 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                                 }
                             } else StepRow(time, false, StepMark.RING, above, rail) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, Modifier.size(16.dp), tint = ink.muted)
+                                    Icon(modeIcon(leg.mode), null, Modifier.size(16.dp), tint = ink.muted)
                                     Spacer(Modifier.width(6.dp))
-                                    Text(L10n.t("Walk"), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                    Text(io.github.elija7580.publit.data.ModeStyle.label(leg.mode), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                                     Text(Fmt.duration(leg.duration), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                 }
                                 leg.distance?.let { d -> Text(Fmt.distance(d), color = ink.muted, fontSize = 13.sp) }
@@ -738,10 +742,10 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
         }
         // The way back in one tap (Plan, iOS "Return trip"): start and destination swapped, from the arrival on.
         // Wish #45: a route built leg by leg (or saved) moves to another departure, its lines kept.
-        if (shift != null && onShifted != null && io.github.elija7580.publit.data.RouteShift.canShift(it)) item("shift") {
+        if (external == null && shift != null && onShifted != null && io.github.elija7580.publit.data.RouteShift.canShift(it)) item("shift") {
             ShiftRouteCard(it, shift, onShifted)
         }
-        if (onReturnTrip != null) item("return") {
+        if (external == null && onReturnTrip != null) item("return") {
             Column(Modifier.padding(horizontal = 12.dp)) {
                 Surface(onClick = onReturnTrip, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -752,7 +756,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             }
         }
         // Make this connection a commute (#444), with its time and first line (iOS "Save as commute").
-        if (onCommute != null) item("commute") {
+        if (external == null && onCommute != null) item("commute") {
             Column(Modifier.padding(horizontal = 12.dp)) {
                 Surface(onClick = onCommute, shape = RoundedCornerShape(14.dp), color = ink.fill, modifier = Modifier.fillMaxWidth().testTag("saveAsCommute")) {
                     Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -762,11 +766,16 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                 }
             }
         }
-        item("tickets") { tickets() }
+        if (external == null) item("tickets") { tickets() }
         val products = io.github.elija7580.publit.data.Fares.products(it)
-        if (products.isNotEmpty()) item("fares") { FareCard(it, products) }
+        if (external == null && products.isNotEmpty()) item("fares") { FareCard(it, products) }
     }
-    bar()
+    if (external == null) bar()
+    else SoftButton(L10n.t("Open in Maps"), Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp),
+        icon = modeIcon(external)) {
+        val dest = it.legs.last().to
+        io.github.elija7580.publit.DirectionsApp.open(context, dest.lat, dest.lon, dest.name, external)
+    }
     }
 }
 
