@@ -47,6 +47,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 359 · GuideCameraTest prüft die Rückkehr aus einer verschobenen Vorschau und den Fahrtfortschritt beim Wechsel in die Übersicht.
 - 191 · Basiswechsel ohne Standortänderung für Live-Karte und Stationen, MapAppearanceTest prüft helle und dunkle Kartenstile.
 - 47 · Haltestellen-IDs bleiben in Suche, Verlauf, Tagesübersicht und Folgeseiten erhalten. PlanStopIdsTest prüft Krems, Umkehrung, Zwischenhalte und Zufahrtsarten.
+- 147 · Beide Routenaktionen ab der Station sind erreichbar. PlanResetTest prüft die Start- und Zielwahl mit Stations-ID.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
