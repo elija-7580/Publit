@@ -449,5 +449,35 @@
       "https://www.adif.es/documents/20124/35603770/NAP1210_ED2_FC1.pdf/31ffa7d5-31cd-10f3-3815-99b9cf88ba48?download=true&t=1729519197329&version=1.0#page=56",
       "https://www.crtm.es/media/g33fslba/plan_intercambiadores_libro_diciembre_2009.pdf#page=338"
     ]
+  },
+  "nl": {
+    "transfer / change": "overstap",
+    "change (edit)": "Wijzig",
+    "track": "spoor",
+    "platform": "perron",
+    "bus bay": "busperron",
+    "stop": "halte",
+    "station": "station",
+    "departure": "vertrek",
+    "departures (board)": "vertrektijden",
+    "delay": "vertraging",
+    "cancellation": "uitval",
+    "cancelled": "rijdt niet",
+    "onward connection": "aansluiting",
+    "route / connection": "route / reis",
+    "ticket": "ticket",
+    "ticket (single paper)": "kaartje",
+    "operator": "vervoerder",
+    "live times": "actuele tijden",
+    "_sources": [
+      "https://www.ns.nl/reizen/ns-app/meldingen",
+      "https://www.ns.nl/reizen/reizen-met-een-beperking/ns-perronwijzer",
+      "https://www.ns.nl/reizen/reizen-met-een-beperking/reizen-met-ns-in-begrijpelijke-taal",
+      "https://9292.nl/openbaar-vervoer/reizen-met-trein/",
+      "https://9292.nl/app-en-website/hoe-werkt-de-app/live-locaties-in-de-app/",
+      "https://contact.dmg.qbuzz.nl/hc/nl/articles/9840134798237-Mag-een-buschauffeur-te-vroeg-vertrekken-bij-een-halte",
+      "https://www.nsinternational.com/nl/reisinformatie/tijdens-uw-reis/verstoorde-reis"
+    ],
+    "commute": "woon-werkroute"
   }
 }
