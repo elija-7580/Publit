@@ -101,10 +101,11 @@ class TransitousClient(
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
                      pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
                      vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null,
-                     legAlternatives: Boolean = wantsLegAlternatives(time), overlay: Boolean = true): PlanResponse {
+                     legAlternatives: Boolean = wantsLegAlternatives(time), overlay: Boolean = true,
+                     toStop: String? = null): PlanResponse {
         var q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
-            "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
+            "fromPlace" to planPlace(from, fromStop), "toPlace" to planPlace(to, toStop), "arriveBy" to arriveBy.toString(),
             "useRoutedTransfers" to "true", "maxPreTransitTime" to maxWalk.toString(), "withFares" to "true",
             // At least two minutes for every change (TransferTime): no bus one timetable minute after the U-Bahn.
             "minTransferTime" to TransferTime.MINIMUM_MINUTES.toString(),
@@ -426,6 +427,8 @@ class TransitousClient(
     @Serializable private data class ServerError(val error: String)
 
     companion object {
+        internal fun planPlace(point: LatLon, stopId: String?) = stopId?.takeIf { it.isNotBlank() } ?: point.apiValue
+
         /**
          * At most this many requests to Transitous at once from the whole app (Nearby, map, widgets, route search):
          * bursts of parallel requests were answered with HTTP 429 and Nearby stayed empty.

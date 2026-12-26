@@ -148,7 +148,7 @@ object RerouteNotifier {
         val origins = Reroute.origins(itin, change, here, now)
         if (origins.isEmpty()) return emptySet()
         val results = search(origins) { o ->
-            client.plan(o.coordinate, dest.coordinate, o.time, false, fromStop = o.stopId).itineraries
+            client.plan(o.coordinate, dest.coordinate, o.time, false, fromStop = o.stopId, toStop = dest.stopId).itineraries
         }
         val best = Reroute.pick(results, itin, reason, change?.outgoing, now) ?: return emptySet()
         val s = Reroute.Suggestion(trip.id, reason, best.first, best.second, now)

@@ -149,7 +149,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         fasterLook = fasterKey to emptyList()
         val found = try {
             val o = RouteOptions.load(prefs)
-            GuideSearch.routes(client, GuideSearch(from, null, null), dest.coordinate, o)
+            GuideSearch.routes(client, GuideSearch(from, null, null), dest, o)
         } catch (e: kotlinx.coroutines.CancellationException) {
             // The walk ended meanwhile: the next walk, or this one again, may ask anew.
             fasterLook = "" to emptyList()
