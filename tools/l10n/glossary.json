@@ -152,7 +152,13 @@
     "long-distance train": "長距離列車",
     "long-distance bus / coach": "長距離バス",
     "shortcut": "ショートカット",
-    "support (donate)": "応援"
+    "support (donate)": "応援",
+    "bus bay": "バスのりば",
+    "onward connection": "乗り継ぎ便",
+    "_sources": [
+      "https://www.jreast.co.jp/kippu/24.html",
+      "https://www.jreast.co.jp/saferelief/operationguide/pdf/safe_and_stable_operation.pdf#page=7"
+    ]
   },
   "ko": {
     "stop": "정류장",

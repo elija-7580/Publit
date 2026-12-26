@@ -1,0 +1,36 @@
+{
+  "language": "ja",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 4,
+  "changed": 2,
+  "highlights": [
+    1,
+    2
+  ],
+  "nativeReview": [
+    "鉄道とバスの両方を検索できることは「停留所」だけで伝わりますか？"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.jreast.co.jp/kippu/24.html",
+    "https://www.jreast.co.jp/saferelief/operationguide/pdf/safe_and_stable_operation.pdf#page=7"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is downloaded. Publit now plans routes there without a network, too.",
+      "old": "%@のダウンロードが完了しました。圏外でも経路を検索できます。",
+      "new": "%@の時刻表をダウンロードしました。現地では圏外でも経路を検索できます。",
+      "reason": "Geltungsbereich der Offline-Suche",
+      "context": "OfflineCard:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "%1$@を一度ダウンロードすると（%2$@）、経路・出発案内・停留所検索がオフラインで使えます。",
+      "new": "%1$@の時刻表（%2$@）を一度ダウンロードすれば、現地ではオフラインでも経路や発車時刻を調べたり、停留所を検索したりできます。",
+      "reason": "Dateigröße beim Fahrplan, natürliche Aufzählung",
+      "context": "OfflineCard:61"
+    }
+  ]
+}
