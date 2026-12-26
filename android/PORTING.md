@@ -8,7 +8,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 
 ## Paritätsprüfung vom 26.12.2026
 
-[Matrix und Reihenfolge](../docs/android-parity.md), Basis 28fca84. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Offene Fälle stehen in Zeilen 355–379. Noch kein Freigabetest auf Handy oder Uhr.
+[Matrix und Reihenfolge](../docs/android-parity.md), Ausgangsvergleich 28fca84, zuletzt abgeglichen mit 98ba79f. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Die Zeilen 355–379 erklären die Änderungen am Guide und die verbleibenden Gerätetests. Die Nummern entsprechen FUNKTIONEN.md auf dem genannten Stand.
 - 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
 - 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
 - 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
@@ -50,6 +50,15 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 147 · Beide Routenaktionen ab der Station sind erreichbar. PlanResetTest prüft die Start- und Zielwahl mit Stations-ID.
 - 220, 245, 565 · Planung ab gespeicherter Verbindung, Termin oder geteiltem Ort übernimmt keine alte Suche. PlanResetTest prüft vier Zeitgrenzen. Tickets setzen Zeit und Ort zusammen.
 - 204 · PlanResetTest prüft Vergangenheit, Zukunft und letzte Verbindung beim Aufrufen alter Suchen. Der Verlauf speichert Modus und Zeit optional.
+- 377 · Frühere Verbindungen (#486) stammen aus main. GuideSearch nutzt für sie die Ankunft am Umstieg oder den aktuellen Standort, berücksichtigt die Routenoptionen und das Budget. GuideSearchTest prüft auch den ausgefallenen Zug aus Build48Tests.
+
+### Prüfung der Entwürfe
+
+Reihenfolge [#492](https://github.com/elija-7580/Publit/pull/492), [#494](https://github.com/elija-7580/Publit/pull/494), [#496](https://github.com/elija-7580/Publit/pull/496). Die ersten 23 und 15 priorisierten Einträge sind in der Matrix oben aufgeschlüsselt. Bei alten zusammengesetzten Fahrten ohne Teil-IDs bleibt der ursprüngliche Zeitplan erhalten. Für die Standortbestimmung im Widget gelten weiter die vorhandenen Berechtigungen.
+
+Der [Gesamtlauf zu 9f55c91](https://github.com/elija-7580/Publit/actions/runs/51942760301/job/160596840380) hat alle 788 Release-Unit-Tests bestanden. Gradle 8.14.3 mit JDK 17, unsigniert, Wear-Kompilierung erfolgreich, 24 Sprachdateien aus dem gemeinsamen Katalog. Im [Release-Build zu #492](https://github.com/elija-7580/Publit/actions/runs/51942699177) bestanden beide Handy-APKs den Test auf Google-Dienste. Im [Gerätelauf vor dem Abgleich](https://github.com/elija-7580/Publit/actions/runs/51937138230) bestanden drei Instrumentierungstests, zehn Demo-Aufnahmen und 2.500 Zufallseingaben.
+
+[UI-Audit zu 02eda89](https://github.com/elija-7580/Publit/actions/runs/51938454516) mit 176 Aufnahmen. 18 Bilder in Hell und Dunkel gesichtet und mit sechs iPhone-Referenzen verglichen. Längere Ziele und die Zusammenfassung der Routenoptionen sind im kompakten Zustand gekürzt. Im Dunkeln sind Nebenstraßen kontrastarm. Die spätere Stationsnavigation, die Suchzeit, die erneute Zentrierung sowie der Abgleich mit #486 sind noch einmal visuell zu prüfen. Gerätefälle und Restaufwand stehen im [Prüfstand](../docs/android-parity.md#prüfstand).
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
