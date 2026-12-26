@@ -25,6 +25,15 @@ class DisruptionMapTest {
 
     private val path = (0..60).map { LatLon(48 + it * 0.001, 16.0) }
 
+    @Test fun aCancellationChangesTheMapWithoutChangingTheRouteKey() {
+        val leg = io.github.elija7580.publit.data.Leg("BUS", stop(0), stop(3), startTime = t0, endTime = t0.plusSeconds(360))
+        val before = io.github.elija7580.publit.data.Itinerary(duration = 360, startTime = t0, endTime = leg.endTime, legs = listOf(leg))
+        val after = before.copy(legs = listOf(leg.copy(cancelled = true)))
+        assertEquals(before.routeKey, after.routeKey)
+        assertTrue(DisruptionMap.of(before, t0).isEmpty)
+        assertTrue(DisruptionMap.of(after, t0).closures.single().wholeRide)
+    }
+
     @Test fun nothingWhenAllRuns() {
         assertTrue(DisruptionMap.of((0..6).map { stop(it) }, path, false, now = t0).isEmpty)
     }
