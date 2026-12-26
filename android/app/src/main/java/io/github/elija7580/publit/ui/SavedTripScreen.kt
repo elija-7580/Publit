@@ -197,7 +197,7 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
     val dest = trip.itinerary.legs.lastOrNull()?.to
     val origin = GuideSearch.start(here, incoming)
     // Refine GPS without spending a new search on every fix. A different change needs a fresh result.
-    val key = listOf(trip.id, trip.itinerary.routeKey, dest?.coordinate, origin != null, origin?.time,
+    val key = listOf(trip.id, trip.itinerary.routeKey, dest?.coordinate, dest?.stopId, origin != null, origin?.time,
         incoming?.to?.coordinate, offered == null)
     var options by remember(key) { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
     var showAll by remember(key) { mutableStateOf(false) }
@@ -206,9 +206,10 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
     LaunchedEffect(key, retry) {
         if (offered != null || origin == null || dest == null) return@LaunchedEffect
         failed = false
+        options = null
         options = try {
             val prefs = ctx.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
-            GuideSearch.routes(client, origin, dest.coordinate, io.github.elija7580.publit.data.RouteOptions.load(prefs))
+            GuideSearch.routes(client, origin, dest, io.github.elija7580.publit.data.RouteOptions.load(prefs))
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { failed = true; emptyList() }
     }
@@ -220,7 +221,10 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
             val list = (offered ?: options)?.let { TripAlternative.choices(it, maxOf(now, origin?.time ?: now)) }
             when {
                 offered == null && origin == null -> Text(L10n.t("Location needed"), color = ink.muted)
-                failed -> SoftButton(L10n.t("Try again")) { retry++ }
+                failed -> {
+                    Text(L10n.t("No other connection found right now."), color = ink.muted)
+                    SoftButton(L10n.t("Try again")) { retry++ }
+                }
                 list == null -> Text(L10n.t("Looking for the next connection…"), color = ink.muted, fontSize = 13.sp)
                 list.isEmpty() -> Text(L10n.t("No other connection found right now."), color = ink.muted, fontSize = 13.sp)
                 else -> {

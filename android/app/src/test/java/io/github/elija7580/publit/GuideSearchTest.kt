@@ -16,6 +16,34 @@ class GuideSearchTest {
         return Itinerary(id, leg.duration, leg.startTime, leg.endTime, legs = listOf(leg))
     }
 
+    @Test fun planPlaceFromStationQuery() {
+        val vienna = io.github.elija7580.publit.core.LatLon(48.185, 16.376)
+        val salzburg = io.github.elija7580.publit.core.LatLon(47.813, 13.045)
+        val from = "at-Railway-Current-Reference-Data-2026_at:49:1349:0:28"
+        val to = "at-Railway-Current-Reference-Data-2026_at:45:50002:0:8"
+        assertEquals(from, TransitousClient.planPlace(vienna, from))
+        assertEquals(to, TransitousClient.planPlace(salzburg, to))
+        assertEquals(salzburg.apiValue, TransitousClient.planPlace(salzburg, null))
+        assertEquals(salzburg.apiValue, TransitousClient.planPlace(salzburg, ""))
+    }
+
+    @Test fun aDroppedExtraFinishesTheLoadingState() = kotlinx.coroutines.runBlocking {
+        var clock = 0L
+        val budget = PlanBudget { clock.also { clock += 21_000 } }
+        repeat(2) { budget.enter(false) }
+        try {
+            GuideSearch.request {
+                assertTrue(PlanBudget.isExtra())
+                budget.enter(true)
+                emptyList()
+            }
+            fail("Expected the extra to be dropped")
+        } catch (_: java.io.IOException) {
+            assertFalse(PlanBudget.isExtra())
+            assertEquals(2, budget.inFlight())
+        }
+    }
+
     @Test fun transferUsesArrivalEvenWithoutGps() {
         val incoming = bus("a",0,30,"1").legs.single()
         val point = GuideSearch.start(null, incoming)!!
