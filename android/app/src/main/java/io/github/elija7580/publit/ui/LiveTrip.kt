@@ -163,8 +163,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // Each cue once: a short vibration, and the words: read out by TalkBack when it is on (Publit#300),
     // otherwise spoken when spoken directions are on.
     val liveWalk = index == live && !overview && step.kind == GuideStep.Kind.WALK
-    val walkRoute = remember(leg, liveWalk) { if (liveWalk) WalkRoute(leg) else null }
-    val walkPos = walkRoute?.livePosition(here, true)
+    val exitVersion by StationExits.version.collectAsState()
+    val walkRoute = remember(leg, step.kind, overview, exitVersion) {
+        if (step.kind == GuideStep.Kind.WALK && !overview) WalkRoute(leg) else null
+    }
+    val walkPos = walkRoute?.livePosition(here, liveWalk)
     val announced = remember(trip.id, it.routeKey) { HashSet<String>() }
     val cue = if (index == live) TripGuide.cue(step, it, now, ride, walk = walkRoute, position = walkPos) else null
     val cueView = androidx.compose.ui.platform.LocalView.current
@@ -198,7 +201,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
 
     // On board (your fix lies on the line) your own dot is the vehicle: a second, estimated marker
     // beside it (straight between stops, or from the timetable) only looks like another bus (iOS 7104c05).
-    val vehicle = if (step.kind == GuideStep.Kind.RIDE && rideFix != null && !rideFix.fromGps) TripProgress.position(rideFix.progress, leg.allStops, leg.legGeometry?.mapPoints.orEmpty()) else null
+    val vehicle = if (index == live && step.kind == GuideStep.Kind.RIDE && rideFix != null && !rideFix.fromGps) TripProgress.position(rideFix.progress, leg.allStops, leg.legGeometry?.mapPoints.orEmpty()) else null
     val shown: Int? = if (overview) null else index
     fun show(i: Int?) { if (i == null) overview = true else { overview = false; picked = if (i == live) null else i } }
 
@@ -312,6 +315,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     ) { inner ->
         Box(Modifier.fillMaxSize()) {
             GuideMap(it, steps, live, shown, vehicle, if (index == live) here else null, mapBase,
+                exit = walkRoute?.exitDoor,
                 follow = if (turnMap && index == live && here != null && heading != null && step.kind == GuideStep.Kind.WALK) here to heading!! else null, modifier = Modifier.fillMaxSize(), bottomInset = peek,
                 // Walking navigation: on the walk you are on and near its path the map goes with you;
                 // every other stage starts on its own place (the change, the ride), not on you.
@@ -612,7 +616,8 @@ private fun WalkStage(it: Itinerary, legIndex: Int, destination: String, now: In
     val next = it.legs.drop(legIndex + 1).firstOrNull { l -> l.isTransit }
     // Exit numbers of underground stations ("Take exit B2") arrive from OpenStreetMap a moment later.
     val exitsLoaded by produceState(false, it.id) { value = StationExits.load(it) }
-    val route = remember(leg, exitsLoaded) { WalkRoute(leg) }
+    val version by StationExits.version.collectAsState()
+    val route = remember(leg, exitsLoaded, version) { WalkRoute(leg) }
     val pos = route.livePosition(here, isLive)
     val pace = if ((leg.distance ?: 0.0) > 0) leg.duration / leg.distance!! else 1 / 1.3
     // Away from the planned path: straight-line distance (no Apple Maps detour on Android).
@@ -796,21 +801,39 @@ private fun ArriveStage(it: Itinerary, destination: String, now: Instant, here: 
  */
 @Composable
 private fun GuideMap(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, vehicle: LatLon?, here: LatLon?, base: String, follow: Pair<LatLon, Double>? = null, modifier: Modifier,
-                     walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null,
+                     exit: StationEntrance?, walkWith: LatLon? = null, recenter: Int = 0, onUserMove: (() -> Unit)? = null,
                      bottomInset: androidx.compose.ui.unit.Dp = 0.dp) {
     val ink = LocalInk.current
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
     val done = if (ink.dark) Color(0xFF5A6B80) else Color(0xFFB7CDE6)
-    val liveLeg = steps[live].legIndex
-    val content = remember(it.routeKey, ink.dark, liveLeg, vehicle, here) {
-        val lines = it.legs.mapIndexed { i, l ->
-            val color = when { i < liveLeg -> done; l.isTransit -> lineStroke(l, ink.dark); else -> ahead }
-            MapContent.Line(l.mapPath, color, if (l.isTransit) 6f else 4f)
+    val paths = remember(it) { it.legs.map { leg -> leg.mapPath } }
+    val content = remember(it, ink.dark, live, shown, vehicle, here, exit) {
+        val current = steps[live]
+        val trace = TripTrace.Progress(current.legIndex, current.kind, vehicle ?: here)
+        val lines = buildList {
+            it.legs.forEachIndexed { i, l ->
+                val part = TripTrace.split(paths[i], i, trace)
+                val width = if (l.isTransit) 6f else 4f
+                if (part.done.size > 1) add(MapContent.Line(part.done, done, width))
+                if (part.ahead.size > 1) add(MapContent.Line(part.ahead, if (l.isTransit) lineStroke(l, ink.dark) else ahead, width))
+            }
         }
         val dots = ArrayList<MapContent.Dot>()
+        val stage = shown?.let { k -> steps[k] }
+        if (stage != null && stage.kind in listOf(GuideStep.Kind.WAIT, GuideStep.Kind.RIDE)) {
+            val ride = it.legs[stage.legIndex]
+            val stops = ride.allStops
+            stops.forEachIndexed { k, stop ->
+                val edge = k == 0 || k == stops.lastIndex
+                if (stop.coordinate.isValid) dots += MapContent.Dot(stop.coordinate, Color.White, lineStroke(ride, ink.dark),
+                    if (edge) 14f else 9f, if (edge) 3.5f else 2.5f)
+            }
+        }
         it.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
         dots += MapContent.Dot(it.legs.first().from.coordinate, Color.White, ink.ink, 14f, 3f)
         dots += MapContent.Dot(it.legs.last().to.coordinate, ink.ink, Color.White, 18f, 3f)
+        exit?.let { door -> dots += MapContent.Dot(door.coordinate, ink.ink, ink.onInk, 20f, 2f,
+            label = door.label?.let { L10n.f("Take exit %@", it) }, labelBold = true) }
         here?.let { p -> dots += MapContent.Dot(p, ahead, Color.White, 16f, 3f) }
         vehicle?.let { p -> dots += MapContent.Dot(p, Color(0xFFFFC21A), ink.ink, 18f, 3f) }
         // Closed stretches and alerts on the way (Dec 2026, DisruptionMarks).
