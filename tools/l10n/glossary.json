@@ -596,5 +596,34 @@
     ],
     "Shortcuts (app)": "Scurtături",
     "Wallet (Apple app)": "Portofel"
+  },
+  "sv": {
+    "transfer / change": "byte",
+    "change (edit)": "Ändra",
+    "track": "spår",
+    "platform": "plattform",
+    "bus bay": "hållplatsläge (läge)",
+    "stop": "hållplats",
+    "station": "station",
+    "departure": "avgång",
+    "arrival": "ankomst",
+    "delay": "försening",
+    "cancelled": "inställd",
+    "cancellation": "inställd avgång",
+    "onward connection": "anslutning",
+    "route / connection (itinerary)": "resväg, förbindelse",
+    "ticket": "biljett",
+    "pass (season ticket)": "periodbiljett",
+    "timetable": "tidtabell",
+    "line": "linje",
+    "operator": "trafikföretag",
+    "live / real-time": "i realtid",
+    "_sources": [
+      "https://www.sj.se/om-sj/regler-och-villkor/resevillkor",
+      "https://www.sj.se/om-sj/regler-och-villkor/ajc",
+      "https://sl.se/reseplanering/att-resa-med-sl/planera-din-resa",
+      "https://www.trafikverket.se/vara-projekt/projekt-i-orebro-lan/orebro-sodra-sakerhetshojande-atgarder/",
+      "https://www.vasttrafik.se/globalassets/media/dokument/styrelsehandlingar-och-protokoll/moten-2021/mote-17-december/nr-13.1-remiss-flexibla-hallplatser.pdf#page=14"
+    ]
   }
 }

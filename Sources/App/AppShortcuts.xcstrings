@@ -1265,7 +1265,7 @@
     "sv": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Rutt till ${place} i ${applicationName}"
+      "value": "Resväg till ${place} i ${applicationName}"
      }
     },
     "el": {
