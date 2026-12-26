@@ -37,6 +37,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 358 · LiveTripTextTest prüft Auffrischung, Energiesparmodus und die Grenze von 25 s.
 - 362–365, 379 · GuideDetailsTest prüft Einstiegsdistanz, Ausgang, Erinnerung und markierten Ausstieg. Der Guide öffnet Fahrt- und Fahrzeugdetails.
 - 379 · Fahrtaktionen bleiben aus geteilten Routen erreichbar. OnBoardPlanTest prüft das Beenden ohne Einfluss auf eine andere aktive Fahrt.
+- 370, 371 · GuideCueDelayTest und GuideCueSpeakerTest prüfen Abbiegen, Priorität und Abbruch der Ansage.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

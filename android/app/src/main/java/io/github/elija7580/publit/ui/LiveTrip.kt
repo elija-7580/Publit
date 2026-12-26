@@ -162,8 +162,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     val fasterWays = if (fasterKey.isNotEmpty() && fasterLook.first == fasterKey) TripAlternative.faster(fasterLook.second, it, now) else emptyList()
     // Each cue once: a short vibration, and the words: read out by TalkBack when it is on (Publit#300),
     // otherwise spoken when spoken directions are on.
-    val announced = remember { HashSet<String>() }
-    val cue = if (index == live) TripGuide.cue(step, it, now, ride) else null
+    val liveWalk = index == live && !overview && step.kind == GuideStep.Kind.WALK
+    val walkRoute = remember(leg, liveWalk) { if (liveWalk) WalkRoute(leg) else null }
+    val walkPos = walkRoute?.livePosition(here, true)
+    val announced = remember(trip.id, it.routeKey) { HashSet<String>() }
+    val cue = if (index == live) TripGuide.cue(step, it, now, ride, walk = walkRoute, position = walkPos) else null
     val cueView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(cue?.key) {
         val c = cue ?: return@LaunchedEffect
@@ -201,9 +204,6 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
 
     var turnMap by remember { mutableStateOf(prefs.getBoolean("guideTurnMap", false)) }
     // On a walk you are on: the next turn over the map, and "Follow my location" after moving the map (iOS #66).
-    val liveWalk = index == live && !overview && step.kind == GuideStep.Kind.WALK
-    val walkRoute = remember(leg, liveWalk) { if (liveWalk) WalkRoute(leg) else null }
-    val walkPos = walkRoute?.livePosition(here, true)
     val nextTurn = walkPos?.let { p -> walkRoute.maneuvers.getOrNull(p.index + 1)?.let { m -> m to p.toNext } }
     var movedByHand by remember { mutableStateOf(false) }
     var recenter by remember { mutableStateOf(0) }
@@ -322,7 +322,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 Column(Modifier.align(Alignment.End).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Spoken directions, the same switch as in the menu.
                     RoundKey(if (voice) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                        L10n.t(if (voice) "Turn off spoken directions" else "Turn on spoken directions")) {
+                        L10n.t(if (voice) "Turn off spoken directions" else "Turn on spoken directions"), active = voice) {
                         voice = !voice; prefs.edit().putBoolean("guideVoice", voice).apply()
                         if (!voice) io.github.elija7580.publit.notify.GuideVoice.stop() else cue?.let { c -> io.github.elija7580.publit.notify.GuideVoice.say(ctx, c.text) }
                     }
@@ -339,7 +339,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 }
             }
             Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RoundKey(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Minimize"), onBack)
+                RoundKey(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Minimize"), onClick = onBack)
                 Spacer(Modifier.width(8.dp))
                 // The destination takes all the room up to the keys on the right; it was cut at half the width
                 // ("Flughafen M…") because an empty spacer shared the space with it (Publit#245).
@@ -350,7 +350,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 }
                 Spacer(Modifier.width(8.dp))
                 RoundKey(if (overview || picked != null) Icons.Filled.MyLocation else Icons.Filled.Route,
-                    L10n.t(if (overview || picked != null) "Back to now" else "Trip overview")) {
+                    L10n.t(if (overview || picked != null) "Back to now" else "Trip overview"), active = overview) {
                     if (overview || picked != null) { picked = null; overview = false } else overview = true
                 }
                 Spacer(Modifier.width(8.dp))
@@ -402,9 +402,9 @@ private fun TurnCard(icon: androidx.compose.ui.graphics.vector.ImageVector, mete
 }
 
 @Composable
-private fun RoundKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun RoundKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean? = null, onClick: () -> Unit) {
     val ink = LocalInk.current
-    Surface(onClick = onClick, shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(44.dp)) {
+    Surface(onClick = onClick, shape = CircleShape, color = ink.surface, shadowElevation = 3.dp, modifier = Modifier.size(48.dp).semantics { if (active != null) selected = active }) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, label) }
     }
 }

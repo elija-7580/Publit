@@ -11,7 +11,7 @@ data class GuideStep(val kind: Kind, val legIndex: Int) {
 }
 
 /** Something worth saying (and a short vibration) during a started trip; each key comes once. */
-data class GuideCue(val kind: Kind, val key: String, val text: String) { enum class Kind { STAGE, GET_OFF, PLATFORM, DELAY } }
+data class GuideCue(val kind: Kind, val key: String, val text: String) { enum class Kind { STAGE, TURN, GET_OFF, PLATFORM, DELAY } }
 
 /**
  * Who says a new cue of the live trip (iOS `GuideCueSpeaker`, Publit#300). With TalkBack on it is TalkBack,
@@ -201,8 +201,9 @@ object TripGuide {
     /** A ride ahead this late (minutes) is said with the stage (Publit#300); every new minute count again. */
     const val DELAY_WORTH_SAYING = 2
 
-    /** The most important thing to say now: a platform change first, then "get off at the next stop", then the stage. */
-    fun cue(step: GuideStep, it: Itinerary, now: Instant, progress: TripProgress?): GuideCue? {
+    /** A platform change first, then a turn or the get-off cue, then the stage (CityGuide.GuideCues). */
+    fun cue(step: GuideStep, it: Itinerary, now: Instant, progress: TripProgress?,
+            walk: WalkRoute? = null, position: WalkRoute.Position? = null): GuideCue? {
         val leg = it.legs.getOrNull(step.legIndex) ?: return null
         val platformLeg = if (step.kind == GuideStep.Kind.WAIT) step.legIndex
             else if (step.kind != GuideStep.Kind.ARRIVE && step.legIndex + 1 < it.legs.size) it.legs.withIndex().drop(step.legIndex + 1).firstOrNull { l -> l.value.isTransit }?.index else null
@@ -220,8 +221,17 @@ object TripGuide {
             return GuideCue(GuideCue.Kind.DELAY, cue.key + "|late" + late, L10n.f("%@ is %lld min late.", l.lineName, late) + " " + cue.text)
         }
         return when (step.kind) {
-            GuideStep.Kind.WALK -> withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}",
-                ModeStyle.goTo(it.legs.drop(step.legIndex + 1).firstOrNull { l -> l.isTransit }?.from?.name ?: leg.to.name, leg.mode)))
+            GuideStep.Kind.WALK -> {
+                val target = platformLeg?.let { i -> it.legs[i].from.name } ?: leg.to.name
+                if (walk != null && position != null && (position.toNext ?: Double.POSITIVE_INFINITY) <= 30.0) {
+                    val index = position.index + 1
+                    val next = walk.maneuvers.getOrNull(index)
+                    if (next != null && next.kind != WalkManeuver.Kind.ARRIVE)
+                        return GuideCue(GuideCue.Kind.TURN, "turn|${step.legIndex}|$index",
+                            listOfNotNull(next.instruction(target), next.exitNote).joinToString(". "))
+                }
+                withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", ModeStyle.goTo(target, leg.mode)))
+            }
             GuideStep.Kind.WAIT -> {
                 val d = leg.shownDirection; val t = TransitLabels.clean(leg.from.track)
                 withDelay(GuideCue(GuideCue.Kind.STAGE, "stage|${step.id}", when {
