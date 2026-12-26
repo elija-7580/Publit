@@ -167,6 +167,8 @@ class WalkRoute(leg: Leg) {
     val path: List<LatLon>
     val length: Double
     val maneuvers: List<WalkManeuver>
+    var exitDoor: StationEntrance? = null
+        private set
     /** Router distance per metre of path (stairs are shorter on the map than on foot). */
     val scale: Double
 
@@ -250,6 +252,7 @@ class WalkRoute(leg: Leg) {
             // The user's own exit for this station and destination comes first.
             val e = StationExits.preferred(leg)
                 ?: StationExits.pick(entrances, path, exitAt?.let { out[it].coordinate }, exitAt?.let { out[it].along }, nodes)
+            exitDoor = e
             if (e != null) out[exitAt ?: 0].exitRef = e.label
         }
         maneuvers = out
