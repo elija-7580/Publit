@@ -141,6 +141,28 @@ object TicketRecognizer {
         return Bitmap.createBitmap(bmp, left, top, w, h)
     }
 
+    /** A missing or unreadable original is a finished render, even when it yielded no image. */
+    sealed interface CodeImage {
+        object Loading : CodeImage
+        object Unavailable : CodeImage
+        class Ready(val bitmap: Bitmap) : CodeImage
+    }
+
+    fun codeImage(pass: TicketPass, original: File?, width: Int): CodeImage {
+        val code = pass.barcode ?: return CodeImage.Unavailable
+        val doc = pass.document
+        val image = try {
+            when {
+                code.format.canRedraw -> renderCode(code, width, if (code.format.isSquare) width else 400)
+                doc != null && original != null && code.region != null ->
+                    crop(original, doc.kind == TicketPass.Document.Kind.PDF, doc.page, code.region.padded())
+                else -> null
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { null } // e.g. malformed base64 in an imported pass
+        return if (image == null) CodeImage.Unavailable else CodeImage.Ready(image)
+    }
+
     /** Draws a stored code again with ZXing: black on white, every module a whole number of pixels. */
     fun renderCode(code: TicketPass.Barcode, maxW: Int, maxH: Int): Bitmap? {
         val f = when (code.format) {
