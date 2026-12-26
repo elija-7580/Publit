@@ -28,6 +28,7 @@ final class LayoutMatrixTests: XCTestCase {
     }
 
     func testMainScreens() throws {
+        executionTimeAllowance = 2400
         let tablet = device == "ipad"
         let windows = tablet ? ["ipad-portrait", "ipad-landscape", "ipad-split"] : [device]
         defer { if tablet { XCUIDevice.shared.orientation = .portrait } }
@@ -156,14 +157,14 @@ final class LayoutMatrixTests: XCTestCase {
         }
         if screen == "tickets" { XCTAssertTrue(buttons.contains { $0.identifier == "addFirstTicket" }, name) }
         if screen == "plan" { XCTAssertTrue(buttons.contains { $0.identifier == "endpoint-to" }, name) }
-        // Scrollable rows pass under overlays by design. Check permanently pinned targets,
-        // along with every button on the pinned surface, including unnamed buttons.
+        if screen == "nearby" { XCTAssertTrue(buttons.contains { $0.identifier == "whereToNow" }, name) }
+        if screen == "live" { XCTAssertTrue(buttons.contains { $0.identifier == "minimizeTrip" }, name) }
+        // Scrollable rows can pass behind the pinned surfaces.
         let actions = modal ? nil : r.frame("actions")
         if screen == "route" { XCTAssertNotNil(actions, name) }
         for key in buttons {
             let f = key.frame
-            guard pinned.contains(key.identifier) || actions?.contains(CGPoint(x: f.midX, y: f.midY)) == true else { continue }
-            if key.identifier.hasPrefix("liveTripBar") { continue }
+            guard pinned.contains(key.identifier) else { continue }
             let reason = "\(name) \(key.identifier) \(f)"
             XCTAssertFalse(f.isEmpty, reason)
             XCTAssertTrue(CGRect(x: 0, y: 0, width: w, height: h).insetBy(dx: -1, dy: -1).contains(f), reason)

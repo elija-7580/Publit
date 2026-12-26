@@ -591,7 +591,7 @@ Sync per WatchConnectivity (`WatchSyncHub`): bis 8 Fahrten, Orte, bis 12 Tickets
 
 Ab 680 pt Breite (regular): Karte bildschirmfüllend, Inhalte in einem schwebenden Panel links (340–420 pt) wie Apple Maps auf dem iPad; die Panel-Views sind die iPhone-Views und steuern die große Karte (Routen, Stationen). Die Stationskarte hinter dem Panel (`StationMapView(embedded:)`) reicht auch oben bis an den Bildschirmrand, unter Statusleiste und Tab-Leiste; vorher blieb dort ein Streifen in der Hintergrundfarbe (Issue #120). Filter-Chips und Karten-Knöpfe bleiben im sicheren Bereich. Im Routendetail zeigt die große Karte Umstiege mit Namen und Linien-Badge und fährt zu einem Schritt, dessen Karten-Taste im Panel getippt wird (§12, #221).
 
-Das Panel verwendet `panelSafeArea`, `panelMargins` und `PanelSafeAreaSentinel`. Ein Nutzer meldet trotz dieser Maßnahmen rechts im Plan-Panel des aufgeklappten iPhone Duo einen ungenutzten Streifen (#113). Der Layout-Test misst den Rahmen des Panels, der Liste und der Zellen sowie die Abstände jedes dazwischenliegenden UIKit-Elements. Diese Diagnose läuft nur im Debug-Build mit gesetztem Testparameter.
+Im aufgeklappten iPhone Duo quer misst das Panel 347 pt. Die Navigation hat rechts 0 pt sicheren Rand, die Liste übernimmt trotzdem 84 pt von der seitlichen Tab-Leiste (#113). `inkList` verwendet über `PanelListMargins` in einem solchen Panel die Breite der Liste für das Abschnittslayout. Die normalen Kartenränder sowie der Platz für Titel und untere Leisten bleiben erhalten. Der Layout-Test misst Panel, Liste und Zellen samt sicheren Rändern und Layout-Rändern der dazwischenliegenden UIKit-Elemente. Diese Diagnose läuft nur im Debug-Build mit gesetztem Testparameter.
 
 ## 23. Datenquellen, Abdeckung, Offline
 

@@ -18,17 +18,23 @@ on:
 
 jobs:
   layout:
-    name: Panel and bar geometry
+    name: Panel and bar geometry (${{ matrix.group }})
     if: contains(github.event.head_commit.message, '[layout-audit]') || inputs.device == 'layout'
     runs-on: xcode-27
     timeout-minutes: 59
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [duo, ipad, phone]
+    env:
+      GROUP: ${{ matrix.group }}
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Select devices and boot the Duo while building
+      - name: Select devices and boot while building
         id: devices
         run: |
           xcrun simctl list devicetypes
@@ -38,6 +44,7 @@ jobs:
           bash tools/ci/layout.sh boot
       # Xcode has no simctl command for the hinge. Pin the host-only CLI (MIT).
       - uses: actions/checkout@v4
+        if: matrix.group == 'duo'
         with:
           repository: skarol/duoctl
           ref: c6ff3e961a9858fb061907448e702d7d1617dc4a
@@ -79,7 +86,7 @@ jobs:
           mkdir -p ci
           set -o pipefail
           xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
-            -destination "id=${{ steps.devices.outputs.duo }}" -derivedDataPath build \
+            -destination "id=${{ steps.devices.outputs.first }}" -derivedDataPath build \
             -skipMacroValidation -skipPackagePluginValidation -showBuildTimingSummary \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             COMPILATION_CACHE_ENABLE_CACHING=YES 2>&1 | tee ci/build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
@@ -107,7 +114,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: layout
+          name: layout-${{ matrix.group }}
           path: |
             ci/layout
             ~/publit-shots

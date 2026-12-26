@@ -51,11 +51,20 @@ enum LayoutAudit {
             if let s = v as? UIScrollView {
                 line += " content=\(edges(s.contentInset)) adjusted=\(edges(s.adjustedContentInset)) size=\(numbers(s.contentSize.width, s.contentSize.height))"
             }
-            if let list = v as? UICollectionView { lists.append(list) }
+            if let list = v as? UICollectionView {
+                if let layout = list.collectionViewLayout as? UICollectionViewCompositionalLayout {
+                    line += " reference=\(layout.configuration.contentInsetsReference.rawValue)"
+                }
+                lists.append(list)
+            }
             lines.append(line)
             for child in v.subviews { walk(child, depth: depth + 1) }
         }
         walk(window, depth: 0)
+        if let presented = window.rootViewController?.presentedViewController?.view,
+           screen == "settings" || screen == "live" {
+            lists = lists.filter { $0.isDescendant(of: presented) }
+        }
         let root = window.bounds
         let panel = markers["panel"]
         let column = markers["column"] ?? markers["root"] ?? root
@@ -129,10 +138,12 @@ private final class LayoutLines: @unchecked Sendable {
 
 @available(iOS 18, *)
 struct AuditRendering: ViewModifier {
+    var guide = false
     @State private var settled = false
     func body(content: Content) -> some View {
         content.textRenderer(AuditTextRenderer(record: settled))
             .task {
+                guard (LayoutAudit.screen == "live") == guide else { return }
                 // Ignore the splash and intermediate frames during the initial push.
                 do {
                     try await Task.sleep(for: .milliseconds(2400))
@@ -141,6 +152,16 @@ struct AuditRendering: ViewModifier {
                     LayoutAudit.capture()
                 } catch { return }
             }
+    }
+}
+
+struct GuideAudit: ViewModifier {
+    @ViewBuilder func body(content: Content) -> some View {
+        if #available(iOS 18, *), LayoutAudit.enabled, LayoutAudit.screen == "live" {
+            content.modifier(AuditRendering(guide: true))
+        } else {
+            content
+        }
     }
 }
 
