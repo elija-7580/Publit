@@ -51,6 +51,8 @@ class TripStore(dir: File) {
         /** "Your statistics": every trip that is over (rides, distance, country), on the device only. */
         val travelLog: List<TravelLog.Entry> = emptyList(),
     ) {
+        fun previousFor(id: String): SavedTrip? = trips.firstOrNull { it.id == activeId && it.id != id }
+
         fun current(now: Instant): SavedTrip? {
             val eligible = trips.filter { it.endTime.plusSeconds(300) >= now }
             return eligible.firstOrNull { it.id == activeId }

@@ -71,6 +71,23 @@ class LiveBarTest {
         assertEquals(a.id, store.current(a.startTime)?.id)
     }
 
+    @Test fun changingAndRemovingTripsOnlyAffectsThePreviousSession() {
+        val store = TripStore(folder.root)
+        store.applySync(listOf(saved("a"), saved("b")))
+        store.start("a")
+        assertNull(store.state.value.previousFor("a"))
+        assertEquals("a", store.state.value.previousFor("b")?.id)
+        store.start("b")
+        assertEquals(false, store.trip("a")?.followLive)
+        store.stop("a")
+        store.remove("a")
+        assertEquals("b", store.state.value.activeId)
+        assertEquals(true, store.trip("b")?.followLive)
+        store.stop("b")
+        assertNull(store.state.value.activeId)
+        assertEquals(false, store.trip("b")?.followLive)
+    }
+
     private val trip: SavedTrip = saved("one")
 
     @Test fun showsTheBarsTrip() {

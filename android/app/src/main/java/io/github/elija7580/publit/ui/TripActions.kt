@@ -129,7 +129,7 @@ fun TripActionBar(store: TripStore, it: Itinerary, fromName: String, toName: Str
                             val trip = ensureSaved()
                             if (reminderOn) {
                                 TripNotifications.cancelLeave(ctx, trip.id)
-                                if (state.activeId != trip.id) { store.setFollowLive(trip.id, false); TripNotifications.endLive(ctx) }
+                                if (state.activeId != trip.id) { store.setFollowLive(trip.id, false); if (state.activeId == null) TripNotifications.endLive(ctx) }
                                 reminderOn = false; note = null
                             } else withNotifications {
                                 note = when (TripNotifications.scheduleLeave(ctx, trip)) {
@@ -238,6 +238,8 @@ private fun openCalendar(ctx: Context, trip: SavedTrip) {
 /** Starting and ending a trip (TripSession on iOS): live notification, get-off reminders. */
 object TripSession {
     fun start(ctx: Context, store: TripStore, trip: SavedTrip) {
+        if (store.trip(trip.id) == null) return
+        store.state.value.previousFor(trip.id)?.let { stop(ctx, store, it) }
         store.start(trip.id)
         TripNotifications.scheduleGetOff(ctx, trip.itinerary, trip.id)
         store.trip(trip.id)?.let { TripNotifications.showLive(ctx, it) }
@@ -245,10 +247,19 @@ object TripSession {
     }
 
     fun stop(ctx: Context, store: TripStore, trip: SavedTrip) {
+        val state = store.state.value
+        val owner = state.activeId == trip.id
         store.stop(trip.id)
         TripNotifications.cancelLeave(ctx, trip.id)
-        TripNotifications.cancelGetOff(ctx, trip.itinerary)
-        TripNotifications.endLive(ctx)
+        // Get-off keys identify a ride, not a saved route. Never remove another active trip's alarm.
+        val other = state.previousFor(trip.id)
+        val keep = other?.itinerary?.transitLegs.orEmpty().map(TripNotifications::getOffKey).toSet()
+        trip.itinerary.transitLegs.filterNot { TripNotifications.getOffKey(it) in keep }
+            .forEach { TripNotifications.cancelGetOff(ctx, it) }
+        if (owner || (other == null && trip.followLive == true)) {
+            TripNotifications.endLive(ctx)
+            io.github.elija7580.publit.data.RideLead.forget()
+        }
         io.github.elija7580.publit.notify.GetOffAlerts.forget(trip.id)
         io.github.elija7580.publit.notify.RideWatch.forget(trip.id)
         io.github.elija7580.publit.notify.RunSwitchWatch.forget(trip.id)
