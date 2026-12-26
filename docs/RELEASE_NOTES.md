@@ -2,6 +2,18 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 186) – 2026-12-24
+
+### Deutsch
+
+- Während der Fahrt zeigt „Frühere Verbindungen“ Verbindungen, die in den letzten Minuten abgefahren sind, falls du einen früheren Zug erwischt hast als geplant.
+- Android: Offline-Fahrpläne lassen sich wieder herunterladen; vorher brach jedes Land mit „Der Download war unvollständig“ ab.
+
+### English
+
+- During a trip, “Earlier connections” lists connections that left in the last minutes, for when you caught an earlier train than planned.
+- Android: offline timetables can be downloaded again; before, every country stopped with “The download was incomplete”.
+
 ## Publit 1.3 (build 185) – 2026-12-22
 
 ### Deutsch

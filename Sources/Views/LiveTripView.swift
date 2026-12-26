@@ -1303,6 +1303,10 @@ struct AlternativeRow: View {
     @State private var switching = false
     @State private var showAll = false
     @State private var failed = false
+    /// #486: connections that left in the last minutes, for when you caught an earlier vehicle than planned.
+    @State private var earlier: [Itinerary] = []
+    @State private var searchingEarlier = false
+    @State private var earlierTried = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1350,9 +1354,14 @@ struct AlternativeRow: View {
                 }
                 .buttonStyle(.soft)
             }
+            if offered == nil { earlierSection }
         }
         .padding(.vertical, 4)
-        .task(id: trip.itinerary.id) { if offered == nil { await search() } }
+        .task(id: trip.itinerary.id) {
+            // Another trip (after "Switch"): the earlier ones were found for the one before.
+            earlier = []; earlierTried = false; searchingEarlier = false
+            if offered == nil { await search() }
+        }
     }
 
     @ViewBuilder private func choice(_ option: Itinerary, primary: Bool) -> some View {
@@ -1399,6 +1408,47 @@ struct AlternativeRow: View {
         .buttonStyle(.ink)
         .disabled(switching)
         .accessibilityIdentifier(compact ? "guideSwitchOther" : "guideSwitchConnection")
+    }
+
+    /// #486: on board an earlier vehicle than planned, the ones you can still catch are all later. These left
+    /// in the last minutes; switching to one makes the trip follow it.
+    @ViewBuilder private var earlierSection: some View {
+        if !earlier.isEmpty {
+            Divider()
+            ForEach(earlier, id: \.routeKey) { option in
+                choice(option, primary: false)
+            }
+        } else if searchingEarlier {
+            LogoLoader(label: L10n.t("Looking for the next connection…"), size: 40)
+        } else if earlierTried {
+            Text("No other connection found right now.").font(.footnote).foregroundStyle(.secondary)
+        }
+        if earlier.isEmpty, !searchingEarlier, !earlierTried {
+            Button { Task { await searchEarlier() } } label: {
+                Label(L10n.t("Earlier connections"), systemImage: "chevron.backward")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.soft)
+            .accessibilityIdentifier("guideEarlierConnections")
+        }
+    }
+
+    private func searchEarlier() async {
+        guard let from, let dest = trip.itinerary.legs.last?.to else { earlierTried = true; return }
+        searchingEarlier = true
+        let tripId = trip.itinerary.id
+        // After a switch mid-search the new trip starts afresh (`.task(id:)`), with its own button.
+        defer { if tripId == trip.itinerary.id { searchingEarlier = false; earlierTried = true } }
+        // From the same place and time as the search above: the stop of a shaky change at its time, else here now.
+        let now = time ?? .now
+        guard let res = try? await TransitousClient.shared.plan(from: from, to: dest.coordinate,
+                                                                 time: TripAlternative.earlierSearchTime(at: now), arriveBy: false,
+                                                                 options: app.routeOptions,
+                                                                 stops: PlanStops(from: nil, to: dest.stopId)) else { return }
+        let known = Set(choices.map(\.routeKey))
+        let enriched = await LiveOverlay.apply(res.itineraries, budget: 3)
+        guard tripId == trip.itinerary.id else { return }
+        earlier = TripAlternative.earlierChoices(enriched, at: now).filter { !known.contains($0.routeKey) }
     }
 
     private func search() async {

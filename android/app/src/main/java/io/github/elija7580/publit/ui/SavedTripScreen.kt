@@ -175,9 +175,13 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                               /** #446: "Keep my trip" for an offer of another way; null shows no such button. */
                               onKeep: (() -> Unit)? = null) {
     val ink = LocalInk.current
-    val ctx = LocalContext.current
     var options by remember { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
     var showAll by remember { mutableStateOf(false) }
+    // #486: connections that left in the last minutes, for when you caught an earlier vehicle than planned.
+    // Keyed on the trip as it is: after "Switch" the earlier ones were found for the one before.
+    var earlier by remember(trip.id, trip.itinerary.routeKey) { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
+    var searchingEarlier by remember(trip.id, trip.itinerary.routeKey) { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val dest = trip.itinerary.legs.lastOrNull()?.to
     LaunchedEffect(here == null, trip.id, offered == null) {
         if (offered != null) return@LaunchedEffect
@@ -196,30 +200,56 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                 list == null -> Text(L10n.t("Looking for the next connection…"), color = ink.muted, fontSize = 13.sp)
                 list.isEmpty() -> Text(L10n.t("No other connection found right now."), color = ink.muted, fontSize = 13.sp)
                 else -> {
-                    (if (showAll) list.take(5) else list.take(1)).forEach { o ->
-                        val first = o.transitLegs.firstOrNull()
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(first?.let { f -> f.lineName + " · " + Fmt.time(f.startTime, f.from.tz) } ?: L10n.t("Walk"), fontWeight = FontWeight.SemiBold)
-                                Text(listOfNotNull(first?.from?.name, L10n.f("Arrive %@", Fmt.time(o.endTime, o.legs.lastOrNull()?.to?.tz))).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
-                                // A faster way says by how much ("4 min earlier than your trip", as iOS does).
-                                if (offered != null) io.github.elija7580.publit.data.TripAlternative.minutesLater(o, trip.itinerary).takeIf { m -> m < 0 }?.let { m ->
-                                    Text(L10n.f("%lld min earlier than your trip", -m), color = ink.live, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
-                            androidx.compose.material3.TextButton({
-                                TripNotifications_cancel(ctx, trip)
-                                io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
-                                store.reroute(trip.id, o, L10n.t("Current location"))
-                                store.trip(trip.id)?.let { t -> TripSession.start(ctx, store, t) }
-                            }) { Text(L10n.t("Switch"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
-                        }
-                    }
+                    (if (showAll) list.take(5) else list.take(1)).forEach { o -> AlternativeChoice(store, trip, o, offered != null) }
                     if (list.size > 1) androidx.compose.material3.TextButton({ showAll = !showAll }) { Text(L10n.t(if (showAll) "Fewer connections" else "Other connections"), color = ink.ink) }
+                }
+            }
+            // On board an earlier vehicle than planned, the ones you can still catch are all later (#486).
+            if (offered == null && here != null && dest != null) {
+                val known = list.orEmpty().map { it.routeKey }.toSet()
+                when {
+                    searchingEarlier -> Text(L10n.t("Looking for the next connection…"), color = ink.muted, fontSize = 13.sp)
+                    earlier == null -> androidx.compose.material3.TextButton({
+                        searchingEarlier = true
+                        scope.launch {
+                            val now = java.time.Instant.now()
+                            val found = try {
+                                client.plan(here, dest.coordinate, io.github.elija7580.publit.data.TripAlternative.earlierSearchTime(now), false).itineraries
+                            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+                            earlier = io.github.elija7580.publit.data.TripAlternative.earlierChoices(found, now).filter { it.routeKey !in known }
+                            searchingEarlier = false
+                        }
+                    }, Modifier.testTag("guideEarlierConnections")) { Text(L10n.t("Earlier connections"), color = ink.ink) }
+                    earlier.orEmpty().isEmpty() -> Text(L10n.t("No other connection found right now."), color = ink.muted, fontSize = 13.sp)
+                    else -> earlier.orEmpty().forEach { o -> AlternativeChoice(store, trip, o, false) }
                 }
             }
             if (onKeep != null) androidx.compose.material3.TextButton(onKeep, Modifier.testTag("guideKeepTrip")) { Text(L10n.t("Keep my trip"), color = ink.ink) }
         }
+    }
+}
+
+/** One connection on the card, with its switch button; `offered` (a faster way) says by how much it is earlier. */
+@Composable
+private fun AlternativeChoice(store: TripStore, trip: SavedTrip, o: io.github.elija7580.publit.data.Itinerary, offered: Boolean) {
+    val ink = LocalInk.current
+    val ctx = LocalContext.current
+    val first = o.transitLegs.firstOrNull()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(first?.let { f -> f.lineName + " · " + Fmt.time(f.startTime, f.from.tz) } ?: L10n.t("Walk"), fontWeight = FontWeight.SemiBold)
+            Text(listOfNotNull(first?.from?.name, L10n.f("Arrive %@", Fmt.time(o.endTime, o.legs.lastOrNull()?.to?.tz))).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
+            // A faster way says by how much ("4 min earlier than your trip", as iOS does).
+            if (offered) io.github.elija7580.publit.data.TripAlternative.minutesLater(o, trip.itinerary).takeIf { m -> m < 0 }?.let { m ->
+                Text(L10n.f("%lld min earlier than your trip", -m), color = ink.live, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        androidx.compose.material3.TextButton({
+            TripNotifications_cancel(ctx, trip)
+            io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
+            store.reroute(trip.id, o, L10n.t("Current location"))
+            store.trip(trip.id)?.let { t -> TripSession.start(ctx, store, t) }
+        }) { Text(L10n.t("Switch"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
     }
 }
 

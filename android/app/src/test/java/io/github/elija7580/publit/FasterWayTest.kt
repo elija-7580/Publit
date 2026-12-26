@@ -36,6 +36,22 @@ class FasterWayTest {
     private val viaBus: Itinerary = route("viaBus", walk(15, 21), ride("SUBWAY", "u-0621", 21, 40), ride("BUS", "b-0643", 43, 56), walk(56, 58))
     private val all: List<Itinerary> = listOf(direct, slow, viaBus)
 
+    /**
+     * #486: on board the run before the planned one, the earlier connections hold those that left in the last
+     * minutes, the most recent first; long gone and later ones are not among them, nor a walk alone.
+     */
+    @Test fun earlierConnectionsHoldTheRunsThatJustLeft() {
+        val now = at(30)
+        val justLeft = route("justLeft", ride("RAIL", "a", 27, 60))
+        val before = route("before", ride("RAIL", "b", 15, 50, line = "S2"))
+        val longGone = route("longGone", ride("RAIL", "c", 5, 40, line = "S3"))
+        val later = route("later", ride("RAIL", "e", 33, 65, line = "S5"))
+        val onFoot = route("onFoot", walk(20, 70))
+        assertEquals(listOf("justLeft", "before"),
+            TripAlternative.earlierChoices(listOf(before, longGone, later, justLeft, onFoot), now).map { it.id })
+        assertEquals(at(10), TripAlternative.earlierSearchTime(now))
+    }
+
     @Test fun onlyClearlyEarlierArrivalsEarliestFirst() {
         val now = slow.startTime.minusSeconds(360)
         // On the slow S-Bahn: both others arrive ten minutes earlier; the trip itself is no other way.

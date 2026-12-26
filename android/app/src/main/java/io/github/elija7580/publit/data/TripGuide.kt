@@ -253,6 +253,26 @@ object TripAlternative {
             .sortedBy { it.endTime }
             .take(limit)
 
+    /** How far back "Earlier connections" looks (#486, seconds): long enough for the run before the planned one. */
+    const val EARLIER_LOOK_BACK = 20 * 60L
+
+    /** Searched from this long before now when asked for earlier connections (#486). */
+    fun earlierSearchTime(now: Instant): Instant = now.minusSeconds(EARLIER_LOOK_BACK)
+
+    /**
+     * Connections whose first ride left in the last minutes or leaves now (#486): you may already sit in an
+     * earlier vehicle than planned, which the search for those you can still catch leaves out. The most recent
+     * departure first, each route once.
+     */
+    fun earlierChoices(options: List<Itinerary>, now: Instant, limit: Int = 5): List<Itinerary> {
+        val from = earlierSearchTime(now)
+        val until = now.plusSeconds(30)
+        return options.distinctBy { it.routeKey }
+            .filter { o -> !o.isCancelled && o.firstDeparture?.let { it >= from && it <= until } == true }
+            .sortedByDescending { it.firstDeparture }
+            .take(limit)
+    }
+
     /**
      * Nothing is wrong and you are walking to a ride: worth one look whether another stop, or an
      * earlier vehicle, gets you there sooner from where you are (Publit#110). Not on the walk at the end,

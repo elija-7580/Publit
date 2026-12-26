@@ -36,6 +36,21 @@ final class Build48Tests: XCTestCase {
         XCTAssertEqual(TripAlternative.choices([missed, late, early], at: date(5), limit: 1).count, 1)
     }
 
+    /// #486: on board the run before the planned one, the earlier connections hold those that left in the
+    /// last minutes, the most recent first; long gone, cancelled and later ones are not among them.
+    func testEarlierChoicesHoldTheRunsThatJustLeft() throws {
+        let now = date(30)
+        let justLeft = itinerary([try leg("RAIL", start: 27, end: 60, name: "S1")], id: "a")
+        let before = itinerary([try leg("RAIL", start: 15, end: 50, name: "S2")], id: "b")
+        let longGone = itinerary([try leg("RAIL", start: 5, end: 40, name: "S3")], id: "c")
+        let cancelled = itinerary([try leg("RAIL", start: 25, end: 55, name: "S4", cancelled: true)], id: "d")
+        let later = itinerary([try leg("RAIL", start: 33, end: 65, name: "S5")], id: "e")
+        let walk = itinerary([try leg("WALK", start: 20, end: 70)], id: "f")
+        let picks = TripAlternative.earlierChoices([before, longGone, cancelled, later, justLeft, walk], at: now)
+        XCTAssertEqual(picks.map(\.id), ["a", "b"])
+        XCTAssertEqual(TripAlternative.earlierSearchTime(at: now), date(10))
+    }
+
     func testComparisonWithTrip() throws {
         let trip = itinerary([try leg("BUS", start: 0, end: 30, name: "1")])
         let later = itinerary([try leg("BUS", start: 10, end: 38, name: "2")])

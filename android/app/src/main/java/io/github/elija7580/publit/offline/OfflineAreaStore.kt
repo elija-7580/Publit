@@ -162,8 +162,7 @@ object OfflineAreaStore {
 
     private suspend fun fetch(area: OfflineArea) {
         library.directory.mkdirs()
-        // Its own name: a cancelled download may still be tidying up when the next one starts.
-        val file = File.createTempFile(area.id, ".part", library.directory)
+        val file = OfflineDownload.partFile(library.directory, area.id)
         try {
             val context = currentCoroutineContext()
             var shown = 0f
@@ -203,6 +202,13 @@ object OfflineAreaStore {
 /** Unpacks a download (raw DEFLATE) while it arrives, piece by piece into a file, and checks it (`OfflineUnpacker` on iOS). */
 object OfflineDownload {
     class HttpError(val status: Int) : IOException("HTTP $status")
+
+    /**
+     * Where a download is unpacked to, under its own name: a cancelled download may still be tidying up when the next
+     * one starts. The prefix is longer than the id, as `createTempFile` refuses prefixes under three characters and
+     * country ids have two (#487: no country could be downloaded).
+     */
+    fun partFile(directory: File, id: String): File = File.createTempFile("$id-download-", ".part", directory)
 
     fun unpack(packed: InputStream, into: File, size: Long, sha256: String, onReceived: (Long) -> Unit = {}) {
         val inflater = Inflater(true)
