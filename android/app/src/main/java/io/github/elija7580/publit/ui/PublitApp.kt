@@ -154,12 +154,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 }
                 val at = Endpoint.At.of(match)
                 if (onward) {
-                    plan.setTime(io.github.elija7580.publit.tickets.TicketPlan.onwardFrom(pass), false)
-                    plan.route(at, null); plan.requestSearch()
+                    plan.route(at, null, time = io.github.elija7580.publit.tickets.TicketPlan.onwardFrom(pass))
+                    plan.requestSearch()
                 } else {
                     val by = io.github.elija7580.publit.tickets.TicketPlan.arriveBy(pass)
-                    plan.setTime(by, by != null)
-                    plan.route(Endpoint.Here, at)
+                    plan.route(Endpoint.Here, at, time = by, arrive = by != null)
                 }
                 openPlan()
             }
@@ -266,7 +265,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("nearby") {
                     NearbyScreen(vm, onOpenMap = { nav.navigate("stationmap") }, onSettings = { nav.navigate("settings") },
                         connections = favorites.state.collectAsStateWithLifecycle().value.connections,
-                        onCommute = { c, at, departs -> plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to), arriveBy = at, departs = departs); openPlan() },
+                        onCommute = { c, at, departs -> plan.timedRoute(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to), arriveBy = at, departs = departs); openPlan() },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") },
                         pinned = favorites.state.collectAsStateWithLifecycle().value.pinned,
                         saved = favorites.state.collectAsStateWithLifecycle().value.items,
@@ -308,7 +307,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onDepartures = { p -> p.boardId?.let { id -> nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(p.name)}&exact=false") } }) { from, to ->
                         fun ep(p: io.github.elija7580.publit.data.Place) = Endpoint.At(p.name, p.coordinate, p.boardId)
                         when {
-                            from != null && to != null -> plan.route(ep(from), ep(to))
+                            from != null && to != null -> plan.setPair(ep(from), ep(to))
                             from != null -> plan.setFrom(ep(from))
                             to != null -> plan.setTo(ep(to))
                         }
@@ -413,7 +412,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onCommute = { c, cm ->
                             val at = io.github.elija7580.publit.data.CommuteSchedule.next(cm, java.time.Instant.now())
                             if (at == null) plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to))
-                            else plan.route(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to), arriveBy = at, departs = cm.departs)
+                            else plan.timedRoute(Endpoint.At(c.fromName, c.from), Endpoint.At(c.toName, c.to), arriveBy = at, departs = cm.departs)
                             openPlan()
                         },
                         client = client)
@@ -431,7 +430,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     val r = sharedRoute
                     if (r == null) LaunchedEffect(Unit) { nav.popBackStack() } else
                     SharedRouteScreen(client, trips, r, onOpenTrip = openTrip, onBack = { nav.popBackStack() },
-                        onSearch = { plan.route(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to)); openPlan() },
+                        onSearch = { plan.timedRoute(Endpoint.At(r.fromName, r.from), Endpoint.At(r.toName, r.to), arriveBy = r.departure, departs = true); openPlan() },
                         onStarted = { t -> nav.navigate("savedtrip?id=${t.id}") })
                 }
                 composable("settings") { SettingsScreen(prefs, onWishes = { nav.navigate("wishes") }, onSupport = { nav.navigate("support") }, onStory = { storyOpen = true }, onAccount = { nav.navigate("account") }, onTickets = { tab = "tickets" }, onOfflineTimetables = { nav.navigate("offlinetimetables") }) { nav.popBackStack() } }

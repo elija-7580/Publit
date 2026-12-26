@@ -278,7 +278,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         if (pinned.isNotEmpty()) item("pinned") {
             Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pinned.forEach { p ->
-                    AssistChip(onClick = { vm.setTo(Endpoint.At.of(p, p.keyTitle)) },
+                    AssistChip(onClick = { vm.searchTo(Endpoint.At.of(p, p.keyTitle)) },
                         label = { Text(p.keyTitle, maxLines = 1) }, leadingIcon = { Icon(ShortcutSymbol.of(p), null, Modifier.size(18.dp)) })
                 }
             }

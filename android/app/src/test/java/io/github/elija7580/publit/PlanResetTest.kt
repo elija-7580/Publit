@@ -45,6 +45,26 @@ class PlanResetTest {
         assertEquals(false, edited.withEndpoint(other, destination = false).searched)
     }
 
+    @Test fun savedConnectionAndSharedPlaceLeaveNowAfterAnAreaOrLastConnectionSearch() {
+        val old = PlanState(time = Instant.EPOCH, arriveBy = true, lastConnection = true, fromRadiusKm = 2,
+            toRadiusKm = 5, previousCursor = "stale", error = "old")
+        val connection = old.forRoute(stop, other)
+        assertEquals(PlanState(from = stop, to = other), connection)
+        assertEquals(PlanState(to = stop), old.forRoute(Endpoint.Here, stop))
+    }
+
+    @Test fun sharedDepartureAndAppointmentUseDistinctMinimumTimes() {
+        val now = Instant.ofEpochSecond(1_800_000_000)
+        val old = PlanState(toRadiusKm = 5, lastConnection = true)
+        val stale = now.minusSeconds(1)
+        val future = now.plusSeconds(600)
+        assertEquals(now, old.timedRoute(stop, other, stale, true, now).time)
+        assertEquals(future, old.timedRoute(stop, other, future, true, now).time)
+        val appointment = old.timedRoute(Endpoint.Here, other, stale, false, now)
+        assertEquals(PlanState(to = other, time = now.plusSeconds(60), arriveBy = true), appointment)
+        assertEquals(future, old.timedRoute(Endpoint.Here, other, future, false, now).time)
+    }
+
     @Test fun swapNeedsDestinationAndReversesStopsWithTheirStay() {
         val form = PlanState(from = stop, vias = listOf(PlanVia("c","c",15), PlanVia("a","a")))
         assertEquals(form, form.swapped())

@@ -112,6 +112,14 @@ data class PlanState(
     internal fun page(firstMile: FirstMile, cursor: String? = null) =
         PlanPage(from.stopId.takeIf { firstMile == FirstMile.WALK }, to?.stopId, vias, cursor)
 
+    /** A link, shortcut or calendar entry must not inherit the previous search's date or area. */
+    fun forRoute(start: Endpoint, end: Endpoint?, at: Instant? = null, arrive: Boolean = false) =
+        withoutResults().copy(from = start, to = end, time = at, arriveBy = arrive && at != null,
+            lastConnection = false, appointment = null, flight = null, fromRadiusKm = null, toRadiusKm = null)
+
+    fun timedRoute(start: Endpoint, end: Endpoint, target: Instant, departs: Boolean, now: Instant) =
+        forRoute(start, end, maxOf(target, if (departs) now else now.plusSeconds(60)), !departs)
+
     fun swapped(): PlanState = if (to == null) this else copy(from = to, to = from,
         appointment = null, flight = null, fromRadiusKm = toRadiusKm, toRadiusKm = fromRadiusKm, vias = vias.reversed())
 
@@ -172,19 +180,33 @@ class PlanViewModel(
         _state.update { if (destination) it.copy(toRadiusKm = km) else it.copy(fromRadiusKm = km) }
         if (_state.value.searched) plan()
     }
-    /** Opens Plan with these endpoints (from a stop of a line: "Route here" / "Route from here"). */
-    fun route(from: Endpoint, to: Endpoint?) { _state.update { it.copy(from = from, to = to, opened = null, appointment = null, flight = null, fromRadiusKm = null, toRadiusKm = null) }; plan() }
+    /** A pair selected on a line is an edit. Pinned destinations in Plan start a search immediately. */
+    fun setPair(from: Endpoint, to: Endpoint) {
+        _state.update { it.withEndpoint(from, destination = false).withEndpoint(to, destination = true).copy(searched = it.searched) }
+        replan()
+    }
 
-    /** A commute (#444): from its start to its destination, arriving by [arriveBy] (the card on Nearby). */
-    fun route(from: Endpoint, to: Endpoint, arriveBy: Instant, departs: Boolean = false) {
-        _state.update { it.copy(from = from, to = to, opened = null, appointment = null, flight = null, fromRadiusKm = null, toRadiusKm = null,
-            time = if (departs) maxOf(arriveBy, Instant.now()) else maxOf(arriveBy, Instant.now().plusSeconds(60)),
-            arriveBy = !departs, lastConnection = false) }
+    fun searchTo(to: Endpoint) {
+        _state.update { it.withEndpoint(to, destination = true) }
         plan()
     }
 
-    /** A message in place of the routes (a calendar place that was not found). */
-    fun showError(message: String) { _state.update { it.copy(loading = false, error = message, routes = emptyList(), searched = true) } }
+    fun route(from: Endpoint, to: Endpoint?, time: Instant? = null, arrive: Boolean = false) {
+        _state.update { it.forRoute(from, to, time, arrive) }
+        plan()
+    }
+
+    /** Commutes and shared departures have an explicit time. Never look for routes in the past. */
+    fun timedRoute(from: Endpoint, to: Endpoint, arriveBy: Instant, departs: Boolean = false) {
+        _state.update { it.timedRoute(from, to, arriveBy, departs, Instant.now()) }
+        plan()
+    }
+
+    fun showError(message: String) {
+        search?.cancel()
+        searchNo++
+        _state.update { it.withoutResults().copy(error = message, searched = true) }
+    }
 
     /**
      * A `publit://plan` link (Shortcuts, automation apps): routes leaving now, from here unless it names
@@ -203,7 +225,6 @@ class PlanViewModel(
         val from = link.from?.takeUnless { e -> e.at?.let { io.github.elija7580.publit.data.PlanLink.isHere(it, here) } == true }
         val start = if (from != null) resolve(from, here) ?: return false else null
         val to = resolve(link.to, start?.point ?: here) ?: return false
-        _state.update { it.copy(time = null, arriveBy = false, lastConnection = false) }
         route(start ?: Endpoint.Here, to)
         return true
     }
@@ -216,18 +237,17 @@ class PlanViewModel(
      * Without a pin the place is looked up now, and only now. Returns false when no place was found.
      */
     suspend fun routeTo(a: io.github.elija7580.publit.data.CalendarAppointment): Boolean {
-        val point = a.coordinate ?: run {
+        val target = a.coordinate?.let { Endpoint.At(a.placeName, it) } ?: run {
             if (resolving.value != null) return true
             resolving.value = a.id
             try {
-                client.geocode(a.searchText, lastFix, L10n.locale.language.ifEmpty { "en" }).firstOrNull()?.let { LatLon(it.lat, it.lon) }
+                client.geocode(a.searchText, lastFix, L10n.locale.language.ifEmpty { "en" }).firstOrNull()?.let { Endpoint.At.of(it, a.placeName) }
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 log.note("calendar geocode error ${e.javaClass.simpleName}"); null
             } finally { resolving.value = null }
         } ?: return false
         _state.update {
-            it.copy(from = Endpoint.Here, to = Endpoint.At(a.placeName, point), time = a.arriveBy, arriveBy = true,
-                lastConnection = false, opened = null, appointment = a, flight = null)
+            it.timedRoute(Endpoint.Here, target, a.arriveBy, departs = false, now = Instant.now()).copy(appointment = a)
         }
         plan()
         return true
@@ -749,7 +769,7 @@ class PlanViewModel(
                     else st.copy(routes = (more + st.routes).distinctBy { it.routeKey }, previousCursor = res.previousPageCursor)
                 }
             } catch (e: CancellationException) { throw e } catch (_: Exception) {
-            } finally { _state.update { it.copy(loadingMore = false) } }
+            } finally { if (no == searchNo) _state.update { it.copy(loadingMore = false) } }
         }
     }
 }
