@@ -10,6 +10,12 @@ import io.github.elija7580.publit.data.SavedTrip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import io.github.elija7580.publit.data.TripStore
+import io.github.elija7580.publit.data.PlanResponse
+import io.github.elija7580.publit.data.TransitousClient
+import java.io.File
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import java.time.Instant
 
 /**
@@ -24,6 +30,45 @@ class LiveBarTest {
         val ride: Leg = Leg(mode = "SUBWAY", from = stop, to = stop, duration = 600, startTime = t0, endTime = t0.plusSeconds(600))
         val route: Itinerary = Itinerary(id = id, duration = 600, startTime = t0, endTime = t0.plusSeconds(600), legs = listOf(ride))
         return SavedTrip(id = id, itinerary = route, fromName = "A", toName = "B", savedAt = t0)
+    }
+
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun fixture(name: String) = TransitousClient().json.decodeFromString(
+        PlanResponse.serializer(), File("../../Tests/Fixtures/$name.json").readText())
+
+    // WalkTripMatchTests.testANewWalkIsNotAnOldSavedWalk
+    @Test fun walksWithoutIdsMatchOnlyTheSameWalk() {
+        val store = TripStore(folder.root)
+        val old = fixture("plan_direct_modes").direct.first { it.legs.first().mode == "WALK" }
+        assertEquals("", old.id)
+        val saved = store.save(old, "Annenheim", "Somewhere")
+        val fresh = old.copy(startTime = old.startTime.plusSeconds(86400), endTime = old.endTime.plusSeconds(86400))
+        assertNull(store.saved(fresh))
+        org.junit.Assert.assertNotEquals(saved.id, store.save(fresh, "Here", "There").id)
+        assertEquals(saved.id, store.saved(old)?.id)
+    }
+
+    // TransitEnhancementTests: overlap, five-day lead, arrival grace and removal.
+    @Test fun manuallyStartedTripWinsEvenFiveDaysAhead() {
+        val store = TripStore(folder.root)
+        val route = fixture("plan").itineraries.first()
+        val a = store.save(route, "A", "B")
+        val b = store.save(route.copy(id = "later", legs = emptyList(),
+            startTime = route.startTime.plusSeconds(3600), endTime = route.endTime.plusSeconds(3600)), "C", "D")
+        assertNull(store.current(a.startTime.minusSeconds(1860)))
+        assertEquals(a.id, store.current(a.startTime.minusSeconds(600))?.id)
+        assertEquals(a.id, store.current(a.endTime.plusSeconds(240))?.id)
+        assertEquals(a.id, store.current(b.startTime.minusSeconds(60))?.id)
+        assertEquals(b.id, store.current(a.endTime.plusSeconds(600))?.id)
+        assertNull(store.current(b.endTime.plusSeconds(600)))
+        store.start(b.id)
+        assertEquals(b.id, store.current(a.startTime)?.id)
+        assertEquals(b.id, TripStore(folder.root).current(b.startTime.minusSeconds(5 * 86400))?.id)
+        assertEquals(b.id, store.current(b.endTime.plusSeconds(300))?.id)
+        assertNull(store.current(b.endTime.plusSeconds(301)))
+        store.remove(b.id)
+        assertEquals(a.id, store.current(a.startTime)?.id)
     }
 
     private val trip: SavedTrip = saved("one")
