@@ -3,6 +3,9 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.ApiException
+import io.github.elija7580.publit.data.TransitousClient.NearbyQuery
 import io.github.elija7580.publit.data.DeadlineExceededException
 import io.github.elija7580.publit.data.HttpDeadline
 import io.github.elija7580.publit.data.TransitousClient
@@ -10,6 +13,8 @@ import io.github.elija7580.publit.live.LiveHTTP
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -25,10 +30,11 @@ import kotlin.concurrent.thread
 /** Overall limit for whole requests (Publit#218): an answer that trickles in byte by byte still ends. */
 class RequestDeadlineTest {
     /**
-     * A local HTTP server. Each connection gets a 200 answer with [body]; with [trickle] the body is sent one byte
+     * A local HTTP server. Each connection gets a configurable answer with [body]; with [trickle] the body is sent one byte
      * every [byteDelayMs] ms, so the read timeout (silence) never fires.
      */
     private class LocalServer(private val body: String, var trickle: Boolean, private val byteDelayMs: Long = 50) {
+        @Volatile var status = 200
         val socket = ServerSocket(0, 50, InetAddress.getLoopbackAddress())
         val base get() = "http://127.0.0.1:${socket.localPort}"
 
@@ -48,7 +54,7 @@ class RequestDeadlineTest {
                 while (input.readLine()?.isNotEmpty() == true) Unit
                 val bytes = body.toByteArray()
                 val out = c.getOutputStream()
-                out.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                out.write("HTTP/1.1 $status Test\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
                 out.flush()
                 if (!slow) { out.write(bytes); out.flush(); return@use }
                 for (b in bytes) { out.write(b.toInt()); out.flush(); Thread.sleep(byteDelayMs) }
@@ -129,5 +135,59 @@ class RequestDeadlineTest {
         val res = client.departures(near, radius = 300, count = 10)
         assertEquals("Test", res.place?.name)
         assertNotNull(client.offlineFrom.value)
+    }
+
+    /** OfflineLinksTests and StabilityRegressionTests use the same centers and filter changes. */
+    @Test fun nearbyHasDifferentLimitsForFreshAndOfflineCopies() {
+        val saved = NearbyQuery("48.137,11.575", 500, 40, "TRAM")
+        assertTrue(saved.copy(center = "48.1371,11.5751").matches(saved, offline = false))
+        assertFalse(saved.copy(center = "48.14,11.58").matches(saved, offline = false))
+        assertFalse(saved.copy(modes = "BUS").matches(saved, offline = false))
+        assertFalse(saved.copy(radius = 1500).matches(saved, offline = false))
+        assertFalse(saved.copy(count = 80).matches(saved, offline = false))
+        val next = saved.copy(center = "48.138,11.575")
+        assertTrue(next.matches(saved, offline = true))
+        assertFalse(saved.copy(center = "41.1,16.9").matches(saved, offline = true))
+        assertFalse(next.matches(null, offline = true))
+        assertFalse(next.copy(modes = "BUS").matches(saved, offline = true))
+    }
+
+    @Test fun noOfflineDataForCancellationTlsOrExpiredCopies() {
+        assertTrue(TransitousClient.isOffline(java.net.ConnectException()))
+        assertFalse(TransitousClient.isOffline(kotlinx.coroutines.CancellationException("cancelled")))
+        assertFalse(TransitousClient.isOffline(javax.net.ssl.SSLHandshakeException("failed")))
+        val day = 86_400_000L
+        assertTrue(TransitousClient.canServeOffline(20, day))
+        assertFalse(TransitousClient.canServeOffline(20, day + 1))
+        assertTrue(TransitousClient.canServeOffline(3600, day * 7))
+        assertFalse(TransitousClient.canServeOffline(3600, day * 7 + 1))
+        assertFalse(TransitousClient.canServeOffline(0, 0))
+    }
+
+    @Test fun aServerFailureMarksTheOriginalButRateLimitingDoesNotServeIt() = runBlocking {
+        val s = server(board, trickle = false)
+        val cache = Files.createTempDirectory("nearby").toFile()
+        try {
+            val client = TransitousClient(base = s.base, cacheDir = cache)
+            client.departures(near, 500, 40, overlay = false)
+            val moved = LatLon(48.202, 16.37)
+            s.status = 500
+            assertEquals("Test", client.departures(moved, 500, 40, overlay = false).place?.name)
+            val original = client.offlineFrom.value
+            assertNotNull(original)
+            assertEquals(near, client.lastNearby(1800, modes = null)?.second)
+            val restarted = TransitousClient(base = s.base, cacheDir = cache)
+            s.status = 429
+            try {
+                restarted.departures(near, 500, 40, overlay = false)
+                fail("HTTP 429 must not reuse a departure board")
+            } catch (e: ApiException) {
+                assertEquals(L10n.t("Transitous is busy right now. Try again in a moment."), e.message)
+            }
+            assertNull(restarted.offlineFrom.value)
+            s.status = 500
+            assertEquals("Test", restarted.departures(moved, 500, 40, overlay = false).place?.name)
+            assertEquals(original, restarted.offlineFrom.value)
+        } finally { cache.deleteRecursively() }
     }
 }
