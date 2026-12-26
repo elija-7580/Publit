@@ -13,6 +13,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
 - 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
 - 386 · Unlesbare Codes zeigen einen Hinweis. TicketCodeImageTest übernimmt den EAN-Fall aus WatchCodeImageTests.
+- 185 · Keine Fahrzeugsprünge zwischen Endstationen. ShapelessLinesTest mit map_trips und den Swift-Grenzen.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

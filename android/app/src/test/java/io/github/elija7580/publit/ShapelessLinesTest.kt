@@ -29,6 +29,25 @@ class ShapelessLinesTest {
 
     private fun length(p: List<LatLon>) = p.zipWithNext { a, b -> a.distanceTo(b) }.sum()
 
+    /** LiveMapTests.testTerminusJumpIsNotDrawn. No extra line and no vehicle crossing the city. */
+    @Test fun terminusJumpIsNotDrawn() {
+        val list = json.decodeFromString(ListSerializer(TripSegment.serializer()),
+            java.io.File("../../Tests/Fixtures/map_trips.json").readText())
+        val jump = list[0].copy(from = list[2].to.copy(lat = 48.19344, stopId = "far-end"),
+            to = list[0].from, polyline = "_xceHwareA`nGeyA")
+        assertTrue(LiveMap.isTerminusJump(jump, raw = 2, shaped = true))
+        assertFalse(LiveMap.isTerminusJump(jump, raw = 2, shaped = false))
+        assertFalse(LiveMap.isTerminusJump(jump, raw = 3, shaped = true))
+        assertFalse(LiveMap.isTerminusJump(jump.copy(mode = "LONG_DISTANCE"), raw = 2, shaped = true))
+        val original = LiveMap.build(list, ModeFilter(), 5, 2.0)
+        for (input in listOf(list + jump, listOf(jump) + list)) {
+            val snap = LiveMap.build(input, ModeFilter(), 5, 2.0)
+            assertEquals(15, snap.shapes.size)
+            assertEquals(original.tracks.sumOf { it.pieces.size }, snap.tracks.sumOf { it.pieces.size })
+        }
+        assertEquals(1, LiveMap.build(listOf(jump), ModeFilter(), 5, 2.0).shapes.size)
+    }
+
     @Test fun noDrawnPieceWandersFarFromItsStops() {
         val snap = LiveMap.build(segments, ModeFilter(), 5, 2.0)
         assertTrue(snap.shapes.isNotEmpty())
