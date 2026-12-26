@@ -422,5 +422,32 @@
       "https://www.atm.it/IT/VIAGGIACONNOI/INFOTRAFFICO/Pagine/default2.aspx",
       "https://www.sbb.ch/it/offerte/ag"
     ]
+  },
+  "es": {
+    "transfer / change": "transbordo",
+    "change (edit)": "Cambiar",
+    "track": "vía",
+    "platform": "andén",
+    "bus bay": "dársena",
+    "stop": "parada",
+    "station": "estación",
+    "departure": "salida",
+    "arrival": "llegada",
+    "delay": "retraso",
+    "cancelled": "cancelado",
+    "cancellation": "cancelación",
+    "onward connection": "enlace",
+    "route / connection (itinerary)": "ruta",
+    "ticket": "billete",
+    "pass (season ticket)": "abono",
+    "timetable": "horario",
+    "line": "línea",
+    "operator": "operador",
+    "live / real-time": "en tiempo real",
+    "_sources": [
+      "https://www.renfe.com/es/es/normativa",
+      "https://www.adif.es/documents/20124/35603770/NAP1210_ED2_FC1.pdf/31ffa7d5-31cd-10f3-3815-99b9cf88ba48?download=true&t=1729519197329&version=1.0#page=56",
+      "https://www.crtm.es/media/g33fslba/plan_intercambiadores_libro_diciembre_2009.pdf#page=338"
+    ]
   }
 }
