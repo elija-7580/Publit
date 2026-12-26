@@ -12,27 +12,103 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: 'iphone or ipad'
+        description: 'iphone, ipad or layout'
         default: 'iphone'
         required: false
 
 jobs:
-  devices:
-    if: contains(github.event.head_commit.message, '[layout-devices]')
-    name: Simulator device types
+  layout:
+    name: Panel and bar geometry
+    if: contains(github.event.head_commit.message, '[layout-audit]') || inputs.device == 'layout'
     runs-on: xcode-27
-    timeout-minutes: 5
+    timeout-minutes: 59
+    permissions:
+      contents: read
     steps:
-      - name: Check Xcode for iPhone Duo and available runtimes
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select devices and boot the Duo while building
+        id: devices
         run: |
-          xcodebuild -version
           xcrun simctl list devicetypes
-          xcrun simctl list runtimes
           xcrun simctl list devices available
-          xcrun simctl help
+          xcrun simctl help ui
+          python3 scripts/feature_inventory.py
+          python3 scripts/feature_inventory.py --check
+          bash tools/ci/layout.sh boot
+      # Xcode has no simctl command for the hinge. Pin the host-only CLI (MIT).
+      - uses: actions/checkout@v4
+        with:
+          repository: skarol/duoctl
+          ref: c6ff3e961a9858fb061907448e702d7d1617dc4a
+          path: .duoctl
+          persist-credentials: false
+      - name: Generate project
+        # The pinned release zip instead of Homebrew (brew took 5 min once on a busy runner, 10.12.2026).
+        # A wrong checksum or a failed download falls back to Homebrew.
+        env:
+          XCODEGEN_VERSION: "2.49.0"
+          XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
+        run: |
+          XG=xcodegen
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
+             && echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c - \
+             && unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; then
+            XG="$RUNNER_TEMP/xcodegen/bin/xcodegen"
+          else
+            echo "::warning::XcodeGen zip unavailable or checksum mismatch; using Homebrew"
+            brew install xcodegen
+          fi
+          "$XG" generate
+      # Xcode's compilation cache (content-addressed, so the fresh checkout's file dates do not matter)
+      # and the Swift packages. Saved from main only, so pull requests do not push it out of the 10 GB.
+      - name: Restore the build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/CompilationCache.noindex
+            build/SourcePackages
+          key: ios-build-${{ hashFiles('project.yml') }}-${{ github.sha }}
+          restore-keys: |
+            ios-build-${{ hashFiles('project.yml') }}-
+            ios-build-
+      - name: Build
+        timeout-minutes: 30
+        run: |
+          mkdir -p ci
+          set -o pipefail
+          xcodebuild build-for-testing -project Publit.xcodeproj -scheme Publit \
+            -destination "id=${{ steps.devices.outputs.duo }}" -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation -showBuildTimingSummary \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES 2>&1 | tee ci/build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
+          # Where the time went.
+          sed -n '/Build Timing Summary/,/^\*\*/p' ci/build.log | head -40 || true
+          du -sh build/CompilationCache.noindex build/SourcePackages 2>/dev/null || true
+          if ! grep -q "TEST BUILD SUCCEEDED" ci/build.log; then
+            grep -E ": error:" ci/build.log | sed -E "s#${GITHUB_WORKSPACE}/##" | sort -u | head -40 > ci/errors.txt
+            sed -E 's#^([^:]+):([0-9]+):([0-9]+): error: (.*)#::error file=\1,line=\2,col=\3::\4#' ci/errors.txt
+            exit 1
+          fi
+      - name: Measure Duo and iPad
+        env:
+          DUO: ${{ steps.devices.outputs.duo }}
+          IPAD: ${{ steps.devices.outputs.ipad }}
+        run: bash tools/ci/layout.sh measure
+      - name: Shut down
+        if: always()
+        run: tools/ci/sim.sh stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout
+          path: ci/layout
+          if-no-files-found: error
+
   shots:
     name: UI audit (${{ matrix.device }}, ${{ matrix.scheme }})
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ui-audit]')
+    if: (github.event_name == 'workflow_dispatch' && inputs.device != 'layout') || contains(github.event.head_commit.message, '[ui-audit]')
     runs-on: xcode-27
     timeout-minutes: 90
     strategy:

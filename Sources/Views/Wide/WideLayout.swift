@@ -103,6 +103,9 @@ struct WideMapScreen<Panel: View>: View {
                     .panelSafeArea()
                     .frame(width: width)
                     .frame(maxHeight: .infinity)
+                    #if DEBUG
+                    .background { if LayoutAudit.enabled { LayoutMarker(name: "panel") } }
+                    #endif
                     .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .shadow(color: .black.opacity(0.16), radius: 18, y: 4)
                     .padding(WideLayout.margin)

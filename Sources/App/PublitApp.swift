@@ -83,6 +83,7 @@ struct PublitApp: App {
                             : tab == "tickets" ? .tickets : .nearby
                     }
                     #if DEBUG
+                    LayoutAudit.schedule()
                     if let sample = ProcessInfo.processInfo.environment["PUBLIT_IMPORT_SAMPLE"],
                        let url = try? SharedTicketSamples.file(sample) { app.open(url) }
                     #endif
