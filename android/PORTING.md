@@ -43,6 +43,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 121, 150, 152–154, 482 · Gleisübersicht, Kartenauswahl und nächste Halte. PlatformGroupingTest verwendet die aufgezeichnete Prager Tafel und eine ältere Antwort ohne Halte.
 - 47, 282, 372 · Zielhaltestelle für Ersatzverbindungen, mit Koordinaten als Rückfall. GuideSearchTest prüft Wien, Salzburg und das Ende des Ladezustands bei erschöpftem Budget.
 - 202, 207 · Die Stationsauswahl behält das andere Ziel. PlanResetTest prüft erste Suche, Änderungen, Zurücksetzen und Tausch mit Zwischenhalten.
+- 153 · Der geteilte Text berücksichtigt den ausgewählten Steig. PlatformGroupingTest prüft alle drei Tafeln am Karlsplatz.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.

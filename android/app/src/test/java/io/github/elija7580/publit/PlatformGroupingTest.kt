@@ -103,6 +103,15 @@ class PlatformGroupingTest {
         assertTrue(PlatformGrouping.departures(emptyList(), two.id).isEmpty())
     }
 
+    @Test fun sharedBoardUsesTheVisiblePlatformUnlessViewingAllLines() {
+        val two = PlatformGrouping.groups(board).first { it.label == "2" }
+        for (tab in listOf(PlatformGrouping.Mode.DEPARTURES, PlatformGrouping.Mode.PLATFORMS)) {
+            assertEquals(listOf("t1", "t4"), PlatformGrouping.forBoard(board, two.id, tab).map { it.tripId })
+            assertEquals(board, PlatformGrouping.forBoard(board, "gone|track|Z", tab))
+        }
+        assertEquals(board, PlatformGrouping.forBoard(board, two.id, PlatformGrouping.Mode.LINES))
+    }
+
     @Test fun noTracksStillGroupsByStop() {
         val plain = board.map { it.copy(place = it.place.copy(track = null)) }
         assertTrue(PlatformGrouping.groups(plain).all { it.label == null })

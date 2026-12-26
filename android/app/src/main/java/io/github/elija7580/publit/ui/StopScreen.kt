@@ -127,14 +127,15 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
         platform = next
         choice.set(next, stopId)
     }
-    val listed = if (exact) shown else PlatformGrouping.departures(shown, platform)
+    val listed = remember(shown, current?.id, mode) { PlatformGrouping.forBoard(shown, current?.id, mode) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 4.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.t("Back")) }
             Text(name, fontWeight = FontWeight.Bold, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             val ctx = androidx.compose.ui.platform.LocalContext.current
-            if (shown.isNotEmpty()) IconButton(onClick = {
-                val text = name + "\n" + shown.take(8).joinToString("\n") { d -> Fmt.time(shownClockTime(d), d.place.tz) + "  " + d.lineName + (d.shownDirection?.let { " → $it" } ?: "") +
+            if (listed.isNotEmpty()) IconButton(onClick = {
+                val title = current?.takeUnless { mode == Mode.LINES }?.let { "$name · ${it.title}" } ?: name
+                val text = title + "\n" + listed.take(8).joinToString("\n") { d -> Fmt.time(shownClockTime(d), d.place.tz) + "  " + d.lineName + (d.shownDirection?.let { " → $it" } ?: "") +
                     (if (d.delayMinutes > 0) "  +${d.delayMinutes}" else "") } +
                     (at?.let { c -> "\n" + io.github.elija7580.publit.data.ShareLinks.stop(stopId, name, c) } ?: "")
                 ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text), L10n.t("Share departures")))
