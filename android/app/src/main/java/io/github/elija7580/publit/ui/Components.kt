@@ -122,6 +122,7 @@ fun departureDetailText(st: StopTime): String {
     st.serviceDetail?.let { parts += it }
     st.place.track?.trim()?.takeIf { it.isNotEmpty() }?.let { parts += io.github.elija7580.publit.data.PlatformWord.short(it, st.mode) }
     parts += Fmt.time(shownClockTime(st), st.place.tz)
+    st.nextStopName?.let { parts += L10n.f("Next: %@", it) }
     return parts.joinToString(" · ")
 }
 

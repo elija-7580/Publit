@@ -101,9 +101,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     LaunchedEffect(live, heldLeg) {
         if (TripGuide.holdOver(steps, live, heldLeg)) { io.github.elija7580.publit.data.AboardHold.release(prefs, trip.id); holdTick++ }
     }
-    var picked by remember(trip.id, it.routeKey, steps) { mutableStateOf<Int?>(null) }
-    var overview by remember(trip.id, it.routeKey) { mutableStateOf(false) }
-    LaunchedEffect(live) { picked?.let { p -> if (p <= live) picked = null } }
+    var selection by remember(trip.id, it.routeKey, steps) { mutableStateOf(GuideCamera.Selection(live, live)) }
+    fun show(i: Int?) { selection = GuideCamera.Selection(i, live) }
+    val overview = selection.overview
+    val picked = selection.picked
+    LaunchedEffect(live) { if (picked != null && picked <= live) show(live) }
     // A stage picked by hand may no longer exist after a new route ("Switch") or a live refresh with fewer legs.
     val index = (picked ?: live).coerceIn(0, steps.lastIndex)
     val step = steps[index]
@@ -149,7 +151,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
         fasterLook = fasterKey to emptyList()
         val found = try {
             val o = RouteOptions.load(prefs)
-            GuideSearch.routes(client, GuideSearch(from, null, null), dest.coordinate, o)
+            GuideSearch.routes(client, GuideSearch(from, null, null), dest, o)
         } catch (e: kotlinx.coroutines.CancellationException) {
             // The walk ended meanwhile: the next walk, or this one again, may ask anew.
             fasterLook = "" to emptyList()
@@ -220,7 +222,6 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // beside it (straight between stops, or from the timetable) only looks like another bus (iOS 7104c05).
     val vehicle = if (index == live && step.kind == GuideStep.Kind.RIDE && rideFix != null && !rideFix.fromGps) TripProgress.position(rideFix.progress, leg.allStops, leg.legGeometry?.mapPoints.orEmpty()) else null
     val shown: Int? = if (overview) null else index
-    fun show(i: Int?) { if (i == null) overview = true else { overview = false; picked = if (i == live) null else i } }
 
     var turnMap by remember { mutableStateOf(prefs.getBoolean("guideTurnMap", false)) }
     // On a walk you are on: the next turn over the map, and "Follow my location" after moving the map (iOS #66).
@@ -291,8 +292,8 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                                 GuideStep.Kind.WALK -> WalkStage(it, step.legIndex, trip.toName, now, here, index == live, detour) {
                                     // Wish #49 (Publit#322): the way on the map. On the walk you are on the map follows
                                     // you and turns with you (the menu's "Turn the map with you"); the sheet goes down.
-                                    overview = false
-                                    if (index == live) { turnMap = true; prefs.edit().putBoolean("guideTurnMap", true).apply(); movedByHand = false; requested = true }
+                                    movedByHand = false
+                                    if (index == live) { turnMap = true; prefs.edit().putBoolean("guideTurnMap", true).apply(); requested = true }
                                     sheetScope.launch { sheet.bottomSheetState.partialExpand() }
                                 }
                                 GuideStep.Kind.WAIT -> WaitStage(it, step.legIndex, now)
@@ -334,13 +335,13 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 exit = walkRoute?.exitDoor, detour = detour, modifier = Modifier.fillMaxSize(), bottomInset = peek,
                 tracking = here?.takeIf { liveWalk && (walkPos != null || requested || turnMap) },
                 heading = heading.takeIf { liveWalk && turnMap }, panned = movedByHand,
-                onUserMove = { if (liveWalk) movedByHand = true })
+                onUserMove = { if (!overview && step.kind == GuideStep.Kind.WALK) movedByHand = true })
             Column(Modifier.statusBarsPadding().padding(top = 60.dp, start = 8.dp, end = 8.dp).fillMaxWidth()) {
                 nextTurn?.let { (m, meters) -> TurnCard(maneuverIcon(m.kind), meters, m.instruction(walkTarget(it, step.legIndex, trip.toName))) }
                 Column(Modifier.align(Alignment.End).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RoundKey(if (overview || picked != null) Icons.Filled.MyLocation else Icons.Filled.Route,
                         L10n.t(if (overview || picked != null) "Back to now" else "Trip overview"), active = overview) {
-                        if (overview || picked != null) { picked = null; overview = false } else overview = true
+                        show(if (overview || picked != null) live else null)
                     }
                     // Spoken directions, the same switch as in the menu.
                     RoundKey(if (voice) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
@@ -353,7 +354,7 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
                 }
             }
             // Looking at another stage or the whole trip: one tap back to where you are (as on iOS).
-            if (picked != null || overview) Surface(onClick = { picked = null; overview = false }, shape = RoundedCornerShape(50), color = ink.ink, contentColor = ink.onInk,
+            if (picked != null || overview) Surface(onClick = { show(live) }, shape = RoundedCornerShape(50), color = ink.ink, contentColor = ink.onInk,
                 shadowElevation = 6.dp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = inner.calculateBottomPadding() + 14.dp)) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.MyLocation, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))

@@ -40,6 +40,26 @@ class GuideCameraTest {
             GuideCamera.choose(route, GuideStep(GuideStep.Kind.WAIT, 1), true, here, 90.0, true))
     }
 
+    @Test fun overviewAfterPreviewUsesLiveStageForTrace() {
+        val live = 2
+        var selection = GuideCamera.Selection(0, live)
+        assertEquals(0, selection.picked)
+        selection = GuideCamera.Selection(null, live)
+        assertTrue(selection.overview)
+        assertEquals(live, selection.picked ?: live)
+        val now = GuideCamera.Selection(live, live)
+        assertFalse(now.overview)
+        assertNull(now.picked)
+    }
+
+    @Test fun showOnMapAfterPanningAPreviewFitsTheWalkAgain() {
+        fun camera(pan: Boolean) = GuideCamera.choose(route, stage, false, here, 90.0, pan)
+        val initial = camera(false)
+        assertTrue(initial is MapCamera.Fit)
+        assertEquals(MapCamera.Hold, camera(true))
+        assertEquals(initial, camera(false))
+    }
+
     @Test fun detourRefreshesOnTargetOrCellChangeOnly() {
         val key = GuideCamera.detourKey(here, a.coordinate)
         assertEquals(key, GuideCamera.detourKey(LatLon(48.13001,11.55), a.coordinate))

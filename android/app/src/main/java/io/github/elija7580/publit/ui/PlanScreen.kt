@@ -259,7 +259,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                             }
                             JourneyRailRow(RailMark.END) { EndpointRow(L10n.t("To"), state.to?.title ?: L10n.t("Where to?"), placeholder = state.to == null) { onPick(Field.TO) } }
                         }
-                        IconButton(onClick = vm::swap) { Icon(Icons.Filled.SwapVert, contentDescription = L10n.t("Swap")) }
+                        IconButton(onClick = vm::swap, enabled = state.to != null) { Icon(Icons.Filled.SwapVert, contentDescription = L10n.t("Swap")) }
                     }
                     AddStopRow(state, vm, onAdd = { onPickVia(null) }, onSections = onSections)
                 }
@@ -270,7 +270,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // the filter row above the routes were too much). Route options stay in the row above the routes.
         item("planOptions") { PlanOptionsRow(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
-        // Picking a place still searches right away; the key searches again with the current settings.
+        // First submit explicitly. Edits to an existing search refresh the result list.
         if (state.to != null) item("search") {
             InkButton(L10n.t("Search routes"), Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp),
                 enabled = !state.loading, icon = Icons.Filled.Search, onClick = vm::plan)
@@ -278,7 +278,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         if (pinned.isNotEmpty()) item("pinned") {
             Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pinned.forEach { p ->
-                    AssistChip(onClick = { vm.setTo(Endpoint.At(p.keyTitle, p.coordinate)) },
+                    AssistChip(onClick = { vm.searchTo(Endpoint.At.of(p, p.keyTitle)) },
                         label = { Text(p.keyTitle, maxLines = 1) }, leadingIcon = { Icon(ShortcutSymbol.of(p), null, Modifier.size(18.dp)) })
                 }
             }
@@ -1369,7 +1369,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
                 // The keyboard's search key takes the first suggestion, like tapping it.
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
                     matches.firstOrNull()?.let { m ->
-                        if (onMatch != null) onMatch(m) else onPick(Endpoint.At(m.name, LatLon(m.lat, m.lon)))
+                        if (onMatch != null) onMatch(m) else onPick(Endpoint.At.of(m))
                     }
                 }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus))
@@ -1383,7 +1383,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
                     val p = saved.firstOrNull { it.role == role }
                     item("role-" + role.name) {
                         Row(Modifier.fillMaxWidth().clickable {
-                            if (p != null) onPick(Endpoint.At(role.title, p.coordinate)) else if (onSetRole != null) { setting = role; focus.requestFocus() }
+                            if (p != null) onPick(Endpoint.At.of(p, role.title)) else if (onSetRole != null) { setting = role; focus.requestFocus() }
                         }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (role == io.github.elija7580.publit.data.PlaceRole.WORK) Icons.Filled.Work else Icons.Filled.Home, null,
                                 Modifier.size(34.dp).background(ink.fill, androidx.compose.foundation.shape.CircleShape).padding(7.dp))
@@ -1418,7 +1418,7 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
             if (text.isBlank() && onMatch == null && others.isNotEmpty()) {
                 item("savedHead") { Text(L10n.t("Saved"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)) }
                 items(others, key = { "s" + it.id }) { f ->
-                    Row(Modifier.fillMaxWidth().clickable { onPick(Endpoint.At(f.name, f.coordinate)) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { onPick(Endpoint.At.of(f)) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (f.isStop) modeIcon("BUS") else Icons.Filled.Star, null, tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column {
@@ -1431,8 +1431,8 @@ fun PlaceSearch(vm: PlanViewModel, allowHere: Boolean, onBack: () -> Unit, onMat
             items(matches, key = { it.id + it.lat + it.lon }) { m ->
                 Row(Modifier.fillMaxWidth().clickable {
                     val role = setting
-                    if (role != null && onSetRole != null) { onSetRole(role, io.github.elija7580.publit.data.SavedPlace.of(m)); setting = null; onPick(Endpoint.At(role.title, LatLon(m.lat, m.lon))) }
-                    else if (onMatch != null) onMatch(m) else onPick(Endpoint.At(m.name, LatLon(m.lat, m.lon))) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    if (role != null && onSetRole != null) { onSetRole(role, io.github.elija7580.publit.data.SavedPlace.of(m)); setting = null; onPick(Endpoint.At.of(m, role.title)) }
+                    else if (onMatch != null) onMatch(m) else onPick(Endpoint.At.of(m)) }.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (m.isStop) modeIcon("BUS") else Icons.Filled.Place, null, tint = ink.muted)
                     Spacer(Modifier.width(12.dp))
@@ -1461,7 +1461,7 @@ fun RecentSearches(vm: PlanViewModel) {
             Column {
                 recents.take(8).forEachIndexed { i, r ->
                     if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(start = 52.dp))
-                    Row(Modifier.fillMaxWidth().clickable { vm.route(r.from, r.to) }.padding(start = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { vm.replay(r) }.padding(start = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.History, null, tint = ink.muted)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {

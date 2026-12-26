@@ -9,6 +9,12 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 
 internal object GuideCamera {
+    // The overview frames the whole route, but its markers and progress always come from the live stage.
+    class Selection(shown: Int?, live: Int) {
+        val overview = shown == null
+        val picked = shown?.takeUnless { it == live }
+    }
+
     // Match the refresh cells of LiveTripView. Include the exact destination even on the same street.
     fun detourKey(from: LatLon, to: LatLon) =
         Triple(to, Math.round(from.lat * 2000), Math.round(from.lon * 2000))
@@ -24,7 +30,7 @@ internal object GuideCamera {
             GuideStep.Kind.WAIT -> MapCamera.Around(leg.from.coordinate, 400.0)
             GuideStep.Kind.RIDE -> MapCamera.Fit(frame(leg))
             GuideStep.Kind.WALK -> when {
-                live && panned -> MapCamera.Hold
+                panned -> MapCamera.Hold
                 !live || tracking == null -> MapCamera.Fit(frame(detour ?: leg))
                 heading != null -> MapCamera.Follow(tracking, heading)
                 else -> MapCamera.Around(tracking, 300.0)
