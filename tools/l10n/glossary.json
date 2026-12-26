@@ -250,7 +250,13 @@
     "long-distance train": "قطار مسافات طويلة",
     "high-speed train": "قطار فائق السرعة",
     "wish / feature suggestion": "اقتراح",
-    "tap": "اضغط"
+    "tap": "اضغط",
+    "track": "رقم السكة",
+    "bus bay": "رصيف الحافلات",
+    "onward connection": "الرحلة التالية",
+    "_sources": [
+      "https://www.sar.com.sa/documents/Passenger_Charter_AR.pdf#page=46"
+    ]
   },
   "th": {
     "stop": "ป้าย",
