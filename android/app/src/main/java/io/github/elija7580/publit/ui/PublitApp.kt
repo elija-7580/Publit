@@ -172,6 +172,9 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 if (r != null) {
                     pendingPass = PendingImport(r.pass, null, null, 0, null); tab = "tickets"; openPassEditor = true
                 } else android.widget.Toast.makeText(linkContext, read?.exceptionOrNull()?.message ?: L10n.t("This file is not a Wallet pass Publit can read."), android.widget.Toast.LENGTH_LONG).show()
+            } else if (link.startsWith("tickets:")) {
+                val id = Uri.encode(link.removePrefix("tickets:"))
+                nav.navigate("triptickets?trip=$id") { launchSingleTop = true }
             } else if (link.startsWith("route:")) {
                 sharedRoute = io.github.elija7580.publit.data.SharedRoute.parse(link.removePrefix("route:"))
                 if (sharedRoute != null) nav.navigate("sharedroute") { launchSingleTop = true }
@@ -306,6 +309,12 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     androidx.navigation.navArgument("details") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
                     SavedTripScreen(client, trips, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
                         detailsFirst = e.arguments?.getBoolean("details") ?: false,
+                        quickTicket = { trip, now ->
+                            QuickTicketButton(passes, trip.id, now,
+                                onShow = { p -> nav.navigate("pass?id=${Uri.encode(p.id)}&code=${p.barcode != null}") },
+                                onAll = { nav.navigate("triptickets?trip=${Uri.encode(trip.id)}&live=true") },
+                                onAdd = { nav.navigate("passimport?trip=${Uri.encode(trip.id)}") })
+                        },
                         onPlanFromVehicle = { ride, lineName -> onBoard = ride to lineName; nav.navigate("onboard") }) {
                         TripPasses(passes, it.id, it.startTime, onOpen = { id -> nav.navigate("pass?id=$id") }, onAdd = { nav.navigate("passimport?trip=${it.id}") })
                     }
@@ -315,8 +324,26 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                         onOpenAccountTicket = { nav.navigate("accountticket?id=${Uri.encode(it)}") },
                         onArchive = { nav.navigate("passarchive") }, onSettings = { nav.navigate("settings") })
                 }
-                composable("pass?id={id}") { e ->
+                composable("triptickets?trip={trip}&live={live}", arguments = listOf(
+                    androidx.navigation.navArgument("live") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
+                    val id = e.arguments?.getString("trip").orEmpty()
+                    val at = remember(id) {
+                        if (e.arguments?.getBoolean("live") == true) Instant.now() else trips.trip(id)?.startTime ?: Instant.now()
+                    }
+                    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                        androidx.compose.material3.IconButton(onClick = { nav.popBackStack() }) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back"))
+                        }
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            TripPasses(passes, id, at, onOpen = { nav.navigate("pass?id=${Uri.encode(it)}") },
+                                onAdd = { nav.navigate("passimport?trip=${Uri.encode(id)}") })
+                        }
+                    }
+                }
+                composable("pass?id={id}&code={code}", arguments = listOf(
+                    androidx.navigation.navArgument("code") { type = androidx.navigation.NavType.BoolType; defaultValue = false })) { e ->
                     PassDetailScreen(passes, e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() },
+                        codeFirst = e.arguments?.getBoolean("code") ?: false,
                         onPlan = { pass, onward -> planAround(pass, onward) }) { id ->
                         passes.pass(id)?.let { pendingPass = PendingImport(it, null, null, 0, null); nav.navigate("passedit?new=false") }
                     }
