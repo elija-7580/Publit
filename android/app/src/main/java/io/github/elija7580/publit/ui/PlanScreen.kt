@@ -259,7 +259,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
                             }
                             JourneyRailRow(RailMark.END) { EndpointRow(L10n.t("To"), state.to?.title ?: L10n.t("Where to?"), placeholder = state.to == null) { onPick(Field.TO) } }
                         }
-                        IconButton(onClick = vm::swap) { Icon(Icons.Filled.SwapVert, contentDescription = L10n.t("Swap")) }
+                        IconButton(onClick = vm::swap, enabled = state.to != null) { Icon(Icons.Filled.SwapVert, contentDescription = L10n.t("Swap")) }
                     }
                     AddStopRow(state, vm, onAdd = { onPickVia(null) }, onSections = onSections)
                 }
@@ -270,7 +270,7 @@ private fun PlanForm(state: PlanState, vm: PlanViewModel, onPick: (Field) -> Uni
         // the filter row above the routes were too much). Route options stay in the row above the routes.
         item("planOptions") { PlanOptionsRow(state, vm) }
         // One clear search key under From, To and the time, full width, as in the ÖBB app (UX feedback 2026-11-03).
-        // Picking a place still searches right away; the key searches again with the current settings.
+        // First submit explicitly. Edits to an existing search refresh the result list.
         if (state.to != null) item("search") {
             InkButton(L10n.t("Search routes"), Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(52.dp),
                 enabled = !state.loading, icon = Icons.Filled.Search, onClick = vm::plan)
