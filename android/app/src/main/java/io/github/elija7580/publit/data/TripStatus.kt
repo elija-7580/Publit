@@ -11,6 +11,11 @@ import kotlin.math.roundToInt
 data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: String, val detail: String, val delayMinutes: Int) {
     enum class Phase { BEFORE_LEAVING, WALKING, RIDING, TRANSFER, ARRIVED, CANCELLED }
 
+    /** The line shown on the phone and watch. After the last ride no line is current or ahead. */
+    fun liveLeg(trip: Itinerary, now: Instant): Leg? =
+        if (phase == Phase.ARRIVED || phase == Phase.CANCELLED) null
+        else trip.legs.firstOrNull { it.isTransit && it.endTime > now }
+
     companion object {
         /** Seconds before leaving at which the leave reminder fires. */
         const val LEAVE_LEAD = 5 * 60L

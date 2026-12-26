@@ -5,6 +5,9 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.LiveTripText
+import io.github.elija7580.publit.data.PlanResponse
+import io.github.elija7580.publit.data.TripStatus
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -15,6 +18,32 @@ import java.util.Locale
 /** Texts and card sizes of the live trip (Publit#245: cut and run-together text). */
 class LiveTripTextTest {
     private val now: Instant = Instant.parse("2026-11-29T09:41:00Z")
+
+    /** TripStatusTests.testPhasesAlongTheTrip plus the walk after the last ride. */
+    @Test fun lastWalkHasNoMoreLineOrRideData() {
+        val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
+        val trip = json.decodeFromString(PlanResponse.serializer(),
+            java.io.File("../../Tests/Fixtures/plan_roma.json").readText()).itineraries.first()
+        val first = trip.transitLegs.first()
+        val before = trip.startTime.minusSeconds(6 * 60L)
+        val leave = TripStatus.at(before, trip)
+        assertEquals(TripStatus.Phase.BEFORE_LEAVING, leave.phase)
+        assertEquals("Leave in 6 min", leave.headline)
+        assertTrue(leave.detail.contains(first.from.name))
+        assertEquals(first, leave.liveLeg(trip, before))
+        assertEquals(trip.startTime.minusSeconds(300), TripStatus.reminderTime(trip))
+        val riding = first.startTime.plusSeconds(30)
+        val ride = TripStatus.at(riding, trip)
+        assertEquals(TripStatus.Phase.RIDING, ride.phase)
+        assertEquals("Get off at ${first.to.name}", ride.headline)
+        assertEquals(first, ride.liveLeg(trip, riding))
+        val walk = trip.transitLegs.last().endTime
+        val last = TripStatus.at(walk, trip)
+        assertEquals(TripStatus.Phase.WALKING, last.phase)
+        assertNull(last.liveLeg(trip, walk))
+        assertEquals(trip.endTime, last.nextEvent)
+        assertEquals(TripStatus.Phase.ARRIVED, TripStatus.at(trip.endTime.plusSeconds(1), trip).phase)
+    }
 
     @Test fun minutesRoundUpAndNeverGoNegative() {
         assertEquals(4, LiveTripText.minutesLeft(now.plusSeconds(181), now))

@@ -20,6 +20,7 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.TripStatus
+import io.github.elija7580.publit.data.platformChange
 import java.time.Instant
 
 /**
@@ -134,12 +135,12 @@ object TripNotifications {
         val s = TripStatus.at(now, it, countdown = false)
         if (s.phase == TripStatus.Phase.ARRIVED && now > trip.endTime.plusSeconds(300)) { endLive(ctx); return }
         val legs = it.legs
-        val leg = legs.firstOrNull { l -> l.isTransit && l.endTime > now } ?: it.transitLegs.firstOrNull()
-        val riding = leg?.let { l -> l.startTime <= now } ?: false
+        val leg = s.liveLeg(it, now)
+        val riding = s.phase == TripStatus.Phase.RIDING
         val departing = legs.firstOrNull { l -> l.isTransit && l.startTime > now }
         val live = s.phase != TripStatus.Phase.CANCELLED && s.phase != TripStatus.Phase.ARRIVED
         val platform = departing?.takeIf { live }?.let { d -> io.github.elija7580.publit.data.TransitLabels.clean(d.from.track) }
-        val changed = departing?.from?.let { p -> val a = io.github.elija7580.publit.data.TransitLabels.clean(p.track); val b = io.github.elija7580.publit.data.TransitLabels.clean(p.scheduledTrack); a != null && b != null && a != b } == true
+        val changed = departing?.from?.platformChange != null
         val then = if (live && riding && departing != null) L10n.f("Then: %@", L10n.f("%@ at %@", departing.lineName, Fmt.time(departing.startTime, departing.from.tz))) else null
         val delay = if (s.delayMinutes > 0) L10n.f("+%lld min", s.delayMinutes) else null
         // Wish #65: on board, the stops to go in place of the countdown, if chosen and known from the location.
@@ -183,7 +184,7 @@ object TripNotifications {
                 if (Build.VERSION.SDK_INT >= 36) {
                     setStyle(liveProgress(it, total, done))
                     val mins = ((s.nextEvent.epochSecond - now.epochSecond + 59) / 60)
-                    if (live && mins in 0..99) setShortCriticalText(L10n.f("%lld min", mins))
+                    if (live && stopsLeft == null && mins in 0..99) setShortCriticalText(L10n.f("%lld min", mins))
                     extras.putBoolean("android.requestPromotedOngoing", true)
                 } else setProgress(total.toInt(), done.toInt(), false)
                 val app = ctx.applicationContext as? PublitApplication
