@@ -59,7 +59,7 @@ jobs:
           ids = [a["id"] for a in json.load(open("tools/offline/areas.json"))["areas"]]
           wanted = os.environ["WANTED"].replace(",", " ").split() or ids
           if os.environ["GITHUB_EVENT_NAME"] == "push":
-              wanted = ['be', 'de', 'ee', 'es', 'fi', 'fr', 'gb', 'lv']
+              wanted = ['de', 'gb', 'es']
           assert set(wanted) <= set(ids)
           # One cache per runner. Spread the largest files across runners and reuse European feeds.
           order = ['de', 'fr', 'gb', 'es', 'ee', 'lv', 'fi', 'be']

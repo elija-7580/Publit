@@ -19,7 +19,7 @@ FIRST, DAYS = date(2027, 3, 22), 14
 AREA = dict(id="xx", country="AT", name="Edges", timezone="Europe/Vienna", sources=[])
 
 
-def fixture(path):
+def fixture(path, extended=False):
     # B and D straddle 47.5°: 222 m, i.e. 240 s walking. Other pairs require a vehicle.
     stops = {s: (46+i/100, 16.4, "Europe/Vienna") for i, s in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXY")}
     stops.update(B=(47.499, 16.4, "Europe/Vienna"), D=(47.501, 16.4, "Europe/Vienna"),
@@ -48,6 +48,9 @@ def fixture(path):
     ride("H00:10 I00:15")  # overtakes yesterday's slow service
     ride("O00:10 P00:20", "spring")
     ride("T48:30 Q48:45", "first")
+    if extended:
+        ride("S120:10 Y120:30", "first")
+        ride("C72:10 X72:30", "last")
     ride("L24:10 M24:20", "last")
     trips.append("1,daily,gap\n")
     times.extend(["gap,J,1,12:00:00,12:20:00,0,0\n", "gap,K,2,,,0,0\n", "gap,N,3,12:25:00,12:25:00,0,0\n"])
@@ -96,13 +99,23 @@ CASES = [
 ]
 
 
+# A separate pack keeps the expiry boundary of the original 25 cases unchanged.
+EXTENDED = [
+    ("SY", "03-26 23:05", False, "03-26 23:30", 0),
+    ("SY", "03-26 23:30", True, "03-26 23:10", 0),
+    ("CX", "04-06 22:05", False, "04-06 22:30", 0),
+    ("CX", "04-06 22:30", True, "04-06 22:10", 0),
+    ("CX", "04-06 22:31", True, None, 0),
+]
+
+
 def epoch(utc):
     return int(datetime.fromisoformat(f"2027-{utc}+00:00").timestamp()) if utc else None
 
 
-def check(folder, runners):
+def check(folder, runners, cases, extended=False):
     source, pack = folder / "test.zip", folder / "test.timetable"
-    fixture(source)
+    fixture(source, extended)
     net = Network(FIRST, DAYS, AREA["timezone"])
     net.read(source, "edge")
     net.index()
@@ -111,7 +124,7 @@ def check(folder, runners):
     pack.write_bytes(build_packs.serialise(sections))
 
     queries = []
-    for pair, when, back, expected, limit in CASES:
+    for pair, when, back, expected, limit in cases:
         keys = ["edge_" + s for s in pair]
         q = Query(*(net.lookup[key] for key in keys), epoch(when), back, 120, limit)
         found = net.solve(q)
@@ -122,7 +135,7 @@ def check(folder, runners):
     previous = None
     for name in ("swift", "kotlin"):
         answers = [row["journeys"] for row in outputs[name]]
-        for case, q, journeys in zip(CASES, queries, answers, strict=True):
+        for case, q, journeys in zip(cases, queries, answers, strict=True):
             pair, when, back, expected, limit = case
             best = (max((j["departure"] for j in journeys), default=None) if back else
                     min((j["arrival"] for j in journeys), default=None))
@@ -132,11 +145,13 @@ def check(folder, runners):
                 assert reason is None, (name, case, reason, j)
         assert previous is None or previous == answers, "Swift and Kotlin differ"
         previous = answers
-    print(len(CASES), "edge cases passed on GTFS, Swift and Kotlin")
+    print(len(cases), "edge cases passed on GTFS, Swift and Kotlin")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runners", required=True, type=Path)
     with tempfile.TemporaryDirectory() as folder:
-        check(Path(folder), parser.parse_args().runners.resolve())
+        runners = parser.parse_args().runners.resolve()
+        check(Path(folder), runners, CASES)
+        check(Path(folder), runners, EXTENDED, extended=True)

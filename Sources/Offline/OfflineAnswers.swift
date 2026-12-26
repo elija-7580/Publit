@@ -328,7 +328,7 @@ struct OfflineAnswers: Sendable {
         let day = pack.day(of: date(time))
         let end = time + (window ?? 24 * 3600)
         let last = min(pack.info.days - 1, pack.day(of: date(max(time, end))) + 1)
-        let days = (max(0, day - 2)...last).map { ($0, pack.start(ofDay: $0)) }
+        let days = (max(0, day - pack.previousServiceDays)...last).map { ($0, pack.start(ofDay: $0)) }
         var found: [(ride: OfflineRouter.Ride, time: Int)] = []
         for s in stops {
             for c in Int(pack.stopCalls[s])..<Int(pack.stopCalls[s + 1]) {

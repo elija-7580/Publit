@@ -311,7 +311,7 @@ class OfflineAnswers(private val pack: OfflinePack) {
         val day = pack.day(time)
         val end = time + (window ?: (24 * 3600))
         val last = min(pack.info.days - 1, pack.day(max(time, end)) + 1)
-        val days = (max(0, day - 2)..last).map { it to pack.startOfDay(it) }
+        val days = (max(0, day - pack.previousServiceDays)..last).map { it to pack.startOfDay(it) }
         val found = ArrayList<Call>()
         for (s in stops) for (c in pack.stopCalls[s] until pack.stopCalls[s + 1]) {
             val p = pack.atPattern[c]

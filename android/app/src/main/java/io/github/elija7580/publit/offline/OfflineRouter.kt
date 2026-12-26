@@ -67,8 +67,8 @@ class OfflineRouter(val pack: OfflinePack) {
      * boundary inspect actual services, so an expired file cannot answer a later "arrive by" query. */
     fun covers(time: Long, day: Int): Boolean {
         if (pack.covers(day)) return true
-        if (day <= pack.lastServiceDay || day - pack.lastServiceDay > 2 || pack.lastServiceDay < 0) return false
-        for (d in max(0, day - 2)..pack.lastServiceDay) {
+        if (day <= pack.lastServiceDay || day - pack.lastServiceDay > pack.previousServiceDays || pack.lastServiceDay < 0) return false
+        for (d in max(0, day - pack.previousServiceDays)..pack.lastServiceDay) {
             val since = time - pack.startOfDay(d)
             for (p in 0 until pack.patternCount) {
                 val last = pack.patternStops[p + 1] - pack.patternStops[p] - 1
@@ -129,8 +129,8 @@ class OfflineRouter(val pack: OfflinePack) {
         val back = q.arriveBy
         val today = pack.day(q.time)
         if (q.within == null && !covers(q.time, today)) return emptyList()
-        // Include 48:xx trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
-        val lo = max(0, today - if (back) max(2, daysAhead) else 2)
+        // Include multi-day trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
+        val lo = max(0, today - max(pack.previousServiceDays, if (back) daysAhead else 0))
         val hi = minOf(pack.lastServiceDay, today + if (back) 1 else max(1, daysAhead))
         if (lo > hi) return emptyList()
         val days = (lo..hi).map { Day(it, (pack.startOfDay(it) - q.time).toInt()) }
@@ -231,7 +231,7 @@ class OfflineRouter(val pack: OfflinePack) {
                         // An earlier trip of the same pattern, from here on.
                         if (isMarked[s] && i < calls - 1 && flags and (if (back) 2 else 1) == 0 && ready[s] < best &&
                             (trip < 0 || ready[s] <= time(tripStart, trip, position, leaving = true)) &&
-                            earliest(p, position, ready[s], days, if (separate) index else -1, back, next) &&
+                            earliest(p, position, ready[s], best, days, if (separate) index else -1, back, next) &&
                             // Equal departure times can still have different downstream arrivals.
                             (trip < 0 || next.time < time(tripStart, trip, position, leaving = true) ||
                                 (next.day == tripDay && (if (back) next.trip > trip else next.trip < trip)))) {
@@ -284,7 +284,7 @@ class OfflineRouter(val pack: OfflinePack) {
     private class Trip { var trip = 0; var day = 0; var start = 0; var time = 0 }
 
     /** The first trip of a pattern that can be boarded at a call from `notBefore` on (backwards: the last to arrive there). */
-    private fun earliest(p: Int, position: Int, notBefore: Int, days: List<Day>, index: Int, back: Boolean, into: Trip): Boolean {
+    private fun earliest(p: Int, position: Int, notBefore: Int, before: Int, days: List<Day>, index: Int, back: Boolean, into: Trip): Boolean {
         val first = pack.patternTrips[p]
         val count = pack.patternTrips[p + 1] - first
         for (x in (if (index < 0) days.indices else index..index)) {
@@ -300,6 +300,8 @@ class OfflineRouter(val pack: OfflinePack) {
             }
             while (low < count) {
                 val t = time(low)
+                // Later boardings cannot improve the answer in this monotone scan.
+                if (t >= before) return false
                 val trip = if (back) first + count - 1 - low else first + low
                 if (pack.runs(pack.tripService[trip], d.day)) {
                     into.trip = trip; into.day = d.day; into.start = d.start; into.time = t
@@ -350,7 +352,7 @@ class OfflineRouter(val pack: OfflinePack) {
             val iteration = System.nanoTime()
             var hits = search(step)
             // Do not advance the start: the first leg might leave tonight and connect after the gap.
-            if (hits.isEmpty() && all.isEmpty() && daysAhead > (if (q.arriveBy) 2 else 1)) {
+            if (hits.isEmpty() && all.isEmpty() && daysAhead > (if (q.arriveBy) pack.previousServiceDays else 1)) {
                 hits = search(step, daysAhead)
             }
             if (hits.isEmpty()) break

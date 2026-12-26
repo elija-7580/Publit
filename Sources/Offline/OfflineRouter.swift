@@ -93,8 +93,8 @@ struct OfflineRouter {
     /// boundary inspect actual services, so an expired file cannot answer a later "arrive by" query.
     func covers(_ time: Int, day: Int) -> Bool {
         if pack.covers(day: day) { return true }
-        guard day > pack.lastServiceDay, day - pack.lastServiceDay <= 2, pack.lastServiceDay >= 0 else { return false }
-        for d in max(0, day - 2)...pack.lastServiceDay {
+        guard day > pack.lastServiceDay, day - pack.lastServiceDay <= pack.previousServiceDays, pack.lastServiceDay >= 0 else { return false }
+        for d in max(0, day - pack.previousServiceDays)...pack.lastServiceDay {
             let since = time - pack.start(ofDay: d)
             for p in 0..<pack.patternCount {
                 let last = Int(pack.patternStops[p + 1] - pack.patternStops[p]) - 1
@@ -117,8 +117,8 @@ struct OfflineRouter {
         let back = q.arriveBy
         let day = pack.day(of: Date(timeIntervalSince1970: TimeInterval(q.time)))
         guard q.within != nil || covers(q.time, day: day) else { return [] }
-        // Include 48:xx trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
-        let lo = max(0, day - (back ? max(2, daysAhead) : 2))
+        // Include multi-day trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
+        let lo = max(0, day - max(pack.previousServiceDays, back ? daysAhead : 0))
         let hi = min(pack.lastServiceDay, day + (back ? 1 : max(1, daysAhead)))
         guard lo <= hi else { return [] }
         var days = (lo...hi).map { (day: $0, start: pack.start(ofDay: $0) - q.time) }
@@ -222,7 +222,7 @@ struct OfflineRouter {
                         // An earlier trip of the same pattern, from here on.
                         if isMarked[s], i < calls - 1, flags & (back ? 2 : 1) == 0, ready[s] < best,
                            trip < 0 || ready[s] <= time(tripStart, trip, position, leaving: true),
-                           let next = earliest(p, position, notBefore: ready[s], days: scanDays, back: back) {
+                           let next = earliest(p, position, notBefore: ready[s], before: best, days: scanDays, back: back) {
                             // Equal departure times can still have different downstream arrivals.
                             if trip < 0 || next.time < time(tripStart, trip, position, leaving: true)
                                 || (next.day == tripDay && (back ? next.trip > trip : next.trip < trip)) {
@@ -278,7 +278,7 @@ struct OfflineRouter {
     }
 
     /// The first trip of a pattern that can be boarded at a call from `notBefore` on (backwards: the last to arrive there).
-    private func earliest(_ p: Int, _ position: Int, notBefore: Int, days: ArraySlice<(day: Int, start: Int)>, back: Bool) -> (trip: Int, day: Int, start: Int, time: Int)? {
+    private func earliest(_ p: Int, _ position: Int, notBefore: Int, before: Int, days: ArraySlice<(day: Int, start: Int)>, back: Bool) -> (trip: Int, day: Int, start: Int, time: Int)? {
         let first = Int(pack.patternTrips[p]), count = Int(pack.patternTrips[p + 1]) - first
         for d in days {
             func time(_ k: Int) -> Int {
@@ -292,6 +292,8 @@ struct OfflineRouter {
             }
             while low < count {
                 let t = time(low)
+                // Within this monotone scan even an immediate alighting would no longer improve the answer.
+                if t >= before { return nil }
                 let trip = back ? first + count - 1 - low : first + low
                 if pack.runs(service: pack.tripService[trip], day: d.day) { return (trip, d.day, d.start, t) }
                 low += 1
@@ -340,7 +342,7 @@ struct OfflineRouter {
             let iteration = ContinuousClock.now
             var hits = search(step)
             // Do not advance the start: the first leg might leave tonight and connect after the gap.
-            if hits.isEmpty, all.isEmpty, daysAhead > (q.arriveBy ? 2 : 1) {
+            if hits.isEmpty, all.isEmpty, daysAhead > (q.arriveBy ? pack.previousServiceDays : 1) {
                 hits = search(step, daysAhead: daysAhead)
             }
             guard !hits.isEmpty else { break }
