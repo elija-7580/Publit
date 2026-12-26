@@ -107,7 +107,7 @@ jobs:
           (cd tools/offline && cythonize -i -3 dijkstra.py)
       - name: Compare native searches and pages with cached GTFS
         run: |
-          # Preserve the report even when one country's checks reject its candidate.
+          # Continue collecting other reports even when one country's checks reject its candidate.
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then FIRST=2026-12-25; DAYS=92; fi
           [[ "$DAYS" =~ ^([1-9]|[1-8][0-9]|9[0-2])$ ]]
           period=(--days "$DAYS")

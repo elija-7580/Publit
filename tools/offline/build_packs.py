@@ -28,7 +28,7 @@ UNIT = 10                       # seconds per step of a trip's running times
 TRANSFER_METRES = 500           # changes between stops on foot, as the crow flies
 TRANSFER_NEIGHBOURS = 24
 KEEP_SHARE = 0.6                # an edition with fewer trips than this share of the last one is not published
-
+RAILWAY = ["RAIL", "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN"]
 MODES = ["WALK", "TRAM", "SUBWAY", "RAIL", "BUS", "FERRY", "CABLE_CAR", "AERIAL_LIFT", "FUNICULAR", "HIGHSPEED_RAIL",
          "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN", "COACH", "AIRPLANE", "OTHER"]
 
@@ -435,14 +435,17 @@ def build(area, feeds, first, days, built=None):
 
 
 def without_copies(trips, times, stops, service_list):
-    """Remove a redundant feed only when one earlier feed covers every trip on every service date.
+    """Remove a redundant feed only when one retained feed covers every trip on every service date.
     A partially overlapping feed must keep its own stop IDs, including through services and changes."""
     ends = times.group_by("trip", maintain_order=True).agg(pl.col("dep").first(), pl.col("arr").last(),
         pl.col("stop").first().alias("a"), pl.col("stop").last().alias("b"), pl.len().alias("calls"))
     t = trips.join(ends, on="trip", maintain_order="left")
     lat, lon = stops["stop_lat"].to_numpy(), stops["stop_lon"].to_numpy()
     name = t["route_short_name"].fill_null("").str.to_lowercase().str.replace_all(r"[^\p{L}\p{N}]", "")
-    keys = t.select("dep", "arr", "mode", name.alias("name"))
+    # The same train can have a local line number and a national railway label.
+    rail = t["mode"].is_in(RAILWAY)
+    keys = t.select("dep", "arr", pl.when(rail).then(pl.lit("railway")).otherwise(pl.col("mode")).alias("mode"),
+                    pl.when(rail).then(pl.lit("")).otherwise(name).alias("name"))
     groups = keys.with_row_index("row").group_by("dep", "arr", "mode", "name").agg("row").filter(pl.col("row").list.len() > 1)["row"].to_list()
     a, b, service = t["a"].to_numpy(), t["b"].to_numpy(), t["service"].to_numpy()
     near = lambda p, q: abs(lat[p] - lat[q]) < 0.004 and abs(lon[p] - lon[q]) < 0.006
@@ -473,8 +476,12 @@ def without_copies(trips, times, stops, service_list):
     # by counting against the full feed size, so distinct feeds cannot jointly erase a network.
     sources = tags[a]
     sizes, covered = Counter(sources), Counter()
+    # Prefer the wider railway network when two train labels differ. Break ties in feed order.
+    train_count = Counter(sources[rail.to_numpy()])
+    priority = sorted(sizes, key=lambda source: -train_count[source])
+    rank = {key: i for i, key in enumerate(priority)}
     for rows in groups:
-        rows.sort()
+        rows.sort(key=lambda i: (rank[sources[i]], i))
         for k, row in enumerate(rows[1:], 1):
             carriers = set()
             for other in rows[:k]:
@@ -484,13 +491,13 @@ def without_copies(trips, times, stops, service_list):
                         carriers.add(tag)
             covered.update((sources[row], tag) for tag in carriers)
     # Never use an already removed provider as the only evidence for a later removal.
-    # Order is the same as the input feed list and independent of group_by's order.
+    # Use the same priority order as the candidate comparison.
     replacements = {}
     for (source, carrier), n in covered.items():
         if n == sizes[source]:
             replacements.setdefault(source, set()).add(carrier)
     redundant = set()
-    for source in sizes:
+    for source in priority:
         if replacements.get(source, set()) - redundant:
             redundant.add(source)
     if not redundant:
