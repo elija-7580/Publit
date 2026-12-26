@@ -684,5 +684,37 @@
       "https://meslek.meb.gov.tr/upload/dersmateryali/pdf/RST2024RSB1001.pdf#page=44",
       "https://static.tcdd.gov.tr/webfiles/userfiles/files/sebekebildirimi/2021/321.pdf"
     ]
+  },
+  "uk": {
+    "transfer / change": "пересадка",
+    "change (edit)": "Змінити",
+    "track": "колія",
+    "platform": "платформа",
+    "bus bay": "автобусна платформа",
+    "stop": "зупинка",
+    "station": "станція",
+    "departure": "відправлення",
+    "arrival": "прибуття",
+    "delay": "затримка",
+    "cancelled": "скасовано",
+    "cancellation": "скасування рейсу",
+    "onward connection": "наступний рейс, стикування",
+    "route / connection (itinerary)": "маршрут",
+    "ticket": "квиток",
+    "pass (season ticket)": "проїзний",
+    "timetable": "розклад руху",
+    "line": "лінія",
+    "operator": "перевізник",
+    "live / real-time": "у реальному часі",
+    "_sources": [
+      "https://app.uz.gov.ua/start",
+      "https://booking.uz.gov.ua/faq/13",
+      "https://uz-vezemo.uz.gov.ua/delayform",
+      "https://ukrpas.ua/bus-stations/ukraine/kiev/avtostantsiia-zaliznychna-kyiv",
+      "https://ukrpas.ua/blog/yak-obraty-avtobusnyi-reis",
+      "https://support.apple.com/uk-ua/111112",
+      "https://support.apple.com/uk-ua/guide/shortcuts/apd096cd65c6/ios",
+      "https://support.apple.com/uk-ua/guide/iphone/iph28f50d10d/27/ios/27"
+    ]
   }
 }

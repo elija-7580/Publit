@@ -1247,7 +1247,7 @@
     "uk": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Маршрут до ${place} у ${applicationName}"
+      "value": "Маршрут до місця ${place} у застосунку ${applicationName}"
      }
     },
     "ro": {
@@ -1396,7 +1396,7 @@
     "uk": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Відвези мене до ${place} з ${applicationName}"
+      "value": "Проклади маршрут до місця ${place} у застосунку ${applicationName}"
      }
     },
     "ro": {
