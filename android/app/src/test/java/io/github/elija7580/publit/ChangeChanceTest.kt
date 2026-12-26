@@ -106,6 +106,7 @@ class ChangeChanceTest {
         assertTrue(change(moved, next, walk = w).first < change(same, next, walk = TransferWalk.of(same, emptyList(), next)).first)
         val a = leg("REGIONAL_RAIL", "A", "B", 0, 30, trip = "T1"); val b = leg("REGIONAL_RAIL", "B", "C", 31, 50, trip = "T1")
         assertEquals(1.0 to SmartRouting.Change.Source.ThroughRun, change(a, b))
+        assertEquals(1.0 to SmartRouting.Change.Source.ThroughRun, change(a, b.copy(tripId = "T2", interlineWithPreviousLeg = true)))
         assertTrue(change(a, leg("BUS", "B", "C", 40, 50, route = "de-T_R2", cancelled = true)).first < 0.05)
         val x = leg("TRAM", "A", "B", 0, 10, route = "at-X_1"); val y = leg("TRAM", "B", "C", 14, 20, route = "at-X_2")
         val est = change(x, y)

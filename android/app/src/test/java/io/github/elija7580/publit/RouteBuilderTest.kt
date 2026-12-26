@@ -28,6 +28,12 @@ class RouteBuilderTest {
     /** Walk to S1, bus to S2, tram to S3, walk to S4. */
     private val planned = route("A", listOf(leg("WALK", 0, 1, 0, 5), leg("BUS", 1, 2, 6, 16), leg("TRAM", 2, 3, 20, 30), leg("WALK", 3, 4, 30, 34)))
 
+    @Test fun theSameVehicleRunningOnIsNoChange() {
+        val x = route("X", listOf(leg("BUS", 0, 1, 0, 10), leg("TRAM", 1, 3, 12, 40)))
+        val b = route("B", listOf(leg("RAIL", 1, 2, 15, 30), leg("RAIL", 2, 3, 30, 50).copy(interlineWithPreviousLeg = true)))
+        assertEquals(1, RouteBuilder.splice(x, 1, b)!!.transfers)
+    }
+
     @Test fun keptLegsAndANewRestBecomeOneRoute() {
         val b = route("B", listOf(leg("SUBWAY", 2, 4, 25, 33)))
         val built = RouteBuilder.splice(planned, 2, b)!!
