@@ -276,11 +276,11 @@ object TripSession {
         val fresh = client.refresh(t.itinerary.id)
         // Only while the trip still holds the route that was asked for: switched to another connection (or refreshed
         // by someone else) meanwhile, this answer is about an old route and must not replace the new one.
-        store.updateIfCurrent(t.id, t.itinerary.id, fresh)
-        store.trip(t.id)?.let { u ->
+        if (store.updateIfCurrent(t.id, t.itinerary.id, fresh)) store.trip(t.id)?.let { u ->
             TripNotifications.followLeave(ctx, t, u)
             TripNotifications.followGetOff(ctx, t.itinerary, u.itinerary, u.id)
             if (u.followLive == true || store.state.value.activeId == u.id) {
+                io.github.elija7580.publit.notify.TripChangeAlert.follow(ctx, t.id, t.itinerary, u.itinerary)
                 TripNotifications.showLive(ctx, u)
                 // #446: another way from the stops ahead when the rest goes wrong; replaces the general warning.
                 val offered = runCatching { io.github.elija7580.publit.notify.RerouteNotifier.follow(ctx, client, u) }.getOrDefault(emptySet())
