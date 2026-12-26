@@ -356,6 +356,17 @@ object LiveMap {
         }
     }
 
+    /** A shaped trip can contain a straight hop joining both termini. Feeds without shapes
+     * need their straight lines, even in detail view (iOS LiveMap.isTerminusJump). */
+    fun isTerminusJump(s: TripSegment, raw: Int, shaped: Boolean): Boolean {
+        if (raw > 2 || !shaped) return false
+        return when (ModeGroup.of(s.mode)) {
+            ModeGroup.SUBWAY, ModeGroup.TRAM, ModeGroup.BUS ->
+                LatLon(s.from.lat, s.from.lon).distanceTo(LatLon(s.to.lat, s.to.lon)) > MAX_STRAIGHT_CITY_HOP_METERS
+            else -> false
+        }
+    }
+
     fun isRail(mode: String) = ModeGroup.of(mode).let { it == ModeGroup.TRAIN || it == ModeGroup.SUBURBAN }
 
     /**
@@ -375,12 +386,21 @@ object LiveMap {
         val shapes = LinkedHashMap<String, LineShape>()
         val pieces = HashMap<String, MutableList<VehicleTrack.Piece>>()
         val info = HashMap<String, VehicleTrack>()
-        for (s in segments) {
-            if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || !shows(s.mode, tier, buses)) continue
-            val trip = s.trips.firstOrNull() ?: continue
+        // A trip's first segment may itself be the jump. Decode each visible hop only once.
+        val shapedTrips = HashSet<String>()
+        val ways = segments.mapNotNull { s ->
+            if (s.mode in excluded || !filter.allows(s.mode) || s.arrival < s.departure || !shows(s.mode, tier, buses)) return@mapNotNull null
+            val trip = s.trips.firstOrNull() ?: return@mapNotNull null
+            if (!LatLon(s.from.lat, s.from.lon).isValid || !LatLon(s.to.lat, s.to.lon).isValid) return@mapNotNull null
+            val way = trackPoints(s, Polyline.decode(s.polyline, precision))
+            if (way.followsTracks) shapedTrips.add(trip.tripId)
+            s to way
+        }
+        for ((s, way) in ways) {
+            val trip = s.trips.first()
+            if (isTerminusJump(s, way.points.size, trip.tripId in shapedTrips)) continue
             val color = colorHex(s.routeColor, s.mode, tier, TransitLabels.clean(trip.routeShortName) ?: TransitLabels.clean(trip.displayName), trip.tripId,
                 LatLon(s.from.lat, s.from.lon))
-            val way = trackPoints(s, Polyline.decode(s.polyline, precision))
             // `distance` is the length of the whole trip (927 km for a Frecciarossa): only a hop without a shape whose
             // stops lie that far apart is left out, it would be a straight line across the country (iOS, Milan feedback).
             if (way.points.size <= 2 && LatLon(s.from.lat, s.from.lon).distanceTo(LatLon(s.to.lat, s.to.lon)) > MAX_SEGMENT) continue
