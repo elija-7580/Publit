@@ -61,6 +61,8 @@ import io.github.elija7580.publit.data.TripStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
+import io.github.elija7580.publit.data.GuideSearch
+import io.github.elija7580.publit.data.TripAlternative
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -170,6 +172,7 @@ private fun StatusCard(trip: SavedTrip, error: String?) {
  */
 @Composable
 internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: SavedTrip, message: String, here: io.github.elija7580.publit.core.LatLon?,
+                              incoming: io.github.elija7580.publit.data.Leg? = null,
                               offered: List<io.github.elija7580.publit.data.Itinerary>? = null,
                               /** #446: "Get off at …" when the offered way starts at a stop of this ride. */
                               note: String? = null,
@@ -177,23 +180,34 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                               onKeep: (() -> Unit)? = null) {
     val ink = LocalInk.current
     val ctx = LocalContext.current
-    var options by remember { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
-    var showAll by remember { mutableStateOf(false) }
+    val now by produceState(Instant.now()) { while (true) { delay(15_000); value = Instant.now() } }
     val dest = trip.itinerary.legs.lastOrNull()?.to
-    LaunchedEffect(here == null, trip.id, offered == null) {
-        if (offered != null) return@LaunchedEffect
-        val from = here ?: return@LaunchedEffect
-        if (dest == null) return@LaunchedEffect
-        options = runCatching { client.plan(from, dest.coordinate, null, false).itineraries.filter { o -> !o.isCancelled } }.getOrDefault(emptyList())
+    val origin = GuideSearch.start(here, incoming)
+    // Refine GPS without spending a new search on every fix. A different change needs a fresh result.
+    val key = listOf(trip.id, trip.itinerary.routeKey, dest?.coordinate, origin != null, origin?.time,
+        incoming?.to?.coordinate, offered == null)
+    var options by remember(key) { mutableStateOf<List<io.github.elija7580.publit.data.Itinerary>?>(null) }
+    var showAll by remember(key) { mutableStateOf(false) }
+    var failed by remember(key) { mutableStateOf(false) }
+    var retry by remember(key) { mutableStateOf(0) }
+    LaunchedEffect(key, retry) {
+        if (offered != null || origin == null || dest == null) return@LaunchedEffect
+        failed = false
+        options = try {
+            val prefs = ctx.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE)
+            GuideSearch.routes(client, origin, dest.coordinate, io.github.elija7580.publit.data.RouteOptions.load(prefs))
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { failed = true; emptyList() }
     }
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(14.dp), color = ink.surface) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(message, fontWeight = FontWeight.SemiBold, color = if (offered == null) ink.delay else ink.live)
             note?.let { Text(it, fontWeight = FontWeight.SemiBold) }
             Text(L10n.f("Your trip: arrive %@", Fmt.time(trip.itinerary.endTime, dest?.tz)), color = ink.muted, fontSize = 13.sp)
-            val list = offered ?: options
+            val list = (offered ?: options)?.let { TripAlternative.choices(it, maxOf(now, origin?.time ?: now)) }
             when {
-                offered == null && here == null -> {}
+                offered == null && origin == null -> Text(L10n.t("Location needed"), color = ink.muted)
+                failed -> SoftButton(L10n.t("Try again")) { retry++ }
                 list == null -> Text(L10n.t("Looking for the next connection…"), color = ink.muted, fontSize = 13.sp)
                 list.isEmpty() -> Text(L10n.t("No other connection found right now."), color = ink.muted, fontSize = 13.sp)
                 else -> {
@@ -203,17 +217,23 @@ internal fun AlternativesCard(client: TransitousClient, store: TripStore, trip: 
                             Column(Modifier.weight(1f)) {
                                 Text(first?.let { f -> f.lineName + " · " + Fmt.time(f.startTime, f.from.tz) } ?: L10n.t("Walk"), fontWeight = FontWeight.SemiBold)
                                 Text(listOfNotNull(first?.from?.name, L10n.f("Arrive %@", Fmt.time(o.endTime, o.legs.lastOrNull()?.to?.tz))).joinToString(" · "), color = ink.muted, fontSize = 13.sp)
-                                // A faster way says by how much ("4 min earlier than your trip", as iOS does).
-                                if (offered != null) io.github.elija7580.publit.data.TripAlternative.minutesLater(o, trip.itinerary).takeIf { m -> m < 0 }?.let { m ->
-                                    Text(L10n.f("%lld min earlier than your trip", -m), color = ink.live, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                val minutes = TripAlternative.minutesLater(o, trip.itinerary)
+                                val comparison = when {
+                                    minutes < 0 -> L10n.f("%lld min earlier than your trip", -minutes)
+                                    minutes > 0 -> L10n.f("%lld min later than your trip", minutes)
+                                    else -> L10n.t("Arrives as your trip would")
                                 }
+                                Text(comparison, color = if (minutes < 0) ink.live else ink.muted,
+                                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
-                            androidx.compose.material3.TextButton({
-                                TripNotifications_cancel(ctx, trip)
-                                io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
-                                store.reroute(trip.id, o, L10n.t("Current location"))
-                                store.trip(trip.id)?.let { t -> TripSession.start(ctx, store, t) }
-                            }) { Text(L10n.t("Switch"), fontWeight = FontWeight.SemiBold, color = ink.ink) }
+                        }
+                        InkButton(L10n.t("Switch to this connection"), Modifier.fillMaxWidth()) {
+                            if (store.trip(trip.id)?.itinerary?.routeKey != trip.itinerary.routeKey ||
+                                TripAlternative.choices(listOf(o), Instant.now()).isEmpty()) return@InkButton
+                            TripNotifications_cancel(ctx, trip)
+                            io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
+                            store.reroute(trip.id, o, origin?.name ?: L10n.t("Current location"))
+                            store.trip(trip.id)?.let { t -> TripSession.start(ctx, store, t) }
                         }
                     }
                     if (list.size > 1) androidx.compose.material3.TextButton({ showAll = !showAll }) { Text(L10n.t(if (showAll) "Fewer connections" else "Other connections"), color = ink.ink) }
