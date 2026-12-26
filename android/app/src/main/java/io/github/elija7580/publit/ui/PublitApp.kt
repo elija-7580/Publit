@@ -152,7 +152,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     android.widget.Toast.makeText(linkContext, L10n.f("No place found for %@.", station), android.widget.Toast.LENGTH_LONG).show()
                     return@launch
                 }
-                val at = Endpoint.At(match.name, io.github.elija7580.publit.core.LatLon(match.lat, match.lon))
+                val at = Endpoint.At.of(match)
                 if (onward) {
                     plan.setTime(io.github.elija7580.publit.tickets.TicketPlan.onwardFrom(pass), false)
                     plan.route(at, null); plan.requestSearch()
@@ -200,7 +200,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
             } else if (link.startsWith("go:")) {
                 val role = if (link == "go:work") io.github.elija7580.publit.data.PlaceRole.WORK else io.github.elija7580.publit.data.PlaceRole.HOME
                 val p = favorites.state.value.place(role)
-                if (p == null) tab = "saved" else { plan.route(Endpoint.Here, Endpoint.At(role.title, p.coordinate)); openPlan() }
+                if (p == null) tab = "saved" else { plan.route(Endpoint.Here, Endpoint.At.of(p, role.title)); openPlan() }
             } else if (link == "whatsnew:") {
                 // publit://whatsnew: the story of this version, as from Settings (e.g. for the CI view check).
                 storyOpen = true
@@ -302,7 +302,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     TripScreen(client, favorites, t, onBack = { nav.popBackStack() }, onTrack = { tripTarget = t; nav.navigate("trackvehicle") },
                         onPlanFromVehicle = { leg -> onBoard = leg to t.stopTime.lineName; nav.navigate("onboard") },
                         onDepartures = { p -> p.boardId?.let { id -> nav.navigate("stop?id=${Uri.encode(id)}&name=${Uri.encode(p.name)}&exact=false") } }) { from, to ->
-                        fun ep(p: io.github.elija7580.publit.data.Place) = Endpoint.At(p.name, p.coordinate)
+                        fun ep(p: io.github.elija7580.publit.data.Place) = Endpoint.At(p.name, p.coordinate, p.boardId)
                         when {
                             from != null && to != null -> plan.route(ep(from), ep(to))
                             from != null -> plan.setFrom(ep(from))
@@ -399,7 +399,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                     if (pick != null) PlaceSearch(plan, allowHere = false, onBack = { pickFor = null },
                         onMatch = { m -> pick.second(io.github.elija7580.publit.data.SavedPlace.of(m)); pickFor = null }) { }
                     else SavedScreen(favorites, trips, onOpenTrip = { id -> nav.navigate("savedtrip?id=$id&details=true") }, onPastTrips = { nav.navigate("pasttrips") },
-                        onRoute = { p -> plan.route(Endpoint.Here, Endpoint.At(p.name, p.coordinate)); openPlan() },
+                        onRoute = { p -> plan.setTo(Endpoint.At.of(p)); openPlan() },
                         onOpenStop = { p -> nav.navigate("stop?id=${Uri.encode(p.stopId ?: p.id)}&name=${Uri.encode(p.name)}&exact=${p.exact == true}") },
                         onOpenLine = { l -> savedLine = l; nav.navigate("line") },
                         onSearch = { title, done -> pickFor = title to done },
