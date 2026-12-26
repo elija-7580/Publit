@@ -81,6 +81,11 @@ data class PlanState(
     /** No route with [line] was found, though there are routes without it: the list offers to clear it. */
     val lineNotFound: Boolean = false,
 ) {
+    fun withoutResults() = copy(routes = emptyList(), walkOnly = null, opened = null, searched = false,
+        loading = false, loadingMore = false, error = null, failedOffline = false, lineNotFound = false,
+        note = null, noteIsWalk = false, nextCursor = null, previousCursor = null, street = emptyList(),
+        badges = emptyMap(), waits = emptyMap(), fromArea = null, toArea = null)
+
     val isAreaSearch: Boolean get() = fromRadiusKm != null || toRadiusKm != null
     /** Where to be picked up (or dropped off) for this route, in an area search. */
     fun meeting(it: Itinerary): io.github.elija7580.publit.data.AreaPlan.Meeting? =
@@ -409,16 +414,19 @@ class PlanViewModel(
 
     fun plan() {
         val s = _state.value
-        val to = s.to ?: return
-        remember(s.from, to)
         search?.cancel()
+        searchNo++ // invalidate earlier/later pages even when the new form is incomplete
+        val to = s.to ?: run {
+            _state.update { it.withoutResults() }
+            return
+        }
+        remember(s.from, to)
         // Last connection: searched backwards from the end of the service day.
         val qt = if (s.lastConnection) io.github.elija7580.publit.data.PlanTime.lastDeadline(s.time) else s.time
         val qa = s.lastConnection || s.arriveBy
         pageTime = qt
-        searchNo++
         search = viewModelScope.launch {
-            _state.update { it.copy(loading = true, error = null, failedOffline = false, routes = emptyList(), note = null, noteIsWalk = false, walkOnly = null, searched = true, street = emptyList(), badges = emptyMap(), waits = emptyMap(), lineNotFound = false) }
+            _state.update { it.withoutResults().copy(loading = true, searched = true) }
             try {
                 val a = point(s.from)
                 val b = point(to)

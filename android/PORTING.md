@@ -22,6 +22,7 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - 314 · Nach dem Ausstieg keine veraltete Linie oder Resthalte. LiveTripTextTest mit Schlussfußweg aus plan_roma.
 - 312, 374 · Zusammengesetzte Fahrten behalten die Quellabschnitte. RouteBuilderTest, SectionPlanTest und RunSwitchTest prüfen Wechsel und Aktualisierung.
 - 601 · Antworten behalten ihr ursprüngliches Alter, bei 429 gibt es eine Meldung. Nearby trennt Filter und Standorte. RequestDeadlineTest deckt die Grenzen ab.
+- 207 · PlanResetTest prüft das Zurücksetzen unvollständiger Routen.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
