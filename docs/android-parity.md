@@ -19,6 +19,8 @@ Vergleichsbasis ist [main vom 26.12.2026](https://github.com/elija-7580/Publit/t
 
 ## Prüfstand
 
+> Separater Prüfzweig für 34ca94a3. Die Gradle-Tests laufen ohne Signatur. Die Vorschaubilder stammen aus der München-Demo des Android-UI-Audits 51938454516. Diesen Zweig nicht zusammenführen.
+
 Der Ausgangsvergleich ist statisch. Die Datentests verwenden lokale Beispiele und aufgezeichnete Antworten. Der Android-Bildaudit verwendet die München-Demo. Auf echten Geräten bleiben GPS am Bahnhof und im Tunnel, Bewegungssensoren, Kompass, Doze, Alarme nach Neustart, TalkBack mit laufender Sprachausgabe, Benachrichtigungsrechte, Sperrbildschirm, BLE mit Wear OS, Widget-Standort und Codes am Lesegerät zu prüfen.
 
 **Nur iOS.** Siehe 434 und 436 für die Prüfung von Angebot und Ticketleerzustand. Beim wiederholten Halt verwendet `TripView.swift` den kleinsten Treffer und beim Wiedererkennen nur die Fahrt-ID (173). Das kann eine frühere Durchfahrt wählen. Keine Swift-Änderungen. Die Beschreibung des Nearby-Umschalters (119) stimmt mit beiden Implementierungen nicht mehr überein.

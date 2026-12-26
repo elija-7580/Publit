@@ -8,6 +8,8 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 
 ## Paritätsprüfung vom 26.12.2026
 
+> Separater Prüfzweig für 34ca94a3. Die Gradle-Tests laufen ohne Signatur. Die Vorschaubilder stammen aus der München-Demo des Android-UI-Audits 51938454516. Diesen Zweig nicht zusammenführen.
+
 [Matrix und Reihenfolge](../docs/android-parity.md), Basis 28fca84. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Offene Fälle stehen in Zeilen 355–379. Noch kein Freigabetest auf Handy oder Uhr.
 - 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
 - 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
