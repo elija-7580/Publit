@@ -393,5 +393,34 @@
       "https://www.ratp.fr/horaires-bus",
       "https://www.garesetconnexions.sncf/sites/default/files/field_files/2015-08/2017_annexe_b1.pdf"
     ]
+  },
+  "it": {
+    "transfer / change": "cambio",
+    "change (edit)": "Modifica",
+    "track": "binario",
+    "platform": "banchina",
+    "bus bay": "stallo",
+    "stop": "fermata",
+    "station": "stazione",
+    "departure": "partenza",
+    "arrival": "arrivo",
+    "delay": "ritardo",
+    "cancellation": "cancellazione",
+    "cancelled": "cancellato / cancellata",
+    "onward connection": "coincidenza",
+    "connection (journey option)": "collegamento",
+    "ticket": "biglietto",
+    "pass (season ticket)": "abbonamento",
+    "live / real-time": "in tempo reale",
+    "ride": "corsa",
+    "trip": "viaggio",
+    "_sources": [
+      "https://www.trenitalia.com/it/informazioni/assistenza-e-diritti-in-viaggio.html",
+      "https://www.rfi.it/it/Sicurezza-e-tecnologie/sicurezza-first/guida-ai-comportamenti-sicuri/vademecum-del-viaggiatore.html",
+      "https://www.atm.it/it/AltriServizi/Disabili/Pagine/DisabilitaVisiva.aspx",
+      "https://www.autostazionidimilano.it/it/san-donato/servizi/l-autostazione.html",
+      "https://www.atm.it/IT/VIAGGIACONNOI/INFOTRAFFICO/Pagine/default2.aspx",
+      "https://www.sbb.ch/it/offerte/ag"
+    ]
   }
 }
