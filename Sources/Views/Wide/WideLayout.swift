@@ -69,6 +69,7 @@ private struct WideMapSceneModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .panelContent()
             .onAppear { state?.show(scene, for: owner) }
             .onDisappear { state?.remove(owner) }
             .onChange(of: scene.key) { _, _ in state?.show(scene, for: owner) }

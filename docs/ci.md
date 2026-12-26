@@ -55,14 +55,15 @@ iPad uses XCUIDevice rotation. The split case constrains the real tab host to 50
 horizontal size class. It does not drive the iPad window manager.
 
 Three parallel jobs build once per runner and boot the first simulator during the build.
-One pairs the Duo (closed and both open orientations) with the large phone. Another pairs the
-iPad (portrait, landscape and split) with the small phone. The iPhone 15 Pro replays the Work
-sequence. Include `[layout-125]` alongside `[layout-audit]` for a one-off comparison to 1.2 (125).
-Each job has a 59-minute limit. `LayoutMatrixTests` samples both values of language (German/Arabic), type
+One covers the Duo (closed and both open orientations), another the iPad (portrait, landscape
+and split) and the small phone. The iPhone 15 Pro replays the Work sequence before the large
+phone runs. For a one-off comparison to 1.2 (125) in place of the large phone, include
+`[layout-125]` alongside `[layout-audit]`. Each job has a 59-minute limit. `LayoutMatrixTests` samples both values of language (German/Arabic), type
 (default/AX5) and trip (off/on) at each size. On Duo landscape and iPad portrait four profiles
-cover every pair of values. Every profile includes Nearby, Plan, route detail, Tickets, Saved and
-Settings. Active profiles also open the trip guide. The resulting 130 screen readings replace
-a full Cartesian product of 416. The separate `LiveBarLayoutTests` use the actual taps and check
+cover every pair of values. Plan and route detail run on every profile. All sizes include Nearby, Tickets, Saved and
+Settings. On iPad these four tabs alternate between the two profiles of each size. Active
+profiles also open the trip guide. The resulting 110 screen readings replace a full
+Cartesian product of 416. The separate `LiveBarLayoutTests` use the actual taps and check
 hit testing after a push, a late bar, rotation and a trip to the background.
 
 The DEBUG probe is opt-in. Coordinates are window points. Insets in the hierarchy are top, left,

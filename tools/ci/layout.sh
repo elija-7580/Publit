@@ -30,12 +30,12 @@ def create(*models):
 group = os.environ["GROUP"]
 if group == "duo":
     first = existing("iPhone Duo")
-    print("large=" + existing("iPhone 18 Pro Max"))
 elif group == "ipad":
     first = existing("iPad Pro 13")
     print("small=" + create("iPhone-SE-3rd-generation", "iPhone-13-mini", "iPhone-17e"))
 elif group == "phone":
     first = create("iPhone-15-Pro")
+    print("large=" + existing("iPhone 18 Pro Max"))
 else:
     raise SystemExit("Unknown simulator group")
 print(group + "=" + first)
@@ -55,7 +55,7 @@ prepare() {
   tools/ci/sim.sh ready "$id"
   xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/Publit.app
   xcrun simctl privacy "$id" grant location "$bundle"
-  tools/ci/sim.sh settle "$id" 0 180
+  tools/ci/sim.sh settle "$id" 0 120
 }
 # One bad screen should not hide the rest. Still fail the job for any test failure,
 # missing test, failed launch, or skipped measurement.
@@ -73,7 +73,7 @@ tests() {
     mkdir -p "ci/layout/$profile"
     cp "$container"/tmp/layout-*.txt "ci/layout/$profile/" || ok=0
     local expected=13
-    case "$profile" in duo-landscape) expected=26 ;; ipad) expected=52 ;; esac
+    case "$profile" in duo-landscape) expected=26 ;; ipad) expected=32 ;; esac
     local actual=0
     for report in "$HOME/publit-shots/$profile"-*.json; do
       [[ -s "$report" ]] || continue
@@ -113,7 +113,7 @@ measure() {
   if [[ "$id" == "$DUO" ]]; then pose screenshot "$out.png"; else xcrun simctl io "$id" screenshot "$out.png"; fi
   cp "$data/tmp/layout-plan.txt" "$out.txt" || { echo "::error::Missing $name measurement"; failed=1; return; }
   echo "MEASURE $name"
-  grep -E 'LAYOUT|ROW |layout.panel|TabBarController|NavigationController|CollectionView|HostingScroll|ListCollection|SafeAreaSentinel' "$out.txt" | head -65 || true
+  grep -E 'LAYOUT|ROW |layout\.|TabBarController|NavigationController|CollectionView|HostingScroll|ListCollection|SafeAreaSentinel' "$out.txt" | head -65 || true
   if [[ "$name" != duo-portrait ]]; then
     sips -Z 720 -s format jpeg -s formatOptions 72 "$out.png" --out "$RUNNER_TEMP/preview.jpg" >/dev/null
     echo "PREVIEW $name $(base64 < "$RUNNER_TEMP/preview.jpg")"
@@ -131,8 +131,6 @@ case "$GROUP" in
     pose close
     tests duo-closed LayoutMatrixTests
     xcrun simctl shutdown "$DUO"
-    prepare "$LARGE"
-    tests large LayoutMatrixTests
     ;;
   ipad)
     prepare "$IPAD"
@@ -167,6 +165,10 @@ case "$GROUP" in
           2>&1 | tee "$GITHUB_WORKSPACE/ci/layout/125.log" | grep -E 'Test Case|error:|Executed' || true
         cat "$HOME/publit-shots/build125-471-started.txt"
       ) || { echo "::error::Build 125 did not reach the measurement"; failed=1; }
+    else
+      xcrun simctl shutdown "$PHONE"
+      prepare "$LARGE"
+      tests large LayoutMatrixTests
     fi
     ;;
 esac

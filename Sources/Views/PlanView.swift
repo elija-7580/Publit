@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PlanView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(SmartRouting.enabledKey) private var smartRouting = true
     @Environment(AppState.self) private var app
     @Environment(FavoritesStore.self) private var favorites
@@ -236,6 +237,7 @@ struct PlanView: View {
                 .padding(.bottom, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .accessibilityIdentifier("jumpToRecommended")
+                .clearOfLiveBar(fill: .ground)
             }
         }
         }
@@ -481,7 +483,7 @@ struct PlanView: View {
                     if resolvingVia { ProgressView().controlSize(.small) } else {
                         Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
                     }
-                    Text("Add stop").lineLimit(1).fixedSize()
+                    Text("Add stop").fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.subheadline.weight(.semibold))
                 .cardChipLook()
@@ -497,7 +499,7 @@ struct PlanView: View {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.footnote.weight(.semibold)).accessibilityHidden(true)
                 Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
-                    .lineLimit(1).fixedSize()
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .font(.subheadline.weight(.semibold))
             .cardChipLook()
@@ -512,9 +514,15 @@ struct PlanView: View {
         VStack(alignment: .leading, spacing: 4) {
             // Side by side where both fit on one line each; otherwise one under the other. Squeezed into
             // one row, "In Abschnitten planen" was cut to "In Abschnitt…" (UI audit Dec 2026, German).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { addStopKey(plan); sectionsKey(plan); Spacer(minLength: 0) }
-                VStack(alignment: .leading, spacing: 8) { addStopKey(plan); sectionsKey(plan) }
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) { addStopKey(plan); sectionsKey(plan) }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { addStopKey(plan).fixedSize(); sectionsKey(plan).fixedSize(); Spacer(minLength: 0) }
+                        VStack(alignment: .leading, spacing: 8) { addStopKey(plan); sectionsKey(plan) }
+                    }
+                }
             }
             .buttonStyle(.borderless)
             if let viaMissing {
@@ -628,7 +636,7 @@ struct PlanView: View {
                     }
                     Text(endpoint.title).font(.body.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
                 } else {
-                    Text("Where to?").foregroundStyle(.secondary)
+                    Text("Where to?").foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }

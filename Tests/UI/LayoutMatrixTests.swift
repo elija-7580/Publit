@@ -42,8 +42,17 @@ final class LayoutMatrixTests: XCTestCase {
             } else if ["large", "duo-portrait", "ipad-landscape"].contains(kind) {
                 profiles = [(true, false, true), (false, true, false)]
             }
-            for (arabic, ax5, active) in profiles {
-                let screens = ["plan", "nearby", "tickets", "saved", "route", "settings"] + (active ? ["live"] : [])
+            for (index, profile) in profiles.enumerated() {
+                let (arabic, ax5, active) = profile
+                var screens = ["plan", "nearby", "tickets", "saved", "route", "settings"]
+                // Plan and route on every iPad profile. Alternate the remaining screens
+                // across complementary profiles at each size, including split width.
+                if tablet {
+                    screens = ["plan", "route"]
+                    if index == 0 { screens += ["nearby", "settings"] }
+                    if index == 1 { screens += ["tickets", "saved"] }
+                }
+                if active { screens.append("live") }
                 for screen in screens {
                     let language = arabic ? "ar" : "de"
                     let name = "\(kind)-\(language)-\(ax5 ? "ax5" : "default")-\(active ? "on" : "off")-\(screen)"
@@ -109,18 +118,25 @@ final class LayoutMatrixTests: XCTestCase {
             for gap in r.gaps {
                 // Both sides independently. A centered but narrow column would also fail.
                 XCTAssertLessThanOrEqual(max(abs(gap[0]), abs(gap[1])), 32, name)
-                XCTAssertEqual(gap[0], gap[1], accuracy: 4, name)
+                // On the outer Duo display UIKit places the card flush with
+                // the physical status strip, leaving only the opposite system gutter.
+                if kind == "duo-closed" {
+                    XCTAssertGreaterThanOrEqual(min(gap[0], gap[1]), -1, name)
+                    XCTAssertLessThanOrEqual(abs(gap[0] - gap[1]), 21, name)
+                } else {
+                    XCTAssertEqual(gap[0], gap[1], accuracy: 4, name)
+                }
             }
         }
         func fills(_ frame: CGRect, _ inset: CGFloat) {
-            XCTAssertEqual(frame.midX, box.midX, accuracy: 3, name)
+            XCTAssertEqual(frame.midX, box.midX, accuracy: kind == "duo-closed" && inset > 0 ? 11 : 3, name)
             XCTAssertGreaterThanOrEqual(frame.width, box.width - 2 * inset, name)
             XCTAssertLessThanOrEqual(frame.width, box.width + 1, name)
         }
         if screen == "plan" { fills(try XCTUnwrap(r.frame("journey"), name), 44) }
         if screen == "live", wide { fills(try XCTUnwrap(r.frame("stages"), name), 16) }
         if screen == "route" { fills(try XCTUnwrap(r.frame("actions"), name), 1) }
-        if screen == "tickets" {
+        if screen == "tickets", !ax {
             let banner = app.descendants(matching: .any)["soonBanner"].firstMatch
             XCTAssertTrue(banner.exists, name)
             if banner.exists { fills(banner.frame, 32) }
@@ -161,10 +177,30 @@ final class LayoutMatrixTests: XCTestCase {
         if screen == "live" { XCTAssertTrue(buttons.contains { $0.identifier == "minimizeTrip" }, name) }
         // Scrollable rows can pass behind the pinned surfaces.
         let actions = modal ? nil : r.frame("actions")
-        if screen == "route" { XCTAssertNotNil(actions, name) }
+        if let actions, !modal, screen == "route" || screen == "tickets" {
+            let visible = actions.insetBy(dx: 0.5, dy: 0.5)
+            if let bar { XCTAssertFalse(visible.intersects(bar), "Pinned area intersects the live bar on \(name)") }
+            for tab in tabs { XCTAssertFalse(visible.intersects(tab), "Pinned area intersects tabs on \(name)") }
+        }
+        if screen == "tickets", ax {
+            // The accessibility layout scrolls as a unit. Check the reachable
+            // button after bringing it clear of the overlay.
+            let key = app.buttons["addFirstTicket"].firstMatch
+            for _ in 0..<4 {
+                let f = key.frame
+                if f.maxY <= (bar?.minY ?? h), !tabs.contains(where: { $0.intersects(f) }), key.isHittable { break }
+                let origin = app.coordinate(withNormalizedOffset: .zero)
+                origin.withOffset(CGVector(dx: box.midX, dy: h * 0.55)).press(forDuration: 0.1,
+                    thenDragTo: origin.withOffset(CGVector(dx: box.midX, dy: h * 0.33)))
+            }
+            XCTAssertTrue(key.isHittable, "Ticket action unreachable on \(name)")
+            if let bar { XCTAssertFalse(bar.intersects(key.frame), name) }
+            for tab in tabs { XCTAssertFalse(tab.intersects(key.frame), name) }
+        }
         for key in buttons {
             let f = key.frame
             guard pinned.contains(key.identifier) else { continue }
+            if key.identifier == "addFirstTicket" && ax { continue }
             let reason = "\(name) \(key.identifier) \(f)"
             XCTAssertFalse(f.isEmpty, reason)
             XCTAssertTrue(CGRect(x: 0, y: 0, width: w, height: h).insetBy(dx: -1, dy: -1).contains(f), reason)

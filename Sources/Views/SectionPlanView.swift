@@ -353,6 +353,7 @@ struct SectionPlanView: View {
             .background(Color.ground)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .accessibilityIdentifier("showSectionRoute")
+            .clearOfLiveBar(fill: .ground)
         }
     }
 }

@@ -159,7 +159,7 @@ extension View {
         scrollContentBackground(.hidden)
             .background(Color.ground)
             .listSectionSpacing(12)
-            .background { PanelListMargins() }
+            .panelContent()
             .liveBarPadding()
     }
 
@@ -240,11 +240,13 @@ struct InlineNotice: View {
 /// what is coming and a quiet "Coming soon" tag. Not a button: nothing happens on a tap, so it has no
 /// chevron and no press. One block, so every such place looks the same and goes away the same way.
 struct SoonBanner: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     let systemImage: String
 
     var body: some View {
-        HStack(spacing: 12) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             Image(systemName: systemImage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.ink)
@@ -255,7 +257,7 @@ struct SoonBanner: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             Text(verbatim: L10n.t("Coming soon"))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -264,6 +266,7 @@ struct SoonBanner: View {
                 .frame(minHeight: 26)
                 .background(Color.inkFill, in: Capsule())
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)

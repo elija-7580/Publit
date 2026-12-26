@@ -26,8 +26,8 @@ enum LayoutAudit {
     static let split = ProcessInfo.processInfo.environment["PUBLIT_LAYOUT_SPLIT"] == "1"
 
     /// All coordinates are in the same window, including scrolled cells. Insets are top,left,bottom,right.
-    static func capture() {
-        guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
+    static func capture(final: Bool) -> Bool {
+        guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return false }
         var lines = [String]()
         var markers: [String: CGRect] = [:]
         var lists = [UICollectionView]()
@@ -65,6 +65,10 @@ enum LayoutAudit {
            screen == "settings" || screen == "live" {
             lists = lists.filter { $0.isDescendant(of: presented) }
         }
+        // A slow first push can still be building the detail at the first sample.
+        // Wait for that surface. Always retain a final report if it never appears.
+        let expected = ["plan": "journey", "route": "actions", "settings": "settings"]
+        if !final, let key = expected[screen], markers[key] == nil { return false }
         let root = window.bounds
         let panel = markers["panel"]
         let column = markers["column"] ?? markers["root"] ?? root
@@ -74,7 +78,7 @@ enum LayoutAudit {
         for list in lists where rect(list).intersects(box) {
             let frame = rect(list)
             guard frame.width > box.width / 2, frame.height > box.height / 3 else { continue }
-            if screen == "settings", abs(frame.midX - box.midX) > 5 { continue }
+
             for cell in list.visibleCells {
                 let row = rect(cell), content = rect(cell.contentView)
                 if row.height > 8, row.intersects(box), row.width > box.width / 3 {
@@ -97,7 +101,7 @@ enum LayoutAudit {
             "rtl": window.effectiveUserInterfaceLayoutDirection == .rightToLeft,
             "ax5": window.traitCollection.preferredContentSizeCategory == .accessibilityExtraExtraExtraLarge
         ]
-        guard let data = try? JSONSerialization.data(withJSONObject: report) else { return }
+        guard let data = try? JSONSerialization.data(withJSONObject: report) else { return false }
         let status = UIView(frame: CGRect(x: root.midX, y: root.midY, width: 1, height: 1))
         status.isUserInteractionEnabled = false
         status.isAccessibilityElement = true
@@ -106,6 +110,7 @@ enum LayoutAudit {
         let host = window.rootViewController?.presentedViewController?.view ?? window
         status.center = CGPoint(x: host.bounds.midX, y: host.bounds.midY)
         host.addSubview(status)
+        return true
     }
 }
 
@@ -121,12 +126,12 @@ private final class LayoutLines: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         count += 1
-        var short = 0
+        var short = 0, singles = 0
         for n in lengths {
+            singles = n == 1 ? singles + 1 : 0
             short = (1...2).contains(n) ? short + 1 : 0
-            if short >= 3 { wraps.insert(lengths) }
+            if singles >= 3 || short >= 4 { wraps.insert(lengths) }
         }
-        if lengths.count >= 5, lengths.allSatisfy({ $0 <= 4 }) { wraps.insert(lengths) }
     }
 
     func snapshot() -> (count: Int, wraps: [[Int]]) {
@@ -149,7 +154,10 @@ struct AuditRendering: ViewModifier {
                     try await Task.sleep(for: .milliseconds(2400))
                     settled = true
                     try await Task.sleep(for: .milliseconds(600))
-                    LayoutAudit.capture()
+                    for attempt in 0...10 {
+                        if LayoutAudit.capture(final: attempt == 10) { return }
+                        try await Task.sleep(for: .milliseconds(500))
+                    }
                 } catch { return }
             }
     }

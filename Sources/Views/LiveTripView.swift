@@ -6,6 +6,14 @@ import StoreKit
 /// vehicle, ride (where you are, stops left), arrive. It follows the live times and, while it is
 /// open, the phone's position. A stage can be tapped to look ahead; "Now" goes back.
 struct LiveTripView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var lineAndDirection: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     let trip: SavedTrip
     @Environment(TripStore.self) private var trips
     @Environment(LocationManager.self) private var location
@@ -543,7 +551,7 @@ struct LiveTripView: View {
                                    L10n.f("Get off at %@", CityPrefix.short(leg.to.name, prefix: city))].joined(separator: " · ")
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
+                lineAndDirection {
                     LineBadge(leg)
                     DirectionLabel(direction: leg.shownDirection, circular: leg.isCircular)
                 }
@@ -615,7 +623,7 @@ struct LiveTripView: View {
         let value = progress.stopValue(count: stops.count) / Double(max(stops.count - 1, 1))
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
+                lineAndDirection {
                     LineBadge(leg)
                     DirectionLabel(direction: leg.shownDirection, circular: leg.isCircular)
                 }
@@ -1428,6 +1436,7 @@ struct AlternativeRow: View {
 /// the separate ride and next-change cards under the stage card are gone. A tap on a tile shows it on the
 /// map and in detail in the panel.
 private struct TilePager: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let steps: [GuideStep]
     let tiles: [TripTile]
     let itinerary: Itinerary
@@ -1492,24 +1501,28 @@ private struct TilePager: View {
     private var overviewCard: some View {
         let first = itinerary.legs.first, last = itinerary.legs.last
         return frame(selected: shown == nil, action: { if shown != nil { onShow(nil) } }) {
-            HStack(spacing: 12) {
-                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                    .font(.title3.weight(.semibold))
-                    .frame(width: 36)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.t("Trip overview")).font(.headline).lineLimit(1)
-                    if let first, let last {
-                        Text(verbatim: "\(Fmt.time(first.startTime, tz: first.from.tz)) – \(Fmt.time(last.endTime, tz: last.to.tz)) · \(Fmt.duration(seconds: Int(last.endTime.timeIntervalSince(first.startTime))))")
-                            .font(.subheadline).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+            if typeSize.isAccessibilitySize {
+                Text(L10n.t("Trip overview")).font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.8)
+            } else {
+                HStack(spacing: 12) {
+                    Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                        .font(.title3.weight(.semibold))
+                        .frame(width: 36)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L10n.t("Trip overview")).font(.headline).lineLimit(1)
+                        if let first, let last {
+                            Text(verbatim: "\(Fmt.time(first.startTime, tz: first.from.tz)) – \(Fmt.time(last.endTime, tz: last.to.tz)) · \(Fmt.duration(seconds: Int(last.endTime.timeIntervalSince(first.startTime))))")
+                                .font(.subheadline).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                        }
+                        // The lines in order: the trip at a glance, as a picture rather than words.
+                        // Every ride, never a name cut in the middle: short rides shrink to their symbol, then "+2"
+                        // (a trip with six rides showed "I C'" and lost the last one, 16.12.2026).
+                        RouteLineChips(itinerary: itinerary)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(RouteLineChips.spoken(itinerary))
                     }
-                    // The lines in order: the trip at a glance, as a picture rather than words.
-                    // Every ride, never a name cut in the middle: short rides shrink to their symbol, then "+2"
-                    // (a trip with six rides showed "I C'" and lost the last one, 16.12.2026).
-                    RouteLineChips(itinerary: itinerary)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(RouteLineChips.spoken(itinerary))
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
             }
         }
     }
@@ -1520,9 +1533,18 @@ private struct TilePager: View {
         let isNow = tile.steps.contains(live)
         let done = tile.steps.allSatisfy { $0 < live }
         frame(selected: shownTile == t, action: { if shownTile != t { onShow(tile.step(live: live)) } }) {
-            switch tile.kind {
-            case .ride: rideTile(tile, isNow: isNow)
-            case .start, .change, .arrive: stepTile(tile, isNow: isNow)
+            if typeSize.isAccessibilitySize {
+                // In the fixed-height pager use the same instruction as the timeline.
+                // Full stop lists and times are in the scrollable details below.
+                let step = steps[tile.step(live: live)]
+                Text(verbatim: StageStrip.label(step, in: itinerary, destination: destination))
+                    .font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+            } else {
+                switch tile.kind {
+                case .ride: rideTile(tile, isNow: isNow)
+                case .start, .change, .arrive: stepTile(tile, isNow: isNow)
+                }
             }
         }
         .opacity(done ? 0.55 : 1)

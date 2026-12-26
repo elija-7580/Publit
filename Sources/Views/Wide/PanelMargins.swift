@@ -24,9 +24,25 @@ extension View {
             .environment(\.inFloatingPanel, true)
     }
 
+    // The safe area is reintroduced *inside* the nested navigation controller.
+    // Apply this at the hosted screen boundary, including pushed destinations.
+    func panelContent() -> some View { modifier(PanelContent()) }
+
     /// Keep the title margins independent of the iPad sidebar.
     func panelMargins() -> some View {
-        background { PanelMarginsAnchor().frame(width: 0, height: 0).accessibilityHidden(true) }
+        panelContent().background { PanelMarginsAnchor().frame(width: 0, height: 0).accessibilityHidden(true) }
+    }
+}
+
+private struct PanelContent: ViewModifier {
+    @Environment(\.inFloatingPanel) private var floating
+
+    func body(content: Content) -> some View {
+        content
+            #if DEBUG
+            .background { if floating && LayoutAudit.enabled { LayoutMarker(name: "content") } }
+            #endif
+            .ignoresSafeArea(.container, edges: floating ? .horizontal : [])
     }
 }
 
@@ -66,81 +82,6 @@ private struct PanelMarginsAnchor: UIViewRepresentable {
                 responder = current.next
             }
             return nil
-        }
-    }
-}
-
-/// Used by inkList, including destinations pushed after the panel appeared.
-struct PanelListMargins: View {
-    @Environment(\.inFloatingPanel) private var floating
-    var body: some View {
-        if floating { PanelListAnchor().allowsHitTesting(false).accessibilityHidden(true) }
-    }
-}
-
-private struct PanelListAnchor: UIViewRepresentable {
-    func makeUIView(context: Context) -> Anchor { Anchor() }
-    func updateUIView(_ uiView: Anchor, context: Context) { uiView.schedule() }
-
-    final class Anchor: UIView {
-        private var pending = false
-
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            schedule()
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            schedule()
-        }
-
-        func schedule() {
-            guard window != nil, !pending else { return }
-            pending = true
-            DispatchQueue.main.async { [weak self] in
-                self?.pending = false
-                self?.isolateList()
-            }
-        }
-
-        private func isolateList() {
-            guard let window, !bounds.isEmpty else { return }
-            let frame = convert(bounds, to: window)
-            // The background and its List are siblings in the same hosting view.
-            // Stop at the panel edge. Never descend into cells or nested carousels.
-            func find(in view: UIView) -> UICollectionView? {
-                guard view !== self, !view.isHidden else { return nil }
-                if let list = view as? UICollectionView {
-                    let rect = list.convert(list.bounds, to: window)
-                    return abs(rect.minX - frame.minX) < 1 && abs(rect.width - frame.width) < 1
-                        && rect.intersection(frame).height > frame.height / 2 ? list : nil
-                }
-                if view is UIScrollView { return nil }
-                for child in view.subviews {
-                    if let list = find(in: child) { return list }
-                }
-                return nil
-            }
-            var parent = superview
-            while let view = parent, view.bounds.width <= frame.width + 1 {
-                if let list = find(in: view),
-                   let layout = list.collectionViewLayout as? UICollectionViewCompositionalLayout {
-                    let safe = list.safeAreaInsets, adjusted = list.adjustedContentInset
-                    guard PanelInsets.needsLocalReference(left: safe.left, right: safe.right,
-                                                          adjustedLeft: adjusted.left, adjustedRight: adjusted.right)
-                    else { return }
-                    // UIKit copies the configuration. Reassign to invalidate the sections.
-                    // Keep adjustedContentInset (title and bottom bars) and the style's own gutters.
-                    let config = layout.configuration
-                    if config.contentInsetsReference != .none {
-                        config.contentInsetsReference = .none
-                        layout.configuration = config
-                    }
-                    return
-                }
-                parent = view.superview
-            }
         }
     }
 }
