@@ -27,9 +27,9 @@ data class TripStatus(val phase: Phase, val nextEvent: Instant, val headline: St
             val line = if (!h.isNullOrEmpty()) L10n.f("%@ to %@ from %@", leg.lineName, h, leg.from.name)
             else L10n.f("%@ from %@", leg.lineName, leg.from.name)
             val track = leg.from.track
-            val now = TransitLabels.clean(track); val planned = TransitLabels.clean(leg.from.scheduledTrack)
-            if (now != null && planned != null && TransitLabels.identity(now) != TransitLabels.identity(planned))
-                return L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", now), time)
+            leg.from.platformChange?.let { change ->
+                return L10n.f("%@, Pl. %@ at %@", line, L10n.f("%@ (changed)", change.now), time)
+            }
             if (!track.isNullOrEmpty()) return L10n.f("%@, Pl. %@ at %@", line, track, time)
             return L10n.f("%@ at %@", line, time)
         }

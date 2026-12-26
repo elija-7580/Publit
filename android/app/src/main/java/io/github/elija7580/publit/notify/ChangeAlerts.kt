@@ -15,13 +15,45 @@ import io.github.elija7580.publit.data.DelayHistory
 import io.github.elija7580.publit.data.DelayHistoryStore
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.PlanBudget
+import io.github.elija7580.publit.data.PlatformWord
 import io.github.elija7580.publit.data.Reroute
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.SmartRouting
+import io.github.elija7580.publit.data.TripChanges
 import io.github.elija7580.publit.data.TripLearning
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.time.Instant
+
+/** Local notices for a newly announced platform or cancellation, even on a trip without a transfer. */
+object TripChangeAlert {
+    fun follow(ctx: Context, tripId: String, old: Itinerary, new: Itinerary) {
+        val changes = TripChanges.between(old, new)
+        if (changes.isEmpty() || !TripNotifications.allowed(ctx)) return
+        for (c in changes) {
+            val title: String
+            val body: String
+            val key: String
+            when (c) {
+                is TripChanges.Change.Platform -> {
+                    val mode = new.legs[c.legIndex].mode
+                    title = PlatformWord.fit(L10n.t("Platform changed"), mode)
+                    body = PlatformWord.f(mode, "%@ now leaves from platform %@ (instead of %@).", c.line, c.change.now, c.change.scheduled)
+                    key = "change|$tripId|${c.legIndex}|pl|${c.change.now}"
+                }
+                is TripChanges.Change.Cancelled -> {
+                    title = L10n.t("Connection cancelled")
+                    body = L10n.f("%@ from %@ does not run.", c.line, c.stop)
+                    key = "change|$tripId|${c.legIndex}|x"
+                }
+            }
+            runCatching {
+                val n = TripNotifications.builder(ctx, "reminders", title, body, tripId).build()
+                ctx.getSystemService(NotificationManager::class.java).notify(key.hashCode(), n)
+            }
+        }
+    }
+}
 
 /**
  * "Your connection at … is unlikely" (port of iOS `ChangeRiskNotifier`): when a change of a started or
