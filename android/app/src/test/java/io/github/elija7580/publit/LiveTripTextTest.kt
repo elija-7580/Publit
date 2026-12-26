@@ -7,8 +7,10 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.LiveTripText
 import io.github.elija7580.publit.data.PlanResponse
 import io.github.elija7580.publit.data.TripStatus
+import io.github.elija7580.publit.ui.OpenTripRefresh
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +20,21 @@ import java.util.Locale
 /** Texts and card sizes of the live trip (Publit#245: cut and run-together text). */
 class LiveTripTextTest {
     private val now: Instant = Instant.parse("2026-11-29T09:41:00Z")
+
+    /** ResourceUseTests.testConstrainedEnergyDoublesScreenRefreshes */
+    @Test fun constrainedEnergyDoublesScreenRefreshes() {
+        assertEquals(30L, OpenTripRefresh.intervalSeconds(guide = true, constrained = false))
+        assertEquals(60L, OpenTripRefresh.intervalSeconds(guide = true, constrained = true))
+        assertEquals(60L, OpenTripRefresh.intervalSeconds(guide = false, constrained = false))
+        assertEquals(120L, OpenTripRefresh.intervalSeconds(guide = false, constrained = true))
+    }
+
+    @Test fun guideSkipsARefreshLessThan25SecondsOld() {
+        assertTrue(OpenTripRefresh.due(true, null, now))
+        assertTrue(OpenTripRefresh.due(true, now.minusSeconds(25), now))
+        assertFalse(OpenTripRefresh.due(true, now.minusSeconds(25).plusMillis(1), now))
+        assertTrue(OpenTripRefresh.due(false, now, now))
+    }
 
     /** TripStatusTests.testPhasesAlongTheTrip plus the walk after the last ride. */
     @Test fun lastWalkHasNoMoreLineOrRideData() {
