@@ -132,7 +132,7 @@ struct ReleaseStory: Sendable, Identifiable {
             version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 187,
             headline: "Ready, even offline.",
             thanks: "Timetables for 36 countries on your phone, commutes that warn you early and a better way when plans change. Most of it came from your feedback. Thank you.",
-            fixCount: 23,
+            fixCount: 33,
             cards: [
                 Card(id: "offline", symbol: "wifi.slash", credit: .new,
                      title: "Routes without a network.",
@@ -156,6 +156,7 @@ struct ReleaseStory: Sendable, Identifiable {
                      demo: .statistics, target: nil),
             ],
             fixes: [
+                "Platforms, cancellations and live times stay right, also on the watch.",
                 "Routes no longer load forever now and then.",
                 "Late trains: the live trip stays with you on board.",
                 "Vienna's metro lines show their own colours again.",

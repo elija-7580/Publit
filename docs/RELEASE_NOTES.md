@@ -7,10 +7,14 @@ Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`.
 ### Deutsch
 
 - Der Update-Screen von 1.3 beginnt mit den Offline-Fahrplänen, und „Zu meinem Flug“ hat eine eigene Seite.
+- Live-Zeiten, Gleiswechsel und Ausfälle stimmen auf Handy, Widgets, Apple Watch und Wear OS, auch wenn Antworten spät oder kaputt ankommen, und Offline-Kopien behalten ihr echtes Alter.
+- Alle 23 Übersetzungen wurden durchgelesen; Gleise, Umstiege und Live-Meldungen heißen wie bei den Verkehrsbetrieben vor Ort.
 
 ### English
 
 - The update screen of 1.3 opens with offline timetables, and “To my flight” has its own page.
+- Live times, platform changes and cancellations stay right on the phone, widgets, Apple Watch and Wear OS, also when answers arrive late or broken, and offline copies keep their real age.
+- All 23 translations were read through; platforms, changes and live messages use the words of local operators.
 
 ## Publit 1.3 (build 186) – 2026-12-24
 

@@ -76,7 +76,7 @@ class ReleaseStoryTest {
         assertEquals("1.3", story14.version)
         // Only features 1.2 did not have (Elijá, 20.12.2026), offline timetables first (27.12.2026).
         assertEquals(listOf("offline", "commute", "flight", "reroute", "statistics"), story14.cards.map { it.id })
-        assertEquals(23, story14.fixCount)
+        assertEquals(33, story14.fixCount)
         assertEquals(11, story14.newCount)
         assertEquals(4, story14.requestedCount)
         assertSame(ReleaseStory.Demo.Offline, story14.cards.first().demo)

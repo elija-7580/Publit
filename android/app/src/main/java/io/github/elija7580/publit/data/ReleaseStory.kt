@@ -136,7 +136,7 @@ data class ReleaseStory(
                 badge = "The stable update",
                 headline = "Ready, even offline.",
                 thanks = "Timetables for 36 countries on your phone, commutes that warn you early and a better way when plans change. Most of it came from your feedback. Thank you.",
-                fixCount = 23,
+                fixCount = 33,
                 cards = listOf(
                     Card("offline", "wifi.slash", Credit.NEW, "Routes without a network.",
                         "Download a country once: routes, departures and stop search then work in 36 countries, even in airplane mode.",
@@ -155,6 +155,7 @@ data class ReleaseStory(
                         Demo.Statistics, null),
                 ),
                 fixes = listOf(
+                    "Platforms, cancellations and live times stay right, also on the watch.",
                     "Routes no longer load forever now and then.",
                     "Late trains: the live trip stays with you on board.",
                     "Vienna's metro lines show their own colours again.",
