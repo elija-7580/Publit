@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.live.LiveFix
+import io.github.elija7580.publit.live.LiveMerge
 import io.github.elija7580.publit.live.LiveOverlay
 import io.github.elija7580.publit.live.LiveRide
 import java.time.Instant
@@ -37,6 +39,8 @@ object TripLive {
         val cancelled: Boolean = false,
         /** Extra source that found it ("VRR"); null for Transitous' own live time. */
         val source: String? = null,
+        val scheduledTrack: String? = null,
+        val tripCancelled: Boolean = false,
     ) {
         val delaySeconds: Long? get() = expected?.let { it.epochSecond - scheduled.epochSecond }
     }
@@ -48,14 +52,21 @@ object TripLive {
         val movedTrack = track != null && track != TransitLabels.clean(st.place.scheduledTrack)
         if (!st.realTime && st.liveSource == null && !st.isCancelled && !movedTrack) return null
         return Known(st.place.stopId, st.place.name, scheduled, if (st.realTime) st.departureTime else null, track,
-            st.place.cancelled == true || st.cancelled == true, st.liveSource?.let(TransitLabels::clean))
+            st.isCancelled, TransitLabels.clean(st.liveSource), st.place.scheduledTrack, st.tripCancelled == true)
     }
 
     /** A ride of a route as [Known] at its boarding stop. */
     fun known(leg: Leg): Known? {
         val scheduled = leg.from.scheduledDeparture ?: leg.scheduledStartTime ?: return null
         return Known(leg.from.stopId, leg.from.name, scheduled, if (leg.realTime) leg.startTime else null,
-            TransitLabels.clean(leg.from.track), leg.cancelled == true, leg.liveSource?.let(TransitLabels::clean))
+            TransitLabels.clean(leg.from.track), leg.cancelled == true, TransitLabels.clean(leg.liveSource), leg.from.scheduledTrack)
+    }
+
+    /** A vehicle lookup can report a cancellation or a missing platform without a time. */
+    fun known(ride: LiveRide, fix: LiveFix): Known? {
+        if (!fix.hasTimes && !(ride.noTrack && fix.hasTrack)) return null
+        return Known(ride.stopId, ride.stopName, ride.scheduled, fix.departure, track = fix.track, scheduledTrack = fix.plannedTrack,
+            cancelled = fix.cancelled, source = TransitLabels.clean(fix.source))
     }
 
     /** Index of the trip's stop [k] is about: same stop (or name) at the same timetable time (loops pass twice). */
@@ -83,17 +94,19 @@ object TripLive {
         val stops = leg.allStops.toMutableList()
         if (stops.size < 2) return leg
         var source = leg.liveSource
-        var appliedLive = false
+        var cancelled = leg.cancelled
+        // An estimate from an earlier stop must not overwrite an explicit downstream correction.
+        val corrected = mutableSetOf<Int>()
         for (k in known) {
             val i = index(k, stops) ?: continue
             val stopLive = isLive(stops[i])
-            if (k.track != null && (!stopLive || TransitLabels.clean(stops[i].track) == null || k.source != null)) {
-                stops[i] = stops[i].copy(track = k.track)
-            }
+            stops[i] = LiveMerge.withPlatform(stops[i], k.track, k.scheduledTrack, replacing = !stopLive)
             if (k.cancelled) stops[i] = stops[i].copy(cancelled = true)
+            if (k.tripCancelled) cancelled = true
             val delay = k.delaySeconds
             if (stopLive || delay == null || !(source == null || source == k.source)) continue
             for (j in i until stops.size) {
+                if (j in corrected) break
                 val p = stops[j]
                 if (isLive(p)) continue
                 stops[j] = if (j == i) p.copy(
@@ -104,7 +117,7 @@ object TripLive {
                     arrival = (p.scheduledArrival ?: p.arrival)?.plusSeconds(maxOf(0, delay)),
                     departure = (p.scheduledDeparture ?: p.departure)?.plusSeconds(maxOf(0, delay)))
             }
-            appliedLive = true
+            corrected += i
             if (k.source != null) source = k.source
         }
         val from = stops.first()
@@ -112,10 +125,10 @@ object TripLive {
         val start = if (from.departure != null && from.departure != leg.from.departure) from.departure else leg.startTime
         val endRaw = if (to.arrival != null && to.arrival != leg.to.arrival) to.arrival else leg.endTime
         val end = if (endRaw < start) start else endRaw
-        val out = leg.copy(from = from, to = to,
+        val out = leg.copy(from = from, to = to, cancelled = cancelled,
             intermediateStops = if (leg.intermediateStops == null && stops.size == 2) null else stops.subList(1, stops.size - 1).toList(),
             startTime = start, endTime = end, duration = (end.epochSecond - start.epochSecond).toInt(), liveSource = source)
-        return out.copy(realTime = appliedLive || hasLive(out))
+        return out.copy(realTime = corrected.isNotEmpty() || hasLive(out))
     }
 
     /** The trip with the departure it was opened from and what the overlay found for it lately. */
@@ -134,22 +147,25 @@ object TripLive {
      * ([Aboard]) and refreshing a ride planned from it both use it, so the ride counts from where the vehicle really
      * is (late train, 09.12.2026; iOS `TripLive.withExtraSources`).
      */
-    suspend fun withExtraSources(trip: Itinerary, now: Instant = Instant.now(), memory: LiveTripMemory = LiveTripMemory.shared): Itinerary {
+    suspend fun withExtraSources(trip: Itinerary, now: Instant = Instant.now(), memory: LiveTripMemory = LiveTripMemory.shared,
+                                 lookup: suspend (LiveRide, Instant) -> LiveFix? = { r, at -> LiveOverlay.lookup(listOf(r), at, 3000)[r] }): Itinerary {
         val i = trip.legs.indexOfFirst { it.isTransit }
         if (i < 0) return trip
         val leg = trip.legs[i]
         if (TripLive.hasLive(leg)) return trip
-        val tripId = leg.tripId
+        val tripId = leg.tripId ?: return trip
         val ride = lastLeft(leg, now)
-        if (LiveOverlay.enabled && tripId != null && ride != null && LiveOverlay.wanted(ride, now)) {
-            val fix = LiveOverlay.lookup(listOf(ride), now, 3000)[ride]
-            val expected = fix?.departure
-            if (fix != null && expected != null) {
-                memory.note(TripLive.Known(ride.stopId, ride.stopName, ride.scheduled, expected, source = TransitLabels.clean(fix.source)), tripId, now)
+        var platform: Known? = null
+        if (LiveOverlay.enabled && ride != null && LiveOverlay.wanted(ride, now)) {
+            val k = lookup(ride, now)?.let { known(ride, it) }
+            if (k != null) {
+                // A platform alone must neither erase an existing delay nor extend its lifetime.
+                if (k.expected != null || k.cancelled) memory.note(k, tripId, now) else platform = k
             }
         }
         val legs = trip.legs.toMutableList()
-        legs[i] = TripLive.merge(leg, null, memory, now)
+        val corrections = memory.known(tripId, now)
+        legs[i] = merge(leg, if (platform != null) corrections + platform else corrections)
         return trip.copy(legs = legs)
     }
 
@@ -163,7 +179,8 @@ object TripLive {
         val stop = stops.getOrNull(left) ?: return null
         val scheduled = stop.scheduledDeparture ?: stop.departure ?: return null
         return LiveRide(stop.coordinate, stop.stopId, stop.name, listOfNotNull(leg.routeShortName, leg.displayName).filter { it.isNotEmpty() },
-            leg.headsign, scheduled, leg.mode, stop.tz, live = false, tripId = leg.tripId)
+            leg.headsign, scheduled, leg.mode, stop.tz, live = false, tripId = leg.tripId,
+            noTrack = LiveRide.needsTrack(leg.mode, stop.track))
     }
 }
 
@@ -179,9 +196,17 @@ class LiveTripMemory(private val limit: Int = 600, val maxAgeSeconds: Long = 20 
 
     @Synchronized
     fun note(k: TripLive.Known, tripId: String, now: Instant = Instant.now()) {
-        val list = store[tripId].orEmpty().filter { fresh(it, now) }
-            .filterNot { it.known.scheduled == k.scheduled && TransitLabels.identity(it.known.stopName) == TransitLabels.identity(k.stopName) }
-        store[tripId] = (list + Entry(now, k)).takeLast(4).toMutableList()
+        val list = store[tripId].orEmpty().filter { fresh(it, now) }.toMutableList()
+        val name = TransitLabels.identity(k.stopName)
+        val i = list.indexOfFirst { it.known.scheduled == k.scheduled && TransitLabels.identity(it.known.stopName) == name }
+        if (i >= 0) {
+            if (list[i].at > now) return
+            list.removeAt(i)
+        }
+        list += Entry(now, k)
+        list.sortBy { it.at }
+        if (list.size > 4) list.removeAt(0)
+        store[tripId] = list
         if (store.size > limit) {
             store.entries.removeAll { e -> e.value.none { fresh(it, now) } }
             if (store.size > limit) store.clear()

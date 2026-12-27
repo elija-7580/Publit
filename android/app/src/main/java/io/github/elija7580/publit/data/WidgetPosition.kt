@@ -4,6 +4,7 @@
 package io.github.elija7580.publit.data
 
 import io.github.elija7580.publit.core.LatLon
+import java.time.Instant
 
 /**
  * Which position the "Departures nearby" widget uses (Publit-Android#102).
@@ -49,4 +50,12 @@ object WidgetPosition {
         choice is Choice.LocationOff -> "locationOff"
         else -> "waiting"
     }
+}
+
+/** A boarding row has the same lifetime on the nearby and single-stop widgets. */
+object WidgetDepartures {
+    fun visible(departureMs: Long, nowMs: Long) = departureMs > nowMs - 30_000
+
+    fun upcoming(rows: List<StopTime>, now: Instant = Instant.now()) =
+        StopTime.upcoming(rows, now).filter { visible(it.departureTime.toEpochMilli(), now.toEpochMilli()) }
 }

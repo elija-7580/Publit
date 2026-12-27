@@ -48,9 +48,17 @@ final class ReleaseNotesFileTests: XCTestCase {
     }
 
     func testTheCurrentBuildHasAnEntryWithReleaseNotes() throws {
-        guard Bundle.main.bundleIdentifier?.hasPrefix("io.github.elija7580.publit") == true, let current = Int(AppInfo.build) else {
-            throw XCTSkip("runs inside the app only (SwiftPM has no app build number)")
-        }
+        #if SWIFT_PACKAGE
+        // SwiftPM has no app bundle. Use the same build number XcodeGen puts in Info.plist.
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let project = try String(contentsOf: root.appendingPathComponent("project.yml"), encoding: .utf8)
+        let setting = try XCTUnwrap(project.split(separator: "\n").first {
+            $0.trimmingCharacters(in: .whitespaces).hasPrefix("CURRENT_PROJECT_VERSION:")
+        })
+        let current = try XCTUnwrap(Int(setting.split(separator: ":").last.map { $0.filter { $0.isNumber } } ?? ""))
+        #else
+        let current = try XCTUnwrap(Int(AppInfo.build))
+        #endif
         let entry = try XCTUnwrap(ReleaseNotes.load().entries.first { $0.build == current }, "an entry for build \(current)")
         XCTAssertFalse(entry.notes?["en"]?.isEmpty ?? true)
         XCTAssertFalse(entry.notes?["de"]?.isEmpty ?? true)

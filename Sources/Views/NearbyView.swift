@@ -60,7 +60,7 @@ struct NearbyView: View {
     @State private var loadedCenter: LatLon?
     @State private var loadedAt = Date.distantPast
     @State private var loadedModes = ""
-    @State private var loadGeneration = UUID()
+    @State private var refreshes = BoardRefresh()
 
     /// Reload after moving this far (metres) or after `refreshInterval` seconds.
     static let reloadDistance = 150.0
@@ -501,7 +501,10 @@ struct NearbyView: View {
     /// The last board (up to 30 min old, past departures removed) right away, so the screen is not
     /// empty while GPS and network start. It is replaced as soon as fresh times arrive.
     private func showLastBoard() async {
-        guard groups.isEmpty, let last = await TransitousClient.shared.lastNearby(maxAge: 1800, modes: filter.apiValue) else { return }
+        let generation = refreshes.current
+        let modes = filter.apiValue
+        guard groups.isEmpty, let last = await TransitousClient.shared.lastNearby(maxAge: 1800, modes: modes),
+              refreshes.accepts(generation), groups.isEmpty, filter.apiValue == modes else { return }
         let here = location.coordinate ?? last.center
         guard here.distance(to: last.center) < 400 else { return }
         let filter = filter
@@ -526,22 +529,23 @@ struct NearbyView: View {
     }
 
     /// Groups a loaded board and puts it on screen.
-    private func show(_ stopTimes: [StopTime], radius: Int, around here: LatLon, modes: String) async {
-        let filter = filter
-        let present = Set(ModeGroup.present(in: stopTimes.map(\.mode)))
-        // A full board says what runs here; a filtered one can only add to it.
-        if filter.isActive { seenGroups.formUnion(present) } else { seenGroups = present }
-        lastStopTimes = stopTimes
-        lastCenter = here
+    private func show(_ stopTimes: [StopTime], radius: Int, around here: LatLon, modes: String, request: UUID) async {
         // The filter may have changed while the request ran: keep to the current one.
         let current = self.filter
         let lines = NearbyPrefs.hiddenLines(storedHiddenLines)
-        let (regrouped, catalog) = await Task.detached(priority: .userInitiated) {
-            (OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here)),
-             // Own timetables have no line page.
-             LineCatalog.build(stopTimes.filter { $0.ownTimetable == nil }, around: here))
-        }.value
-        guard !Task.isCancelled else { return }
+        let result = await refreshes.result(for: request) {
+            await Task.detached(priority: .userInitiated) {
+                (OwnTimetables.networkFirst(StopGrouping.group(NearbyPrefs.visible(StopTime.upcoming(stopTimes), lines: lines).filter { current.allows($0.mode) }, around: here)),
+                 // Own timetables have no line page.
+                 LineCatalog.build(stopTimes.filter { $0.ownTimetable == nil }, around: here))
+            }.value
+        }
+        guard let (regrouped, catalog) = result else { return }
+        let present = Set(ModeGroup.present(in: stopTimes.map(\.mode)))
+        // A full board says what runs here; a filtered one can only add to it.
+        if current.isActive { seenGroups.formUnion(present) } else { seenGroups = present }
+        lastStopTimes = stopTimes
+        lastCenter = here
         nearbyLines = catalog
         HangLog.shared.note("nearby loaded: \(regrouped.count) stops, \(stopTimes.count) departures, radius \(radius) m")
         groups = regrouped
@@ -558,11 +562,10 @@ struct NearbyView: View {
         if isLoading, !force { return }
         if !force, loadedModes == storedModes, let c = loadedCenter, here.distance(to: c) < Self.reloadDistance,
            Date().timeIntervalSince(loadedAt) < Self.refreshInterval { return }
-        let generation = UUID()
-        loadGeneration = generation
+        let generation = refreshes.begin()
         isLoading = true
         defer {
-            if loadGeneration == generation {
+            if refreshes.current == generation {
                 isLoading = false
                 if !app.firstBoardReady { app.firstBoardReady = true }
             }
@@ -580,21 +583,22 @@ struct NearbyView: View {
                 radius = r
                 res = try await TransitousClient.shared.departures(near: here, radius: r, count: 40, modes: filter.apiValue, overlay: false)
                 try Task.checkCancellation()
+                guard refreshes.current == generation else { return }
             }
             // Own timetables (#171) within the same radius: scheduled times, marked on their rows.
             let own = await OwnTimetableStore.shared.departures(near: here, radius: Double(radius))
             try Task.checkCancellation()
-            guard loadGeneration == generation else { return }
+            guard refreshes.current == generation else { return }
             // Shown at once, then once more when slow extra live sources (ÖBB, Wiener Linien …) answered.
             await LiveOverlay.applyInStages(res) { corrected in
-                guard !Task.isCancelled, loadGeneration == generation else { return }
-                await show(corrected.stopTimes + own, radius: radius, around: here, modes: modes)
+                guard refreshes.accepts(generation) else { return }
+                await show(corrected.stopTimes + own, radius: radius, around: here, modes: modes, request: generation)
             }
             try Task.checkCancellation()
-            guard loadGeneration == generation else { return }
+            guard refreshes.current == generation else { return }
             errorMessage = nil
         } catch {
-            guard loadGeneration == generation else { return }
+            guard refreshes.current == generation else { return }
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
                 errorMessage = error.localizedDescription
                 // Try again soon instead of waiting for the next regular refresh.
@@ -713,6 +717,7 @@ struct StopDeparturesView: View {
     @State private var alerts: [Alert] = []
     @State private var errorMessage: String?
     @State private var loaded = false
+    @State private var refreshes = BoardRefresh()
     @State private var lastUpdated: Date?
     @State private var mode: Mode = .departures
     @State private var filter = ModeFilter()
@@ -963,11 +968,13 @@ struct StopDeparturesView: View {
     static let ownStopRadius = 30.0
 
     private func load() async {
+        let generation = refreshes.begin()
         let filter = filter
         // Departures from the user's own timetables at this stop, scheduled times only.
         let mine = OwnTimetables.atStation(
             await OwnTimetableStore.shared.departures(near: coordinate, radius: exact ? Self.ownStopRadius : Double(Self.stationRadius)),
             stopId: stopId, name: name).filter { filter.allows($0.mode) }
+        guard refreshes.accepts(generation) else { return }
         // A stop that only an own timetable knows: nothing to ask the server.
         guard !OwnTimetables.isOwn(stopId: stopId) else {
             departures = StopTime.upcoming(mine)
@@ -981,10 +988,10 @@ struct StopDeparturesView: View {
             // More departures for the lines view: every line of a big station should appear.
             let raw = try await TransitousClient.shared.departures(stopId: stopId, count: 60, radius: exact ? nil : Self.stationRadius,
                                                                   modes: filter.apiValue, overlay: false)
-            guard !Task.isCancelled else { return }
+            guard refreshes.accepts(generation) else { return }
             // Shown at once, then once more when slow extra live sources answered (`LiveOverlay.applyInStages`).
             await LiveOverlay.applyInStages(raw) { res in
-                guard !Task.isCancelled else { return }
+                guard refreshes.accepts(generation) else { return }
                 // The radius catches the station's other platforms, but also a different stop next door:
                 // only platforms of this station (same name or parent) count, so two nearby stops are not fused.
                 let own = exact ? res.stopTimes : Self.sameStation(res.stopTimes, stopId: stopId, name: name)
@@ -997,12 +1004,14 @@ struct StopDeparturesView: View {
                 loaded = true
             }
         } catch {
+            guard refreshes.accepts(generation) else { return }
             if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
                 errorMessage = error.localizedDescription
                 // Offline: the own timetable still has its times.
                 if departures.isEmpty, !mine.isEmpty { departures = StopTime.upcoming(mine) }
             }
         }
+        guard refreshes.accepts(generation) else { return }
         loaded = true
     }
 }

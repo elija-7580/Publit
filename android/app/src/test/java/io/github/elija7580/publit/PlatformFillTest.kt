@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.live.EFASource
 import io.github.elija7580.publit.live.HafasSource
 import io.github.elija7580.publit.live.LiveFix
@@ -30,6 +31,21 @@ class PlatformFillTest {
         assertTrue("as before: no live time", EFASource.vrr.asks(ride("BUS", false, null), t0))
         assertFalse("sources that do not fill platforms are asked as before",
             HafasSource.vbb.asks(LiveRide(LatLon(52.5, 13.4), null, "", listOf("S1"), null, t0.plusSeconds(600), "SUBURBAN", live = true, noTrack = true), t0))
+    }
+
+    @Test fun timeAndPlatformChangeArriveTogether() {
+        val a = Place(name = "A", lat = 50.94, lon = 6.96)
+        val train = Leg(mode = "REGIONAL_RAIL", from = a, to = a.copy(name = "B"), duration = 600,
+            startTime = t0, endTime = t0.plusSeconds(600), realTime = false)
+        val stop = StopTime(place = a, mode = train.mode, tripId = "t")
+        val fix = LiveFix(departure = t0.plusSeconds(60), track = "7", plannedTrack = "9", source = "VRR")
+        val leg = LiveMerge.merge(train, fix)
+        val row = LiveMerge.merge(stop, fix)
+        assertEquals("7", leg.from.track)
+        assertEquals("9", leg.from.scheduledTrack)
+        assertEquals("7", row.place.track)
+        assertEquals("9", row.place.scheduledTrack)
+        assertEquals("3", LiveMerge.merge(stop.copy(place = a.copy(scheduledTrack = "3")), fix).place.scheduledTrack)
     }
 
     @Test fun platformFillsTheGapAndLeavesTheLiveTimeAlone() {

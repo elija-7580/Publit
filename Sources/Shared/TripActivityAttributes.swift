@@ -45,8 +45,8 @@ struct TripActivityAttributes: ActivityAttributes {
     var title: String
     var hasTicket: Bool
 
-    var tripURL: URL { URL(string: "publit://trip/\(tripId)")! }
-    var ticketsURL: URL { URL(string: "publit://tickets/\(tripId)")! }
+    var tripURL: URL { DeepLink.trip(tripId).url }
+    var ticketsURL: URL { DeepLink.tripTickets(tripId).url }
 }
 #endif
 

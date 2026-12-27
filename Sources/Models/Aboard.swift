@@ -125,9 +125,8 @@ enum Aboard {
 
     /// What an extra source found for a run, as a known delay for the map and the trip.
     static func known(_ c: Candidate, _ fix: LiveFix) -> TripLive.Known? {
-        guard let expected = fix.departure else { return nil }
-        return TripLive.Known(stopId: c.ride.stopId, stopName: c.ride.stopName, scheduled: c.ride.scheduled,
-                              expected: expected, source: TransitLabels.clean(fix.source))
+        guard fix.departure != nil else { return nil }
+        return TripLive.known(c.ride, fix)
     }
 
     /// You picked a run that has no live times and should have been here a while ago: you sitting in it

@@ -3,6 +3,20 @@ import XCTest
 @testable import Publit
 
 final class StabilityRegressionTests: XCTestCase {
+    @MainActor
+    func testNewBoardWinsWhileOldDeparturesAreBeingGrouped() async {
+        let board = BoardRefresh()
+        let first = board.begin()
+        var visible = ""
+        let old = await board.result(for: first) {
+            let second = board.begin()
+            visible = await board.result(for: second) { "new" } ?? ""
+            return "old"
+        }
+        if let old { visible = old }
+        XCTAssertEqual(visible, "new")
+    }
+
     func testMalformedPolylineCannotOverflowOrCreateInvalidCoordinates() {
         for input in [String(repeating: "~", count: 100), "\u{0}", "?", "_", String(repeating: "z", count: 500)] {
             XCTAssertTrue(Polyline.decode(input, precision: 5).isEmpty, "\(input.prefix(10))")

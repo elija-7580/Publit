@@ -190,8 +190,8 @@ struct NearbyProvider: AppIntentTimelineProvider {
         // One entry after each departure, so a train that has left drops off the list without a new
         // load (WidgetKit often waits much longer than asked).
         let now = entry.date
-        let times = Set(entry.stops.flatMap { $0.departures.map(\.time) }).filter { $0 > now }.sorted().prefix(24)
-        let later = times.map { NearbyEntry(date: $0.addingTimeInterval(30), stops: entry.stops, state: entry.state) }
+        let times = WidgetDeparture.expiries(entry.stops.flatMap(\.departures), after: now)
+        let later = times.map { NearbyEntry(date: $0, stops: entry.stops, state: entry.state) }
         return Timeline(entries: [entry] + later, policy: .after(now.addingTimeInterval(wait)))
     }
 
@@ -225,7 +225,7 @@ struct NearbyProvider: AppIntentTimelineProvider {
         var stops: [NearbyBoardStop] = []
         for stop in chosen {
             guard let res = try? await TransitousClient.shared.departures(stopId: stop.stopId, count: 20, radius: 150) else { continue }
-            let list = StopTime.upcoming(res.stopTimes, now: now).prefix(NearbyBoard.perStop).map(WidgetDeparture.init)
+            let list = WidgetDeparture.upcoming(res.stopTimes, at: now).prefix(NearbyBoard.perStop)
             stops.append(NearbyBoardStop(id: stop.stopId, name: stop.name, lat: stop.lat, lon: stop.lon, distance: nil,
                                          favorite: true, departures: Array(list)))
         }
@@ -261,7 +261,7 @@ struct NearbyWidgetView: View {
 
     /// Departures still ahead at this entry's time (the timeline has an entry after each one).
     private func ahead(_ stop: NearbyBoardStop) -> [WidgetDeparture] {
-        stop.departures.filter { $0.time > entry.date.addingTimeInterval(-30) }
+        stop.departures.filter { $0.expiresAt > entry.date }
     }
 
     var body: some View {

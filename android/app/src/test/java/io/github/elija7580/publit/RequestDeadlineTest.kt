@@ -3,6 +3,7 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.data.ApiException
 import io.github.elija7580.publit.data.DeadlineExceededException
 import io.github.elija7580.publit.data.HttpDeadline
 import io.github.elija7580.publit.data.TransitousClient
@@ -25,10 +26,11 @@ import kotlin.concurrent.thread
 /** Overall limit for whole requests (Publit#218): an answer that trickles in byte by byte still ends. */
 class RequestDeadlineTest {
     /**
-     * A local HTTP server. Each connection gets a 200 answer with [body]; with [trickle] the body is sent one byte
+     * A local HTTP server. Each connection gets [status] and [body]; with [trickle] the body is sent one byte
      * every [byteDelayMs] ms, so the read timeout (silence) never fires.
      */
-    private class LocalServer(private val body: String, var trickle: Boolean, private val byteDelayMs: Long = 50) {
+    private class LocalServer(@Volatile var body: String, var trickle: Boolean, private val byteDelayMs: Long = 50) {
+        @Volatile var status = "200 OK"
         val socket = ServerSocket(0, 50, InetAddress.getLoopbackAddress())
         val base get() = "http://127.0.0.1:${socket.localPort}"
 
@@ -48,7 +50,7 @@ class RequestDeadlineTest {
                 while (input.readLine()?.isNotEmpty() == true) Unit
                 val bytes = body.toByteArray()
                 val out = c.getOutputStream()
-                out.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                out.write("HTTP/1.1 $status\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
                 out.flush()
                 if (!slow) { out.write(bytes); out.flush(); return@use }
                 for (b in bytes) { out.write(b.toInt()); out.flush(); Thread.sleep(byteDelayMs) }
@@ -65,6 +67,33 @@ class RequestDeadlineTest {
 
     private val board = """{"stopTimes":[],"place":{"name":"Test","lat":48.2,"lon":16.37},"previousPageCursor":"","nextPageCursor":""}"""
     private val near = LatLon(48.2, 16.37)
+
+    @Test fun failedLiveRefreshDoesNotReplayAnUnmarkedBoard() = runBlocking {
+        val s = server(board, trickle = false)
+        val client = TransitousClient(base = s.base)
+        suspend fun refresh() = client.departures("station", count = 10, maxAge = 0, overlay = false)
+        assertEquals("Test", refresh().place?.name)
+        s.status = "500 Internal Server Error"
+        val failure = runCatching { refresh() }.exceptionOrNull()
+        assertTrue("A failed live refresh must not silently return the previous answer", failure is ApiException)
+    }
+
+    @Test fun unreadableBoardDoesNotReplaceTheLastGoodOfflineCopy() = runBlocking {
+        val s = server(board, trickle = false)
+        val cache = Files.createTempDirectory("boards").toFile()
+        try {
+            // Separate clients, as after a restart, so neither the memory hit nor the write throttle can mask the error.
+            suspend fun load() = TransitousClient(base = s.base, cacheDir = cache)
+                .departures("station", count = 10, overlay = false)
+            assertEquals("Test", load().place?.name)
+            s.body = """{"stopTimes":"invalid"}"""
+            assertTrue(runCatching { load() }.isFailure)
+            s.status = "500 Internal Server Error"
+            assertEquals("Test", load().place?.name)
+        } finally {
+            cache.deleteRecursively()
+        }
+    }
 
     @Test fun limitsMatchIos() {
         assertEquals(90_000L, HttpDeadline.ROUTER_MS)

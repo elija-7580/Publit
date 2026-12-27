@@ -108,6 +108,25 @@ final class ReliabilityTests: XCTestCase {
                        TripStatus.at(before.addingTimeInterval(120), it, countdown: false).headline)
     }
 
+    func testChangedTransferCannotInheritOldWalkOrFares() throws {
+        var old = try TransitousClient.makeDecoder().decode(PlanResponse.self, from: Fixtures.data("plan_walk_steps")).itineraries[0]
+        let walk = try XCTUnwrap(old.legs.firstIndex { !$0.isTransit && $0.steps != nil })
+        old.fareTransfers = [FareTransfer(rule: nil, transferProducts: nil, effectiveFareLegProducts: [])]
+        var fresh = old
+        // A transfer now ends at a different stop, but the itinerary still has the same number of legs.
+        let otherStop = try XCTUnwrap(old.legs.first { $0.isTransit && $0.to.stopId != old.legs[walk].to.stopId }?.to)
+        fresh.legs[walk].to = otherStop
+        let ride = try XCTUnwrap(fresh.legs.indices.first { $0 == walk + 1 && fresh.legs[$0].isTransit })
+        fresh.legs[ride].from = otherStop
+        fresh.legs[walk].legGeometry = try JSONDecoder().decode(EncodedPolyline.self, from: Data(#"{"points":"","precision":6}"#.utf8))
+        fresh.legs[walk].steps = nil
+        fresh.fareTransfers = nil
+        let merged = TripStore.keepingSteps(of: old, in: TripStore.keepingFares(of: old, in: fresh))
+        XCTAssertNil(merged.fareTransfers)
+        XCTAssertNil(merged.legs[walk].steps)
+        XCTAssertTrue(merged.legs[walk].legGeometry.mapPoints.isEmpty)
+    }
+
     func testLiveRefreshKeepsTheSavedFares() throws {
         let it = try TransitousClient.makeDecoder().decode(PlanResponse.self, from: Fixtures.data("plan")).itineraries[0]
         var old = it

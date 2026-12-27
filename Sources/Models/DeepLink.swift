@@ -54,12 +54,19 @@ enum DeepLink: Hashable, Identifiable {
 
     static let scheme = "publit"
 
+    /// One opaque ID. Older links can contain unescaped slashes, and "%20" can be literal ID text.
+    static func pathID(_ url: URL) -> String? {
+        guard let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath,
+              path.hasPrefix("/"), path.count > 1 else { return nil }
+        return String(path.dropFirst()).removingPercentEncoding
+    }
+
     var id: String { url.absoluteString }
 
     init?(url: URL) {
         if let inner = ShareLinks.appURL(fromWeb: url) { self.init(url: inner); return }
         guard url.scheme?.lowercased() == Self.scheme, let host = url.host?.lowercased() else { return nil }
-        let arg = url.pathComponents.dropFirst().first.flatMap { $0.removingPercentEncoding }
+        let arg = Self.pathID(url)
         switch host {
         case "trip":
             guard let arg, !arg.isEmpty else { return nil }
@@ -124,12 +131,12 @@ enum DeepLink: Hashable, Identifiable {
         var c = URLComponents()
         c.scheme = Self.scheme
         switch self {
-        case .trip(let id): c.host = "trip"; c.path = "/" + id
+        case .trip(let id): c.host = "trip"; c.percentEncodedPath = "/" + ShareLinks.encode(id)
         case .route(let r): c.host = "route"; c.percentEncodedQuery = r.query
-        case .ticket(let id): c.host = "ticket"; c.path = id.map { "/" + $0 } ?? ""
-        case .tripTickets(let id): c.host = "tickets"; c.path = "/" + id
+        case .ticket(let id): c.host = "ticket"; c.percentEncodedPath = id.map { "/" + ShareLinks.encode($0) } ?? ""
+        case .tripTickets(let id): c.host = "tickets"; c.percentEncodedPath = "/" + ShareLinks.encode(id)
         case .stop(let id, let name, let lat, let lon):
-            c.host = "stop"; c.path = "/" + id
+            c.host = "stop"; c.percentEncodedPath = "/" + ShareLinks.encode(id)
             c.queryItems = [URLQueryItem(name: "name", value: name),
                             URLQueryItem(name: "lat", value: String(lat)), URLQueryItem(name: "lon", value: String(lon))]
         case .go(let role): c.host = "go"; c.path = "/" + role.rawValue

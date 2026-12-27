@@ -105,26 +105,6 @@ struct ComplicationData: Codable, Hashable, Sendable {
     }
 }
 
-/// Which departures a complication shows: one line, optionally one direction (#222).
-enum ComplicationFilter {
-    /// Same line (case and spaces do not count) and, when a direction is set, a direction that names it.
-    static func matches(line: String, direction: String?, wantLine: String?, wantDirection: String?) -> Bool {
-        if let want = normalized(wantLine), normalized(line) != want { return false }
-        if let want = normalized(wantDirection) {
-            guard let have = normalized(direction) else { return false }
-            return have == want || have.contains(want)
-        }
-        return true
-    }
-
-    static func normalized(_ s: String?) -> String? {
-        guard let s else { return nil }
-        let folded = s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return folded.isEmpty ? nil : folded
-    }
-}
-
 /// One departure the complication links to: `publit://departure/<trip id>?stop=…&name=…&lat=…&lon=…&t=…`.
 /// The watch opens the vehicle's whole trip from that stop on (`WatchVehicleTripView`), with the stop's
 /// board one step back. Everything is in the link, so the extension needs nothing from the app for it.
@@ -143,7 +123,7 @@ struct DepartureRef: Hashable, Sendable {
         var c = URLComponents()
         c.scheme = DeepLink.scheme
         c.host = Self.host
-        c.path = "/" + tripId
+        c.percentEncodedPath = "/" + ShareLinks.encode(tripId)
         var items = [URLQueryItem(name: "name", value: stopName),
                      URLQueryItem(name: "lat", value: String(lat)), URLQueryItem(name: "lon", value: String(lon))]
         if let stopId { items.append(URLQueryItem(name: "stop", value: stopId)) }
@@ -159,7 +139,7 @@ struct DepartureRef: Hashable, Sendable {
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == DeepLink.scheme, url.host?.lowercased() == Self.host,
-              let trip = url.pathComponents.dropFirst().first.flatMap({ $0.removingPercentEncoding }), !trip.isEmpty else { return nil }
+              let trip = DeepLink.pathID(url) else { return nil }
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func value(_ n: String) -> String? { items.first { $0.name == n }?.value.flatMap { $0.isEmpty ? nil : $0 } }
         guard let lat = value("lat").flatMap(Double.init), let lon = value("lon").flatMap(Double.init),

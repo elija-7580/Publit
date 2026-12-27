@@ -66,7 +66,7 @@ class LiveTripActivity : ComponentActivity() {
                             Text(t.headline, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3)
                         }
                         val cue = LiveTripStore.cueLabel(this@LiveTripActivity, t.cue)
-                        if (cue.isNotEmpty() && t.next > now) item {
+                        if (cue.isNotEmpty() && t.target.countsDown(now)) item {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(cue, fontSize = 12.sp, color = Color.LightGray)
                                 Text(countdown(t.next - now), fontSize = 30.sp, fontWeight = FontWeight.Bold)

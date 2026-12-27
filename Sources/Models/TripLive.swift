@@ -37,7 +37,9 @@ enum TripLive {
         /// Live departure; nil when only the platform or a cancellation is known.
         var expected: Date?
         var track: String?
+        var scheduledTrack: String?
         var cancelled = false
+        var tripCancelled = false
         /// Extra source that found it ("VRR"); nil for Transitous' own live time.
         var source: String?
 
@@ -52,8 +54,16 @@ enum TripLive {
         guard st.realTime || st.liveSource != nil || st.isCancelled || movedTrack else { return nil }
         return Known(stopId: st.place.stopId, stopName: st.place.name, scheduled: scheduled,
                      expected: st.realTime ? st.departureTime : nil, track: track,
-                     cancelled: st.place.cancelled == true || st.cancelled == true,
+                     scheduledTrack: st.place.scheduledTrack, cancelled: st.isCancelled, tripCancelled: st.tripCancelled == true,
                      source: st.liveSource.flatMap(TransitLabels.clean))
+    }
+
+    /// A vehicle lookup can report a cancellation or a missing platform without a time.
+    static func known(_ ride: LiveRide, _ fix: LiveFix) -> Known? {
+        guard fix.hasTimes || (ride.noTrack && fix.hasTrack) else { return nil }
+        return Known(stopId: ride.stopId, stopName: ride.stopName, scheduled: ride.scheduled, expected: fix.departure,
+                     track: fix.track, scheduledTrack: fix.plannedTrack, cancelled: fix.cancelled,
+                     source: TransitLabels.clean(fix.source))
     }
 
     /// Index of the trip's stop that `known` is about: same stop (or same name) at the same
@@ -85,16 +95,18 @@ enum TripLive {
         var stops = leg.allStops
         guard stops.count >= 2 else { return leg }
         var out = leg
-        var appliedLive = false
+        // The memory is newest first. An estimate from an earlier stop must not
+        // propagate past a more specific correction already applied downstream.
+        var corrected = Set<Int>()
         for k in known {
             guard let i = index(of: k, in: stops) else { continue }
             let stopLive = isLive(stops[i])
-            if let track = k.track, !stopLive || TransitLabels.clean(stops[i].track) == nil || k.source != nil {
-                stops[i].track = track
-            }
+            LiveMerge.applyPlatform(k.track, planned: k.scheduledTrack, to: &stops[i], replacing: !stopLive)
             if k.cancelled { stops[i].cancelled = true }
+            if k.tripCancelled { out.cancelled = true }
             guard !stopLive, let delay = k.delay, out.liveSource == nil || out.liveSource == k.source else { continue }
             for j in i..<stops.count where !isLive(stops[j]) {
+                if corrected.contains(j) { break }
                 let shift = j == i ? delay : max(0, delay)
                 if j == i {
                     stops[j].departure = (stops[j].scheduledDeparture ?? stops[j].departure).map { $0.addingTimeInterval(shift) }
@@ -105,7 +117,7 @@ enum TripLive {
                     stops[j].departure = (stops[j].scheduledDeparture ?? stops[j].departure).map { $0.addingTimeInterval(shift) }
                 }
             }
-            appliedLive = true
+            corrected.insert(i)
             if let source = k.source { out.liveSource = source }
         }
         out.from = stops[0]
@@ -114,7 +126,7 @@ enum TripLive {
         if let start = out.from.departure, start != leg.from.departure { out.startTime = start }
         if let end = out.to.arrival, end != leg.to.arrival { out.endTime = max(end, out.startTime) }
         out.duration = Int(out.endTime.timeIntervalSince(out.startTime))
-        out.realTime = appliedLive || hasLive(out)
+        out.realTime = !corrected.isEmpty || hasLive(out)
         return out
     }
 
@@ -132,19 +144,27 @@ extension TripLive {
     /// are asked about the stop it last left; what they found lately counts when they do not answer.
     /// Opening a vehicle from "I'm already on board" (`Aboard`) and refreshing a ride planned from it
     /// both use it, so the ride counts from where the vehicle really is (late train, 09.12.2026).
-    static func withExtraSources(_ trip: Itinerary, now: Date = Date(), memory: LiveTripMemory = .shared) async -> Itinerary {
+    static func withExtraSources(_ trip: Itinerary, now: Date = Date(), memory: LiveTripMemory = .shared,
+                                 lookup: (LiveRide, Date) async -> LiveFix? = { ride, at in
+                                     await LiveOverlay.lookup([ride], now: at, budget: 3)[ride]
+                                 }) async -> Itinerary {
         guard let i = trip.legs.firstIndex(where: \.isTransit) else { return trip }
         let leg = trip.legs[i]
         var out = trip
-        guard !TripLive.hasLive(leg) else { return trip }
-        if LiveOverlay.enabled, let tripId = leg.tripId,
-           let ride = lastLeft(leg, now: now), LiveOverlay.wanted(ride, now: now) {
-            if let fix = await LiveOverlay.lookup([ride], now: now, budget: 3)[ride], let expected = fix.departure {
-                memory.note(TripLive.Known(stopId: ride.stopId, stopName: ride.stopName, scheduled: ride.scheduled,
-                                           expected: expected, source: TransitLabels.clean(fix.source)), tripId: tripId, now: now)
+        guard !hasLive(leg), let tripId = leg.tripId else { return trip }
+        var platform: Known?
+        if LiveOverlay.enabled, let ride = lastLeft(leg, now: now), LiveOverlay.wanted(ride, now: now),
+           let fix = await lookup(ride, now), let k = known(ride, fix) {
+            // A platform alone must neither erase an existing delay nor extend its lifetime.
+            if k.expected != nil || k.cancelled {
+                memory.note(k, tripId: tripId, now: now)
+            } else {
+                platform = k
             }
         }
-        out.legs[i] = TripLive.merge(leg, opened: nil, memory: memory)
+        var corrections = memory.known(for: tripId, now: now)
+        if let platform { corrections.append(platform) }
+        out.legs[i] = merge(leg, known: corrections)
         return out
     }
 
@@ -160,7 +180,8 @@ extension TripLive {
         let stop = stops[left]
         return LiveRide(point: stop.coordinate, stopId: stop.stopId, stopName: stop.name,
                         lines: [leg.routeShortName, leg.displayName].compactMap { $0 }.filter { !$0.isEmpty },
-                        headsign: leg.headsign, scheduled: scheduled, mode: leg.mode, tz: stop.tz, live: false, tripId: leg.tripId)
+                        headsign: leg.headsign, scheduled: scheduled, mode: leg.mode, tz: stop.tz, live: false, tripId: leg.tripId,
+                        noTrack: LiveRide.needsTrack(mode: leg.mode, track: stop.track))
     }
 }
 
@@ -183,8 +204,13 @@ final class LiveTripMemory: @unchecked Sendable {
     func note(_ known: TripLive.Known, tripId: String, now: Date = Date()) {
         lock.lock(); defer { lock.unlock() }
         var list = (store[tripId] ?? []).filter { now.timeIntervalSince($0.at) < maxAge }
-        list.removeAll { $0.known.scheduled == known.scheduled && TransitLabels.identity($0.known.stopName) == TransitLabels.identity(known.stopName) }
+        let name = TransitLabels.identity(known.stopName)
+        if let i = list.firstIndex(where: { $0.known.scheduled == known.scheduled && TransitLabels.identity($0.known.stopName) == name }) {
+            guard list[i].at <= now else { return }
+            list.remove(at: i)
+        }
         list.append((now, known))
+        list.sort { $0.at < $1.at }
         store[tripId] = Array(list.suffix(4))
         if store.count > limit {
             store = store.filter { $0.value.contains { now.timeIntervalSince($0.at) < maxAge } }
