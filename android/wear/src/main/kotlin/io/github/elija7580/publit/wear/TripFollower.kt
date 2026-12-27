@@ -22,20 +22,13 @@ object TripFollower {
 
     /** One refresh; true when the times on the watch are now as Transitous has them. Blocking: call off the main thread. */
     fun refresh(ctx: Context): Boolean {
-        val trip = LiveTripStore.trip(ctx).value ?: return false
-        val wanted = TripFollow.wanted(trip.refs, trip.lineLeg)
+        // Use the phone's last state as a baseline, never shifts from an earlier watch refresh.
+        val started = LiveTripStore.phoneState(ctx)?.target?.takeIf { it.active } ?: return false
+        val wanted = TripFollow.wanted(started.refs, started.lineLeg)
         if (wanted.isEmpty()) return false
         val now = wanted.associateWith { ref -> runCatching { TripFollow.legTimes(ref, stopTimes(fetch(ref.trip))) }
             .onFailure { Log.w(TAG, "no times for a ride", it) }.getOrNull() }
-        if (now.values.all { it == null }) return false
-        val line = trip.refs.firstOrNull { it.leg == trip.lineLeg }
-        val last = trip.refs.maxByOrNull { it.leg }
-        // From the phone's last state, not from what the watch moved before: shifts never add up.
-        val base = LiveTripStore.phoneState(ctx)?.takeIf { it.id == trip.id } ?: return false
-        val times = TripFollow.apply(TripFollow.Times(base.next, base.legTime, base.end, base.delay), base.cue,
-            line, line?.let { now[it] }, last, last?.let { now[it] })
-        LiveTripStore.follow(ctx, base.id, times, System.currentTimeMillis())
-        return true
+        return LiveTripStore.follow(ctx, started, now, System.currentTimeMillis())
     }
 
     private fun fetch(tripId: String): String {

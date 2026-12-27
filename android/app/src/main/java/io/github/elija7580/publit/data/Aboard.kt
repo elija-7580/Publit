@@ -136,10 +136,8 @@ object Aboard {
     }
 
     /** What an extra source found for a run, as a known delay for the map and the trip. */
-    fun known(c: Candidate, fix: LiveFix): TripLive.Known? {
-        val expected = fix.departure ?: return null
-        return TripLive.Known(c.ride.stopId, c.ride.stopName, c.ride.scheduled, expected, source = TransitLabels.clean(fix.source))
-    }
+    fun known(c: Candidate, fix: LiveFix): TripLive.Known? =
+        if (fix.departure == null) null else TripLive.known(c.ride, fix)
 
     /**
      * You picked a run that has no live times and should have been here a while ago: you sitting in it says it is that

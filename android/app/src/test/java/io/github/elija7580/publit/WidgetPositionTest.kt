@@ -5,6 +5,10 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.WidgetPosition
 import io.github.elija7580.publit.data.WidgetPosition.Choice
+import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.StopTime
+import io.github.elija7580.publit.data.WidgetDepartures
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -61,5 +65,13 @@ class WidgetPositionTest {
         assertEquals("locationOff", WidgetPosition.fallback(Choice.LocationOff, hasSavedStops = false))
         assertEquals("waiting", WidgetPosition.fallback(Choice.Waiting, hasSavedStops = false))
         assertEquals(null, WidgetPosition.fallback(Choice.Use(graz, fresh = true), hasSavedStops = false))
+    }
+
+    @Test fun expiredWidgetRowsCannotTakeTheLastSlot() {
+        val now = Instant.parse("2026-12-26T10:00:00Z")
+        fun row(seconds: Long) = StopTime(Place("Stop", lat = 48.2, lon = 16.37, departure = now.plusSeconds(seconds)),
+            "BUS", tripId = "id-$seconds")
+        val times = listOf(row(-45), row(-30), row(-29), row(120))
+        assertEquals(listOf(row(-29), row(120)), WidgetDepartures.upcoming(times, now).take(2))
     }
 }

@@ -26,7 +26,7 @@ struct NextDepartureEntry: TimelineEntry {
     var trip: ComplicationTrip? = nil
 
     /// Departures still ahead at this entry's time.
-    var upcoming: [WidgetDeparture] { stop?.departures.filter { $0.time > date.addingTimeInterval(-30) } ?? [] }
+    var upcoming: [WidgetDeparture] { stop?.departures.filter { $0.expiresAt > date } ?? [] }
 
     /// The trip, while it has not arrived at this entry's time.
     var activeTrip: ComplicationTrip? { trip.flatMap { $0.end >= date ? $0 : nil } }
@@ -51,19 +51,19 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> NextDepartureEntry { NextDepartureEntry(date: .now, stop: nil) }
 
     func snapshot(for configuration: NextDepartureIntent, in context: Context) async -> NextDepartureEntry {
-        await load(configuration, now: .now)
+        await load(configuration, now: .now, family: context.family)
     }
 
     func timeline(for configuration: NextDepartureIntent, in context: Context) async -> Timeline<NextDepartureEntry> {
         let now = Date()
-        let first = await load(configuration, now: now)
+        let first = await load(configuration, now: now, family: context.family)
         // One entry after each departure and each ride of the trip, so the next one moves up without a new request.
-        var times = first.upcoming.prefix(8).map { $0.time.addingTimeInterval(30) }
+        var times = WidgetDeparture.expiries(first.upcoming, after: now)
         if let trip = first.trip {
             times += trip.legs.map { $0.departure.addingTimeInterval(30) }
             times.append(trip.end.addingTimeInterval(60))
         }
-        let later = Set(times.filter { $0 > now }).sorted().prefix(16).map {
+        let later = Set(times.filter { $0 > now }).sorted().map {
             NextDepartureEntry(date: $0, stop: first.stop, noLocation: first.noLocation, waiting: first.waiting, trip: first.trip)
         }
         return Timeline(entries: [first] + later, policy: .after(now.addingTimeInterval(15 * 60)))
@@ -85,12 +85,10 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
         return list
     }
 
-    private func load(_ configuration: NextDepartureIntent, now: Date) async -> NextDepartureEntry {
+    private func load(_ configuration: NextDepartureIntent, now: Date, family: WidgetFamily) async -> NextDepartureEntry {
         let trip = configuration.showTrip ? ComplicationStore.read().tripUnderWay(now: now) : nil
         let line = configuration.line, direction = configuration.direction
-        func keep(_ d: WidgetDeparture) -> Bool {
-            ComplicationFilter.matches(line: d.lineName, direction: d.headsign, wantLine: line, wantDirection: direction)
-        }
+        let keep = ComplicationFilter(line: line, direction: direction, showsCancellations: family == .accessoryRectangular).includes
         if let chosen = configuration.stop {
             let stop = await savedStop(chosen, now: now, filtered: line != nil || direction != nil, keep: keep)
             return NextDepartureEntry(date: now, stop: stop, trip: trip)
@@ -108,11 +106,7 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
             return NextDepartureEntry(date: now, stop: nil, noLocation: trip == nil && !allowed,
                                       waiting: trip == nil && allowed, trip: trip)
         }
-        let nearest = (try? await NearbyBoard.load(at: here, favorites: [], limit: 1, now: now))?.first
-        let stop = nearest.map {
-            NearbyBoardStop(id: $0.id, name: $0.name, lat: $0.lat, lon: $0.lon, distance: $0.distance,
-                            favorite: false, departures: $0.departures.filter(keep))
-        }
+        let stop = (try? await NearbyBoard.load(at: here, favorites: [], limit: 1, now: now, keep: keep))?.first
         return NextDepartureEntry(date: now, stop: stop, trip: trip)
     }
 
@@ -121,7 +115,7 @@ struct NextDepartureProvider: AppIntentTimelineProvider {
     private func savedStop(_ chosen: WatchStopEntity, now: Date, filtered: Bool,
                            keep: (WidgetDeparture) -> Bool) async -> NearbyBoardStop {
         let res = try? await TransitousClient.shared.departures(stopId: chosen.stopId, count: filtered ? 60 : 20, radius: 150)
-        let list = StopTime.upcoming(res?.stopTimes ?? [], now: now).map(WidgetDeparture.init).filter(keep)
+        let list = WidgetDeparture.upcoming(res?.stopTimes ?? [], at: now).filter(keep)
         return NearbyBoardStop(id: chosen.stopId, name: chosen.name, lat: chosen.lat, lon: chosen.lon, distance: nil,
                                favorite: true, departures: Array(list.prefix(NearbyBoard.perStop)))
     }

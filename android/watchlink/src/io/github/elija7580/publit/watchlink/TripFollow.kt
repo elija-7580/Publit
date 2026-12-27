@@ -23,6 +23,19 @@ object TripFollow {
     /** The times on the watch that move with the rides. */
     data class Times(val next: Long, val legTime: Long?, val end: Long, val delay: Int)
 
+    /** The phone's state a refresh applies to. A reroute can leave the saved trip ID unchanged. */
+    data class Target(val id: String, val phase: String, val cue: String, val refs: List<LegRef>, val lineLeg: Int?, val times: Times) {
+        val active: Boolean get() = phase != "CANCELLED" && phase != "ARRIVED"
+        fun countsDown(now: Long): Boolean = active && times.next > now
+
+        fun refreshed(started: Target, observed: Map<LegRef, Pair<Long, Long>?>): Times? {
+            if (!active || this != started || observed.values.all { it == null }) return null
+            val line = refs.firstOrNull { it.leg == lineLeg }
+            val last = refs.maxByOrNull { it.leg }
+            return TripFollow.apply(times, cue, line, line?.let { observed[it] }, last, last?.let { observed[it] })
+        }
+    }
+
     /** Changes under a minute are not shown (times are shown to the minute; the phone may round differently). */
     const val MIN_SHIFT_MS = 60_000L
     /** More than this is a wrong match (another day's run of the trip), not a delay. */
@@ -66,5 +79,6 @@ object TripFollow {
 
     /** The rides to ask Transitous for: the one shown and the last one (once when they are the same). */
     fun wanted(refs: List<LegRef>, lineLeg: Int?): List<LegRef> =
-        listOfNotNull(refs.firstOrNull { it.leg == lineLeg }, refs.maxByOrNull { it.leg }).distinct()
+        listOfNotNull(refs.firstOrNull { it.leg == lineLeg }, refs.maxByOrNull { it.leg })
+            .filterNot { it.trip.startsWith("offline:") }.distinct()
 }

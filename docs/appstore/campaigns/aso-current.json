@@ -71,14 +71,6 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "cs": {
-     "locale": "cs",
-     "name": "Publit: Veřejná doprava",
-     "subtitle": "Tramvaj i vlak přes hranice",
-     "privacyPolicyUrl": "https://publit.eu/privacy/",
-     "privacyChoicesUrl": null,
-     "privacyPolicyText": null
-    },
     "hu": {
      "locale": "hu",
      "name": "Publit: Tömegközlekedés",
@@ -127,18 +119,18 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "es-ES": {
-     "locale": "es-ES",
-     "name": "Publit: Transporte público",
-     "subtitle": "Tranvía y tren sin fronteras",
+    "cs": {
+     "locale": "cs",
+     "name": "Publit: Veřejná doprava",
+     "subtitle": "Tramvaj i vlak přes hranice",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "nl-NL": {
-     "locale": "nl-NL",
-     "name": "Publit: Openbaar vervoer",
-     "subtitle": "Tram en trein over de grens",
+    "es-ES": {
+     "locale": "es-ES",
+     "name": "Publit: Transporte público",
+     "subtitle": "Tranvía y tren sin fronteras",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
@@ -171,6 +163,14 @@
      "locale": "sl-SI",
      "name": "Publit: Javni promet",
      "subtitle": "Avtobus in vlak čez meje",
+     "privacyPolicyUrl": "https://publit.eu/privacy/",
+     "privacyChoicesUrl": null,
+     "privacyPolicyText": null
+    },
+    "nl-NL": {
+     "locale": "nl-NL",
+     "name": "Publit: Openbaar vervoer",
+     "subtitle": "Tram en trein over de grens",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
@@ -215,18 +215,18 @@
      "privacyChoicesUrl": null,
      "privacyPolicyText": null
     },
-    "hr": {
-     "locale": "hr",
-     "name": "Publit: Javni prijevoz",
-     "subtitle": "Tramvaj i vlak preko granica",
-     "privacyPolicyUrl": "https://publit.eu/privacy/",
-     "privacyChoicesUrl": null,
-     "privacyPolicyText": null
-    },
     "de-DE": {
      "locale": "de-DE",
      "name": "Publit: Öffis & Bahn Europa",
      "subtitle": "Öffis + Fernzug über Grenzen",
+     "privacyPolicyUrl": "https://publit.eu/privacy/",
+     "privacyChoicesUrl": null,
+     "privacyPolicyText": null
+    },
+    "hr": {
+     "locale": "hr",
+     "name": "Publit: Javni prijevoz",
+     "subtitle": "Tramvaj i vlak preko granica",
      "privacyPolicyUrl": "https://publit.eu/privacy/",
      "privacyChoicesUrl": null,
      "privacyPolicyText": null

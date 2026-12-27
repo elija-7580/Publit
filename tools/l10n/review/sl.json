@@ -1,0 +1,3716 @@
+{
+  "language": "sl",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 2104,
+  "changed": 471,
+  "highlights": [
+    62,
+    228,
+    250,
+    136,
+    317,
+    171,
+    217,
+    41,
+    378,
+    470
+  ],
+  "nativeReview": [
+    "Ali je obvestilo »Zveza na postajališču %@ je odpovedana« jasno tudi za avtobus in tramvaj? Bi bila beseda »povezava« ustreznejša?",
+    "Ali »Občuteno trajanje« dovolj jasno pove, da izračun upošteva tudi čakanje in prestope?",
+    "Preverite »Peron %@« in »Tir %@« na uri in v govornih obvestilih ob spremembi tira. Kako zveni »s perona«, kadar je naveden tir?",
+    "Ali »Časovna vozovnica« ustreza tudi vozovnicam za več voženj?"
+  ],
+  "unclearEnglish": [
+    "„Publit is open source (MIT). No account, no ads, no tracking.“ kommt in zwei längeren Varianten vor. Bitte Lizenz und Kontoaussage prüfen. Die Projektregeln nennen AGPL-3.0-only.",
+    "„Publit does not write to Apple Health. It only reads your walking speed …“ nennt nur Gehtempo, der separate Lesetext auch Radtempo. Bitte den Umfang beider Berechtigungstexte abgleichen.",
+    "„Quick“ – Deutsch nennt Schnellziele. Ohne eindeutige Aufrufstelle bleibt offen, ob die Beschriftung eine Aktion oder die Gruppe der Ziele bezeichnet.",
+    "„Your change at %@ may not work (%lld %%).“ – der Code liefert die Erfolgschance, der englische Satz lässt ein Ausfallrisiko vermuten."
+  ],
+  "sources": [
+    "https://potniski.sz.si/dobro-je-vedeti/dela-na-zelezniskem-omrezju/zamuda-zaradi-zagotavljanja-veze/",
+    "https://potniski.sz.si/dobro-je-vedeti/sporazum-o-nadaljevanju-potovanja/",
+    "https://potniski.sz.si/nekateri-vlaki-vozijo-do-s-postaje-ljubljana-na-iz-zacasnega-perona-92-od-15-12-2024-dalje/",
+    "https://www.ap-ljubljana.si/pogosta-vprasanja",
+    "https://www.lpp.si/sites/default/files/upload/lpp/datoteke/navodila_za_prevoz_na_klic.pdf",
+    "https://support.apple.com/sl-si/guide/watch/apd8d0b9c582/watchos",
+    "https://support.apple.com/sl-si/guide/iphone/iph28f50d10d/27/ios/27"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ arrives %@",
+      "old": "%@ prispe %@",
+      "new": "%@ prispe ob %@",
+      "reason": "Uhrzeit mit ob",
+      "context": "TripStatus:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ from %@, arrive %@.",
+      "old": "%@ ob %@ z %@, prihod %@.",
+      "new": "%@ ob %@ s postajališča %@, prihod ob %@.",
+      "reason": "Unveränderlichen Namen mit Bezugswort anschließen",
+      "context": "CommuteMonitor:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at stops",
+      "old": "%@ na postajališčih",
+      "new": "%@ na vmesnih postajališčih",
+      "reason": "Zwischenhalte ausdrücklich nennen",
+      "context": "SectionPlanView:278"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ departs %@",
+      "old": "%@ odpelje %@",
+      "new": "%@ odpelje ob %@",
+      "reason": "Uhrzeit mit ob",
+      "context": "TripStatus:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ from %@ does not run.",
+      "old": "%@ od %@ ne vozi.",
+      "new": "%@ s postajališča %@ ne vozi.",
+      "reason": "Bezugswort für unveränderten Haltestellennamen",
+      "context": "TripStatus:51"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ from %@ does not run. Choose another connection.",
+      "old": "%@ od %@ ne vozi. Izberi drugo povezavo.",
+      "new": "%@ s postajališča %@ ne vozi. Izberi drugo povezavo.",
+      "reason": "Bezugswort für unveränderten Haltestellennamen",
+      "context": "TripStatus:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ now leaves from platform %@ (instead of %@).",
+      "old": "%@ zdaj odpelje s perona %@ (namesto %@).",
+      "new": "%@ zdaj odpelje z drugega mesta. Peron %@ (prej %@).",
+      "reason": "PlatformWord ersetzt Peron bei Zügen durch Tir",
+      "context": "TripChangeAlert:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ to %@ from %@",
+      "old": "%@ proti %@ od %@",
+      "new": "%@ v smeri %@ s postajališča %@",
+      "reason": "Richtung und Einstieg vor Namen kennzeichnen",
+      "context": "TripStatus:38"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ to %@, next stop %@",
+      "old": "%@ proti %@, naslednja postaja %@",
+      "new": "%@ v smeri %@, naslednje postajališče: %@",
+      "reason": "Einheitlicher Haltestellenbegriff",
+      "context": "LinesView:369"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@, Pl. %@ at %@",
+      "old": "%@, peron %@ ob %@",
+      "new": "%@ · Peron %@ · ob %@",
+      "reason": "Bahnsteigbegriff für Gleiswechsel erkennbar",
+      "context": "TripStatus:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld changes fewer",
+      "old": "%lld prestopov manj",
+      "new": "Manj prestopov: %lld",
+      "reason": "Feste Mehrzahl bei 2–4 vermeiden",
+      "context": "SmartRouting:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld more stops: %@",
+      "old": "Še %1$lld postajališč: %2$@",
+      "new": "Dodatna postajališča (%1$lld): %2$@",
+      "reason": "Feste Mehrzahl bei 2–4 vermeiden",
+      "context": "NearbyView:266"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "3D terrain and buildings",
+      "old": "3D teren in stavbe",
+      "new": "Teren in stavbe v 3D",
+      "reason": "Attribut für beide Elemente",
+      "context": "LiveTripView:709"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A change counts like %lld extra minutes.",
+      "old": "Prestop šteje kot %lld dodatnih minut.",
+      "new": "Dodatek za vsak prestop: %lld min.",
+      "reason": "Numerusunabhängige Gewichtung",
+      "context": "SmartRoutingViews:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A copy of your ticket for quick access. Only the ticket the operator issued is valid. Inspectors may ask for it or for the operator's app.",
+      "old": "Kopija tvoje vozovnice za hiter dostop. Velja samo vozovnica, ki jo je izdal prevoznik. Kontrolorji lahko zahtevajo njo ali aplikacijo prevoznika.",
+      "new": "Kopija vozovnice za hiter dostop. Velja samo vozovnica, ki jo je izdal prevoznik. Ob kontroli lahko zahtevajo izvirnik ali prikaz vozovnice v prevoznikovi aplikaciji.",
+      "reason": "Verweis auf Original präzisiert",
+      "context": "PassDetailView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Opomnik za izstop na vsaki vožnji, iz odhodov.",
+      "new": "Opozorilo za izstop lahko za katero koli vožnjo nastaviš kar na seznamu odhodov.",
+      "reason": "Einstieg über Liste",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A late train you can still catch now shows up with its delay, and a refresh no longer shows it on time for a moment.",
+      "old": "Zamujeni vlak, ki ga še lahko ujameš, je zdaj prikazan z zamudo, osvežitev pa ga ne prikaže več za trenutek kot točnega.",
+      "new": "Če vlak zamuja in ga še lahko ujameš, se zdaj prikaže z zamudo. Tudi med osveževanjem ni več za hip prikazan kot točen.",
+      "reason": "Zug verspätet statt bereits verpasst",
+      "context": "Notes110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride no longer takes the delay of the same line going the other way, and reminders follow new live times with the screen locked too.",
+      "old": "Vožnja ne prevzame več zamude iste linije v nasprotni smeri, opomniki pa sledijo novim časom v živo tudi pri zaklenjenem zaslonu.",
+      "new": "Vožnji se ne pripiše več zamuda iste linije v nasprotni smeri. Opomniki se prilagajajo podatkom v realnem času tudi pri zaklenjenem zaslonu.",
+      "reason": "Echtzeit und Zuweisung",
+      "context": "Notes112"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride on this connection does not run. Choose another connection.",
+      "old": "Ena vožnja na tej povezavi ne vozi. Izberi drugo povezavo.",
+      "new": "Ena od voženj na tej povezavi je odpovedana. Izberi drugo povezavo.",
+      "reason": "Ausfall eindeutig benennen",
+      "context": "TripStatus:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Črta vožnje na zemljevidu sledi pravim tirom.",
+      "new": "Potek vožnje na zemljevidu sledi dejanskim tirom.",
+      "reason": "Fahrtverlauf"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A route on the same rides that arrives much later no longer shows up next to the faster one.",
+      "old": "Pot z istimi vožnjami, ki prispe precej pozneje, se ne prikaže več ob hitrejši.",
+      "new": "Povezava z istimi vožnjami in precej poznejšim prihodom se ne prikazuje več ob hitrejši povezavi.",
+      "reason": "Verbindungen vergleichen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A screenshot of the ticket or its QR code. Inspectors usually need the live ticket in the operator's app; use the link below for that.",
+      "old": "Posnetek zaslona vozovnice ali njene kode QR. Kontrolorji običajno potrebujejo vozovnico v živo v aplikaciji prevoznika; zanjo uporabi povezavo spodaj.",
+      "new": "Posnetek zaslona z vozovnico ali njeno kodo QR. Ob kontroli moraš običajno pokazati aktivno vozovnico v prevoznikovi aplikaciji. Odpri jo s spodnjo povezavo.",
+      "reason": "Aktive Fahrkarte statt Liveübertragung",
+      "context": "TicketsView:103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A small map above the departures shows where you are and where the stations are. Tap it for the full station map.",
+      "old": "Majhen zemljevid nad odhodi pokaže, kje si in kje so postaje. Tapni ga za celoten zemljevid postaje.",
+      "new": "Majhen zemljevid nad odhodi pokaže, kje si in kje so postaje. Tapni ga za celoten zemljevid postaj.",
+      "reason": "Plural passend zur Kartenansicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A stored screenshot may not be accepted. Use the operator's live ticket when required.",
+      "old": "Shranjen posnetek zaslona morda ne bo sprejet. Kadar je potrebno, uporabi vozovnico v živo prevoznika.",
+      "new": "Posnetka zaslona ob kontroli morda ne bodo sprejeli. Po potrebi pokaži aktivno vozovnico v prevoznikovi aplikaciji.",
+      "reason": "Aktive Fahrkarte statt Liveübertragung",
+      "context": "TicketsView:241"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Približno %@ več do perona od načrtovane poti peš (upoštevano)",
+      "new": "Pot do perona je približno %@ daljša od načrtovane (že upoštevano)",
+      "reason": "Zusätzlicher Fußweg in Metern bis zum Bahnsteig",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Dodaj vozovnico Wallet ali svojo vozovnico in Publit pokaže vožnje, ki jih pokriva.",
+      "new": "Dodaj vozovnico iz aplikacije Wallet ali svojo vozovnico in Publit ti pokaže, za katere vožnje velja.",
+      "reason": "Gültigkeit von Fahrkarten"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a screenshot of a pass such as KlimaTicket or Deutschlandticket, a one-way ticket, or a link to the app your ticket lives in.",
+      "old": "Dodaj posnetek zaslona vozovnice, kot sta KlimaTicket ali Deutschlandticket, enosmerno vozovnico ali povezavo do aplikacije, v kateri je tvoja vozovnica.",
+      "new": "Dodaj posnetek zaslona s časovno vozovnico (npr. KlimaTicket ali Deutschlandticket) ali enosmerno vozovnico ali pa povezavo do aplikacije z vozovnico.",
+      "reason": "Screenshot gilt auch für Einzelfahrkarte",
+      "context": "TicketsView:16"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops in between and choose for each section how you travel and which departure you take.",
+      "old": "Dodaj vmesne postanke in za vsak odsek izberi, kako potuješ in kateri odhod vzameš.",
+      "new": "Dodaj vmesne postanke in za vsak odsek izberi način potovanja in čas odhoda.",
+      "reason": "Kein wörtliches Nehmen eines Abgangs",
+      "context": "Notes98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Dodaj postanke, bodi nekje do določene ure, prenoči. Vsak odsek dobi svojo vožnjo.",
+      "new": "Dodaj postanke, določi najpoznejši čas prihoda ali načrtuj prenočitev. Za vsak odsek lahko izbereš svojo vožnjo.",
+      "reason": "Planungsoptionen statt Befehlen zum Übernachten"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Dodaj vozovnice iz datotek Wallet in načrtuj potovanje okoli vozovnice, ki jo že imaš.",
+      "new": "Dodaj vozovnice iz datotek za Wallet in pri načrtovanju poti upoštevaj vozovnico, ki jo že imaš.",
+      "reason": "Unidiomatisches okoli",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets in Settings → My tickets.",
+      "old": "Vozovnice dodaj v Nastavitve → Moje vozovnice.",
+      "new": "Vozovnice dodaj pod »Nastavitve → Moje vozovnice«.",
+      "reason": "UI-Verweis",
+      "context": "TicketsView:183"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add via station",
+      "old": "Dodaj prek postaje",
+      "new": "Dodaj vmesno postajo",
+      "reason": "Via ist Zwischenstation"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All rows use the same clock. Later departures start farther right.",
+      "old": "Vse vrstice uporabljajo isto uro. Poznejši odhodi se začnejo bolj desno.",
+      "new": "Vse vrstice imajo skupno časovno os. Poznejši odhodi se začnejo bolj desno.",
+      "reason": "Zeitachse statt Uhr",
+      "context": "ConnectionGuideView:8"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All time",
+      "old": "Ves čas",
+      "new": "Skupaj",
+      "reason": "Gesamtsumme statt Dauer",
+      "context": "LostTimeSection:18"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location",
+      "old": "Dovoli lokacijo",
+      "new": "Dovoli dostop do lokacije",
+      "reason": "Zugriffsrecht",
+      "context": "PublitAppK:547"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "V Nastavitvah dovoli lokacijo za Publitove pripomočke.",
+      "new": "V Nastavitvah dovoli Publitovim gradnikom dostop do lokacije.",
+      "reason": "Apple-Terminologie",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Already on a tram, bus or train? Open it and tap “Plan from this vehicle”: stay on or change at a stop ahead, with live times (idea: BudapestGO).",
+      "old": "Si že na tramvaju, avtobusu ali vlaku? Odpri ga in tapni »Načrtuj iz tega vozila«: ostani ali prestopi na postajališču naprej, s časi v živo (ideja: BudapestGO).",
+      "new": "Si že na tramvaju, avtobusu ali vlaku? Odpri vožnjo in tapni »Načrtuj iz tega vozila«. S podatki v realnem času se odloči, ali ostaneš v vozilu ali prestopiš na enem od naslednjih postajališč (ideja: BudapestGO).",
+      "reason": "Fahrt öffnen und Echtzeit",
+      "context": "Notes108"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Already on board?",
+      "old": "Že na vozilu?",
+      "new": "Si že v vozilu?",
+      "reason": "Ortsangabe im Fahrzeug",
+      "context": "ReleaseStory:144"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrival with live times against the timetable. Under 1 min late counts as on time, arriving early takes nothing off. Stays on this device.",
+      "old": "Prihod s časi v živo glede na vozni red. Zamuda pod 1 min šteje kot točno, prezgodnji prihod ne odšteje ničesar. Ostane na tej napravi.",
+      "new": "Primerjava dejanskega prihoda po podatkih v realnem času z voznim redom. Prihod z manj kot minuto zamude šteje za točnega. Zgodnejši prihodi ne zmanjšajo skupne zamude. Podatki ostanejo na tej napravi.",
+      "reason": "Berechnung der Pünktlichkeit",
+      "context": "LostTimeSection:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Prihodi na tvoj cilj s časi v živo. Zamuda pod 1 min šteje kot točno.",
+      "new": "Prihodi na cilj po podatkih v realnem času. Prihod z manj kot minuto zamude šteje za točnega.",
+      "reason": "Echtzeit und Kongruenz",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive at %@",
+      "old": "Prihod ob %@",
+      "new": "Prihod: %@",
+      "reason": "Platzhalter steht für Ziel oder Uhrzeit",
+      "context": "WalkGuide:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive by %@, %lld min before departure: 2 hours within the Schengen area, 3 hours outside it, 30 minutes less with hand luggage only. Your airline's advice comes first.",
+      "old": "Prihod do %@, %lld min pred odhodom: 2 uri znotraj schengenskega območja, 3 ure zunaj njega, 30 minut manj samo z ročno prtljago. Navodila letalske družbe imajo prednost.",
+      "new": "Prihod do %@, %lld min pred vzletom: 2 uri za lete znotraj schengenskega območja, 3 ure za lete zunaj njega. Če imaš samo ročno prtljago, odštej 30 minut. Upoštevaj predvsem navodila letalske družbe.",
+      "reason": "Flug und Gepäckregel verständlich",
+      "context": "FlightViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrived",
+      "old": "Prispel",
+      "new": "Na cilju",
+      "reason": "Genusneutrale Statusanzeige",
+      "context": "TripStatus:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrived at %@",
+      "old": "Prispel v %@",
+      "new": "Na cilju: %@",
+      "reason": "Unveränderter Zielname",
+      "context": "TripView:300"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives %@, %@ too late",
+      "old": "Prispe %@, %@ prepozno",
+      "new": "Prihod ob %@, %@ prepozno",
+      "reason": "Uhrzeit mit ob",
+      "context": "SectionPlanStopViews:242"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives as your trip would",
+      "old": "Prispe kot tvoje potovanje",
+      "new": "Prispe ob istem času kot tvoja povezava",
+      "reason": "Gleiche Ankunftszeit",
+      "context": "CityGuide:354"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At %@",
+      "old": "Ob %@",
+      "new": "Postajališče: %@",
+      "reason": "Ort statt Uhrzeit",
+      "context": "LineDisruptions:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At %@: %@",
+      "old": "Ob %@: %@",
+      "new": "%@: %@",
+      "reason": "Haltestelle statt Uhrzeit",
+      "context": "LineDisruptions:31"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At %@: %@.",
+      "old": "Ob %@: %@.",
+      "new": "Na postajališču %@: %@.",
+      "reason": "Haltestelle statt Uhrzeit",
+      "context": "PublitIntents:41"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Avoid steep walks",
+      "old": "Izogibaj se strmim potem peš",
+      "new": "Izogibaj se strmim pešpotem",
+      "reason": "Kompositum pešpot",
+      "context": "SmartRoutingViews:264"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back of the train",
+      "old": "Konec vlaka",
+      "new": "Zadnji del vlaka",
+      "reason": "Wagenposition statt Zugende",
+      "context": "ExitAdvice:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "Na podlagi %lld preteklih potovanj",
+      "new": "Upoštevana pretekla potovanja: %lld",
+      "reason": "Numerusunabhängig",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bear left onto %@",
+      "old": "Drži se levo na %@",
+      "new": "Zavij rahlo levo na %@",
+      "reason": "Abbiegeanweisung",
+      "context": "WalkGuide:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bear right onto %@",
+      "old": "Drži se desno na %@",
+      "new": "Zavij rahlo desno na %@",
+      "reason": "Abbiegeanweisung",
+      "context": "WalkGuide:70"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Better: %@ at %@ from %@, arrive %@.",
+      "old": "Bolje: %1$@ ob %2$@ iz %3$@, prihod %4$@.",
+      "new": "Bolje: %1$@ ob %2$@ s postajališča %3$@, prihod ob %4$@.",
+      "reason": "Einstieg und Ankunft",
+      "context": "Reroute:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike & Ride: cycle to a station and park there. Park & Ride: drive to a car park at a station; this search can take up to half a minute. Walking routes stay in the list for comparison; buses, trams and trains are always included.",
+      "old": "Bike & Ride: s kolesom do postaje in ga tam parkiraj. Park & Ride: z avtom do parkirišča ob postaji; to iskanje lahko traja do pol minute. Peš poti ostanejo na seznamu za primerjavo; avtobusi, tramvaji in vlaki so vedno vključeni.",
+      "new": "Bike & Ride: prikolesari do postaje in tam parkiraj kolo. Park & Ride: z avtom se pripelji do parkirišča ob postaji. Iskanje lahko traja do pol minute. Za primerjavo na seznamu ostanejo tudi pešpoti. Avtobusi, tramvaji in vlaki so vedno vključeni.",
+      "reason": "Fehlendes Verb und Kompositum"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike on board",
+      "old": "Kolo na vozilu",
+      "new": "Prevoz kolesa",
+      "reason": "Fahrradmitnahme",
+      "context": "PlanQuickFilter:23"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike on board: only rides that let you take your bike, as far as the operators' data says.",
+      "old": "Kolo na vozilu: samo vožnje, kamor lahko vzameš kolo, kolikor kažejo podatki prevoznikov.",
+      "new": "Prevoz kolesa: samo vožnje, na katerih je po podatkih prevoznikov dovoljen prevoz kolesa.",
+      "reason": "Fahrradmitnahme laut Betreiber"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Kolesarske poti se načrtujejo po tvojem tempu, po želji iz Apple Zdravja.",
+      "new": "Publit pri načrtovanju kolesarskih poti upošteva tvojo hitrost. Če želiš, jo pridobi iz aplikacije Zdravje.",
+      "reason": "Tempo aus App",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Built by you.",
+      "old": "Naredili ste vi.",
+      "new": "Ustvarili ste ga vi.",
+      "reason": "Fehlendes Objekt",
+      "context": "ReleaseStory:214"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Busiest month",
+      "old": "Najbolj zaseden mesec",
+      "new": "Mesec z največ potovanji",
+      "reason": "Statistik zählt Reisen",
+      "context": "YearReviewView:178"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change",
+      "old": "Prestop",
+      "new": "Spremeni",
+      "reason": "Bearbeiten statt Umstieg",
+      "context": "FavoritesView:46"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Prestop na %@ bo morda tesen",
+      "new": "Za prestop na postajališču %@ bo morda premalo časa",
+      "reason": "Zeit für Umstieg",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight: traffic on the road (estimate)",
+      "old": "Prestop na %@ bo morda tesen: promet na cesti (ocena)",
+      "new": "Za prestop na postajališču %@ bo zaradi prometa morda premalo časa (ocena)",
+      "reason": "Zeit für Umstieg",
+      "context": "TransferRisk:16"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ no longer works",
+      "old": "Prestop na %@ ne uspe več",
+      "new": "Prestop na postajališču %@ ni več mogoč",
+      "reason": "Anschluss nicht erreichbar",
+      "context": "TransferRisk:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@: %lld %% chance",
+      "old": "Prestop na %@: %lld %% možnosti",
+      "new": "Prestop na postajališču %@: verjetnost uspeha %lld %%",
+      "reason": "Prozent als eigenständige Angabe",
+      "context": "PlanView:951"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Prestopi dobijo odstotek samo tam, kjer je Publit izmeril, koliko vozila v resnici zamujajo; drugje piše Ocena.",
+      "new": "Publit prikaže verjetnost uspešnega prestopa v odstotkih le tam, kjer je izmeril dejanske zamude vozil. Drugje piše »Ocena«.",
+      "reason": "Bezug der Prozentangabe",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Prestopi, ki uspejo: vsaj dve minuti, preverjeno z resnično potjo peš.",
+      "new": "Izvedljivi prestopi: vsaj dve minuti, upoštevana je dejanska pešpot.",
+      "reason": "Gehweg als Prüfkriterium"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "V možnostih poti izberi Deutschlandticket, KlimaTicket, GA in drugo; poti ostanejo v okviru tega, kar pokrivajo.",
+      "new": "V možnostih poti izberi Deutschlandticket, KlimaTicket, GA ali drugo vozovnico. Publit bo prikazal le poti, na katerih velja.",
+      "reason": "Geltungsbereich der Fahrkarte",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose on map has a new pin that lifts while you move the map, and double-tap to zoom works.",
+      "old": "Izbira na zemljevidu ima novo oznako, ki se dvigne, ko premikaš zemljevid, dvojni tap za povečavo pa deluje.",
+      "new": "Pri možnosti »Izberi na zemljevidu« se nova oznaka med premikanjem zemljevida dvigne. Deluje tudi povečava z dvojnim tapom.",
+      "reason": "Verweis auf Schaltfläche",
+      "context": "Notes91"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Clearer live trips",
+      "old": "Jasnejša potovanja v živo",
+      "new": "Preglednejše spremljanje potovanja",
+      "reason": "Laufende Fahrt",
+      "context": "Notes87"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commute",
+      "old": "Redna pot",
+      "new": "Vsakodnevna pot",
+      "reason": "Wie Plural und Einrichtung",
+      "context": "CommuteViews:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Vsakodnevne poti, ki te pravočasno opozorijo, boljša pot, ko se načrti spremenijo, in tvoja lastna statistika. Večina je prišla iz vaših odzivov. Hvala.",
+      "new": "Prejmeš zgodnja opozorila za vsakodnevne poti, predloge boljših povezav ob spremembah in svojo statistiko. Večina novosti je nastala na podlagi vaših predlogov. Hvala.",
+      "reason": "Unidiomatisches Subjekt",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Couldn't refresh. Showing times from %@.",
+      "old": "Osvežitev ni uspela. Prikazani so časi od %@.",
+      "new": "Osvežitev ni uspela. Stanje podatkov: %@.",
+      "reason": "Datenstand statt Zeitraum"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Crashes and unexpected exits",
+      "old": "Zrušitve in nepričakovani izhodi",
+      "new": "Zrušitve in nepričakovano zapiranje aplikacije",
+      "reason": "Izhod bezeichnet auch Ausgang",
+      "context": "SettingsView:652"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Delays, cancellations and track changes of trains, trams, buses and boats",
+      "old": "Zamude, odpovedi in spremembe tirov vlakov, tramvajev, avtobusov in ladij",
+      "new": "Zamude, odpovedi in spremembe mest odhoda vlakov, tramvajev, avtobusov in ladij",
+      "reason": "Busse und Schiffe fahren nicht auf Gleisen",
+      "context": "LiveSourcesView:16"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departed %@",
+      "old": "Odpeljal %@",
+      "new": "Odhod ob %@",
+      "reason": "Uhrzeit",
+      "context": "LiveTripView:768"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures along a trip",
+      "old": "Odhodi vzdolž potovanja",
+      "new": "Odhodi na poti",
+      "reason": "Natürliche Ortsangabe"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures from your own timetables appear at their stops in Nearby and on stop boards, marked “Own timetable”. They are timetable times only, without live data. Route planning does not use them yet.",
+      "old": "Odhodi iz tvojih lastnih voznih redov se prikažejo na njihovih postajališčih v V bližini in na tablah postajališč, označeni z »Lastni vozni red«. To so samo časi iz voznega reda, brez podatkov v živo. Načrtovanje poti jih še ne uporablja.",
+      "new": "Odhodi iz tvojih voznih redov imajo na zavihku »V bližini« in na tablah odhodov posameznih postajališč oznako »Lastni vozni red«. Prikazani so samo časi po voznem redu, brez podatkov v realnem času. Publit jih pri načrtovanju poti še ne uporablja.",
+      "reason": "Doppelte Präposition und Echtzeit",
+      "context": "OwnTimetablesView:100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Direct",
+      "old": "Neposredno",
+      "new": "Brez prestopa",
+      "reason": "Direktverbindung",
+      "context": "Formatting:30"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Direct only",
+      "old": "Samo neposredno",
+      "new": "Samo brez prestopa",
+      "reason": "Direktverbindung",
+      "context": "PlanQuickFilter:18"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dismiss",
+      "old": "Opusti",
+      "new": "Zapri",
+      "reason": "Schließen statt Verwerfen",
+      "context": "OfflineCard:92"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "Enkrat prenesite: %1$@ (%2$@). Poti, odhodi in iskanje postaj tam nato delujejo brez povezave.",
+      "new": "Prenesi vozni red za območje %1$@ (%2$@). Po enkratnem prenosu lahko tam brez povezave načrtuješ poti, preverjaš odhode in iščeš postajališča.",
+      "reason": "Du-Anrede und Haltestellen",
+      "context": "OfflineCard:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download a country and Publit plans routes there without a network, with departures and stop search. These are timetable times, without delays and disruptions.",
+      "old": "Prenesi državo in Publit tam načrtuje poti brez omrežja, z odhodi in iskanjem postajališč. To so časi po voznem redu, brez zamud in motenj.",
+      "new": "Prenesi vozni red za izbrano državo. Tam lahko nato brez povezave načrtuješ poti, preverjaš odhode in iščeš postajališča. Prikazani so časi po voznem redu, brez podatkov o zamudah in motnjah.",
+      "reason": "Fahrplan statt Land herunterladen",
+      "context": "OfflineTimetablesView:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Driving times are without traffic and parking.",
+      "old": "Časi vožnje z avtom so brez prometa in parkiranja.",
+      "new": "Časi vožnje z avtom ne upoštevajo prometa in iskanja parkirišča.",
+      "reason": "Parkplatzsuche",
+      "context": "ItineraryDetailView:207"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "During a live trip, the change map opens right on the platforms where you get off and board.",
+      "old": "Med potovanjem v živo se zemljevid prestopa odpre neposredno na peronih, kjer izstopiš in vstopiš.",
+      "new": "Med spremljanjem potovanja se na zemljevidu prestopa takoj prikažeta perona, na katerih izstopiš in vstopiš.",
+      "reason": "Duale und Fahrtbegleitung",
+      "context": "Notes95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Each change shows times, platforms and your buffer in one glance.",
+      "old": "Vsak prestop pokaže čase, perone in tvojo rezervo na prvi pogled.",
+      "new": "Pri vsakem prestopu lahko na prvi pogled preveriš čase, perone in časovno rezervo.",
+      "reason": "Zeitpuffer explizit",
+      "context": "Notes81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Each route now shows when to leave as a clock time, where to get on with the walk there, and how often you change, each in its own place.",
+      "old": "Vsaka pot zdaj pokaže, kdaj oditi, kot uro, kje vstopiti s potjo do tja in kolikokrat prestopiš, vsako na svojem mestu.",
+      "new": "Pri vsaki poti so zdaj na stalnih mestih prikazani čas, ko se moraš odpraviti na pot, vstopno mesto s pešpotjo do njega in število prestopov.",
+      "reason": "Ungrammatische Aufzählung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Each section starts when the one before has arrived, plus the time you stay.",
+      "old": "Vsak odsek se začne, ko je prejšnji prispel, plus čas, ki ga ostaneš.",
+      "new": "Vsak naslednji odsek se začne po prihodu na vmesni cilj in po izteku časa za postanek.",
+      "reason": "Verweildauer verständlich",
+      "context": "SectionPlanView:105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Each stage starts at its own place on the map; the whole trip is one tap away under Trip overview.",
+      "old": "Vsaka etapa se začne na svojem mestu na zemljevidu; celotno potovanje je en tap stran pod Pregled potovanja.",
+      "new": "Za vsako etapo zemljevid prikaže njeno izhodišče. Celotno potovanje si ogledaš s tapom na »Pregled potovanja«.",
+      "reason": "UI-Verweis",
+      "context": "Notes87"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "Vnesi svoj let iz %@ in pravočasno prispej.",
+      "new": "Vnesi let z letališča %@, da prideš pravočasno.",
+      "reason": "Bezugswort vor Flughafen",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated: no GPS here. Stops counted with the motion sensors and the timetable.",
+      "old": "Ocenjeno: tukaj ni GPS. Postajališča so šteta s senzorji gibanja in voznim redom.",
+      "new": "Ocena brez signala GPS. Publit šteje postajališča s pomočjo tipal gibanja in voznega reda.",
+      "reason": "Natürliche Erklärung der Schätzung",
+      "context": "RideEstimate:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Every route shows its times, its lines, one line of facts and only the note that matters.",
+      "old": "Vsaka pot pokaže svoje čase, linije, eno vrstico dejstev in samo opombo, ki šteje.",
+      "new": "Pri vsaki poti vidiš čase, linije, vrstico s ključnimi podatki in samo najpomembnejši namig.",
+      "reason": "Faktenzeile idiomatisch",
+      "context": "Notes87"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Experimental operator fare data, not a binding quote. Product options are not necessarily the total trip price. Check eligibility and the operator's price before buying.",
+      "old": "Poskusni podatki o cenah prevoznikov, niso zavezujoča ponudba. Možnosti izdelkov niso nujno skupna cena potovanja. Pred nakupom preveri upravičenost in ceno prevoznika.",
+      "new": "Poskusni podatki o cenah prevoznika niso zavezujoča ponudba. Prikazane cene vozovnic ne vključujejo nujno celotnega potovanja. Pred nakupom pri prevozniku preveri pogoje in ceno.",
+      "reason": "Tarife verständlich, Komma vor Prädikat entfernt",
+      "context": "FareSection:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Feels like %@: waiting, walking and changes count more than riding.",
+      "old": "Občutek kot %@: čakanje, hoja in prestopi štejejo več kot vožnja.",
+      "new": "Občuteno trajanje: %@. Čakanje, hoja in prestopi imajo večjo težo kot vožnja.",
+      "reason": "Gewichtete Reisezeit",
+      "context": "SmartRoutingViews:71"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "First",
+      "old": "Prvi",
+      "new": "Prva",
+      "reason": "Ordnungszahl passend zum weiblichen Begriff für den Kurzbefehl im Widget",
+      "context": "ShortcutsWidget:13"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow a departure on the map and see where its position comes from.",
+      "old": "Sledi odhodu na zemljevidu in poglej, od kod prihaja njegov položaj.",
+      "new": "Na zemljevidu spremljaj vozilo in preveri vir podatkov o njegovem položaju.",
+      "reason": "Position gehört zum Fahrzeug",
+      "context": "Notes83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow it on the lock screen and in the Dynamic Island.",
+      "old": "Sledi mu na zaklenjenem zaslonu in v Dynamic Islandu.",
+      "new": "Spremljaj vožnjo na zaklenjenem zaslonu in v območju Dynamic Island.",
+      "reason": "Apple-Terminologie",
+      "context": "TripView:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow it on the lock screen.",
+      "old": "Sledi mu na zaklenjenem zaslonu.",
+      "new": "Spremljaj vožnjo na zaklenjenem zaslonu.",
+      "reason": "Fahrt als Bezugswort",
+      "context": "TripSession:18"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For buses without live times, Apple Maps' car traffic on the same road counts as an extra risk for the next change. Only an estimate; asks Apple Maps twice per bus.",
+      "old": "Za avtobuse brez časov v živo šteje avtomobilski promet Apple Zemljevidov na isti cesti kot dodatno tveganje za naslednji prestop. Samo ocena; Apple Zemljevide vpraša dvakrat na avtobus.",
+      "new": "Če za avtobus ni podatkov v realnem času, Publit pri oceni tveganja za naslednji prestop upošteva tudi promet na isti cesti po podatkih aplikacije Apple Zemljevidi. Gre le za oceno. Za vsak avtobus pošlje dve poizvedbi.",
+      "reason": "Echtzeit und Datenquelle",
+      "context": "SmartRoutingViews:269"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "Za hojo iz postaje Publit vpraša OpenStreetMap (Overpass) za številko izhoda. Dobi samo lokacijo izhoda.",
+      "new": "Za pot s postaje Publit pri OpenStreetMap (Overpass) poizve o številki izhoda. Pri tem pošlje le lokacijo izhoda.",
+      "reason": "Richtung der Datenübermittlung klargestellt",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Forecast from %@",
+      "old": "Napoved od %@",
+      "new": "Napoved: %@",
+      "reason": "Quelle statt Uhrzeit",
+      "context": "CrowdingRow:48"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Fourth",
+      "old": "Četrti",
+      "new": "Četrta",
+      "reason": "Ordnungszahl passend zum weiblichen Begriff für den Kurzbefehl im Widget",
+      "context": "ShortcutsWidget:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Freely licensed photos of the stop from Wikimedia Commons, with author and licence, at the end of the stop board. Wikimedia sees your IP address and the stop you open. Turn off to save data; in Low Data Mode no photos are loaded.",
+      "old": "Prosto licencirane fotografije postajališča z Wikimedia Commons, z avtorjem in licenco, na koncu table postajališča. Wikimedia vidi tvoj naslov IP in postajališče, ki ga odpreš. Izklopi za varčevanje s podatki; v načinu varčevanja s podatki se fotografije ne naložijo.",
+      "new": "Na dnu table odhodov so fotografije postajališča iz zbirke Wikimedia Commons s prosto licenco ter navedbo avtorja in licence. Wikimedia vidi tvoj naslov IP in postajališče, ki ga odpreš. Za manjšo porabo podatkov izklopi prikaz fotografij. V načinu varčevanja s podatki se fotografije ne naložijo.",
+      "reason": "Abfahrtstafel und Datenverbrauch",
+      "context": "SettingsView:449"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From Apple Health",
+      "old": "Iz Apple Zdravja",
+      "new": "Iz aplikacije Zdravje",
+      "reason": "App-Name",
+      "context": "ReleaseStoryView:1125"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From the same location, Publit warns when you seem to be on another vehicle, going the wrong way or riding past your stop, and offers other routes. It stays quiet when the location is unreliable.",
+      "old": "Na podlagi iste lokacije Publit opozori, ko se zdi, da si na drugem vozilu, greš v napačno smer ali se pelješ mimo svojega postajališča, in ponudi druge poti. Ko lokacija ni zanesljiva, molči.",
+      "new": "Publit te na podlagi istih podatkov o lokaciji opozori, če kaže, da si v drugem vozilu, potuješ v napačno smer ali se pelješ mimo svojega postajališča, in ti predlaga druge poti. Če lokacija ni zanesljiva, te ne opozarja.",
+      "reason": "Im Fahrzeug, keine Personifizierung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From your bike rides in Apple Health",
+      "old": "Iz tvojih kolesarskih voženj v Apple Zdravju",
+      "new": "Na podlagi tvojih kolesarskih voženj v aplikaciji Zdravje",
+      "reason": "App-Name",
+      "context": "SmartRoutingViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Front of the train",
+      "old": "Začetek vlaka",
+      "new": "Sprednji del vlaka",
+      "reason": "Wagenposition",
+      "context": "ExitAdvice:23"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@ in %lld stops.",
+      "old": "Izstopi na %@ čez %lld postajališč.",
+      "new": "Izstop: %@. Preostalih postajališč: %lld.",
+      "reason": "Kompakte Anzeige ohne feste Mehrzahl",
+      "context": "GetOffWatch:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Izstopite v %1$@: %2$@ ob %3$@, prihod %4$@.",
+      "new": "Izstopi na postajališču %1$@: %2$@ ob %3$@, prihod ob %4$@.",
+      "reason": "Du-Anrede",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Vodeno, v živo",
+      "new": "Vodenje v realnem času",
+      "reason": "Fahrtbegleitung",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hidden from Nearby only. Search, the map and routes still use them.",
+      "old": "Skrito samo v V bližini. Iskanje, zemljevid in poti jih še vedno uporabljajo.",
+      "new": "Skrito samo na zavihku »V bližini«. Postajališča so še vedno vidna v iskanju, na zemljevidu in na poteh.",
+      "reason": "Doppelte Präposition",
+      "context": "SettingsView:487"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hidden from Nearby only. Stop boards and routes still use them.",
+      "old": "Skrito samo v V bližini. Table postajališč in poti jih še vedno uporabljajo.",
+      "new": "Skrito samo na zavihku »V bližini«. Linije so še vedno vidne na tablah odhodov in na poteh.",
+      "reason": "Doppelte Präposition",
+      "context": "SettingsView:509"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hide line %@ in Nearby",
+      "old": "Skrij linijo %@ v V bližini",
+      "new": "Skrij linijo %@ na zavihku »V bližini«",
+      "reason": "Doppelte Präposition",
+      "context": "NearbyView:389"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hold the Dynamic Island during a trip to see the next step, your vehicle and when you arrive.",
+      "old": "Med potovanjem pridrži Dynamic Island, da vidiš naslednji korak, svoje vozilo in kdaj prispeš.",
+      "new": "Med potovanjem pridrži Dynamic Island, da vidiš naslednji korak, svoje vozilo in čas prihoda.",
+      "reason": "Parallele Aufzählung",
+      "context": "Notes106"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Domači naslovi s hišno številko so najdeni.",
+      "new": "Iskanje najde tudi domače naslove s hišno številko.",
+      "reason": "Unnatürliches Passiv",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Poštene možnosti za prestop",
+      "new": "Realna ocena možnosti za prestop",
+      "reason": "Wahrscheinlichkeit statt Fairness",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hours on board",
+      "old": "Ure na vozilu",
+      "new": "Ure v vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "YearReviewView:426"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Koliko trajajo tvoji prestopi, iz tvojih začetih potovanj. Ostane na tem iPhonu.",
+      "new": "Trajanje prestopov na podlagi potovanj, ki jih začneš v Publitu. Podatki ostanejo na tem iPhonu.",
+      "reason": "Statistik und Datenspeicherung",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "I'm already on board",
+      "old": "Sem že na vozilu",
+      "new": "Sem že v vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "AboardView:52"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "I'm on this vehicle",
+      "old": "Sem na tem vozilu",
+      "new": "Sem v tem vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "RideCheckRow:31"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a delay breaks a change before you leave, Publit shows an earlier way that still catches the same train.",
+      "old": "Če zamuda pokvari prestop, preden odideš, Publit pokaže zgodnejšo pot, ki še vedno ujame isti vlak.",
+      "new": "Če je že pred odhodom jasno, da zaradi zamude ne boš mogel prestopiti, ti Publit pokaže zgodnejšo povezavo, s katero še ujameš isti vlak.",
+      "reason": "Fahrgast erreicht Zug",
+      "context": "Notes109"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Če je vožnja odpovedana ali prestop ne bo uspel, vožnja v živo ponudi boljšo pot od naslednjih postaj.",
+      "new": "Če vožnja odpade ali prestop ni mogoč, ti Publit med spremljanjem potovanja predlaga boljšo pot z enega od naslednjih postajališč.",
+      "reason": "Fahrtbegleitung",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "In Plan in sections, hold a place and drag it to put your stops in another order.",
+      "old": "V Načrtuj po odsekih pridrži kraj in ga povleci, da spremeniš vrstni red postankov.",
+      "new": "V načinu »Načrtuj po odsekih« pridrži kraj in ga povleci, da spremeniš vrstni red postankov.",
+      "reason": "UI-Verweis",
+      "context": "Notes99"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "In Plan, the map button shows every route found on one map, so you can compare where they go.",
+      "old": "V Načrtuj gumb zemljevida prikaže vse najdene poti na enem zemljevidu, da primerjaš, kod vodijo.",
+      "new": "Na zavihku »Načrtuj« tapni gumb za zemljevid, da vidiš vse najdene poti na enem zemljevidu in primerjaš njihov potek.",
+      "reason": "UI-Verweis",
+      "context": "Notes99"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "In Plan, the new time option “Last” shows the latest connections that still get you there tonight.",
+      "old": "V Načrtuj nova časovna možnost »Zadnja« pokaže najpoznejše povezave, ki te nocoj še pripeljejo na cilj.",
+      "new": "Nova časovna možnost »Zadnja« na zavihku »Načrtuj« prikaže zadnje povezave, s katerimi še lahko nocoj prispeš na cilj.",
+      "reason": "UI-Verweis",
+      "context": "Notes98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "It may be too old or no longer in the timetable. You can search for it again.",
+      "old": "Morda je prestar ali ni več v voznem redu. Lahko ga znova poiščeš.",
+      "new": "Morda je povezava prestara ali je ni več v voznem redu. Lahko jo znova poiščeš.",
+      "reason": "Kongruenz mit povezava",
+      "context": "SharedRouteView:26"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep saved places and routes in my account",
+      "old": "Shrani shranjene kraje in poti v mojem računu",
+      "new": "V svojem računu hrani shranjene kraje in poti",
+      "reason": "Verdoppelung",
+      "context": "AccountViews:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Ostane pri tej vožnji, ker si še notri.",
+      "new": "Publit še naprej spremlja to vožnjo, ker si še v vozilu.",
+      "reason": "Fahrtbegleitung",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "Zadnja pokaže, kdaj najpozneje lahko odideš in še prispeš, zamujeni vlak pa ostane na seznamu.",
+      "new": "Možnost »Zadnja« pokaže, kdaj lahko najpozneje odideš in še prispeš na cilj. Vlak, ki zamuja, ostane na seznamu.",
+      "reason": "Verspätet statt verpasst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Zamuda in pot je že naprej? Obdrži vožnjo na zaslonu, dokler ne izstopiš.",
+      "new": "Zamujaš, prikaz pa je že prešel na naslednjo etapo? Obdrži vožnjo na zaslonu, dokler ne izstopiš.",
+      "reason": "Nächste Etappe ausdrücklich",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late arrivals: %lld of %lld",
+      "old": "Zamujeni prihodi: %lld od %lld",
+      "new": "Prihodi z zamudo: %lld od %lld",
+      "reason": "Verspätet statt verpasst",
+      "context": "LostTimeSection:27"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains stay in the list",
+      "old": "Zamujeni vlaki ostanejo na seznamu",
+      "new": "Vlaki z zamudo ostanejo na seznamu",
+      "reason": "Verspätet statt verpasst",
+      "context": "Notes110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Zamujeni vlaki: vožnja v živo ostane s tabo na vlaku.",
+      "new": "Vlaki z zamudo: Publit spremlja vožnjo, dokler si na vlaku.",
+      "reason": "Verspätet statt verpasst",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Naučeno iz %lld prestopov. Ostane na tem iPhonu.",
+      "new": "Število upoštevanih prestopov: %lld. Podatki ostanejo na tem iPhonu.",
+      "reason": "Knappe Angabe der Datengrundlage, auch für den Dual.",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave %@ earlier, at %@",
+      "old": "Odidi od %1$@ prej, ob %2$@",
+      "new": "Na pot se odpravi %1$@ prej, ob %2$@",
+      "reason": "Dauer statt Startort",
+      "context": "CatchEarlierRow:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave at %@ for %@",
+      "old": "Odidi ob %@ za %@",
+      "new": "Odidi ob %@ v smeri %@",
+      "reason": "Ziel bezeichnet Richtung",
+      "context": "CommuteMonitor:84"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave at %@: %@",
+      "old": "Odpravite se ob %@: %@",
+      "new": "Odidi ob %@: %@",
+      "reason": "Du-Anrede",
+      "context": "CommuteMonitor:123"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave earlier, still catch it",
+      "old": "Odidi prej, še vedno ga ujameš",
+      "new": "Odidi prej in ujemi zvezo",
+      "reason": "Anschluss präzisiert",
+      "context": "Notes109"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave empty to use where you are.",
+      "old": "Pusti prazno za tvojo trenutno lokacijo.",
+      "new": "Če želiš uporabiti trenutno lokacijo, pusti polje prazno.",
+      "reason": "Reflexivpronomen",
+      "context": "PublitIntents:83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live Activity: stops instead of time",
+      "old": "Live Activity: postajališča namesto časa",
+      "new": "Dejavnost v živo: postajališča namesto časa",
+      "reason": "Apple-Terminologie",
+      "context": "SettingsView:367"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live around you",
+      "old": "V živo okoli tebe",
+      "new": "V tvoji bližini v realnem času",
+      "reason": "Echtzeit",
+      "context": "ReleaseStoryView:960"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live code, renewed every 10 seconds",
+      "old": "Koda v živo, obnovi se vsakih 10 sekund",
+      "new": "Dinamična koda, ki se osveži vsakih 10 sekund",
+      "reason": "Dynamischer Ticketcode",
+      "context": "AccountViews:388"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data",
+      "old": "Podatki v živo",
+      "new": "Podatki v realnem času",
+      "reason": "Echtzeit",
+      "context": "DayOverviewView:110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Podatki v živo od %@. Od takrat niso posodobljeni.",
+      "new": "Podatki v realnem času so bili nazadnje posodobljeni ob %@.",
+      "reason": "Zeitpunkt der letzten Aktualisierung",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from more operators",
+      "old": "Podatki v živo od več prevoznikov",
+      "new": "Podatki v realnem času za več prevoznikov",
+      "reason": "Echtzeit",
+      "context": "SettingsCategory:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data sources",
+      "old": "Viri podatkov v živo",
+      "new": "Viri podatkov v realnem času",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:50"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Odhodi v živo",
+      "new": "Odhodi v realnem času",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures and disruptions",
+      "old": "Odhodi v živo in motnje",
+      "new": "Odhodi v realnem času in motnje",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures, disruptions, lifts out of service",
+      "old": "Odhodi v živo, motnje, dvigala, ki ne delujejo",
+      "new": "Odhodi v realnem času, motnje in nedelujoča dvigala",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:14"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live from %@",
+      "old": "V živo od %@",
+      "new": "V živo: %@",
+      "reason": "Quelle statt Zeitpunkt",
+      "context": "CrowdingRow:49"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live layer unavailable. Stations still work.",
+      "old": "Plast v živo ni na voljo. Postaje še delujejo.",
+      "new": "Prikaz v realnem času ni na voljo. Postaje so še vedno vidne.",
+      "reason": "Kartendarstellung",
+      "context": "StationMapView:305"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live position",
+      "old": "Položaj v živo",
+      "new": "Položaj v realnem času",
+      "reason": "Echtzeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live status and tickets: %@",
+      "old": "Stanje v živo in vozovnice: %@",
+      "new": "Trenutno stanje in vozovnice: %@",
+      "reason": "Aktueller Fahrtstatus"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live status unavailable. Showing saved times.",
+      "old": "Stanje v živo ni na voljo. Prikazani so shranjeni časi.",
+      "new": "Trenutno stanje ni na voljo. Prikazani so shranjeni časi.",
+      "reason": "Aktueller Fahrtstatus",
+      "context": "SavedTripView:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live status: %@",
+      "old": "Stanje v živo: %@",
+      "new": "Trenutno stanje: %@",
+      "reason": "Aktueller Fahrtstatus"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Časi v živo prihajajo iz prave smeri.",
+      "new": "Podatki v realnem času se nanašajo na pravo smer vožnje.",
+      "reason": "Richtung der Fahrt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times from the right direction",
+      "old": "Časi v živo iz prave smeri",
+      "new": "Podatki v realnem času za pravo smer vožnje",
+      "reason": "Richtung der Fahrt",
+      "context": "Notes112"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Časi v živo avtobusov okoli Lizbone",
+      "new": "Podatki v realnem času za avtobuse v okolici Lizbone",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses, trams and trains where Transitous has none",
+      "old": "Časi v živo avtobusov, tramvajev in vlakov, kjer jih Transitous nima",
+      "new": "Podatki v realnem času za avtobuse, tramvaje in vlake, kjer jih Transitous ne zagotavlja",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:17"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of waterbuses and buses",
+      "old": "Časi v živo vodnih avtobusov in avtobusov",
+      "new": "Podatki v realnem času za vodne in druge avtobuse",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:23"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Časi v živo se med vožnjo osvežijo vsakih 30 sekund.",
+      "new": "Podatki v realnem času se med vožnjo osvežijo vsakih 30 sekund.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live trip",
+      "old": "Potovanje v živo",
+      "new": "Spremljanje potovanja",
+      "reason": "Laufende Fahrt",
+      "context": "CarPlaySceneDelegate:60"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lock screen stays live on board",
+      "old": "Zaklenjeni zaslon ostane v živo na vozilu",
+      "new": "Zaklenjeni zaslon se posodablja tudi med vožnjo",
+      "reason": "Aktualisierung statt Übertragung",
+      "context": "Notes112"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make this a commute?",
+      "old": "Nastavim kot redno pot?",
+      "new": "Nastavim kot vsakodnevno pot?",
+      "reason": "Pendelstrecke einheitlich",
+      "context": "CommuteViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Podatki zemljevida © sodelavci OpenStreetMapa. Poti so ravne črte prek najbližjega dvigala, tekočih stopnic ali stopnic, ne pot po hodnikih.",
+      "new": "Podatki zemljevida © sodelavci OpenStreetMap. Ravne črte vodijo prek najbližjega dvigala, tekočih stopnic ali stopnišča. Ne prikazujejo dejanske poti po hodnikih.",
+      "reason": "Abgrenzung von Wegführung",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Maps scroll along",
+      "old": "Zemljevidi se pomikajo zraven",
+      "new": "Zemljevidi se pomikajo skupaj s seznamom",
+      "reason": "Die Karte bewegt sich mit der Liste (Build 94).",
+      "context": "Notes94"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Maximum number of stops",
+      "old": "Največje število postankov",
+      "new": "Največje število postajališč",
+      "reason": "Haltestelle statt Zwischenstopp",
+      "context": "PublitIntents:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Mon–Fri",
+      "old": "pon–pet",
+      "new": "pon.–pet.",
+      "reason": "Slowenische Abkürzungen",
+      "context": "Commute:106"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Move and zoom the maps at the top of Nearby, routes and departures right where they are, and tap a station on Nearby to see its departures.",
+      "old": "Premikaj in povečuj zemljevide na vrhu V bližini, poti in odhodov kar tam, kjer so, in tapni postajo v V bližini, da vidiš njene odhode.",
+      "new": "Zemljevide na vrhu zavihka »V bližini« ter seznamov poti in odhodov lahko premikaš in povečuješ kar tam. Na zavihku »V bližini« tapni postajo za prikaz odhodov.",
+      "reason": "Doppelte Präposition",
+      "context": "Notes90"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Muted",
+      "old": "Utišano",
+      "new": "Umirjene barve",
+      "reason": "Kartenstil statt Ton"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "V bližini lahko naslednji odhod postavi na vrh in najde linije po imenu.",
+      "new": "Na zavihku »V bližini« lahko na vrhu prikažeš naslednji odhod in poiščeš linije po imenu.",
+      "reason": "UI-Verweis",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "V bližini je zemljevid.",
+      "new": "»V bližini« je zdaj zemljevid.",
+      "reason": "UI-Verweis statt Ortsangabe",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby, routes, trips and lines show their map across the whole top again, and you can still move and zoom it right there.",
+      "old": "V bližini, poti, potovanja in linije spet prikažejo zemljevid čez ves vrh, še vedno pa ga lahko premikaš in povečuješ kar tam.",
+      "new": "Na zavihku »V bližini« ter pri poteh, potovanjih in linijah zemljevid spet zavzema vso širino na vrhu zaslona. Še vedno ga lahko premikaš in povečuješ kar tam.",
+      "reason": "UI-Verweis",
+      "context": "Notes91"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Next stop: %@ · %lld stops to go",
+      "old": "Naslednje postajališče: %@ · še %lld postajališč",
+      "new": "Naslednje postajališče: %@ · preostalih postajališč: %lld",
+      "reason": "Numerusunabhängig",
+      "context": "GetOffAlerts:105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Brez GPS: Publit postavi vozilo med postajališča po njegovih časih, zato je lahko zamaknjeno, kjer prevoznik ne pošilja časov v živo.",
+      "new": "Brez signala GPS Publit oceni položaj vozila med postajališči na podlagi časov vožnje. Če prevoznik ne pošilja podatkov v realnem času, je lahko ocena nenatančna.",
+      "reason": "Position als Schätzung",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No backup found if you miss it.",
+      "old": "Ni rezerve, če ga zamudiš.",
+      "new": "Za primer, da zamudiš zvezo, ni bilo mogoče najti druge povezave.",
+      "reason": "Fehlende Alternative",
+      "context": "SmartRoutingViews:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No bike rides found in Apple Health yet.",
+      "old": "V Apple Zdravju še ni kolesarskih voženj.",
+      "new": "V aplikaciji Zdravje še ni kolesarskih voženj.",
+      "reason": "App-Name",
+      "context": "SmartRoutingViews:260"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No compass: the arrow has north at the top.",
+      "old": "Ni kompasa: puščica ima sever na vrhu.",
+      "new": "Brez kompasa: puščica je usmerjena tako, da je sever zgoraj.",
+      "reason": "Ausrichtung klargestellt",
+      "context": "LiveTripView:1263"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection to the ticket shop. Check your internet connection.",
+      "old": "Ni povezave s trgovino vozovnic. Preveri internetno povezavo.",
+      "new": "Povezave s prodajalno vozovnic ni mogoče vzpostaviti. Preveri internetno povezavo.",
+      "reason": "Verkaufsstelle",
+      "context": "CheckoutModel:115"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Ni povezav v tvoji omejitvi hoje %lld min. Daljša hoja v možnostih poti bi morda našla več.",
+      "new": "Ni povezav z največ %lld min hoje. V možnostih poti podaljšaj dovoljeni čas hoje, da preveriš še druge povezave.",
+      "reason": "Gehzeitfilter verständlich",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No departures from %@ in the next hour.",
+      "old": "Z %@ v naslednji uri ni odhodov.",
+      "new": "S postajališča %@ v naslednji uri ni odhodov.",
+      "reason": "Bezugswort vor Haltestellenname",
+      "context": "PublitIntents:33"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No departures soon",
+      "old": "Kmalu ni odhodov",
+      "new": "V kratkem ni odhodov",
+      "reason": "Idiomatische Negation",
+      "context": "CarPlaySceneDelegate:126"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No earlier departure with the same lines found.",
+      "old": "Ni najden zgodnejši odhod z istimi linijami.",
+      "new": "Na istih linijah ni bilo mogoče najti zgodnejšega odhoda.",
+      "reason": "Unnatürliches Passiv",
+      "context": "LegChangeView:222"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No hidden lines. Hide a line from the menu in Nearby (touch and hold).",
+      "old": "Ni skritih linij. Linijo skriješ iz menija v V bližini (pridrži).",
+      "new": "Ni skritih linij. Na zavihku »V bližini« pridrži linijo in jo skrij v meniju.",
+      "reason": "Doppelte Präposition",
+      "context": "SettingsView:493"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No hidden stops. Hide one from its menu in Nearby (touch and hold the stop).",
+      "old": "Ni skritih postajališč. Skriješ ga iz njegovega menija v V bližini (pridrži postajališče).",
+      "new": "Ni skritih postajališč. Na zavihku »V bližini« pridrži postajališče in ga skrij v meniju.",
+      "reason": "Doppelte Präposition",
+      "context": "SettingsView:471"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No later departure found.",
+      "old": "Ni najden poznejši odhod.",
+      "new": "Poznejšega odhoda ni bilo mogoče najti.",
+      "reason": "Unnatürliches Passiv",
+      "context": "ItineraryDetailView:452"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No later departure with the same lines found.",
+      "old": "Ni najden poznejši odhod z istimi linijami.",
+      "new": "Na istih linijah ni bilo mogoče najti poznejšega odhoda.",
+      "reason": "Unnatürliches Passiv",
+      "context": "LegChangeView:223"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No live data for this trip. Position estimated from the timetable.",
+      "old": "Za to potovanje ni podatkov v živo. Položaj je ocenjen iz voznega reda.",
+      "new": "Za to potovanje ni podatkov v realnem času. Položaj je ocenjen na podlagi voznega reda.",
+      "reason": "Echtzeit",
+      "context": "TripProgress:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stop within walking distance: these routes start with a drive to the station (Park & Ride).",
+      "old": "Ni postajališča v peš razdalji: te poti se začnejo z vožnjo z avtom do postaje (Park & Ride).",
+      "new": "V dosegu hoje ni postajališča. Te poti se začnejo z vožnjo z avtom do postaje (Park & Ride).",
+      "reason": "Unidiomatisches peš razdalja",
+      "context": "Reach:227"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stops within %@.",
+      "old": "V %@ ni postajališč.",
+      "new": "V krogu %@ ni postajališč.",
+      "reason": "Suchradius",
+      "context": "PublitIntents:111"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No timetable data around the destination yet. Publit uses open timetables (Transitous), and none are published there.",
+      "old": "Okoli cilja še ni podatkov o voznem redu. Publit uporablja odprte vozne rede (Transitous), tam pa ni objavljen noben.",
+      "new": "Za okolico cilja še ni podatkov o voznem redu. Publit uporablja javno dostopne vozne rede (Transitous), ki za to območje še niso objavljeni.",
+      "reason": "Bezug des Relativsatzes",
+      "context": "PlanModel:941"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No timetable data around the start yet. Publit uses open timetables (Transitous), and none are published there.",
+      "old": "Okoli začetka še ni podatkov o voznem redu. Publit uporablja odprte vozne rede (Transitous), tam pa ni objavljen noben.",
+      "new": "Za okolico izhodišča še ni podatkov o voznem redu. Publit uporablja javno dostopne vozne rede (Transitous), ki za to območje še niso objavljeni.",
+      "reason": "Startort statt Anfang",
+      "context": "PlanModel:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No timetable data for this area yet. Publit uses open timetables (Transitous), and none are published here.",
+      "old": "Za to območje še ni podatkov o voznem redu. Publit uporablja odprte vozne rede (Transitous), tukaj pa ni objavljen noben.",
+      "new": "Za to območje še ni podatkov o voznem redu. Publit uporablja javno dostopne vozne rede (Transitous), ki tu še niso objavljeni.",
+      "reason": "Bezug des Relativsatzes",
+      "context": "PlanModel:939"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Ni najdene poti do tega kraja pravočasno. Izberi drug postanek.",
+      "new": "Ni poti, po kateri bi do tega kraja prispel pravočasno. Izberi drug postanek.",
+      "reason": "Wortstellung",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nobody has mapped this station's platforms, lifts and stairs in OpenStreetMap yet.",
+      "old": "Perone, dvigala in stopnice te postaje še nihče ni vnesel v OpenStreetMap.",
+      "new": "V OpenStreetMap še nihče ni vnesel peronov, dvigal in stopnic te postaje.",
+      "reason": "Genitiv der Verneinung",
+      "context": "StationPlanView:34"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not possible in time from here. Start earlier or stay shorter.",
+      "old": "Od tu ni mogoče pravočasno. Začni prej ali ostani krajši čas.",
+      "new": "Od tu ni mogoče prispeti pravočasno. Odidi prej ali skrajšaj postanek.",
+      "reason": "Fehlendes Verb",
+      "context": "SectionPlanStopViews:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Obvestila Publita, na primer o spremembi voznega reda, na vrhu V bližini.",
+      "new": "Obvestila Publita, na primer o spremembi voznega reda, na vrhu zavihka »V bližini«.",
+      "reason": "UI-Verweis",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Offline. Showing data from %@.",
+      "old": "Brez povezave. Prikazani so podatki od %@.",
+      "new": "Brez povezave. Stanje podatkov: %@.",
+      "reason": "Datenstand statt Zeitraum",
+      "context": "PublitIntents:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a later %@",
+      "old": "Na poznejšem %@",
+      "new": "Poznejši odhod: %@",
+      "reason": "Genusunabhängiger Linienname",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit follows your ride and alerts you one stop before yours.",
+      "old": "Na začetem potovanju Publit sledi tvoji vožnji in te opozori postajališče pred tvojim.",
+      "new": "Ko začneš potovanje, Publit spremlja tvojo vožnjo in te opozori eno postajališče pred izstopom.",
+      "reason": "Ausstieg eindeutig",
+      "context": "Notes83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Na začetem potovanju Publit vsak prestop znova preveri s časi v živo in te z alternativami opozori, ko postane malo verjeten.",
+      "new": "Ko začneš potovanje, Publit s podatki v realnem času znova preveri vsak prestop. Če kaže, da ga ne boš ujel, te opozori in predlaga druge povezave.",
+      "reason": "Echtzeit und Alternativen",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On an earlier %@",
+      "old": "Na zgodnejšem %@",
+      "new": "Zgodnejši odhod: %@",
+      "reason": "Genusunabhängiger Linienname",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On board",
+      "old": "Na vozilu",
+      "new": "V vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "YearReviewView:165"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On board %@",
+      "old": "Na vozilu %@",
+      "new": "V vozilu %@",
+      "reason": "Im Fahrzeug",
+      "context": "OnBoardPlanView:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "Na poti do tvojega postajališča Publit pokaže drugo pot, ki prispe prej.",
+      "new": "Na poti do postajališča ti Publit pokaže drugo povezavo, s katero prispeš prej.",
+      "reason": "Fahrgast kommt an",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On these days Publit finds the connection that gets you there in time.",
+      "old": "Te dni Publit poišče povezavo, s katero pridete pravočasno.",
+      "new": "Ob izbranih dneh Publit poišče povezavo, s katero prispeš pravočasno.",
+      "reason": "Du-Anrede",
+      "context": "CommuteViews:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "En velik gumb spodaj in poti po vrstnem redu voznega reda. Povleci za primerjavo.",
+      "new": "Spodaj je en velik gumb, povezave pa so razvrščene po voznem redu. Povleci za primerjavo.",
+      "reason": "Vermeidet Dopplung",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "En tap do doma ali v službo, od koderkoli. Nastavi ju zdaj ali kadarkoli pozneje.",
+      "new": "Od koder koli domov ali v službo z enim tapom. Oba naslova lahko nastaviš zdaj ali kadar koli pozneje.",
+      "reason": "Wie im Paralleltext",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. You can change them any time in Saved.",
+      "old": "En tap do doma ali v službo, od koderkoli. Spremeniš ju lahko kadarkoli v Shranjeno.",
+      "new": "Od koder koli domov ali v službo z enim tapom. Oba naslova lahko kadar koli spremeniš na zavihku »Shranjeno«.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Odpri vožnjo v poti in izberi drugo postajališče ali katerikoli kraj za prestop; Publit od tam načrtuje pot naprej.",
+      "new": "Na izbrani poti odpri vožnjo in za prestop izberi drugo postajališče ali poljuben kraj. Publit od tam načrtuje nadaljevanje poti.",
+      "reason": "Präposition und Schrittfolge",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another way to go on from there; the way up to it stays.",
+      "old": "Odpri vožnjo v poti in izberi drugo pot naprej od tam; pot do tja ostane.",
+      "new": "Na izbrani poti odpri vožnjo in izberi drugo možnost za nadaljevanje. Pot do tja ostane enaka.",
+      "reason": "Präposition und Schrittfolge",
+      "context": "Notes97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open to follow it live on the lock screen.",
+      "old": "Odpri, da mu slediš v živo na zaklenjenem zaslonu.",
+      "new": "Odpri vožnjo, da jo lahko spremljaš v živo na zaklenjenem zaslonu.",
+      "reason": "Fahrt als Bezugswort",
+      "context": "LeaveReminder:34"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Operator as shown in routes, e.g. Atac",
+      "old": "Prevoznik, kot je prikazan v poteh, npr. Atac",
+      "new": "Ime prevoznika, kot je prikazano pri povezavah, npr. Atac",
+      "reason": "Name in Verbindung",
+      "context": "TicketsView:297"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Operator details",
+      "old": "Podatki o prevozniku",
+      "new": "Podrobnosti pri prevozniku",
+      "reason": "Link zum Betreiber",
+      "context": "ServiceAlertsView:9"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Park & Ride ne vozi več z avtom skoraj vse poti.",
+      "new": "Pri možnosti Park & Ride ti ni več treba skoraj vse poti prevoziti z avtom.",
+      "reason": "Fahrgast statt Funktion fährt",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pass",
+      "old": "Vozovnica",
+      "new": "Časovna vozovnica",
+      "reason": "Zeitkarte von Einzelkarte getrennt",
+      "context": "TicketStore:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pass (valid for many trips)",
+      "old": "Vozovnica (velja za več potovanj)",
+      "new": "Časovna vozovnica (za več voženj)",
+      "reason": "Zeitkarte von Einzelkarte getrennt",
+      "context": "TicketStore:9"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Passes",
+      "old": "Vozovnice",
+      "new": "Časovne vozovnice",
+      "reason": "Zeitkarte von Einzelkarte getrennt",
+      "context": "TicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Photos from Wikimedia Commons under free licences. They may be older than the station today.",
+      "old": "Fotografije z Wikimedia Commons pod prostimi licencami. Morda so starejše od današnje postaje.",
+      "new": "Fotografije iz zbirke Wikimedia Commons so na voljo pod prostimi licencami. Postaja je danes morda videti drugače.",
+      "reason": "Aktualität von Fotos",
+      "context": "StopPhotosSection:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick the one you are sitting in: the lines passing where you are, the likeliest first.",
+      "old": "Izberi tistega, v katerem sediš: linije, ki peljejo tod mimo, najverjetnejša prva.",
+      "new": "Izberi linijo, s katero se pelješ. Med linijami, ki vozijo mimo tebe, je najverjetnejša na vrhu.",
+      "reason": "Bezug auf Linien",
+      "context": "AboardView:48"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick up at %@",
+      "old": "Poberi na %@",
+      "new": "Prevzemi na lokaciji %@",
+      "reason": "Leihfahrzeug abholen",
+      "context": "ItineraryDetailView:867"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pl. %@",
+      "old": "Per. %@",
+      "new": "Peron %@",
+      "reason": "Kurzform kann sonst nicht durch Tir ersetzt werden",
+      "context": "CarPlayBoard:37"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Načrtuj okoli te vozovnice",
+      "new": "Načrtuj pot s to vozovnico",
+      "reason": "Gültigkeit statt räumlicher Umweg",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Načrtuj po odsekih in za vsakega izberi, kako potuješ in kateri odhod vzameš.",
+      "new": "Načrtuj po odsekih in za vsakega izberi način potovanja in čas odhoda.",
+      "reason": "Wie in Hilfetext"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Načrtuj prikaže samo poti, ki vozijo po tej liniji.",
+      "new": "Na zavihku »Načrtuj« so prikazane le povezave, ki vključujejo to linijo.",
+      "reason": "UI-Verweis",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan routes without a network",
+      "old": "Načrtujte poti brez omrežja",
+      "new": "Načrtuj poti brez omrežja",
+      "reason": "Du-Anrede",
+      "context": "OfflineCard:58"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Platform (train)",
+      "old": "Peron",
+      "new": "Tir",
+      "reason": "Gleis statt Bahnsteig",
+      "context": "ModeStyle:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Platform change: %@ now leaves from platform %@.",
+      "old": "Sprememba perona: %@ zdaj odpelje s perona %@.",
+      "new": "Sprememba mesta odhoda za %@. Peron %@.",
+      "reason": "Automatischer Gleisbegriff im Fahrtverlauf",
+      "context": "CityGuide:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Platform map: where each platform of a station is, with its lines and next stops. Departures by platform: the stop board grouped by platform, with where the vehicles go next. Change guide: during a trip, a map from platform to platform with stairs, lifts and exits.",
+      "old": "Zemljevid peronov: kje je vsak peron postaje, z linijami in naslednjimi postajališči. Odhodi po peronih: tabla postajališča, razvrščena po peronih, s tem, kam vozila peljejo naprej. Vodnik za prestop: med potovanjem zemljevid od perona do perona s stopnicami, dvigali in izhodi.",
+      "new": "Zemljevid peronov prikazuje položaj peronov na postaji, linije in naslednja postajališča. V pogledu »Odhodi po peronih« so odhodi z naslednjimi postajališči razvrščeni po peronih. Vodnik za prestop med potovanjem na zemljevidu pokaže pot med peronoma s stopnicami, dvigali in izhodi.",
+      "reason": "Funktionen und Dual"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Position estimated from live stop times.",
+      "old": "Položaj ocenjen iz časov v živo na postajališčih.",
+      "new": "Ocena položaja temelji na podatkih s postajališč v realnem času.",
+      "reason": "Echtzeit",
+      "context": "RideEstimate:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Public transport, without the noise.",
+      "old": "Javni promet, brez šuma.",
+      "new": "Javni promet brez motenj.",
+      "reason": "Ablenkung statt Rauschen",
+      "context": "OnboardingView:89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit cannot sell every part of this route yet. Buy the rest from the operator.",
+      "old": "Publit še ne more prodati vsakega dela te poti. Preostanek kupi pri prevozniku.",
+      "new": "V Publitu še ni mogoče kupiti vozovnic za vse odseke te poti. Preostale vozovnice kupi pri prevozniku.",
+      "reason": "Verkauft werden Fahrkarten",
+      "context": "CheckoutView:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks your saved lines when you open it and from time to time in the background (iOS decides when), and tells you about alerts and cancelled departures.",
+      "old": "Publit preveri tvoje shranjene linije, ko ga odpreš, in občasno v ozadju (kdaj, odloči iOS) ter ti sporoči opozorila in odpovedane odhode.",
+      "new": "Ko odpreš Publit, preveri tvoje shranjene linije in te obvesti o motnjah ter odpovedanih odhodih. Občasno to preveri tudi v ozadju, ko to omogoči iOS.",
+      "reason": "Meldungen statt Odhode sporočiti"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know the ticket shop for %@ yet.",
+      "old": "Publit še ne pozna trgovine vozovnic za %@.",
+      "new": "Publit še ne pozna prodajalne vozovnic za %@.",
+      "reason": "Verkaufsstelle",
+      "context": "TripActions:357"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Publit ne ve, kje si. V Nastavitvah dovoli lokacijo ali dejanju podaj lokacijo.",
+      "new": "Publit ne ve, kje si. V Nastavitvah dovoli dostop do lokacije ali pa dejanju posreduj lokacijo.",
+      "reason": "Zugriffsrecht",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit follows your ride and alerts you one stop before yours.",
+      "old": "Publit sledi tvoji vožnji in te opozori postajališče pred tvojim.",
+      "new": "Publit spremlja tvojo vožnjo in te opozori eno postajališče pred izstopom.",
+      "reason": "Ausstieg eindeutig",
+      "context": "ReleaseStory:237"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit has no ads and no tracking. Your support pays for servers and keeps development going.",
+      "old": "Publit nima oglasov in ne sledi. Tvoja podpora plača strežnike in omogoča nadaljnji razvoj.",
+      "new": "Publit nima oglasov in ti ne sledi. S podporo pomagaš kriti stroške strežnikov in nadaljnjega razvoja.",
+      "reason": "Fehlendes Objekt bei slediti",
+      "context": "FavoritesView:683"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit notes freezes of 2 seconds or more, crashes, unexpected exits and failed requests (only their kind), each with the screens opened just before. Places, stops and tickets are not recorded, and nothing leaves this device unless you share it.",
+      "old": "Publit beleži zamrznitve, dolge 2 sekundi ali več, zrušitve, nepričakovane izhode in neuspele zahteve (samo njihovo vrsto), vsakič z zasloni, odprtimi tik pred tem. Kraji, postajališča in vozovnice se ne beležijo in nič ne zapusti te naprave, razen če to deliš.",
+      "new": "Publit beleži zamrznitve, ki trajajo vsaj 2 sekundi, zrušitve, nepričakovano zapiranje aplikacije in vrsto neuspelih zahtev. Pri vsaki težavi zabeleži tudi zaslone, odprte tik pred tem. Krajev, postajališč in vozovnic ne beleži. Podatki ostanejo na tej napravi, razen če jih deliš.",
+      "reason": "App-Beendigung und Datenschutz",
+      "context": "SettingsView:675"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit noticed you are in a vehicle and looked at the departures where you set off. Worked out on your iPhone. Turn it off in Settings → Travel preferences.",
+      "old": "Publit je opazil, da si na vozilu, in pogledal odhode tam, kjer si se odpravil. Izračunano na tvojem iPhonu. Izklopi v Nastavitve → Nastavitve potovanja.",
+      "new": "Publit je zaznal, da si v vozilu, in preveril odhode na izhodišču. Vse to je ugotovil na tvojem iPhonu. Možnost lahko izklopiš pod »Nastavitve → Nastavitve potovanja«.",
+      "reason": "Im Fahrzeug und UI-Verweis",
+      "context": "DetectedRideView:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit se odpre z odhodi tega postajališča; Končano vodi naprej v V bližini.",
+      "new": "Ob zagonu Publit prikaže odhode s tega postajališča. Tapni »Končano« za prehod na zavihek »V bližini«.",
+      "reason": "Doppelte Präposition"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit suggests routes to upcoming events that have a place, so you arrive on time. Your calendar is read on this device only.",
+      "old": "Publit predlaga poti do prihajajočih dogodkov s krajem, da prispeš pravočasno. Tvoj koledar se bere samo na tej napravi.",
+      "new": "Za prihajajoče dogodke z navedeno lokacijo Publit predlaga poti, po katerih prispeš pravočasno. Koledar prebere samo na tej napravi.",
+      "reason": "Kalenderort",
+      "context": "CalendarViewsK:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit suggests routes to upcoming events that have a place, so you arrive on time. Your calendar is read on your iPhone only.",
+      "old": "Publit predlaga poti do prihajajočih dogodkov s krajem, da prispeš pravočasno. Tvoj koledar se bere samo na tvojem iPhonu.",
+      "new": "Za prihajajoče dogodke z navedeno lokacijo Publit predlaga poti, po katerih prispeš pravočasno. Koledar prebere samo na tvojem iPhonu.",
+      "reason": "Kalenderort",
+      "context": "CalendarSuggestionViews:111"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Povleci seznam v V bližini čisto navzdol in spusti: zemljevid postaj se spet odpre, kot je treba.",
+      "new": "Na zavihku »V bližini« povleci seznam daleč navzdol in ga spusti. Zemljevid postaj se spet odpre, kot je treba.",
+      "reason": "Doppelte Präposition",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Povleci seznam v V bližini čisto navzdol in spusti: zemljevid postaj se odpre kar iz zemljevida na vrhu.",
+      "new": "Na zavihku »V bližini« povleci seznam daleč navzdol in ga spusti. Zemljevid postaj se odpre neposredno iz zemljevida na vrhu.",
+      "reason": "Doppelte Präposition",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Refunded, no longer valid",
+      "old": "Vrnjeno, ne velja več",
+      "new": "Kupnina povrnjena, vozovnica ne velja več",
+      "reason": "Erstattung eindeutig",
+      "context": "AccountViews:325"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Remove commute",
+      "old": "Odstrani redno pot",
+      "new": "Odstrani vsakodnevno pot",
+      "reason": "Pendelstrecke einheitlich",
+      "context": "CommuteViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Remove via",
+      "old": "Odstrani vmesno točko",
+      "new": "Odstrani vmesno postajo",
+      "reason": "Wie beim Hinzufügen",
+      "context": "PlanView:417"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Rental",
+      "old": "Najem",
+      "new": "Vozilo za najem",
+      "reason": "Fahrzeug statt Buchung",
+      "context": "ModeStyle:112"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Return at %@",
+      "old": "Povratek ob %@",
+      "new": "Vrni na lokaciji %@",
+      "reason": "Rückgabeort statt Rückfahrtzeit",
+      "context": "ItineraryDetailView:870"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Reverse journey",
+      "old": "Obrni potovanje",
+      "new": "Obrni smer potovanja",
+      "reason": "Auch Zwischenstopps wechseln ihre Reihenfolge",
+      "context": "SectionPlanView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Vožnja, prestop in naslednja vožnja dobijo vsaka svojo kartico. Podrsaj skozi, z minutami do tvojega postajališča in povezave.",
+      "new": "Vožnja, prestop in naslednja vožnja so prikazani na ločenih karticah. Podrsaj med njimi in preveri, koliko minut je še do tvojega postajališča in naslednje zveze.",
+      "reason": "Gemischtes Genus und Anschluss"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options no longer hide behind each other.",
+      "old": "Možnosti poti se ne skrivajo več druga za drugo.",
+      "new": "Možnosti poti se ne prekrivajo več.",
+      "reason": "Überlappende Elemente"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Možnosti poti, Kjerkoli v bližini in Načrtuj po odsekih so druga ob drugi kot tri ploščice.",
+      "new": "Ploščice »Možnosti poti«, »Kjerkoli v bližini« in »Načrtuj po odsekih« so druga ob drugi.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Možnosti poti, Kjerkoli v bližini in Načrtuj po odsekih so druga ob drugi.",
+      "new": "»Možnosti poti«, »Kjerkoli v bližini« in »Načrtuj po odsekih« so druga ob drugi.",
+      "reason": "UI-Verweis",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes and live trips now show the exit number of metro stations more often, also when the walk only passes near the exit.",
+      "old": "Poti in potovanja v živo zdaj pogosteje prikažejo številko izhoda postaj podzemne, tudi ko hoja le gre mimo izhoda.",
+      "new": "Pri prikazu poti in med spremljanjem potovanja pogosteje vidiš številko izhoda s postaje podzemne železnice, tudi če pešpot vodi le mimo izhoda.",
+      "reason": "Fahrtbegleitung und Weg",
+      "context": "Notes104"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Poti so po vrstnem redu voznega reda, naslednji dan je označen.",
+      "new": "Povezave so razvrščene po voznem redu, naslednji dan je označen.",
+      "reason": "Dopplung entfernt",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes back from the destination, leaving from the time you arrive.",
+      "old": "Poti nazaj od cilja, z odhodom od časa, ko prispeš.",
+      "new": "Povratne povezave z odhodom od časa prihoda na cilj naprej.",
+      "reason": "Frühester Rückfahrtzeitpunkt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Poti uporabljajo samo vožnje, ki jih pokrivajo tvoje vozovnice, npr. brez ICE z Deutschlandticketom.",
+      "new": "Poti vključujejo samo vožnje, za katere veljajo tvoje vozovnice. Z vozovnico Deutschlandticket so na primer vlaki ICE izključeni.",
+      "reason": "Geltungsbereich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use the modes that are switched on.",
+      "old": "Poti uporabljajo samo vklopljena prevozna sredstva.",
+      "new": "Pri načrtovanju poti se upoštevajo samo izbrana prevozna sredstva.",
+      "reason": "Auswahl statt Stromversorgung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes start with this ride: stay on, or change at a stop still ahead. Idea: BudapestGO (BKK Budapest).",
+      "old": "Poti se začnejo s to vožnjo: ostani ali prestopi na postajališču naprej. Ideja: BudapestGO (BKK Budimpešta).",
+      "new": "Poti se začnejo s to vožnjo. Ostani v vozilu ali prestopi na enem od naslednjih postajališč. Ideja: BudapestGO (BKK Budimpešta).",
+      "reason": "Folgende Halte",
+      "context": "OnBoardPlanView:40"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes stay in time order. The one that feels shortest is marked “Recommended”: waiting, walking and changes count more than riding. Each change shows how likely it works and what to take if you miss it. Your choices tune this on your iPhone only.",
+      "old": "Poti ostanejo po časovnem vrstnem redu. Tista, ki se zdi najkrajša, je označena z »Priporočeno«: čakanje, hoja in prestopi štejejo več kot vožnja. Vsak prestop pokaže, kako verjetno uspe in kaj vzeti, če ga zamudiš. Tvoje izbire to prilagajajo samo na tvojem iPhonu.",
+      "new": "Povezave ostanejo razvrščene po času. Tista, ki se zdi najkrajša, ima oznako »Priporočeno«. Čakanje, hoja in prestopi imajo večjo težo kot vožnja. Pri vsakem prestopu vidiš verjetnost uspeha in drugo možnost, če zamudiš zvezo. Priporočila se tvojim izbiram prilagajajo samo na tvojem iPhonu.",
+      "reason": "Anschluss und Empfehlung",
+      "context": "SmartRoutingViews:322"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Poti, ki so že odpeljale, so označene.",
+      "new": "Povezave, pri katerih je vozilo že odpeljalo, so označene.",
+      "reason": "Fahrzeug fährt ab",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes to Home, Work or your own places with one tap.",
+      "old": "Poti do Doma, Službe ali tvojih krajev z enim tapom.",
+      "new": "Z enim tapom načrtuj pot domov, v službo ali do svojih krajev.",
+      "reason": "UI-Aktion",
+      "context": "ShortcutsWidget:11"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes, timetables and live times where operators publish them",
+      "old": "Poti, vozni redi in časi v živo, kjer jih prevozniki objavljajo",
+      "new": "Poti, vozni redi in podatki v realnem času, kjer jih prevozniki objavljajo",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:13"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Safe change",
+      "old": "Varen prestop",
+      "new": "Zanesljiv prestop",
+      "reason": "Zuverlässigkeit statt Sicherheit",
+      "context": "LiveTripChanges:48"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Safer change",
+      "old": "Varnejši prestop",
+      "new": "Zanesljivejši prestop",
+      "reason": "Zuverlässigkeit statt Sicherheit",
+      "context": "SmartRouting:207"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Same platform %@",
+      "old": "Isti peron %@",
+      "new": "Peron %@ ostane isti",
+      "reason": "Automatischer Gleisbegriff im Fahrtverlauf",
+      "context": "CityGuide:151"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Shrani postajališča z njihove table odhodov, linije s potovanja, povezave iz Načrtuj ali dodaj kraje s +.",
+      "new": "Postajališča shrani na tabli odhodov, linije v prikazu potovanja in povezave na zavihku »Načrtuj«. Kraje dodaj z gumbom +.",
+      "reason": "UI-Verweis",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, or add places with +.",
+      "old": "Shrani postajališča z njihove table odhodov, linije s potovanja ali dodaj kraje s +.",
+      "new": "Postajališča shrani na tabli odhodov, linije pa v prikazu potovanja. Kraje dodaj z gumbom +.",
+      "reason": "UI-Verweis",
+      "context": "SavedScreenK:277"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved in Tickets",
+      "old": "Shranjeno v Vozovnice",
+      "new": "Shranjeno na zavihku »Vozovnice«",
+      "reason": "Kasus bei UI-Verweis",
+      "context": "RouteOptionsView:351"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved trips show their lines like in Plan and open on the route details.",
+      "old": "Shranjena potovanja prikažejo svoje linije kot v Načrtuj in se odprejo pri podrobnostih poti.",
+      "new": "Pri shranjenih potovanjih so linije prikazane tako kot na zavihku »Načrtuj«. Ko odpreš potovanje, se prikažejo podrobnosti poti.",
+      "reason": "UI-Verweis",
+      "context": "Notes87"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Shranjene peš poti ohranijo svojo pot namesto ravne črte.",
+      "new": "Shranjene pešpoti ohranijo dejanski potek in niso več prikazane kot ravna črta.",
+      "reason": "Kompositum und Verlauf",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Scheduled times. Live delays are on the departure board.",
+      "old": "Časi po voznem redu. Zamude v živo so na tabli odhodov.",
+      "new": "Časi po voznem redu. Trenutne zamude najdeš na tabli odhodov.",
+      "reason": "Aktuelle Verspätungen",
+      "context": "LinesView:452"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Second",
+      "old": "Drugi",
+      "new": "Druga",
+      "reason": "Ordnungszahl passend zum weiblichen Begriff für den Kurzbefehl im Widget",
+      "context": "ShortcutsWidget:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Odsek %lld: ohranjena povezava ni več dosegljiva.",
+      "new": "Odsek %lld: izbrane povezave ni več mogoče ujeti.",
+      "reason": "Verbindung erreichen",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Set Home and Work in Saved to plan there with one tap.",
+      "old": "Nastavi Doma in Službo v Shranjeno, da načrtuješ tja z enim tapom.",
+      "new": "Na zavihku »Shranjeno« nastavi domači in službeni naslov, da lahko z enim tapom načrtuješ pot domov ali v službo.",
+      "reason": "UI-Verweis und Kasus"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "Nastavitev Službe ne odstrani več Doma.",
+      "new": "Ko nastaviš službeni naslov, se domači ne izbriše več.",
+      "reason": "Anschrift statt Dienst",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shops, restaurants and sights come from Google; stops still come from Transitous. What you type and your approximate location go to Google.",
+      "old": "Trgovine, restavracije in znamenitosti prihajajo od Googla; postajališča še vedno od Transitousa. Kar vtipkaš, in tvoja približna lokacija gresta k Googlu.",
+      "new": "Podatke o trgovinah, restavracijah in znamenitostih zagotavlja Google, o postajališčih pa še vedno Transitous. Google prejme tvojo iskalno poizvedbo in približno lokacijo.",
+      "reason": "Datenfluss",
+      "context": "SettingsView:528"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Bližnjice so tudi na zaslonu V bližini, v pripomočkih in v aplikaciji Bližnjice.",
+      "new": "Bližnjice so na voljo tudi na zavihku »V bližini«, v gradnikih in v aplikaciji Bližnjice.",
+      "reason": "Apple-Terminologie"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show %@ less",
+      "old": "Prikaži %@ manj",
+      "new": "Manj poudari: %@",
+      "reason": "Darstellung statt Anzahl",
+      "context": "NearbyView:357"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show less in Nearby",
+      "old": "Prikaži manj v V bližini",
+      "new": "Prikaži manj na zavihku »V bližini«",
+      "reason": "Doppelte Präposition",
+      "context": "SettingsCategory:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Pokaži mi",
+      "new": "Pokaži mi aplikacijo",
+      "reason": "Führung durch App",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show trip under way",
+      "old": "Prikaži potovanje na poti",
+      "new": "Prikaži trenutno potovanje",
+      "reason": "Tautologie"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Bolj gladek zemljevid postaj",
+      "new": "Bolj tekoč prikaz zemljevida postaj",
+      "reason": "Darstellung statt Oberfläche",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother vehicles on the map",
+      "old": "Bolj gladka vozila na zemljevidu",
+      "new": "Bolj tekoče premikanje vozil na zemljevidu",
+      "reason": "Bewegung statt Oberfläche",
+      "context": "Notes114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Začni pot in Publit ti sledi: zamude, peroni, prestopi in kje izstopiti, tudi na zaklenjenem zaslonu in na Apple Watch.",
+      "new": "Začni pot in Publit te bo spremljal. Tudi na zaklenjenem zaslonu in uri Apple Watch vidiš podatke o zamudah, peronih, prestopih in mestu izstopa.",
+      "reason": "Begleitung statt Tracking",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit guides you: live times, changes, where to get off, also on the Lock Screen. Add the Publit widget for your next departures.",
+      "old": "Začni pot in Publit te vodi: časi v živo, prestopi, kje izstopiti, tudi na zaklenjenem zaslonu. Dodaj pripomoček Publit za naslednje odhode.",
+      "new": "Začni pot in Publit te bo vodil. Tudi na zaklenjenem zaslonu vidiš podatke v realnem času ter navodila za prestope in izstop. Za prikaz naslednjih odhodov dodaj gradnik Publit.",
+      "reason": "Echtzeit und Apple-Terminologie"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start walking navigation",
+      "old": "Začni peš navigacijo",
+      "new": "Začni navigacijo za pešce",
+      "reason": "Natürliche Bezeichnung",
+      "context": "TripActions:115"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start walking navigation in one tap, or pick From and To right on the map.",
+      "old": "Začni peš navigacijo z enim tapom ali izberi Od in Do kar na zemljevidu.",
+      "new": "Z enim tapom zaženi navigacijo za pešce ali pa na zemljevidu izberi izhodišče in cilj.",
+      "reason": "Felder statt bloßer Präpositionen",
+      "context": "Notes83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them.",
+      "old": "Načrti postaj prihajajo iz OpenStreetMapa. V Nastavitvah vklopi »Številke izhodov iz OpenStreetMapa«, da jih naložiš.",
+      "new": "Načrti postaj so iz zbirke OpenStreetMap. Če jih želiš naložiti, v Nastavitvah vklopi »Številke izhodov iz OpenStreetMap«.",
+      "reason": "Einstellungsname abgeglichen",
+      "context": "StationPlanView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations a few minutes further away, for example on another line, now compete too.",
+      "old": "Zdaj se potegujejo tudi postaje nekaj minut dlje, na primer na drugi liniji.",
+      "new": "Zdaj pridejo v poštev tudi postaje, ki so nekaj minut dlje, na primer na drugi liniji.",
+      "reason": "Stationen bewerben sich nicht",
+      "context": "Notes84"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Postaje, linije in vozila, ki se premikajo v živo, od tvoje ulice do vlakov čez meje.",
+      "new": "Postaje, linije in premikanje vozil v realnem času, od tvoje ulice do čezmejnih vlakov.",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay after arriving",
+      "old": "Ostani po prihodu",
+      "new": "Postanek po prihodu",
+      "reason": "Aufenthaltsdauer",
+      "context": "SectionPlanStopViews:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay at least %@",
+      "old": "Ostani vsaj %@",
+      "new": "Postanek vsaj %@",
+      "reason": "Aufenthaltsdauer",
+      "context": "PlanModel:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay on board",
+      "old": "Ostani na vozilu",
+      "new": "Ostani v vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "LiveTripChanges:46"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Step-free routes avoid stairs where the data allows it.",
+      "old": "Poti brez stopnic se izogibajo stopnicam, kjer podatki to dopuščajo.",
+      "new": "Pri iskanju poti brez stopnic Publit upošteva razpoložljive podatke o stopnicah.",
+      "reason": "Tautologie"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Step-free routes avoid stairs where the data allows it. With sharing, routes can start or end on a rented bike or e-scooter; the search takes a little longer.",
+      "old": "Poti brez stopnic se izogibajo stopnicam, kjer podatki to dopuščajo. S souporabo se poti lahko začnejo ali končajo z najetim kolesom ali e-skirojem; iskanje traja malo dlje.",
+      "new": "Pri iskanju poti brez stopnic Publit upošteva razpoložljive podatke o stopnicah. Če vklopiš souporabo, se lahko pot začne ali konča z vožnjo z najetim kolesom ali e-skirojem. Iskanje traja nekoliko dlje.",
+      "reason": "Tautologie und Leihoption"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Still catch %@",
+      "old": "Še ujemi %@",
+      "new": "Še lahko ujameš %@",
+      "reason": "Erreichbarkeit statt Befehl",
+      "context": "CatchEarlierRow:12"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Still on board",
+      "old": "Še sem notri",
+      "new": "Še sem v vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "LiveTripView:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Postajališča iz Transitousa. Naslovi in kraji iz OpenStreetMap in Apple Zemljevidov, zato so najdene tudi hišne številke. Kar vtipkaš, in območje okoli tebe gresta k Applu, kot pri zemljevidu.",
+      "new": "Podatke o postajališčih zagotavlja Transitous, o naslovih in krajih pa OpenStreetMap in Apple Zemljevidi, da lahko poiščeš tudi hišne številke. Tako kot pri zemljevidu Apple prejme tvoj vnos in podatke o območju, kjer si.",
+      "reason": "Datenfluss",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Vmesni postanki, tvoja vožnja na zaklenjenem zaslonu, vgrajene vozovnice. Večina se je začela kot tvoja želja. Hvala.",
+      "new": "Vmesni postanki, prikaz vožnje na zaklenjenem zaslonu in vozovnice kar v aplikaciji. Večina novosti je nastala na tvojo pobudo. Hvala.",
+      "reason": "Fahrkarten in App"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops served only by these move below the others, folded into one row. Routes still use them.",
+      "old": "Postajališča, kjer ustavljajo samo ta, se premaknejo pod ostala, zložena v eno vrstico. Poti jih še vedno uporabljajo.",
+      "new": "Postajališča, na katerih ustavljajo samo ta prevozna sredstva, so strnjena v eno vrstico pod drugimi postajališči. Pri načrtovanju poti se še vedno upoštevajo.",
+      "reason": "Fehlendes Bezugswort",
+      "context": "SettingsView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops to leave out",
+      "old": "Postajališča, ki jih izpusti",
+      "new": "Izpuščena postajališča",
+      "reason": "Unvollständiger Relativsatz",
+      "context": "ShortcutsWidget:167"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops within ${radius} m",
+      "old": "Postajališča v ${radius} m",
+      "new": "Postajališča v krogu ${radius} m",
+      "reason": "Umkreis präzisiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest commutes",
+      "old": "Predlagaj redne poti",
+      "new": "Predlagaj vsakodnevne poti",
+      "reason": "Pendelstrecke einheitlich",
+      "context": "SmartRoutingViews:290"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggested from Wikimedia Commons. Choose another if it is not the right one.",
+      "old": "Predlagano z Wikimedia Commons. Izberi drugo, če ni prava.",
+      "new": "Predlog iz zbirke Wikimedia Commons. Če logotip ni pravi, izberi drugega.",
+      "reason": "Genus bei Logotyp",
+      "context": "PassEditorView:230"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Podrsaj vožnjo za naslednjo ali drugo pot.",
+      "new": "Podrsaj po vožnji, da izbereš naslednjo vožnjo ali drugo pot.",
+      "reason": "Bediengeste",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take %@",
+      "old": "Vzemi %@",
+      "new": "Vstopi na %@",
+      "reason": "Fahrzeug besteigen",
+      "context": "CityGuide:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take %@ towards %@",
+      "old": "Vzemi %@ proti %@",
+      "new": "Vstopi na %@ v smeri %@",
+      "reason": "Fahrzeug und Richtung",
+      "context": "CityGuide:252"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take %@ towards %@ from platform %@",
+      "old": "Vzemi %@ proti %@ s perona %@",
+      "new": "Vstopi na %@ v smeri %@. Peron %@",
+      "reason": "Automatischer Gleisbegriff im Fahrtverlauf",
+      "context": "CityGuide:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the next one",
+      "old": "Vzemi naslednjega",
+      "new": "Izberi naslednji odhod",
+      "reason": "Abfahrt statt Gegenstand",
+      "context": "ItineraryDetailView:1160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap To and enter a destination.",
+      "old": "Tapni Do in vnesi cilj.",
+      "new": "Tapni »Do« in vnesi cilj.",
+      "reason": "Feldname",
+      "context": "GuidedTour:66"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Tapni vozovnico: Publit skrije vožnje, ki jih ne pokriva.",
+      "new": "Tapni časovno vozovnico, da Publit skrije vožnje, za katere ne velja.",
+      "reason": "Geltungsbereich",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a text on the ticket and choose what it is.",
+      "old": "Tapni besedilo na vozovnici in izberi, kaj je.",
+      "new": "Tapni besedilo na vozovnici in izberi ustrezno polje.",
+      "reason": "Feldzuordnung",
+      "context": "TicketFieldMapper:21"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the field to try it.",
+      "old": "Tapni polje, da preizkusiš.",
+      "new": "Tapni polje, da ga preizkusiš.",
+      "reason": "Fehlendes Objekt",
+      "context": "GuidedTour:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Tapni legendo zemljevida, da jo odpreš.",
+      "new": "Tapni gumb za prikaz zemljevida.",
+      "reason": "Schaltfläche statt Legende",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap to follow this ride as a Live Trip.",
+      "old": "Tapni, da tej vožnji slediš kot potovanju v živo.",
+      "new": "Tapni za začetek spremljanja te vožnje v realnem času.",
+      "reason": "Fahrtbegleitung",
+      "context": "AutoRideDetector:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tell us what went wrong. Version and device are filled in for you.",
+      "old": "Povej nam, kaj je šlo narobe. Različica in naprava sta izpolnjeni samodejno.",
+      "new": "Povej nam, kaj je šlo narobe. Podatki o različici in napravi se izpolnijo samodejno.",
+      "reason": "Automatisch ausgefüllte Felder",
+      "context": "SettingsView:187"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Testers asked",
+      "old": "Preizkuševalci so vprašali",
+      "new": "Na željo preizkuševalcev",
+      "reason": "Wunsch statt Frage",
+      "context": "ReleaseStoryView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "Zemljevid V bližini povsod",
+      "new": "Zemljevid z zavihka »V bližini« povsod",
+      "reason": "UI-Verweis",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The blue dot shows the way you face with a soft beam again, on every map.",
+      "old": "Modra pika spet pokaže smer, v katero gledaš, z mehkim žarkom, na vsakem zemljevidu.",
+      "new": "Modra pika na vseh zemljevidih spet z blagim svetlobnim snopom kaže, kam gledaš.",
+      "reason": "Wortstellung",
+      "context": "Notes95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The calendar entry links back to this trip with its live status.",
+      "old": "Vnos v koledarju vodi nazaj na to potovanje z njegovim stanjem v živo.",
+      "new": "Povezava v koledarju odpre to potovanje in prikaže njegovo trenutno stanje.",
+      "reason": "Fahrtstatus",
+      "context": "TripActions:143"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Pogled mesta mirno prikaže vse avtobuse v ozadju. Kraji brez podatkov o voznem redu povedo, kaj manjka.",
+      "new": "V mestnem pogledu so vsi avtobusi prikazani nemoteče v ozadju. Pri krajih brez voznega reda vidiš, kateri podatki manjkajo.",
+      "reason": "Personifizierung entfernt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The coloured blocks are rides. Thin grey sections are walking; dotted gaps are waiting between legs.",
+      "old": "Barvni bloki so vožnje. Tanki sivi odseki so hoja; pikčaste vrzeli so čakanje med deli.",
+      "new": "Barvni bloki označujejo vožnje, tanke sive črte pešpoti, pikčaste črte pa čakanje med odseki.",
+      "reason": "Erklärung der Zeitachse",
+      "context": "ConnectionGuideView:18"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The connection could not be loaded. Check your connection and try again.",
+      "old": "Povezave ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.",
+      "new": "Povezave ni bilo mogoče naložiti. Preveri internetno povezavo in poskusi znova.",
+      "reason": "Verkehr und Internet unterschieden",
+      "context": "ItineraryDetailView:442"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The copy and its original are removed from this iPhone.",
+      "old": "Kopija in izvirnik sta odstranjena s tega iPhona.",
+      "new": "Kopija in izvirnik bosta odstranjena s tega iPhona.",
+      "reason": "Bevorstehendes Löschen",
+      "context": "PassDetailView:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The latest you can leave and still get there tonight.",
+      "old": "Najpozneje, ko lahko odideš in nocoj še prispeš.",
+      "new": "Najpoznejši možni odhod, da še nocoj prispeš na cilj.",
+      "reason": "Späteste Abfahrt",
+      "context": "PlanView:144"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Potovanje v živo prikaže tvoj peron, vrstica pa pove, kako sveži so časi.",
+      "new": "Med spremljanjem potovanja vidiš svoj peron in podatek o zadnji posodobitvi časov.",
+      "reason": "Aktualität statt frische Zeiten",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Zemljevid zapolni zaslon, odhodi pa so na plošči, ki jo povlečeš gor, z »Kam zdaj?« vedno na vrhu. Izklopljeno: samo seznam.",
+      "new": "Zemljevid zapolni zaslon. Odhode vidiš na plošči, ki jo povlečeš navzgor. »Kam zdaj?« je vedno na vrhu. Če možnost izklopiš, vidiš samo seznam.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The operator publishes no ticket link. Link your ticket app in Settings → Ticket apps.",
+      "old": "Prevoznik ne objavlja povezave do vozovnic. Svojo aplikacijo za vozovnice poveži v Nastavitve → Aplikacije za vozovnice.",
+      "new": "Prevoznik ne objavlja povezave za nakup vozovnic. Povezavo do svoje aplikacije za vozovnice dodaj pod »Nastavitve → Aplikacije za vozovnice«.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The prices have expired. Please check them again.",
+      "old": "Cene so potekle. Ponovno jih preveri.",
+      "new": "Cene ne veljajo več. Preveri jih znova.",
+      "reason": "Preise verfallen nicht wörtlich",
+      "context": "TicketShop:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Vožnja tam ne ustavi pravočasno, zato je prikazana druga pot tja.",
+      "new": "Vozilo tja ne prispe pravočasno, zato je prikazana druga pot.",
+      "reason": "Vozilo statt vožnja",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The sections after this one are planned again from when you arrive.",
+      "old": "Odseki za tem se znova načrtujejo od tvojega prihoda.",
+      "new": "Publit preostale odseke znova načrtuje glede na čas tvojega prihoda.",
+      "reason": "Ankunft als Grundlage",
+      "context": "SectionPlanSectionViews:309"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The vehicle's trip could not be loaded.",
+      "old": "Potovanja vozila ni bilo mogoče naložiti.",
+      "new": "Podatkov o vožnji tega vozila ni bilo mogoče naložiti.",
+      "reason": "Vožnja statt Reise des Fahrzeugs",
+      "context": "RideCheckRow:50"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to here stays as it is. Only ways you can still reach are listed.",
+      "old": "Pot do sem ostane, kot je. Navedene so samo poti, ki jih še lahko dosežeš.",
+      "new": "Pot do sem ostane enaka. Prikazane so le povezave, ki jih še lahko ujameš.",
+      "reason": "Anschluss erreichen",
+      "context": "LegChangeView:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Pot do vožnje ostane, kot je. Od novega postajališča Publit išče pot naprej.",
+      "new": "Pot do začetka te vožnje ostane enaka. Z novega postajališča Publit poišče nadaljevanje poti.",
+      "reason": "Start der Fahrt",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Their copies and originals are removed from this iPhone.",
+      "old": "Njihove kopije in izvirniki so odstranjeni s tega iPhona.",
+      "new": "Njihove kopije in izvirniki bodo odstranjeni s tega iPhona.",
+      "reason": "Bevorstehendes Löschen",
+      "context": "PassArchiveView:46"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "There are new timetables every week. Publit updates downloaded countries by itself on Wi-Fi.",
+      "old": "Vsak teden so na voljo novi vozni redi. Publit prenesene države prek Wi-Fi-ja posodobi sam.",
+      "new": "Novi vozni redi so na voljo vsak teden. Publit prek omrežja Wi-Fi samodejno posodablja prenesene vozne rede za izbrane države.",
+      "reason": "Fahrpläne statt Länder",
+      "context": "OfflineTimetablesView:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Third",
+      "old": "Tretji",
+      "new": "Tretja",
+      "reason": "Ordnungszahl passend zum weiblichen Begriff für den Kurzbefehl im Widget",
+      "context": "ShortcutsWidget:17"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Ta povezava ni več dosegljiva.",
+      "new": "Te povezave ni več mogoče ujeti.",
+      "reason": "Anschluss erreichen",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection is already over. Plan again for a new one.",
+      "old": "Ta povezava je že končana. Načrtuj znova za novo.",
+      "new": "Ta povezava je že mimo. Za novo povezavo znova načrtuj pot.",
+      "reason": "Unvollständige Aufforderung",
+      "context": "TripStatus:177"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This departure has already left.",
+      "old": "Ta odhod je že odpeljal.",
+      "new": "Vozilo je že odpeljalo.",
+      "reason": "Fahrzeug statt Abfahrt",
+      "context": "TripView:236"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This is a comparison, not live progress. Check the departure times, line names and change warnings.",
+      "old": "To je primerjava, ne napredek v živo. Preveri čase odhodov, imena linij in opozorila o prestopih.",
+      "new": "To je primerjava, ne prikaz poteka potovanja v realnem času. Preveri čase odhodov, imena linij in opozorila o prestopih.",
+      "reason": "Echtzeit",
+      "context": "ConnectionGuideView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This ticket is shown on another phone or in the browser. Bring it here to show it on this iPhone; the other copy then stops counting.",
+      "old": "Ta vozovnica je prikazana na drugem telefonu ali v brskalniku. Prenesi jo sem, da jo prikažeš na tem iPhonu; druga kopija potem ne šteje več.",
+      "new": "Ta vozovnica je prikazana na drugem telefonu ali v brskalniku. Če jo želiš prikazati na tem iPhonu, jo prenesi sem. Druga kopija nato ne bo več veljavna.",
+      "reason": "Ungültigkeit eindeutig",
+      "context": "AccountViews:359"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tight change at %@ (%lld min)",
+      "old": "Tesen prestop na %@ (%lld min)",
+      "new": "Malo časa za prestop na postajališču %@ (%lld min)",
+      "reason": "Knappe Umstiegszeit",
+      "context": "TransferRisk:18"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Times marked live come from the operator's real-time feed; all others are timetable times.",
+      "old": "Časi, označeni kot v živo, prihajajo iz prevoznikovega vira v realnem času; vsi drugi so časi iz voznega reda.",
+      "new": "Čase z oznako »V živo« prevoznik posreduje v realnem času. Vsi drugi časi so iz voznega reda.",
+      "reason": "Abzeichen und Echtzeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Timetable times · no live data",
+      "old": "Časi iz voznega reda · brez podatkov v živo",
+      "new": "Časi po voznem redu · brez podatkov v realnem času",
+      "reason": "Echtzeit",
+      "context": "LiveFreshnessLine:98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "To find the ride, Publit asks the timetable server for departures near a rounded position (about 100 m), as for Nearby.",
+      "old": "Da najde vožnjo, Publit strežnik voznega reda vpraša za odhode blizu zaokroženega položaja (približno 100 m), kot pri V bližini.",
+      "new": "Za iskanje vožnje Publit pošlje strežniku z voznimi redi poizvedbo o odhodih v bližini tvoje približne lokacije (na okoli 100 m natančno), tako kot na zavihku »V bližini«.",
+      "reason": "Datenfluss und UI-Verweis",
+      "context": "RideDetectionSettings:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Touch and hold the widget, then Edit Widget.",
+      "old": "Pridrži pripomoček, nato Uredi pripomoček.",
+      "new": "Pridrži gradnik in izberi »Uredi gradnik«.",
+      "reason": "Apple-Terminologie",
+      "context": "DeparturesWidget:100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Vlaki in linije so videti kot na postaji: S-Bahn modro, Railjeti rdeče, zemljevid pa se ujema z oznako.",
+      "new": "Vlaki in linije so enakih barv kot na postaji: S-Bahn je modre barve, vlaki Railjet pa rdeče. Barve na zemljevidu se ujemajo z oznakami.",
+      "reason": "Kongruenz der Farbangaben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains, and buses and trams where reported: delays, cancellations, construction work",
+      "old": "Vlaki ter avtobusi in tramvaji, kjer so sporočeni: zamude, odpovedi, gradbena dela",
+      "new": "Zamude, odpovedi in gradbena dela za vlake ter, kjer so podatki na voljo, za avtobuse in tramvaje",
+      "reason": "Meldungen statt gemeldeter Fahrzeuge",
+      "context": "LiveSourcesView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Poti, ki jih pogosto opravite, se prikažejo v Shranjenem kot redna pot za nastavitev. Ostane v vaši napravi.",
+      "new": "Na zavihku »Shranjeno« lahko poti, ki jih pogosto opravljaš, nastaviš kot vsakodnevne poti. Podatki ostanejo na tvoji napravi.",
+      "reason": "Du-Anrede und Pendelstrecke",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Potovanja, linije in postaje prikažejo tebe s smerjo, postajališča z imeni in gumb za lokacijo.",
+      "new": "Na zemljevidih potovanj, linij in postaj vidiš svojo lokacijo, smer pogleda, imena postajališč in gumb za lokacijo.",
+      "reason": "Blickrichtung",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on Learn from my trips and Publit learns how long your changes take, on your iPhone only.",
+      "old": "Vklopi Uči se iz mojih potovanj in Publit se nauči, koliko trajajo tvoji prestopi, samo na tvojem iPhonu.",
+      "new": "Vklopi »Uči se iz mojih potovanj«, da Publit ugotovi, koliko časa potrebuješ za prestope. To počne samo na tvojem iPhonu.",
+      "reason": "UI-Verweis",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on Live Activities for Publit in Settings to follow it on the lock screen.",
+      "old": "V Nastavitvah vklopi Live Activities za Publit, da mu slediš na zaklenjenem zaslonu.",
+      "new": "V Nastavitvah za Publit vklopi dejavnosti v živo, da lahko spremljaš potovanje na zaklenjenem zaslonu.",
+      "reason": "Apple-Terminologie",
+      "context": "TripActions:231"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on calendar suggestions and Publit offers routes to your next events that arrive a few minutes early.",
+      "old": "Vklopi predloge iz koledarja in Publit ponudi poti do tvojih naslednjih dogodkov, ki prispejo nekaj minut prej.",
+      "new": "Vklopi predloge iz koledarja. Publit ti bo predlagal povezave, s katerimi na prihajajoče dogodke prispeš nekaj minut prej.",
+      "reason": "Fahrgast statt Termin kommt an",
+      "context": "Notes97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Do dve uri prej Publit poišče povezavo: »Odpravite se ob …« deset minut pred odhodom in obvestilo, če zamuja ali je odpovedana. Ostane v vaši napravi.",
+      "new": "Publit poišče povezavo do dve uri vnaprej. Deset minut pred odhodom prejmeš opomnik »Odidi ob …«, ob zamudi ali odpovedi pa obvestilo. Podatki ostanejo na tvoji napravi.",
+      "reason": "Du-Anrede und passender Meldungstext",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Upcoming events with a place appear in Plan, in the destination search and in Nearby, with routes that arrive a few minutes early. Your calendar is read on this device only; a place is looked up only when you open its route.",
+      "old": "Prihajajoči dogodki s krajem se prikažejo v Načrtuj, v iskanju cilja in v V bližini, s potmi, ki prispejo nekaj minut prej. Tvoj koledar se bere samo na tej napravi; kraj se poišče šele, ko odpreš njegovo pot.",
+      "new": "Na zavihkih »Načrtuj« in »V bližini« ter pri iskanju cilja vidiš prihajajoče dogodke z navedeno lokacijo in povezave, s katerimi prispeš nekaj minut prej. Publit koledar prebere samo na tej napravi. Lokacijo poišče šele, ko odpreš pot do dogodka.",
+      "reason": "Doppelte Präposition und Datenfluss"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Upcoming events with a place appear in Plan, in the destination search and in Nearby, with routes that arrive a few minutes early. Your calendar is read on your iPhone only; a place is looked up only when you open its route.",
+      "old": "Prihajajoči dogodki s krajem se prikažejo v Načrtuj, v iskanju cilja in v V bližini, s potmi, ki prispejo nekaj minut prej. Tvoj koledar se bere samo na tvojem iPhonu; kraj se poišče šele, ko odpreš njegovo pot.",
+      "new": "Na zavihkih »Načrtuj« in »V bližini« ter pri iskanju cilja vidiš prihajajoče dogodke z navedeno lokacijo in povezave, s katerimi prispeš nekaj minut prej. Publit koledar prebere samo na tvojem iPhonu. Lokacijo poišče šele, ko odpreš pot do dogodka.",
+      "reason": "Doppelte Präposition und Datenfluss",
+      "context": "CalendarSuggestionViews:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Updating live layer…",
+      "old": "Posodabljam plast v živo …",
+      "new": "Posodabljam prikaz v realnem času …",
+      "reason": "Kartendarstellung",
+      "context": "StationMapView:548"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Uses your location during the ride, also with the screen locked, so the alert comes on time even when the vehicle is early or late. Without a reliable location it comes about two minutes before the arrival. The location stays on your iPhone.",
+      "old": "Med vožnjo uporablja tvojo lokacijo, tudi pri zaklenjenem zaslonu, zato opozorilo pride pravočasno, tudi ko vozilo prehiteva ali zamuja. Brez zanesljive lokacije pride približno dve minuti pred prihodom. Lokacija ostane na tvojem iPhonu.",
+      "new": "Med vožnjo uporablja tvojo lokacijo tudi pri zaklenjenem zaslonu, da te pravočasno opozori, tudi če vozilo vozi pred voznim redom ali zamuja. Če lokacija ni zanesljiva, prejmeš opozorilo približno dve minuti pred prihodom. Lokacija ostane na tvojem iPhonu.",
+      "reason": "Vorzeitig statt Überholen",
+      "context": "SettingsView:376"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Dunaj in vozovnica vsake zvezne dežele uporabljajo samo vožnje v svoji regiji.",
+      "new": "Pri vozovnicah VOR, za Dunaj in za posamezne zvezne dežele se upoštevajo samo vožnje na območju veljavnosti vozovnice.",
+      "reason": "Geltungsbereich",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Vehicle positions are estimated from live departure times.",
+      "old": "Položaji vozil so ocenjeni iz časov odhodov v živo.",
+      "new": "Ocena položaja vozil temelji na podatkih o odhodih v realnem času.",
+      "reason": "Echtzeit",
+      "context": "LinesView:212"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Very tight change",
+      "old": "Zelo tesen prestop",
+      "new": "Zelo malo časa za prestop",
+      "reason": "Knappe Umstiegszeit",
+      "context": "LiveTripChanges:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Very tight change at %@",
+      "old": "Zelo tesen prestop na %@",
+      "new": "Zelo malo časa za prestop na postajališču %@",
+      "reason": "Knappe Umstiegszeit",
+      "context": "TransferRisk:17"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wait",
+      "old": "Počakaj",
+      "new": "Čakanje",
+      "reason": "Legende statt Handlungsanweisung",
+      "context": "ConnectionGuideView:66"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Walk faster to make it.",
+      "old": "Hodi hitreje, da ujameš.",
+      "new": "Pohiti, da ujameš zvezo.",
+      "reason": "Fehlendes Objekt",
+      "context": "LiveTripView:461"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Walking navigation fixed",
+      "old": "Peš navigacija popravljena",
+      "new": "Navigacija za pešce je popravljena",
+      "reason": "Fußgängernavigation",
+      "context": "Notes90"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Walking navigation works again.",
+      "old": "Peš navigacija spet deluje.",
+      "new": "Navigacija za pešce spet deluje.",
+      "reason": "Fußgängernavigation"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Opozorilo, preden se prestop podre",
+      "new": "Pravočasno opozorilo, če kaže, da boš zamudil zvezo",
+      "reason": "Anschlussverlust statt einstürzendem Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Ko je vožnja odpovedana, prestop verjetno ne bo uspel ali potovanje zamuja, Publit poišče boljšo pot od naslednjih postajališč in vam pove, kdaj prispete.",
+      "new": "Če je naslednja vožnja odpovedana, če kaže, da ne boš mogel prestopiti, ali če zamujaš, Publit poišče boljšo pot z naslednjih postajališč in ti pove, kdaj lahko prispeš na cilj.",
+      "reason": "Du-Anrede",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When you set off in a bus or train, Publit suggests following that ride as a Live Trip, without planning it. It uses Motion & Fitness and, to notice it with Publit closed, location “Always” (visits and large moves only, no GPS in the background). With “While using” it checks when you open Publit. Worked out on your iPhone; nothing is recorded.",
+      "old": "Ko se odpelješ z avtobusom ali vlakom, Publit predlaga, da tej vožnji slediš kot potovanju v živo, brez načrtovanja. Uporablja Gibanje in telesna pripravljenost ter, da to opazi pri zaprtem Publitu, lokacijo »Vedno« (samo obiski in večji premiki, brez GPS v ozadju). Z »Med uporabo« preveri, ko odpreš Publit. Izračunano na tvojem iPhonu; nič se ne beleži.",
+      "new": "Ko se odpelješ z avtobusom ali vlakom, ti Publit predlaga spremljanje vožnje v realnem času brez predhodnega načrtovanja. Za to uporablja podatke o gibanju in telesni pripravljenosti. Da zazna vožnjo tudi pri zaprti aplikaciji, potrebuje dostop do lokacije »Vedno« (samo obiski in večji premiki, brez GPS v ozadju). Pri nastavitvi »Med uporabo« vožnjo preveri ob odprtju aplikacije. Podatke obdela na tvojem iPhonu in ničesar ne beleži.",
+      "reason": "Berechtigungen und Echtzeit",
+      "context": "RideDetectionSettings:22"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When you travel",
+      "old": "Ko potuješ",
+      "new": "Kdaj potuješ",
+      "reason": "Fragewort statt Konjunktion",
+      "context": "TravelStatsSections:229"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Where Transitous has no live times, Publit also asks ÖBB, Wiener Linien, search.ch (Switzerland), regional networks in Germany (VRR, VBB, RMV, VBN, NAH.SH, VRN), ACTV (Venice), SL (Stockholm) and TfL (London, Powered by TfL Open Data) about delays, cancellations and disruptions. They only get the stop, line and time of a ride.",
+      "old": "Kjer Transitous nima časov v živo, Publit vpraša tudi ÖBB, Wiener Linien, search.ch (Švica), regionalna omrežja v Nemčiji (VRR, VBB, RMV, VBN, NAH.SH, VRN), ACTV (Benetke), SL (Stockholm) in TfL (London, Powered by TfL Open Data) o zamudah, odpovedih in motnjah. Dobijo samo postajališče, linijo in čas vožnje.",
+      "new": "Kjer Transitous ne zagotavlja podatkov v realnem času, Publit o zamudah, odpovedih in motnjah poizve tudi pri naslednjih virih: ÖBB, Wiener Linien, search.ch (Švica), regionalna omrežja v Nemčiji (VRR, VBB, RMV, VBN, NAH.SH, VRN), ACTV (Benetke), SL (Stockholm) in TfL (London, Powered by TfL Open Data). Prejmejo samo podatke o postajališču, liniji in času vožnje.",
+      "reason": "Echtzeit und Datenfluss",
+      "context": "SettingsView:637"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Which page is the ticket?",
+      "old": "Katera stran je vozovnica?",
+      "new": "Na kateri strani je vozovnica?",
+      "reason": "Seite mit Fahrkarte",
+      "context": "PassImportView:273"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "While Publit follows your started trip, the lock screen and Dynamic Island keep showing delays, platforms and the next stop.",
+      "old": "Medtem ko Publit sledi tvojemu začetemu potovanju, zaklenjeni zaslon in Dynamic Island še naprej prikazujeta zamude, perone in naslednje postajališče.",
+      "new": "Med spremljanjem potovanja sta na zaklenjenem zaslonu in v območju Dynamic Island ves čas prikazana tvoj peron in naslednje postajališče, vidiš pa tudi zamude.",
+      "reason": "Fahrtbegleitung",
+      "context": "Notes112"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Widgets and complications",
+      "old": "Pripomočki in zapleti",
+      "new": "Gradniki in komplikacije",
+      "reason": "Apple-Begriffe statt Probleme",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wishes not reachable",
+      "old": "Želje niso dosegljive",
+      "new": "Seznam želja ni dosegljiv",
+      "reason": "Liste statt Wünsche",
+      "context": "WishesView:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "Z »Prihod do« Načrtuj ne prikaže več poti, ki vodi od cilja nazaj na začetek.",
+      "new": "Če izbereš »Prihod do«, se na zavihku »Načrtuj« ne prikaže več pot od cilja nazaj do izhodišča.",
+      "reason": "UI-Verweis",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Within %lld km",
+      "old": "V %lld km",
+      "new": "V krogu %lld km",
+      "reason": "Suchradius",
+      "context": "AreaPlanViews:16"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Without GPS (underground, in tunnels) the motion sensors count the stops the vehicle makes, checked against the timetable. Such a position is marked “Estimated”.",
+      "old": "Brez GPS (pod zemljo, v predorih) senzorji gibanja štejejo postanke vozila, preverjeno z voznim redom. Takšen položaj je označen z »Ocenjeno«.",
+      "new": "Brez signala GPS (pod zemljo ali v predorih) Publit s tipali gibanja šteje postanke vozila in jih primerja z voznim redom. Tako določen položaj ima oznako »Ocenjeno«.",
+      "reason": "Abgleich verständlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Without the tab, your tickets are in Settings → Tickets.",
+      "old": "Brez zavihka so tvoje vozovnice v Nastavitve → Vozovnice.",
+      "new": "Če zavihek izklopiš, najdeš vozovnice pod »Nastavitve → Vozovnice«.",
+      "reason": "UI-Verweis",
+      "context": "SettingsView:349"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You asked",
+      "old": "Vprašali ste",
+      "new": "Na vašo željo",
+      "reason": "Wunsch statt Frage",
+      "context": "ReleaseStoryView:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Vidiš, kdaj časi v živo niso ažurni.",
+      "new": "Vidiš, kdaj podatki v realnem času niso več ažurni.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You pay on Stripe's secure page (card, Apple Pay). The ticket is bound to this iPhone and shows a live code.",
+      "old": "Plačaš na varni strani Stripe (kartica, Apple Pay). Vozovnica je vezana na ta iPhone in prikaže kodo v živo.",
+      "new": "Plačaš na varni strani Stripe (s kartico ali storitvijo Apple Pay). Vozovnica je vezana na ta iPhone in prikazuje dinamično kodo.",
+      "reason": "Dynamischer Ticketcode",
+      "context": "AccountViews:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You seem to be on another %@ than the planned one.",
+      "old": "Zdi se, da si na drugem %@ kot načrtovanem.",
+      "new": "Kaže, da si na liniji %@ izbral drug odhod od načrtovanega.",
+      "reason": "Linienname ist kein Fahrzeugtyp",
+      "context": "RideCheck:269"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You seem to be on another vehicle than %@: you are away from its route.",
+      "old": "Zdi se, da si na drugem vozilu kot %@: oddaljen si od njegove trase.",
+      "new": "Zdi se, da nisi v vozilu %@, saj si zunaj njegove trase.",
+      "reason": "Im Fahrzeug",
+      "context": "RideCheck:267"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Tako ste se peljali %lld dni, običajno s prihodom do %@. Publit vam lahko pove, kdaj se odpraviti in kdaj zamuja.",
+      "new": "Število dni, ko si opravil to pot: %lld. Običajno prispeš do %@. Publit ti lahko sporoči, kdaj moraš na pot, in te opozori na zamude.",
+      "reason": "Du-Anrede und Zahl",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "Tvoj %@ je shranjen v Vozovnice.",
+      "new": "Shranjeno na zavihku »Vozovnice«: %@.",
+      "reason": "Genusneutraler Platzhalter",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "Tvoj Deutschlandticket je shranjen v Vozovnice.",
+      "new": "Tvoj Deutschlandticket je shranjen na zavihku »Vozovnice«.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your account, its saved places and routes are deleted for good. Tickets you bought stay valid on the phone that shows them.",
+      "old": "Tvoj račun ter shranjeni kraji in poti so trajno izbrisani. Kupljene vozovnice ostanejo veljavne na telefonu, ki jih prikazuje.",
+      "new": "Tvoj račun ter v njem shranjeni kraji in poti bodo trajno izbrisani. Kupljene vozovnice bodo še naprej veljale na telefonu, na katerem so prikazane.",
+      "reason": "Bevorstehendes Löschen",
+      "context": "AccountViews:138"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Vaš prestop v %@ verjetno ne bo uspel",
+      "new": "Prestop na postajališču %@ verjetno ne bo uspel",
+      "reason": "Du-Anrede",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Tvoj prestop na %@ morda ne bo uspel.",
+      "new": "Prestop na postajališču %@ morda ne bo uspel.",
+      "reason": "Wie Warnhinweis",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Tvoja pot na delo pod nadzorom.",
+      "new": "Pregled tvoje vsakodnevne poti.",
+      "reason": "Pendelstrecke statt Überwachung",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "Vaša povezava v %@ je odpovedana",
+      "new": "Zveza na postajališču %@ je odpovedana",
+      "reason": "Anschluss und Du-Anrede",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "Tvoja povezava na %@ je odpovedana, tapni za druge poti",
+      "new": "Zveza na postajališču %@ je odpovedana – tapni za druge poti",
+      "reason": "Anschluss",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Tvoja povezava na %@ je malo verjetna, alternativ: %lld",
+      "new": "Na postajališču %@ bo verjetno zmanjkalo časa za prestop. Druge možnosti: %lld",
+      "reason": "Kein männliches Partizip für den Fahrgast. Die Anzahl kann auch 1 oder 2 sein.",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Tvoja povezava na %@ je malo verjetna, tapni za druge poti",
+      "new": "Zveze na postajališču %@ verjetno ne boš ujel – tapni za druge poti",
+      "reason": "Anschluss",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your delays appear here once a trip with live times has arrived.",
+      "old": "Tvoje zamude se prikažejo tukaj, ko prispe potovanje s časi v živo.",
+      "new": "Tvoje zamude se prikažejo tukaj po koncu potovanja s podatki v realnem času.",
+      "reason": "Echtzeit",
+      "context": "LostTimeSection:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Tvoja vožnja ostane na zaklenjenem zaslonu in na Apple Watch, opozorilo pa pride postajališče pred tvojim.",
+      "new": "Vožnja je prikazana na zaklenjenem zaslonu in uri Apple Watch. Opozorilo prejmeš eno postajališče pred izstopom.",
+      "reason": "Ausstieg eindeutig"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "Tvoja statistika in tvoje leto v pregledu, izračunano na tvoji napravi.",
+      "new": "Publit pripravi tvojo statistiko in pregled leta na tvoji napravi.",
+      "reason": "Kongruenz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets go to your paired Apple Watch only, so you can show the code on your wrist. Turn this off to keep them on the iPhone.",
+      "old": "Tvoje vozovnice gredo samo na tvoj seznanjeni Apple Watch, da lahko kodo pokažeš na zapestju. Izklopi to, da ostanejo na iPhonu.",
+      "new": "Tvoje vozovnice se prenesejo samo na seznanjeno uro Apple Watch, da lahko kodo pokažeš na zapestju. Če želiš vozovnice obdržati samo na iPhonu, izklopi to možnost.",
+      "reason": "Kongruenz und Übertragung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Tvoje vozovnice, vgrajene.",
+      "new": "Tvoje vozovnice kar v aplikaciji.",
+      "reason": "Verfügbarkeit statt Einbau"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Tvoje potovanje v ploščicah, vsak avtobus na zemljevidu in linije v svojih barvah. Večina je prišla iz tvojih povratnih informacij. Hvala.",
+      "new": "Prikaz potovanja na ploščicah, vsi avtobusi na zemljevidu in linije v svojih barvah. Večina novosti je nastala na podlagi tvojih predlogov. Hvala.",
+      "reason": "UI-Bezug"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Tvoja vožnja v ploščicah, vsak avtobus na zemljevidu, linije v lastnih barvah in tvoja lastna statistika. Večina je prišla iz vaših odzivov. Hvala.",
+      "new": "Prikaz potovanja na ploščicah, vsi avtobusi na zemljevidu, linije v svojih barvah in tvoja statistika. Večina novosti je nastala na podlagi vaših predlogov. Hvala.",
+      "reason": "UI-Bezug"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles.",
+      "old": "Tvoje potovanje v ploščicah.",
+      "new": "Tvoje potovanje na ploščicah.",
+      "reason": "Präposition"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Tvoje potovanje zdaj sledi %1$@, ki je odpeljal ob %2$@. Prihod: %3$@.",
+      "new": "Publit zdaj spremlja vožnjo %1$@ z odhodom ob %2$@. Prihod: %3$@.",
+      "reason": "Genusunabhängiger Linienname",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip runs %lld min late",
+      "old": "Vaše potovanje zamuja %lld min",
+      "new": "Tvoje potovanje zamuja %lld min",
+      "reason": "Du-Anrede",
+      "context": "Reroute:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your way out",
+      "old": "Tvoj izhod ven",
+      "new": "Tvoja pot do izhoda",
+      "reason": "Tautologie",
+      "context": "Notes98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Pomanjšaj, da vidiš železniško omrežje in daljinske vlake v živo čez meje. Nastavitve → Zemljevid izklopi linije ali vozila.",
+      "new": "Pomanjšaj zemljevid za prikaz železniškega omrežja in čezmejnih daljinskih vlakov v realnem času. Linije ali vozila skriješ pod »Nastavitve → Zemljevid«.",
+      "reason": "Echtzeit und UI-Verweis",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "asked by you",
+      "old": "vprašal si ti",
+      "new": "na vašo željo",
+      "reason": "Wunsch statt Frage",
+      "context": "ReleaseStoryView:105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "at %@ %@",
+      "old": "ob %@ %@",
+      "new": "%@ ob %@",
+      "reason": "Beliebiges Ziel vor Uhrzeit",
+      "context": "TripStatus:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "level %@",
+      "old": "nivo %@",
+      "new": "etaža %@",
+      "reason": "Ebenenbegriff",
+      "context": "WalkGuide:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "on board",
+      "old": "na vozilu",
+      "new": "v vozilu",
+      "reason": "Im Fahrzeug",
+      "context": "TravelStatsSections:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "platform %@",
+      "old": "peron %@",
+      "new": "Peron %@",
+      "reason": "Automatischer Gleisbegriff",
+      "context": "RideDeparture:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "timetable time, no live data",
+      "old": "čas iz voznega reda, brez podatkov v živo",
+      "new": "čas po voznem redu, brez podatkov v realnem času",
+      "reason": "Echtzeit",
+      "context": "DepartureRow:163"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "»Že sedim notri« najde tvoje vozilo, tudi ko zamuja.",
+      "new": "Možnost »Sem že v vozilu« najde tvoje vozilo, tudi ko zamuja.",
+      "reason": "Bezug zur Schaltfläche"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Next departures in ${applicationName}",
+      "old": "Naslednji odhodi v ${applicationName}",
+      "new": "Naslednji odhodi v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Next departures at ${stop} in ${applicationName}",
+      "old": "Naslednji odhodi na ${stop} v ${applicationName}",
+      "new": "Naslednji odhodi na postajališču ${stop} v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Departures at ${stop} in ${applicationName}",
+      "old": "Odhodi na ${stop} v ${applicationName}",
+      "new": "Odhodi na postajališču ${stop} v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me home with ${applicationName}",
+      "old": "Pelji me domov z ${applicationName}",
+      "new": "Pelji me domov z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route home in ${applicationName}",
+      "old": "Pot domov v ${applicationName}",
+      "new": "Pot domov v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to work in ${applicationName}",
+      "old": "Pot v službo v ${applicationName}",
+      "new": "Pot v službo v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Show my ticket in ${applicationName}",
+      "old": "Pokaži mojo vozovnico v ${applicationName}",
+      "new": "Pokaži mojo vozovnico v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to ${place} in ${applicationName}",
+      "old": "Pot do ${place} v ${applicationName}",
+      "new": "Pot do ${place} v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me to ${place} with ${applicationName}",
+      "old": "Pelji me do ${place} z ${applicationName}",
+      "new": "Pelji me do ${place} z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Stops near me in ${applicationName}",
+      "old": "Postajališča blizu mene v ${applicationName}",
+      "new": "Postajališča blizu mene v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Stops nearby in ${applicationName}",
+      "old": "Postajališča v bližini v ${applicationName}",
+      "new": "Postajališča v bližini v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route home with ${applicationName}",
+      "old": "Pot domov z ${applicationName}",
+      "new": "Pot domov z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to home with ${applicationName}",
+      "old": "Pot do doma z ${applicationName}",
+      "new": "Pot do doma z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Get me home with ${applicationName}",
+      "old": "Spravi me domov z ${applicationName}",
+      "new": "Spravi me domov z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "How do I get home with ${applicationName}",
+      "old": "Kako pridem domov z ${applicationName}",
+      "new": "Kako pridem domov z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Way home with ${applicationName}",
+      "old": "Pot domov s ${applicationName}",
+      "new": "Kako domov z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to work with ${applicationName}",
+      "old": "Pot v službo z ${applicationName}",
+      "new": "Pot v službo z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me to work with ${applicationName}",
+      "old": "Pelji me v službo z ${applicationName}",
+      "new": "Pelji me v službo z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "How do I get to work with ${applicationName}",
+      "old": "Kako pridem v službo z ${applicationName}",
+      "new": "Kako pridem v službo z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to ${place} with ${applicationName}",
+      "old": "Pot do ${place} z ${applicationName}",
+      "new": "Pot do ${place} z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "How do I get to ${place} with ${applicationName}",
+      "old": "Kako pridem do ${place} z ${applicationName}",
+      "new": "Kako pridem do ${place} z aplikacijo ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Departures near me in ${applicationName}",
+      "old": "Odhodi blizu mene v ${applicationName}",
+      "new": "Odhodi blizu mene v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Departures nearby in ${applicationName}",
+      "old": "Odhodi v bližini v ${applicationName}",
+      "new": "Odhodi v bližini v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "When is my next departure in ${applicationName}",
+      "old": "Kdaj je moj naslednji odhod v ${applicationName}",
+      "new": "Kdaj je moj naslednji odhod v aplikaciji ${applicationName}",
+      "reason": "Bezugswort für unveränderlichen Siri-Namen"
+    },
+    {
+      "file": "Sources/App/InfoPlist.xcstrings",
+      "key": "NSCalendarsFullAccessUsageDescription",
+      "old": "Publit bere prihajajoče dogodke s krajem, da predlaga poti do njih, samo če vklopiš predloge iz koledarja. Tvoj koledar ostane na tvojem iPhonu.",
+      "new": "Le če vklopiš predloge iz koledarja, Publit prebere prihajajoče dogodke z navedeno lokacijo in predlaga poti do njih. Koledar ostane na tvojem iPhonu.",
+      "reason": "Voraussetzung für Zugriff"
+    },
+    {
+      "file": "Sources/App/InfoPlist.xcstrings",
+      "key": "NSHealthShareUsageDescription",
+      "old": "Publit bere tvojo hitrost hoje in kolesarjenja iz Apple Zdravja, samo če vklopiš »Uporabi mojo hitrost hoje« ali »Uporabi mojo hitrost kolesarjenja«, da poti načrtujejo hojo, kolesarjenje in prestope po tvojem tempu. Ostane na tvojem iPhonu.",
+      "new": "Publit iz aplikacije Zdravje prebere hitrost hoje in kolesarjenja samo, če vklopiš »Uporabi mojo hitrost hoje« ali »Uporabi mojo hitrost kolesarjenja«. Tako hojo, kolesarjenje in prestope načrtuje v tvojem tempu. Podatki ostanejo na tvojem iPhonu.",
+      "reason": "Berechtigung und handelndes Subjekt"
+    },
+    {
+      "file": "Sources/App/InfoPlist.xcstrings",
+      "key": "NSHealthUpdateUsageDescription",
+      "old": "Publit ne piše v Apple Zdravje. Samo bere tvojo hitrost hoje, če vklopiš »Uporabi mojo hitrost hoje«.",
+      "new": "Publit v aplikacijo Zdravje ničesar ne zapisuje. Če vklopiš »Uporabi mojo hitrost hoje«, prebere le tvojo hitrost hoje.",
+      "reason": "App-Name"
+    },
+    {
+      "file": "Sources/App/InfoPlist.xcstrings",
+      "key": "NSLocationAlwaysAndWhenInUseUsageDescription",
+      "old": "Samo če vklopiš »Samodejno prepoznaj vožnje«: Publit opazi, ko zapustiš kraj in se odpelješ z avtobusom ali vlakom, tudi ko je Publit zaprt, in predlaga, da slediš tej vožnji. Uporablja samo obiske in večje premike, brez GPS v ozadju. Lokacija ostane na tvojem iPhonu.",
+      "new": "Če vklopiš »Samodejno prepoznaj vožnje«, Publit tudi pri zaprti aplikaciji zazna, ko zapustiš kraj in se odpelješ z avtobusom ali vlakom, ter ti predlaga spremljanje vožnje. Uporablja le podatke o obiskih in večjih premikih. V ozadju ne uporablja signala GPS. Lokacija ostane na tvojem iPhonu.",
+      "reason": "Berechtigung und Hintergrundbetrieb"
+    },
+    {
+      "file": "Sources/App/InfoPlist.xcstrings",
+      "key": "NSLocationWhenInUseUsageDescription",
+      "old": "Publit uporablja tvojo lokacijo, da prikaže odhode v bližini in načrtuje potovanja od tam, kjer si. Med začetim potovanjem ti pove tudi, kdaj izstopiti, tudi pri zaklenjenem zaslonu.",
+      "new": "Publit uporablja tvojo lokacijo za prikaz odhodov v bližini in načrtovanje poti s trenutne lokacije. Ko začneš potovanje, te tudi pri zaklenjenem zaslonu opozori, kdaj moraš izstopiti.",
+      "reason": "Doppeltes tudi"
+    },
+    {
+      "file": "Sources/App/InfoPlist.xcstrings",
+      "key": "NSMotionUsageDescription",
+      "old": "Publit bere tvojo hitrost hoje iz števca korakov, če vklopiš »Uporabi mojo hitrost hoje«, šteje postanke tvoje vožnje, ko ni GPS (pod zemljo), in opazi, da si se odpeljal z avtobusom ali vlakom, če vklopiš »Samodejno prepoznaj vožnje«. Ostane na tvojem iPhonu.",
+      "new": "Če vklopiš »Uporabi mojo hitrost hoje«, Publit iz števca korakov prebere tvojo hitrost hoje. Kadar ni signala GPS (pod zemljo), šteje postajališča. Če vklopiš »Samodejno prepoznaj vožnje«, zazna, kdaj se odpelješ z avtobusom ali vlakom. Podatki ostanejo na tvojem iPhonu.",
+      "reason": "Berechtigungen separat erklärt"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Feels like %@",
+      "old": "Občutek kot %@",
+      "new": "Občuteno trajanje: %@",
+      "reason": "Gewichtete Fahrzeit",
+      "context": "PlanScreenK:661"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Set Home and Work in Saved",
+      "old": "Nastavi Doma in Službo v Shranjeno",
+      "new": "Na zavihku »Shranjeno« nastavi domači in službeni naslov",
+      "reason": "UI-Verweis",
+      "context": "ShortcutsWidgetK:55"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Open a .pkpass file in Publit or add it under Tickets: its code and details are taken over as they are.",
+      "old": "Odpri datoteko .pkpass v Publitu ali jo dodaj pod Vozovnice: njena koda in podatki se prevzamejo, kot so.",
+      "new": "V Publitu odpri datoteko .pkpass ali jo dodaj na zavihku »Vozovnice«. Koda in podatki se prenesejo brez sprememb.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Shortcuts are also on the Nearby screen, in Plan and in the widget.",
+      "old": "Bližnjice so tudi na zaslonu V bližini, v Načrtuj in v pripomočku.",
+      "new": "Bližnjice so na voljo tudi na zavihkih »V bližini« in »Načrtuj« ter v pripomočku.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Way to the ticket",
+      "old": "Pot do vozovnice",
+      "new": "Pot do vstopne postaje",
+      "reason": "Zum Start des gebuchten Abschnitts",
+      "context": "TicketsScreenK:335"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "On from the ticket",
+      "old": "Naprej od vozovnice",
+      "new": "Naprej od izstopne postaje",
+      "reason": "Weiter ab dem Ziel des gebuchten Abschnitts",
+      "context": "TicketsScreenK:336"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Star a connection in Plan or a line in its direction; Saved opens them, and the way back, in one tap.",
+      "old": "Z zvezdico označi povezavo v Načrtuj ali linijo v njeni smeri; Shranjeno jih odpre, tudi pot nazaj, z enim tapom.",
+      "new": "Na zavihku »Načrtuj« z zvezdico označi povezavo ali pa označi linijo v izbrani smeri. Na zavihku »Shranjeno« z enim tapom odpreš shranjene povezave, linije ali pot nazaj.",
+      "reason": "UI-Verweis"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Pull the list in Nearby all the way down and let go: the station map opens.",
+      "old": "Povleci seznam v V bližini čisto navzdol in spusti: odpre se zemljevid postaj.",
+      "new": "Na zavihku »V bližini« povleci seznam čisto navzdol in ga spusti. Odpre se zemljevid postaj.",
+      "reason": "Doppelte Präposition"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Publit on your Wear OS watch gets the trip under way straight from this phone over Bluetooth, without Google services and without a server. Android asks for access to nearby devices; only your paired watch can read the trip, and only while one is under way.",
+      "old": "Publit na tvoji uri Wear OS dobi potovanje na poti neposredno s tega telefona prek Bluetootha, brez Googlovih storitev in brez strežnika. Android zahteva dostop do naprav v bližini; potovanje lahko bere samo tvoja seznanjena ura in samo, dokler poteka.",
+      "new": "Publit na uri Wear OS prejme podatke o trenutnem potovanju prek Bluetootha neposredno s tega telefona, brez Googlovih storitev in strežnika. Android zahteva dostop do naprav v bližini. Podatke lahko bere samo seznanjena ura in le med potovanjem.",
+      "reason": "Tautologie und Zugriffsrecht",
+      "context": "WatchLinkSettingsK:38"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also in the notification and on your watch.",
+      "old": "Začni pot in Publit ti sledi: zamude, peroni, prestopi in kje izstopiti, tudi v obvestilu in na tvoji uri.",
+      "new": "Začni pot in Publit te bo spremljal. Tudi v obvestilu in na uri vidiš podatke o zamudah, peronih, prestopih in mestu izstopa.",
+      "reason": "Begleitung statt Tracking",
+      "context": "GuidedTourK:119"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. The layers button on the map turns lines or vehicles off.",
+      "old": "Pomanjšaj, da vidiš železniško omrežje in daljinske vlake v živo čez meje. Gumb za plasti na zemljevidu izklopi linije ali vozila.",
+      "new": "Pomanjšaj zemljevid za prikaz železniškega omrežja in čezmejnih daljinskih vlakov v realnem času. Z gumbom za plasti na zemljevidu skriješ linije ali vozila.",
+      "reason": "Echtzeit und UI-Verweis",
+      "context": "ReleaseStoryK:176"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Bike routes plan at your pace, taken from Health Connect if you like.",
+      "old": "Kolesarske poti se načrtujejo po tvojem tempu, po želji iz Health Connect.",
+      "new": "Publit pri načrtovanju kolesarskih poti upošteva tvojo hitrost. Če želiš, jo pridobi iz aplikacije Health Connect.",
+      "reason": "Tempo aus App",
+      "context": "ReleaseStoryK:186"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Long-press Publit for Home, Work and your saved places.",
+      "old": "Dolgo pritisni Publit za Doma, Službo in tvoje shranjene kraje.",
+      "new": "Za prikaz domačega in službenega naslova ter shranjenih krajev pridrži ikono aplikacije Publit.",
+      "reason": "Geste und Kasus",
+      "context": "ReleaseStoryK:198"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "On a live trip, Publit warns when you seem to be on the wrong vehicle or ride past your stop.",
+      "old": "Na potovanju v živo Publit opozori, ko se zdi, da si na napačnem vozilu ali se pelješ mimo svojega postajališča.",
+      "new": "Če med spremljanjem potovanja kaže, da si v napačnem vozilu ali se pelješ mimo svojega postajališča, te Publit opozori.",
+      "reason": "Fahrtbegleitung",
+      "context": "ReleaseStoryK:199"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Shared route links from publit.eu open the connection.",
+      "old": "Deljene povezave do poti s publit.eu odprejo povezavo.",
+      "new": "Povezave do poti, ki jih deliš prek publit.eu, odprejo izbrano pot.",
+      "reason": "Link und Verbindung unterschieden",
+      "context": "ReleaseStoryK:195"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "This ticket is shown on another phone or in the browser. Bring it here to show it on this phone; the other copy then stops counting.",
+      "old": "Ta vozovnica je prikazana na drugem telefonu ali v brskalniku. Prenesi jo sem, da jo prikažeš na tem telefonu; druga kopija potem ne šteje več.",
+      "new": "Ta vozovnica je prikazana na drugem telefonu ali v brskalniku. Če jo želiš prikazati na tem telefonu, jo prenesi sem. Druga kopija nato ne bo več veljavna.",
+      "reason": "Ungültigkeit eindeutig",
+      "context": "AccountScreensK:360"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "You pay on Stripe's secure page (card, Google Pay). The ticket is bound to this phone and shows a live code.",
+      "old": "Plačaš na varni strani Stripe (kartica, Google Pay). Vozovnica je vezana na ta telefon in prikaže kodo v živo.",
+      "new": "Plačaš na varni strani Stripe (s kartico ali storitvijo Google Pay). Vozovnica je vezana na ta telefon in prikazuje dinamično kodo.",
+      "reason": "Dynamischer Ticketcode",
+      "context": "AccountScreensK:556"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "No hidden lines. Hide a line from a stop's menu in Nearby.",
+      "old": "Ni skritih linij. Linijo skriješ iz menija postajališča v V bližini.",
+      "new": "Ni skritih linij. Na zavihku »V bližini« lahko linijo skriješ v meniju postajališča.",
+      "reason": "Doppelte Präposition",
+      "context": "SettingsScreenK:325"
+    },
+    {
+      "file": "android/tools/strings-android.json",
+      "key": "Publit crashed",
+      "old": "Publit se je sesul",
+      "new": "Publit se je zrušil",
+      "reason": "Wie Diagnose",
+      "context": "PublitAppK:465"
+    },
+    {
+      "file": "android/app/src/main/res/values-sl/strings.xml",
+      "key": "widget_shortcuts_description",
+      "old": "Poti do Doma, Službe ali tvojih krajev z enim tapom.",
+      "new": "Z enim tapom načrtuj pot domov, v službo ali do svojih krajev.",
+      "reason": "Wie iOS"
+    },
+    {
+      "file": "android/wear/src/main/res/values-sl/strings.xml",
+      "key": "allow_location",
+      "old": "Dovoli lokacijo",
+      "new": "Dovoli dostop do lokacije",
+      "reason": "Zugriffsrecht"
+    },
+    {
+      "file": "android/wear/src/main/res/values-sl/strings.xml",
+      "key": "live_trip",
+      "old": "Potovanje na poti",
+      "new": "Trenutno potovanje",
+      "reason": "Tautologie"
+    },
+    {
+      "file": "android/wear/src/main/res/values-sl/strings.xml",
+      "key": "no_live_trip",
+      "old": "Ni potovanja na poti. Začni ga v Publitu na telefonu.",
+      "new": "Trenutno ne potuješ. Začni potovanje v Publitu na telefonu.",
+      "reason": "Tautologie"
+    }
+  ]
+}

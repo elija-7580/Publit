@@ -75,7 +75,10 @@ final class ResponseCache: @unchecked Sendable {
     func store(_ key: String, data: Data, url: String, persist: Bool, now: Date = Date(), decoded: Any? = nil,
                diskInterval: TimeInterval = 0) {
         var entry = Entry(data: data, date: now, url: url, decoded: decoded)
-        lock.lock()
+        // The timestamp belongs to the request, independent of how long decoding took.
+        // Enqueue the disk write under the same lock so it follows memory publication order.
+        lock.lock(); defer { lock.unlock() }
+        if let latest = memory[key]?.date ?? diskWrites[key], latest > now { return }
         if memory[key] == nil, memory.count >= Self.maxMemoryEntries {
             // Drop the oldest half; cheaper than tracking exact LRU order.
             let keep = memory.sorted { $0.value.date > $1.value.date }.prefix(Self.maxMemoryEntries / 2)
@@ -106,7 +109,6 @@ final class ResponseCache: @unchecked Sendable {
         }
         let prune = bytesSincePrune > Self.maxDiskBytes / 3
         if prune { bytesSincePrune = 0 }
-        lock.unlock()
         guard write, let directory else { return }
         let header = "\(now.timeIntervalSince1970)\n\(url)\n"
         let file = directory.appendingPathComponent(Self.fileName(key))

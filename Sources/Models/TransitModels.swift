@@ -473,6 +473,9 @@ extension PlanResponse {
         previousPageCursor = try? c.decodeIfPresent(String.self, forKey: .previousPageCursor)
         nextPageCursor = try? c.decodeIfPresent(String.self, forKey: .nextPageCursor)
         let skipped = routes.skipped + (street?.skipped ?? 0)
+        if skipped > 0 && itineraries.isEmpty && direct.isEmpty {
+            throw DecodingError.dataCorruptedError(forKey: .itineraries, in: c, debugDescription: "No readable routes")
+        }
         if skipped > 0 { HangLog.shared.note("plan: \(skipped) unreadable route(s) skipped") }
     }
 }
@@ -483,6 +486,9 @@ extension StopTimesResponse {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let list = try c.decode(LossyList<StopTime>.self, forKey: .stopTimes)
+        if list.skipped > 0 && list.items.isEmpty {
+            throw DecodingError.dataCorruptedError(forKey: .stopTimes, in: c, debugDescription: "No readable departures")
+        }
         stopTimes = list.items
         place = try? c.decodeIfPresent(Place.self, forKey: .place)
         nextPageCursor = try? c.decodeIfPresent(String.self, forKey: .nextPageCursor)

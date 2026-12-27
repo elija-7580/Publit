@@ -5,6 +5,7 @@ package io.github.elija7580.publit
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.live.LiveDeparture
 import io.github.elija7580.publit.live.LiveMatch
+import io.github.elija7580.publit.live.LiveOverlay
 import io.github.elija7580.publit.live.LiveRide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,6 +22,11 @@ class LiveDirectionTest {
 
     private fun ride(headsign: String?, lines: List<String> = listOf("U4")) =
         LiveRide(LatLon(48.2, 16.37), null, "Schwedenplatz", lines, headsign, date(10.0), "SUBWAY")
+
+    @Test fun downloadedTimetableNeverTriggersLiveLookups() {
+        assertEquals(true, LiveOverlay.wanted(ride(null), t0))
+        assertEquals(false, LiveOverlay.wanted(ride(null).copy(tripId = "offline:at:1"), t0))
+    }
 
     /** Both directions of a line leave a station in the same minute: the ride gets its own train's delay. */
     @Test fun liveTimeComesFromTheRidesDirection() {

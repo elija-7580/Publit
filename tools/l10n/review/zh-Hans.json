@@ -1,0 +1,36 @@
+{
+  "language": "zh-Hans",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 4,
+  "changed": 2,
+  "highlights": [
+    1,
+    2
+  ],
+  "nativeReview": [
+    "在公交车和火车共用的搜索框中，“搜索站点”比“搜索车站”更清楚吗？"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://kyfw.12306.cn/otn/gonggao/chooseSeat_transferConnection.html",
+    "https://www.12306.cn/mwgweb/info/question_rules.jspx"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is downloaded. Publit now plans routes there without a network, too.",
+      "old": "%@已下载。现在没有网络也能在当地规划路线。",
+      "new": "%@的时刻表已下载。现在即使没有网络，也能用 Publit 规划当地的出行路线。",
+      "reason": "Heruntergeladen wird der Fahrplan des Landes",
+      "context": "OfflineCard:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "下载一次%1$@（%2$@），之后在当地离线也能查路线、发车时间和车站。",
+      "new": "只需下载一次%1$@的时刻表（%2$@），就能离线规划当地的路线、查询发车时间和搜索站点。",
+      "reason": "Ländername, Dateigröße und Haltestellenbegriff",
+      "context": "OfflineCard:61"
+    }
+  ]
+}

@@ -1,0 +1,1674 @@
+{
+  "language": "nl",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 613,
+  "changed": 209,
+  "highlights": [
+    1,
+    8,
+    28,
+    33,
+    38,
+    41,
+    49,
+    72,
+    152,
+    196
+  ],
+  "nativeReview": [
+    "Past ‘woon-werkroute’ onder ‘Bewaard’ ook bij een vaste route naar school of de universiteit?",
+    "Is het verschil tussen ‘Haltekaart’ voor alle haltes en ‘Stationsplattegrond’ voor de indeling van één station duidelijk?",
+    "Staat er bij busritten ook ‘op welk spoor je moet zijn’? Zou ‘busperron’ daar beter passen?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.ns.nl/reizen/ns-app/meldingen",
+    "https://www.ns.nl/reizen/reizen-met-een-beperking/ns-perronwijzer",
+    "https://www.ns.nl/reizen/reizen-met-een-beperking/reizen-met-ns-in-begrijpelijke-taal",
+    "https://9292.nl/openbaar-vervoer/reizen-met-trein/",
+    "https://9292.nl/app-en-website/hoe-werkt-de-app/live-locaties-in-de-app/",
+    "https://contact.dmg.qbuzz.nl/hc/nl/articles/9840134798237-Mag-een-buschauffeur-te-vroeg-vertrekken-bij-een-halte",
+    "https://www.nsinternational.com/nl/reisinformatie/tijdens-uw-reis/verstoorde-reis"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "„Aankomst” toont geen routes in de verkeerde richting meer.",
+      "new": "Bij ‘Aankomen vóór’ zie je geen routes in de verkeerde richting meer.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "‘Aankomst om’ verwisselt in- en uitstappen niet meer.",
+      "new": "‘Aankomen vóór’ verwisselt de in- en uitstaphalte niet meer.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is %lld min late",
+      "old": "%@ is %lld min te laat",
+      "new": "%@ heeft %lld min vertraging",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "CommuteMonitor:91"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is %lld min late.",
+      "old": "%@ is %lld min te laat.",
+      "new": "%@ heeft %lld min vertraging.",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "CityGuide:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of the way around the Earth",
+      "old": "%@ van de weg rond de aarde",
+      "new": "%@ van de omtrek van de aarde",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "YearReviewView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@: get off at",
+      "old": "%@: uitstappen in",
+      "new": "%@: uitstappen bij",
+      "reason": "Haltestelle ist ein Ausstiegspunkt, kein Ort",
+      "context": "ChangePointView:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld tickets",
+      "old": "%lld kaartjes",
+      "new": "%lld tickets",
+      "reason": "Einheitliche Ticketbezeichnung",
+      "context": "OwnTicket:208"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld trips",
+      "old": "%lld ritten",
+      "new": "%lld reizen",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1 trip",
+      "old": "1 rit",
+      "new": "1 reis",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1–10 min late",
+      "old": "1–10 min te laat",
+      "new": "1–10 min vertraging",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "TravelStatsSections:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Een betere weg, op tijd.",
+      "new": "Op tijd een betere route.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "Een drukke server maakt de routelijst niet meer leeg.",
+      "new": "De lijst met routes blijft zichtbaar als de server het druk heeft.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A damaged timetable or pass file no longer closes the app.",
+      "old": "Een beschadigd dienstregelings- of abonnementsbestand sluit de app niet meer.",
+      "new": "De app sluit niet meer onverwacht als een bestand met een dienstregeling of pas beschadigd is.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Een uitstapmelding bij elke rit, vanuit de vertrektijden.",
+      "new": "Stel vanuit de vertrektijden een uitstapmelding in voor elke rit.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Een lichter planformulier.",
+      "new": "Een eenvoudiger formulier in ‘Plannen’.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "De lijn van een rit op de kaart volgt het echte spoor.",
+      "new": "Op de kaart volgt je rit het werkelijke spoor.",
+      "reason": "Gleisbezug der eingezeichneten Fahrt präzisiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Een opgeslagen reis zonder ritten sluit de app niet meer.",
+      "new": "De app sluit niet meer onverwacht bij een bewaarde reis zonder ritten.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Ongeveer %@ meer naar het perron dan de geplande looproute (meegerekend)",
+      "new": "Je loopt ongeveer %@ verder naar het perron dan gepland (al meegerekend)",
+      "reason": "Zusätzlicher Fußweg in Metern bis zum Bahnsteig",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Voeg een Wallet-pas of je eigen ticket toe, en Publit toont de ritten die het dekt.",
+      "new": "Voeg een Wallet-pas of je eigen ticket toe. Publit toont de ritten waarvoor je de pas of het ticket kunt gebruiken.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a stop here",
+      "old": "Hier een stop toevoegen",
+      "new": "Hier een tussenstop toevoegen",
+      "reason": "Zwischenziel und Haltestelle unterschieden",
+      "context": "SectionPlanSectionViews:49"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Voeg haltes toe, wees er op een tijd, blijf overnachten. Elk deel krijgt zijn eigen rit.",
+      "new": "Voeg tussenstops toe, kies hoe laat je ergens wilt zijn of plan een overnachting. Elk deel krijgt een eigen rit.",
+      "reason": "Planung in Teilstrecken verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Voeg tickets toe uit Wallet-pasbestanden en plan je reis rond een ticket dat je al hebt.",
+      "new": "Voeg tickets toe uit Wallet-pasbestanden en plan je reis met een ticket dat je al hebt.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Sta locatie toe voor de widgets van Publit in Instellingen.",
+      "new": "Geef de widgets van Publit in Instellingen toegang tot je locatie.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
+      "old": "Bijna alles in deze update begon als bericht, stem of foutmelding. Bedankt.",
+      "new": "Bijna alles in deze update begon met een bericht, een stem of een foutmelding. Bedankt!",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "And many smaller ones. Thanks to everyone who reported them.",
+      "old": "En veel kleinere. Dank aan iedereen die ze meldde.",
+      "new": "En nog veel kleinere fouten. Bedankt voor alle meldingen!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Anywhere nearby opens reliably.",
+      "old": "‘Ergens in de buurt’ opent betrouwbaar.",
+      "new": "‘Ergens in de buurt’ opent nu elke keer.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Aankomsten op je bestemming met live tijden. Minder dan 1 min te laat telt als op tijd.",
+      "new": "Aankomsten op je bestemming op basis van actuele tijden. Minder dan 1 min vertraging telt als op tijd.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive back by",
+      "old": "Terug om",
+      "new": "Uiterlijk terug om",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "CommuteViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive by %@, %lld min before departure: 2 hours within the Schengen area, 3 hours outside it, 30 minutes less with hand luggage only. Your airline's advice comes first.",
+      "old": "Aankomst om %@, %lld min voor vertrek: 2 uur binnen Schengen, 3 uur daarbuiten, 30 minuten minder met alleen handbagage. Het advies van je luchtvaartmaatschappij gaat voor.",
+      "new": "Zorg dat je uiterlijk om %@ op de luchthaven bent, %lld min voor vertrek. Reken op 2 uur binnen het Schengengebied en 3 uur daarbuiten. Met alleen handbagage kun je 30 minuten later komen. Volg altijd het advies van je luchtvaartmaatschappij.",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "FlightViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At a change, Publit says where to board. Not right? Tap to correct it.",
+      "old": "Bij een overstap zegt Publit waar je instapt. Klopt niet? Tik om het te verbeteren.",
+      "new": "Bij een overstap geeft Publit aan waar je instapt. Klopt dat niet? Tik om het aan te passen.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:188"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Oostenrijkse regionale treinen tonen hun lijn, zoals 'R 44'.",
+      "new": "Bij Oostenrijkse regionale treinen zie je het lijnnummer, bijvoorbeeld ‘R 44’.",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "Op basis van %lld eerdere ritten",
+      "new": "Op basis van %lld eerdere reizen",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be at the airport by %@ (%lld min before)",
+      "old": "Op het vliegveld om %@ (%lld min van tevoren)",
+      "new": "Uiterlijk om %@ op de luchthaven (%lld min van tevoren)",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "FlightViews:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be there by",
+      "old": "Er zijn om",
+      "new": "Uiterlijk aankomen om",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "ReleaseStoryView:694"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Before",
+      "old": "Vroeger",
+      "new": "Voorheen",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:358"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Fietsroutes plannen op jouw tempo, desgewenst uit Apple Gezondheid.",
+      "new": "Publit plant fietsroutes op jouw tempo. Als je wilt, haalt de app je fietssnelheid uit Apple Gezondheid.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Buttons, lists and loading look the same everywhere.",
+      "old": "Knoppen, lijsten en laden zien er overal hetzelfde uit.",
+      "new": "Knoppen, lijsten en laadschermen zien er overal hetzelfde uit.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Overstappen krijgen alleen een percentage waar Publit heeft gemeten hoe laat voertuigen echt rijden; elders staat er Schatting.",
+      "new": "Publit toont je overstapkans alleen als percentage op trajecten waar de werkelijke vertragingen zijn gemeten. Anders zie je ‘Schatting’.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Overstappen die lukken: minstens twee minuten, gecontroleerd met de echte looproute.",
+      "new": "Haalbare overstappen met minstens twee minuten overstaptijd, rekening houdend met de werkelijke looproute.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Kies Deutschlandticket, KlimaTicket, GA en meer in Route-opties; routes blijven binnen hun geldigheid.",
+      "new": "Kies in ‘Route-opties’ bijvoorbeeld Deutschlandticket, KlimaTicket of GA. Je ziet alleen routes waarvoor je ticket geldig is.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes",
+      "old": "Woon-werkritten",
+      "new": "Woon-werkroutes",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "FavoritesView:390"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Woon-werkritten die je op tijd waarschuwen, een betere weg als plannen veranderen en je eigen statistieken. Het meeste kwam uit jullie feedback. Bedankt.",
+      "new": "Tijdige waarschuwingen voor je woon-werkroute, een betere route als je plannen veranderen en je eigen statistieken. De meeste ideeën kwamen van jullie. Bedankt!",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Verbinding vastgehouden",
+      "new": "Verbinding behouden",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Countdowns are on time after the phone wakes up.",
+      "old": "Aftellingen kloppen als je telefoon wakker wordt.",
+      "new": "Het aftellen klopt weer als je telefoon uit de slaapstand komt.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "DB trains and local transport in Germany",
+      "old": "DB-treinen en stadsvervoer in Duitsland",
+      "new": "DB-treinen en lokaal openbaar vervoer in Duitsland",
+      "reason": "Ortsübliches Wort für Nahverkehr",
+      "context": "OwnTicket:89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Days with a trip",
+      "old": "Dagen met een rit",
+      "new": "Dagen met een reis",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "YearReviewView:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures at the stops closest to you.",
+      "old": "Vertrekken bij de haltes het dichtst bij je.",
+      "new": "Vertrektijden bij de dichtstbijzijnde haltes.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ShortcutsWidget:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures at the stops closest to you. Favourite stops go first when you are near them.",
+      "old": "Vertrekken bij de haltes het dichtst bij je. Favoriete haltes komen eerst als je in de buurt bent.",
+      "new": "Vertrektijden bij de dichtstbijzijnde haltes. Je favoriete haltes staan bovenaan als je in de buurt bent.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ShortcutsWidget:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departures nearby",
+      "old": "Vertrekken in de buurt",
+      "new": "Vertrektijden in de buurt",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "PublitIntents:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Geschat op basis van je laatste locatie en de rijtijden.",
+      "new": "Geschat op basis van je laatste locatie en de tijden bij de haltes.",
+      "reason": "Zeitangaben an Halten präzisiert",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Sneller terwijl je loopt",
+      "new": "Een snellere route terwijl je loopt",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow it on the lock screen and in the Dynamic Island.",
+      "old": "Volg het op het toegangsscherm en in het Dynamic Island.",
+      "new": "Volg je reis op het toegangsscherm en in het Dynamic Island.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "TripView:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@ · %@ from here",
+      "old": "Uitstappen in %1$@ · %2$@ van hier",
+      "new": "Uitstappen bij %1$@ · %2$@ hiervandaan",
+      "reason": "Haltestelle ist ein Ausstiegspunkt, kein Ort",
+      "context": "ReleaseStoryView:968"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Stap uit in %1$@: %2$@ om %3$@, aankomst %4$@.",
+      "new": "Stap uit bij %1$@: %2$@ om %3$@, aankomst %4$@.",
+      "reason": "Haltestelle ist ein Ausstiegspunkt, kein Ort",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hold the Dynamic Island during a trip to see the next step, your vehicle and when you arrive.",
+      "old": "Houd tijdens een reis de Dynamic Island ingedrukt om de volgende stap, je voertuig en je aankomst te zien.",
+      "new": "Houd tijdens je reis het Dynamic Island ingedrukt om de volgende stap, je voertuig en je aankomsttijd te zien.",
+      "reason": "Grammatisches Geschlecht korrigiert",
+      "context": "Notes106"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Adressen met huisnummer worden gevonden.",
+      "new": "Publit vindt nu ook je thuisadres met huisnummer.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home, Work, your own shortcuts and departures near you, on the Home Screen and on the Apple Watch face.",
+      "old": "Thuis, Werk, je eigen snelkoppelingen en vertrekken in de buurt, op het beginscherm en de wijzerplaat van de Apple Watch.",
+      "new": "Thuis, Werk, je eigen snelkoppelingen en vertrektijden in de buurt op het beginscherm en de wijzerplaat van je Apple Watch.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Eerlijke overstapkansen",
+      "new": "Een realistische inschatting van je overstapkans",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Hoe lang je overstappen duren, uit je gestarte reizen. Blijft op deze iPhone.",
+      "new": "Hoeveel tijd je nodig hebt om over te stappen, gebaseerd op de reizen die je hebt gestart. Deze gegevens blijven op deze iPhone.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Valt een rit uit of lukt een overstap niet, dan biedt de live-rit een betere weg vanaf de volgende haltes.",
+      "new": "Als een rit uitvalt of je een overstap niet haalt, stelt Publit tijdens je live-reis een betere route voor vanaf een van de volgende haltes.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep my trip",
+      "old": "Mijn reis houden",
+      "new": "Mijn reis behouden",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "LiveTripView:1333"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Deze verbinding vasthouden",
+      "new": "Deze verbinding behouden",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Blijft bij deze rit, omdat je er nog in zit.",
+      "new": "Deze rit blijft in beeld omdat je nog niet bent uitgestapt.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "„Laatste” toont hoe laat je uiterlijk kunt vertrekken en er toch komt, en een vertraagde trein blijft in de lijst.",
+      "new": "‘Laatste’ laat zien hoe laat je uiterlijk kunt vertrekken om je bestemming nog te bereiken. Vertraagde treinen blijven in de lijst staan.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Vertraagd en de reis is al verder? Houd de rit in beeld tot je uitstapt.",
+      "new": "Heb je vertraging en zie je al de volgende stap? Houd deze rit in beeld tot je uitstapt.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Vertraagde treinen: de live rit blijft bij je aan boord.",
+      "new": "Bij vertraging blijft je trein in beeld tijdens de live-reis.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Ook latere verbindingen zijn doorzocht. Probeer een andere tijd of toon alle routes.",
+      "new": "Er is ook naar latere verbindingen gezocht. Probeer een ander tijdstip of toon alle routes.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Geleerd van %lld overstappen. Blijft op deze iPhone.",
+      "new": "Aantal overstappen voor de berekening: %lld. De gegevens blijven op deze iPhone.",
+      "reason": "Die Zahl kann auch 1 sein. Der Schlüssel hat keine Pluralzweige.",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave %@ at %@",
+      "old": "%@ om %@ verlaten",
+      "new": "Vertrek uit %@ om %@",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "SectionPlanStopViews:264"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "Vertrek uiterlijk %@",
+      "new": "Vertrek uiterlijk om %@",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "Lijnkleuren op de kaart passen weer bij de lijnlabels.",
+      "new": "De kleuren van de lijnen op de kaart komen weer overeen met die op de lijnlabels.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Live vertrektijden",
+      "new": "Actuele vertrektijden",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live notification: stops instead of time",
+      "old": "Live melding: haltes in plaats van tijd",
+      "new": "Livemelding: haltes in plaats van tijd",
+      "reason": "Niederländische Schreibweise",
+      "context": "SettingsScreenK:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Live tijden komen uit de juiste richting.",
+      "new": "De actuele tijden horen nu bij de juiste rijrichting.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Live tijden van bussen rond Lissabon",
+      "new": "Actuele tijden van bussen rond Lissabon",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Live tijden worden tijdens de rit elke 30 seconden bijgewerkt.",
+      "new": "Tijdens de rit worden de actuele tijden elke 30 seconden bijgewerkt.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Longest trip",
+      "old": "Langste rit",
+      "new": "Langste reis",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "YearReviewView:155"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Maak van een bewaarde verbinding een woon-werkrit: Publit zegt wanneer je moet vertrekken en waarschuwt je vroeg voor vertragingen.",
+      "new": "Stel een bewaarde verbinding in als woon-werkroute. Publit laat je weten wanneer je moet vertrekken en waarschuwt je op tijd voor vertragingen.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a shortcut",
+      "old": "Maak snelkoppeling",
+      "new": "Snelkoppeling maken",
+      "reason": "Grammatik des Bedienelements korrigiert",
+      "context": "FavoritesView:207"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Kaartgegevens © OpenStreetMap-bijdragers. Wegen zijn rechte lijnen via de dichtstbijzijnde lift, roltrap of trap, geen route door de gangen.",
+      "new": "Kaartgegevens © OpenStreetMap-bijdragers. De rechte lijnen lopen via de dichtstbijzijnde lift, roltrap of trap. Ze geven geen route door de gangen aan.",
+      "reason": "Fußwegführung präzisiert",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something in Publit? Suggest it or vote for other ideas. The most wanted ones come first. You find the list any time in Settings.",
+      "old": "Mis je iets in Publit? Stel het voor of stem op andere ideeën. De meest gewilde komen eerst. Je vindt de lijst altijd in Instellingen.",
+      "new": "Mis je iets in Publit? Doe een voorstel of stem op andere ideeën. De populairste ideeën staan bovenaan. Je vindt de lijst altijd in Instellingen.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Mostly in the evening and at night",
+      "old": "Meestal 's avonds en 's nachts",
+      "new": "Meestal ’s avonds en ’s nachts",
+      "reason": "Niederländische Schreibweise",
+      "context": "YearReviewView:265"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "In de buurt kan het eerstvolgende vertrek bovenaan zetten en vindt lijnen op naam.",
+      "new": "Bij ‘In de buurt’ kun je de eerstvolgende rit bovenaan zetten en op lijnnaam zoeken.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "In de buurt is een kaart.",
+      "new": "‘In de buurt’ is nu een kaart.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Nieuwe woon-werkrit",
+      "new": "Nieuwe woon-werkroute",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Next departure",
+      "old": "Volgende vertrek",
+      "new": "Eerstvolgend vertrek",
+      "reason": "Grammatik des Bedienelements korrigiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Next departure first",
+      "old": "Eerstvolgend vertrek eerst",
+      "new": "Eerstvolgende rit bovenaan",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ModeFilterBar:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Geen gps: Publit plaatst het voertuig tussen haltes op basis van de tijden, dus het kan afwijken waar de vervoerder geen live tijden stuurt.",
+      "new": "Zonder gps schat Publit de positie van het voertuig tussen twee haltes op basis van de tijden bij die haltes. De positie kan afwijken als de vervoerder geen actuele tijden doorgeeft.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Geen verbinding wordt helemaal door je kaartjes gedekt. Wijzig ze in Route-opties om alles te zien.",
+      "new": "Je tickets zijn op geen van de gevonden routes voor de hele reis geldig. Pas je ticketkeuze aan in ‘Route-opties’ om alle routes te zien.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Geen verbindingen binnen je looplimiet van %lld min. Een langere wandeling in Route-opties vindt misschien meer.",
+      "new": "Geen routes gevonden met maximaal %lld min lopen. Als je in ‘Route-opties’ meer looptijd toestaat, vind je misschien meer routes.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Geen verdwaalde rechte lijnen meer dwars door de stad bij uitzoomen.",
+      "new": "Bij het uitzoomen zie je geen losse rechte lijnen meer dwars door de stad.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Geen weg op tijd naar deze plek gevonden. Kies een andere halte.",
+      "new": "Geen route gevonden waarmee je hier op tijd aankomt. Kies een andere halte.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Geen weg van deze plek naar je bestemming. Kies een andere halte.",
+      "new": "Vanaf hier is er geen route naar je bestemming. Kies een andere halte.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nobody has mapped this station's platforms, lifts and stairs in OpenStreetMap yet.",
+      "old": "Niemand heeft de perrons, liften en trappen van dit station al in OpenStreetMap gezet.",
+      "new": "De perrons, liften en trappen van dit station staan nog niet op OpenStreetMap.",
+      "reason": "Natürliche Satzstellung",
+      "context": "StationPlanView:34"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not possible in time from here. Start earlier or stay shorter.",
+      "old": "Vanaf hier niet op tijd mogelijk. Vertrek eerder of blijf korter.",
+      "new": "Vanaf hier kom je niet op tijd aan. Vertrek eerder of blijf korter.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "SectionPlanStopViews:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not right?",
+      "old": "Klopt niet?",
+      "new": "Klopt het niet?",
+      "reason": "Grammatik des Bedienelements korrigiert",
+      "context": "ExitAdviceViews:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Berichten van Publit, zoals een nieuwe dienstregeling, bovenaan bij In de buurt.",
+      "new": "Berichten van Publit, bijvoorbeeld over een gewijzigde dienstregeling, staan bovenaan bij ‘In de buurt’.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a later %@",
+      "old": "In een latere %@",
+      "new": "Latere rit van %@",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Tijdens een gestarte reis controleert Publit elke overstap opnieuw met live tijden en waarschuwt je, met alternatieven, als die onwaarschijnlijk wordt.",
+      "new": "Tijdens je reis controleert Publit elke overstap opnieuw aan de hand van de actuele tijden. Als je een overstap waarschijnlijk niet haalt, krijg je een waarschuwing en zie je andere routes.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On an earlier %@",
+      "old": "In een eerdere %@",
+      "new": "Eerdere rit van %@",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Eén grote knop onderaan en routes in dienstregelingsvolgorde. Sleep om te vergelijken.",
+      "new": "Eén grote knop onderaan en routes op volgorde van vertrektijd. Sleep om ze te vergelijken.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Eén minuut, gewoon in de app: Publit wijst je de belangrijke plekken aan en jij probeert ze uit. Altijd over te slaan.",
+      "new": "In één minuut laat Publit je de belangrijkste functies zien en probeer je ze zelf uit. Je kunt de rondleiding op elk moment overslaan.",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Met één tik naar huis of naar je werk, waar je ook bent. Stel ze nu in of later.",
+      "new": "Met één tik naar huis of naar je werk, waar je ook bent. Stel je adressen nu of later in.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Open een rit in een route en kies een andere halte of een willekeurige plek om over te stappen; Publit plant vanaf daar verder.",
+      "new": "Open een rit in je route en kies een andere halte of een plek waar je wilt overstappen. Publit plant de rest van je reis vanaf daar.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap tekent de stationskaart met lijnen en voertuigen; route- en ritkaarten blijven op Apple Kaarten. De kaartbeelden komen van openstreetmap.org, dat je IP-adres en het bekeken gebied ziet.",
+      "new": "OpenStreetMap toont de haltekaart met lijnen en voertuigen. Voor routes en reizen blijft Publit Apple Kaarten gebruiken. De kaartbeelden komen van openstreetmap.org. Die site ziet je IP-adres en het gebied dat je bekijkt.",
+      "reason": "Haltekarte vom Stationsplan unterschieden",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Over 10 min late",
+      "old": "Meer dan 10 min te laat",
+      "new": "Meer dan 10 min vertraging",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "TravelStatsSections:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "P+R rijdt niet meer bijna de hele weg met de auto.",
+      "new": "Bij P+R hoef je niet meer bijna de hele afstand zelf te rijden.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Plannen rond dit ticket",
+      "new": "Reis plannen met dit ticket",
+      "reason": "Einheitliche Ticketbezeichnung",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Plan in delen en kies per deel hoe je reist en welk vertrek je neemt.",
+      "new": "Plan je reis in delen en kies per deel hoe je reist en welke rit je neemt.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Plannen toont alleen routes die deze lijn gebruiken.",
+      "new": "In ‘Plannen’ zie je alleen routes met deze lijn.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit controleert het soort trein en waar elke rit begint en eindigt. Toeristische en bergbanen, toeslagen en losse uitzonderingen zijn niet meegenomen; vraag het bij twijfel aan de vervoerder.",
+      "new": "Publit controleert het treintype en het begin- en eindpunt van elke rit. Toeristische spoorlijnen, bergspoorwegen, toeslagen en specifieke uitzonderingen zijn niet meegerekend. Vraag het bij twijfel aan de vervoerder.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit kon de stations van dit ticket niet vinden. Controleer Van en Naar op het ticket, of plan zelf in delen.",
+      "new": "Publit kon de stations op je ticket niet vinden. Controleer ‘Van’ en ‘Naar’ op het ticket of plan zelf in delen.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Publit weet niet waar je bent. Sta locatie toe in Instellingen of geef de opdracht een locatie mee.",
+      "new": "Publit weet niet waar je bent. Geef Publit in Instellingen toegang tot je locatie of geef de opdracht een locatie mee.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "Publit in CarPlay, en iCloud houdt je apparaten gelijk.",
+      "new": "Publit werkt nu met CarPlay en iCloud houdt je apparaten gesynchroniseerd.",
+      "reason": "Gerätesynchronisierung präzisiert",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit opent met de vertrektijden van deze halte; Gereed gaat naar In de buurt.",
+      "new": "Publit opent met de vertrektijden van deze halte. Tik op ‘Gereed’ om naar ‘In de buurt’ te gaan.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit onthoudt dit hier en stuurt het anoniem, zodat de tip beter wordt.",
+      "new": "Publit bewaart je correctie op dit apparaat en stuurt die anoniem door om de tip te verbeteren.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Trek de lijst bij In de buurt ver omlaag en laat los: de stationskaart gaat weer open, zoals het hoort.",
+      "new": "Trek de lijst bij ‘In de buurt’ ver omlaag en laat los. De haltekaart opent weer zoals het hoort.",
+      "reason": "Haltekarte vom Stationsplan unterschieden",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Trek de lijst in ‘In de buurt’ ver omlaag en laat los: de stationskaart opent direct vanuit de kaart bovenaan.",
+      "new": "Trek de lijst bij ‘In de buurt’ ver omlaag en laat los. De haltekaart opent direct vanuit de kaart bovenaan.",
+      "reason": "Haltekarte vom Stationsplan unterschieden",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Rit, overstap en de volgende rit krijgen elk een eigen kaart. Veeg erdoorheen, met de minuten tot je halte en je aansluiting.",
+      "new": "Je rit, je overstap en de volgende rit hebben elk een eigen kaart. Veeg door de kaarten om te zien hoeveel minuten je nog hebt tot je halte en je aansluiting.",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options no longer hide behind each other.",
+      "old": "Route-opties verbergen zich niet meer achter elkaar.",
+      "new": "De route-opties overlappen elkaar niet meer.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Route-opties, Ergens in de buurt en Plannen in delen staan naast elkaar als drie tegels.",
+      "new": "‘Route-opties’, ‘Ergens in de buurt’ en ‘In delen plannen’ staan als drie tegels naast elkaar.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Route-opties, Ergens in de buurt en In delen plannen staan naast elkaar.",
+      "new": "‘Route-opties’, ‘Ergens in de buurt’ en ‘In delen plannen’ staan naast elkaar.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Routes in dienstregelingsvolgorde, de volgende dag is gemarkeerd.",
+      "new": "De routes staan op volgorde van vertrektijd. Je ziet wanneer de volgende dag begint.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes for your ticket",
+      "old": "Routes voor je kaartje",
+      "new": "Routes voor je ticket",
+      "reason": "Einheitliche Ticketbezeichnung",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes for your ticket.",
+      "old": "Routes voor je kaartje.",
+      "new": "Routes voor je ticket.",
+      "reason": "Einheitliche Ticketbezeichnung",
+      "context": "ReleaseStory:232"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Routes laden niet meer af en toe eindeloos.",
+      "new": "Het laden van routes blijft niet meer hangen.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "Routes op een andere dag tonen hun datum en de kleur van de weekdag.",
+      "new": "Bij routes op een andere dag zie je de datum en de kleur van die dag.",
+      "reason": "Farbzuordnung des Tages klargestellt",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "Routes op een andere dag tonen hun datum, en elke weekdag heeft een eigen kleur.",
+      "new": "Bij routes op een andere dag zie je de datum. Elke dag van de week heeft een eigen kleur.",
+      "reason": "Farbzuordnung des Tages klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Routes gebruiken alleen ritten die je kaartjes dekken, bijv. geen ICE met het Deutschlandticket.",
+      "new": "Je ziet alleen ritten waarvoor je tickets geldig zijn, bijvoorbeeld geen ICE met het Deutschlandticket.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Routes die al vertrokken zijn, zijn gemarkeerd.",
+      "new": "Routes waarvan de eerste rit al vertrokken is, zijn gemarkeerd.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Bewaar een verbinding of een lijn in één richting en zie meteen wanneer de volgende vertrekt.",
+      "new": "Bewaar een verbinding of een lijn in één richting en zie meteen wanneer de volgende rit vertrekt.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save as commute",
+      "old": "Bewaren als woon-werkrit",
+      "new": "Bewaren als woon-werkroute",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ItineraryDetailView:329"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Bewaar haltes via hun vertrekbord, lijnen via een rit, verbindingen via Plannen, of voeg plekken toe met +.",
+      "new": "Bewaar haltes via het vertrekbord, lijnen vanuit een reis en verbindingen via ‘Plannen’. Voeg plekken toe met +.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved in Tickets",
+      "old": "Opgeslagen in Tickets",
+      "new": "Bewaard in ‘Tickets’",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "RouteOptionsView:351"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved trips show their line with all stops.",
+      "old": "Opgeslagen reizen tonen hun lijn met alle haltes.",
+      "new": "Bij een bewaarde reis zie je de lijn met alle haltes.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Opgeslagen looproutes houden hun pad in plaats van een rechte lijn.",
+      "new": "Bij bewaarde looproutes zie je het werkelijke pad in plaats van een rechte lijn.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Deel %lld: de vastgehouden verbinding is niet meer te halen.",
+      "new": "Deel %lld: je kunt de gekozen verbinding niet meer halen.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "Werk instellen wist Thuis niet meer.",
+      "new": "Als je ‘Werk’ instelt, wordt ‘Thuis’ niet meer gewist.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Snelkoppelingen staan ook bij In de buurt, in widgets en in de app Opdrachten.",
+      "new": "Je vindt je snelkoppelingen ook bij ‘In de buurt’, in widgets en in de app Opdrachten.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show departures",
+      "old": "Vertrekken tonen",
+      "new": "Vertrektijden tonen",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "NearbyView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Laat me rondkijken",
+      "new": "Leid me rond",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Toont de beste routes van hier naar een van je bewaarde plekken, nu vertrekken.",
+      "new": "Toont de beste routes vanaf je huidige locatie naar een van je bewaarde plekken als je nu vertrekt.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Vloeiendere stationskaart",
+      "new": "De haltekaart werkt soepeler",
+      "reason": "Haltekarte vom Stationsplan unterschieden",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Start een route en Publit gaat mee: vertragingen, sporen, overstappen en waar je uitstapt, ook op het toegangsscherm en je Apple Watch.",
+      "new": "Start je reis en Publit laat je zien of er vertraging is, op welk spoor je moet zijn en waar je moet overstappen of uitstappen. Ook op het toegangsscherm en je Apple Watch.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "De stationskaart gaat weer open",
+      "new": "De haltekaart opent weer",
+      "reason": "Haltekarte vom Stationsplan unterschieden",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations around you, and a beam that shows which way you're facing.",
+      "old": "Stations om je heen en een straal die laat zien welke kant je op kijkt.",
+      "new": "Haltes om je heen en een lichtbundel die aangeeft in welke richting je kijkt.",
+      "reason": "Haltestelle ist ein Ausstiegspunkt, kein Ort",
+      "context": "ReleaseStory:229"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Stations, lijnen en rijdende voertuigen live, van je eigen straat tot treinen over de grens.",
+      "new": "Bekijk haltes, lijnen en de actuele positie van voertuigen, van de bus in je straat tot treinen over de grens.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Still on board",
+      "old": "Zit er nog in",
+      "new": "Ik zit er nog in",
+      "reason": "Weiterfahrt im aktuellen Fahrzeug verdeutlicht",
+      "context": "LiveTripView:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Haltes van Transitous. Adressen en plaatsen uit OpenStreetMap en Apple Kaarten, zodat ook huisnummers gevonden worden. Wat je typt en de omgeving gaan naar Apple, net als bij de kaart.",
+      "new": "Haltes komen van Transitous. Adressen en plaatsen komen van OpenStreetMap en Apple Kaarten, zodat je ook op huisnummer kunt zoeken. Net als bij de kaart ontvangt Apple je zoektekst en het gebied waar je bent.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Tussenstops, je rit op het toegangsscherm, je tickets ingebouwd. Het meeste begon als een wens van jou. Dank je.",
+      "new": "Tussenstops, je rit op het toegangsscherm en je tickets in de app. De meeste ideeën kwamen van jullie. Bedankt!",
+      "reason": "Einheitliche Ticketbezeichnung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Street and house number, the way you'd tell a taxi driver.",
+      "old": "Straat en huisnummer, zoals je het een taxichauffeur zou zeggen.",
+      "new": "Straat en huisnummer, zoals je die aan een taxichauffeur zou doorgeven.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:220"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Veeg een rit weg voor de volgende of een andere weg.",
+      "new": "Veeg over een rit om de volgende rit of een andere route te bekijken.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe actions are readable in dark mode.",
+      "old": "Veegacties zijn leesbaar in donkere modus.",
+      "new": "De tekst bij veegacties is leesbaar in de donkere modus.",
+      "reason": "Grammatik des Bedienelements korrigiert",
+      "context": "ReleaseStory:256"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe through what's new and try each feature with one tap.",
+      "old": "Swipe door wat nieuw is en probeer elke functie met één tik.",
+      "new": "Veeg door de nieuwe functies en probeer ze elk met één tik uit.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Tik op een abonnement: Publit verbergt ritten die het niet dekt.",
+      "new": "Tik op een pas om ritten te verbergen waarvoor je pas niet geldig is.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Tik op een regel om hem in te stellen.",
+      "new": "Tik op een regel om die in te stellen.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Tik op de kaartknop om hem te openen.",
+      "new": "Tik op de kaartknop om de kaart te openen.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Dynamic Island opens again on a long press.",
+      "old": "Het Dynamic Island opent weer bij lang drukken.",
+      "new": "Houd het Dynamic Island ingedrukt om het weer te openen.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "De kaart van In de buurt overal",
+      "new": "De kaart van ‘In de buurt’ is nu overal beschikbaar",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "De stadsweergave toont alle bussen rustig op de achtergrond. Plekken zonder dienstregelingsgegevens zeggen wat er ontbreekt.",
+      "new": "In de stadsweergave zie je alle bussen op de achtergrond zonder dat ze te veel opvallen. Ontbreken er dienstregelingen? Dan zie je welke gegevens er ontbreken.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The code is on its way from your iPhone.",
+      "old": "De code komt eraan van je iPhone.",
+      "new": "Je iPhone verstuurt de code.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "WatchTicketsView:142"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "De live rit toont je spoor, en een regel vertelt hoe vers de tijden zijn.",
+      "new": "Tijdens je live-reis zie je je spoor en hoe actueel de tijden zijn.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "De kaart komt van OpenStreetMap (Instellingen → Kaart). Kaartstijlen, 3D, plaatsen en verkeer zijn voor Apple Kaarten.",
+      "new": "De kaart komt van OpenStreetMap (Instellingen → Kaart). Kaartstijlen, 3D, plaatsen en verkeer zijn alleen beschikbaar in Apple Kaarten.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "De kaart vult het scherm en de vertrektijden staan in een paneel dat je omhoog trekt, met zoeken altijd bovenaan. Uit: alleen de lijst.",
+      "new": "De kaart vult het scherm. Veeg het paneel omhoog voor de vertrektijden. ‘Waar naartoe?’ blijft bovenaan staan. Staat dit uit, dan zie je alleen de lijst.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The nearest departures are %@ away, about %lld min on foot.",
+      "old": "De dichtstbijzijnde vertrekken zijn %@ verderop, ongeveer %lld min lopen.",
+      "new": "De dichtstbijzijnde halte is %@ verderop, ongeveer %lld min lopen.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "Reach:110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departures at the stop nearest to you.",
+      "old": "De volgende vertrekken bij de halte het dichtst bij je.",
+      "new": "De eerstvolgende vertrektijden bij de dichtstbijzijnde halte.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Het spoornet op één kaart, je reis in één oogopslag en datums die je niet verwart. Veel kwam uit jouw feedback. Dank je.",
+      "new": "Het spoornet op één kaart, je reis in één oogopslag en datums die je niet meer door elkaar haalt. Veel ideeën kwamen van jullie. Bedankt!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "De rit stopt daar niet op tijd, daarom wordt een andere weg getoond.",
+      "new": "Met deze rit kom je daar niet op tijd aan. Daarom zie je een andere route.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "De stationskaart opent weer als je loslaat.",
+      "new": "De haltekaart opent weer zodra je loslaat.",
+      "reason": "Haltekarte vom Stationsplan unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "De stationskaart opent weer betrouwbaar.",
+      "new": "De haltekaart opent weer zonder problemen.",
+      "reason": "Haltekarte vom Stationsplan unterschieden",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "De stations om je heen met hun volgende vertrekken, altijd actueel. Tik op een station voor het volledige bord.",
+      "new": "De actuele vertrektijden van de stations in de buurt. Tik op een station voor het volledige vertrekbord.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "De weg tot deze rit blijft zoals hij is. Vanaf de nieuwe halte zoekt Publit verder.",
+      "new": "Je route tot aan deze rit blijft hetzelfde. Vanaf de nieuwe halte zoekt Publit een route naar je bestemming.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Deze routes bevatten een lange wandeling: tot %lld min naar of van de halte.",
+      "new": "Op deze routes moet je lang lopen, tot %lld min van of naar de halte.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This departure has already left.",
+      "old": "Dit vertrek is al weg.",
+      "new": "Deze rit is al vertrokken.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "TripView:236"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips",
+      "old": "Ritten",
+      "new": "Reizen",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStoryDemos:552"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Ritten door de tijd",
+      "new": "Reizen in de loop van de tijd",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you still have saved are counted again.",
+      "old": "Ritten die nog bewaard zijn, tellen weer mee.",
+      "new": "Reizen die je nog hebt bewaard, tellen weer mee.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Ritten die je vaak maakt verschijnen bij Bewaard als woon-werkroute om in te stellen. Blijft op je apparaat.",
+      "new": "Bij ‘Bewaard’ stelt Publit reizen die je vaak maakt voor als woon-werkroute. Je gegevens blijven op je apparaat.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Ritten, kilometers, de tijd die vertragingen je kostten en je jaaroverzicht, alleen op je telefoon.",
+      "new": "Reizen, kilometers, de tijd die je door vertragingen verloor en je jaaroverzicht, alleen op je telefoon.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Ritten, lijnen en stations tonen jou met je kijkrichting, de haltes met naam en de locatieknop.",
+      "new": "Op de kaarten van ritten, lijnen en stations zie je waar je bent en in welke richting je kijkt, de namen van de haltes en de locatieknop.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Typ een adres, halte of plaats. Publit vindt de route vanaf waar je bent, met vertrek nu.",
+      "new": "Typ een adres, halte of plaats. Publit zoekt een route vanaf je huidige locatie als je nu vertrekt.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Tot twee uur vooraf zoekt Publit de verbinding: ‘Vertrek om …’ tien minuten voordat je weg moet, en een melding bij vertraging of uitval. Blijft op je apparaat.",
+      "new": "Tot twee uur van tevoren zoekt Publit een verbinding. Tien minuten voordat je weg moet, krijg je de melding ‘Vertrek om …’. Ook bij vertraging of uitval krijg je een melding. Je gegevens blijven op je apparaat.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Wenen en de kaartjes per deelstaat gebruiken alleen ritten in hun regio.",
+      "new": "Met een ticket voor VOR, Wenen of een van de deelstaten zie je alleen ritten binnen de bijbehorende regio.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Vehicles as icons",
+      "old": "Voertuigen als afbeeldingen",
+      "new": "Voertuigen als pictogrammen",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "SettingsView:408"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Very little timetable data",
+      "old": "Zeer weinig dienstregelingsgegevens",
+      "new": "Bijna geen dienstregelingsgegevens",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "Coverage:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Walking navigation works again.",
+      "old": "Wandelnavigatie werkt weer.",
+      "new": "Navigatie te voet werkt weer.",
+      "reason": "Fußwegführung präzisiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Gewaarschuwd voordat een overstap mislukt",
+      "new": "Een waarschuwing voordat je je overstap mist",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Valt een rit uit, lukt een overstap waarschijnlijk niet of loopt de reis vertraging op, dan zoekt Publit vanaf de volgende haltes een betere route en zegt wanneer je aankomt.",
+      "new": "Valt een rit verderop uit, dreig je een overstap te missen of heb je vertraging? Dan zoekt Publit vanaf de volgende haltes een betere route en laat je zien hoe laat je daarmee aankomt.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wherever there's open timetable data, Publit works like at home. Where data is missing, it says so.",
+      "old": "Overal waar open dienstregelingsdata is, werkt Publit zoals thuis. Waar data ontbreekt, zegt het dat.",
+      "new": "Overal waar dienstregelingen vrij beschikbaar zijn, werkt Publit net als thuis. Ontbreken er gegevens, dan meldt de app dat.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:241"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With a Deutschlandticket you get all regional routes.",
+      "old": "Met het Deutschlandticket krijg je alle regionale routes.",
+      "new": "Met een Deutschlandticket zie je alle regionale verbindingen.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "ReleaseStory:252"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Je ziet wanneer live tijden verouderd zijn.",
+      "new": "Je ziet wanneer de realtimegegevens verouderd zijn.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Je reisde deze %lld dagen, meestal met aankomst vóór %@. Publit kan je zeggen wanneer je moet vertrekken en wanneer er vertraging is.",
+      "new": "Je hebt deze route op %lld dagen afgelegd en kwam meestal vóór %@ aan. Publit kan je laten weten wanneer je moet vertrekken en of er vertraging is.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your address, found.",
+      "old": "Je adres, gevonden.",
+      "new": "Je adres gevonden.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute",
+      "old": "Je woon-werkrit",
+      "new": "Je woon-werkroute",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:299"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Je woon-werkrit in de gaten.",
+      "new": "Publit houdt je woon-werkroute in de gaten.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Je aansluiting in %@ wordt onwaarschijnlijk – %lld alternatieven",
+      "new": "Je mist waarschijnlijk je aansluiting in %@. Alternatieven: %lld",
+      "reason": "Die Zahl kann auch 1 sein. Der Schlüssel hat keine Pluralzweige.",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Je aansluiting in %@ wordt onwaarschijnlijk – tik voor andere routes",
+      "new": "Je mist waarschijnlijk je aansluiting in %@ – tik voor andere routes",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "Je e-mail (optioneel)",
+      "new": "Je e-mailadres (optioneel)",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "Je e-mail is niet openbaar: alleen Elija ziet hem, om te vragen wat je bedoelt. Uiterlijk na 12 maanden verwijderd.",
+      "new": "Je e-mailadres is niet openbaar. Alleen Elija kan het zien om je om uitleg te vragen. Het wordt uiterlijk na 12 maanden verwijderd.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own cycling speed.",
+      "old": "Je eigen fietssnelheid.",
+      "new": "Je eigen fietstempo.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:191"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Je plannen in delen",
+      "new": "Je reisplannen in delen",
+      "reason": "Planung in Teilstrecken verdeutlicht",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "Je statistieken vullen zich als je ritten bewaart of start. Elke afgelopen rit telt.",
+      "new": "Je statistieken worden bijgewerkt als je reizen bewaart of start. Elke reis telt mee zodra die is afgelopen.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Je tickets, ingebouwd.",
+      "new": "Je tickets in de app.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Je reis in tegels, elke bus op de kaart en lijnen in hun eigen kleuren. Het meeste kwam uit jouw feedback. Dank je.",
+      "new": "Je reis in tegels, elke bus op de kaart en lijnen in hun eigen kleuren. De meeste ideeën kwamen van jullie. Bedankt!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Je rit in tegels, elke bus op de kaart, lijnen in hun eigen kleuren en je eigen statistieken. Het meeste kwam uit jullie feedback. Bedankt.",
+      "new": "Je reis in tegels, elke bus op de kaart, lijnen in hun eigen kleuren en je eigen statistieken. De meeste ideeën kwamen van jullie. Bedankt!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Je reis volgt nu de %1$@ die om %2$@ vertrok. Aankomst: %3$@.",
+      "new": "Publit volgt nu de rit van %1$@ die om %2$@ vertrok. Aankomst: %3$@.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Zoom uit en zie het spoornet en langeafstandstreinen live over grenzen heen. Instellingen → Kaart verbergt lijnen of voertuigen.",
+      "new": "Zoom uit om het spoornet en de langeafstandstreinen live te volgen, ook over de grens. Via Instellingen → Kaart kun je lijnen of voertuigen verbergen.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "new things",
+      "old": "nieuwe dingen",
+      "new": "vernieuwingen",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStoryView:103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "‘Ik zit er al in’ vindt je voertuig, ook als het te laat is.",
+      "new": "‘Ik zit er al in’ vindt je voertuig ook als het vertraging heeft.",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr"
+    }
+  ]
+}

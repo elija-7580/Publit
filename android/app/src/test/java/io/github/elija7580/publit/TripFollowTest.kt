@@ -90,6 +90,28 @@ class TripFollowTest {
         assertTrue(TripFollow.wanted(emptyList(), lineLeg = 1).isEmpty())
     }
 
+    @Test fun downloadedRidesStayOnTheDevice() {
+        val offline = u6.copy(trip = "offline:at:20261201:123")
+        assertTrue(TripFollow.wanted(listOf(offline), 1).isEmpty())
+        assertEquals(listOf(s45), TripFollow.wanted(listOf(offline, s45), 1))
+    }
+
+    private val target = TripFollow.Target("saved", "TRANSFER", "departs", listOf(u6, s45), 1, base)
+
+    @Test fun lateRefreshCannotMoveTheReroutedTripOrANewerPhoneUpdate() {
+        val observation = mapOf(u6 to (u6.dep + 3 * min to u6.arr + 3 * min))
+        assertEquals(base.next + 3 * min, target.refreshed(target, observation)?.next)
+        assertNull(target.copy(refs = listOf(s45)).refreshed(target, observation))
+        assertNull(target.copy(times = base.copy(next = base.next + min)).refreshed(target, observation))
+    }
+
+    @Test fun cancelledTripWithFutureStartHasNoWatchCountdown() {
+        assertTrue(target.countsDown(t0))
+        assertFalse(target.countsDown(base.next))
+        assertFalse(target.copy(phase = "CANCELLED", cue = "").countsDown(t0))
+        assertFalse(target.copy(phase = "ARRIVED", cue = "").countsDown(t0))
+    }
+
     @Test fun followsOnlyWhenThePhoneIsAwayAWhileAndNotTooOften() {
         assertFalse(LinkRules.shouldFollow(t0, lostSince = null, lastTry = null))
         assertFalse(LinkRules.shouldFollow(t0 + 30_000, lostSince = t0, lastTry = null))

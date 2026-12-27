@@ -10,7 +10,7 @@
     <string name="min">min</string>
     <string name="live">Uživo</string>
     <string name="cancelled">Otkazano</string>
-    <string name="allow_location">Dopusti lokaciju</string>
+    <string name="allow_location">Dopusti pristup lokaciji</string>
     <string name="far_note">Najbliži polasci udaljeni su %1$s, oko %2$d min pješice.</string>
     <string name="live_trip">Putovanje u tijeku</string>
     <string name="leave_in">Kreni za</string>

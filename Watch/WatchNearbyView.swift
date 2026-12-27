@@ -44,17 +44,20 @@ struct WatchNearbyView: View {
                         WatchCoverageNote(notices: [note])
                             .listRowBackground(Color.clear)
                     }
-                    if let far = model.farDistance {
+                    let groups = WatchBoard.nearby(model.groups, at: context.date)
+                    if groups.isEmpty {
+                        message("No departures nearby", symbol: "tram").listRowBackground(Color.clear)
+                    } else if let far = groups.first?.distance, far >= Reach.farDistance {
                         Label(Reach.farNote(meters: far), systemImage: "figure.walk")
                             .font(.footnote)
                             .foregroundStyle(Color.delay)
                             .listRowBackground(Color.clear)
                     }
                     // Wish 74: "Wiesbaden Kirchgasse" reads "Kirchgasse" where every stop around is in Wiesbaden.
-                    let town = CityPrefix.dominant(model.groups.map(\.name))
-                    ForEach(model.groups) { group in
+                    let town = CityPrefix.dominant(groups.map(\.name))
+                    ForEach(groups) { group in
                         Section {
-                            ForEach(group.departures.prefix(WatchNearbyModel.perStop)) { st in
+                            ForEach(group.departures) { st in
                                 NavigationLink(value: WatchRoute.departure(DepartureRef(st))) {
                                     WatchDepartureRow(stopTime: st, now: context.date)
                                 }

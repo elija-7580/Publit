@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit
 
+import io.github.elija7580.publit.data.EncodedPolyline
+import io.github.elija7580.publit.data.FareTransfer
+import io.github.elija7580.publit.data.StepInstruction
 import io.github.elija7580.publit.data.DelayHistory
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.LastConnection
@@ -30,6 +33,39 @@ class StabilityTest {
         return Itinerary(id = id, duration = 600, startTime = leg.startTime, endTime = leg.endTime, legs = listOf(leg))
     }
     private fun store() = TripStore(Files.createTempDirectory("trips").toFile())
+
+    @Test fun olderRefreshOfTheSameVehicleCannotUndoANewerOne() {
+        val s = store()
+        val before = s.save(ride("same"), "A", "B")
+        assertTrue(s.updateIfCurrent(before, ride("same", delayMin = 7)))
+        assertFalse(s.updateIfCurrent(before, ride("same", delayMin = 1)))
+        assertEquals(t0.plusSeconds(17 * 60), s.trip(before.id)?.startTime)
+        assertTrue(s.updateIfCurrent(s.trip(before.id)!!, ride("same", delayMin = 2)))
+    }
+
+    @Test fun refreshPreservesFareLinksAndWalkDirections() {
+        val s = store()
+        val train = ride("same")
+        val fare = FareTransfer(rule = "single")
+        val path = EncodedPolyline("???A", length = 2)
+        val steps = listOf(StepInstruction(streetName = "Ring"))
+        val walk = ride("w", mode = "WALK").legs.single()
+        val old = train.copy(fareTransfers = listOf(fare), legs = listOf(
+            walk.copy(steps = steps, legGeometry = path),
+            train.legs.single().copy(fareTransferIndex = 0, effectiveFareLegIndex = 1)))
+        val before = s.save(old, "A", "B")
+        val fresh = train.copy(legs = listOf(walk, train.legs.single()))
+        assertTrue(s.updateIfCurrent(before, fresh))
+        val kept = s.trip(before.id)!!.itinerary
+        assertEquals(steps, kept.legs.first().steps)
+        assertEquals(path, kept.legs.first().legGeometry)
+        assertEquals(old.fareTransfers, kept.fareTransfers)
+        assertEquals(0, kept.legs.last().fareTransferIndex)
+        assertEquals(1, kept.legs.last().effectiveFareLegIndex)
+        val replacement = old.copy(fareTransfers = listOf(FareTransfer(rule = "new")))
+        assertTrue(s.updateIfCurrent(s.trip(before.id)!!, replacement))
+        assertEquals(replacement, s.trip(before.id)!!.itinerary)
+    }
 
     @Test fun aLiveAnswerForAReplacedRouteIsDropped() {
         val s = store()

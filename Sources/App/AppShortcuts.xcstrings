@@ -97,19 +97,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Sljedeći polasci u ${applicationName}"
+      "value": "Sljedeći polasci u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Naslednji odhodi v ${applicationName}"
+      "value": "Naslednji odhodi v aplikaciji ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Следващи тръгвания в ${applicationName}"
+      "value": "Следващи заминавания в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -246,19 +246,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Sljedeći polasci na ${stop} u ${applicationName}"
+      "value": "Sljedeći polasci sa stajališta ${stop} u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Naslednji odhodi na ${stop} v ${applicationName}"
+      "value": "Naslednji odhodi na postajališču ${stop} v aplikaciji ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Следващи тръгвания от ${stop} в ${applicationName}"
+      "value": "Следващи заминавания от ${stop} в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -395,19 +395,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Polasci na ${stop} u ${applicationName}"
+      "value": "Polasci sa stajališta ${stop} u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Odhodi na ${stop} v ${applicationName}"
+      "value": "Odhodi na postajališču ${stop} v aplikaciji ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Тръгвания от ${stop} в ${applicationName}"
+      "value": "Заминавания от ${stop} в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -544,13 +544,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Odvedi me kući s ${applicationName}"
+      "value": "Odvedi me kući uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pelji me domov z ${applicationName}"
+      "value": "Pelji me domov z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -693,13 +693,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta kući u ${applicationName}"
+      "value": "Ruta kući u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot domov v ${applicationName}"
+      "value": "Pot domov v aplikaciji ${applicationName}"
      }
     },
     "bg": {
@@ -842,13 +842,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta na posao u ${applicationName}"
+      "value": "Ruta na posao u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot v službo v ${applicationName}"
+      "value": "Pot v službo v aplikaciji ${applicationName}"
      }
     },
     "bg": {
@@ -991,13 +991,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Prikaži moju kartu u ${applicationName}"
+      "value": "Prikaži moju kartu u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pokaži mojo vozovnico v ${applicationName}"
+      "value": "Pokaži mojo vozovnico v aplikaciji ${applicationName}"
      }
     },
     "bg": {
@@ -1140,7 +1140,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Prikaži moju kartu iz ${applicationName}"
+      "value": "Prikaži moju kartu iz aplikacije ${applicationName}"
      }
     },
     "sl": {
@@ -1247,7 +1247,7 @@
     "uk": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Маршрут до ${place} у ${applicationName}"
+      "value": "Маршрут до місця ${place} у застосунку ${applicationName}"
      }
     },
     "ro": {
@@ -1259,13 +1259,13 @@
     "cs": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Trasa do ${place} v ${applicationName}"
+      "value": "Trasa do cíle ${place} v aplikaci ${applicationName}"
      }
     },
     "sv": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Rutt till ${place} i ${applicationName}"
+      "value": "Resväg till ${place} i ${applicationName}"
      }
     },
     "el": {
@@ -1289,13 +1289,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta do ${place} u ${applicationName}"
+      "value": "Ruta do mjesta ${place} u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot do ${place} v ${applicationName}"
+      "value": "Pot do ${place} v aplikaciji ${applicationName}"
      }
     },
     "bg": {
@@ -1396,7 +1396,7 @@
     "uk": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Відвези мене до ${place} з ${applicationName}"
+      "value": "Проклади маршрут до місця ${place} у застосунку ${applicationName}"
      }
     },
     "ro": {
@@ -1408,7 +1408,7 @@
     "cs": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Dovez mě do ${place} s ${applicationName}"
+      "value": "Naplánuj mi cestu do cíle ${place} v aplikaci ${applicationName}"
      }
     },
     "sv": {
@@ -1420,7 +1420,7 @@
     "el": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Πήγαινέ με στο ${place} με το ${applicationName}"
+      "value": "Πήγαινέ με προς ${place} με το ${applicationName}"
      }
     },
     "hu": {
@@ -1432,19 +1432,19 @@
     "tr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "${applicationName} ile beni ${place} yerine götür"
+      "value": "${applicationName} ile beni ${place} konumuna götür"
      }
     },
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Odvedi me do ${place} s ${applicationName}"
+      "value": "Odvedi me do mjesta ${place} uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pelji me do ${place} z ${applicationName}"
+      "value": "Pelji me do ${place} z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -1587,13 +1587,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Stanice blizu mene u ${applicationName}"
+      "value": "Stajališta blizu mene u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Postajališča blizu mene v ${applicationName}"
+      "value": "Postajališča blizu mene v aplikaciji ${applicationName}"
      }
     },
     "bg": {
@@ -1736,13 +1736,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Stanice u blizini u ${applicationName}"
+      "value": "Stajališta u blizini u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Postajališča v bližini v ${applicationName}"
+      "value": "Postajališča v bližini v aplikaciji ${applicationName}"
      }
     },
     "bg": {
@@ -1885,13 +1885,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta kući s ${applicationName}"
+      "value": "Ruta kući uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot domov z ${applicationName}"
+      "value": "Pot domov z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -2034,19 +2034,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta do kuće s ${applicationName}"
+      "value": "Ruta do kuće uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot do doma z ${applicationName}"
+      "value": "Pot do doma z aplikacijo ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Маршрут към вкъщи с ${applicationName}"
+      "value": "Маршрут към дома с ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -2183,13 +2183,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Dovedi me kući s ${applicationName}"
+      "value": "Dovedi me kući uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Spravi me domov z ${applicationName}"
+      "value": "Spravi me domov z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -2332,13 +2332,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kako ću doći kući s ${applicationName}"
+      "value": "Kako ću doći kući uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kako pridem domov z ${applicationName}"
+      "value": "Kako pridem domov z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -2481,13 +2481,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Put kući s ${applicationName}"
+      "value": "Put kući uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot domov s ${applicationName}"
+      "value": "Kako domov z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -2779,13 +2779,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta na posao s ${applicationName}"
+      "value": "Ruta na posao uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot v službo z ${applicationName}"
+      "value": "Pot v službo z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -2928,13 +2928,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Odvedi me na posao s ${applicationName}"
+      "value": "Odvedi me na posao uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pelji me v službo z ${applicationName}"
+      "value": "Pelji me v službo z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -3077,13 +3077,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kako ću doći na posao s ${applicationName}"
+      "value": "Kako ću doći na posao uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kako pridem v službo z ${applicationName}"
+      "value": "Kako pridem v službo z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -3375,13 +3375,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Ruta do ${place} s ${applicationName}"
+      "value": "Ruta do mjesta ${place} uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Pot do ${place} z ${applicationName}"
+      "value": "Pot do ${place} z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -3524,13 +3524,13 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kako ću doći do ${place} s ${applicationName}"
+      "value": "Kako ću doći do mjesta ${place} uz aplikaciju ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kako pridem do ${place} z ${applicationName}"
+      "value": "Kako pridem do ${place} z aplikacijo ${applicationName}"
      }
     },
     "bg": {
@@ -3673,19 +3673,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Polasci blizu mene u ${applicationName}"
+      "value": "Polasci blizu mene u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Odhodi blizu mene v ${applicationName}"
+      "value": "Odhodi blizu mene v aplikaciji ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Тръгвания близо до мен в ${applicationName}"
+      "value": "Заминавания близо до мен в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -3822,19 +3822,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Polasci u blizini u ${applicationName}"
+      "value": "Polasci u blizini u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Odhodi v bližini v ${applicationName}"
+      "value": "Odhodi v bližini v aplikaciji ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Тръгвания наблизо в ${applicationName}"
+      "value": "Заминавания наблизо в ${applicationName}"
      }
     },
     "zh-Hans": {
@@ -3971,19 +3971,19 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kada je moj sljedeći polazak u ${applicationName}"
+      "value": "Kada je moj sljedeći polazak u aplikaciji ${applicationName}"
      }
     },
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Kdaj je moj naslednji odhod v ${applicationName}"
+      "value": "Kdaj je moj naslednji odhod v aplikaciji ${applicationName}"
      }
     },
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Кога е следващото ми тръгване в ${applicationName}"
+      "value": "Кога е следващото ми заминаване в ${applicationName}"
      }
     },
     "zh-Hans": {

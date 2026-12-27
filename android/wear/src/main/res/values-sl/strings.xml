@@ -10,14 +10,14 @@
     <string name="min">min</string>
     <string name="live">V živo</string>
     <string name="cancelled">Odpovedano</string>
-    <string name="allow_location">Dovoli lokacijo</string>
+    <string name="allow_location">Dovoli dostop do lokacije</string>
     <string name="far_note">Najbližji odhodi so oddaljeni %1$s, približno %2$d min peš.</string>
-    <string name="live_trip">Potovanje na poti</string>
+    <string name="live_trip">Trenutno potovanje</string>
     <string name="leave_in">Odidi čez</string>
     <string name="departs_in">Odpelje čez</string>
     <string name="get_off_in">Izstop čez</string>
     <string name="arrive_in">Prihod čez</string>
-    <string name="no_live_trip">Ni potovanja na poti. Začni ga v Publitu na telefonu.</string>
+    <string name="no_live_trip">Trenutno ne potuješ. Začni potovanje v Publitu na telefonu.</string>
     <string name="from_stop">od %1$s</string>
     <string name="stages">Koraki</string>
     <string name="map">Zemljevid</string>

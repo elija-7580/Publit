@@ -1,0 +1,44 @@
+{
+  "language": "ar",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 4,
+  "changed": 3,
+  "highlights": [
+    1,
+    2,
+    3
+  ],
+  "nativeReview": [
+    "هل تظهر مساحة التنزيل بين القوسين بعد اسم البلد بالترتيب الصحيح عند استخدام الأرقام والحروف اللاتينية؟"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.sar.com.sa/documents/Passenger_Charter_AR.pdf#page=46"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is downloaded. Publit now plans routes there without a network, too.",
+      "old": "تم تنزيل %@. يخطّط Publit الآن المسارات هناك دون شبكة أيضًا.",
+      "new": "تم تنزيل جدول مواعيد %@. يمكنك الآن استخدام Publit لتخطيط رحلاتك هناك دون اتصال بالإنترنت.",
+      "reason": "Fahrplan statt Land als Download",
+      "context": "OfflineCard:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "نزّل %1$@ مرة واحدة (%2$@). بعدها تعمل المسارات والمغادرات والبحث عن المواقف هناك دون اتصال.",
+      "new": "نزّل جدول مواعيد %1$@ (%2$@) مرة واحدة لتتمكن من تخطيط المسارات ومعرفة مواعيد المغادرة والبحث عن المحطات هناك دون اتصال بالإنترنت.",
+      "reason": "Abfahrtszeiten und Haltestellen statt Parkplätze",
+      "context": "OfflineCard:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan routes without a network",
+      "old": "خطّط المسارات دون شبكة",
+      "new": "خطّط لمسارك دون اتصال بالإنترنت",
+      "reason": "Verbanschluss und Offline-Bedeutung",
+      "context": "OfflineCard:58"
+    }
+  ]
+}

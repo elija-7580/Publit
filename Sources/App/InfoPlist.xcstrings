@@ -13,7 +13,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit чете предстоящите събития с място, за да предлага маршрути до тях, само ако включиш предложенията от календара. Календарът ти остава на твоя iPhone."
+      "value": "Само ако включиш предложенията от календара, Publit чете предстоящите събития с посочено място и предлага маршрути дотам. Календарът ти остава на твоя iPhone."
      }
     },
     "cs": {
@@ -55,7 +55,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit čita nadolazeće događaje koji imaju mjesto kako bi predložio rute do njih, samo ako uključiš prijedloge iz kalendara. Tvoj kalendar ostaje na tvom iPhoneu."
+      "value": "Samo ako uključiš prijedloge iz kalendara, Publit čita nadolazeće događaje s navedenom lokacijom i predlaže rute do njih. Kalendar ostaje na tvojem iPhoneu."
      }
     },
     "hu": {
@@ -109,7 +109,7 @@
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit bere prihajajoče dogodke s krajem, da predlaga poti do njih, samo če vklopiš predloge iz koledarja. Tvoj koledar ostane na tvojem iPhonu."
+      "value": "Le če vklopiš predloge iz koledarja, Publit prebere prihajajoče dogodke z navedeno lokacijo in predlaga poti do njih. Koledar ostane na tvojem iPhonu."
      }
     },
     "sv": {
@@ -204,7 +204,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit dodaje putovanja koja odabereš u tvoj kalendar."
+      "value": "Publit u tvoj kalendar dodaje putovanja koja odabereš."
      }
     },
     "hu": {
@@ -311,7 +311,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit използва камерата само когато решиш да сканираш хартиен билет. Сканирането остава на твоя iPhone."
+      "value": "Publit използва камерата само когато решиш да сканираш хартиен билет. Сканираното копие остава на твоя iPhone."
      }
     },
     "cs": {
@@ -460,7 +460,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit чете скоростта ти на ходене и с велосипед от Apple Health, само ако включиш „Използвай скоростта ми на ходене“ или „Използвай скоростта ми с велосипед“, за да планира ходенето, карането и прекачванията с твоето темпо. Остава на твоя iPhone."
+      "value": "Само ако включиш „Използвай скоростта ми на ходене“ или „Използвай скоростта ми с велосипед“, Publit чете съответната скорост от Apple Health, за да планира ходенето пеша, колоезденето и прекачванията според твоето темпо. Данните остават на твоя iPhone."
      }
     },
     "cs": {
@@ -502,7 +502,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit čita tvoju brzinu hodanja i vožnje biciklom iz Apple Health, samo ako uključiš „Koristi moju brzinu hodanja” ili „Koristi moju brzinu vožnje biciklom”, kako bi rute planirale hodanje, vožnje biciklom i presjedanja tvojim tempom. Ostaje na tvom iPhoneu."
+      "value": "Ako uključiš „Koristi moju brzinu hodanja” ili „Koristi moju brzinu vožnje biciklom”, Publit iz aplikacije Apple Health čita podatke o brzini hodanja i vožnje biciklom. Tako planira hodanje, vožnju biciklom i presjedanja prema tvojem tempu. Podaci ostaju na tvojem iPhoneu."
      }
     },
     "hu": {
@@ -556,7 +556,7 @@
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit bere tvojo hitrost hoje in kolesarjenja iz Apple Zdravja, samo če vklopiš »Uporabi mojo hitrost hoje« ali »Uporabi mojo hitrost kolesarjenja«, da poti načrtujejo hojo, kolesarjenje in prestope po tvojem tempu. Ostane na tvojem iPhonu."
+      "value": "Publit iz aplikacije Zdravje prebere hitrost hoje in kolesarjenja samo, če vklopiš »Uporabi mojo hitrost hoje« ali »Uporabi mojo hitrost kolesarjenja«. Tako hojo, kolesarjenje in prestope načrtuje v tvojem tempu. Podatki ostanejo na tvojem iPhonu."
      }
     },
     "sv": {
@@ -651,7 +651,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit ne zapisuje u Apple Health. Samo čita tvoju brzinu hodanja, ako uključiš „Koristi moju brzinu hodanja”."
+      "value": "Publit ne zapisuje podatke u aplikaciju Apple Health. Brzinu hodanja čita samo ako uključiš „Koristi moju brzinu hodanja”."
      }
     },
     "hu": {
@@ -705,7 +705,7 @@
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit ne piše v Apple Zdravje. Samo bere tvojo hitrost hoje, če vklopiš »Uporabi mojo hitrost hoje«."
+      "value": "Publit v aplikacijo Zdravje ničesar ne zapisuje. Če vklopiš »Uporabi mojo hitrost hoje«, prebere le tvojo hitrost hoje."
      }
     },
     "sv": {
@@ -758,7 +758,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Само ако включиш „Разпознавай курсовете автоматично“: Publit забелязва, когато напуснеш място и тръгнеш с автобус или влак, и при затворен Publit, и предлага да следиш този курс. Използва само посещения и големи премествания, без GPS във фонов режим. Местоположението остава на твоя iPhone."
+      "value": "Само ако включиш „Разпознавай курсовете автоматично“, Publit разпознава кога напускаш дадено място и тръгваш с автобус или влак дори при затворено приложение. След това предлага да проследиш курса. Използват се само посещения и значителни промени в местоположението, без GPS във фонов режим. Данните за местоположението остават на твоя iPhone."
      }
     },
     "cs": {
@@ -800,7 +800,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Samo ako uključiš „Automatski prepoznaj vožnje”: Publit primjećuje kad napustiš mjesto i kreneš autobusom ili vlakom, i kad je Publit zatvoren, te predlaže da pratiš tu vožnju. Koristi samo posjete i veća kretanja, bez GPS-a u pozadini. Lokacija ostaje na tvom iPhoneu."
+      "value": "Ako uključiš „Automatski prepoznaj vožnje”, Publit prepoznaje kada napustiš neko mjesto i kreneš autobusom ili vlakom te ti predlaže praćenje vožnje. To radi i kad je aplikacija zatvorena. Koristi samo podatke o posjetima i većim promjenama lokacije, bez GPS-a u pozadini. Lokacija ostaje na tvojem iPhoneu."
      }
     },
     "hu": {
@@ -854,7 +854,7 @@
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Samo če vklopiš »Samodejno prepoznaj vožnje«: Publit opazi, ko zapustiš kraj in se odpelješ z avtobusom ali vlakom, tudi ko je Publit zaprt, in predlaga, da slediš tej vožnji. Uporablja samo obiske in večje premike, brez GPS v ozadju. Lokacija ostane na tvojem iPhonu."
+      "value": "Če vklopiš »Samodejno prepoznaj vožnje«, Publit tudi pri zaprti aplikaciji zazna, ko zapustiš kraj in se odpelješ z avtobusom ali vlakom, ter ti predlaga spremljanje vožnje. Uporablja le podatke o obiskih in večjih premikih. V ozadju ne uporablja signala GPS. Lokacija ostane na tvojem iPhonu."
      }
     },
     "sv": {
@@ -907,7 +907,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit използва местоположението ти, за да показва тръгвания наблизо и да планира пътувания оттам, където си. По време на започнато пътуване ти казва и кога да слезеш, дори при заключен екран."
+      "value": "Publit използва местоположението ти, за да показва заминаванията наблизо и да планира пътувания оттам, където си. След като започнеш пътуване, ти казва и кога да слезеш дори при заключен екран."
      }
     },
     "cs": {
@@ -949,7 +949,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit koristi tvoju lokaciju da prikaže polaske u blizini i planira putovanja od mjesta gdje jesi. Tijekom započetog putovanja kaže ti i kada izaći, čak i kad je zaslon zaključan."
+      "value": "Publit koristi tvoju lokaciju za prikaz polazaka u blizini i planiranje putovanja s tvoje trenutačne lokacije. Kad pokreneš putovanje, javlja ti i kada trebaš izaći, čak i kad je zaslon zaključan."
      }
     },
     "hu": {
@@ -1003,7 +1003,7 @@
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit uporablja tvojo lokacijo, da prikaže odhode v bližini in načrtuje potovanja od tam, kjer si. Med začetim potovanjem ti pove tudi, kdaj izstopiti, tudi pri zaklenjenem zaslonu."
+      "value": "Publit uporablja tvojo lokacijo za prikaz odhodov v bližini in načrtovanje poti s trenutne lokacije. Ko začneš potovanje, te tudi pri zaklenjenem zaslonu opozori, kdaj moraš izstopiti."
      }
     },
     "sv": {
@@ -1056,7 +1056,7 @@
     "bg": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit чете скоростта ти на ходене от брояча на крачки, ако включиш „Използвай скоростта ми на ходене“, брои спирките на курса ти, когато няма GPS (под земята), и забелязва, че си тръгнал с автобус или влак, ако включиш „Разпознавай курсовете автоматично“. Остава на твоя iPhone."
+      "value": "Ако включиш „Използвай скоростта ми на ходене“, Publit чете скоростта ти от крачкомера. При липса на GPS (под земята) брои спирките по маршрута. Ако включиш „Разпознавай курсовете автоматично“, разпознава кога потегляш с автобус или влак. Данните остават на твоя iPhone."
      }
     },
     "cs": {
@@ -1098,7 +1098,7 @@
     "hr": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit čita tvoju brzinu hodanja iz brojača koraka ako uključiš „Koristi moju brzinu hodanja”, broji stanice tvoje vožnje kad nema GPS-a (pod zemljom) i primjećuje da si krenuo autobusom ili vlakom ako uključiš „Automatski prepoznaj vožnje”. Ostaje na tvom iPhoneu."
+      "value": "Ako uključiš „Koristi moju brzinu hodanja”, Publit čita brzinu hodanja s brojača koraka. Kad nema GPS signala, primjerice pod zemljom, broji stanice. Ako uključiš „Automatski prepoznaj vožnje”, prepoznaje kad kreneš autobusom ili vlakom. Podaci ostaju na tvojem iPhoneu."
      }
     },
     "hu": {
@@ -1152,7 +1152,7 @@
     "sl": {
      "stringUnit": {
       "state": "needs_review",
-      "value": "Publit bere tvojo hitrost hoje iz števca korakov, če vklopiš »Uporabi mojo hitrost hoje«, šteje postanke tvoje vožnje, ko ni GPS (pod zemljo), in opazi, da si se odpeljal z avtobusom ali vlakom, če vklopiš »Samodejno prepoznaj vožnje«. Ostane na tvojem iPhonu."
+      "value": "Če vklopiš »Uporabi mojo hitrost hoje«, Publit iz števca korakov prebere tvojo hitrost hoje. Kadar ni signala GPS (pod zemljo), šteje postajališča. Če vklopiš »Samodejno prepoznaj vožnje«, zazna, kdaj se odpelješ z avtobusom ali vlakom. Podatki ostanejo na tvojem iPhonu."
      }
     },
     "sv": {
