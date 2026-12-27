@@ -321,7 +321,9 @@ def main():
                         dev.start(step)
                 # A full-screen scene (no tab bar) checks the language by its own words only.
                 lang_expect = sc.get("expect_" + lang, []) if sc.get("fullScreen") else L["expect"]
-                img, png, rep = wait_ready(dev, name, sc["expect"] + lang_expect, cfg["forbid"] + L["forbid"],
+                # A scene may "allow" a word that is otherwise a sign of an error (the 1.3 story is about offline timetables).
+                forbid = [w for w in cfg["forbid"] + L["forbid"] if w not in sc.get("allow", [])]
+                img, png, rep = wait_ready(dev, name, sc["expect"] + lang_expect, forbid,
                                            sc.get("tolerance", 0.004), sc.get("timeout", 150), diag,
                                            a.server, sc.get("requires", []), sc.get("map", False))
                 path = os.path.join(a.out, "raw", lang, f"{cfg['scenes'].index(sc) + 1:02d}-{sc['id']}{suffix}.png")
