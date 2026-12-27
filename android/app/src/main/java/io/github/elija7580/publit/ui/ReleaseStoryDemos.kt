@@ -34,6 +34,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.AirplanemodeActive
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableIntStateOf
@@ -141,6 +147,8 @@ internal fun StoryDemo(demo: ReleaseStory.Demo, active: Boolean, reduceMotion: B
         ReleaseStory.Demo.Reroute -> RerouteDemo(active, reduceMotion)
         ReleaseStory.Demo.Statistics -> StatisticsDemo(active, reduceMotion)
         ReleaseStory.Demo.OnBoard -> OnBoardDemo(active, reduceMotion)
+        ReleaseStory.Demo.Offline -> OfflineDemo(active, reduceMotion)
+        ReleaseStory.Demo.Flight -> FlightDemo(active, reduceMotion)
     }
 }
 
@@ -845,6 +853,110 @@ private fun OnBoardDemo(active: Boolean, reduceMotion: Boolean) {
             Icon(Icons.Filled.Search, null, Modifier.size(16.dp), tint = ink.muted)
             Spacer(Modifier.size(8.dp))
             Text(L10n.t("Where to now?"), color = ink.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+private const val OFFLINE_STEP_MS = 1000L
+private const val OFFLINE_DOWNLOAD_MS = 1400
+private const val OFFLINE_HOLD_MS = 3200L
+
+/**
+ * Offline timetables: a country downloads, the phone goes into airplane mode and a route still comes in, from the
+ * timetable on the phone. [step]: 0 before the download, 1 downloading, 2 downloaded, 3 airplane mode, 4 the route.
+ */
+@Composable
+private fun OfflineDemo(active: Boolean, reduceMotion: Boolean) {
+    val ink = LocalInk.current
+    var step by remember { mutableIntStateOf(4) }
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) { step = 4; return@LaunchedEffect }
+        while (isActive) {
+            step = 0; delay(1100)
+            step = 1; delay(OFFLINE_DOWNLOAD_MS + 100L)
+            for (next in 2..4) { step = next; delay(OFFLINE_STEP_MS) }
+            delay(OFFLINE_HOLD_MS)
+        }
+    }
+    val progress by animateFloatAsState(if (step >= 1) 1f else 0f,
+        if (reduceMotion || step == 0) snap() else tween(OFFLINE_DOWNLOAD_MS, easing = FastOutSlowInEasing), label = "offline")
+    val country = java.util.Locale("", "AT").getDisplayCountry(java.util.Locale.getDefault()).ifBlank { "Österreich" }
+    val title = L10n.t("Offline timetables")
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {
+        contentDescription = "$title, $country, ${L10n.t("Downloaded")}, RJX Wien Hbf → Salzburg Hbf 08:30"
+    }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Download, null, Modifier.size(15.dp), tint = ink.ink)
+            Spacer(Modifier.size(6.dp))
+            Text(title, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            Icon(if (step >= 3) Icons.Filled.AirplanemodeActive else Icons.Filled.Wifi, null, Modifier.size(15.dp),
+                tint = if (step >= 3) Signature else ink.muted)
+        }
+        Row(Modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("🇦🇹", fontSize = 18.sp)
+            Spacer(Modifier.size(10.dp))
+            Text(country, color = ink.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.size(6.dp))
+            when (step) {
+                0 -> Text(L10n.t("Download"), color = OnSignature, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.background(Signature, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp))
+                1 -> Box(Modifier.width(84.dp).height(5.dp).background(ink.ink.copy(alpha = 0.15f), RoundedCornerShape(50))) {
+                    Box(Modifier.fillMaxWidth(progress).height(5.dp).background(Signature, RoundedCornerShape(50)))
+                }
+                else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.CheckCircle, null, Modifier.size(15.dp), tint = ink.live)
+                    Spacer(Modifier.size(4.dp))
+                    Text(L10n.t("Downloaded"), color = ink.live, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            }
+        }
+        Box(Modifier.alpha(if (step >= 4) 1f else 0f)) {
+            StoryRow("RJX", hexColor(TrainBrand.OEBB_RED), "Wien Hbf → Salzburg Hbf", highlighted = true) {
+                Text("08:30", color = OnSignature, fontSize = 15.sp, fontWeight = FontWeight.Black)
+            }
+        }
+    }
+}
+
+private const val FLIGHT_STEP_MS = 1100L
+private const val FLIGHT_HOLD_MS = 3200L
+
+/** To my flight: the flight comes in, Publit works out when to be at the airport and the latest connection lights up. */
+@Composable
+private fun FlightDemo(active: Boolean, reduceMotion: Boolean) {
+    val ink = LocalInk.current
+    var step by remember { mutableIntStateOf(3) }
+    LaunchedEffect(active, reduceMotion) {
+        if (!active || reduceMotion) { step = 3; return@LaunchedEffect }
+        while (isActive) {
+            step = 0
+            for (next in 1..3) { delay(FLIGHT_STEP_MS); step = next }
+            delay(FLIGHT_HOLD_MS)
+        }
+    }
+    val title = L10n.t("To my flight")
+    val beThere = L10n.f("Be at the airport by %@ (%lld min before)", "16:30", 120)
+    val leave = L10n.f("Leave by %@", "15:47")
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$title, VIE → LHR 18:30, $beThere, $leave" },
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Flight, null, Modifier.size(15.dp), tint = ink.ink)
+            Spacer(Modifier.size(6.dp))
+            Text(title, color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            Text("VIE → LHR · 18:30", color = ink.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, modifier = Modifier.alpha(if (step >= 1) 1f else 0f))
+        }
+        Row(Modifier.alpha(if (step >= 2) 1f else 0f), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Schedule, null, Modifier.size(15.dp), tint = ink.muted)
+            Spacer(Modifier.size(6.dp))
+            Text(beThere, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+        }
+        StoryRow("S7", hexColor(TrainBrand.AUSTRIAN_S_BAHN), leave, highlighted = step >= 3) {
+            Text("16:12", color = if (step >= 3) OnSignature else ink.muted, fontSize = 15.sp, fontWeight = FontWeight.Black)
         }
     }
 }

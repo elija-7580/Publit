@@ -51,19 +51,23 @@ final class ReleaseStoryTests: XCTestCase {
         guard case .liveRadius = nearby.demo else { return XCTFail("Picked up nearby shows the live map") }
     }
 
-    /// 1.3 covers all its TestFlight builds and follows 1.2 without a gap; four cards, each a feature
-    /// 1.2 did not have (Elijá 20.12.2026: only the new features).
+    /// 1.3 covers all its TestFlight builds and follows 1.2 without a gap; five cards, each a feature
+    /// 1.2 did not have (Elijá 20.12.2026: only the new features), offline timetables first (27.12.2026).
     func testCurrentStory() throws {
         let story = try XCTUnwrap(ReleaseStory.all.first)
         XCTAssertEqual(story.version, "1.3")
-        XCTAssertEqual(story.cards.count, 4)
+        XCTAssertEqual(story.cards.count, 5)
         let previous = try XCTUnwrap(ReleaseStory.all.dropFirst().first)
         XCTAssertEqual(story.firstBuild, previous.lastBuild + 1)
-        XCTAssertGreaterThanOrEqual(story.lastBuild, 179)
-        XCTAssertEqual(story.cards.map(\.id), ["commute", "reroute", "statistics", "on-board"])
-        XCTAssertEqual(story.newCount, 10)
+        XCTAssertGreaterThanOrEqual(story.lastBuild, 187)
+        XCTAssertEqual(story.cards.map(\.id), ["offline", "commute", "flight", "reroute", "statistics"])
+        XCTAssertEqual(story.newCount, 11)
         let commute = try XCTUnwrap(story.cards.first { $0.id == "commute" })
         XCTAssertEqual(commute.demo, .commute)
+        let offline = try XCTUnwrap(story.cards.first)
+        XCTAssertEqual(offline.demo, .offline)
+        XCTAssertEqual(offline.target, .plan)
+        XCTAssertEqual(story.cards.first { $0.id == "flight" }?.demo, .flight)
     }
 
     func testNewestFirst() {

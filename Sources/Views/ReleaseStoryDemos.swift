@@ -666,3 +666,143 @@ struct OnBoardDemo: View {
         }
     }
 }
+
+/// Offline timetables: a country downloads, the phone goes into airplane mode and a route still
+/// comes in, from the timetable on the phone.
+struct OfflineDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 0 before the download, 1 downloading, 2 downloaded, 3 airplane mode, 4 the route is there.
+    @State private var step = 0
+    @State private var progress: Double = 0
+
+    private let rjx = Color(hex: TrainBrand.oebbRed) ?? .red
+    private var country: String { Locale.current.localizedString(forRegionCode: "AT") ?? "Österreich" }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.down.circle").font(.caption.weight(.bold))
+                Text(verbatim: L10n.t("Offline timetables")).font(.caption.weight(.semibold))
+                Spacer(minLength: 0)
+                Image(systemName: step >= 3 ? "airplane" : "wifi")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(step >= 3 ? Color.signature : Color.secondary)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            HStack(spacing: 10) {
+                Text(verbatim: "🇦🇹").font(.title3)
+                Text(verbatim: country).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 6)
+                switch step {
+                case 0:
+                    Text(verbatim: L10n.t("Download")).font(.footnote.weight(.bold))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color.signature, in: Capsule()).foregroundStyle(Color(white: 0.07))
+                case 1:
+                    ProgressView(value: progress).tint(Color.signature).frame(width: 84)
+                default:
+                    Label(L10n.t("Downloaded"), systemImage: "checkmark.circle.fill")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Color.live)
+                        .labelStyle(.titleAndIcon).lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            if step >= 4 {
+                StoryRow(badge: "RJX", color: rjx, title: "Wien Hbf → Salzburg Hbf", highlighted: true) {
+                    Text(verbatim: "08:30").font(.subheadline.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(Color(white: 0.07))
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy, value: step)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("Offline timetables") + ", " + country + ", " + L10n.t("Downloaded")
+                            + ", RJX Wien Hbf → Salzburg Hbf 08:30")
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            step = 4
+            progress = 1
+            return
+        }
+        while !Task.isCancelled {
+            step = 0
+            progress = 0
+            try? await Task.sleep(for: .milliseconds(1100))
+            guard !Task.isCancelled else { return }
+            step = 1
+            withAnimation(.easeInOut(duration: 1.4)) { progress = 1 }
+            for next in 2...4 {
+                try? await Task.sleep(for: .milliseconds(next == 2 ? 1500 : 1000))
+                guard !Task.isCancelled else { return }
+                step = next
+            }
+            try? await Task.sleep(for: .milliseconds(3200))
+        }
+    }
+}
+
+/// To my flight: the flight comes in, Publit works out when to be at the airport and the latest
+/// connection that gets you there lights up.
+struct FlightDemo: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var step = 0
+
+    private let s7 = Color(hex: TrainBrand.austrianSBahn) ?? .blue
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "airplane").font(.caption.weight(.bold))
+                Text(verbatim: L10n.t("To my flight")).font(.caption.weight(.semibold))
+                Spacer(minLength: 0)
+                if step >= 1 {
+                    Text(verbatim: "VIE → LHR · 18:30").font(.caption.weight(.semibold).monospacedDigit())
+                        .transition(.opacity)
+                }
+            }
+            if step >= 2 {
+                HStack(spacing: 8) {
+                    Image(systemName: "clock")
+                    Text(verbatim: L10n.f("Be at the airport by %@ (%lld min before)", "16:30", 120))
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                }
+                .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            StoryRow(badge: "S7", color: s7, title: L10n.f("Leave by %@", "15:47"), highlighted: step >= 3) {
+                Text(verbatim: "16:12").font(.subheadline.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(step >= 3 ? Color(white: 0.07) : Color.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(reduceMotion ? nil : .snappy, value: step)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("To my flight") + ", VIE → LHR 18:30, "
+                            + L10n.f("Be at the airport by %@ (%lld min before)", "16:30", 120) + ", "
+                            + L10n.f("Leave by %@", "15:47"))
+        .task(id: active) { await run() }
+    }
+
+    private func run() async {
+        guard active, !reduceMotion else {
+            step = 3
+            return
+        }
+        while !Task.isCancelled {
+            step = 0
+            for next in 1...3 {
+                try? await Task.sleep(for: .milliseconds(1100))
+                guard !Task.isCancelled else { return }
+                step = next
+            }
+            try? await Task.sleep(for: .milliseconds(3200))
+        }
+    }
+}

@@ -5,6 +5,7 @@
 
   python3 scripts/release_notes.py            # writes docs/RELEASE_NOTES.md (all releases, DE + EN)
   python3 scripts/release_notes.py --store en # prints the App Store / Play "What's new" text of the newest release
+                                              # (its "store" text when it has one, else highlights + notes)
   python3 scripts/release_notes.py --check    # fails when the file is invalid or a language is missing
 """
 import json
@@ -41,6 +42,16 @@ def check(entries):
         notes = e.get("notes")
         if notes and len(notes.get("en", [])) != len(notes.get("de", [])):
             problems.append(f"build {e['build']}: English and German notes differ in length")
+        store = e.get("store")
+        if store is not None:
+            if not notes:
+                problems.append(f"build {e['build']}: a store text belongs to a release entry with notes")
+            for language in ("en", "de"):
+                if not (store.get(language) or "").strip():
+                    problems.append(f"build {e['build']}: store text '{language}' missing")
+            for language, text in store.items():
+                if len(text) > STORE_LIMIT:
+                    problems.append(f"build {e['build']}: store text '{language}' longer than {STORE_LIMIT} characters")
     return problems
 
 
@@ -50,6 +61,11 @@ def store_text(entries, language):
     newest first, as "Title: text"), then all notes, newest build first. Until 1.3 the notes came
     oldest first, so a long version lost its biggest changes at the 4000-character cut."""
     newest = next(e for e in entries if e.get("notes"))
+    # A release can carry its own written store text (Elijá 27.12.2026: the store page of a release reads as one
+    # story, not as every build's list); English stands in for a language without one.
+    store = newest.get("store")
+    if store:
+        return (store.get(language) or store["en"]).strip()
     version = newest.get("version")
     same = [e for e in entries if e.get("notes") and version and e.get("version") == version] or [newest]
     same = sorted(same, key=lambda e: e["build"], reverse=True)

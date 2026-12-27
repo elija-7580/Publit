@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -262,6 +264,8 @@ private fun cardIcon(symbol: String): ImageVector = when {
     symbol.startsWith("calendar") -> Icons.Filled.CalendarMonth
     symbol.startsWith("arrow.triangle.branch") -> Icons.Filled.AltRoute
     symbol.startsWith("chart.bar") -> Icons.Filled.BarChart
+    symbol.startsWith("wifi.slash") -> Icons.Filled.WifiOff
+    symbol.startsWith("airplane") -> Icons.Filled.Flight
     else -> Icons.Filled.AutoAwesome
 }
 

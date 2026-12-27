@@ -1,6 +1,80 @@
 {
  "entries": [
   {
+   "build": 187,
+   "version": "1.3",
+   "date": "2026-12-27",
+   "notes": {
+    "en": [
+     "The update screen of 1.3 opens with offline timetables, and “To my flight” has its own page."
+    ],
+    "de": [
+     "Der Update-Screen von 1.3 beginnt mit den Offline-Fahrplänen, und „Zu meinem Flug“ hat eine eigene Seite."
+    ]
+   },
+   "store": {
+    "en": "Publit 1.3 works without a network.\n\n• Offline timetables: download a country once, and routes, departures and stop search work there without reception. 36 countries, updated every week on Wi-Fi.\n• Commutes: make any route a commute, by when you leave or arrive and on your line. Publit tells you when to go and warns you early about delays.\n• To my flight: going to the airport? Enter your flight, and Publit tells you when to leave to be there in good time.\n• A better way, in time: if a ride is cancelled or a change won't work, the live trip offers another way from the stops ahead.\n• Your statistics: trips, kilometres, the time delays cost you and your year in review, only on your phone.\n\nAlso new: station plans floor by floor, change times that include the walk to the platform, earlier connections during a trip, Publit in CarPlay, iCloud sync, and the app in Chinese, Japanese, Korean, Arabic and Thai.\n\nAnd many fixes: routes no longer load forever now and then, and the live trip stays with late trains.",
+    "de": "Publit 1.3 funktioniert ohne Netz.\n\n• Offline-Fahrpläne: Lade ein Land einmal herunter, dann funktionieren Routen, Abfahrten und Haltestellensuche dort auch ohne Empfang. 36 Länder, jede Woche im WLAN aktualisiert.\n• Pendelstrecken: Mach jede Route zur Pendelstrecke, nach Abfahrt oder Ankunft und mit deiner Linie. Publit sagt dir, wann du losmusst, und warnt dich früh vor Verspätungen.\n• Zu meinem Flug: Unterwegs zum Flughafen? Trag deinen Flug ein, und Publit sagt dir, wann du losmusst, um rechtzeitig dort zu sein.\n• Ein besserer Weg, rechtzeitig: Fällt eine Fahrt aus oder klappt ein Umstieg nicht, bietet die Live-Fahrt einen anderen Weg ab den nächsten Haltestellen.\n• Deine Statistik: Fahrten, Kilometer, die Zeit, die dich Verspätungen gekostet haben, und dein Jahresrückblick, nur auf deinem Handy.\n\nAußerdem neu: Bahnhofspläne Ebene für Ebene, Umstiegszeiten mit dem Weg zum Gleis, frühere Verbindungen während der Fahrt, Publit in CarPlay, iCloud-Sync und die App auf Chinesisch, Japanisch, Koreanisch, Arabisch und Thai.\n\nUnd viele Fehler behoben: Routen laden nicht mehr manchmal endlos, und die Live-Fahrt bleibt bei verspäteten Zügen dran."
+   },
+   "items": [
+    {
+     "symbol": "sparkles",
+     "title": {
+      "en": "What's new in 1.3",
+      "de": "Neu in 1.3",
+      "fr": "Nouveautés de la 1.3",
+      "it": "Novità della 1.3",
+      "es": "Novedades de la 1.3",
+      "pt-PT": "Novidades da 1.3",
+      "nl": "Nieuw in 1.3",
+      "pl": "Nowości w 1.3",
+      "uk": "Що нового в 1.3",
+      "ro": "Noutăți în 1.3",
+      "cs": "Novinky ve verzi 1.3",
+      "sv": "Nytt i 1.3",
+      "el": "Τι νέο έχει η 1.3",
+      "hu": "Újdonságok az 1.3-ban",
+      "tr": "1.3’te yenilikler",
+      "hr": "Novo u 1.3",
+      "sl": "Novo v 1.3",
+      "bg": "Новото в 1.3",
+      "zh-Hans": "1.3 新功能",
+      "zh-Hant": "1.3 新功能",
+      "ja": "1.3の新機能",
+      "ko": "1.3의 새로운 기능",
+      "ar": "الجديد في 1.3",
+      "th": "มีอะไรใหม่ใน 1.3"
+     },
+     "text": {
+      "en": "The update screen now opens with offline timetables, and “To my flight” has its own page.",
+      "de": "Der Update-Screen beginnt jetzt mit den Offline-Fahrplänen, und „Zu meinem Flug“ hat eine eigene Seite.",
+      "fr": "L’écran des nouveautés commence maintenant par les horaires hors ligne, et « Vers mon vol » a sa propre page.",
+      "it": "La schermata delle novità ora inizia con gli orari offline, e «Al mio volo» ha una pagina tutta sua.",
+      "es": "La pantalla de novedades empieza ahora con los horarios sin conexión, y «A mi vuelo» tiene su propia página.",
+      "pt-PT": "O ecrã de novidades começa agora com os horários offline, e «Para o meu voo» tem uma página própria.",
+      "nl": "Het scherm met nieuwe functies begint nu met offline dienstregelingen, en ‘Naar mijn vlucht’ heeft een eigen pagina.",
+      "pl": "Ekran nowości zaczyna się teraz od rozkładów offline, a „Na mój lot” ma własną stronę.",
+      "uk": "Екран новинок тепер починається з офлайн-розкладів, а «До мого рейсу» має власну сторінку.",
+      "ro": "Ecranul de noutăți începe acum cu orarele offline, iar „Spre zborul meu” are propria pagină.",
+      "cs": "Obrazovka novinek teď začíná jízdními řády offline a „K mému letu“ má vlastní stránku.",
+      "sv": "Skärmen med nyheter börjar nu med tidtabeller offline, och ”Till mitt flyg” har en egen sida.",
+      "el": "Η οθόνη με τα νέα ξεκινά τώρα με τα δρομολόγια εκτός σύνδεσης, και το «Για την πτήση μου» έχει δική του σελίδα.",
+      "hu": "Az újdonságok képernyője most az offline menetrendekkel kezdődik, és „A járatomhoz” saját oldalt kapott.",
+      "tr": "Yenilikler ekranı artık çevrimdışı tarifelerle açılıyor ve “Uçuşuma” kendi sayfasına sahip.",
+      "hr": "Zaslon s novostima sada počinje izvanmrežnim voznim redovima, a „Do mog leta” ima vlastitu stranicu.",
+      "sl": "Zaslon z novostmi se zdaj začne z voznimi redi brez povezave, »Do mojega leta« pa ima svojo stran.",
+      "bg": "Екранът с новостите вече започва с офлайн разписанията, а „До моя полет“ има своя страница.",
+      "zh-Hans": "更新介绍现在从离线时刻表开始，“赶我的航班”也有了单独的一页。",
+      "zh-Hant": "更新介紹現在從離線時刻表開始，「前往搭機」也有了單獨的一頁。",
+      "ja": "アップデート画面がオフライン時刻表から始まるようになり、「フライトに合わせて空港へ」にも専用ページができました。",
+      "ko": "업데이트 화면이 이제 오프라인 시간표로 시작하고, ‘내 항공편으로’도 별도 페이지가 생겼습니다.",
+      "ar": "تبدأ شاشة التحديث الآن بجداول المواعيد دون اتصال، ولميزة «إلى رحلتي الجوية» صفحة خاصة بها.",
+      "th": "หน้าจอแนะนำอัปเดตตอนนี้เริ่มด้วยตารางเวลาออฟไลน์ และ “ไปขึ้นเที่ยวบินของฉัน” มีหน้าของตัวเองแล้ว"
+     }
+    }
+   ]
+  },
+  {
    "build": 186,
    "version": "1.3",
    "date": "2026-12-24",

@@ -2,6 +2,16 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 187) – 2026-12-27
+
+### Deutsch
+
+- Der Update-Screen von 1.3 beginnt mit den Offline-Fahrplänen, und „Zu meinem Flug“ hat eine eigene Seite.
+
+### English
+
+- The update screen of 1.3 opens with offline timetables, and “To my flight” has its own page.
+
 ## Publit 1.3 (build 186) – 2026-12-24
 
 ### Deutsch
